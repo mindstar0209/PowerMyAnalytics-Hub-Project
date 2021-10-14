@@ -60,9 +60,12 @@ export class ConnectorsProvidersService extends BaseService {
     return this.http.get(requestUrl).pipe(first()).toPromise() as Promise<ConfigItem[]>;
   }
 
-  removeUsage(organizationId: string, accountId: string, connector: string, usageKey: string): Promise<void> {
-    const path = ['connections', accountId, 'usage', connector, usageKey].join('.');
-    return this.organizations.update(organizationId, {[path]: firebase.firestore.FieldValue.delete()});
+  async removeUsage(organizationId: string, accountId: string, connector: string, usageKey: string): Promise<void> {
+    const pathUsageKey = ['connections', accountId, 'usage', connector, usageKey].join('.');
+    const pathUsageName = ['connections', accountId, 'usageNames', connector, usageKey].join('.');
+
+    await this.organizations.update(organizationId, {[pathUsageKey]: firebase.firestore.FieldValue.delete()});
+    return this.organizations.update(organizationId, {[pathUsageName]: firebase.firestore.FieldValue.delete()});
   }
 
   async addUsage(organizationId: string, accountId: string, connector: string, configType: string, usageKeys: string[], usageNames: string[]): Promise<any> {

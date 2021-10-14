@@ -1,14 +1,8 @@
-#integration-header {
-  height: 140px;
-}
-
-.integration-source-link {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-}
 
 h6 {
   margin-bottom: 24px;
+}
+
+::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
+  padding-bottom: 0px
 }

@@ -1,21 +1,38 @@
+@use '../../../theme/mixins/constants';
 @import "variables";
 
-:host {
-  z-index: 10;
-  position: relative;
-}
+/* Toolbar layout */
 
 mat-toolbar {
   background-color: rgba(0, 0, 0, 0.87);
   backdrop-filter: blur(16px);
   position: fixed;
+  z-index: 10;
 }
 
-.container {
+.toolbar-container {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  flex-direction: row;
 }
+
+.toolbar-left {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.toolbar-right {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Toolbar contents */
 
 img#logo {
   cursor: pointer;
@@ -23,62 +40,40 @@ img#logo {
   width: 107px;
 }
 
+.nav-button {
+  box-sizing: border-box;
+  color: white;
 
-ul {
-  display: flex;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-
-  > * {
-    display: flex;
-  }
-
-  > * + * {
-    margin-inline-start: 24px;
+  &:hover {
+    color: mat-color($app-primary, 500);
+    border: 1px solid mat-color($app-primary, 500);
+    border-radius: 100%;
   }
 }
 
-.banner {
-  position: fixed;
-  top: 64px;
-  width: 100%;
-  height: 42px;
-  font-size: 16px;
-  font-weight: 300;
-  background-color: mat-color($mat-red, 600) !important;
+/* Sidenav toggle button */
+
+.sidenav-button {
+  display: none;
   color: white;
-  border-bottom: 1px solid black;
+  font-size: 18px;
+  margin-right: 16px;
+
+  &:hover {
+    color: mat-color($app-primary, 500) !important;
+    border: 1px solid mat-color($app-primary, 500);
+    border-radius: 100%;
+  }
 }
 
-.banner-height {
-  height: 42px;
+@media (max-width: constants.$medium-breakpoint-width) {
+  .sidenav-button {
+    display: block;
+  }
 }
 
-.banner-icon {
+.sidenav-open {
   color: white;
-  font-size: 22px;
-  margin-right: 12px;
-}
-
-.banner-link {
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.banner-separator {
-  margin-left: 12px;
-  margin-right: 12px;
-}
-
-.banner-separator-right {
-  margin-right: 12px;
-}
-
-.banner-nav {
-  cursor: pointer;
-}
-
-.banner-nav-placeholder {
-  width: 32px;
+  border: 1px solid white;
+  border-radius: 100%;
 }

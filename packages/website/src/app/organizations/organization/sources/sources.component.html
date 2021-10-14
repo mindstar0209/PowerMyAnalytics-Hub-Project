@@ -1,0 +1,183 @@
+<ng-container *transloco="let t; read: 'organizations.organization.sources'">
+  <app-page-title *ngIf="!isShowingAccountDetail" [title]="t('title')" [icon]="'layers'"></app-page-title>
+  <app-page-header *ngIf="!isShowingAccountDetail" [page]="'sources'"></app-page-header>
+
+  <div class="container-vertical">
+    <!-- Account usage detail -->
+    <app-account-detail *ngIf="isSourcesLoaded && isShowingAccountDetail"
+                        [account]="account"
+                        [accountUsageKey]="accountUsageKey"
+                        (toggleAccountDetail)="toggleAccountDetail($event)">
+    </app-account-detail>
+
+    <!-- Accounts list -->
+    <ng-container *ngIf="!isShowingAccountDetail">
+      <!-- Filter accounts and add account -->
+      <div class="flex-row-between flex-row-align-center list-header">
+        <div class="flex-row-start flex-row-align-center">
+          <span class="list-title color-info">{{ t('accountList') }}</span>
+        </div>
+
+        <div class="flex-row-start flex-row-align-center filter-input-font">
+          <!-- Filter on search string -->
+          <mat-form-field appearance="outline" class="filter-input list-header-element">
+            <mat-label>{{ t('filterSearch') }}</mat-label>
+            <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()"/>
+
+            <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                    (click)="filterSearch = ''; updateDataSource()">
+              <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+            </button>
+            <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+              <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+            </button>
+          </mat-form-field>
+
+          <!-- Filter on connector type -->
+          <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element"
+                          *ngIf="connectors$ | async as connectors">
+            <mat-label>{{ t('filterConnector') }}</mat-label>
+            <mat-select [(ngModel)]="filterConnectorType"
+                        (selectionChange)="filterConnectorType = $event.value; updateDataSource()">
+              <mat-option [value]="''">ALL</mat-option>
+              <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
+                {{ connector.title }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Add account -->
+          <button mat-flat-button class="button-standard button-large" (click)="addAccount()">
+            <mat-icon class="button-icon">add</mat-icon>
+            {{ t('addAccount') }}</button>
+        </div>
+      </div>
+
+      <!-- Loading sources data -->
+      <mat-progress-bar *ngIf="!isSourcesLoaded" mode="indeterminate"></mat-progress-bar>
+
+      <!-- Accounts table -->
+      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+        <!-- Account -->
+        <ng-container matColumnDef="connections">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.connections') }}</th>
+          <td *matCellDef="let account" mat-cell>
+
+            <div class="account">
+              <!-- Account connector logos (from usage)-->
+              <ng-container *ngIf="account.connectors.length > 0">
+                <div *ngIf="connectors$ | async as connectors" class="connector-logos">
+                  <app-picture *ngFor="let connector of account.connectors; index as i" class="connector-logo"
+                               [formats]="['png']"
+                               [alt]="connectors.entities[connector]?.title"
+                               [matTooltip]="connectors.entities[connector]?.title"
+                               [matTooltipClass]="'explanation-tooltip'"
+                               [srcset]="connectors.entities[connector]?.logoPath"
+                               [encapsulate]="'height'"
+                               [style.left.px]="-15 * i"></app-picture>
+                </div>
+              </ng-container>
+
+              <!-- Account provider logo (when there is no usage) -->
+              <ng-container *ngIf="account.connectors.length == 0">
+                <div *ngIf="providersState$ | async as providers" class="connector-logos">
+                  <app-picture *ngIf="providers.isInitialized" class="connector-logo"
+                               [formats]="['png']"
+                               [alt]="providers.entities[account.provider].title"
+                               [matTooltip]="providers.entities[account.provider].title"
+                               [matTooltipClass]="'explanation-tooltip'"
+                               [srcset]="providers.entities[account.provider].logoPath"
+                               [encapsulate]="'height'"></app-picture>
+                </div>
+              </ng-container>
+
+              <!-- Account user data {{account.id}} -->
+              <div class="user-cell">
+                <app-table-user-cell [userData]="account.data"></app-table-user-cell>
+                <mat-icon fontSet="material-icons-outlined" class="error-icon"
+                          *ngIf="account.isError"
+                          [matTooltip]="'organizations.organization.sources.actions.refresh' | transloco"
+                          [matTooltipPosition]="'right'"
+                          [matTooltipClass]="'explanation-tooltip'">warning
+                </mat-icon>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Last used -->
+        <ng-container matColumnDef="lastUsed">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.lastUsed') }}</th>
+          <td *matCellDef="let account" mat-cell>
+            <span>{{ account.lastUsed | date }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Empty column, used to control spacing of other columns -->
+        <ng-container matColumnDef="empty">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let account" mat-cell>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
+          <td *matCellDef="let account" mat-cell>
+            <!-- View logs -->
+            <button mat-icon-button
+                    [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'" [routerLink]=""
+                    [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"
+                    (click)="$event.stopPropagation()">
+              <mat-icon fontSet="material-icons-outlined">description</mat-icon>
+            </button>
+
+            <!-- Refresh access token -->
+            <button mat-icon-button color="primary"
+                    *ngIf="account.data.isTokenValid === false"
+                    [matTooltip]="t('actions.refreshClick')" [matTooltipClass]="'explanation-tooltip'"
+                    (click)="refreshToken(account.provider); $event.stopPropagation()">
+              <mat-icon fontSet="material-icons-outlined">cached</mat-icon>
+            </button>
+
+            <!-- Disconnect -->
+            <button mat-icon-button color="warn"
+                    [matTooltip]="t('actions.disconnect')" [matTooltipClass]="'explanation-tooltip'"
+                    (click)="removeAccount(account, t('removeAccountConfirm', {name: account.data.displayName})); $event.stopPropagation()">
+              <mat-icon fontSet="material-icons-outlined">logout</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <!-- Sub-account row contains another table -->
+        <ng-container matColumnDef="subaccounts">
+          <td mat-cell *matCellDef="let account" [attr.colspan]="displayedColumns.length">
+            <app-accounts *ngIf="account.usageDetail.length > 0"
+                          [usage]="account.usageDetail"
+                          [isMultipleConnectors]="account.connectors.length > 1"
+                          (toggleAccountDetail)="toggleAccountDetail($event)"></app-accounts>
+          </td>
+        </ng-container>
+
+        <!-- Row definitions -->
+        <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-columns"></tr>
+
+        <tr mat-row *matRowDef="let account; columns: displayedColumns;"
+            class="account-row"
+            [class.account-row-error]="account.isError"
+            [class.account-row-error-subaccounts]="account.usageDetail.length > 0"></tr>
+
+        <tr mat-row *matRowDef="let account; columns: ['subaccounts']"
+            [class.subaccount-row-empty]="account.usageDetail.length == 0"
+            [class.subaccount-row-error]="account.isError"></tr>
+      </table>
+
+      <div *ngIf="dataSource.data.length == 0" class="account-list-empty color-nav">
+        {{ t('noAccountsFound') }}
+      </div>
+    </ng-container>
+
+    <!-- Paginator should remain on the page even when showing account detail so it retains its state -->
+    <mat-paginator [pageSizeOptions]="[10, 20, 50]" [class.hidden]="isShowingAccountDetail || dataSource.data.length == 0"></mat-paginator>
+  </div>
+</ng-container>

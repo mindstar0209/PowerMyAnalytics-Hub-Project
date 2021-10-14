@@ -6,12 +6,12 @@
   padding: 0;
 }
 
-td {
-  padding: 10px 24px !important;
+td.mat-column-type {
+  padding-right: 24px !important;
 }
 
-.date-column {
-  min-width: 165px;
+td.mat-column-createdAt {
+  min-width: 170px;
 }
 
 #logs-table {

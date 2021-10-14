@@ -35,18 +35,6 @@ const routes: Routes = [
     data: {authGuardPipe: redirectUnauthorizedToLogin}
   },
   {
-    path: 'products',
-    loadChildren: () => import('./products/products.module').then(mod => mod.ProductsModule)
-  },
-  {
-    path: 'plans',
-    loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule)
-  },
-  {
-    path: 'profile',
-    loadChildren: () => import('./profile/profile.module').then(mod => mod.ProfileModule)
-  },
-  {
     path: 'resources',
     loadChildren: () => import('./resources/resources.module').then(mod => mod.ResourcesModule)
   },

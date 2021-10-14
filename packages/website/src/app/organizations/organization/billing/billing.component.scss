@@ -1,10 +1,16 @@
 @import "variables";
 
-.nav-button {
-  align-self: flex-start;
-  margin-left: 12px;
+.billing-button-group {
+  position: relative;
+  top: -60px;
+  margin-right: 32px;
 }
 
-.nav-active {
-  border: 1px solid mat-color($app-primary, 500) !important;
+.billing-button {
+  border-color: $color-blue;
+}
+
+.billing-button-active {
+  color: white;
+  background-color: $color-blue;
 }

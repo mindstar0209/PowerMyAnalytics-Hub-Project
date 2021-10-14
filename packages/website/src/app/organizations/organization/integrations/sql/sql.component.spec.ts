@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { SqlComponent } from './sql.component';
+import {SqlComponent} from './sql.component';
 
 describe('SqlComponent', () => {
   let component: SqlComponent;
@@ -8,9 +8,9 @@ describe('SqlComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SqlComponent ]
+      declarations: [SqlComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

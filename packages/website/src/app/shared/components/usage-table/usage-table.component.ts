@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Input, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, EventEmitter, Input, Output, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {Select, Store} from '@ngxs/store';
@@ -31,6 +31,8 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
 
   private usageValue: ConnectorUsage[] = [];
 
+  usageSelected: any[] = [];
+
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -49,6 +51,8 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
   }
 
   @Input() isBackfillAllowed = false;
+  @Input() isSelectionAllowed = false;
+  @Output() selectUsage: EventEmitter<any> = new EventEmitter();
 
   ngAfterViewInit() {
     this.updateDataSource();
@@ -98,6 +102,16 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     const translation = this.transloco.translate(translationPath, usage);
 
     return this.snackBar.open(translation, null, {duration: 3000});
+  }
+
+  checkUsage(isChecked: boolean, accountId: string, type: string, usageKey: string) {
+    if (isChecked) {
+      this.usageSelected.push({accountId, type, usageKey});
+    } else {
+      this.usageSelected = this.usageSelected.filter(u => u.accountId !== accountId && u.connctor !== type && u.usageKey !== usageKey);
+    }
+
+    this.selectUsage.emit(this.usageSelected);
   }
 
   private handleUsageRemovalError(e: Error) {

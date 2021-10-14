@@ -7,7 +7,6 @@
   box-sizing: border-box;
   margin: auto;
   padding: 0 32px;
-  padding-top: 100px;
 }
 
 #header {
@@ -30,7 +29,7 @@
   border: 1px solid black;
   padding: 4px;
   height: 24px;
-  width: 300px; 
+  width: 300px;
 }
 
 .action-button {
@@ -126,10 +125,6 @@ textarea {
 
 .action-edit {
   color: mat-color($app-primary, 700);
-}
-
-.action-delete {
-  color: black;
 }
 
 mat-form-field {

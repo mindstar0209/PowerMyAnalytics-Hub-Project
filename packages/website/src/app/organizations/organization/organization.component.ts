@@ -75,15 +75,15 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
         const content = translation.content;
 
         const actions = [{
-            primary: true,
-            value: 'ok',
-            callback: () => {
-              dialogRef.close();
-            }
-          }];
+          primary: true,
+          value: 'ok',
+          callback: () => {
+            dialogRef.close();
+          }
+        }];
 
         const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-          data: { title, content, actions }
+          data: {title, content, actions}
         });
       }),
       takeUntil(this.ngUnsubscribe)

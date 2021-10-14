@@ -1,10 +1,9 @@
 @import "variables";
 @import "breakpoints";
 
-
 ::ng-deep .provider-dialog mat-dialog-container {
   overflow: initial;
-  background-color: mat-color($mat-blue-gray, 50);
+  background-color: white;
 
   @include media-breakpoint-down(sm) {
     transform: none;
@@ -15,11 +14,6 @@
     height: 100vh;
     border-radius: 0;
     top: 0;
-
-    #logo {
-      position: initial;
-      margin-top: -44px;
-    }
   }
 }
 
@@ -27,9 +21,7 @@
   min-width: 60px;
   background-color: #FFF;
   border-radius: 100%;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.08);
-  margin-top: calc(-24px - 60px);
-  position: absolute;
+  box-shadow: 3px 3px 6px lightgray;
   width: 120px;
   height: 120px;
   align-items: center;
@@ -37,13 +29,22 @@
   display: flex;
 }
 
+.dialog-header {
+  width: 100%;
+}
+
+.logo-pma {
+  width: 300px;
+  margin-bottom: 32px;
+  align-self: flex-start;
+}
 
 :host::ng-deep app-picture img {
   height: 60px !important;
 }
 
 #title {
-  margin: 24px 0 48px;
+  margin: 12px;
   display: flex;
   flex-direction: column;
   font-family: 'Product Sans', Roboto, sans-serif;
@@ -55,7 +56,7 @@
   }
 
   strong {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   span {
@@ -68,7 +69,18 @@ app-provider-accounts {
   border-radius: 8px;
 }
 
-.add-account {
-  margin-bottom: 8px;
-  align-self: flex-end;
+#img-analytics {
+  width: 100%;
+  margin: 32px -24px -24px -24px;
+}
+
+.subtitle-choose {
+  font-size: 24px;
+  font-weight: 500;
+  margin: 32px 0 6px 0;
+}
+
+.subtitle-pma {
+  font-size: 18px;
+  margin-bottom: 32px;
 }

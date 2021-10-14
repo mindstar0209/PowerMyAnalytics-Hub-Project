@@ -1,6 +1,6 @@
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {UserRole} from '@pma/shared/types/user';
-import {OrganizationBillingDetails, OrganizationSQLDatabase, OrganizationBillingStatus} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationBillingStatus, OrganizationSQLDatabase} from '@pma/shared/types/organization';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
@@ -61,6 +61,13 @@ export class ChangeOrganizationMemberRole {
 
 export class ChangeOrganizationBillingCode {
   static readonly type = '[Organizations] Change Billing Code';
+
+  constructor(public planCode: string) {
+  }
+}
+
+export class ChangePlanAndExtendTrial {
+  static readonly type = '[Organizations] Change Plan And Extend Trial';
 
   constructor(public planCode: string) {
   }
@@ -167,6 +174,13 @@ export class UpdateSQLDatabaseDetails {
 
 export class UpdateSQLDatabaseUsage {
   static readonly type = '[Organizations] Update SQL Database Usage';
+
+  constructor(public usage: any) {
+  }
+}
+
+export class RemoveSQLDatabaseUsage {
+  static readonly type = '[Organizations] Remove SQL Database Usage';
 
   constructor(public usage: any) {
   }

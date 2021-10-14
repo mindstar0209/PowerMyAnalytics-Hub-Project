@@ -38,7 +38,7 @@
       <td *matCellDef="let imp" mat-cell>{{ offsetLabel(imp.settings.timeOffset) }}</td>
     </ng-container>
 
-    <!-- Progress Column -->
+    <!-- Created Column -->
     <ng-container matColumnDef="createdAt">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('createdAt') }}</th>
       <td *matCellDef="let log" mat-cell>{{log.createdAt | date }}</td>
@@ -48,41 +48,49 @@
     <ng-container matColumnDef="actions">
       <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
       <td *matCellDef="let imp" mat-cell>
-        <!-- View GA View Button -->
-        <button (click)="openGAView(imp)" [matTooltip]="t('actions.openGAView')" mat-icon-button>
-          <app-icon [name]="'google-analytics'"></app-icon>
-        </button>
+        <div class="flex-row-start-nowrap flex-row-align-center">
+          <!-- View GA View Button -->
+          <button (click)="openGAView(imp)" [matTooltip]="t('actions.openGAView')"
+                  [matTooltipClass]="'explanation-tooltip'" mat-icon-button>
+            <app-icon [name]="'google-analytics'" class="icon-offset"></app-icon>
+          </button>
 
-        <!-- View GA Dataset Button -->
-        <button (click)="openGADataSource(imp)" [matTooltip]="t('actions.openGADataSource')" mat-icon-button>
-          <fa-icon [icon]="['fas', 'database']"></fa-icon>
-        </button>
+          <!-- View GA Dataset Button -->
+          <button (click)="openGADataSource(imp)" [matTooltip]="t('actions.openGADataSource')"
+                  [matTooltipClass]="'explanation-tooltip'" mat-icon-button>
+            <mat-icon fontSet="material-icons-outlined">analytics</mat-icon>
+          </button>
 
-        <!-- Backfill import -->
-        <button [matMenuTriggerFor]="backfillMenu" [matTooltip]="t('actions.backfillImport')" mat-icon-button>
-          <fa-icon [icon]="['fas', 'cloud-upload']"></fa-icon>
-        </button>
-        <mat-menu #backfillMenu="matMenu" xPosition="before">
-          <app-backfill-menu [accountId]="imp.ga.accountId" [connector]="imp.connector.type"
-                             [importId]="imp.id"></app-backfill-menu>
-        </mat-menu>
+          <!-- Backfill import -->
+          <button [matMenuTriggerFor]="backfillMenu" [matTooltip]="t('actions.backfillImport')"
+                  [matTooltipClass]="'explanation-tooltip'" mat-icon-button>
+            <mat-icon class="button-icon">cloud_upload</mat-icon>
+          </button>
+          <mat-menu #backfillMenu="matMenu" xPosition="before">
+            <app-backfill-menu [accountId]="imp.ga.accountId" [connector]="imp.connector.type"
+                               [importId]="imp.id"></app-backfill-menu>
+          </mat-menu>
 
-        <!-- View Logs Button -->
-        <button [matTooltip]="'actions.viewLogs' | transloco" [queryParamsHandling]="'merge'"
-                [queryParams]="{'logs': 'gaImports/' + imp.id}" [routerLink]="" mat-icon-button>
-          <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
-        </button>
+          <!-- View Logs Button -->
+          <button [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"
+                  [queryParamsHandling]="'merge'"
+                  [queryParams]="{'logs': 'gaImports/' + imp.id}" [routerLink]="" mat-icon-button>
+            <mat-icon fontSet="material-icons-outlined">description</mat-icon>
+          </button>
 
-        <!-- Edit Button -->
-        <button [matTooltip]="t('actions.edit')" [queryParams]="{'importId': imp.id}"
-                [routerLink]="" mat-icon-button>
-          <fa-icon [icon]="['fas', 'edit']"></fa-icon>
-        </button>
+          <!-- Edit Button -->
+          <button [matTooltip]="t('actions.edit')" [matTooltipClass]="'explanation-tooltip'"
+                  [queryParams]="{'importId': imp.id}"
+                  [routerLink]="" mat-icon-button>
+            <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
+          </button>
 
-        <!-- Remove Button -->
-        <button (click)="remove(imp.id)" [matTooltip]="t('actions.remove')" color="warn" mat-icon-button>
-          <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-        </button>
+          <!-- Remove Button -->
+          <button (click)="remove(imp.id)" [matTooltip]="t('actions.remove')" [matTooltipClass]="'explanation-tooltip'"
+                  color="warn" mat-icon-button>
+            <mat-icon fontSet="material-icons">delete</mat-icon>
+          </button>
+        </div>
       </td>
     </ng-container>
 

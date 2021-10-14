@@ -6,16 +6,14 @@ import {combineLatest, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel} from '@pma/shared/types/user';
-import {OrganizationModel, OrganizationModelBilling, OrganizationBillingDetails} from '@pma/shared/types/organization';
-import {UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {OrganizationBillingDetails, OrganizationModel, OrganizationModelBilling} from '@pma/shared/types/organization';
+import {CollectInvoices, FetchOrganizationBillingUrl, RemovePaymentMethod, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {FetchOrganizationBillingUrl, ReactivateSubscription, RemovePaymentMethod, CollectInvoices} from '@store/organizations/organizations.actions';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-import {toShortISO} from '@pma/shared/utils/date/date';
 
 @Component({
   selector: 'app-billing-details',
@@ -119,29 +117,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
   }
 
-  canReactivate(organization: OrganizationModel): boolean {
-    if (!this.isBillingCancelled(organization.billing)) {
-      return false;
-    }
-
-    // A cancelled subscription can be reactivated when it was 'live' and a payment method exists
-    if (organization.billing.paymentMethod) {
-      return true;
-    }
-
-    // A cancelled subscription can be reactivated when it was cancelled during 'trial'
-    if (organization.billing.lastBilling.date && toShortISO(organization.billing.lastBilling.date) === toShortISO(organization.createdAt)) {
-      return true;
-    }
-
-    return false;
-  }
-
-  navigateBillingExplain() {
-    // console.log('Route parent:', this.route.parent.parent.url);
-    this.router.navigate(['explain'], {relativeTo: this.route.parent.parent});
-  }
-
   removePaymentMethod(title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
@@ -180,28 +155,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
         this.snackBar.open(messageNotify, null, {
           duration: 5000
         });
-      }),
-      catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-    ).subscribe();
-  }
-
-  reactivateSubscription(title: string, message: string = '') {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
-
-    dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(ReactivateSubscription)),
-      tap(() => {
-        // Notify user of change
-        const messageNotify = this.transloco.translate(this.translationPathRoot + 'reactivated');
-        this.snackBar.open(messageNotify, null, {
-          duration: 5000
-        });
-
-        this.form.reset();
       }),
       catchError(this.handleError.bind(this)),
       tap(() => dialogRef.close()),

@@ -1,4 +1,3 @@
-
 export class StreamEmailTemplates {
   static readonly type = '[Emails] Stream Email Templates';
 }

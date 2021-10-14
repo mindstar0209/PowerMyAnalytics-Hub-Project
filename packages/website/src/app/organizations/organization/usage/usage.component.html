@@ -1,24 +1,24 @@
-<div class="container-vertical">
-  <h6>
-    {{'organizations.organization.tabs.usage.title' | transloco}}
-    <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
-             [matTooltip]="'organizations.organization.usage.description' | transloco"></fa-icon>
-    <button *ngIf="organization$ | async as organization" [matTooltip]="'actions.viewLogs' | transloco"
+<ng-container *transloco="let t; read: 'organizations.organization.usage'">
+  <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'data_usage'"></app-page-title>
+
+  <div class="container-vertical">
+    <button *ngIf="organization$ | async as organization"
+            [matTooltip]="'actions.viewLogs' | transloco"
+            [matTooltipClass]="'explanation-tooltip'"
             [queryParamsHandling]="'merge'"
             [queryParams]="{'logs': 'organizations/' + organization.id}" [routerLink]="" id="logs"
             mat-button>
-      <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
+      <mat-icon fontSet="material-icons-outlined">description</mat-icon>
     </button>
-  </h6>
 
-  <div *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
-    <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
-      <app-usage-table [usage]="usage$ | async" [isBackfillAllowed]="true"></app-usage-table>
-    </ng-container>
+    <div *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
+      <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
+        <app-usage-table [usage]="usage$ | async" [isBackfillAllowed]="true"></app-usage-table>
+      </ng-container>
+    </div>
+
+    <ng-template #loadingConnectors>
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
   </div>
-
-  <ng-template #loadingConnectors>
-    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-  </ng-template>
-</div>
+</ng-container>

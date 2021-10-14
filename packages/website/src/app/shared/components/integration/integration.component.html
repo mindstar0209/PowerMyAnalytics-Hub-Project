@@ -1,60 +1,36 @@
-<ng-container *ngIf="integration && integration.status">
-  <ng-container *transloco="let t; read: 'organizations.organization.integrations'">
+<ng-container *transloco="let t; read: 'organizations.organization.integrations.status'">
+  <!-- Things to show in the page title area -->
+  <div *ngIf="layout == 'title'" class="flex-row-start flex-row-align-center">
+    <!-- Enable/disable integration -->
+    <mat-slide-toggle color="primary"
+                      (change)="integrationSetStatusSlider($event)"
+                      [disabled]="integrationStatus == 'none'"></mat-slide-toggle>
 
-    <mat-card id="integration-status">
-      <mat-card-content>
-        <div class="flex-row-start flex-row-align-center">
-          <!-- Integration status -->
-          <p class="integration-status-leftside flex-row-start flex-row-align-center">
-            <strong class="integration-property">{{ t('status') }}:</strong>
+    <div class="integration-message color-info">
+      {{ 'organizations.organization.billing.status.integration.' + integrationStatus | transloco }}
+    </div>
+  </div>
 
-            <!-- Enable/disable integration with slider -->
-            <mat-slide-toggle color="primary"
-              [(ngModel)]="integrationEnabled"
-              (click)="integrationSetStatusSlider($event)"></mat-slide-toggle>
+  <!-- Things to show below the page header area -->
+  <div class="integration-message-container"
+       *ngIf="layout == 'below' && (integrationMessage !== '' || (isTrialPeriod && integrationStatus == 'trial'))">
+    <div class="flex-row-start flex-row-align-center">
+      <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
 
-            <strong class="slider-margin">{{ 'organizations.organization.billing.status.' + integration.status | transloco }}</strong>
+      <!-- Message -->
+      <div class="integration-message color-info">
+        <span *ngIf="integrationMessage !== ''">{{integrationMessage}}</span>
+        <ng-container *ngIf="integrationMessagePricing">
+          <span>&nbsp;See pricing on my&nbsp;</span>
+          <a [routerLink]="['/organizations', organizationId, 'billing', 'plans']">Billing Page</a>
+        </ng-container>
 
-            <!-- Enable/disable integration with buttons 
-            <ng-container *ngIf="integration.status === 'trial' || integration.status === 'live'">
-              <button mat-flat-button class="integration-action-button" color="warn"
-                (click)="integrationSetStatus('paused', 'actionPauseConfirm', 'actionPaused')">
-                {{ t('actionPause') | uppercase }}
-              </button>
-            </ng-container>
-
-            <ng-container *ngIf="integration.status === 'paused'">
-              <button mat-flat-button class="integration-action-button" color="primary"
-                (click)="integrationSetStatus('live', 'actionResumeConfirm', 'actionResumed', 'actionResumeBilling')">
-                {{ t('actionResume') | uppercase }}
-              </button>
-            </ng-container>
-            -->
-          </p>
-
-          <!-- Used last -->
-          <p class="flex-row-start flex-row-align-center">
-            <strong class="integration-property">{{ t('usedFirst') }}:</strong>
-            <span>{{ integration.usedFirst | date }}</span>
-          </p>
-        </div>
-
-        <div class="flex-row-start flex-row-align-center">
-          <!-- Trial period info -->
-          <p *ngIf="!isTrialPeriod" class="integration-status-leftside">&nbsp;</p>
-          <p *ngIf="isTrialPeriod" class="integration-status-leftside flex-row-start flex-row-align-center">
-            <strong class="integration-property">{{ t('trialEnd') }}:</strong>
-            <span>{{ trialEndDate | date }}</span>
-            <span>&nbsp;({{ trialDaysRemaining }} {{ t('trialDaysRemaining') }})</span>
-          </p>
-
-          <!-- Used last -->
-          <p class="flex-row-start flex-row-align-center">
-            <strong class="integration-property">{{ t('usedLast') }}:</strong>
-            <span>{{ integration.usedLast | date }}</span>
-          </p>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </ng-container>
+        <ng-container *ngIf="isTrialPeriod && integrationStatus == 'trial'">
+          <span>{{ t('trialEnd') }}</span>
+          <span>:&nbsp;&nbsp;{{ trialEndDate | date }}&nbsp;&nbsp;</span>
+          <span>({{ trialDaysRemaining }} {{ t('trialDaysRemaining') }})</span>
+        </ng-container>
+      </div>
+    </div>
+  </div>
 </ng-container>

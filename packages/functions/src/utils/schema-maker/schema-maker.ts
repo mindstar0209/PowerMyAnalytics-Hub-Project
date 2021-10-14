@@ -291,7 +291,7 @@ export class ConnectorSchema {
       {
         name: 'year',
         label: 'Year',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y')`,
+        formula: `TODATE(${dateColumn}, '%Y')`,
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
@@ -313,7 +313,7 @@ export class ConnectorSchema {
       {
         name: 'month',
         label: 'Year Month',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y%m')`,
+        formula: `TODATE(${dateColumn}, '%Y%m')`,
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
@@ -346,7 +346,7 @@ export class ConnectorSchema {
       {
         name: 'month_only',
         label: 'Month',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%m')`,
+        formula: `TODATE(${dateColumn}, '%m')`,
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
@@ -368,7 +368,7 @@ export class ConnectorSchema {
       {
         name: 'month_day',
         label: 'Month Day',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%m%d')`,
+        formula: `TODATE(${dateColumn}, '%m%d')`,
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
@@ -390,7 +390,7 @@ export class ConnectorSchema {
       {
         name: 'day_of_month',
         label: 'Day Of Month',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%d')`,
+        formula: `TODATE(${dateColumn}, '%d')`,
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
@@ -409,7 +409,7 @@ export class ConnectorSchema {
         {
           name: 'date_actual',
           label: 'Date',
-          formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%Y%m%d')`,
+          formula: `TODATE(${dateColumn}, '%Y%m%d')`,
           dataType: 'STRING',
           semantics: {
             conceptType: 'DIMENSION',
@@ -420,7 +420,7 @@ export class ConnectorSchema {
         {
           name: 'hour',
           label: 'Hour',
-          formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%H')`,
+          formula: `TODATE(${dateColumn}, '%H')`,
           dataType: 'STRING',
           semantics: {
             conceptType: 'DIMENSION',

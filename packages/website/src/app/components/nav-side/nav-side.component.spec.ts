@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { NavSideComponent } from './nav-side.component';
+import {NavSideComponent} from './nav-side.component';
 
 describe('NavSideComponent', () => {
   let component: NavSideComponent;
@@ -8,9 +8,9 @@ describe('NavSideComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ NavSideComponent ]
+      declarations: [NavSideComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

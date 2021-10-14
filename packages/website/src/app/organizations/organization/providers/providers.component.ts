@@ -6,10 +6,10 @@ import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {ProvidersStateModel} from '@store/providers/providers.state';
-import {Observable, combineLatest} from 'rxjs';
-import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/operators';
+import {combineLatest, Observable} from 'rxjs';
+import {distinctUntilChanged, filter, first, takeUntil, tap} from 'rxjs/operators';
 import {ConnectorProviderModel, ProviderType} from '@pma/shared/types/connector-provider';
-import {OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
+import {OrganizationModel} from '@pma/shared/types/organization';
 import {RedirectThirdParty} from '@store/auth/auth.actions';
 import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@store/providers/providers.actions';
 import {ProviderCredentialsDialogComponent} from './components/provider-credentials-dialog/provider-credentials-dialog.component';
@@ -242,7 +242,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
 
           // Show account-added dialog where user can choose what to do next
           const dialogRef = this.dialog.open(ProviderAccountAddedComponent, {
-            data: {  account: accountAdded },
+            data: {account: accountAdded},
             panelClass: ['account-added-dialog'],
             maxWidth: '100vw' // This must be applied directly, not via dialog class
           });

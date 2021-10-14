@@ -33,7 +33,8 @@
 
   <!-- Status: Live, Paused, Expired, Unpaid, Dunning -->
 
-  <ng-container *ngIf="(billing.status == 'live' || billing.status == 'paused' || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
+  <ng-container
+    *ngIf="(billing.status == 'live' || billing.status == 'paused' || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
     <div class="flex-row-between" [class.widget-margin]="!isBillingRoute">
       <!-- Left side -->
       <div>
@@ -74,7 +75,7 @@
       <div *ngIf="isBillingRoute">
         <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
           <img alt="Explain billing" src="assets/images/billing-explain.png" width="100">
-          <br />
+          <br/>
           <button mat-stroked-button class="button-standard-stroked"
                   [routerLink]="['/organizations', organizationId, 'billing', 'explain']">{{ t('explain') }}</button>
         </ng-container>

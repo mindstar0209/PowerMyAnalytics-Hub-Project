@@ -1,20 +1,21 @@
-<div class="app-container" *ngIf="{isScreenSmall: isScreenSmall$ | async} as context" [class.is-small-screen]="context.isScreenSmall">
+<div class="app-container" *ngIf="{isScreenSmall: isScreenSmall$ | async} as context"
+     [class.is-small-screen]="context.isScreenSmall">
 
   <!-- Header -->
   <app-nav *ngIf="(isIframe$ | async) === false"
-    [isSidenavOpen]="isSidenavOpen"
-    [isLoginRoute]="isLoginRoute"
-    (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
+           [isSidenavOpen]="isSidenavOpen"
+           [isLoginRoute]="isLoginRoute"
+           (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
 
   <mat-sidenav-container class="sidenav-container" autosize>
     <!-- Sidenav -->
     <mat-sidenav #sidenav
-      [opened]="context.isScreenSmall === false && !isLoginRoute"
-      [mode]="context.isScreenSmall ? 'over' : 'side'"
-      [fixedInViewport]="context.isScreenSmall"
-      [fixedTopGap]="64"
-      (openedChange)="sidenavOpenChanged($event)">
-   
+                 [opened]="context.isScreenSmall === false && !isLoginRoute"
+                 [mode]="context.isScreenSmall ? 'over' : 'side'"
+                 [fixedInViewport]="context.isScreenSmall"
+                 [fixedTopGap]="64"
+                 (openedChange)="sidenavOpenChanged($event)">
+
       <app-nav-side [params]="params"></app-nav-side>
     </mat-sidenav>
 

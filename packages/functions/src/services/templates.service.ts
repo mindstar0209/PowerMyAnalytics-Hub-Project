@@ -21,7 +21,7 @@ export class TemplatesService {
     }
 
     return query.docs.map(doc => {
-      return { id: doc.id, ...doc.data() } as TemplateModel;
+      return {id: doc.id, ...doc.data()} as TemplateModel;
     });
   }
 }

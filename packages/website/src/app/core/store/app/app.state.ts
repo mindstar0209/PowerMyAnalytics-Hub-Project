@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {Action, State, StateContext} from '@ngxs/store';
-import {DisplayError, FetchPricingInfo, ResetError, StartLoading, StopLoading, SetIframe} from '@store/app/app.actions';
+import {DisplayError, FetchPricingInfo, ResetError, SetIframe, StartLoading, StopLoading} from '@store/app/app.actions';
 import {SubscriptionPlan} from '@pma/shared/types/organization';
 import {PricingService} from '@core/services/pricing/pricing.service';
 

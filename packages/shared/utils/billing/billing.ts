@@ -126,7 +126,7 @@ export function calculateBillingEstimate(estimateInput: any, pricing: PricingInt
   pricing.plans.forEach((plan: SubscriptionPlan) => {
     const planIsYearly = estimateInput.planIsYearly;
     const planCode = plan.monthlyCode;
-    
+
     // Set plan addon limits, using -1 to mean unlimited
     const planLimits = {
       accounts: plan.accounts || 0,

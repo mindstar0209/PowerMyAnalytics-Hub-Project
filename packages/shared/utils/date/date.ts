@@ -19,7 +19,7 @@ export function toShortISO(date: Date | string | any, format: ShortISOFormat = '
   if (typeof date !== 'string') {
     if (date instanceof Date) {
       dateString = date.toISOString();
-    } else if(date._isAMomentObject) {
+    } else if (date._isAMomentObject) {
       dateString = date.format();
     } else {
       throw new Error('toShortISO date is not a Date object');

@@ -6,7 +6,6 @@ import {HttpErrorsService} from '@core/services/http-errors/http-errors.service'
 import {TranslocoService} from '@ngneat/transloco';
 import {Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {CustomValidators} from '@shared/utils/custom-validators';
 import {InviteOrganizationMember} from '@store/organizations/organizations.actions';
 import {takeUntil, tap} from 'rxjs/operators';
 import {UserRole} from '@pma/shared/types/user';

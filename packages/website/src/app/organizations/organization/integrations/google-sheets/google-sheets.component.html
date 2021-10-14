@@ -18,7 +18,7 @@
         <!-- Filter -->
         <div class="flex-row-between flex-row-align-center list-header">
           <div class="flex-row-start flex-row-align-center">
-            <span class="list-title color-info">{{ t('reportList') }}</span> 
+            <span class="list-title color-info">{{ t('reportList') }}</span>
           </div>
 
           <div class="flex-row-start flex-row-align-center filter-input-font">
@@ -37,7 +37,8 @@
               <mat-label>{{ t('filterSearch') }}</mat-label>
               <input [(ngModel)]="filterSearch" matInput (keyup)="filterSheets()"/>
 
-              <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="filterSearch = ''; filterSheets()">
+              <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                      (click)="filterSearch = ''; filterSheets()">
                 <mat-icon fontSet="material-icons-outlined">close</mat-icon>
               </button>
               <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -47,12 +48,14 @@
 
             <!-- Open Google Sheets -->
             <button mat-flat-button class="button-standard button-large" (click)="openGoogleSheets()">
-              <mat-icon class="button-icon">open_in_new</mat-icon>{{ t('openGoogleSheets') }}</button>
+              <mat-icon class="button-icon">open_in_new</mat-icon>
+              {{ t('openGoogleSheets') }}</button>
           </div>
         </div>
 
         <!-- Sheets table -->
-        <app-sheets-table *ngIf="sheetsFiltered.length > 0" [sheets]="sheetsFiltered" platform="sheets"></app-sheets-table>
+        <app-sheets-table *ngIf="sheetsFiltered.length > 0" [sheets]="sheetsFiltered"
+                          platform="sheets"></app-sheets-table>
 
         <div *ngIf="sheetsFiltered.length == 0" class="list-empty color-nav">
           {{ t('noReportsFound') }}

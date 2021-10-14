@@ -11,7 +11,7 @@
         <div class="flex-row-between flex-row-align-center list-header">
           <div class="flex-row-start flex-row-align-center">
             <!-- Notifications count -->
-            <span class="list-title color-info">{{ t('count', {count: notificationsState.unreadCount}) }}</span> 
+            <span class="list-title color-info">{{ t('count', {count: notificationsState.unreadCount}) }}</span>
           </div>
 
           <div class="flex-row-start flex-row-align-center filter-input-font">
@@ -30,7 +30,8 @@
               <mat-label>{{ t('filterSearch') }}</mat-label>
               <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()"/>
 
-              <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="filterSearch = ''; updateDataSource()">
+              <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                      (click)="filterSearch = ''; updateDataSource()">
                 <mat-icon fontSet="material-icons-outlined">close</mat-icon>
               </button>
               <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -40,7 +41,8 @@
 
             <!-- View all notifications -->
             <button *ngIf="false" mat-flat-button class="button-standard button-large" (click)="viewAll()">
-              <mat-icon class="button-icon">open_in_new</mat-icon>{{ t('viewAll') }}</button>
+              <mat-icon class="button-icon">open_in_new</mat-icon>
+              {{ t('viewAll') }}</button>
           </div>
         </div>
 
@@ -53,14 +55,22 @@
               <td *matCellDef="let notification" mat-cell>
                 <div class="flex-row-start-nowrap flex-row-align-center">
                   <!-- Icon -->
-                  <mat-icon *ngIf="notification.type == 'announcement'" fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
-                  <mat-icon *ngIf="notification.type == 'generic'" fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
-                  <mat-icon *ngIf="isWarning(notification.type)" fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
-                  <mat-icon *ngIf="isHubMembership(notification.type)" fontSet="material-icons-outlined">groups</mat-icon>
+                  <mat-icon *ngIf="notification.type == 'announcement'" fontSet="material-icons-outlined"
+                            class="color-blue">lightbulb
+                  </mat-icon>
+                  <mat-icon *ngIf="notification.type == 'generic'" fontSet="material-icons-outlined"
+                            class="color-success">check_circle
+                  </mat-icon>
+                  <mat-icon *ngIf="isWarning(notification.type)" fontSet="material-icons-outlined" class="color-warn">
+                    warning
+                  </mat-icon>
+                  <mat-icon *ngIf="isHubMembership(notification.type)" fontSet="material-icons-outlined">groups
+                  </mat-icon>
 
                   <!-- Message -->
                   <span class="message">{{ t(notification.type + '.contents', flatten(notification)) }}</span>
-                  <a *ngIf="notification.linkUrl" href="{{ notification.linkUrl }}" class="link">{{ notification.linkTitle }}</a>
+                  <a *ngIf="notification.linkUrl" href="{{ notification.linkUrl }}"
+                     class="link">{{ notification.linkTitle }}</a>
                 </div>
               </td>
             </ng-container>
@@ -91,27 +101,27 @@
                   <span *ngIf="notification.status !== undefined">
                     {{ t('states.' + notification.type + '.' + notification.status) }}
                   </span>
-    
+
                   <ng-container *ngIf="!notification.status">
                     <ng-container *ngFor="let action of notification.actions">
-    
+
                       <!-- Button value -->
                       <ng-template #buttonTemplate>{{ t('actions.' + action.value) }}</ng-template>
-    
+
                       <!-- Primary action button -->
                       <button mat-flat-button class="button-standard"
-                            *ngIf="action.primary"
-                            (click)="dispatch(notification, action.value)">
+                              *ngIf="action.primary"
+                              (click)="dispatch(notification, action.value)">
                         <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                       </button>
-    
+
                       <!-- Secondary action button -->
                       <button mat-stroked-button class="button-standard-stroked"
                               *ngIf="!action.primary"
                               (click)="dispatch(notification, action.value)">
                         <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                       </button>
-    
+
                     </ng-container>
                   </ng-container>
                 </div>
@@ -133,4 +143,3 @@
     </ng-container>
   </div>
 </ng-container>
- 

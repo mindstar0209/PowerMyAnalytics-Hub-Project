@@ -1,6 +1,6 @@
-import {Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef} from '@angular/core';
+import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
 import {combineLatest, Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationBillingStatus, OrganizationModel, OrganizationModelIntegration} from '@pma/shared/types/organization';
@@ -10,7 +10,7 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {TranslocoService} from '@ngneat/transloco';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
+import {MatSlideToggle, MatSlideToggleChange} from '@angular/material/slide-toggle';
 
 @Component({
   selector: 'app-integration',
@@ -68,7 +68,7 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
           this.isTrialPeriod = new Date().getTime() < this.trialEndDate.getTime();
         } else {
           // Integration does not exist because a report was not created yet in the spreadsheet addon
-          this.integrationMessage = this.transloco.translate(this.translationPath  + '.trialStart', {days: this.trialDays});
+          this.integrationMessage = this.transloco.translate(this.translationPath + '.trialStart', {days: this.trialDays});
           this.integrationMessagePricing = true;
         }
 
@@ -111,9 +111,9 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
       // Disabling integration
       statusNew = 'paused';
 
-      messageConfirm = this.transloco.translate(this.translationPath  + '.actionPauseConfirm', {integrationType: integrationTypeLabel});
-      messageBilling = this.transloco.translate(this.translationPath  + '.actionPauseBilling', {integrationType: integrationTypeLabel});
-      messageNotify = this.transloco.translate(this.translationPath  + '.actionPaused', {integrationType: integrationTypeLabel});
+      messageConfirm = this.transloco.translate(this.translationPath + '.actionPauseConfirm', {integrationType: integrationTypeLabel});
+      messageBilling = this.transloco.translate(this.translationPath + '.actionPauseBilling', {integrationType: integrationTypeLabel});
+      messageNotify = this.transloco.translate(this.translationPath + '.actionPaused', {integrationType: integrationTypeLabel});
     } else {
       // Enabling integration. If the trial period is not over yet, set the status back to 'trial' instead of 'live'
       statusNew = 'live';
@@ -121,15 +121,20 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
         statusNew = 'trial';
       }
 
-      messageConfirm = this.transloco.translate(this.translationPath  + '.actionResumeConfirm', {integrationType: integrationTypeLabel});
-      messageBilling = this.transloco.translate(this.translationPath  + '.actionResumeBilling', {integrationType: integrationTypeLabel});
-      messageNotify = this.transloco.translate(this.translationPath  + '.actionResumed', {integrationType: integrationTypeLabel});
+      messageConfirm = this.transloco.translate(this.translationPath + '.actionResumeConfirm', {integrationType: integrationTypeLabel});
+      messageBilling = this.transloco.translate(this.translationPath + '.actionResumeBilling', {integrationType: integrationTypeLabel});
+      messageNotify = this.transloco.translate(this.translationPath + '.actionResumed', {integrationType: integrationTypeLabel});
     }
 
     // console.log('Trial end date, status new:', this.trialEndDate, statusNew);
 
     // Update integration if changed is confirmed
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title: messageConfirm, content: messageBilling}});
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: messageConfirm,
+        content: messageBilling
+      }
+    });
     dialogRef.componentInstance.action.pipe(
       tap(result => {
         if (!result) {

@@ -4,7 +4,7 @@ import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {isEqual, uniq, max, cloneDeep} from 'lodash';
+import {isEqual, max, uniq} from 'lodash';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
@@ -14,7 +14,7 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
-import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -200,7 +200,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
               if (connection.usageNames && connector in connection.usageNames) {
                 // console.log('Usage name type:', typeof(connection.usageNames[connector][k]));
 
-                if (typeof(connection.usageNames[connector][k]) === 'string') {
+                if (typeof (connection.usageNames[connector][k]) === 'string') {
                   usageName = connection.usageNames[connector][k];
                 } else {
                   usageName = Object.keys(connection.usageNames[connector])[0];

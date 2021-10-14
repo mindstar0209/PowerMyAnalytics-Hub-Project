@@ -40,8 +40,8 @@
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('owner') }}</th>
       <td *matCellDef="let imp" mat-cell>
         <img *ngIf="imp.ownerPhotoURL" [src]="imp.ownerPhotoURL" alt="avatar" class="auth-avatar"
-            [matTooltip]="imp.ownerDisplayName"
-            [matTooltipClass]="'explanation-tooltip'"/>
+             [matTooltip]="imp.ownerDisplayName"
+             [matTooltipClass]="'explanation-tooltip'"/>
         <span *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName != ''">{{ imp.ownerDisplayName }}</span>
         <span
           *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName == ''">{{'organizations.organization.integrations.google-sheets.user-outside-organization' | transloco}}</span>
@@ -94,10 +94,10 @@
                class="icon-sheets" src="../../../../assets/icons/excel.png">
 
           <img *ngIf="imp.platform == 'excel' && isExcelDesktop(imp)"
-                [matTooltip]="t('actions.openSheetExcelDesktop')"
-                [matTooltipClass]="'explanation-tooltip'"
-                class="icon-sheets"
-                src="../../../../assets/icons/excel-desktop.png">
+               [matTooltip]="t('actions.openSheetExcelDesktop')"
+               [matTooltipClass]="'explanation-tooltip'"
+               class="icon-sheets"
+               src="../../../../assets/icons/excel-desktop.png">
 
           <!-- View Logs Button -->
           <button mat-icon-button class="mat-icon-button mat-button-base"

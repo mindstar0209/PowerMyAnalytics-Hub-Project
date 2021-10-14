@@ -25,7 +25,7 @@ import {environment} from '../environments/environment';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
 import {NavSideComponent} from './components/nav-side/nav-side.component';
 import {MatSidenavModule} from '@angular/material/sidenav';
-import {MatListModule } from '@angular/material/list';
+import {MatListModule} from '@angular/material/list';
 
 @NgModule({
   declarations: [
@@ -54,7 +54,7 @@ import {MatListModule } from '@angular/material/list';
     MatSortModule,
     MatTooltipModule,
     ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
-    ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
+    ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
     FontAwesomeModule,
     MatSidenavModule,
     MatListModule

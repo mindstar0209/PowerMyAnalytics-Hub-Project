@@ -93,7 +93,7 @@ export interface ZohoPaymentTransaction {
   gateway_transaction_id: string;
 }
 
- export interface ZohoPaymentInvoice {
+export interface ZohoPaymentInvoice {
   date: string;
   subscription_ids: string[];
   retry_count: number;

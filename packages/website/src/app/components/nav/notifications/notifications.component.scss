@@ -3,7 +3,7 @@
 button.notifications-icon {
   color: white;
   box-sizing: border-box;
-  
+
   .badge {
     $offset: -4px;
     width: 20px;
@@ -121,7 +121,7 @@ button.notifications-icon {
   .notifications-panel {
     border-radius: 8px;
     min-width: 400px;
-  
+
     .mat-menu-content {
       padding: 0 !important;
     }

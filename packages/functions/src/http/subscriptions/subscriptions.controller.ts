@@ -70,7 +70,7 @@ export class SubscriptionsController {
 
       // event_id is not quoted so we have to pattern match to get it before is parsed as an int
       const eventId = payload.match(/"event_id":(\d+)/)[1];
-      
+
       // Track in Google Analytics
       const clientId = organization.get('trackers.ga.initialClientId');
       const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;

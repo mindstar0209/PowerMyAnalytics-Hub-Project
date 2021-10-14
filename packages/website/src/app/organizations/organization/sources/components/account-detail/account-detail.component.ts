@@ -1,9 +1,9 @@
-import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
-import {Router, ActivatedRoute} from '@angular/router';
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
-import {catchError, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationModelConnectionUsage} from '../../sources.component';
@@ -34,7 +34,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
 
   // Backfill either single sub-account or all used sub-accounts
   isMainAccount = true;
-  backfillTarget = '';
+  backfillTarget = 'main';
   backfillAllKey = 'allUsage';
 
   // Logs
@@ -55,7 +55,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.connectorUsage = this.account.usageDetail.find(u => u.usageKey === this.accountUsageKey);
-    // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage);
+    // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage, this.connectorUsage.usageName);
 
     // When this is NOT the "Main Account" then provide backfill target options
     if (this.connectorUsage.usageName) {

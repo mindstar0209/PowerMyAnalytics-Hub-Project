@@ -19,7 +19,8 @@
 
       <!-- Invite member -->
       <button mat-flat-button class="button-standard button-large" (click)="addMemberDialog()">
-        <mat-icon class="button-icon">person_add</mat-icon>{{ t('actions.invite') }}</button>
+        <mat-icon class="button-icon">person_add</mat-icon>
+        {{ t('actions.invite') }}</button>
     </div>
 
     <!-- Members table -->
@@ -53,9 +54,9 @@
           <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
           <td *matCellDef="let user" mat-cell>
             <app-member-settings (setBillingUsers)="setBillingUsers($event)"
-                                *ngIf="organization.users[user.uid] !== 'owner'"
-                                [member]="user"
-                                [organization]="organization">
+                                 *ngIf="organization.users[user.uid] !== 'owner'"
+                                 [member]="user"
+                                 [organization]="organization">
             </app-member-settings>
           </td>
         </ng-container>

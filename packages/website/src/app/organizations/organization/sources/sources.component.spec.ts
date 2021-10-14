@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SourcesComponent } from './sources.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {SourcesComponent} from './sources.component';
 
 describe('SourcesComponent', () => {
   let component: SourcesComponent;
@@ -7,9 +7,9 @@ describe('SourcesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SourcesComponent ]
+      declarations: [SourcesComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

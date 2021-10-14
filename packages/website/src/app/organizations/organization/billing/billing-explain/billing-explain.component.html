@@ -31,8 +31,13 @@
                       [class.limit-exceeded]="organization.usersData.length > planLimits.members">
                   {{ t('amountOf', {num: organization.usersData.length, limit: planLimits.members}) }}
                 </span>
-                <span *ngIf="planLimits.members > -1 && organization.usersData.length > planLimits.members && costBreakdownData && costBreakdownData.length > 0" class="limit-exceeded-note">
-                  &nbsp;&nbsp;&nbsp;({{ t('costPerUser', {cost: costBreakdownData[1].users.toFixed(2), costTotal: costBreakdownData[3].users.toFixed(2)}) }})
+                <span
+                  *ngIf="planLimits.members > -1 && organization.usersData.length > planLimits.members && costBreakdownData && costBreakdownData.length > 0"
+                  class="limit-exceeded-note">
+                  &nbsp;&nbsp;&nbsp;({{ t('costPerUser', {
+                  cost: costBreakdownData[1].users.toFixed(2),
+                  costTotal: costBreakdownData[3].users.toFixed(2)
+                }) }})
                 </span>
               </div>
               <br/>
@@ -105,7 +110,9 @@
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnAccounts') }}</th>
                 <td *matFooterCellDef class="td-totals" mat-footer-cell>
                   <span class="limit-exceeded">{{planAddons.accounts}}</span>
-                  <span class="limit-exceeded-note">&nbsp;&nbsp;&nbsp;({{ t('addonCost', {cost: costBreakdownData[3].accounts.toFixed(2)}) }})</span>
+                  <span
+                    class="limit-exceeded-note">&nbsp;&nbsp;&nbsp;({{ t('addonCost', {cost: costBreakdownData[3].accounts.toFixed(2)}) }}
+                    )</span>
                 </td>
                 <td *matCellDef="let data" class="th-left" mat-cell>
                   <span *ngIf="data.accountsAllowed === -1">
@@ -115,7 +122,8 @@
                         [class.limit-exceeded]="data.accounts > data.accountsAllowed">
                     {{ t('amountOf', {num: data.accounts, limit: data.accountsAllowed}) }}
                   </span>
-                  <span *ngIf="data.accountsAllowed !== -1 && data.accounts > data.accountsAllowed" class="limit-exceeded-note">
+                  <span *ngIf="data.accountsAllowed !== -1 && data.accounts > data.accountsAllowed"
+                        class="limit-exceeded-note">
                     &nbsp;&nbsp;&nbsp;({{ t('costPerAccount', {cost: data.accountsCost.toFixed(2)}) }})
                   </span>
                 </td>
@@ -125,13 +133,16 @@
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnLocations') }}</th>
                 <td *matFooterCellDef class="td-totals" mat-footer-cell>
                   <span class="limit-exceeded">{{planAddons.businessLocations}}</span>
-                  <span *ngIf="planAddons.businessLocations > 0" class="limit-exceeded-note">&nbsp;&nbsp;&nbsp;({{ t('addonCost', {cost: costBreakdownData[3].locations.toFixed(2)}) }})</span>
+                  <span *ngIf="planAddons.businessLocations > 0"
+                        class="limit-exceeded-note">&nbsp;&nbsp;&nbsp;({{ t('addonCost', {cost: costBreakdownData[3].locations.toFixed(2)}) }}
+                    )</span>
                 </td>
                 <td *matCellDef="let data" class="th-left" mat-cell>
                   <span [class.limit-exceeded]="data.businessLocations > planLimits.businessLocations">
                     {{ t('amountOf', {num: data.businessLocations, limit: planLimits.businessLocations}) }}
                   </span>
-                  <span *ngIf="data.businessLocations !== -1 && data.businessLocations > planLimits.businessLocations" class="limit-exceeded-note">
+                  <span *ngIf="data.businessLocations !== -1 && data.businessLocations > planLimits.businessLocations"
+                        class="limit-exceeded-note">
                     &nbsp;&nbsp;&nbsp;({{ t('costPerLocation', {cost: data.businessLocationsCost.toFixed(2)}) }})
                   </span>
                 </td>

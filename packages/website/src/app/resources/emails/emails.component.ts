@@ -1,4 +1,4 @@
-import {Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {filter, map, takeUntil, tap} from 'rxjs/operators';
@@ -7,8 +7,8 @@ import {MatSort} from '@angular/material/sort';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {UpdateEmailTemplate, DeleteEmailTemplate, TestEmailTemplate} from '@store/emails/emails.actions';
-import {EmailsStateModel, EmailTemplates, EmailTemplate} from '@store/emails/emails.state';
+import {DeleteEmailTemplate, TestEmailTemplate, UpdateEmailTemplate} from '@store/emails/emails.actions';
+import {EmailsStateModel, EmailTemplate, EmailTemplates} from '@store/emails/emails.state';
 import {UserModel} from '@pma/shared/types/user';
 
 interface EmailTemplateExtended extends EmailTemplate {
@@ -153,9 +153,9 @@ export class EmailsComponent extends BaseComponent implements OnInit {
 
     // Ensure name is unique
     if (name === '') {
-      this.snackBar.open('Provide a name for the cloned template', null, { duration: 2000 });
+      this.snackBar.open('Provide a name for the cloned template', null, {duration: 2000});
     } else if (this.data.find(d => d.name === name)) {
-      this.snackBar.open('A template with that name already exists', null, { duration: 2000 });
+      this.snackBar.open('A template with that name already exists', null, {duration: 2000});
     } else {
       // console.log('Clone template', template.group, template.name, template.language, name);
       const templateClone = this.getTemplateForUpdate(template);
@@ -171,7 +171,7 @@ export class EmailsComponent extends BaseComponent implements OnInit {
 
     // console.log('Update template', template.name, field, value);
     this.store.dispatch(new UpdateEmailTemplate(template.group, template.name, template.language, templateClone));
-    this.snackBar.open('The template was updated', null, { duration: 2000 });
+    this.snackBar.open('The template was updated', null, {duration: 2000});
   }
 
   getTemplateForUpdate(template: any) {
@@ -191,13 +191,13 @@ export class EmailsComponent extends BaseComponent implements OnInit {
     const template = this.data.find(d => d.name === this.nameEditing);
 
     if (!template) {
-      this.snackBar.open('Edit the template to test', null, { duration: 2000 });
+      this.snackBar.open('Edit the template to test', null, {duration: 2000});
     } else if (email === '') {
-      this.snackBar.open('Provide the email to send the test to', null, { duration: 2000 });
+      this.snackBar.open('Provide the email to send the test to', null, {duration: 2000});
     } else {
       // console.log('Test template', template.group, template.name, template.language, email, this.testEndToEnd);
       this.store.dispatch(new TestEmailTemplate(template.group, template.name, template.language, email, this.testEndToEnd));
-      this.snackBar.open('Sending email ...', null, { duration: 2000 });
+      this.snackBar.open('Sending email ...', null, {duration: 2000});
     }
   }
 }

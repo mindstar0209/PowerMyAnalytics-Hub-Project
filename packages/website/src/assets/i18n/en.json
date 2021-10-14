@@ -9,26 +9,21 @@
   "currency": {
     "USD": "$"
   },
-
   "actions.viewLogs": "View Logs",
   "email": "Missing value for 'email'",
-
   "config.fields.clientId": "Client ID",
   "config.fields.clientSecret": "Client Secret",
   "config.fields.account": "Account",
-
   "api.errors.notFound.user": "We could not find an account in our system with that email. Please have this email create an account with us first, then add them to your organization.",
   "api.errors.notFound.organization": "We couldn't find the desired organization.",
   "api.errors.user_already_exists": "The member already exists.",
   "api.errors.internal": "Something went wrong. Please try again later.",
   "api.errors.unknown": "Unknown Error",
-
   "forms.errors.required": "Field is required",
   "forms.errors.whitespace": "Field starts or ends with a whitespace",
   "forms.errors.sqlHost": "Invalid host. Provide the host IP address or domain name.",
   "forms.errors.email": "Email is invalid",
   "forms.errors.in": "Value is not recognized",
-
   "app.plans.selector": {
     "unlimited": "Unlimited",
     "plans": {
@@ -49,7 +44,6 @@
       "members": "Number of team members"
     }
   },
-
   "app.backfill-menu.1day": "24 Hours",
   "app.backfill-menu.7days": "7 Days",
   "app.backfill-menu.31days": "31 Days",
@@ -61,18 +55,20 @@
   "app.backfill-menu.custom.endDate": "End Date",
   "app.backfill-menu.custom.submit": "Backfill Data",
   "app.backfill-menu.alertSuccess": "Backfill initiated successfully. It can take a few minutes until you see the new data.",
-
   "app.dialogs.prompt.titles.error": "Error!",
   "app.dialogs.prompt.titles.information": "Information",
   "app.dialogs.prompt.actions.ok": "Ok",
-
   "app.dialogs.confirm.title": "Are you sure?",
   "app.dialogs.confirm.content": "Are you sure you're willing to do this action?",
   "app.dialogs.confirm.actions.confirm": "Confirm",
   "app.dialogs.confirm.actions.cancel": "Cancel",
   "app.dialogs.confirm.actions.payLater": "Pay Later",
   "app.dialogs.confirm.actions.payNow": "Pay Now",
-
+  "app.dialogs.confirm.actions.ok": "OK",
+  "app.dialogs.confirm.sheetsLogin": {
+    "title": "Login successful",
+    "content": "You can close this page and refresh the Google Sheets page to finish logging in"
+  },
   "app.logsDialog.logsTable.type": "Information",
   "app.logsDialog.logsTable.createdAt": "Logged At",
   "app.logsDialog.logsTable.taskError": "Task Failed {{error}}",
@@ -96,7 +92,6 @@
   "app.logsDialog.logsTable.sheets.delete": "Spreadsheet deleted",
   "app.logsDialog.logsTable.sheets.updateReport": "Updated report",
   "app.logsDialog.logsTable.sheets.updateSchedule": "Updated refresh schedule",
-  
   "app.nav.auth.notifications.titlePage": "Notifications",
   "app.nav.auth.notifications.count": " {count, plural, =0 {} one {You've got 1 new notification} other {You've got # new notifications}}",
   "app.nav.auth.notifications.noNotificationsFound": "No notifications found",
@@ -131,7 +126,6 @@
   "app.nav.auth.notifications.sqlConnectionInvalid.link": "Configure connection",
   "app.nav.auth.notifications.dataStudioTemplateError.title": "Template Error",
   "app.nav.auth.notifications.dataStudioTemplateError.contents": "Data Studio Connector '{{connector_title}}' in page {{page}} has {{errors}} errors.",
-
   "app.nav.side": {
     "overview": "Overview",
     "reports": "Reports",
@@ -151,7 +145,6 @@
     "tools.downtimeMonitor": "Downtime Monitor",
     "tools.plans": "Pricing Plans"
   },
-
   "app.nav": {
     "support": "Support",
     "notifications": "Notifications",
@@ -166,7 +159,6 @@
     "auth.notifications.title": " {count, plural, =0 {Notifications} one {You've got 1 new notification} other {You've got # new notifications}}",
     "auth.notifications.noResults": "Nothing special for now"
   },
-
   "app.home": {
     "login": "Login",
     "message": "{{message}}",
@@ -179,7 +171,6 @@
     "bullet2": "Save time by eliminating data collection",
     "bullet3": "Create reports full of actionable insights"
   },
-    
   "app.footer.links.about": "About us",
   "app.footer.links.affiliates": "Affiliates",
   "app.footer.links.contact": "Contact",
@@ -190,7 +181,6 @@
   "app.footer.copyrights": "Copyright © 2021 Power My Analytics",
   "app.footer.call.text": "Questions? Call us at",
   "app.footer.call.phone": "(888) 457-5355",
-
   "app.page.header.sources.title": "Sources",
   "app.page.header.sources.description": "Collect data from over 30 sales and marketing platforms. If you don't have a data source you're looking for, let us know.  We can build it!",
   "app.page.header.sourcesAdd.title": "New data source",
@@ -225,14 +215,12 @@
   "app.page.header.templates.description": "Quickly build dashboards using our report templates for Google Data Studio and Google Sheets.",
   "app.page.header.downtime.title": "Monitor the uptime of Data Studio templates",
   "app.page.header.downtime.description": "Each template is checked hourly for errors, which we show for the last 7 days, including the last known status.",
-
   "organizations.organization.title": "Manage Organization",
   "organizations.organization.dialogs.setName.title": "Name Your Report Hub",
   "organizations.organization.dialogs.setName.p": "Used to group data sources, team members, and billing.\nYou can rename your hub at any time.",
   "organizations.organization.dialogs.setName.form.placeholder": "Your hub name",
   "organizations.organization.dialogs.setName.button.value": "Continue",
   "organizations.organization.dialogs.setName.form.value": "My Organization",
-
   "organizations.organization.overview.title": "Overview",
   "organizations.organization.overview.step0": "Step 1: Connect a data source",
   "organizations.organization.overview.step0.action": "Connect Your First Data Source",
@@ -255,7 +243,6 @@
   "organizations.organization.overview.widget.sources.go": "Go to Sources",
   "organizations.organization.overview.widget.billing": "Account Status",
   "organizations.organization.overview.widget.billing.go": "Explain My Bill",
-
   "organizations.organization.sources.title": "Sources",
   "organizations.organization.sources.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.sources.accountList": "Connected Accounts",
@@ -273,18 +260,16 @@
   "organizations.organization.sources.actions.disconnect": "Disconnect",
   "organizations.organization.sources.actions.refresh": "The account access token is invalid",
   "organizations.organization.sources.actions.refreshClick": "Refresh access token",
-
   "organizations.organization.accountDetail.title": "Account Detail",
   "organizations.organization.accountDetail.data.lastUsed": "Last Used",
   "organizations.organization.accountDetail.data.warehousedMb": "Warehoused MB",
   "organizations.organization.accountDetail.logs": "Logs",
-  "organizations.organization.accountDetail.successfullyRemoved": "Data connection successfully removed",
+  "organizations.organization.accountDetail.successfullyRemoved": "Connection successfully removed",
   "organizations.organization.accountDetail.actions.backfillConnection": "Backfill connection data",
   "organizations.organization.accountDetail.actions.remove": "Stop using connection",
-  "organizations.organization.accountDetail.actions.removeConfirm": "Are you sure you want to stop using the data connection?",
+  "organizations.organization.accountDetail.actions.removeConfirm": "Are you sure you want to stop using the connection?",
   "organizations.organization.accountDetail.backfillSingle": "Backfill",
   "organizations.organization.accountDetail.backfillAll": "Backfill all connections used",
-
   "organizations.organization.settings.title": "Settings",
   "organizations.organization.settings.organizationName": "Hub Name",
   "organizations.organization.settings.userRole": "Role",
@@ -310,7 +295,6 @@
   "organizations.organization.settings.subscriptionPaused": "Subscription paused",
   "organizations.organization.settings.subscriptionResumed": "Subscription resumed",
   "organizations.organization.settings.settingUpdated": "Setting updated successfully",
-  
   "organizations.organization.settings.hub.title": "Hub Settings",
   "organizations.organization.settings.sql.title": "Data Warehouse Settings",
   "organizations.organization.settings.sql.subtitle": "By default all analytics data collected by Power My Analytics is stored in Google Cloud for speed, stability, and reliability of services.",
@@ -329,20 +313,18 @@
   "organizations.organization.settings.notifications.email.hub.description": "Feature updates, outage notifications, tips and best practices",
   "organizations.organization.settings.notifications.email.product.label": "Product Updates",
   "organizations.organization.settings.notifications.email.product.description": "News and upcoming features",
-
   "organizations.organization.usage.title": "Usage",
   "organizations.organization.usage.description": "Your connections usage",
-  "organizations.organization.usage.successfullyRemoved": "Data connection successfully removed",
-  "organizations.organization.usage.table.actions.backfillConnection": "Backfill Data Connection",
-  "organizations.organization.usage.table.actions.remove": "Stop using data connection",
-  "organizations.organization.usage.table.actions.removeConfirm": "Are you sure you want to stop using the data connection?",
+  "organizations.organization.usage.successfullyRemoved": "Connection successfully removed",
+  "organizations.organization.usage.table.actions.backfillConnection": "Backfill connection data",
+  "organizations.organization.usage.table.actions.remove": "Remove account",
+  "organizations.organization.usage.table.actions.removeConfirm": "Are you sure you want to remove the account?",
   "organizations.organization.usage.table.actions.details": "Account details",
   "organizations.organization.usage.table.connector": "Data Connector",
   "organizations.organization.usage.table.account": "Account",
   "organizations.organization.usage.table.usageName": "Sub-account",
   "organizations.organization.usage.table.lastUsed": "Last Used",
   "organizations.organization.usage.table.actions": "Actions",
-
   "organizations.organization.members.title": "Members",
   "organizations.organization.members.filterSearch": "Search",
   "organizations.organization.members.actions.invite": "Invite Member",
@@ -358,7 +340,6 @@
   "organizations.organization.members.dialogs.invite.form.role": "Select User Role",
   "organizations.organization.members.dialogs.invite.form.submit": "Invite Member",
   "organizations.organization.members.dialogs.invite.response.success": "An invitation has been sent to {{receiver}}",
-  
   "organizations.organization.providers.title": "Add a Data Source",
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.accountConnect": "Connect a New Account",
@@ -376,18 +357,15 @@
   "organizations.organization.providers.accounts.actions.refreshClick": "Refresh access token",
   "organizations.organization.providers.accounts.actions.openDataStudio": "Create Google Data Studio Report",
   "organizations.organization.providers.accounts.actions.createGAImport": "Create Google Analytics Import",
-
   "organizations.organization.providers.account-added.titlePrefix": "Your",
   "organizations.organization.providers.account-added.title": "account has been connected. What would you like to do next?",
   "organizations.organization.providers.account-added.sources": "Connect Another Source",
   "organizations.organization.providers.account-added.reports": "Create a Report",
   "organizations.organization.providers.account-added.exports": "Export my Data",
-
   "organizations.organization.providers.dialogs.provider.accounts": "{count, plural, =0 {No Accounts} one {1 Account} other {# Accounts}}",
   "organizations.organization.providers.dialogs.provider.new": "Add Account",
   "organizations.organization.providers.dialogs.provider.choose": "Choose an Account",
   "organizations.organization.providers.dialogs.provider.pmaAcess": "to access Power My Analytics data",
-
   "organizations.organization.providers.dialogs.selectAuth": {
     "title": "Choose Authentication Method",
     "actions": {
@@ -464,14 +442,12 @@
     "message.accounts": "Accounts Usage",
     "button.configureConnection": "SQL Settings",
     "button.addAccounts": "Add Accounts",
-    "removeSqlConfirm": "Are you sure you want to remove the SQL database connection?",
-    "removeSqlDone": "Successfully removed the SQL database connection",
-    "button.removeUsage": "Remove Selected Connections",
+    "button.removeUsage": "Remove Selected Accounts",
     "removeSqlConfirm": "Are you sure you want to remove the database connection?",
     "removeSqlDone": "Successfully removed the database connection",
     "updateSqlDone": "Successfully updated database credentials",
-    "removeUsageConfirm": "Are you sure you want to remove the selected connections?",
-    "removeUsageDone": "Successfully removed the selected connections",
+    "removeUsageConfirm": "Are you sure you want to remove the selected accounts?",
+    "removeUsageDone": "Successfully removed the selected accounts",
     "form": {
       "host.placeholder": "Host",
       "host.tooltip": "Provide the IP address or domain name of the SQL server",
@@ -520,7 +496,6 @@
     "actionResumeBilling": "You will be billed for usage in this billing period.",
     "actionPauseBilling": "If your trial period has already ended, you will be billed for your usage."
   },
-
   "organizations.organization.integrations.ga.imports.connector": "Connector",
   "organizations.organization.integrations.ga.imports.dataSource": "GA Data Source",
   "organizations.organization.integrations.ga.imports.profile": "GA View",
@@ -552,7 +527,6 @@
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.timeOffset": "Set your local import time. We recommend scheduling imports for 6 hours after midnight local time to ensure the all data from previous day is available for retrieval",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultSource": "Set the source or your traffic (E.g facebook, twitter, linkedin)",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultMedium": "Set the medium or your traffic (E.g cpc, email, referral)",
-  
   "organizations.organization.billing.title": "Hub status - {{status}}",
   "organizations.organization.billing.trial": "Trial started",
   "organizations.organization.billing.lastBilling": "Last Payment",
@@ -791,7 +765,6 @@
   "organizations.organization.billing.invoices.columnTransactionStatus": "Transaction Status",
   "organizations.organization.billing.invoices.columnTransactionTotal": "Total",
   "organizations.organization.billing.invoices.columnTransactionActions": "Actions",
-
   "resources.schema.title": "Schema Explorer",
   "resources.schema.titleFilters": "Filter fields",
   "resources.schema.filter.fieldType": "Field Type",
@@ -810,7 +783,6 @@
   "resources.schema.columns.type": "Data Type",
   "resources.schema.columns.tables": "Report",
   "resources.schema.columns.joins": "Report Blend",
-
   "resources.templates.title": "Report Templates",
   "resources.templates.description": "Quickly create dashboards in Data Studio and Sheets using our pre-built report templates",
   "resources.templates.templatesList": "Templates",
@@ -821,18 +793,15 @@
   "resources.templates.filterClear": "Clear all filters",
   "resources.templates.noTemplatesFound": "No templates found",
   "resources.templates.urlDataStudio": "Open Template in Data Studio",
-
   "resources.templates.dialog.title": "Template",
   "resources.templates.dialog.close": "Close",
   "resources.templates.dialog.useTemplate": "Use This Template",
-
   "resources.downtime-status.title": "Downtime Monitor",
   "resources.downtime-status.description": "Downtime Monitor is designed to monitor the uptime of Data Studio templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",
   "resources.downtime-status.sourcePma": "We can trace this error to the PowerMyAnalytics backend",
   "resources.downtime-status.sourceExternal": "Error is outside of the scope of PowerMyAnalytics",
   "resources.downtime-status.lastVerified": "Last verified on {{date}}",
   "resources.downtime-status.page": "Page {{page}}",
-
   "resources.emails.title": "Email Templates",
   "resources.emails.filterGroup": "Email Group",
   "resources.emails.filterLanguage": "Language",

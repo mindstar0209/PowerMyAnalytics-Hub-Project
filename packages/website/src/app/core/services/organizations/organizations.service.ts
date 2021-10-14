@@ -162,7 +162,7 @@ export class OrganizationsService extends BaseService {
    * @param organizationId string
    * @param planCode string
    */
-   changePlanAndExtendTrial(organizationId: string, planCode: string) {
+  changePlanAndExtendTrial(organizationId: string, planCode: string) {
     const url = environment.apiEndpoint + `/subscriptions-extendTrial?organizationId=${organizationId}&planCode=${planCode}`;
     return this.http.get<any>(url).pipe(first()).toPromise();
   }

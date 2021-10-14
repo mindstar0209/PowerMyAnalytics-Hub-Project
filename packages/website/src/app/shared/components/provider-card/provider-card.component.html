@@ -5,15 +5,17 @@
       <div [matRippleColor]="provider.color.base + '8a'" class="provider-container" matRipple>
         <div class="logo-wrapper">
           <div *ngIf="!provider.isError" [hidden]="!counter[provider.type]"
-              [style.backgroundColor]="provider.color.base"
-              [style.color]="provider.color.contrast"
-              class="badge">
+               [style.backgroundColor]="provider.color.base"
+               [style.color]="provider.color.contrast"
+               class="badge">
             {{ counter[provider.type] }}
           </div>
 
           <div *ngIf="provider.isError" class="badge badge-error">
             <mat-icon fontSet="material-icons-outlined" class="badge-error-icon"
-                      [matTooltip]="t('error')" [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
+                      [matTooltip]="t('error')" [matTooltipPosition]="'right'"
+                      [matTooltipClass]="'explanation-tooltip'">warning
+            </mat-icon>
           </div>
           <app-picture [encapsulate]="'height'" [srcset]="provider.logoPath"></app-picture>
         </div>

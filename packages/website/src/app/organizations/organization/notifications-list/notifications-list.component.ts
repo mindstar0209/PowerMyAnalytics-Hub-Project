@@ -2,9 +2,9 @@ import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notifications/notifications.actions';
-import {NotificationsState, NotificationsStateModel} from '@store/notifications/notifications.state';
+import {NotificationsStateModel} from '@store/notifications/notifications.state';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
+import {filter, takeUntil, tap} from 'rxjs/operators';
 import {NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
@@ -114,7 +114,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
         case 'id':
           return notification.id;
         case 'content':
-            return notification.id; // Sorting on content depends on translation
+          return notification.id; // Sorting on content depends on translation
         case 'type':
           const type = Object.keys(NotificationType)[Object.values(NotificationType).indexOf(notification.type)];
           return this.notificationTypesFriendly[type];

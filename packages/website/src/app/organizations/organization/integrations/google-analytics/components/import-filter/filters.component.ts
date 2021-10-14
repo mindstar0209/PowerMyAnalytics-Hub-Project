@@ -1,13 +1,12 @@
-
-import { Component, ViewChild, ElementRef, Input, OnInit } from '@angular/core';
-import { FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { Select, Store } from '@ngxs/store';
-import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
-import { Observable } from 'rxjs';
-import { distinctUntilChanged, filter, first, map, startWith, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
-import { GoogleAnalyticsStateModel } from '@store/google-analytics/google-analytics.state';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { SetImportFilter } from '@core/store/google-analytics/google-analytics.actions';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
+import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
+import {Select, Store} from '@ngxs/store';
+import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
+import {Observable} from 'rxjs';
+import {filter, first, map, takeUntil, tap} from 'rxjs/operators';
+import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {SetImportFilter} from '@core/store/google-analytics/google-analytics.actions';
 import {TranslocoService} from '@ngneat/transloco';
 
 export interface FilterField {
@@ -36,7 +35,7 @@ export interface ReportFilter {
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent extends BaseComponent implements OnInit {
-  @ViewChild('input', { static: false }) input: ElementRef;
+  @ViewChild('input', {static: false}) input: ElementRef;
 
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
 
@@ -61,14 +60,14 @@ export class FiltersComponent extends BaseComponent implements OnInit {
   // Filter options
 
   filtersInclude: any[] = [
-    { name: 'No Filter', value: 'none' },
-    { name: 'Include data', value: 'include' },
-    { name: 'Exclude data', value: 'exclude' }
+    {name: 'No Filter', value: 'none'},
+    {name: 'Include data', value: 'include'},
+    {name: 'Exclude data', value: 'exclude'}
   ];
 
   filtersAndOr: any[] = [
-    { name: 'And', value: 'and' },
-    { name: 'Or', value: 'or' }
+    {name: 'And', value: 'and'},
+    {name: 'Or', value: 'or'}
   ];
 
   filtersField: FilterField[] = []; // All available fields
@@ -76,19 +75,19 @@ export class FiltersComponent extends BaseComponent implements OnInit {
 
   filtersOperator: any[];
   filtersOperatorText: any[] = [
-    { name: 'Equal to', value: 'equal' },
-    { name: 'Starts with', value: 'startsWith' },
-    { name: 'Contains', value: 'contains' },
-    { name: 'Regex match', value: 'regexMatch' },
-    { name: 'In comma-separated list', value: 'in' }
+    {name: 'Equal to', value: 'equal'},
+    {name: 'Starts with', value: 'startsWith'},
+    {name: 'Contains', value: 'contains'},
+    {name: 'Regex match', value: 'regexMatch'},
+    {name: 'In comma-separated list', value: 'in'}
   ];
 
   filtersOperatorNumber: any[] = [
-    { name: 'Equal to (=)', value: '=' },
-    { name: 'Greater than (>)', value: '>' },
-    { name: 'Greater than or equal to (>=)', value: '>=' },
-    { name: 'Less than (<)', value: '<' },
-    { name: 'Less than or equal to (<=)', value: '<=' }
+    {name: 'Equal to (=)', value: '='},
+    {name: 'Greater than (>)', value: '>'},
+    {name: 'Greater than or equal to (>=)', value: '>='},
+    {name: 'Less than (<)', value: '<'},
+    {name: 'Less than or equal to (<=)', value: '<='}
   ];
 
   translationPathRoot = 'organizations.organization.integrations.ga.dialogs.import.form.filter.';
@@ -116,13 +115,13 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     // Filter condition editing form
 
     this.form = new FormGroup({
-        filterName: new FormControl(null, {validators: [Validators.required] }),
+        filterName: new FormControl(null, {validators: [Validators.required]}),
         fieldInput: new FormControl(null),
-        filterComparisonOperator: new FormControl(null, {validators: [Validators.required] }),
-        filterComparisonValue: new FormControl(null, {validators: [Validators.required] }),
-        filterComparisonValueDate: new FormControl(null, {validators: [Validators.required] })
+        filterComparisonOperator: new FormControl(null, {validators: [Validators.required]}),
+        filterComparisonValue: new FormControl(null, {validators: [Validators.required]}),
+        filterComparisonValueDate: new FormControl(null, {validators: [Validators.required]})
       },
-      { validators: this.filterValidator.bind(this) }
+      {validators: this.filterValidator.bind(this)}
     );
 
     // Build set of fields to filter on
@@ -212,8 +211,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
             this.behaviorIncludeExclude = filtersObject.behaviorIncludeExclude;
             this.behaviorAndOr = filtersObject.behaviorAndOr;
             filtersObject.conditions.forEach(f => this.conditions.push(Object.assign({}, f))); // Copy the read-only state object
-          }
-          else {
+          } else {
             this.conditions = [];
             this.behaviorIncludeExclude = 'none';
             this.behaviorAndOr = 'and';
@@ -230,7 +228,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
 
       if (this.filtersFieldSelected.length !== 1) {
         const message = this.transloco.translate(this.translationPathRoot + 'conditionErrorField');
-        return { errorFieldMissing: message };
+        return {errorFieldMissing: message};
       }
 
       switch (this.conditionEditing.field.type) {
@@ -244,7 +242,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
 
           if (!filterComparisonValue.value || isNaN(Number(filterComparisonValue.value))) {
             const message = this.transloco.translate(this.translationPathRoot + 'conditionErrorNumber');
-            return { errorFieldNotNumeric: message };
+            return {errorFieldNotNumeric: message};
           }
           break;
 
@@ -254,7 +252,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
 
           if (!(filterComparisonValueDate.value instanceof Date)) {
             const message = this.transloco.translate(this.translationPathRoot + 'conditionErrorDate');
-            return { errorFieldNotDate: message };
+            return {errorFieldNotDate: message};
           }
           break;
       }
@@ -345,8 +343,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     if (this.conditionEditing.field.type === 'TEXT') { // TEXT
       this.filtersOperator = this.filtersOperatorText;
       this.conditionEditing.operator = 'equal';
-    }
-    else { // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
+    } else { // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
       this.filtersOperator = this.filtersOperatorNumber;
       this.conditionEditing.operator = '>';
     }
@@ -362,8 +359,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
       this.form.controls.filterComparisonValue.disable();
       this.form.controls.filterComparisonValueDate.disable(); // Disable to prevent input except through date-picker. It is validated manually.
       this.form.get('filterComparisonValueDate').setValue(undefined);
-    }
-    else {
+    } else {
       this.form.controls.filterComparisonValueDate.disable();
       this.form.controls.filterComparisonValue.enable();
       this.form.get('filterComparisonValue').setValue(undefined);
@@ -407,11 +403,20 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     }
 
     switch (this.conditionEditing.field.type) {
-      case 'TEXT': break;
-      case 'NUMBER': this.conditionEditing.value = Number(this.conditionEditing.value); break;
-      case 'CURRENCY': this.conditionEditing.value = Number(this.conditionEditing.value); break;
-      case 'PERCENT': this.conditionEditing.value = Number(this.conditionEditing.value); break;
-      case 'YEAR_MONTH_DAY': this.conditionEditing.value = new Date(this.conditionEditing.value); break;
+      case 'TEXT':
+        break;
+      case 'NUMBER':
+        this.conditionEditing.value = Number(this.conditionEditing.value);
+        break;
+      case 'CURRENCY':
+        this.conditionEditing.value = Number(this.conditionEditing.value);
+        break;
+      case 'PERCENT':
+        this.conditionEditing.value = Number(this.conditionEditing.value);
+        break;
+      case 'YEAR_MONTH_DAY':
+        this.conditionEditing.value = new Date(this.conditionEditing.value);
+        break;
     }
 
     const field = this.filtersField.find(f => f.name === fieldName);
@@ -424,8 +429,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
 
     if (this.isEditingIndex > -1) {
       this.conditions[this.isEditingIndex] = this.conditionEditing;
-    }
-    else {
+    } else {
       this.conditions.push(this.conditionEditing);
     }
 
@@ -454,8 +458,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
 
       if (filterCondition.field.type === 'TEXT') {
         operator = this.filtersOperatorText.find(f => f.value === value);
-      }
-      else {
+      } else {
         operator = this.filtersOperatorNumber.find(f => f.value === value);
       }
 
@@ -490,7 +493,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
 
     this.conditionEditing = {
       name: '',
-      field: { name: '', type: 'TEXT', label: '', description: '' },
+      field: {name: '', type: 'TEXT', label: '', description: ''},
       operator: undefined,
       value: undefined
     };
@@ -498,11 +501,11 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     this.filtersFieldSelected = [];
 
     this.form.reset({
-      filterName: { value: this.conditionEditing.name, disabled: false },
-      fieldInput: { value: '', disabled: false },
-      filterComparisonOperator: { value: this.conditionEditing.operator, disabled: true },
-      filterComparisonValue: { value: this.conditionEditing.value, disabled: false },
-      filterComparisonValueDate: { value: this.conditionEditing.value, disabled: true }
+      filterName: {value: this.conditionEditing.name, disabled: false},
+      fieldInput: {value: '', disabled: false},
+      filterComparisonOperator: {value: this.conditionEditing.operator, disabled: true},
+      filterComparisonValue: {value: this.conditionEditing.value, disabled: false},
+      filterComparisonValueDate: {value: this.conditionEditing.value, disabled: true}
     });
 
     this.isEditing = true;
@@ -517,8 +520,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
 
     if (this.conditionEditing.field.type === 'TEXT') {
       this.filtersOperator = this.filtersOperatorText;
-    }
-    else { // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
+    } else { // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
       this.filtersOperator = this.filtersOperatorNumber;
     }
 
@@ -529,8 +531,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
       if (this.conditionEditing.value instanceof Date) {
         conditionValue = this.conditionEditing.value;
-      }
-      else if (typeof (this.conditionEditing.value) === 'string') {
+      } else if (typeof (this.conditionEditing.value) === 'string') {
         conditionValue = new Date(this.conditionEditing.value);
       }
     }
@@ -538,11 +539,11 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     this.filtersFieldSelected = [this.conditionEditing.field];
 
     this.form.reset({
-      filterName: { value: this.conditionEditing.name, disabled: false },
-      fieldInput: { value: '', disabled: false },
-      filterComparisonOperator: { value: this.conditionEditing.operator, disabled: false },
-      filterComparisonValue: { value: conditionValue, disabled: false },
-      filterComparisonValueDate: { value: conditionValue, disabled: false }
+      filterName: {value: this.conditionEditing.name, disabled: false},
+      fieldInput: {value: '', disabled: false},
+      filterComparisonOperator: {value: this.conditionEditing.operator, disabled: false},
+      filterComparisonValue: {value: conditionValue, disabled: false},
+      filterComparisonValueDate: {value: conditionValue, disabled: false}
     });
 
     // Disable one of the comparison value controls
@@ -550,8 +551,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
       this.form.controls.filterComparisonValue.disable();
       this.form.controls.filterComparisonValueDate.disable(); // Disable to prevent input except through date-picker. It is validated manually.
-    }
-    else {
+    } else {
       this.form.controls.filterComparisonValueDate.disable();
       this.form.controls.filterComparisonValue.enable();
     }

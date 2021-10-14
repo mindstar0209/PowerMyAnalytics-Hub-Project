@@ -357,12 +357,12 @@ export class SubscriptionsService {
           const amountCurrent = billing.currentBilling.amount;
           const amountNext = scheduledChanges.amount;
           const percentChange = (amountNext - amountCurrent) / amountCurrent;
-          let body = { 'billing.warning.isWarn': false };
+          let body = {'billing.warning.isWarn': false};
 
-          if (amountCurrent >= warnAmountCurrentMinimum && percentChange >= warnChangePercentMinimum) { 
-            body = { 'billing.warning.isWarn': true };
+          if (amountCurrent >= warnAmountCurrentMinimum && percentChange >= warnChangePercentMinimum) {
+            body = {'billing.warning.isWarn': true};
           }
- 
+
           await this.organizationsService.update(organization.id, body);
         }
       } catch (e) {

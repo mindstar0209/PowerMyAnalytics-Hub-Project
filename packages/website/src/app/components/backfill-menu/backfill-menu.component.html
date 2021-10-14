@@ -11,7 +11,8 @@
     <form (click)="preventClose($event)" [formGroup]="form">
       <mat-form-field>
         <mat-label>{{t('custom.startDate')}}</mat-label>
-        <input [matDatepicker]="from" [max]="maxDate" [min]="minDate" [disabled]="true" formControlName="start" matInput/>
+        <input [matDatepicker]="from" [max]="maxDate" [min]="minDate" [disabled]="true" formControlName="start"
+               matInput/>
         <mat-datepicker-toggle [for]="from" matSuffix></mat-datepicker-toggle>
         <mat-datepicker #from disabled="false"></mat-datepicker>
       </mat-form-field>

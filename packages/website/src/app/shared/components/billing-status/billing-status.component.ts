@@ -11,7 +11,8 @@ export class BillingStatusComponent implements OnInit {
   @Input() isBillingRoute: boolean;
   @Input() billing: OrganizationModelBilling;
 
-  constructor() {}
+  constructor() {
+  }
 
   ngOnInit(): void {
   }

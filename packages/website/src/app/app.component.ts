@@ -5,7 +5,7 @@ import {ActivatedRoute, NavigationEnd, Params, Router} from '@angular/router';
 import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
 import {Select, Store} from '@ngxs/store';
-import {combineLatest, Observable, of } from 'rxjs';
+import {combineLatest, Observable, of} from 'rxjs';
 import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {ResetError, SetIframe} from '@store/app/app.actions';

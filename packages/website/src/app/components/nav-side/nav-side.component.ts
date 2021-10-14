@@ -7,7 +7,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {IconName} from '@fortawesome/free-brands-svg-icons';
 import {UserModel} from '@pma/shared/types/user';
-import {NavItemGroup, menuGroups} from '@shared/utils/navigation';
+import {menuGroups, NavItemGroup} from '@shared/utils/navigation';
 
 @Component({
   selector: 'app-nav-side',

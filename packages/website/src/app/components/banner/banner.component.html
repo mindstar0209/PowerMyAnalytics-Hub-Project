@@ -26,9 +26,10 @@
       <div *ngIf="bannerNotifications.length > 1" class="banner-nav">
         <!-- Navigate left -->
         <div *ngIf="bannerNotificationIndex == 0" class="banner-nav-placeholder"></div>
-        <mat-icon fontSet="material-icons-outlined" class="banner-separator" 
+        <mat-icon fontSet="material-icons-outlined" class="banner-separator"
                   *ngIf="bannerNotificationIndex > 0"
-                  (click)="bannerNavigate(false)">chevron_left</mat-icon>
+                  (click)="bannerNavigate(false)">chevron_left
+        </mat-icon>
 
         <!-- Navigation indecies -->
         <div>
@@ -37,9 +38,10 @@
 
         <!-- Navigate right -->
         <div *ngIf="bannerNotificationIndex == bannerNotifications.length - 1" class="banner-nav-placeholder"></div>
-        <mat-icon fontSet="material-icons-outlined" class="banner-separator" 
+        <mat-icon fontSet="material-icons-outlined" class="banner-separator"
                   *ngIf="bannerNotificationIndex < bannerNotifications.length - 1"
-                  (click)="bannerNavigate(true)">chevron_right</mat-icon>
+                  (click)="bannerNavigate(true)">chevron_right
+        </mat-icon>
       </div>
     </div>
   </ng-container>

@@ -12,20 +12,23 @@
           <div class="sub-account-line-vertical-last" *ngIf="isLast"></div>
           <div class="sub-account-line-horizontal"></div>
           <div class="sub-account-line-space"></div>
-          
+
           <!-- Connector logo (only shown when there are multiple connectors) -->
           <div *ngIf="isMultipleConnectors" class="connector-logo-container">
             <app-picture *ngIf="connectors$ | async as connectors" class="connector-logo"
-                        [alt]="connectors.entities[usage.connector]?.title"
-                        [formats]="['png']"
-                        [matTooltip]="connectors.entities[usage.connector]?.title"
-                        [matTooltipClass]="'explanation-tooltip'"
-                        [srcset]="connectors.entities[usage.connector]?.logoPath"
-                        [encapsulate]="'height'"></app-picture>
+                         [alt]="connectors.entities[usage.connector]?.title"
+                         [formats]="['png']"
+                         [matTooltip]="connectors.entities[usage.connector]?.title"
+                         [matTooltipClass]="'explanation-tooltip'"
+                         [srcset]="connectors.entities[usage.connector]?.logoPath"
+                         [encapsulate]="'height'"></app-picture>
           </div>
 
-          <div *ngIf="usage.usageName" class="sub-account-name" [class.sub-account-name-no-logo]="!isMultipleConnectors">{{ usage.usageName }}</div>
-          <div *ngIf="!usage.usageName" class="sub-account-name" [class.sub-account-name-no-logo]="!isMultipleConnectors">Main account</div>
+          <div *ngIf="usage.usageName" class="sub-account-name"
+               [class.sub-account-name-no-logo]="!isMultipleConnectors">{{ usage.usageName }}</div>
+          <div *ngIf="!usage.usageName" class="sub-account-name"
+               [class.sub-account-name-no-logo]="!isMultipleConnectors">Main account
+          </div>
         </div>
       </td>
     </ng-container>

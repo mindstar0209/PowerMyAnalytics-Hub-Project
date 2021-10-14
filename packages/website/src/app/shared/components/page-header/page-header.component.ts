@@ -1,4 +1,4 @@
-import {Component, OnInit, Input} from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import {TranslocoService} from '@ngneat/transloco';
 import {BaseComponent} from '@shared/components/base/base.component';
 

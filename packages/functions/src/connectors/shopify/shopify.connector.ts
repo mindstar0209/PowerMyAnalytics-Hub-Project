@@ -373,11 +373,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       return new AsyncDataResponse(res.bulkOperationRunQuery.bulkOperation.id);
     } else {
       const message = res.bulkOperationRunQuery.userErrors[0].message;
-      // TODO update in management...
-      if (message.indexOf('is already in progress') > -1) { // A bulk operation for this app and shop is already in progress
-        throw new TryAgainSoonError(message);
+      if (message) {
+        if (message.indexOf('is already in progress') > -1) { // A bulk operation for this app and shop is already in progress
+          throw new TryAgainSoonError(message);
+        } else {
+          throw new Error('Investigate report creation failed: ' + message);
+        }
       } else {
-        throw new Error('Investigate report creation failed: ' + message);
+        throw new Error(JSON.stringify(res.bulkOperationRunQuery));
       }
     }
   }

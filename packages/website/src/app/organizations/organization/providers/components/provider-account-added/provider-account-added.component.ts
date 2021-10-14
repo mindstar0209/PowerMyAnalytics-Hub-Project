@@ -1,5 +1,5 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
@@ -7,7 +7,7 @@ import {filter, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
-import {NavItemGroup, menuGroups} from '@shared/utils/navigation';
+import {menuGroups, NavItemGroup} from '@shared/utils/navigation';
 
 export interface AccountAddedDialogData {
   account: OrganizationModelConnection;

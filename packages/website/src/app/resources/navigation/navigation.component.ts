@@ -5,7 +5,7 @@ import {filter, takeUntil, tap} from 'rxjs/operators';
 import {Select} from '@ngxs/store';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {NavItemGroup, menuGroups} from '@shared/utils/navigation';
+import {menuGroups, NavItemGroup} from '@shared/utils/navigation';
 import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
 
 @Component({

@@ -4,9 +4,8 @@ import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {OrganizationModel, PublicOrganizationConnectionData} from '@pma/shared/types/organization';
+import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
 import {map} from 'rxjs/operators';
-import {ConnectorUsage} from '@pma/shared/types/organization';
 
 @Component({
   selector: 'app-usage',

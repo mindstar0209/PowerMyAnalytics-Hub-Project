@@ -143,7 +143,7 @@
     "tools.templates": "Report Templates",
     "tools.schemaExplorer": "Schema Explorer",
     "tools.downtimeMonitor": "Downtime Monitor",
-    "tools.plans": "Pricing Plans"
+    "tools.plans": "Plan Manager"
   },
   "app.nav": {
     "support": "Support",
@@ -352,6 +352,7 @@
   "organizations.organization.providers.accounts.columns.createdAt": "Connected At",
   "organizations.organization.providers.accounts.columns.actions": "Actions",
   "organizations.organization.providers.accounts.error": "There is a problem with one or more accounts",
+  "organizations.organization.providers.accounts.unavailable": "This connector is temporarily down for maintenance.",
   "organizations.organization.providers.accounts.actions.disconnect": "Disconnect",
   "organizations.organization.providers.accounts.actions.refresh": "The account access token is invalid",
   "organizations.organization.providers.accounts.actions.refreshClick": "Refresh access token",

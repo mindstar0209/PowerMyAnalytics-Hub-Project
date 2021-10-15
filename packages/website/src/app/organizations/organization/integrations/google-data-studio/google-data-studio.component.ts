@@ -28,7 +28,8 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
     this.connectorsState$.pipe(
       filter((state: ConnectorsStateModel) => state && state.isInitialized),
       tap((state: ConnectorsStateModel) => {
-        this.connectors = state.collection;
+        this.connectors = [];
+        state.collection.map(connector => this.connectors.push(Object.assign({}, connector)));
         this.filterConnectors();
       }),
       takeUntil(this.ngUnsubscribe)
@@ -43,10 +44,21 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
       const filterSearchClean = this.filterSearch.toLowerCase();
       this.connectorsFiltered = this.connectors.filter(c => c.title.toLowerCase().indexOf(filterSearchClean) > -1);
     }
+
+    // Pinterest is currently unavailable
+    const connector = this.connectorsFiltered.find(p => p.type === 'pinterest');
+    if (connector) {
+      connector.isUnavailable = true;
+    }
   }
 
   openDataStudio(connector: ConnectorModel) {
-    this.store.dispatch(new OpenConnectorInDataStudio(connector));
+    // Do nothing if connector is unavailable
+    if (connector.isUnavailable) {
+      console.log('Connector is unavailable:', connector.type);
+    } else {
+      this.store.dispatch(new OpenConnectorInDataStudio(connector));
+    }
   }
 
 }

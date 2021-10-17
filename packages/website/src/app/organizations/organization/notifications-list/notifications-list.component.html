@@ -103,26 +103,27 @@
                   </span>
 
                   <ng-container *ngIf="!notification.status">
-                    <ng-container *ngFor="let action of notification.actions">
+                    <div class="flex-row-start-nowrap flex-row-align-center">
+                      <ng-container *ngFor="let action of notification.actions">
 
-                      <!-- Button value -->
-                      <ng-template #buttonTemplate>{{ t('actions.' + action.value) }}</ng-template>
+                        <!-- Button value -->
+                        <ng-template #buttonTemplate>{{ t('actions.' + action.value) }}</ng-template>
 
-                      <!-- Primary action button -->
-                      <button mat-flat-button class="button-standard"
-                              *ngIf="action.primary"
-                              (click)="dispatch(notification, action.value)">
-                        <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
-                      </button>
+                        <!-- Primary action button -->
+                        <button mat-flat-button class="button-standard button-action"
+                                *ngIf="action.primary"
+                                (click)="dispatch(notification, action.value)">
+                          <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
+                        </button>
 
-                      <!-- Secondary action button -->
-                      <button mat-stroked-button class="button-standard-stroked"
-                              *ngIf="!action.primary"
-                              (click)="dispatch(notification, action.value)">
-                        <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
-                      </button>
-
-                    </ng-container>
+                        <!-- Secondary action button -->
+                        <button mat-stroked-button class="button-standard-stroked button-action"
+                                *ngIf="!action.primary"
+                                (click)="dispatch(notification, action.value)">
+                          <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
+                        </button>
+                      </ng-container>
+                    </div>
                   </ng-container>
                 </div>
               </td>

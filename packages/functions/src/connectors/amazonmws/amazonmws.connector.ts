@@ -141,7 +141,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     schema.push({
       name: 'readable_return_reason',
       tables: [
-        'amazonmws_returns'
+        'returns'
       ],
       label: 'Return Reason',
       description: 'Readable Return Reason',
@@ -819,7 +819,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     // determine if in returns report and should resolve return reason code
     if ('Return_reason' in data[0]) { // if field in requested fields
       for (const datum of data) {
-          datum.readable_return_reason = amazonMWSReturnReason[datum.Return_reason] || datum.Return_reason; // Return_reason forced by dependencies for readable_return_reason
+        datum.readable_return_reason = amazonMWSReturnReason[datum.Return_reason] || datum.Return_reason; // Return_reason forced by dependencies for readable_return_reason
       }
     }
 

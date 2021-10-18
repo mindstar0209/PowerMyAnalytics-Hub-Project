@@ -70,7 +70,7 @@ export class ReportQuery {
       const type = this.report.connector.type;
       const names: any[] = changedKeys.map(([k, _]) =>
         this.report.connector.getConfigName(this.report.account, {...this.query, [String(cmk)]: k}));
-      const escapedKeys = keys.map(([_, k]) => k);
+      const escapedKeys = changedKeys.map(([_, k]) => k);
 
       await Promise.all([
         organizationsService.updateUsage(this.report.organization.id, accountId, type, escapedKeys, names, today),

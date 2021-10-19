@@ -41,12 +41,11 @@
                 </span>
               </div>
               <br/>
-              <div class="flex-row-start">
-                <div class="spacer"></div>
-                <img *ngFor="let user of organization.usersData" [alt]="user.displayName"
+              <div class="logos-container">
+                <img *ngFor="let user of organization.usersData" class="auth-avatar user-logo"
+                     [src]="user.photoURL" [alt]="user.displayName"
                      [matTooltip]="user.displayName"
-                     [matTooltipClass]="'explanation-tooltip'"
-                     [src]="user.photoURL" class="auth-avatar"/>
+                     [matTooltipClass]="'explanation-tooltip'"/>
               </div>
             </ng-container>
 
@@ -65,8 +64,8 @@
                 </span>
               </div>
               <br/>
-              <div id="connectors-row-wrap" class="flex-row-start">
-                <app-picture *ngFor="let connector of dataSources"
+              <div class="logos-container">
+                <app-picture *ngFor="let connector of dataSources" class="connector-logo"
                              [alt]="connectors.entities[connector]?.title"
                              [formats]="['png']"
                              [matTooltip]="connectors.entities[connector]?.title"

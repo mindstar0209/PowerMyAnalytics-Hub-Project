@@ -772,5 +772,22 @@ export class SubscriptionsService {
 
     return contactId;
   }
+
+  getMessagePaymentDeclined(code: string): string {
+    let message = 'The payment has been declined';
+
+    switch (code) {
+      case '15005': message = 'The payment has been declined. Please check your billing address and if it looks correct, please contact your credit card company to see if they flagged the transaction as suspect.'; break;
+      case '15006': message = 'The payment has been declined. A hold may exist on the card or the card-issuer may have flagged it. Please contact your credit card company to approve this transaction, then try again.'; break;
+      case '10417': message = 'Transaction declined by your credit card company. Please contact your credit card company or use another card.'; break;
+      case '10201': message = 'Billing agreement has been cancelled. Please contact us and share this message with us.'; break;
+      case '10207': message = 'Error occurred while processing the transaction. Please try again in a few minutes. If this issue persists, please contact us and share this message.'; break;
+      case '10502': message = 'The expiration date appears to be incorrect. Please double-check the expiration date. Please contact us if you are not able to resolve this error and share the error with us.'; break;
+      case '10535': message = 'The credit card number you entered is not valid. Please double-check the number and contact us if you cannot resolve this error.'; break;
+    }
+
+    return message;
+  }
+
 }
 

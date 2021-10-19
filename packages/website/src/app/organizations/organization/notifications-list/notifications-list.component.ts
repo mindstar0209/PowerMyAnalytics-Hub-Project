@@ -145,10 +145,26 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
     return flatten(notification);
   }
 
-  isWarning(notificationType: string) {
+  isSuccess(notificationType: string, message: string) {
+    if (notificationType === 'generic' && !this.isWarningMessage(message)) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  isWarning(notificationType: string, message: string) {
     const typesWarning = ['accountTokenExpired', 'sqlConnectionInvalid', 'dataStudioTemplateError'];
 
-    if (typesWarning.indexOf(notificationType) > -1) {
+    if (typesWarning.indexOf(notificationType) > -1 || this.isWarningMessage(message)) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  isWarningMessage(message: string) {
+    if (message && message.indexOf('declined') > -1) {
       return true;
     } else {
       return false;
@@ -156,9 +172,9 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
   }
 
   isHubMembership(notificationType: string) {
-    const typesWarning = ['invitation', 'invitationAcceptance', 'invitationDismissal', 'removal'];
+    const typesMembership = ['invitation', 'invitationAcceptance', 'invitationDismissal', 'removal'];
 
-    if (typesWarning.indexOf(notificationType) > -1) {
+    if (typesMembership.indexOf(notificationType) > -1) {
       return true;
     } else {
       return false;

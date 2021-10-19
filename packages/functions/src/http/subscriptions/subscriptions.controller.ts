@@ -9,7 +9,7 @@ import * as cors from 'cors';
 import {pageViewMiddleware} from '../middlewares/pageview.middleware';
 import {TransactionType, ZohoPayment, ZohoSubscription, ZohoSubscriptionEvent} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
-import {emailsService, organizationsService, subscriptionService} from '../../services';
+import {emailsService, organizationsService, subscriptionService, notificationsService} from '../../services';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {Analytics} from '../../utils/ga/ga';
@@ -53,6 +53,24 @@ export class SubscriptionsController {
           subscriptionId = invoice.subscription_ids[0];
           const organization = await organizationsService.getBySubscriptionId(subscriptionId);
           organizationId = organization.id;
+
+          // Send notification to hub owners for event 'payment_declined' with understandable message
+          if (event.event_type === 'payment_declined') {
+            const org = organization.data() as OrganizationDocument;
+            const emails = organizationsService.getOwnerEmails(org);
+
+            const emailSubstitutions = {
+              'ORG-ID': organizationId,
+              'ORG-NAME': org.name,
+              'PAYMENT-DATE': toShortISO(new Date()),
+              'PAYMENT-MESSAGE': subscriptionService.getMessagePaymentDeclined(payment.autotransaction.gateway_error_code)
+            };
+
+            const hubNotification = await emailsService.sendEmails('hub', 'paymentDeclined', emails, emailSubstitutions);
+            if (hubNotification !== '') {
+              await notificationsService.notifyGeneric(organizationsService.organizationRef(organizationId), hubNotification);
+            }
+          }
         }
       }
     } else {

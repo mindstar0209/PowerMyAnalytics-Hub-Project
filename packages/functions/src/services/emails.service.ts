@@ -56,7 +56,7 @@ export class EmailsService {
 
         fieldsSubstituted
           .filter(field => emailData[field])
-          .forEach(field => emailData[field] = emailData[field].replace(substitution, emailSubstitutions[substitution]));
+          .forEach(field => emailData[field] = emailData[field].replaceAll(substitution, emailSubstitutions[substitution]));
       });
 
       // Set Mandrill template variables

@@ -292,6 +292,7 @@
   "organizations.organization.settings.resumeSubscriptionConfirm": "Are you sure you want to resume subscription \"{{name}}\"?",
   "organizations.organization.settings.subscriptionCancelled": "Subscription cancelled",
   "organizations.organization.settings.subscriptionReativated": "Subscription re-activated",
+  "organizations.organization.settings.subscriptionReativatedDunning": "Subscription re-activated. Now update your payment information to continue your service.",
   "organizations.organization.settings.subscriptionPaused": "Subscription paused",
   "organizations.organization.settings.subscriptionResumed": "Subscription resumed",
   "organizations.organization.settings.settingUpdated": "Setting updated successfully",

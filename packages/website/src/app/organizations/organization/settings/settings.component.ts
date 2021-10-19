@@ -46,6 +46,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   // Currrent organiztion and user
   organizationId;
+  organization: OrganizationModel;
   user: UserModel;
 
   // Hub settings
@@ -118,6 +119,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
       tap((organization: OrganizationModel) => {
+        this.organization = organization;
         this.organizationId = organization.id;
 
         // Allow editing hub name
@@ -211,7 +213,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       return false;
     }
 
-    // A cancelled subscription can be reactivated when it was 'live' and a payment method exists
+    // A cancelled subscription can be reactivated when it was cancelled while 'live' and a payment method exists
     if (organization.billing.paymentMethod) {
       return true;
     }
@@ -252,8 +254,13 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(new ReactivateSubscription(organizationId))),
       tap(() => {
-        // Notify user of change
-        const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionReativated');
+        // Notify user of reactivation and instruct user to update payment method if the subscription was "cancelled_from_dunning"
+        let translationKey = 'subscriptionReativated';
+        if (this.organization.billing.status === 'cancelled_from_dunning') {
+          translationKey = 'subscriptionReativatedDunning';
+        }
+
+        const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);
         this.snackBar.open(messageNotify, null, {
           duration: 3000
         });

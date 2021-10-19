@@ -58,7 +58,7 @@ describe('Sum objects by Metrics', () => {
       {date: '2020-11-13T14:52:55.000Z', m1: 2}
     ];
 
-    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')'};
+    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d\')'};
     const sums = sumObjectsMetrics(objs, ['m1'], new Set(['date']), formulas);
     expect(sums.length).toBe(1);
 
@@ -120,9 +120,9 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should change date format', () => {
-    let date = calcFormula(dimensions, data, sums, 'TODATE(date, "%Y%m%d%H", "%Y%m%d")');
+    let date = calcFormula(dimensions, data, sums, 'TODATE(date, "%Y%m%d")');
     expect(date).toEqual('20200401');
-    date = calcFormula(dimensions, data, sums, 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')');
+    date = calcFormula(dimensions, data, sums, 'TODATE(date, \'%Y%m%d\')');
     expect(date).toEqual('20200401');
   });
 
@@ -261,7 +261,7 @@ describe('Calculated Formulas', () => {
 
   it('Should handle count distinct of dimensions - regression 1791, 1847', () => {
     const formulas = {
-      date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')',
+      date_actual: 'TODATE(date, \'%Y%m%d\')',
       num_of_orders: 'COUNT_DISTINCT(order_id)'
     };
     const data = [
@@ -412,7 +412,7 @@ describe('Calculated Formulas', () => {
 
   it('Should calculate date types from a date - regression 1818', () => {
     const formulas = {
-      year: 'TODATE(date, "%Y%m%d", "%Y")',
+      year: 'TODATE(date, "%Y")',
       year_week: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
       week: 'WEEK(date)',
     };

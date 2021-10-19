@@ -88,7 +88,7 @@ function getFuncAndArgs(name: string, formula: string): [string, string[]] | nul
 }
 
 const formulaRegex: Dictionary<RegExp> = {
-  TODATE: /TODATE\((.*?), ["|'](.*?)["|'], ["|'](.*?)["|']\)/g,
+  TODATE: /TODATE\((.*?), ["|'](.*?)["|']\)/g,
   REGEXP_EXTRACT: /REGEXP_EXTRACT\((.*?), ["|'](.*?)["|']\)/g,
   CASE: /CASE (.*) ELSE (.*) END/g,
   CAST: /CAST\((.*) AS (.*)\)/g,
@@ -181,7 +181,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   formulaRegex.TODATE.lastIndex = 0; // Reset Regex
   if (match) {
     const dim = calcFormula(dimensions, data, sum, match[1]);
-    return f.replace(match[0], moment(dim, fixDateFormat(match[2])).format(fixDateFormat(match[3])));
+    return f.replace(match[0], moment(dim, 'YYYYMMDDHH').format(fixDateFormat(match[2])));
   }
 
   // Check CAST

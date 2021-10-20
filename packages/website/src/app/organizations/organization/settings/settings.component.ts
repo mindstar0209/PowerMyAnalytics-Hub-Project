@@ -5,7 +5,7 @@ import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} fro
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel} from '@pma/shared/types/user';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {OrganizationsState} from '@store/organizations/organizations.state';
+import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
@@ -40,12 +40,15 @@ interface SettingGroup {
 export class SettingsComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
+  @Select(OrganizationsState) organizationsState$: Observable<OrganizationsStateModel>;
 
   translationPathRoot = 'organizations.organization.settings.';
   urlSupport = 'https://support.powermyanalytics.com/portal/en/newticket';
 
   // Currrent organiztion and user
-  organizationId;
+  organizationId: string;
+  defaultOrganizationId: string;
   organization: OrganizationModel;
   user: UserModel;
 
@@ -148,6 +151,27 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+
+    // Set first organization as the default if the user does not have a default organization
+    this.organizationsState$.pipe(
+      filter(state => state && state.isInitialized),
+      tap(state => {
+        if (!this.defaultOrganizationId) {
+          this.defaultOrganizationId = Object.keys(state.entities)[0];
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  setDefaultOrganization(organizationId: string) {
+    this.defaultOrganizationId = organizationId;
+    this.settingsService.updateSetting(this.user.uid, 'defaultOrganization', this.defaultOrganizationId);
+
+    const messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultOrganizationUpdated');
+    this.snackBar.open(messageNotify, null, {
+      duration: 3000
+    });
   }
 
   hyphenateId(id: string): string {
@@ -466,6 +490,12 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   settingInitializeUser() {
     // console.log('Initilize user settings:', this.user.settings);
 
+    // Default hub
+    if (this.user && this.user.settings && this.user.settings.defaultOrganization) {
+      this.defaultOrganizationId = this.user.settings.defaultOrganization;
+    }
+
+    // Other settings
     const group = this.settingGroups.find(g => g.groupKey === 'notifications');
     if (group) {
       const itemNotificationHub = group.groupItems.find(item => item.itemOptions.length > 0 && item.itemOptions[0].optionKey === 'email.hub');

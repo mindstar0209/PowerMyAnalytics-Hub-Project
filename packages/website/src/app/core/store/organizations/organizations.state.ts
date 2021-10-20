@@ -138,10 +138,18 @@ export class OrganizationsState implements NgxsOnInit {
             entities
           }));
 
-        // If no organization is selected then select the first organization immediately
+        // If no organization is selected then select an organization immediately. This is necessary for routes outside of 'organization'
         const {selectedId} = getState();
         if (!selectedId) {
-          dispatch(new SelectOrganization(getFirstKey(entities)));
+          let organizationId = getFirstKey(entities);
+
+          const user = this.store.snapshot().auth.user;
+          if (user && user.settings && user.settings.defaultOrganization && user.settings.defaultOrganization in entities) {
+            organizationId = user.settings.defaultOrganization;
+          }
+
+          // console.log('Choose organization in StreamOrganizations action:', organizationId, user);
+          dispatch(new SelectOrganization(organizationId));
         }
       }),
       catchError(e => dispatch(new DisplayError(e)))

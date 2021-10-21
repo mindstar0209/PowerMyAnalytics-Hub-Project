@@ -29,14 +29,16 @@ export const HubspotPropertiesTypes: TypedDictionary<HubSpotType, string> = {
 export const HubspotPropertiesIdPref: TypedDictionary<HubSpotType, string> = {
   contacts: '',
   deals: 'deal_',
-  tickets: 'ticket_'
+  tickets: 'ticket_',
+  line_items: 'line_items_'
 };
 
 export const HubspotPropertiesSearchLastModifiedDate: TypedDictionary<HubSpotType, string> = {
   contacts: 'lastmodifieddate',
   companies: 'hs_lastmodifieddate',
   deals: 'hs_lastmodifieddate',
-  tickets: 'hs_lastmodifieddate'
+  tickets: 'hs_lastmodifieddate',
+  line_items: 'hs_lastmodifieddate'
 };
 
 // TODO When using all fields - FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed - JavaScript heap out of memory

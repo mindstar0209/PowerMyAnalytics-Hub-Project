@@ -118,6 +118,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       case 'companies':
       case 'deals':
       case 'tickets':
+      case 'line_items':
         if (json.paging) {
           extras.push(new PaginationComplexResponse(json.paging.next.after));
         }

@@ -30,7 +30,8 @@ export type HubSpotType =
   | 'deals'
   | 'tickets'
   | 'posts'
-  | 'landing_pages_dimensions';
+  | 'landing_pages_dimensions'
+  | 'line_items';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
@@ -55,7 +56,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     contacts: ['createdate', ['hs_object_id']],
     companies: ['createdate', ['company_hs_object_id']],
     deals: ['createdate', ['deal_hs_object_id']],
-    tickets: ['createdate', ['ticket_hs_object_id']]
+    tickets: ['createdate', ['ticket_hs_object_id']],
+    line_items: ['createdate', ['line_items_hs_object_id']]
   };
 
   noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
@@ -74,7 +76,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     companies: Infinity
   };
 
-  dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
+  dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets', 'line_items']);
   dateRangeInvariant = new Set<HubSpotType>(['landing_pages_dimensions']);
   interpolationIgnoreTypes = new Set<HubSpotType>(['contacts', 'companies', 'deals', 'tickets']);
 
@@ -130,7 +132,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'forms_daily', 'pages', 'contacts', 'companies', 'deals', 'tickets', 'posts', 'landing_pages_dimensions'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'forms_daily', 'pages', 'contacts', 'companies', 'deals', 'tickets', 'posts', 'landing_pages_dimensions', 'line_items'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -323,6 +325,56 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     });
 
     return JSON.stringify(custom);
+  }
+
+  creatBody(config: HubSpotReportDataConfig, dateRange: DateRange){
+    let filter1 = {};
+    switch (config.filter) {
+      case 'created':
+        filter1 = {
+          filters: [
+            {
+              propertyName: 'createdate',
+              operator: 'GTE',
+              value: dateRange.start.getTime()
+            },
+            {
+              propertyName: 'createdate',
+              operator: 'LT',
+              value: dateRange.end.getTime()
+            }
+          ]
+        };
+        break;
+      case 'modified':
+        filter1 = {
+          filters: [
+            {
+              propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
+              operator: 'GTE',
+              value: dateRange.start.getTime()
+            },
+            {
+              propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
+              operator: 'LT',
+              value: dateRange.end.getTime()
+            },
+            {
+              propertyName: 'createdate',
+              operator: 'LT',
+              value: dateRange.start.getTime()
+            }
+          ]
+        };
+        break;
+    }
+    return {
+      filterGroups: [
+        filter1
+      ],
+      limit: 100,
+      after: config.page || 0
+    };
   }
 
   async reportData(account: HubSpotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<AsyncDataResponse> {
@@ -650,55 +702,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
 
         // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
-        let filter = {};
-        switch (config.filter) {
-          case 'created':
-            filter = {
-              filters: [
-                {
-                  propertyName: 'createdate',
-                  operator: 'GTE',
-                  value: dateRange.start.getTime()
-                },
-                {
-                  propertyName: 'createdate',
-                  operator: 'LT',
-                  value: dateRange.end.getTime()
-                }
-              ]
-            };
-            break;
-          case 'modified':
-            filter = {
-              filters: [
-                {
-                  propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
-                  operator: 'GTE',
-                  value: dateRange.start.getTime()
-                },
-                {
-                  propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
-                  operator: 'LT',
-                  value: dateRange.end.getTime()
-                },
-                {
-                  propertyName: 'createdate',
-                  operator: 'LT',
-                  value: dateRange.start.getTime()
-                }
-              ]
-            };
-            break;
-        }
-
-        body = {
-          filterGroups: [
-            filter
-          ],
-          properties: properties,
-          limit: 100,
-          after: config.page || 0
-        };
+        body = this.creatBody(config, dateRange);
 
         // https://developers.hubspot.com/docs/api/crm/search
         req = await this.provider.request(`crm/v3/objects/${config.type}/search`, account.token, config.type, {}, body, 'POST');
@@ -755,6 +759,47 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
           return datum;
         });
+
+        return new DataResponse(report, req.extras, account.timezone);
+
+      case 'line_items':
+        body = this.creatBody(config, dateRange);
+        req = await this.provider.request(`crm/v3/objects/${config.type}/search`, account.token, config.type, {}, body, 'POST');
+        if (Array.isArray(req.data)) { // case of split date range
+          return req;
+        }
+
+        res = req.data.results;
+        const indexId = `${HubspotPropertiesIdPref[config.type]}hs_object_id`;
+        const propertiesResponse = (res.map((entity: any) => entity.properties));
+        propertiesResponse.forEach((datum: any) => {
+          datum[indexId] = datum.hs_object_id; // unique name for object id
+          datum.date = datum.createdate;
+        });
+
+        const lineItemsIds = propertiesResponse.map((datum: any) => datum[indexId]);
+        const inputs: any = [];
+        lineItemsIds.forEach((lineItemsId: any, i: number) => {
+          inputs[i] = {id: lineItemsIds[i]};
+        });
+
+        body = {
+          inputs: inputs
+        };
+
+        const associationsReq: DataResponse = await this.provider.request('crm/v3/associations/line_items/deals/batch/read', account.token, '', {}, body, 'POST');
+        res = associationsReq.data.results;
+
+        const associationsReport = res.map((datum: any) => {
+          const result: Dictionary = {};
+          datum.to.forEach((deal: any) => {
+            result[indexId] = datum.from.id;
+            result['deal_hs_object_id'] = deal.id;
+          });
+          return result;
+        });
+
+        report = associationsReport.map((item: any, i: number) => Object.assign({}, item, propertiesResponse[i]));
 
         return new DataResponse(report, req.extras, account.timezone);
       case 'posts': // TODO may need pagination

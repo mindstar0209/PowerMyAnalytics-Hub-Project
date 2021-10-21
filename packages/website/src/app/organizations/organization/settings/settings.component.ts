@@ -313,8 +313,6 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         this.snackBar.open(messageNotify, null, {
           duration: 5000
         });
-
-        this.form.reset();
       }),
       catchError(this.handleError.bind(this)),
       tap(() => dialogRef.close()),

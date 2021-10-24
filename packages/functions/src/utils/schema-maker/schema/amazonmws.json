@@ -71,5 +71,25 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "num_of_orders",
+    "tables": [
+      "feedback",
+      "fees",
+      "orders",
+      "reimb",
+      "returns",
+      "returns_FBA"
+    ],
+    "label": "Number Of Orders",
+    "description": "The number of orders.",
+    "formula": "COUNT_DISTINCT(amazon_order_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

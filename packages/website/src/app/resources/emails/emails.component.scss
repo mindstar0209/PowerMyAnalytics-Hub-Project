@@ -7,6 +7,7 @@
   box-sizing: border-box;
   margin: auto;
   padding: 0 32px;
+  margin-top: 32px;
 }
 
 #header {
@@ -32,8 +33,19 @@
   width: 300px;
 }
 
+.action-group {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
 .action-button {
   background-color: mat-color($app-primary, 500);
+}
+
+.table-emails {
+  overflow-x: scroll;
 }
 
 tr:hover {

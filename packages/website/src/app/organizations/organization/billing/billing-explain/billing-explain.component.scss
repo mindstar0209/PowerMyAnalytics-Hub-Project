@@ -46,8 +46,27 @@ app-picture {
   justify-content: center;
 }
 
-#connectors-row-wrap > app-picture {
-  margin-top: 6px;
+.logos-container {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  align-items: center;
+  margin-left: 48px;
+}
+
+.connector-logo {
+  display: block;
+  height: 32px;
+  overflow: hidden;
+  margin-left: -8px;
+  background-color: white;
+  border: 3px solid white;
+}
+
+.user-logo {
+  overflow: hidden;
+  margin-left: -8px;
+  box-sizing: content-box;
 }
 
 /* Cost breakdown */

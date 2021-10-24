@@ -59,7 +59,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   // Filter options
-  connectorsGoogle = ['google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
+  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
   languages: string[] = [];
   tables: any[] = [];
@@ -102,7 +102,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       filter(state => state && state.isInitialized),
       map(state => state.collection),
       tap((connectors: ConnectorModel[]) => {
-        // console.log('Connectors:', connectors);
+        console.log('Connectors:', connectors);
         this.connectorsFiltered = connectors.filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1);
       }),
       takeUntil(this.ngUnsubscribe)
@@ -114,7 +114,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         this.type = connector;
         this.isLoadingSchema = true;
         this.clearAll();
-        // console.log('Selected connector:', this.type);
+        console.log('Selected connector:', this.type);
 
         this.store.dispatch([
           new GetConnectorSchema(this.type),

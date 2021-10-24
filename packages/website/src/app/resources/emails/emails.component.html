@@ -40,14 +40,14 @@
     </div>
 
     <!-- Email templates -->
-    <div class="table-wrapper">
+    <div class="table-wrapper table-emails">
       <table [dataSource]="dataSource" mat-table matSort>
 
         <!-- Editing actions -->
         <ng-container matColumnDef="action">
           <th *matHeaderCellDef mat-header-cell mat-sort-header></th>
           <td *matCellDef="let imp" mat-cell class="td-action">
-            <div class="flex-row-start flex-row-align-center">
+            <div class="action-group">
               <button mat-icon-button *ngIf="isAdmin" (click)="editTemplate(imp.name)" [matTooltip]="'Edit'"
                       [matTooltipClass]="'explanation-tooltip'">
                 <mat-icon fontSet="material-icons-outlined" class="action-edit">edit</mat-icon>
@@ -174,7 +174,7 @@
         <tr *matRowDef="let log; columns: displayedColumns;" mat-row></tr>
       </table>
 
-      <mat-paginator [pageSizeOptions]="[10, 25, 100]"></mat-paginator>
+      <mat-paginator [pageSizeOptions]="[25, 50]"></mat-paginator>
     </div>
   </ng-container>
 </div>

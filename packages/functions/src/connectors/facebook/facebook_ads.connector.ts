@@ -37,6 +37,7 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   type: FacebookAdsType;
   account: string;
   action_attribution_windows?: string;
+  action_attribution_setting?: string | null;
   page?: {
     limit?: number;
     after?: string;
@@ -214,16 +215,17 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           value: a.id
         }))
       },
-      // {
-      //   type: 'SELECT_SINGLE',
-      //   name: 'action_attribution_windows',
-      //   displayName: 'Action Attribution Windows',
-      //   helpText: 'Select the attribution to report on (by default, we use your adset level attribution settings)',
-      //   integrations: {
-      //     ga: false
-      //   },
-      //   options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
-      // }
+      {
+        type: 'SELECT_SINGLE',
+        name: 'action_attribution_setting',
+        displayName: 'Action Attribution Setting',
+        helpText: 'Select the attribution setting to report on (by default, we use your adset level attribution settings)',
+        integrations: {ga: false},
+        options: [
+          {label: 'Default (Adset Attribution Setting)', value: ''},
+          {label: 'Account Attribution Setting', value: 'account'}
+        ]
+      }
     ];
   }
 
@@ -571,7 +573,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           actionBreakdowns.push('action_type');
         }
 
-        const req = await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
+        const reqParams: Dictionary = {
           action_attribution_windows: windows,
           level: this.insightsLevel(config.fields || fields),
           time_increment: this.timeIncrement(config.fields || fields),
@@ -580,9 +582,16 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             until: toShortISO(end)
           },
           breakdowns: breakdowns.join(','),
-          action_breakdowns: actionBreakdowns.join(','),
-          use_unified_attribution_setting: 'true' // Get the data the way the user sees it in the UI
-        });
+          action_breakdowns: actionBreakdowns.join(',')
+        };
+
+        if (config.action_attribution_setting === 'account') {
+          reqParams.use_account_attribution_setting = 'true';
+        } else {
+          reqParams.use_unified_attribution_setting = 'true'; // Get the data the way the user sees it in the UI
+        }
+
+        const req = await this.provider.asyncRequest(config.account + '/insights', account.token, fields, reqParams);
 
         return new AsyncDataResponse(req);
 
@@ -823,10 +832,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   queries(account: FacebookAccount): Dictionary<any[]> {
     const accounts = account.accounts || [];
 
-    const accountData = accounts.map(a => ({account: a.id}));
-
     const tasks: Dictionary<Omit<FacebookAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = accountData);
+    this.reportTypes.forEach(t => tasks[t] = accounts.map(a => ({account: a.id})));
+    tasks.insights = accounts.map(a => ({account: a.id, action_attribution_setting: null}));
 
     return tasks;
   }

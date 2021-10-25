@@ -137,6 +137,12 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
           extras.push(new PaginationComplexResponse(nextOffset));
         }
         break;
+      case 'report_content':
+        if (json.totalResults > nextOffset) {
+          console.info('in pagination');
+          extras.push(new PaginationComplexResponse(nextOffset));
+        }
+        break;
       case 'campaigns':
         if (json.totalCount > nextOffset) {
           console.info('in pagination');

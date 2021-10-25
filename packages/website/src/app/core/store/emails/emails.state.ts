@@ -53,7 +53,7 @@ export class EmailsState {
   stream({patchState}: StateContext<EmailsStateModel>) {
     return this.service.streamEmailTemplates().pipe(
       tap((templates: EmailTemplates) => {
-        console.log('EmailTemplates stream update:', templates);
+        // console.log('EmailTemplates stream update:', templates);
         patchState({templates});
       })
     );

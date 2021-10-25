@@ -256,8 +256,16 @@ export class SubscriptionsController {
       // Subscription was cancelled when 'live', so reactivate as 'live'
       statusNew = 'live';
 
+      // If the subscription was 'cancelled_from_dunning' then the payment method is not valid and reactivation will fail, so reactivate in offline mode (autoCollect = false)
+      // When the customer updates the payment information, the subscription will automatically be put back to online mode.
+      let autoCollect = true;
+      if (billing.status === 'cancelled_from_dunning') {
+        autoCollect = false;
+      }
+
       updateBody = {
         end_of_term: false,
+        auto_collect: autoCollect,
         plan: {
           plan_code: billing.planCode,
           trial_days: 0

@@ -99,8 +99,6 @@ export class SubscriptionsService {
   }
 
   async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page = 1, retries = 5): Promise<T> {
-    console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
-
     let url = this.config.api + endPoint;
     url += endPoint.indexOf('?') > -1 ? '&' : '?';
     url += 'page=' + page;
@@ -111,12 +109,11 @@ export class SubscriptionsService {
       body: JSON.stringify(body),
       headers
     };
-    console.info('Requesting ZOHO', url, options);
 
+    // console.info('Zoho request:', endPoint, method, body, paginate, page, url, options);
     const res = await fetch(url, options);
-
     const json: ZohoResponse = await res.json();
-    // console.log('ZohoResponse:', json);
+    // console.log('Zoho response:', json);
 
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
@@ -175,7 +172,7 @@ export class SubscriptionsService {
   async updateOrganizationDetails(organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const billing: OrganizationModelBilling = organizationSnapshot.get('billing');
 
-    const sanitize = (str: string) => (str || '').replace(/[^a-zA-Z0-9 -]/g, '');
+    const sanitize = (str: string) => (str || '');//.replace(/[^a-zA-Z0-9 -]/g, '');
 
     const details: OrganizationBillingDetails = organizationSnapshot.get('details');
     const address = {
@@ -193,13 +190,31 @@ export class SubscriptionsService {
     const customerDisplayName = sanitize(details.customerDisplayName || '');
 
     // Update Customer
-    await this.request(`customers/${billing.customerId}`, 'PUT', {
+    const updateBody = {
       phone: sanitize(details.phoneNumber),
       company_name: companyName,
       display_name: customerDisplayName || companyName,
       // website: details.website,
       ...address,
       custom_fields: [{label: 'VAT #', value: sanitize(details.VAT)}]
+    };
+
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho-customer',
+      payload: JSON.stringify(updateBody)
+    });
+
+    const response = await this.request(`customers/${billing.customerId}`, 'PUT', updateBody);
+
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'from-zoho-customer',
+      payload: JSON.stringify(response)
     });
 
     // Update Invoices
@@ -694,6 +709,7 @@ export class SubscriptionsService {
   }
 
   async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    // Update billing in Firestore for Zoho webhook or for Zoho response when cancelling a subscription
     const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
 
     const subscriptionAmount = subscription.amount;

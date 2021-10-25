@@ -124,9 +124,10 @@
             </ng-container>
           </div>
 
-          <!-- Billing payment, show even for cancelled subscriptions to allow update of payment -->
+          <!-- Billing payment, show even for cancelled (but not paused) subscriptions to allow update of payment -->
 
           <div id="billing-iframe-container"
+               *ngIf="billing.status !== 'paused'"
                [class.billing-iframe-height-trial]="billing.status === 'trial'"
                [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
             <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">

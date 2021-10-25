@@ -107,6 +107,25 @@
           </div>
         </div>
 
+        <!-- Hub default -->
+        <ng-container *ngIf="organizations$ | async as organizations">
+          <ng-container *ngIf="organizations.length > 1">
+
+            <div class="setting-group">
+              <div class="setting-title color-info">{{t('hubDefault.title')}}</div>
+              <div class="flex-row-start flex-row-align-baseline filter-input-font">
+                <span class="some">{{t('hubDefault.title')}}:</span>
+
+                <mat-form-field appearance="outline" class="filter-input">
+                  <mat-select [(ngModel)]="defaultOrganizationId" (selectionChange)="setDefaultOrganization($event.value)">
+                    <mat-option *ngFor="let organization of organizations" [value]="organization.id">{{ organization.name }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+
         <!-- Other settings -->
         <ng-container *ngFor="let group of settingGroups">
           <div *ngIf="!group.groupIsHubOwner || (group.groupIsHubOwner && isOwner(organization, user))"

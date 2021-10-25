@@ -5,7 +5,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "CTR",
     "description": "The average CTR (Click Through Rate)",
@@ -23,7 +24,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "ECPC",
     "description": "The effective (calculated) average CPC (Cost Per Click)",
@@ -41,7 +43,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "Conversion Rate",
     "description": "The average rate of conversions from clicks per click",
@@ -59,7 +62,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "View Conversion Rate",
     "description": "The average rate of view-through conversions per viewable impression",
@@ -77,7 +81,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "CPA",
     "description": "The average CPA (Cost Per Acquisition) calculated for conversions from clicks",
@@ -95,7 +100,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "Total CPA",
     "description": "The average CPA (Cost Per Acquisition) calculated for all conversions",
@@ -113,7 +119,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "Total Average Value",
     "description": "The average amount of money reported for all conversions",
@@ -131,7 +138,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "Average Value",
     "description": "The average amount of money reported for conversions from clicks",
@@ -149,7 +157,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "CPA",
     "description": "The average amount of money reported for view-through conversions",

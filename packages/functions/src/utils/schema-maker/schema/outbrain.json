@@ -169,5 +169,43 @@
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
     }
+  },
+  {
+    "name": "roas",
+    "tables": [
+      "performance",
+      "performance_geo",
+      "performance_platforms",
+      "performance_publishers",
+      "performance_content"
+    ],
+    "label": "ROAS",
+    "description": "The ROAS, determined by Sum Value divided by Spend.",
+    "formula": "SUM(sumValue)/SUM(spend)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "total_roas",
+    "tables": [
+      "performance",
+      "performance_geo",
+      "performance_platforms",
+      "performance_publishers",
+      "performance_content"
+    ],
+    "label": "Total ROAS",
+    "description": "The Total ROAS, determined by Total Sum Value divided by Spend.",
+    "formula": "SUM(totalSumValue)/SUM(spend)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
   }
 ]

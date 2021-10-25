@@ -1,12 +1,12 @@
 import {sql} from '../../../../../../../functions/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {readableName} from '../../../../../../../functions/src/utils/snake-to-camel/readable-name';
 import {ServerError} from '@pma-functions/core/src/errors';
 import * as path from 'path';
 import * as fs from 'fs';
 import {admin} from '@pma-functions/core/src/firebase';
 import {isEqual} from 'lodash';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
@@ -56,7 +56,7 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   metro_code: () => {
     // Has a special inline handler
   }
-}
+};
 
 function loadFileOrDefault(filePath: string, defaultValue: any = []): any {
   try {
@@ -209,7 +209,7 @@ export class ConnectorSchema {
       },
       year_quarter: {
         label: 'Year Quarter',
-        formula: `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)`,
+        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)',
         semanticType: 'YEAR_QUARTER'
       },
       month: {
@@ -219,7 +219,7 @@ export class ConnectorSchema {
       },
       year_week: {
         label: 'Year Week',
-        formula: `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)`,
+        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
         semanticType: 'YEAR_WEEK'
       },
       quarter: {
@@ -252,7 +252,7 @@ export class ConnectorSchema {
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%d')`,
         semanticType: 'DAY'
       }
-    }
+    };
 
     // add date-hour columns
     if (date.semantics && date.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {

@@ -26,7 +26,7 @@ export class DataResponse<T = any> {
           data.forEach(datum => this.tz(timezone, datum));
         } else { // generator function
           this.data = mapGenerator(data, (datum: any) => {
-            this.tz(timezone, datum)
+            this.tz(timezone, datum);
             return datum;
           }) as any;
           // @ts-ignore

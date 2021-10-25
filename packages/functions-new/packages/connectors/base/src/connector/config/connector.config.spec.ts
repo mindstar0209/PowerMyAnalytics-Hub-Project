@@ -25,7 +25,7 @@ describe('ConnectorConfig', () => {
       expect(config[0].name).toBe('currency');
     });
 
-    for (let selectType of ['SELECT_SINGLE', 'SELECT_MULTIPLE']) {
+    for (const selectType of ['SELECT_SINGLE', 'SELECT_MULTIPLE']) {
       it(`should ${selectType} options be sorted`, async () => {
         class MockConnectorConfig extends ConnectorConfig {
           async config(): Promise<ConfigItem[]> {
@@ -51,7 +51,7 @@ describe('ConnectorConfig', () => {
       });
     }
 
-    it(`should not add allowOverride to info config`, async () => {
+    it('should not add allowOverride to info config', async () => {
       class MockConnectorConfig extends ConnectorConfig {
         async config(): Promise<ConfigItem[]> {
           return [{
@@ -69,7 +69,7 @@ describe('ConnectorConfig', () => {
       expect(config[0].parameterControl).toBeUndefined();
     });
 
-    it(`should add allowOverride to non-info config`, async () => {
+    it('should add allowOverride to non-info config', async () => {
       class MockConnectorConfig extends ConnectorConfig {
         async config(): Promise<ConfigItem[]> {
           return [{
@@ -90,7 +90,7 @@ describe('ConnectorConfig', () => {
   });
 
   describe('parse', () => {
-    it(`should parse config with no main keys`, () => {
+    it('should parse config with no main keys', () => {
       class MockConnectorConfig extends ConnectorConfig {
       }
 
@@ -101,7 +101,7 @@ describe('ConnectorConfig', () => {
       expect(config).toEqual(originalConfig);
     });
 
-    it(`should parse config with a main key`, () => {
+    it('should parse config with a main key', () => {
       class MockConnectorConfig extends ConnectorConfig {
         mainKeys = ['a'];
       }
@@ -113,7 +113,7 @@ describe('ConnectorConfig', () => {
       expect(config).toEqual({a: new Set(['1', '2', '3']), b: '1'});
     });
 
-    it(`should parse config with a main key not given`, () => {
+    it('should parse config with a main key not given', () => {
       class MockConnectorConfig extends ConnectorConfig {
         mainKeys = ['a', 'b'];
       }
@@ -124,7 +124,7 @@ describe('ConnectorConfig', () => {
       expect(config).toEqual({a: new Set(['1']), b: new Set([''])});
     });
 
-    it(`should throw InvalidConfigRequestError if no main key given`, () => {
+    it('should throw InvalidConfigRequestError if no main key given', () => {
       class MockConnectorConfig extends ConnectorConfig {
         mainKeys = ['a'];
       }

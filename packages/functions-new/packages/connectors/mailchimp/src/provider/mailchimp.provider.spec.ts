@@ -9,5 +9,5 @@ describe('Mailchimp Provider', () => {
 
   it('should create', () => {
     expect(provider).toBeTruthy();
-  })
+  });
 });

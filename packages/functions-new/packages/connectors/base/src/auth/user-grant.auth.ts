@@ -100,7 +100,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
   }
 
   async authorizeURL(organizationId: string, req: express.Request, res: express.Response) {
-    let redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
+    const redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
       redirect_uri: this.redirectUri,
       scope: this.oAuthScope || '',
       state: this.getState(organizationId, res),

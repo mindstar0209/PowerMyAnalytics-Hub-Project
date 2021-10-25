@@ -35,6 +35,6 @@ describe('Mailchimp API', () => {
     const client = new MailchimpAPIClient(account.accessToken).setDC(account.dc);
 
     const report = await client.unsubscribesReport('1234');
-    await expect(report).rejects.toEqual(new NotFoundError('Resource Not Found - The requested resource could not be found.'))
+    await expect(report).rejects.toEqual(new NotFoundError('Resource Not Found - The requested resource could not be found.'));
   });
 });

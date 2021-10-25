@@ -31,7 +31,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   schema!: ConnectorSchema;
   readonly reports: ConnectorReport<T>[] = []; // The order of the reports sets their priority
 
-  asyncPollingWait: number = 1000; // Time to wait between asynchronous polling
+  asyncPollingWait = 1000; // Time to wait between asynchronous polling
 
   // TODO move to db
   abstract readonly dataStudioConfig: {

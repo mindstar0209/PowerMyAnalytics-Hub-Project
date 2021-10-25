@@ -9,7 +9,7 @@ export abstract class Provider<T extends ProviderAccountDocument = ProviderAccou
   abstract auth: Auth<T>;
 
   get authenticationInterfaceUrl(): string {
-    return 'https://hub.powermyanalytics.com/organizations?provider=' + this.type
+    return 'https://hub.powermyanalytics.com/organizations?provider=' + this.type;
   }
 }
 

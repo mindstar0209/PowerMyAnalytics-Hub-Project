@@ -5,7 +5,7 @@ export function testConnector(context: { connector: Connector }) {
   describe('Extended connector spec', () => {
     it('should create', () => {
       expect(context.connector).toBeTruthy();
-    })
+    });
 
     it('Connector type should extend provider type before underscore', () => {
       const [providerType] = context.connector.type.split('_');

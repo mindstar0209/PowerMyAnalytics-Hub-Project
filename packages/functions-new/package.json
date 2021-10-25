@@ -13,7 +13,9 @@
   "engines": {
     "node": "12"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@pma/shared": "file:../shared"
+  },
   "devDependencies": {
     "@types/jest": "^27.0.2",
     "@typescript-eslint/eslint-plugin": "^4.33.0",

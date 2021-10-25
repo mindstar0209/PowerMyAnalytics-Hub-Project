@@ -9,8 +9,8 @@ import {ReportDataConfig} from '../../../../../../../functions/src/connectors/ba
 import {NotImplementedError} from '@pma-functions/core/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
 import * as md5 from 'js-md5';
-import {ReportParams} from '../reporter/connector.reporter';
 import {ReportFilters} from '../../../../../../../functions/src/connectors/base/report/base.report';
+import {ReportParams} from '../reporter/connector.reporter';
 
 export interface ConnectorReportJoin {
   keys: string[];
@@ -75,7 +75,7 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
   }
 
   queries(account: ProviderAccount): Dictionary[] {
-    return [{account_id: accountsService.id(account)}]
+    return [{account_id: accountsService.id(account)}];
   }
 
   reportQueries(account: ProviderAccount): Dictionary[] {

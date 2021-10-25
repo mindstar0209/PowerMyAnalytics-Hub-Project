@@ -64,7 +64,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
     it('should expect currency ILS', () => {
       expect(context.schema).toBeDefined();
 
-      for (let item of context.schema) {
+      for (const item of context.schema) {
         if (item.dataType === 'NUMBER' && item.semantics && item.semantics.semanticGroup === 'CURRENCY') {
           expect(item.semantics.semanticType).toEqual('CURRENCY_ILS');
         }
@@ -74,7 +74,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
     it('schema fields should have tables array', () => {
       expect(context.schema).toBeDefined();
 
-      for (let item of context.schema) {
+      for (const item of context.schema) {
         expect(Array.isArray(item.tables)).toBeTruthy();
       }
     });
@@ -85,7 +85,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
 
       const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
 
-      for (let item of context.schema) {
+      for (const item of context.schema) {
         expect(item.name).toMatch(schemaColumnPattern);
       }
     });
@@ -95,7 +95,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
 
       const set = new Set();
       let duplicates = false;
-      for (let item of context.schema) {
+      for (const item of context.schema) {
         if (set.has(item.name)) {
           duplicates = true;
           console.error('name', item.name);
@@ -154,7 +154,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
             expect(queries).toBeDefined();
 
             for (const query of queries) {
-              expect(query).toHaveProperty(mainKeys[0])
+              expect(query).toHaveProperty(mainKeys[0]);
             }
           });
 
@@ -203,7 +203,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
               }
             });
 
-            it(`Should include index of query fields`, () => {
+            it('Should include index of query fields', () => {
               expect(fields).toBeDefined();
 
               const exists = indexExists(fields);
@@ -213,7 +213,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
               expect(exists).toBeTruthy();
             });
 
-            let dates = new Set<string>(report.dateColumns);
+            const dates = new Set<string>(report.dateColumns);
 
             if (!(report instanceof DateInvariantConnectorReport)) {
               for (const d of dates) {
@@ -258,7 +258,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
         start.setDate(start.getDate() - 2);
         const dateRange: DateRange = {start, end: new Date()};
 
-        it(`report should work`, async () => {
+        it('report should work', async () => {
           expect(queries).toBeDefined();
           expect(queries.length).toBeGreaterThan(0);
 

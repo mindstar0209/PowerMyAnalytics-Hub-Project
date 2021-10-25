@@ -79,7 +79,7 @@ export abstract class Scheduler {
 
     const tasks = await this.periodicTasks(timeOffset, activateOrganizations);
 
-    return this.createTasks(tasks.filter(this.isValidTask.bind(this), true);
+    return this.createTasks(tasks.filter(this.isValidTask.bind(this), true));
   }
 
   isValidTask(task: InitialTask<any>) {

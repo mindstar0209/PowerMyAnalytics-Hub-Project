@@ -87,9 +87,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const marketers = req.data.marketers;
 
     return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
-        id: marketer.id,
-        name: marketer.name
-      })
+      id: marketer.id,
+      name: marketer.name
+    })
     );
   }
 
@@ -143,7 +143,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
               date: datum.metadata.id,
               campaign_id: campaign.campaignId,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
       case 'performance_publishers':
@@ -155,7 +155,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
               publisher: datum.metadata,
               campaign_id: campaign.campaignId,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
       case 'performance_platforms':
@@ -167,7 +167,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
               platform: datum.metadata.platform,
               campaign_id: campaign.campaignId,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
       case 'performance_geo':
@@ -182,7 +182,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
               country_name: datum.metadata.countryName,
               campaign_id: campaign.campaignId,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
       case 'performance_content':
@@ -194,7 +194,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             promoted_link: datum.metadata,
             campaign_id: datum.metadata.campaignId,
             ...datum.metrics
-          }
+          };
         }).reduce((a: any, b: any) => a.concat(b), []);
     }
   }

@@ -38,7 +38,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   firstCronDays = 365;
 
   tablesPriority = ['performance'];
-  dontFetch = new Set<OutbrainType>(['performance_publishers', 'performance_platforms', 'performance_geo']); // no daily data TODO performance_content
+  dontFetch = new Set<OutbrainType>(['performance_publishers', 'performance_platforms', 'performance_geo', 'performance_content']); // no daily data
   dateRangeInvariant = new Set<OutbrainType>(['campaigns']);
 
   tablesJoin = {
@@ -221,12 +221,11 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         res = req.data;
 
         report = res.campaigns.map((datum: any) => {
-          // TODO full destination URLs are in the Promotion Link level
           const utm: any = {};
           const destination_url = datum.suffixTrackingCode ? datum.suffixTrackingCode : null;
           // destinationUrl not always contains utm data. utm_source is required
           if (destination_url && destination_url.indexOf('utm_source') > -1) {
-            const params = new url.URLSearchParams(url.parse('https://powermyanalytics.com?' + destination_url).query || undefined);
+            const params = new url.URLSearchParams(url.parse('https://powermyanalytics.com/?' + destination_url).query || undefined); // pma prefix is a hack because prefixTrackingCode is not working, full destination URLs are in the Promotion Link level.
             utm.source = params.get('utm_source');
             utm.medium = params.get('utm_medium');
             utm.campaign = params.get('utm_campaign');

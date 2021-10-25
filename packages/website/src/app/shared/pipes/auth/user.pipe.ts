@@ -19,6 +19,7 @@ export class UserPipe implements PipeTransform {
       apiToken: doc ? doc.apiToken : null,
       createdAt: doc ? doc.createdAt.toDate() : new Date(),
       updatedAt: doc ? doc.updatedAt.toDate() : new Date(),
+      settings: doc.settings
     };
   }
 

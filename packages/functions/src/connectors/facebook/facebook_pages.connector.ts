@@ -48,7 +48,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     posts: Infinity,
     videos: Infinity
   };
-  onlyLastDay = {pages_lifetime: 2}; // only the day before yesterday have collections data
+  onlyLastDay = {pages_lifetime: 3}; // only the day before yesterday have collections data
 
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
 

@@ -1,26 +1,61 @@
-import {Component, OnInit} from '@angular/core';
+import {Component} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {SignInWithGoogle, SignOut} from '@store/auth/auth.actions';
 import {AuthStateModel} from '@store/auth/auth.state';
 import {Observable} from 'rxjs';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Router} from '@angular/router';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {OrganizationModel} from '@pma/shared/types/organization';
+import {SelectOrganization} from '@store/organizations/organizations.actions';
+import {Navigate} from '@ngxs/router-plugin';
+
+interface NavItemAuth {
+  titleKey: string;
+  route: string;
+  icon: string;
+}
 
 @Component({
   selector: 'app-auth-nav-items',
   templateUrl: './auth-nav-items.component.html',
   styleUrls: ['./auth-nav-items.component.scss']
 })
-export class AuthNavItemsComponent extends BaseComponent implements OnInit {
-
+export class AuthNavItemsComponent extends BaseComponent {
   @Select(state => state.auth) authState$: Observable<AuthStateModel>;
+  @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+
+  isHubnavOpen = false;
+
+  menuItems: NavItemAuth[] = [
+    {
+      titleKey: 'hub.settings',
+      route: 'settings',
+      icon: 'settings'
+    },
+    {
+      titleKey: 'hub.members',
+      route: 'members',
+      icon: 'people_alt'
+    },
+    /*
+    {
+      titleKey: 'hub.usage',
+      route: 'usage',
+      icon: 'data_usage'
+    },
+    */
+    {
+      titleKey: 'hub.billing',
+      route: 'billing',
+      icon: 'payments'
+    }
+  ];
 
   constructor(private store: Store,
               private router: Router) {
     super();
-  }
-
-  ngOnInit() {
   }
 
   signInWithGoogle() {
@@ -31,7 +66,17 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
     this.store.dispatch(SignOut);
   }
 
-  navigateProfile() {
-    this.router.navigate(['/profile']);
+  navMenuToggle(isOpen: boolean) {
+    this.isHubnavOpen = isOpen;
+  }
+
+  switchOrganization(organization: OrganizationModel) {
+    const lastId = this.store.selectSnapshot<string>(state => state.organizations.selectedId);
+    const redirectTo = location.pathname.replace(lastId, organization.id);
+
+    return this.store.dispatch([
+      new Navigate([redirectTo]),
+      new SelectOrganization(organization.id)
+    ]);
   }
 }

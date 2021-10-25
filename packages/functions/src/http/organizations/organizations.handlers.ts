@@ -34,6 +34,10 @@ export class OrganizationsHandlers {
     accountMiddleware
   ];
 
+  static removeUsage = [
+    organizationMiddleware
+  ];
+
   static getInvoices = [
     organizationMiddlewareNoSubscriptionCheck
   ];

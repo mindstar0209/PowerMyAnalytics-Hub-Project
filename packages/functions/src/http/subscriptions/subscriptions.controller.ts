@@ -7,9 +7,9 @@ import {anyAuthMiddleware} from '../middlewares/auth.middleware';
 import {organizationMiddlewareNoSubscriptionCheck} from '../middlewares/organization.middleware';
 import * as cors from 'cors';
 import {pageViewMiddleware} from '../middlewares/pageview.middleware';
-import {TransactionType, ZohoSubscription, ZohoSubscriptionEvent} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {TransactionType, ZohoPayment, ZohoSubscription, ZohoSubscriptionEvent} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
-import {emailsService, organizationsService, subscriptionService} from '../../services';
+import {emailsService, organizationsService, subscriptionService, notificationsService} from '../../services';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {Analytics} from '../../utils/ga/ga';
@@ -31,43 +31,89 @@ export class SubscriptionsController {
   }
 
   async subscriptionEvent(req: express.Request, res: express.Response) {
+    // Handle subscription and payment events
     const payload = req.body.payload;
-    // event_id is not quoted so we have to pattern match to get it before is parsed as an int.
-    const eventId = payload.match(/"event_id":(\d+)/)[1];
-
     const event: ZohoSubscriptionEvent = JSON.parse(payload);
-    const subscription: ZohoSubscription = event.data.subscription;
+    let subscriptionId;
+    let organizationId;
 
-    if (!subscription) {
-      throw new ServerError('No subscription for Subscription event');
+    if (['payment_declined', 'payment_thankyou', 'payment_refunded'].indexOf(event.event_type) >= 0) {
+      // Payment events
+      if (!event.data.payment) {
+        throw new ServerError('No payment for Payment event');
+      }
+
+      const payment: ZohoPayment = event.data.payment;
+
+      // Get subscription info from first invoice
+      if (payment.invoices && payment.invoices.length > 0) {
+        const invoice = payment.invoices[0];
+
+        if (invoice.subscription_ids && invoice.subscription_ids.length > 0) {
+          subscriptionId = invoice.subscription_ids[0];
+          const organization = await organizationsService.getBySubscriptionId(subscriptionId);
+          organizationId = organization.id;
+
+          // Send notification to hub owners for event 'payment_declined' with understandable message
+          if (event.event_type === 'payment_declined') {
+            const org = organization.data() as OrganizationDocument;
+            const emails = organizationsService.getOwnerEmails(org);
+
+            const emailSubstitutions = {
+              'ORG-ID': organizationId,
+              'ORG-NAME': org.name,
+              'PAYMENT-DATE': toShortISO(new Date()),
+              'PAYMENT-MESSAGE': subscriptionService.getMessagePaymentDeclined(payment.autotransaction.gateway_error_code)
+            };
+
+            const hubNotification = await emailsService.sendEmails('hub', 'paymentDeclined', emails, emailSubstitutions);
+            if (hubNotification !== '') {
+              await notificationsService.notifyGeneric(organizationsService.organizationRef(organizationId), hubNotification);
+            }
+          }
+        }
+      }
+    } else {
+      // Subscription events
+      if (!event.data.subscription) {
+        throw new ServerError('No subscription for Subscription event');
+      }
+
+      const subscription: ZohoSubscription = event.data.subscription;
+
+      // Get subscription info
+      subscriptionId = subscription.subscription_id;
+      const organization = await organizationsService.getBySubscriptionId(subscriptionId);
+      organizationId = organization.id;
+
+      // event_id is not quoted so we have to pattern match to get it before is parsed as an int
+      const eventId = payload.match(/"event_id":(\d+)/)[1];
+
+      // Track in Google Analytics
+      const clientId = organization.get('trackers.ga.initialClientId');
+      const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;
+      const path = '/vp/subscription/' + event.event_type + '/' + subscription.status + ((previousStatus) ? ('/' + previousStatus) : '');
+      const extraParams = {cd8: subscriptionId, cd10: eventId};
+      await Analytics.pageView(clientId, null, organizationId, {
+        path: path,
+        title: 'Subscription Event ' + event.event_type
+      }, extraParams);
+      if (['subscription_renewed', 'subscription_activation', 'subscription_reactivated'].indexOf(event.event_type) >= 0) {
+        await Analytics.transaction(clientId, null, organizationId, {
+          order: subscriptionService.getGaTransactionParams(eventId, subscription),
+          item: subscriptionService.getGaItemParams(eventId, subscription)
+        });
+      }
     }
-    const subscriptionId = subscription.subscription_id;
-    const organization = await organizationsService.getBySubscriptionId(subscriptionId);
-    const organizationId = organization.id;
 
+    // Log event
     await SystemLogsService.log('zoho', {
       date: mysqlDate(new Date()),
       organizationId: organizationId,
-      subscriptionId: subscription.subscription_id,
+      subscriptionId: subscriptionId,
       updateType: 'from-zoho-event',
       payload: payload
     });
-
-    // Track in Google Analytics.
-    const clientId = organization.get('trackers.ga.initialClientId');
-    const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;
-    const path = '/vp/subscription/' + event.event_type + '/' + subscription.status + ((previousStatus) ? ('/' + previousStatus) : '');
-    const extraParams = {cd8: subscriptionId, cd10: eventId};
-    await Analytics.pageView(clientId, null, organizationId, {
-      path: path,
-      title: 'Subscription Event ' + event.event_type
-    }, extraParams);
-    if (['subscription_renewed', 'subscription_activation', 'subscription_reactivated'].indexOf(event.event_type) >= 0) {
-      await Analytics.transaction(clientId, null, organizationId, {
-        order: subscriptionService.getGaTransactionParams(eventId, subscription),
-        item: subscriptionService.getGaItemParams(eventId, subscription)
-      });
-    }
 
     res.send('').status(201);
   }
@@ -117,7 +163,7 @@ export class SubscriptionsController {
           if (emails.length > 0) {
             const emailSubstitutions = {
               'ORG-ID': orgSnap.id,
-              'ORG-NAME': organization.name,
+              'ORG-NAME': organization.name || 'Unnamed',
               'PAYMENT-METHOD': paymentTypeFriendly
             };
 
@@ -165,6 +211,10 @@ export class SubscriptionsController {
     res.status(201).send('');
   }
 
+  async extendTrialForPlan(req: express.Request, res: express.Response) {
+    await subscriptionService.extendTrialForPlan(req.organizationSnapshot, req.query.planCode as string);
+    res.status(201).send('');
+  }
 
   async cancel(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
@@ -206,8 +256,16 @@ export class SubscriptionsController {
       // Subscription was cancelled when 'live', so reactivate as 'live'
       statusNew = 'live';
 
+      // If the subscription was 'cancelled_from_dunning' then the payment method is not valid and reactivation will fail, so reactivate in offline mode (autoCollect = false)
+      // When the customer updates the payment information, the subscription will automatically be put back to online mode.
+      let autoCollect = true;
+      if (billing.status === 'cancelled_from_dunning') {
+        autoCollect = false;
+      }
+
       updateBody = {
         end_of_term: false,
+        auto_collect: autoCollect,
         plan: {
           plan_code: billing.planCode,
           trial_days: 0
@@ -367,6 +425,17 @@ export class SubscriptionsController {
     return functions.https.onRequest(app);
   }
 
+  exportExtendTrial() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-extend-trial', 'Zoho Extend Trial For Plan')); // Track Page View
+    app.get('/', this.extendTrialForPlan.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
   exports() {
     return {
       webhook: this.exportWebhook(),
@@ -374,7 +443,8 @@ export class SubscriptionsController {
       reactivate: this.exportReactivate(),
       pauseToggle: this.exportPauseToggle(),
       removePaymentMethod: this.exportRemovePaymentMethod(),
-      collectInvoices: this.exportCollectInvoices()
+      collectInvoices: this.exportCollectInvoices(),
+      extendTrial: this.exportExtendTrial()
     };
   }
 }

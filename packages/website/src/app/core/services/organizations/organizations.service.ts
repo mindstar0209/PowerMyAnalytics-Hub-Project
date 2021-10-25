@@ -158,6 +158,16 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Change plan and extend trial period
+   * @param organizationId string
+   * @param planCode string
+   */
+  changePlanAndExtendTrial(organizationId: string, planCode: string) {
+    const url = environment.apiEndpoint + `/subscriptions-extendTrial?organizationId=${organizationId}&planCode=${planCode}`;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
    * Update Billing Information
    * @param organizationId string
    * @param details OrganizationBillingDetails
@@ -241,6 +251,14 @@ export class OrganizationsService extends BaseService {
   updateUsage(organizationId: string, usage: any) {
     const url = this.endpoint + `/${organizationId}/update-usage`;
     return this.http.post<any>(url, usage).pipe(first()).toPromise();
+  }
+
+  /**
+   * Remove usage for organization
+   */
+  removeUsage(organizationId: string, usage: any) {
+    const url = this.endpoint + `/${organizationId}/remove-usage`;
+    return this.http.post<any>(url, {usage}).pipe(first()).toPromise();
   }
 
   /**

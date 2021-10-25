@@ -1,16 +1,24 @@
 import {Component, OnInit} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {ProvidersStateModel} from '@store/providers/providers.state';
-import {Observable, combineLatest} from 'rxjs';
-import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/operators';
+import {combineLatest, Observable} from 'rxjs';
+import {distinctUntilChanged, filter, first, takeUntil, tap} from 'rxjs/operators';
 import {ConnectorProviderModel, ProviderType} from '@pma/shared/types/connector-provider';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
 import {RedirectThirdParty} from '@store/auth/auth.actions';
+import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@store/providers/providers.actions';
+import {ProviderCredentialsDialogComponent} from './components/provider-credentials-dialog/provider-credentials-dialog.component';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {TranslocoService} from '@ngneat/transloco';
+import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import {ProviderAccountAddedComponent} from './components/provider-account-added/provider-account-added.component';
+import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
 
 @Component({
   selector: 'app-connectors',
@@ -24,14 +32,23 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
 
   accountsCounter = {};
   providersSorted: ConnectorProviderModel[] = [];
+  providersFiltered: ConnectorProviderModel[] = [];
+  filterSearch = '';
+  accountsIdsAdded: string[] = [];
 
-  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store) {
+  constructor(private router: Router,
+              private route: ActivatedRoute,
+              private dialog: MatDialog,
+              private snackBar: MatSnackBar,
+              private store: Store,
+              private transloco: TranslocoService) {
     super();
   }
 
   ngOnInit() {
     this.onQueryParams();
     this.redirectThirdParty();
+    this.manageAccountAdded();
 
     // Sort providers by accounts, then by popularity rank
     combineLatest([this.organization$, this.providersState$]).pipe(
@@ -65,23 +82,59 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
         this.providersSorted = [];
         providersSorted.forEach((provider: ConnectorProviderModel) => {
           const providerCopy: ConnectorProviderModel = Object.assign({}, provider) as ConnectorProviderModel;
-          providerCopy.isError = connectionsTokenExpired.find(c => c.type === provider.type) ? true : false;
+          // Hide account errors when adding a new account
+          // providerCopy.isError = connectionsTokenExpired.find(c => c.type === provider.type) ? true : false;
           this.providersSorted.push(providerCopy);
         });
+
+        this.filterProviders();
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
 
-  /**
-   * TODO docs
-   */
+  filterProviders() {
+    // Filter providers on search string
+
+    if (this.filterSearch === '') {
+      this.providersFiltered = this.providersSorted;
+    } else {
+      const filterSearchClean = this.filterSearch.toLowerCase();
+      this.providersFiltered = this.providersSorted.filter(p => p.title.toLowerCase().indexOf(filterSearchClean) > -1);
+    }
+
+    // Pinterest is currently unavailable
+    const provider = this.providersFiltered.find(p => p.type === 'pinterest');
+    if (provider) {
+      provider.isUnavailable = true;
+    }
+  }
+
   private onQueryParams() {
     this.route.queryParams.pipe(
-      map(params => params.provider),
       distinctUntilChanged(),
       filter(Boolean),
-      tap((provider: ProviderType) => this.openProviderDialog(provider)),
+      tap((params: any) => {
+        // Add account for given provider
+        if (params.provider) {
+          const provider = params.provider;
+
+          // Do nothing if provider is unavailable
+          const providerModel = this.providersFiltered.find(p => p.type === provider);
+          if (providerModel && providerModel.isUnavailable) {
+            console.log('Provider is unavailable:', provider);
+          } else {
+            if (params.redirect_uri && params.state && params.scope) {
+              // Add account initiated from Data Studio
+              // E.G. providers?provider=linkedin&client_id=PMA-GDS-YW1pdA&response_type=code&redirect_uri=xxxk&state=xxx&scope=pma&approval_prompt=force
+              this.openProviderDialog(provider);
+            } else {
+              // Add account initiated from Hub, when user clicks on provider card
+              this.addAccount(provider);
+            }
+          }
+        }
+      }),
       takeUntil((this.ngUnsubscribe))
     ).subscribe();
   }
@@ -95,10 +148,6 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  /**
-   * TODO docs
-   * @param providerType ProviderType
-   */
   private openProviderDialog(providerType: ProviderType) {
     const dialogRef = this.dialog.open(ProviderDialogComponent, {
       data: {type: providerType},
@@ -111,4 +160,107 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
+  async addAccount(providerType: string) {
+    const organizationId = this.store.snapshot().organizations.selectedId;
+    const provider = this.store.snapshot().connectorsProviders.entities[providerType];
+
+    const userGrantAction = (extra?: Dictionary) => {
+      this.store.dispatch(new OpenOAuthWindow(providerType, organizationId, extra));
+    };
+
+    const clientCredentialsAction = (callback?: CallableFunction) => {
+      this.store.dispatch(new FetchProviderCredentialsFields(providerType));
+
+      const dialogRef = this.dialog.open(ProviderCredentialsDialogComponent, {
+        data: {
+          type: providerType,
+          callback
+        },
+        panelClass: ['main-dialog']
+      });
+    };
+
+    switch (provider.oAuthType) {
+      case OAUTH_TYPES.USER_GRANT:
+        userGrantAction();
+        break;
+      case OAUTH_TYPES.CLIENT_CREDENTIALS:
+        clientCredentialsAction();
+        break;
+      case OAUTH_TYPES.TWO_STEP:
+        clientCredentialsAction((form: Dictionary) => {
+          userGrantAction(form);
+        });
+        break;
+      case OAUTH_TYPES.GRANT_OR_CREDENTIALS:
+        const t = 'organizations.organization.providers.dialogs.selectAuth';
+        const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+          data: {
+            title: this.transloco.translate(t + '.title'),
+            actions: [
+              {
+                primary: false,
+                value: 'USER_GRANT',
+                title: this.transloco.translate(t + '.actions.userGrant', {title: providerType}),
+                callback: () => {
+                  dialogRef.close();
+                  userGrantAction();
+                }
+              },
+              {
+                primary: false,
+                value: 'CLIENT_CREDENTIALS',
+                title: this.transloco.translate(t + '.actions.clientCredentials'),
+                callback: () => {
+                  dialogRef.close();
+                  clientCredentialsAction();
+                }
+              }
+            ]
+          },
+        });
+
+        break;
+
+      default:
+        throw new Error('Unknown oAuthType');
+    }
+  }
+
+  manageAccountAdded() {
+    // Detect when an account has been added in order to show an "Account added" dialog
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
+        // Get accounts added
+        const acccountIdsCurrent = Array.from(curr.connections.keys());
+        const acccountIdsPrevious = Array.from(prev.connections.keys());
+        this.accountsIdsAdded = acccountIdsCurrent.filter(e => acccountIdsPrevious.indexOf(e) === -1);
+
+        const isUnchanged = (prev.id !== curr.id) || (prev.id === curr.id && curr.connections.size <= prev.connections.size);
+        console.log('Account added:', prev.id, curr.id, curr.connections.size, prev.connections.size, isUnchanged);
+
+        return isUnchanged;
+      }),
+      tap((organization: OrganizationModel) => {
+        if (this.accountsIdsAdded.length > 0) {
+          // Handle account added
+          const accountAdded = Array.from(organization.connections.values()).find(c => c.id === this.accountsIdsAdded[0]);
+
+          const translationPath = 'organizations.organization.providers.dialogs.provider.snackbars.accountAdded';
+          const translationParams = {name: accountAdded.data.displayName};
+          const translation = this.transloco.translate(translationPath, translationParams);
+          this.snackBar.open(translation, null, {duration: 3000});
+
+          // Show account-added dialog where user can choose what to do next
+          const dialogRef = this.dialog.open(ProviderAccountAddedComponent, {
+            data: {account: accountAdded},
+            panelClass: ['account-added-dialog'],
+            maxWidth: '100vw' // This must be applied directly, not via dialog class
+          });
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
 }

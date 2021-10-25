@@ -1,17 +1,43 @@
-<div class="container-vertical">
-  <h6>
-    {{'organizations.organization.tabs.providers.title' | transloco}}
-    <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
-             [matTooltip]="'organizations.organization.providers.description' | transloco"></fa-icon>
-  </h6>
-  <div *ngIf="providersState$ | async as providers">
-    <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
+<ng-container *transloco="let t; read: 'organizations.organization.providers'">
+  <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'layers'"></app-page-title>
+  <app-page-header [page]="'sourcesAdd'"></app-page-header>
 
-    <section id="providers-grid">
-      <div *ngFor="let provider of providersSorted" [queryParams]="{provider: provider.type}" [routerLink]="" [class.provider-error]="provider.isError">
-        <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
+  <div class="container-vertical">
+    <div *ngIf="providersState$ | async as providers">
+      <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
+
+      <!-- Filter provider on search string -->
+      <div class="flex-row-between flex-row-align-center list-header">
+        <div class="flex-row-start flex-row-align-center">
+          <span class="list-title color-info">{{ t('accountConnect') }}</span>
+        </div>
+
+        <div class="flex-row-start flex-row-align-center">
+          <mat-form-field appearance="outline" class="filter-input">
+            <mat-label>{{ t('filterSearch') }}</mat-label>
+            <input [(ngModel)]="filterSearch" matInput (keyup)="filterProviders()"/>
+
+            <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                    (click)="filterSearch = ''; filterProviders()">
+              <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+            </button>
+            <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+              <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
       </div>
-    </section>
+
+      <section id="providers-grid">
+        <div *ngFor="let provider of providersFiltered" [queryParams]="{provider: provider.type}" [routerLink]=""
+             [class.provider-error]="provider.isError">
+          <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
+        </div>
+      </section>
+
+      <div *ngIf="providersFiltered.length == 0" class="list-empty color-nav">
+        {{ t('noProviderFound') }}
+      </div>
+    </div>
   </div>
-</div>
+</ng-container>

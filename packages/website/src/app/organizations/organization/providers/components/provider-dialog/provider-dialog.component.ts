@@ -32,6 +32,8 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
   connections$: Observable<OrganizationModelConnection[]>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
+  isAddImmediately = false;
+
   constructor(@Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
               private dialogRef: MatDialogRef<ProviderDialogComponent>,
               private dialog: MatDialog,
@@ -45,7 +47,8 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     this.provider$ = this.store.select<ConnectorProviderModel>(state => state.connectorsProviders.entities[this.data.type]);
 
     this.connections$ = this.organization$.pipe(
-      map(organization => Array.from(organization.connections.values())),
+      filter(Boolean),
+      map((organization: OrganizationModel) => Array.from(organization.connections.values())),
       map(connections => connections.filter(c => c.type === this.data.type))
     );
 
@@ -54,7 +57,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
       map(connections => connections.length),
       first(),
       tap(connections => {
-        if (connections === 0) {
+        if (connections === 0 && this.isAddImmediately) {
           this.addAccount();
         }
       }),

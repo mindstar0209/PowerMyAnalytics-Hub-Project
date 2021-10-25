@@ -1,6 +1,6 @@
-import {Component, OnInit, Input} from '@angular/core';
+import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
 import {combineLatest, Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationBillingStatus, OrganizationModel, OrganizationModelIntegration} from '@pma/shared/types/organization';
@@ -10,19 +10,28 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {TranslocoService} from '@ngneat/transloco';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {MatSlideToggle, MatSlideToggleChange} from '@angular/material/slide-toggle';
 
 @Component({
   selector: 'app-integration',
   templateUrl: './integration.component.html',
   styleUrls: ['./integration.component.scss']
 })
-export class IntegrationComponent extends BaseComponent implements OnInit {
+export class IntegrationComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   @Input() type: string;
+  @Input() layout = ''; // Special positioning
+  @ViewChild(MatSlideToggle, {static: false}) slideToggle: MatSlideToggle;
+
+  translationPath = 'organizations.organization.integrations.status';
+  organizationId;
+
   integration: OrganizationModelIntegration;
   integrationEnabled = false;
-  translationPath = 'organizations.organization.integrations';
+  integrationStatus = 'none';
+  integrationMessage = '';
+  integrationMessagePricing = false;
 
   trialEndDate = new Date();
   trialDays = 14;
@@ -40,8 +49,16 @@ export class IntegrationComponent extends BaseComponent implements OnInit {
     this.organization$.pipe(
       filter(Boolean),
       tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+
+        this.integrationStatus = 'none';
+        this.integrationEnabled = false;
+        this.integrationMessage = '';
+
         if (organization.integrations && organization.integrations[this.type]) {
+          // Integration exists
           this.integration = organization.integrations[this.type];
+          this.integrationStatus = this.integration.status;
           this.integrationEnabled = this.integration.status === 'trial' || this.integration.status === 'live';
 
           // Set trial period info
@@ -49,15 +66,30 @@ export class IntegrationComponent extends BaseComponent implements OnInit {
           this.trialEndDate.setDate(this.trialEndDate.getDate() + this.trialDays);
           this.trialDaysRemaining = Math.ceil((this.trialEndDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
           this.isTrialPeriod = new Date().getTime() < this.trialEndDate.getTime();
+        } else {
+          // Integration does not exist because a report was not created yet in the spreadsheet addon
+          this.integrationMessage = this.transloco.translate(this.translationPath + '.trialStart', {days: this.trialDays});
+          this.integrationMessagePricing = true;
+        }
+
+        // Set slide toggle state
+        if (this.slideToggle) {
+          this.slideToggle.checked = this.integrationEnabled;
         }
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
 
-  integrationSetStatusSlider(event: any) {
-    // Prevent change in slider position until after confirmation
-    this.integrationEnabled = !this.integrationEnabled;
+  ngAfterViewInit() {
+    if (this.slideToggle) {
+      this.slideToggle.checked = this.integrationEnabled;
+    }
+  }
+
+  integrationSetStatusSlider(event: MatSlideToggleChange) {
+    const isChecked = event.checked;
+    const isCheckedPrevious = !isChecked;
 
     // Set confirmation messages and new status (if confirmed)
     let integrationTypeLabel = '';
@@ -75,13 +107,13 @@ export class IntegrationComponent extends BaseComponent implements OnInit {
     let messageNotify;
     let messageBilling;
 
-    if (this.integration.status === 'trial' || this.integration.status === 'live') {
+    if (this.integrationStatus === 'trial' || this.integrationStatus === 'live') {
       // Disabling integration
       statusNew = 'paused';
 
-      messageConfirm = this.transloco.translate(this.translationPath  + '.actionPauseConfirm', {integrationType: integrationTypeLabel});
-      messageBilling = this.transloco.translate(this.translationPath  + '.actionPauseBilling', {integrationType: integrationTypeLabel});
-      messageNotify = this.transloco.translate(this.translationPath  + '.actionPaused', {integrationType: integrationTypeLabel});
+      messageConfirm = this.transloco.translate(this.translationPath + '.actionPauseConfirm', {integrationType: integrationTypeLabel});
+      messageBilling = this.transloco.translate(this.translationPath + '.actionPauseBilling', {integrationType: integrationTypeLabel});
+      messageNotify = this.transloco.translate(this.translationPath + '.actionPaused', {integrationType: integrationTypeLabel});
     } else {
       // Enabling integration. If the trial period is not over yet, set the status back to 'trial' instead of 'live'
       statusNew = 'live';
@@ -89,65 +121,39 @@ export class IntegrationComponent extends BaseComponent implements OnInit {
         statusNew = 'trial';
       }
 
-      messageConfirm = this.transloco.translate(this.translationPath  + '.actionResumeConfirm', {integrationType: integrationTypeLabel});
-      messageBilling = this.transloco.translate(this.translationPath  + '.actionResumeBilling', {integrationType: integrationTypeLabel});
-      messageNotify = this.transloco.translate(this.translationPath  + '.actionResumed', {integrationType: integrationTypeLabel});
+      messageConfirm = this.transloco.translate(this.translationPath + '.actionResumeConfirm', {integrationType: integrationTypeLabel});
+      messageBilling = this.transloco.translate(this.translationPath + '.actionResumeBilling', {integrationType: integrationTypeLabel});
+      messageNotify = this.transloco.translate(this.translationPath + '.actionResumed', {integrationType: integrationTypeLabel});
     }
 
-    console.log('Trial end date, status new:', this.trialEndDate, statusNew);
+    // console.log('Trial end date, status new:', this.trialEndDate, statusNew);
 
     // Update integration if changed is confirmed
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title: messageConfirm, content: messageBilling}});
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: messageConfirm,
+        content: messageBilling
+      }
+    });
     dialogRef.componentInstance.action.pipe(
+      tap(result => {
+        if (!result) {
+          // If not confirmed, set slider status to previous value
+          this.slideToggle.checked = isCheckedPrevious;
+        }
+      }),
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(new SetIntegrationStatus(this.type as OrganizationBillingStatus, statusNew))),
       tap(() => {
         this.integrationEnabled = statusNew === 'trial' || statusNew === 'live';
+
+        dialogRef.close();
         this.snackBar.open(messageNotify, null, {
           duration: 3000
         });
       }),
       catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-    ).subscribe();
-  }
-
-  integrationSetStatus(statusNew: string, confirm: string, notify: string, message: string = '') {
-    // Set confirmation messages
-    let integrationTypeLabel = '';
-    switch (this.type) {
-      case 'sheets':
-        integrationTypeLabel = 'Spreadsheets';
-        break;
-      case 'sql':
-        integrationTypeLabel = 'SQL';
-        break;
-    }
-
-    const messageConfirm = this.transloco.translate(this.translationPath  + '.' + confirm, {integrationType: integrationTypeLabel});
-    const messageNotify = this.transloco.translate(this.translationPath  + '.' + notify, {integrationType: integrationTypeLabel});
-    const messageBilling = message === '' ? '' : this.transloco.translate(this.translationPath  + '.' + message);
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title: messageConfirm, content: messageBilling}});
-
-    // Set new status (if confirmed). If the integration is being enabled, and the trial period is not over yet, set the status back to 'trial'
-    if (statusNew === 'live' && new Date().getTime() < this.trialEndDate.getTime()) {
-      statusNew = 'trial';
-    }
-
-    // Update integration status
-    dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new SetIntegrationStatus(this.type as OrganizationBillingStatus, statusNew))),
-      tap(() => {
-        this.snackBar.open(messageNotify, null, {
-          duration: 3000
-        });
-      }),
-      catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
       takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
   }

@@ -1,6 +1,36 @@
-<app-nav *ngIf="(isIframe$ | async) === false"></app-nav>
-<div id="wrap-router">
-  <router-outlet></router-outlet>
+<div class="app-container" *ngIf="{isScreenSmall: isScreenSmall$ | async} as context"
+     [class.is-small-screen]="context.isScreenSmall">
+
+  <!-- Header -->
+  <app-nav *ngIf="(isIframe$ | async) === false"
+           [isSidenavOpen]="isSidenavOpen"
+           [isLoginRoute]="isLoginRoute"
+           (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
+
+  <mat-sidenav-container class="sidenav-container" autosize>
+    <!-- Sidenav -->
+    <mat-sidenav #sidenav
+                 [opened]="context.isScreenSmall === false && !isLoginRoute"
+                 [mode]="context.isScreenSmall ? 'over' : 'side'"
+                 [fixedInViewport]="context.isScreenSmall"
+                 [fixedTopGap]="64"
+                 (openedChange)="sidenavOpenChanged($event)">
+
+      <app-nav-side [params]="params"></app-nav-side>
+    </mat-sidenav>
+
+    <!-- Route -->
+    <mat-sidenav-content class="sidenav-content sidenav-background" [class.sidenav-background-login]="isLoginRoute">
+      <!-- Banner -->
+      <app-banner *ngIf="(isIframe$ | async) === false"></app-banner>
+
+      <!-- Page content -->
+      <div id="wrap-router">
+        <router-outlet></router-outlet>
+      </div>
+
+      <!-- Footer -->
+      <app-footer *ngIf="(isIframe$ | async) === false" [isLoginRoute]="isLoginRoute"></app-footer>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
 </div>
-<!--<app-get-started *ngIf="isLoggedOut$ | async"></app-get-started>-->
-<app-footer *ngIf="(isIframe$ | async) === false"></app-footer>

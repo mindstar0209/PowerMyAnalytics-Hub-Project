@@ -8,7 +8,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {googleAdsDimensions, googleAdsFields, googleAdsGeo, googleAdsSqlQueries} from './google.config';
-import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO, toYearMonth} from '../../../../shared/utils/date/date';

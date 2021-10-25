@@ -1,0 +1,126 @@
+@use '../../../../../../theme/mixins/constants';
+@import "variables";
+
+.hide-header-footer {
+  display: none;
+}
+
+.sub-account-row td {
+  padding: 0px !important;
+  border-bottom-width: 0;
+}
+
+tr.sub-account-row:hover {
+  background: whitesmoke;
+}
+
+tr.sub-account-row:active {
+  background: #efefef;
+}
+
+td.mat-cell:first-of-type {
+  padding: 24px 0;
+  text-align: center;
+}
+
+td.mat-column-connector {
+  width: constants.$source-column-width-xl;
+}
+
+@media (max-width: constants.$large-breakpoint-width) {
+  td.mat-column-connector {
+    width: constants.$source-column-width-large;
+  }
+}
+
+td.mat-column-lastUsed {
+  width: 200px;
+  white-space: nowrap;
+}
+
+td.mat-column-actions {
+  width: 120px;
+  white-space: nowrap;
+}
+
+/* Layout */
+
+.sub-account {
+  width: constants.$source-column-width-xl;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+@media (max-width: constants.$large-breakpoint-width) {
+  .sub-account {
+    width: constants.$source-column-width-large;
+  }
+}
+
+.sub-account-space {
+  width: 100px;
+}
+
+.sub-account-line-vertical {
+  position: relative;
+  width: 1px;
+  height: 50px;
+  border-left: 1px solid lightgray;
+}
+
+.sub-account-line-vertical-last {
+  position: relative;
+  top: -23px;
+  width: 1px;
+  height: 50px;
+  border-left: 1px solid lightgray;
+}
+
+.sub-account-line-horizontal {
+  position: relative;
+  top: -23px;
+  left: -1px;
+  width: 29px;
+  height: 48px;
+  border-bottom: 1px solid lightgray;
+}
+
+.sub-account-line-space {
+  width: 10px;
+}
+
+/* Connector logo only shown when there are multiple connectors in the main account */
+
+.connector-logo-container {
+  width: 30px;
+  margin-right: 20px;
+}
+
+.connector-logo {
+  display: block;
+  height: 30px;
+}
+
+/* Adjust width of sub-account name depending on whether connector logo is shown 300,330*/
+
+.sub-account-name {
+  width: constants.$source-column-width-xl - 200px;
+  text-align: left;
+}
+
+.sub-account-name-no-logo {
+  width: constants.$source-column-width-xl - 170px;
+}
+
+@media (max-width: constants.$large-breakpoint-width) {
+  .sub-account-name {
+    width: constants.$source-column-width-large - 200px;
+    text-align: left;
+  }
+
+  .sub-account-name-no-logo {
+    width: constants.$source-column-width-large - 170px;
+  }
+}

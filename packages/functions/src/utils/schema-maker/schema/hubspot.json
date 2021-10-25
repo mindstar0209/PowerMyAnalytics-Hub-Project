@@ -474,11 +474,44 @@
   {
     "name": "submissionsPerFormView",
     "tables": [
-      "forms"
+      "forms",
+      "forms_daily"
     ],
     "label": "Submissions Per Form View",
     "description": "The submissions per form view, determined by submissions divided by form views.",
     "formula": "SUM(submissions)/SUM(formViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "clickThroughPerFormView",
+    "tables": [
+      "forms",
+      "forms_daily"
+    ],
+    "label": "ClickThrough Per FormView",
+    "description": "The visibles per form view, determined by visibles divided by form views.",
+    "formula": "SUM(visibles)/SUM(formViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "submissionsPerClickThrough",
+    "tables": [
+      "forms",
+      "forms_daily"
+    ],
+    "label": "Submissions Per ClickThrough",
+    "description": "The submissions per visibles, determined by submissions divided by visibles.",
+    "formula": "SUM(submissions)/SUM(visibles)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

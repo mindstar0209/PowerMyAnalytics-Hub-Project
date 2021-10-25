@@ -37,9 +37,14 @@ service cloud.firestore {
               ('organizations' in doc.data && canReadAccount(doc));
     }
 
-		// User can only read their document
+    // User can only read their document, or write settings
 		match /users/{userId} {
       allow read: if request.auth.uid == userId;
+      
+      // User can write their settings
+      allow write: if request.auth.uid == userId &&
+      								request.writeFields.size() == 1 &&
+      								'settings' in request.resource.data;
     }
 
  		// User can only read organization they are a member of
@@ -75,13 +80,15 @@ service cloud.firestore {
     	allow read: if 	resource.data.type == "google" &&
 	    								canReadAccount(resource);
     }
-    
-    
+     
  		// TODO make sheets only visible to their users
 		match /sheets/{sheetId} {
     	allow read: if request.auth.uid in resource.data.users ||
       	canReadOrganizations(resource.data.organizations);
-      
+    }
+
+    match /templates/{templateId} {
+    	allow read: if true;
     }
   }
 }

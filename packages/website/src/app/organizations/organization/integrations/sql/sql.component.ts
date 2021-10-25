@@ -9,7 +9,7 @@ import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap
 import {MatDialog} from '@angular/material/dialog';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-import {RemoveSQLDatabase, UpdateSQLDatabaseDetails} from '../../../../core/store/organizations/organizations.actions';
+import {RemoveSQLDatabase, RemoveSQLDatabaseUsage, UpdateSQLDatabaseDetails} from '../../../../core/store/organizations/organizations.actions';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {Router} from '@angular/router';
 import {AccountDialogComponent} from './components/account-dialog/account-dialog.component';
@@ -17,13 +17,13 @@ import {ConnectorUsage} from '@pma/shared/types/organization';
 import {MatSnackBar} from '@angular/material/snack-bar';
 
 export function hostValidator(): ValidatorFn {
-  return (control: AbstractControl): {[key: string]: any} | null => {
+  return (control: AbstractControl): { [key: string]: any } | null => {
     const regexDomain = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$/;
     const regexIpv4 = /^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(\.|$)){4}$/;
     const regexIpv6 = /^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$/;
 
     if (!regexDomain.test(control.value) && !regexIpv4.test(control.value) && !regexIpv6.test(control.value)) {
-      return { invalidHost: {value: true} };
+      return {invalidHost: {value: true}};
     }
 
     return null;
@@ -52,6 +52,8 @@ export class SqlComponent extends BaseComponent implements OnInit {
     password: new FormControl(null, [Validators.required])
   });
 
+  usageSelected: any[] = [];
+
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -62,7 +64,8 @@ export class SqlComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.organization$.pipe(
-      distinctUntilChanged((x, y) => x.id === y.id && Boolean(x.sqlDatabase) === Boolean(y.sqlDatabase)),
+      filter(Boolean),
+      distinctUntilChanged((x: OrganizationModel, y: OrganizationModel) => x.id === y.id && Boolean(x.sqlDatabase) === Boolean(y.sqlDatabase)),
       tap(() => {
         // Initialize form
         this.form.reset({database: 'pma_warehouse'});
@@ -79,24 +82,29 @@ export class SqlComponent extends BaseComponent implements OnInit {
           user: sqlDatabase.user
         });
         this.form.controls.host.disable();
-        // console.log('Database exists, status:', sqlDatabase.status);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
+    // Handle configuration state
     this.organization$.pipe(
-      map(org => org.sqlDatabase),
-      filter((x: OrganizationSQLDatabase) => Boolean(x) && Boolean(x.status)),
-      tap(sqlDatabase => {
-        this.isConnectionDefined = true;
+      filter(Boolean),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+      tap((organization: OrganizationModel) => {
+        this.isConnectionDefined = false;
         this.isConnectionConfigured = false;
+        this.isConnectionEditing = false;
+        const sqlDatabase = organization.sqlDatabase;
 
-        if (sqlDatabase.status.isValid) {
-          // When the database is succesfully configured, hide the form and show accounts
-          this.isConnectionConfigured = true;
-          this.isConnectionEditing = false;
+        if (sqlDatabase && sqlDatabase.status) {
+          this.isConnectionDefined = true;
+
+          if (sqlDatabase.status.isValid) {
+            this.isConnectionConfigured = true;
+          }
         }
       }),
+      takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
     // Require Enterprise plan to configure SQL hosting
@@ -152,6 +160,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
       catchError(() => of()),
       tap(() => {
         this.isConnectionConfigured = false;
+        this.isConnectionDefined = false;
         dialogRef.close();
 
         const messageNotify = this.transloco.translate('organizations.organization.integrations.sql.removeSqlDone');
@@ -173,4 +182,32 @@ export class SqlComponent extends BaseComponent implements OnInit {
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
+
+  selectUsage(usageSelected: any) {
+    this.usageSelected = usageSelected;
+  }
+
+  removeUsageSelected() {
+    const title = this.transloco.translate('organizations.organization.integrations.sql.removeUsageConfirm');
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
+
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveSQLDatabaseUsage(this.usageSelected))),
+      catchError(() => of()),
+      tap(() => {
+        dialogRef.close();
+
+        this.usageSelected = [];
+
+        const messageNotify = this.transloco.translate('organizations.organization.integrations.sql.removeUsageDone');
+        this.snackBar.open(messageNotify, null, {
+          duration: 3000
+        });
+      }),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
 }

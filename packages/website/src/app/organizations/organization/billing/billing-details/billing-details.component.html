@@ -3,20 +3,22 @@
     <ng-container *ngIf="organization$ | async as organization">
       <ng-container *ngIf="organization?.billing as billing">
 
-        <div class="flex-row-between flex-row-align-start">
+        <div class="flex-row-start flex-row-align-start">
           <div id="billing-details">
             <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
 
             <ng-container *ngIf="isBillingUnpaid(billing) && billing.paymentMethod">
               <mat-card class="billing-card">
                 <mat-card-content>
-                  <h2><fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>&nbsp;&nbsp;{{t('collectInvoicesWarning')}}</h2>
+                  <div class="billing-title-container flex-row-start flex-row-align-center">
+                    <mat-icon fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
+                    <span class="billing-title">{{t('collectInvoicesWarning')}}</span>
+                  </div>
                   <span class="color-info">{{ t('collectInvoicesNote') }}</span>
 
                   <br/><br/>
-                  <button mat-stroked-button class="billing-button-action" (click)="collectInvoices(t('collectInvoicesConfirm'))">
-                    {{t('collectInvoices') | uppercase}}
-                  </button>
+                  <button mat-flat-button class="button-standard"
+                          (click)="collectInvoices(t('collectInvoicesConfirm'))">{{t('collectInvoices')}}</button>
                 </mat-card-content>
               </mat-card>
               <br/>
@@ -26,85 +28,8 @@
 
             <mat-card class="billing-card" id="card-details">
               <mat-card-content>
-                <!-- Status: Cancelled -->
-
-                <ng-container *ngIf="isBillingCancelled(billing)">
-                  <h2>{{ t('cancelledTitle') }}</h2>
-                </ng-container>
-
-                <!-- Status: Trial -->
-
-                <ng-container *ngIf="billing.status == 'trial' && billing['nextBilling'] as billingPeriod">
-                  <div class="flex-row-between">
-                    <div>
-                      <h2>{{ t('trialTitle') }}</h2>
-                      <p>
-                        <span>{{ t('trialText1') }}&nbsp;&nbsp;</span>
-                        <strong *ngIf="billingPeriod.date">{{ billingPeriod.date | date }}</strong>
-                      </p>
-                      <p>
-                        <strong>{{ t('trialText2') }}&nbsp;</strong>
-                        <span>{{ t('trialText3') }}.</span>
-                      </p>
-                    </div>
-                    <div>
-                      <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
-                        <img alt="Explain billing" src="/assets/images/billing-explain.png" width="100">
-                      </ng-container>
-                    </div>
-                  </div>
-                </ng-container>
-
-                <!-- Status: Live, Paused, Expired, Unpaid, Dunning -->
-
-                <ng-container *ngIf="(billing.status == 'live' || billing.status == 'paused' || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
-                  <div class="flex-row-between">
-                    <div>
-                      <!-- Status: Live -->
-                      <h2 *ngIf="billing.status == 'live'">{{ t('titlePayment') }}</h2>
-
-                      <!-- Status: Paused -->
-                      <ng-container *ngIf="billing.status == 'paused'">
-                        <h2>{{ t('pausedTitle') }}</h2>
-                      </ng-container>
-
-                      <!-- Status: Expired -->
-                      <ng-container *ngIf="isBillingExpired(billing)">
-                        <h2>{{ t('expiredTitle') }}</h2>
-                        <p id="expired-message">{{ t('trialText2') }} {{ t('trialExpired') }}</p>
-                      </ng-container>
-
-                      <!-- Status: Unpaid, Dunning -->
-                      <ng-container *ngIf="isBillingUnpaid(billing)">
-                        <h2>{{ t('unpaidTitle') }}</h2>
-                      </ng-container>
-
-                      <!-- Payment: There is no payment date for expired subscriptions -->
-                      <div id="payment">
-                        <p *ngIf="billingPeriod.date" class="flex-row-between">
-                          <span>{{ t('paymentNext') }}:</span>
-                          <span *ngIf="billingPeriod.date" id="payment-date">{{ billingPeriod.date | date }}</span>
-                        </p>
-                        <p class="flex-row-between">
-                          <span>{{ t('paymentAmount') }}:</span>
-                          <span *ngIf="billingPeriod.amount"
-                                id="payment-amount">${{ billingPeriod.amount.toFixed(2) }}</span>
-                          <span *ngIf="!billingPeriod.amount" id="payment-amount">$0.00</span>
-                        </p>
-                      </div>
-                    </div>
-                    <div>
-                      <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
-                        <img alt="Explain billing" src="/assets/images/billing-explain.png" width="100">
-                        <br/>
-                        <button (click)="navigateBillingExplain()" class="billing-button-nav" mat-stroked-button>
-                          {{ t('explain') | uppercase }}
-                        </button>
-                      </ng-container>
-                    </div>
-                  </div>
-                </ng-container>
-
+                <app-billing-status [organizationId]="organization.id" [billing]="billing"
+                                    [isBillingRoute]="true"></app-billing-status>
               </mat-card-content>
             </mat-card>
 
@@ -153,11 +78,12 @@
 
                   <mat-form-field class="billing-address-form-medium">
                     <mat-label>{{t('fields.VAT')}}</mat-label>
-                    <fa-icon matSuffix [icon]="['fas', 'info-circle']"
-                           [matTooltipClass]="'large-wide-tooltip'"
-                           [matTooltipPosition]="'right'"
-                           [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco"
-                           id="billing-icon-vat"></fa-icon>
+                    <mat-icon fontSet="material-icons-outlined" id="billing-icon-vat" matSuffix
+                              [matTooltipClass]="'explanation-tooltip'"
+                              [matTooltipPosition]="'right'"
+                              [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco">
+                      info
+                    </mat-icon>
                     <input formControlName="VAT" matInput/>
                   </mat-form-field>
                 </div>
@@ -173,52 +99,37 @@
                 </mat-form-field>
 
                 <br/><br/>
-                <button (click)="save()" [disabled]="isDisabled(form.value, organization.details)"
-                        class="billing-button-action"
-                        mat-stroked-button>
-                  {{ t('save') | uppercase }}
-                </button>
+                <button mat-flat-button class="button-standard"
+                        (click)="save()"
+                        [disabled]="isDisabled(form.value, organization.details)">{{ t('save') }}</button>
               </mat-card-content>
             </mat-card>
 
             <!-- Remove payment method -->
 
-            <ng-container *ngIf="(billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing.paymentMethod">
+            <ng-container
+              *ngIf="(billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing.paymentMethod">
               <br/>
               <mat-card class="billing-card">
                 <mat-card-content>
-                  <h2><fa-icon [icon]="['fas', 'check-circle']" class="color-success"></fa-icon>&nbsp;&nbsp;{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</h2>
-                  <button (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))" class="billing-button-action"
-                          mat-stroked-button>
-                    {{t('paymentMethodChange') | uppercase}}
-                  </button>
-                </mat-card-content>
-              </mat-card>
-            </ng-container>
-
-            <!-- Re-activate cancelled subscription -->
-
-            <ng-container *ngIf="canReactivate(organization)">
-              <br/>
-              <mat-card class="billing-card billing-card-warn">
-                <mat-card-content>
-                  <h2 class="billing-warn">{{t('reactivate')}}</h2>
-                  <br/>
-
-                  <button (click)="reactivateSubscription(t('reactivateConfirm'))" class="billing-button-warn"
-                          mat-stroked-button>
-                    {{t('reactivate') | uppercase}}
-                  </button>
+                  <div class="billing-title-container flex-row-start flex-row-align-center">
+                    <mat-icon fontSet="material-icons" class="color-success">check_circle</mat-icon>
+                    <span
+                      class="billing-title">{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</span>
+                  </div>
+                  <button mat-flat-button class="button-standard"
+                          (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))">{{t('paymentMethodChange')}}</button>
                 </mat-card-content>
               </mat-card>
             </ng-container>
           </div>
 
-          <!-- Billing payment, show even for cancelled subscriptions to allow update of payment -->
+          <!-- Billing payment, show even for cancelled (but not paused) subscriptions to allow update of payment -->
 
           <div id="billing-iframe-container"
-            [class.billing-iframe-height-trial]="billing.status === 'trial'"
-            [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
+               *ngIf="billing.status !== 'paused'"
+               [class.billing-iframe-height-trial]="billing.status === 'trial'"
+               [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
             <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
               <iframe [src]="url"></iframe>
             </ng-container>

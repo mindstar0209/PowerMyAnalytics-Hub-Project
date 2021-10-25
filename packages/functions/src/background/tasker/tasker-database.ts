@@ -13,10 +13,10 @@ import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
 
-const MAX_STORAGE_FILES = Math.pow(2, 30);
-
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
+
+  asyncPrefix = 'zzzz';
 
   private runnersByType: Dictionary<DataConnector> = {};
 
@@ -84,6 +84,7 @@ export class TaskerSQLDatabase implements TaskManager {
     const table = query.type + '_' + query.subType;
 
     const trackerFiles = await this.getTrackerFiles(tracker);
+    console.log('Files found', trackerFiles.length);
     if (trackerFiles.length === 0) {
       return [];
     }
@@ -204,6 +205,8 @@ export class TaskerSQLDatabase implements TaskManager {
 
     const data = flatArrayList(filesJson);
 
+    console.log('Contact search', data.find((d: any) => d.hs_object_id === '82752'));
+
     data.forEach((datum: any) => {
       if ('id' in datum) {
         throw new UnrecoverableError('File can\'t contain `id`');
@@ -214,11 +217,25 @@ export class TaskerSQLDatabase implements TaskManager {
   }
 
   private async getTrackerFiles(tracker: string): Promise<File[]> {
-    const query = {directory: tracker, maxResults: MAX_STORAGE_FILES, autoPaginate: true};
-    try {
-      return (await tasksBucket.getFiles(query))[0];
-    } catch (e) {
-      return [];
+    const maxResults = 1000;
+    const query = {directory: tracker, maxResults, autoPaginate: true, startOffset: ''};
+
+    const files: File[][] = [];
+
+    while (true) {
+      try {
+        const queriedFiles = (await tasksBucket.getFiles(query))[0];
+        files.push(queriedFiles);
+        if (queriedFiles.length === maxResults) {
+          query.startOffset = queriedFiles[queriedFiles.length - 1].metadata.name + 'z';
+        } else {
+          break;
+        }
+      } catch (e) {
+        break;
+      }
     }
+
+    return flatArrayList(files);
   }
 }

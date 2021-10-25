@@ -1,0 +1,111 @@
+@import "variables";
+
+.template {
+  cursor: pointer;
+  border-radius: 6px;
+  overflow: hidden;
+  height: 100%;
+}
+
+.template-container {
+  height: calc(100% - 16px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.template-container-top {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.template-container-bottom {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.template-section {
+  margin-bottom: 16px;
+}
+
+/* Background color for each platform */
+
+.dataStudio {
+  background-color: #e0f1f9;
+}
+
+.sheets {
+  background-color: #e8f3ee;
+}
+
+.sheetsDataStudio {
+  background-color: #e0f1f9;
+}
+
+/* Title */
+
+.template-title {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.title-icon {
+  width: 22px;
+  height: 22px;
+  margin-right: 16px;
+}
+
+.title-label {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Description */
+
+.description {
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+/* Connector logos */
+
+.connector-logos {
+  position: relative;
+  top: -25px;
+  height: 20px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding-left: 10px;
+}
+
+.connector-wrapper {
+  position: relative;
+  height: 24px;
+  padding: 8px;
+  border-radius: 100%;
+  background-color: white;
+  margin-left: -20px;
+}
+
+/* Images */
+
+.image-placeholder {
+  width: 100%;
+  padding-top: 56.25%;
+  background-color: lightgray;
+  position: relative;
+}
+
+.image-placeholder-spinner {
+  position: absolute;
+  top: 60px;
+  right: 171px;
+}

@@ -56,7 +56,7 @@ export class EmailsService {
 
         fieldsSubstituted
           .filter(field => emailData[field])
-          .forEach(field => emailData[field] = emailData[field].replace(substitution, emailSubstitutions[substitution]));
+          .forEach(field => emailData[field] = this.replaceAll(emailData[field], substitution, emailSubstitutions[substitution]));
       });
 
       // Set Mandrill template variables
@@ -82,6 +82,14 @@ export class EmailsService {
     } else {
       return '';
     }
+  }
+
+  escapeRegExp(s: string) {
+    return s.replace(/[.*+\-?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
+  }
+
+  replaceAll(s: string, find: string, replace: string) {
+    return s.replace(new RegExp(this.escapeRegExp(find), 'g'), replace);
   }
 
   async sendEmailTemplate(templateName: string, templateContent: any, templateVariables: any, email: string, subject: string) {
@@ -214,11 +222,6 @@ export class EmailsService {
 
           const providerType = 'criteo';
           const providerName = 'Criteo';
-          // TODO this creates a circular dependency
-          // const connectorObj = ConnectorsList.find(c => c.provider.type === providerType);
-          // if (connectorObj) {
-          //   providerName = connectorObj.title;
-          // }
 
           emailSubstitutions = {
             'ORG-ID': organizationId,
@@ -276,6 +279,22 @@ export class EmailsService {
         // There is no end-to-end test for this email template
         emailSubstitutions = {
           'ORG-ID': organizationId
+        };
+
+        hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
+
+      case 'billingIncrease':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'ORG-ID': 'ORG-ID'.toLowerCase(),
+          'ORG-NAME': 'ORG-NAME'.toLowerCase(),
+          'BILLING-DATE': '2021-11-27',
+          'AMOUNT-CURRENT': '$35.00',
+          'AMOUNT-NEXT': '$80.00'
         };
 
         hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);

@@ -8,16 +8,12 @@ import {map, takeUntil, tap} from 'rxjs/operators';
 
 const textOptions = {
   '': {
-    pageTitle: 'Sign In',
-    title: 'Data Connectors',
-    above: 'for Google Data Studio & Google Analytics',
-    below: 'Manage your accounts, billing, and team members.'
+    message: 'Login',
+    messageAdditional: '',
   },
   trial: {
-    pageTitle: 'Free Trial',
-    title: 'Start a 14-day free trial',
-    above: '',
-    below: 'No credit card required. Click sign in to gain access.'
+    message: 'Start a 14-day free trial',
+    messageAdditional: 'No credit card required'
   }
 };
 

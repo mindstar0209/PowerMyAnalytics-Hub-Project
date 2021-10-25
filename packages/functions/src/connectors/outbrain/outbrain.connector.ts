@@ -16,7 +16,8 @@ export type OutbrainType =
   | 'performance'
   | 'performance_publishers'
   | 'performance_platforms'
-  | 'performance_geo';
+  | 'performance_geo'
+  | 'performance_content';
 
 export interface OutbrainReportDataConfig extends ReportDataConfig {
   type: OutbrainType;
@@ -37,7 +38,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   firstCronDays = 365;
 
   tablesPriority = ['performance'];
-  dontFetch = new Set<OutbrainType>(['performance_publishers', 'performance_platforms', 'performance_geo']); // no daily data
+  dontFetch = new Set<OutbrainType>(['performance_publishers', 'performance_platforms', 'performance_geo']); // no daily data TODO performance_content
   dateRangeInvariant = new Set<OutbrainType>(['campaigns']);
 
   tablesJoin = {
@@ -60,6 +61,11 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       campaigns: {
         keys: ['campaign_id']
       }
+    },
+    performance_content: {
+      campaigns: {
+        keys: ['campaign_id']
+      }
     }
   };
 
@@ -69,7 +75,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     templateId: '7066484c-5910-4394-832e-0fba7fb32662'
   };
 
-  reportTypes: OutbrainType[] = ['campaigns', 'performance', 'performance_publishers', 'performance_platforms', 'performance_geo'];
+  reportTypes: OutbrainType[] = ['campaigns', 'performance', 'performance_publishers', 'performance_platforms', 'performance_geo', 'performance_content'];
 
   constructor() {
     super('outbrain', new OutbrainOAuthProvider());
@@ -81,9 +87,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const marketers = req.data.marketers;
 
     return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
-      id: marketer.id,
-      name: marketer.name
-    })
+        id: marketer.id,
+        name: marketer.name
+      })
     );
   }
 
@@ -110,46 +116,86 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     }];
   }
 
+  // TODO add formulas
   buildData(res: any[], type: string, startDate: string) {
+    // build includeConversionDetails metrics
+    // res.forEach(campaign => {
+    //   campaign.results.forEach((datum: any) => {
+    //     datum.metrics.conversionMetrics.forEach((conv: any) => {
+    //       const convName = conv.name.replace(' ', '_');
+    //       delete conv.name;
+    //
+    //       Object.entries(conv).forEach(([k, v]) => {
+    //         datum.metrics[`${convName}_${k}`] = v;
+    //       });
+    //     });
+    //     delete datum.metrics.conversionMetrics;
+    //   });
+    // });
+
+    // build data
     switch (type) {
       case 'performance':
         return res.map(campaign => {
-          return campaign.results.map((datum: any) => ({
-            date: datum.metadata.id,
-            campaign_id: campaign.campaignId,
-            ...datum.metrics
-          }));
-        }).reduce((a, b) => a.concat(b), []);
+          return campaign.results.map((datum: any) => {
+            delete datum.metrics.conversionMetrics;
+            return {
+              date: datum.metadata.id,
+              campaign_id: campaign.campaignId,
+              ...datum.metrics
+            }
+          });
+        }).reduce((a: any, b: any) => a.concat(b), []);
       case 'performance_publishers':
         return res.map(campaign => {
-          return campaign.results.map((datum: any) => ({
-            date: startDate,
-            publisher: datum.metadata,
-            campaign_id: campaign.campaignId,
-            ...datum.metrics
-          }));
-        }).reduce((a, b) => a.concat(b), []);
+          return campaign.results.map((datum: any) => {
+            delete datum.metrics.conversionMetrics;
+            return {
+              date: startDate,
+              publisher: datum.metadata,
+              campaign_id: campaign.campaignId,
+              ...datum.metrics
+            }
+          });
+        }).reduce((a: any, b: any) => a.concat(b), []);
       case 'performance_platforms':
         return res.map(campaign => {
-          return campaign.results.map((datum: any) => ({
-            date: startDate,
-            platform: datum.metadata.platform,
-            campaign_id: campaign.campaignId,
-            ...datum.metrics
-          }));
-        }).reduce((a, b) => a.concat(b), []);
+          return campaign.results.map((datum: any) => {
+            delete datum.metrics.conversionMetrics;
+            return {
+              date: startDate,
+              platform: datum.metadata.platform,
+              campaign_id: campaign.campaignId,
+              ...datum.metrics
+            }
+          });
+        }).reduce((a: any, b: any) => a.concat(b), []);
       case 'performance_geo':
         return res.map(campaign => {
-          return campaign.results.map((datum: any) => ({
+          return campaign.results.map((datum: any) => {
+            delete datum.metrics.conversionMetrics;
+            return {
+              date: startDate,
+              region_code: datum.metadata.code,
+              region_name: datum.metadata.name,
+              country_code: datum.metadata.countryCode,
+              country_name: datum.metadata.countryName,
+              campaign_id: campaign.campaignId,
+              ...datum.metrics
+            }
+          });
+        }).reduce((a: any, b: any) => a.concat(b), []);
+      case 'performance_content':
+        return res.map((datum: any) => {
+          delete datum.metadata.imageMetadata;
+          delete datum.metrics.conversionMetrics;
+          return {
             date: startDate,
-            region_code: datum.metadata.code,
-            region_name: datum.metadata.name,
-            country_code: datum.metadata.countryCode,
-            country_name: datum.metadata.countryName,
-            campaign_id: campaign.campaignId,
+            promoted_link: datum.metadata,
+            campaign_id: datum.metadata.campaignId,
             ...datum.metrics
-          }));
-        }).reduce((a, b) => a.concat(b), []);
+          }
+        }).reduce((a: any, b: any) => a.concat(b), []);
     }
   }
 
@@ -157,96 +203,108 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
-    let req: DataResponse, res: any, report: any[];
-    if (config.type === 'campaigns') {
-      req = await this.provider.request(`marketers/${config.marketer_id}/campaigns`, account.token, 'campaigns', {
-        limit: 50,
-        offset: config.page || 0
-      });
-      res = req.data;
+    const otherParams: any = {
+      from: start,
+      to: end,
+      limit: 500,
+      includeConversionDetails: true, // #2240
+      offset: config.page || 0
+    };
 
-      report = res.campaigns.map((datum: any) => {
-        const utm: any = {};
-        const destination_url = datum.suffixTrackingCode ? datum.suffixTrackingCode : null;
-        // destinationUrl not always contains utm data. utm_source is required
-        if (destination_url && destination_url.indexOf('utm_source') > -1) {
-          const params = new url.URLSearchParams(url.parse(destination_url).query || undefined);
-          utm.source = params.get('utm_source');
-          utm.medium = params.get('utm_medium');
-          utm.campaign = params.get('utm_campaign');
-          utm.content = params.get('utm_content');
-          utm.term = params.get('utm_term');
+    let req: DataResponse, res: any, report: any[];
+    switch (config.type) {
+      case 'campaigns':
+        req = await this.provider.request(`marketers/${config.marketer_id}/campaigns`, account.token, 'campaigns', {
+          limit: 50,
+          offset: config.page || 0
+        });
+        res = req.data;
+
+        report = res.campaigns.map((datum: any) => {
+          // TODO full destination URLs are in the Promotion Link level
+          const utm: any = {};
+          const destination_url = datum.suffixTrackingCode ? datum.suffixTrackingCode : null;
+          // destinationUrl not always contains utm data. utm_source is required
+          if (destination_url && destination_url.indexOf('utm_source') > -1) {
+            const params = new url.URLSearchParams(url.parse('https://powermyanalytics.com?' + destination_url).query || undefined);
+            utm.source = params.get('utm_source');
+            utm.medium = params.get('utm_medium');
+            utm.campaign = params.get('utm_campaign');
+            utm.content = params.get('utm_content');
+            utm.term = params.get('utm_term');
+          }
+
+          return {
+            campaign_id: datum.id,
+            campaign_name: datum.name,
+            created_at: datum.creationTime,
+            updated_at: datum.lastModified,
+
+            currency: datum.currency,
+            budget: datum.budget.amount,
+            content_type: datum.contentType,
+            status: datum.liveStatus.campaignOnAir,
+            objective: datum.objective,
+
+            cpc: datum.cpc,
+            startDate: datum.budget.startDate,
+            endDate: datum.budget.endDate,
+            budget_type: datum.budget.type,
+
+            destination_url,
+            utm
+          };
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'performance':
+      case 'performance_publishers':
+      case 'performance_platforms':
+      case 'performance_geo':
+        let endpoint;
+
+        switch (config.type) {
+          case 'performance':
+            endpoint = 'periodic';
+            otherParams.breakdown = 'daily';
+            break;
+          case 'performance_publishers':
+            endpoint = 'publishers';
+            break;
+          case 'performance_platforms':
+            endpoint = 'platforms';
+            break;
+          case 'performance_geo':
+            endpoint = 'geo';
+            otherParams.breakdown = 'region';
         }
 
-        return {
-          campaign_id: datum.id,
-          campaign_name: datum.name,
-          created_at: datum.creationTime,
-          updated_at: datum.lastModified,
+        // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
+        const diff = Boolean((moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1) < 48);
+        if (config.fields && config.type === 'performance' && diff) {
+          return new DataResponse([]);
+        }
 
-          currency: datum.currency,
-          budget: datum.budget.amount,
-          content_type: datum.contentType,
-          status: datum.liveStatus.campaignOnAir,
-          objective: datum.objective,
+        req = await this.provider.request(`reports/marketers/${config.marketer_id}/campaigns/${endpoint}`, account.token, 'report', otherParams);
+        res = req.data;
 
-          cpc: datum.cpc,
-          startDate: datum.budget.startDate,
-          endDate: datum.budget.endDate,
-          budget_type: datum.budget.type,
+        // because of rate limit, if empty array result of 'performance' -> update DB with null rows
+        if (!config.fields && config.type === 'performance' && res.campaignResults.length === 0) {
+          const dates = splitDateRange(dateRange, 1).map(d => d.start);
+          report = dates.map(date => ({date}));
+          return new DataResponse(report, req.extras);
+        }
 
-          destination_url,
-          utm
-        };
-      });
-
-      return new DataResponse(report, req.extras);
-    } else { // reports
-      let endpoint;
-      const otherParams: any = {
-        from: start,
-        to: end,
-        limit: 500,
-        offset: config.page || 0
-      };
-
-      switch (config.type) {
-        case 'performance':
-          endpoint = 'periodic';
-          otherParams.breakdown = 'daily';
-          break;
-        case 'performance_publishers':
-          endpoint = 'publishers';
-          break;
-        case 'performance_platforms':
-          endpoint = 'platforms';
-          break;
-        case 'performance_geo':
-          endpoint = 'geo';
-          otherParams.breakdown = 'region';
-          break;
-        default:
-          throw new Error('Must supply type');
-      }
-
-      // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
-      const diff = Boolean((moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1) < 48);
-      if (config.fields && config.type === 'performance' && diff) {
-        return new DataResponse([]);
-      }
-
-      req = await this.provider.request(`reports/marketers/${config.marketer_id}/campaigns/${endpoint}`, account.token, 'report', otherParams);
-      res = req.data;
-
-      // because of rate limit, if empty array result of 'performance' -> update DB with null rows
-      if (!config.fields && config.type === 'performance' && res.campaignResults.length === 0) {
-        const dates = splitDateRange(dateRange, 1).map(d => d.start);
-        report = dates.map(date => ({date}));
+        report = this.buildData(res.campaignResults, config.type, start);
         return new DataResponse(report, req.extras);
-      }
+      case 'performance_content':
+        req = await this.provider.request(`reports/marketers/${config.marketer_id}/content`, account.token, 'report_content', otherParams);
+        res = req.data;
 
-      report = this.buildData(res.campaignResults, config.type, start);
-      return new DataResponse(report, req.extras);
+        report = this.buildData(res.results, config.type, start);
+        return new DataResponse(report, req.extras);
+      default:
+        throw new Error('Must supply type');
     }
   }
 

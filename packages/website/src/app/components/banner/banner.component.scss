@@ -1,0 +1,54 @@
+@use '../../../theme/mixins/constants';
+@import "variables";
+
+.banner {
+  position: sticky;
+  z-index: 10;
+  top: 0px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 6px 6px 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 300;
+  background-color: mat-color($mat-red, 600) !important;
+  color: white;
+  border-bottom: 1px solid lightgray;
+}
+
+.banner-nav {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 200px;
+  cursor: pointer;
+}
+
+.banner-nav-placeholder {
+  min-width: 48px;
+}
+
+.banner-icon {
+  color: white;
+  font-size: 24px;
+  margin-right: 12px;
+}
+
+.banner-link {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.banner-separator {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+.banner-separator-right {
+  margin-right: 12px;
+}

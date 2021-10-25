@@ -7,6 +7,7 @@ import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {LogsService} from '../../services/logs/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
 import {notificationsService} from '../../services';
+import {TemplateModel} from '../../../../shared/types/template';
 
 class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {
@@ -29,7 +30,12 @@ export class DataConnectorTemplateTester {
     .down-scaled {transform: none !important;}
   `;
 
-  constructor(private connector: DataConnector) {
+  linkDataStudio = 'https://datastudio.google.com/u/0/reporting/';
+  linkGoogleSheets = 'https://docs.google.com/spreadsheets/d/';
+  linkGoogleSheetsSuffix = '/edit?usp=sharing';
+  linkGoogleSheetsSuffixPage = '/edit#gid=';
+
+  constructor(private connector: DataConnector, private templateModel?: TemplateModel) {
   }
 
   setMinutes(atMinute: number) {
@@ -58,15 +64,31 @@ export class DataConnectorTemplateTester {
     let page: Page;
 
     // Navigate to template
-    console.log('Opening template', this.connector.title);
+    let templateTitle;
+    let templateUrl;
+
+    if (this.templateModel) {
+      // Use template information from database
+      templateTitle = this.templateModel.title;
+      templateUrl = (this.templateModel.platform === 'dataStudio' || this.templateModel.platform === 'sheetsDataStudio') ?
+        this.linkDataStudio + this.templateModel.templateId :
+        this.linkGoogleSheets + this.templateModel.spreadsheetId + this.linkGoogleSheetsSuffix;
+    } else {
+      // Use template information hard-coded in connector
+      templateTitle = this.connector.title;
+      templateUrl = this.linkDataStudio + this.connector.dataStudioConfig.templateId;
+    }
+
+    console.log('Opening template', templateTitle, templateUrl);
+
     while (true) {
       // Open a new page
       page = await browser.newPage();
       await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
 
       try {
-        await page.goto('https://datastudio.google.com/u/0/reporting/' + this.connector.dataStudioConfig.templateId, {
-          timeout: 60000
+        await page.goto(templateUrl, {
+          timeout: 60000,
         });
         break;
       } catch (e) {
@@ -86,59 +108,109 @@ export class DataConnectorTemplateTester {
 
   async getPageScreenshot(browser: Browser, i: number, name: string): Promise<void> {
     const page: Page = await this.openTemplate(browser);
-    if (i > 0) {
-      // Wait for nav to exist
-      while (await page.$('.xap-nav-menu-content') === null) {
-        await wait(1000);
-      }
+
+    const templatePlatform = this.templateModel ? this.templateModel.platform : 'dataStudio';
+    if (templatePlatform === 'sheets') {
+      // Sheets template
       console.log('Navigating to', i + 1, 'Page');
-      await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${i + 1})`, nav => (nav.children[0].children[0] as any).click());
-    }
 
-    console.log('Page', i + 1, 'URL', page.url());
-    await page.addStyleTag({content: this.style});
-    await wait(5000); // initial wait for angular to load the page
+      // Navigate to tab via click: FAIL
+      if (false) {
+        // Wait for nav to exist
+        await page.waitForSelector('.docs-sheet-tab', {visible: true});
 
-    // Wait until loading is over
-    // const start = Date.now();
-    while (true) {
-      await wait(1000);
-      // Check if page is rendered
-      const isPageRendered = (await page.$$('.page-rendered')).length > 0;
-      // or if loading is hidden
-      const isLoaderHidden = await page.$eval('mat-progress-bar', (elem: any) => elem.style.display === 'none');
-      if (isPageRendered || isLoaderHidden) {
-        await wait(1000); // final wait, to make sure
-        break;
+        // Click on tab
+        //$('#\\:y > .goog-inline-block > .goog-inline-block > .goog-inline-block > .docs-sheet-tab-name').click()
+        //$('.docs-sheet-tab:nth-of-type(2)').click()
+        console.log('Sheets navigating to page', i + 1);
+
+        const elementClick = `.docs-sheet-tab:nth-of-type(${i + 1})`;
+        //await page.click(elementClick);
+        await page.$eval(elementClick, nav => (nav as any).click());
+        console.log('Sheets navigated to page', i + 1, page.url());
       }
 
-      // // polling for more than 1 minute
-      // if(Date.now() - start > 60*1000) {
-      //   // Polling got stuck :(
-      //   await page.close();
-      //   return this.getPageScreenshot(browser, i, name);
-      // }
+      // Navigate to tab directly via URL
+      if (this.templateModel && this.templateModel.tabs && this.templateModel.tabs.length > i) {
+        const url = this.linkGoogleSheets + this.templateModel.spreadsheetId + this.linkGoogleSheetsSuffixPage + this.templateModel.tabs[i];
+        await page.goto(url, {timeout: 60000});
+      } else {
+        console.log('Page', i + 1, 'Skipped');
+        return page.close();
+      }
+
+      //await page.addStyleTag({content: this.style});
+      await wait(5000);
+    } else if (templatePlatform === 'dataStudio' || templatePlatform === 'sheetsDataStudio') {
+      // Data Studio template
+      if (i > 0) {
+        // Wait for nav to exist
+        while (await page.$('.xap-nav-menu-content') === null) {
+          await wait(1000);
+        }
+        console.log('Navigating to', i + 1, 'Page');
+        await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${i + 1})`, nav => (nav.children[0].children[0] as any).click());
+        // $('.xap-nav-menu-content div.ng-star-inserted:nth-of-type(1)')[0].children[0].children[0].click()
+      }
+
+      console.log('Page', i + 1, 'URL', page.url());
+      await page.addStyleTag({content: this.style});
+      await wait(5000); // initial wait for angular to load the page
+
+      // Wait until loading is over
+      // const start = Date.now();
+      while (true) {
+        await wait(1000);
+        // Check if page is rendered
+        const isPageRendered = (await page.$$('.page-rendered')).length > 0;
+        // or if loading is hidden
+        const isLoaderHidden = await page.$eval('mat-progress-bar', (elem: any) => elem.style.display === 'none');
+        if (isPageRendered || isLoaderHidden) {
+          await wait(1000); // final wait, to make sure
+          break;
+        }
+
+        // // polling for more than 1 minute
+        // if(Date.now() - start > 60*1000) {
+        //   // Polling got stuck :(
+        //   await page.close();
+        //   return this.getPageScreenshot(browser, i, name);
+        // }
+      }
+
+      const errorElements = await page.$$('.error');
+
+      const numberOfErrors = errorElements.length;
+      if (numberOfErrors > 0) {
+        await page.$eval('.wrench-error-icon, .triangle-error-icon', icon => (icon as any).click()); // Click on the error
+
+        // Get error text
+        const paragraphs = await page.$$('.apps-script-message-dialog p, .errorDialog p');
+        const errorText: string = (await Promise.all(paragraphs.map(async p => this.getInnerText(p)))).join('\n\n');
+
+        await page.close();
+
+        throw new ScreenshotError(i + 1, numberOfErrors, errorText);
+      }
     }
 
-    const errorElements = await page.$$('.error');
+    // Save screenshot, using explicit bounding box for Sheets templates
+    const boundingBox = await this.getReportBBOX(page);
 
-    const numberOfErrors = errorElements.length;
-    if (numberOfErrors > 0) {
-      await page.$eval('.wrench-error-icon, .triangle-error-icon', icon => (icon as any).click()); // Click on the error
+    if (this.templateModel && this.templateModel.tabs && this.templateModel.tabs.length > i) {
+      const parts = this.templateModel.tabs[i].split(',');
 
-      // Get error text
-      const paragraphs = await page.$$('.apps-script-message-dialog p, .errorDialog p');
-      const errorText: string = (await Promise.all(paragraphs.map(async p => this.getInnerText(p)))).join('\n\n');
-
-      await page.close();
-
-      throw new ScreenshotError(i + 1, numberOfErrors, errorText);
+      if (parts.length === 3 && !isNaN(Number(parts[1])) && !isNaN(Number(parts[2]))) {
+        boundingBox.width = Number(parts[1]);
+        boundingBox.height = Number(parts[2]);
+      }
     }
 
-    const base64 = await page.screenshot({encoding: 'base64', clip: await this.getReportBBOX(page)});
+    const base64 = await page.screenshot({encoding: 'base64', clip: boundingBox});
     const buffer = Buffer.from(base64 as any, 'base64');
 
-    const file = defaultBucket.file(`screenshots/${this.connector.type}/${i + 1}. ${name}.png`);
+    const screenshotFolder = 'screenshots/' + (this.templateModel ? this.templateModel.id : this.connector.type);
+    const file = defaultBucket.file(`${screenshotFolder}/${i + 1}. ${name}.png`);
     await file.save(buffer);
 
     console.log('Page', i + 1, 'Done');
@@ -162,17 +234,41 @@ export class DataConnectorTemplateTester {
     const browser = await this.openBrowser();
     const template = await this.openTemplate(browser);
 
-    // Get available pages
-    await wait(1000); // Wait for nav to exist
-    const navPages = await template.$$('.xap-nav-item-label'); // Get a list of all pages
-    const pagesNames: string[] = await Promise.all(navPages.map(async pageEl => this.getInnerText(pageEl)));
+    // Use template info from connector or from database
+    const screenshotFolder = 'screenshots/' + (this.templateModel ? this.templateModel.id : this.connector.type);
+    const templateTitle = this.templateModel ? this.templateModel.title : this.connector.title;
+    const templatePlatform = this.templateModel ? this.templateModel.platform : 'dataStudio';
+
+    // Set template connector
+    let templateConnectorType = this.connector.type;
+
+    if (this.templateModel && this.templateModel.connectors.length > 0) {
+      templateConnectorType = this.templateModel.connectors[0];
+    }
+
+    // Get a list of all pages
+    let navPages: any[] = [];
+    let pageIndexes: number[] = [];
+    let pagesNames: string[] = [];
+
+    if (templatePlatform === 'dataStudio' || templatePlatform === 'sheetsDataStudio') {
+      await wait(1000); // Wait for nav to exist
+      navPages = await template.$$('.xap-nav-item-label');
+      pagesNames = await Promise.all(navPages.map(async pageEl => this.getInnerText(pageEl)));
+      pageIndexes = navPages.map((pageEl, i) => i);
+    } else if (templatePlatform === 'sheets') {
+      await template.waitForSelector('.docs-sheet-tab-name', {visible: true});
+      navPages = await template.$$('.docs-sheet-tab-name');
+      pagesNames = await Promise.all(navPages.map(async pageEl => this.getInnerText(pageEl)));
+      pagesNames = pagesNames.filter(p => ['PMA Configuration', 'Data', 'Raw Data', 'Blend'].indexOf(p) === -1);
+      pageIndexes = pagesNames.map((name, i) => i);
+    }
 
     await template.close();
-
-    console.log(this.connector.type, pagesNames.length, 'Pages', JSON.stringify(pagesNames));
+    console.log('Template pages:', templateTitle, pagesNames.length, JSON.stringify(pagesNames));
 
     // Delete existing screenshots that are no longer relevant
-    const [files]: File[][] = await defaultBucket.getFiles({directory: `screenshots/${this.connector.type}`});
+    const [files]: File[][] = await defaultBucket.getFiles({directory: screenshotFolder});
     await Promise.all(files.map(async file => {
       const split = (file.name.split('/').pop() as string).split('.');
       const number = Number(split[0]);
@@ -187,8 +283,6 @@ export class DataConnectorTemplateTester {
 
     const errorPages: number[] = [];
     const errorMessages: string[] = [];
-
-    const pageIndexes: number[] = navPages.map((pageEl, i) => i);
 
     const pageScreenshot = async () => {
       if (pageIndexes.length === 0) {
@@ -211,7 +305,7 @@ export class DataConnectorTemplateTester {
           } else {
             errorPages.push(i + 1);
             errorMessages.push(e.text || 'No Error Text');
-            await notificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);
+            await notificationsService.notifyTemplateError(systemNotificationUsers, templateTitle, templateConnectorType, i + 1, e.errors);
             break;
           }
         }
@@ -223,16 +317,18 @@ export class DataConnectorTemplateTester {
     // Bring up tabs up to max concurrency
     await Promise.all(new Array(this.maxConcurrent).fill(null).map(() => pageScreenshot()));
 
-    // Update current status in RTDB
-    await admin.database().ref().child('templateStatus').child(this.connector.type).set(errorPages.length === 0 ? Date.now() : false);
-    // Update Log with error
-    if (errorPages.length > 0) {
-      const reference = admin.firestore().collection('connectors').doc(this.connector.type);
-      await LogsService.log(reference, 'templateError', {
-        connector: this.connector.type,
-        pages: errorPages,
-        messages: errorMessages
-      });
+    // Update current status in RTDB for DataStudio templates
+    if (!this.templateModel) {
+      await admin.database().ref().child('templateStatus').child(templateConnectorType).set(errorPages.length === 0 ? Date.now() : false);
+      // Update Log with error
+      if (errorPages.length > 0) {
+        const reference = admin.firestore().collection('connectors').doc(templateConnectorType);
+        await LogsService.log(reference, 'templateError', {
+          connector: templateConnectorType,
+          pages: errorPages,
+          messages: errorMessages
+        });
+      }
     }
 
 
@@ -249,7 +345,15 @@ export class DataConnectorTemplateTester {
   }
 
   private async getReportBBOX(page: Page) {
-    const mainEl: ElementHandle = await page.$('lego-report') as ElementHandle;
+    const templatePlatform = this.templateModel ? this.templateModel.platform : 'dataStudio';
+    let mainEl: ElementHandle;
+
+    if (templatePlatform === 'sheets') {
+      mainEl = await page.$('.goog-inline-block.grid4-inner-container:nth-of-type(2)') as ElementHandle;
+    } else {
+      mainEl = await page.$('lego-report') as ElementHandle;
+    }
+
     const bbox = await mainEl.boundingBox() as BoundingBox;
 
     const viewport = page.viewport() as Viewport;

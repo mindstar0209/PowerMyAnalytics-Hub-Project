@@ -1,12 +1,12 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { Select } from '@ngxs/store';
-import { Observable } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { OrganizationsState } from '@store/organizations/organizations.state';
-import { OrganizationModel } from '@pma/shared/types/organization';
-import { UserModel } from '@pma/shared/types/user';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import {Component, OnInit, ViewChild} from '@angular/core';
+import {Select} from '@ngxs/store';
+import {Observable} from 'rxjs';
+import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {OrganizationModel} from '@pma/shared/types/organization';
+import {UserModel} from '@pma/shared/types/user';
+import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
 import {AgGridAngular} from 'ag-grid-angular';
 

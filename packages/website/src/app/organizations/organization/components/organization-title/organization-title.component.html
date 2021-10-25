@@ -12,7 +12,7 @@
   <ng-container *ngIf="!isEdit">
     <span (click)="toggleEdit()">{{organization.name}}</span>
     <button [matMenuTriggerFor]="menu" mat-icon-button>
-      <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
+      <mat-icon fontSet="material-icons-outlined">expand_more</mat-icon>
     </button>
 
     <mat-menu #menu="matMenu" xPosition="after">

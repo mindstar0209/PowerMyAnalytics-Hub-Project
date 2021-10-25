@@ -40,7 +40,7 @@
               <ng-container matColumnDef="actions">
                 <th mat-header-cell *matHeaderCellDef>{{ t('columnInvoiceActions') }}</th>
                 <td mat-cell *matCellDef="let invoice">
-                  <fa-icon [icon]="['fas', 'eye']" class="icon-action" (click)="getTransaction(invoice.invoice_id, 'invoice')"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action" (click)="getTransaction(invoice.invoice_id, 'invoice')">visibility</mat-icon>
                 </td>
               </ng-container>
 
@@ -55,7 +55,7 @@
 
         <ng-container *ngIf="transactions$ | async as transactions; else loadingInvoices">
           <ng-container *ngIf="transactions.list; else loadingInvoices">
-            
+
             <div *ngIf="transactions.isLoadingInvoice">
               <mat-progress-bar mode="indeterminate"></mat-progress-bar>
               <br/>
@@ -69,7 +69,7 @@
             <div *ngIf="transactions.list.length > 0" class="filter-menu">
               <button [matMenuTriggerFor]="menuFilter" class="filter-button">
                 <span class="filter-name">{{filterName}}&nbsp;&nbsp;</span>
-                <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
+                <mat-icon fontSet="material-icons-outlined" class="filter-icon">expand_more</mat-icon>
               </button>
               <mat-menu #menuFilter="matMenu">
                 <button (click)="filterTransactions(filter.value)"
@@ -86,7 +86,7 @@
 
               <ng-container matColumnDef="type">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionType') }}</th>
-                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ transaction.type | uppercase }} </td>
+                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ transaction.type }} </td>
               </ng-container>
 
               <ng-container matColumnDef="reference_id">
@@ -109,11 +109,11 @@
               <ng-container matColumnDef="actions">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionActions') }}</th>
                 <td *matCellDef="let transaction" mat-cell>
-                  <fa-icon *ngIf="transaction.type != 'refund'"
-                           [icon]="['fas', 'eye']"
-                           [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
-                           [routerLink]=""
-                           class="icon-action"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            *ngIf="transaction.type != 'refund'"
+                            [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
+                            [routerLink]="">visibility
+                  </mat-icon>
                 </td>
               </ng-container>
 

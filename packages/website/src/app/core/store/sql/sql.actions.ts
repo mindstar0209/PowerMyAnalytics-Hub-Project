@@ -1,4 +1,3 @@
-
 export class InitializeConnectorConfig {
   static readonly type = '[Sql] Initialize Connector Config';
 

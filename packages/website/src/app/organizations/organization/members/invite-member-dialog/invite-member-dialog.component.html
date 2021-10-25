@@ -1,25 +1,39 @@
 <ng-container *transloco="let t; read: 'organizations.organization.members.dialogs.invite'">
-  <form (ngSubmit)="submit()" [formGroup]="form" [hidden]="isLoading">
-    <mat-form-field>
-      <input [placeholder]="t('form.email')" formControlName="email" matInput name="email" type="email">
-      <mat-error *ngIf="form.controls['email'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
-      <mat-error *ngIf="form.controls['email'].errors?.email">{{ 'forms.errors.email' | transloco }}</mat-error>
-    </mat-form-field>
+  <!-- Title -->
+  <div class="diaglog-header flex-row-between flex-row-align-center">
+    <span class="dailog-title color-nav">{{ t('form.submit') }}</span>
+    <mat-icon fontSet="material-icons-outlined" (click)="close()">close</mat-icon>
+  </div>
 
-    <mat-form-field>
-      <mat-select [placeholder]="t('form.role')" formControlName="role">
-        <mat-option *ngFor="let role of availableRoles" [value]="role">{{ role | titlecase }}</mat-option>
-      </mat-select>
-      <mat-error *ngIf="form.controls['role'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
-      <mat-error *ngIf="form.controls['role'].errors?.in">{{ 'forms.errors.in' | transloco }}</mat-error>
-    </mat-form-field>
+  <!-- Form -->
+  <div class="dialog-body">
+    <form (ngSubmit)="submit()" [formGroup]="form" [hidden]="isLoading">
+      <mat-form-field appearance="outline" class="filter-input">
+        <mat-label>{{ t('form.email') }}</mat-label>
+        <input formControlName="email" matInput name="email" type="email">
+        <mat-error *ngIf="form.controls['email'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+        <mat-error *ngIf="form.controls['email'].errors?.email">{{ 'forms.errors.email' | transloco }}</mat-error>
+      </mat-form-field>
 
-    <mat-dialog-actions align="end">
-      <button [disabled]="!form.valid" color="primary" mat-flat-button>{{ t('form.submit') }}</button>
-    </mat-dialog-actions>
-  </form>
+      <!-- For now only allow Editor role
+      <mat-form-field>
+        <mat-label>{{ t('form.role') }}</mat-label>
+        <mat-select formControlName="role">
+          <mat-option *ngFor="let role of availableRoles" [value]="role">{{ role | titlecase }}</mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.controls['role'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+        <mat-error *ngIf="form.controls['role'].errors?.in">{{ 'forms.errors.in' | transloco }}</mat-error>
+      </mat-form-field>-->
 
-  <div [hidden]="!isLoading">
-    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      <mat-dialog-actions align="end">
+        <button mat-flat-button class="button-standard button-large" [disabled]="!form.valid">
+          <mat-icon class="button-icon">person_add</mat-icon>
+          {{ t('form.submit') }}</button>
+      </mat-dialog-actions>
+    </form>
+
+    <div [hidden]="!isLoading">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
   </div>
 </ng-container>

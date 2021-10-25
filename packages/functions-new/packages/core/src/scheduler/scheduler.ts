@@ -4,22 +4,25 @@ import {admin, functions} from '../firebase';
 import {UnrecoverableError} from '../../../../../functions/src/utils/errors/errors';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {currentTotalMemory} from '../../../../../functions/src/utils/inspect/memory';
-import {dateRangeToStringRange, dayOffset, mysqlDate} from '../../../../../shared/utils/date/date';
-import {organizationsService} from '../../../../../functions/src/services';
+import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
+import {organizationsService, sql} from '../../../../../functions/src/services';
 import {chunkArray} from '../../../../../functions/src/utils/chunk-array/chunk-array';
 import {retry} from '../../../../../functions/src/utils/retry/retry';
-import {SystemLogsService} from '../../../../../functions/src/services/system-logs/system-logs.service';
+import {SystemLogEntry, SystemLogsService} from '../../../../../functions/src/services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 // @ts-ignore
 import * as uuid from 'uuid/v4';
+import {DataSnapshot} from 'firebase-functions/lib/providers/database';
+import {Change, EventContext} from 'firebase-functions';
+
 
 export abstract class Scheduler {
   period = 60; // minutes between creating new tasks
 
-  readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks').child(this.path);
-  readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
-  readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
-  readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
+  readonly ref: admin.database.Reference = admin.database().ref().child('scheduler').child(this.path);
+  readonly queueRef: admin.database.Reference = this.ref.child('queue');
+  readonly trackerRef: admin.database.Reference = this.ref.child('tracker');
+  readonly manageRef: admin.database.Reference = this.ref.child('management');
 
   protected constructor(public path: string) {
   }
@@ -52,21 +55,122 @@ export abstract class Scheduler {
     console.log('[Memory]', name, currentTotalMemory());
   }
 
-  async wrapRun(task: Task) {
-    const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
+  async getTaskEntity(task: Task): Promise<DocumentSnapshot> {
+    const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get()
     if (!snapshot.exists) {
       throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
-    // TODO
+    return snapshot;
+  }
+
+  async wrapRun(task: Task, taskRef: admin.database.Reference) {
+    const snapshot: DocumentSnapshot = await this.getTaskEntity(task);
+
+    const startTime = Date.now();
+    const log = await SystemLogsService.log('jobs_tasks', {
+      jobId: task.jobId || null,
+      date: mysqlDate(new Date(startTime)),
+      type: task.type,
+      start: toShortISO(task.dates.start),
+      end: toShortISO(task.dates.end),
+      auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null
+    });
+
+    let updatePayload: Dictionary = {};
+
     this.memoryLog('Before "run"');
-    let tasks: Task[] = [];
     try {
-      tasks = await this.run(task, snapshot);
+      const tasks = await this.run(task, snapshot);
+      updatePayload.extraTasks = tasks.length;
+      await this.createTasks(tasks);
+      await taskRef.update({state: 'done'});
     } catch (e) {
-      // TODO update failed counter, change status to "run"
       console.error(e);
+      updatePayload.error = e.message;
+      updatePayload.errorCount = (task.failed || 0) + 1;
+      await taskRef.update({state: 'failed', lastError: e.message});
     }
-    // TODO create tasks
+
+    updatePayload.executionTime = (Date.now() - startTime) / 1000;
+    await log.update(updatePayload);
+  }
+
+  async wrapFailed(task: Task, taskRef: admin.database.Reference) {
+    const counter = (task.failed || 0) + 1;
+    if (counter >= 3) {
+      await this.updateTaskJob(task, {
+        finishDate: mysqlDate(new Date()),
+        error: task.lastError || 'Unknown'
+      });
+
+      return taskRef.update({state: 'done'}); // Runs post-run, then deletes the failed task
+    }
+
+    const errors = task.errors || [];
+    errors.unshift(task.lastError || '');
+
+    return taskRef.update({
+      state: null,
+      lastError: null,
+      errors,
+      failed: counter
+    });
+  }
+
+  updateTaskJob(task: Task, update: Dictionary) {
+    const jobLogEntry = new SystemLogEntry(sql, 'jobs');
+    jobLogEntry.insertId = task.jobId;
+    return jobLogEntry.update(update);
+  }
+
+  async wrapPostRun(task: Task) {
+    let tracker;
+    if (task.tracker) {
+      const trackerRef = this.trackerRef.child(task.tracker);
+      const update = () => trackerRef.transaction(value => {
+        tracker = (!value || value === 0) ? null : value;
+        return tracker;
+      });
+      await retry(update);
+    }
+
+    // TODO update job log, job time if this is done?
+
+
+    const tasks = await this.postRun(task, this.manageRef.child(task.type), tracker);
+
+    // If tracker is empty, and no more tasks are needed, the job is complete
+    if (!tracker && tasks.length === 0) {
+      await this.updateTaskJob(task, {finishDate: mysqlDate(new Date())});
+    }
+
+    return this.createTasks(tasks);
+
+  }
+
+  async stateUpdate(change: Change<DataSnapshot>, context: EventContext) {
+    const afterVal = change.after.val() as Task['state'];
+    if (!afterVal) {
+      return;
+    }
+
+    const taskRef = this.queueRef.child(context.params.taskId);
+    const taskSnapshot = await taskRef.get()
+    if (!taskSnapshot.exists) {
+      throw new UnrecoverableError('Task doesn\'t exist');
+    }
+    const task = taskSnapshot.val();
+
+    switch (afterVal) {
+      case 'running':
+        return this.wrapRun(task, taskRef);
+      case 'failed':
+        return this.wrapFailed(task, taskRef);
+      case 'done':
+        return this.wrapPostRun(task);
+      default:
+        throw new Error('unknown state')
+    }
   }
 
   /** Base implementation **/
@@ -233,17 +337,15 @@ export abstract class Scheduler {
 
       const update: Dictionary = {};
 
-      const runningTasks = tasks.filter(([k, task]) => task.running);
+      const runningTasks = tasks.filter(([k, task]) => task.state === 'running');
       let runningTasksCount = runningTasks.length;
 
       // Handle running tasks and timeouts
       for (const [k, task] of runningTasks) {
-        if (Date.now() - task.running > 10 * 60 * 1000) {
-          update[`${k}.running`] = null;
-          update[`${k}.failed`] = (task.failed || 0) + 1;
-          task.errors = task.errors || [];
-          task.errors.unshift('Timeout');
-          update[`${k}.errors`] = task.errors;
+        if (Date.now() - task.time > 10 * 60 * 1000) {
+          update[`${k}.state`] = 'failed';
+          update[`${k}.lastError`] = 'Timeout';
+
           runningTasksCount--;
         } else {
           this.localPreRun(task, management, true);
@@ -255,14 +357,8 @@ export abstract class Scheduler {
           break;
         }
 
-        if (task.running) {
+        if (task.state) {
           continue;
-        }
-
-        // Handle multi-failed task
-        if (task.failed && task.failed >= 3) {
-          // TODO update DB job
-          update[`${k}`] = null; // Delete task
         }
 
         const canRun = await this.canRun(task, management);
@@ -271,7 +367,8 @@ export abstract class Scheduler {
           this.localPreRun(task, management);
           await this.preRun(task, this.manageRef);
           // Initiate task running
-          update[`${k}.running`] = Date.now();
+          update[`${k}.state`] = 'running';
+          update[`${k}.time`] = Date.now();
         }
       }
 
@@ -293,17 +390,9 @@ export abstract class Scheduler {
     return {
       periodicTasks: functions.runWith(opts).pubsub.schedule('0 * * * *').onRun(() => this.addPeriodicTasks()),
       manageQueue: functions.pubsub.schedule('* * * * *').onRun(() => this.manageQueue()),
-      onRun: functions.runWith(opts).database.ref(this.queueRef.ref + '/{taskId}/running').onCreate(this.onRun.bind(this)),
-      postRun: functions.runWith(opts).database.ref(this.queueRef.ref + '/{taskId}').onDelete(this.execPostRun.bind(this)),
+      stateUpdate: functions.runWith(opts).database.ref(this.queueRef.ref + '/{taskId}/state').onUpdate(this.stateUpdate.bind(this)),
     }
   }
 }
-
-/**
- Every "scheduler" has a "queue" and a "tracker"
- CanRun + PreRun should work mostly locally.
- Every minute, a function should be ran, check what's in queue, and wait for queue to be changed.
- - Every time a task changes status from "running" to "done" to "queued", spin another task!
- **/
 
 

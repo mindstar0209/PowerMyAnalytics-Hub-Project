@@ -61,7 +61,7 @@ export class TaskerSQLDatabase implements TaskManager {
       const trackerFiles = await this.getTrackerFiles(task.query.tracker);
       await Promise.all(trackerFiles.map(f => f.delete().catch()));
 
-      // Update the jobs log for finished job
+      // Update the jobs log for a finished job
       const jobLogEntry = new SystemLogEntry(sql, 'jobs');
       jobLogEntry.insertId = task.jobId;
       await jobLogEntry.update({finishDate: mysqlDate(new Date())});

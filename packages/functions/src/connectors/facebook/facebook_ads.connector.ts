@@ -474,12 +474,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   creativeUTMParams(d: any): void {
     // Do UTM Params
     const allParams = [];
+    d.destination_url = d.link_url; // trying to figure out the destination URL
 
     // For sponsored posts
     if (d.asset_feed_spec) {
       if (d.asset_feed_spec.link_urls) {
         d.asset_feed_spec.link_urls.forEach(({website_url}: any) => {
           if (website_url) {
+            d.destination_url = d.destination_url || website_url;
+
             d.website_url = (d.website_url ? d.website_url + ', ' : '') + website_url;
             allParams.push(new url.URLSearchParams(url.parse(website_url).query as string));
           }
@@ -495,23 +498,26 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         if (linkData.child_attachments) {
           linkData.child_attachments.forEach(({link}: any) => {
             if (link) {
-              d.child_attachments = (d.child_attachments ? d.child_attachments + ', ' : '') + link;
+              d.destination_url = d.destination_url || link; // if not defined yet update with this value
 
+              d.child_attachments = (d.child_attachments ? d.child_attachments + ', ' : '') + link;
               allParams.push(new url.URLSearchParams(url.parse(link).query as string));
             }
           });
         }
         if (linkData.link) {
-          d.story_link = (d.story_link ? d.story_link + ', ' : '') + linkData.link;
+          d.destination_url = d.destination_url || linkData.link;
 
+          d.story_link = (d.story_link ? d.story_link + ', ' : '') + linkData.link;
           allParams.push(new url.URLSearchParams(url.parse(linkData.link).query as string));
         }
       }
       if (d.object_story_spec.video_data && d.object_story_spec.video_data.call_to_action && d.object_story_spec.video_data.call_to_action.value) {
         const link = d.object_story_spec.video_data.call_to_action.value.link;
         if (link) {
-          d.story_video_link = link;
+          d.destination_url = d.destination_url || link;
 
+          d.story_video_link = link;
           allParams.push(new url.URLSearchParams(url.parse(link).query as string));
         }
       }

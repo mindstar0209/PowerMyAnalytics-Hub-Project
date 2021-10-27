@@ -489,7 +489,7 @@ export class SubscriptionsService {
 
 
   async collectInvoices(customerId: string, whenExecuted: string) {
-    // Collect 'overdue' invoices for all customer subscriptions with statuses 'unpaid' and 'dunning'
+    // Collect 'overdue' invoices for all customer subscriptions
     const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
 
     // Use first active payment method (card or paypal)
@@ -503,17 +503,15 @@ export class SubscriptionsService {
     return Promise.all(subscriptions.map(async subscription => {
       console.log('Collect invoices for subscription:', whenExecuted, subscription.subscription_id, subscription.status);
 
-      if (dunningStatuses.has(subscription.status)) {
-        const invoices = await this.getInvoices(subscription.subscription_id);
-        console.log('Collect invoices for subscription, invoices:', invoices);
+      const invoices = await this.getInvoices(subscription.subscription_id);
+      console.log('Collect invoices for subscription, invoices:', invoices);
 
-        for (const inv of invoices) {
-          if (dunningStatuses.has(inv.status)) {
-            console.log('Collect invoice for subscription, invoice status:', whenExecuted, subscription.subscription_id, inv.status);
+      for (const inv of invoices) {
+        if (dunningStatuses.has(inv.status)) {
+          console.log('Collect invoice for subscription, invoice status:', whenExecuted, subscription.subscription_id, inv.status);
 
-            const body = {card_id: card.card_id};
-            await this.request(`invoices/${inv.invoice_id}/collect`, 'POST', body);
-          }
+          const body = {card_id: card.card_id};
+          await this.request(`invoices/${inv.invoice_id}/collect`, 'POST', body);
         }
       }
     }));

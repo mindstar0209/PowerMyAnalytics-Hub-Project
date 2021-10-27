@@ -45,8 +45,8 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
       this.connectorsFiltered = this.connectors.filter(c => c.title.toLowerCase().indexOf(filterSearchClean) > -1);
     }
 
-    // Pinterest is currently unavailable
-    const connector = this.connectorsFiltered.find(p => p.type === 'pinterest');
+    // A connector is currently unavailable
+    const connector = this.connectorsFiltered.find(p => p.type === 'unavailableConnectorType');
     if (connector) {
       connector.isUnavailable = true;
     }

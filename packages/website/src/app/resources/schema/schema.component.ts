@@ -308,6 +308,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       data = this.data.filter(d => !d.isAdvanced && !d.isHidden);
     }
 
+    this.fieldsCountTotal = data.length;
+
     // Filter on available fields
     // console.log('Filter schema (available):');
     data = data.filter(d => d.isSelected || d.isAvailable);

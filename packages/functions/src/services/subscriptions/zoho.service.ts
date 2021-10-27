@@ -161,7 +161,7 @@ export class SubscriptionsService {
 
     // Create the subscription
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions', 'POST', body);
-    const billing = this.createBilling(subscription, this.config.defaultPlan, {}, [user.uid]) as OrganizationModelBilling;
+    const billing = this.createBilling(subscription, this.config.defaultPlan, {}, [user.uid], null) as OrganizationModelBilling;
     billing.lastBilling = {
       amount: 0,
       date: new Date()
@@ -653,7 +653,7 @@ export class SubscriptionsService {
     };
   }
 
-  private createPaymentMethod(subscription: ZohoSubscription): any | null {
+  private createPaymentMethod(subscription: ZohoSubscription, currentPaymentMethod: any | null): any | null {
     // Credit card
     if (subscription.card && subscription.card.card_id) {
       return {
@@ -670,10 +670,15 @@ export class SubscriptionsService {
       };
     }
 
+    // Use existing payment method when the subscription does not contain payment info
+    if (currentPaymentMethod) {
+      return currentPaymentMethod;
+    }
+
     return null;
   }
 
-  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
+  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[], paymentMethod: any | null): Omit<OrganizationBilling, 'lastBilling'> {
     const billing: any = {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,
@@ -681,7 +686,7 @@ export class SubscriptionsService {
       status: subscription.status,
       planCode: planCode,
       addons: addons,
-      paymentMethod: this.createPaymentMethod(subscription), // NOTE: Some subscription-edited event payloads do NOT contain correct payment info
+      paymentMethod: this.createPaymentMethod(subscription, paymentMethod), // NOTE: Some subscription-edited event payloads do NOT contain correct payment info
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -720,11 +725,10 @@ export class SubscriptionsService {
     } catch (e) {
     }
 
-    // Because some subscription-edited event payloads do NOT contain correct payment info, do not update payment method here
+    // NOTE: Some subscription-edited event payloads do not contain payment info. In this case, use existing payment info.
     const updateBody = {
       billing: {
-        ...this.createBilling(subscription, subscription.plan.plan_code || currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
-        paymentMethod: currentBilling.paymentMethod ? currentBilling.paymentMethod : null,
+        ...this.createBilling(subscription, subscription.plan.plan_code || currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users, currentBilling.paymentMethod),
         currentBilling: { // To keep a log of the current billing, before end-of-term updates
           amount: subscriptionAmount,
           date: null

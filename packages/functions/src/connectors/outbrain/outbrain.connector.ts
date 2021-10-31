@@ -86,11 +86,17 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const req = await this.provider.request('marketers', token, 'marketers');
     const marketers = req.data.marketers;
 
-    return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
-      id: marketer.id,
-      name: marketer.name
-    })
-    );
+    return await Promise.all(marketers.filter((marketer: any) => marketer.enabled).map(async (marketer: any) => {
+      // Build custom conversions for account
+      const customConversionsArray = (await this.provider.request(`marketers/${marketer.id}/conversionEvents`, token, 'customConversions')).data.conversionEvents;
+      const customConversions = (customConversionsArray || []).map((c: any) => c.name);
+
+      return {
+        id: marketer.id,
+        name: marketer.name,
+        custom: customConversions
+      }
+    }));
   }
 
   getConfigName(account: OutbrainAccount, config: any) {

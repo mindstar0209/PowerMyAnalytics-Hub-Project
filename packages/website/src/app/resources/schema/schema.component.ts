@@ -1,6 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
-import {GetConnectorSchema, GetConnectorSchemaInformation} from '@store/connector/connector.actions';
+import {GetConnectorSchema, GetConnectorSchemaInformation, UpdateSchemaField} from '@store/connector/connector.actions';
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
 import {ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
 import {MatTableDataSource} from '@angular/material/table';
@@ -74,7 +74,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   // Table
   isLoadingSchema = true;
-  displayedColumns: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join'];
+  displayedColumns: string[];
+  displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join'];
+  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden'];
   dataSource: MatTableDataSource<ExtendedSchemaItem>;
   data: ExtendedSchemaItem[] = [];
 
@@ -85,6 +87,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   fieldsCountSelected = 0;
   fieldsCountAvailable = 0;
 
+  // Admin
+  isAdmin = false;
+  isEditing = false;
+
   constructor(private store: Store, private activatedRoute: ActivatedRoute) {
     super();
 
@@ -94,16 +100,27 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.connector = new BehaviorSubject<string>(this.type);
     this.language = new BehaviorSubject<string>('en');
     this.isLoadingSchema = true;
+
+    this.displayedColumns = this.displayedColumnsStandard;
   }
 
   ngOnInit(): void {
+    // Check if user is admin
+    this.user$.pipe(
+      filter(Boolean),
+      tap((user: UserModel) => this.isAdmin = user.isAdmin),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
     // Get connectors
     this.connectors$.pipe(
       filter(state => state && state.isInitialized),
       map(state => state.collection),
       tap((connectors: ConnectorModel[]) => {
-        console.log('Connectors:', connectors);
-        this.connectorsFiltered = connectors.filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1);
+        // console.log('Connectors:', connectors);
+        this.connectorsFiltered = connectors
+          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -114,7 +131,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         this.type = connector;
         this.isLoadingSchema = true;
         this.clearAll();
-        console.log('Selected connector:', this.type);
+        // console.log('Selected connector:', this.type);
 
         this.store.dispatch([
           new GetConnectorSchema(this.type),
@@ -133,7 +150,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         // Build schema
 
         this.data = schema.map(originalItem => ({
-          isHidden: false,
+          isHidden: originalItem.hidden || false,
           ...originalItem,
           ...schemaInfo[lang][originalItem.name],
           type: originalItem.semantics?.semanticType,
@@ -284,9 +301,13 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   updateTable() {
-    // Filter on advanced and hidden fields
-    // console.log('Filter schema (isAdvanced,isHidden):');
-    let data = this.data.filter(d => !d.isAdvanced && !d.isHidden);
+    let data = this.data;
+
+    // Filter advanced and hidden fields for non-admins
+    if (!this.isAdmin) {
+      data = this.data.filter(d => !d.isAdvanced && !d.isHidden);
+    }
+
     this.fieldsCountTotal = data.length;
 
     // Filter on available fields
@@ -400,7 +421,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     // Update available fields
     this.data.forEach(f => {
       // Check each field that is not already selected
-      if (f.isSelected || f.isAdvanced || f.isHidden) {
+      if (f.isSelected || (!this.isEditing && (f.isAdvanced || f.isHidden))) {
         return;
       }
 
@@ -463,5 +484,26 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         }
       }
     });
+  }
+
+  changeIsEditing() {
+    if (this.isEditing) {
+      this.displayedColumns = this.displayedColumnsEditing;
+    } else {
+      this.displayedColumns = this.displayedColumnsStandard;
+    }
+  }
+
+  change(item: ExtendedSchemaItem, field: string, value) {
+    // console.log('Admin edit:', field, value);
+
+    switch (field) {
+      case 'label': item.label = value; break;
+      case 'description': item.description = value; break;
+      case 'isHidden': item.isHidden = value; break;
+      case 'isAdvanced': item.isAdvanced = value; break;
+    }
+
+    this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, item.name, field, value));
   }
 }

@@ -82,6 +82,12 @@
               [matTooltipPosition]="'right'" [matTooltip]="t('clearFilters')" [matTooltipClass]="'explanation-tooltip'">
           <mat-icon fontSet="material-icons-outlined">close</mat-icon>
         </button>-->
+
+        <!-- Editing mode toggle -->
+        <ng-container *ngIf="isAdmin">
+          <strong>{{t('editToggle')}}:&nbsp;&nbsp;</strong>
+          <mat-slide-toggle [(ngModel)]="isEditing" (change)="changeIsEditing()"></mat-slide-toggle>
+        </ng-container>
       </div>
     </div>
 
@@ -142,11 +148,17 @@
         <ng-container matColumnDef="label">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.field') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
-            <strong>{{imp.label}}</strong>
-            &nbsp;
-            <mat-icon fontSet="material-icons-outlined" *ngIf="imp.live" class="color-metric"
-                      [matTooltip]="t('columns.fieldLive')" [matTooltipClass]="'explanation-tooltip'">bolt
-            </mat-icon>
+            <ng-container *ngIf="!isEditing">
+              <strong>{{imp.label}}</strong>
+              &nbsp;
+              <mat-icon fontSet="material-icons-outlined" *ngIf="imp.live" class="color-metric"
+                        [matTooltip]="t('columns.fieldLive')" [matTooltipClass]="'explanation-tooltip'">bolt
+              </mat-icon>
+            </ng-container>
+
+            <mat-form-field *ngIf="isEditing" [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip'">
+              <input (change)="change(imp, 'label', $event.target['value'])"  [value]="imp.label" matInput/>
+            </mat-form-field>
           </td>
         </ng-container>
 
@@ -164,7 +176,10 @@
         <ng-container matColumnDef="description">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.description') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
-            <ng-container>{{imp.description}}</ng-container>
+            <ng-container *ngIf="!isEditing">{{imp.description}}</ng-container>
+            <mat-form-field *ngIf="isEditing">
+              <input (change)="change(imp, 'description', $event.target['value'])" [value]="imp.description" matInput/>
+            </mat-form-field>
           </td>
         </ng-container>
 
@@ -191,10 +206,15 @@
         <ng-container matColumnDef="isAdvanced">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.isAdvanced') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <mat-icon fontSet="material-icons-outlined" class="color-success" *ngIf="imp.isAdvanced">check_circle
-            </mat-icon>
-            <mat-icon fontSet="material-icons-outlined" class="color-warn" *ngIf="!imp.isAdvanced">disabled_by_default
-            </mat-icon>
+            <mat-checkbox (change)="change(imp, 'isAdvanced', $event.checked)" [checked]="imp.isAdvanced"></mat-checkbox>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="isHidden">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.isHidden') }}</th>
+          <td *matCellDef="let imp" mat-cell>
+            <mat-checkbox (change)="change(imp, 'isHidden', $event.checked)" [checked]="imp.isHidden" [disabled]="imp.dependees"
+                          [matTooltip]="imp.dependees ? imp.dependees.join(', ') : null"></mat-checkbox>
           </td>
         </ng-container>
 

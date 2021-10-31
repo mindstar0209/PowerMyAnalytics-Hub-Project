@@ -103,8 +103,8 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       this.providersFiltered = this.providersSorted.filter(p => p.title.toLowerCase().indexOf(filterSearchClean) > -1);
     }
 
-    // Pinterest is currently unavailable
-    const provider = this.providersFiltered.find(p => p.type === 'pinterest');
+    // A connector is currently unavailable
+    const provider = this.providersFiltered.find(p => p.type === 'unavailableConnectorType');
     if (provider) {
       provider.isUnavailable = true;
     }

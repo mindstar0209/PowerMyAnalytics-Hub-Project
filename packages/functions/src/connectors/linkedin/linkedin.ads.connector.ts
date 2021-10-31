@@ -907,7 +907,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 if (entity) {
                   const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
                   const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
-                  datum.creative_name = videosMap[c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost].name;
+                  const videoURN = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost;
+                  datum.creative_name = videosMap[videoURN] ? videosMap[videoURN].name : null;
                   datum.title = title;
                   datum.text = entityInfo.shareCommentary.text;
 
@@ -979,6 +980,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
                 break;
               case 'UNSUPPORTED': // weird. unsupported but with status active.
+              case 'SPONSORED_UPDATE_EVENT':
                 break; // no data in the creative
               default:
                 // 9 types of ads
@@ -1002,6 +1004,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           });
         }))).reduce((a, b) => a.concat(b), []);
 
+        console.log(creativesByCampaign)
         return new DataResponse(creativesByCampaign);
       case 'conversions_dimensions':
         const conversionsReq = await this.conversions(account.token, adAccount.id);

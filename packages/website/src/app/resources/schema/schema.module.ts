@@ -16,6 +16,7 @@ import {MatSelectModule} from '@angular/material/select';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatInputModule} from '@angular/material/input';
 import {MatCardModule} from '@angular/material/card';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {SchemaComponent} from './schema.component';
 import {ConnectorsState} from '@store/connectors/connectors.state';
 import {ConnectorState} from '@store//connector/connector.state';
@@ -39,7 +40,8 @@ import {ConnectorState} from '@store//connector/connector.state';
     MatSelectModule,
     MatCheckboxModule,
     MatInputModule,
-    MatCardModule
+    MatCardModule,
+    MatSlideToggleModule
   ]
 })
 export class SchemaModule {

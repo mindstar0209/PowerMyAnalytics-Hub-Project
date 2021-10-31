@@ -60,7 +60,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     line_items: ['createdate', ['line_items_hs_object_id']]
   };
 
-  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
+  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities. // TODO create unique key
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'forms_daily', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
@@ -198,7 +198,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return schema;
   }
 
-  // get all contact/deal/ticket properties, include custom hubspot properties (account uniques)
+  // get all contact/deal/ticket/line items properties, include custom hubspot properties (account uniques)
   async properties(token: Token, type: string, version: string): Promise<{ default: any[], custom: any[] }> {
     const req = await this.provider.request(`properties/${version}/${type}/properties`, token, type);
     const properties = req.data;
@@ -269,9 +269,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     const dealStages = await this.pipelineStages(account.token, 'deals');
     const ticketStages = await this.pipelineStages(account.token, 'tickets');
 
-    // retrieve "contact", "companies", "deal", "ticket" custom properties
+    // retrieve "contact", "companies", "deal", "ticket", "line items" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
-    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
+    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
       customproperties[type] = properties.custom.map((p: any) => ({
         name: p.name,
@@ -327,7 +327,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return JSON.stringify(custom);
   }
 
-  creatBody(config: HubSpotReportDataConfig, dateRange: DateRange){
+  creatBody(config: HubSpotReportDataConfig, dateRange: DateRange) {
     let filter1 = {};
     switch (config.filter) {
       case 'created':
@@ -552,7 +552,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
           // TODO after adding formTypes: 'ALL' - shouldn't get to this code
           // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async (f: any) => {
+          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async(f: any) => {
             try {
               const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
               const formRes = formReq.data;
@@ -770,36 +770,29 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         }
 
         res = req.data.results;
-        const indexId = `${HubspotPropertiesIdPref[config.type]}hs_object_id`;
-        const propertiesResponse = (res.map((entity: any) => entity.properties));
-        propertiesResponse.forEach((datum: any) => {
+
+        const indexId = 'line_items_hs_object_id';
+        report = res.map((entity: any) => entity.properties);
+        report.forEach((datum: any) => {
           datum[indexId] = datum.hs_object_id; // unique name for object id
+          delete datum.hs_object_id;
           datum.date = datum.createdate;
         });
 
-        const lineItemsIds = propertiesResponse.map((datum: any) => datum[indexId]);
-        const inputs: any = [];
-        lineItemsIds.forEach((lineItemsId: any, i: number) => {
-          inputs[i] = {id: lineItemsIds[i]};
-        });
-
-        body = {
-          inputs: inputs
-        };
-
-        const associationsReq: DataResponse = await this.provider.request('crm/v3/associations/line_items/deals/batch/read', account.token, '', {}, body, 'POST');
+        // figure out line item associated deals
+        const associationsReq: DataResponse = await this.provider.request('crm/v3/associations/line_items/deals/batch/read', account.token, '', {}, {
+          inputs: report.map((datum: any) => ({id: datum[indexId]}))
+        }, 'POST');
         res = associationsReq.data.results;
 
-        const associationsReport = res.map((datum: any) => {
-          const result: Dictionary = {};
-          datum.to.forEach((deal: any) => {
-            result[indexId] = datum.from.id;
-            result['deal_hs_object_id'] = deal.id;
-          });
-          return result;
+        const associations: Dictionary = {};
+        res.forEach((datum: any) => {
+          associations[datum.from.id] = datum.to[0].id;
         });
 
-        report = associationsReport.map((item: any, i: number) => Object.assign({}, item, propertiesResponse[i]));
+        report.forEach((datum: any) => {
+          datum.deal_hs_object_id = associations[datum.line_items_hs_object_id];
+        });
 
         return new DataResponse(report, req.extras, account.timezone);
       case 'posts': // TODO may need pagination

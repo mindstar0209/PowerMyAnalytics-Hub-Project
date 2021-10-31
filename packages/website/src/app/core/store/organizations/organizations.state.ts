@@ -85,6 +85,8 @@ export class OrganizationsState implements NgxsOnInit {
         return 1;
       } else if (a.billing.isActive && !b.billing.isActive) {
         return -1;
+      } else if (!a.name || !b.name) {
+        return Number(Boolean(a.name)) - Number(Boolean(b.name));
       } else {
         return (a.name.toLowerCase() < b.name.toLowerCase()) ? -1 : (a.name.toLowerCase() > b.name.toLowerCase()) ? 1 : 0;
       }

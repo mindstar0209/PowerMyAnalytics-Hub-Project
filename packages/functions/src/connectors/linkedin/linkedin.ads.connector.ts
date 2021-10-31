@@ -1004,7 +1004,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           });
         }))).reduce((a, b) => a.concat(b), []);
 
-        console.log(creativesByCampaign);
         return new DataResponse(creativesByCampaign);
       case 'conversions_dimensions':
         const conversionsReq = await this.conversions(account.token, adAccount.id);

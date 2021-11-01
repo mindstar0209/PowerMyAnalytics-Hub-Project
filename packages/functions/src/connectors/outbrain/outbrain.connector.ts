@@ -10,6 +10,8 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
 import {accountsService} from '../../services';
+import {validDBName} from '../../../../shared/utils/snake-to-camel/readable-name';
+import {outbrainMetrics} from './outbrain.config';
 
 export type OutbrainType =
   'campaigns'
@@ -125,26 +127,31 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   // TODO add formulas
   buildData(res: any[], type: string, startDate: string) {
     // build includeConversionDetails metrics
-    // res.forEach(campaign => {
-    //   campaign.results.forEach((datum: any) => {
-    //     datum.metrics.conversionMetrics.forEach((conv: any) => {
-    //       const convName = conv.name.replace(' ', '_');
-    //       delete conv.name;
-    //
-    //       Object.entries(conv).forEach(([k, v]) => {
-    //         datum.metrics[`${convName}_${k}`] = v;
-    //       });
-    //     });
-    //     delete datum.metrics.conversionMetrics;
-    //   });
-    // });
+    res.forEach(campaign => {
+      campaign.results.forEach((datum: any) => {
+        const custom: Dictionary = {};
+
+        datum.metrics.conversionMetrics.forEach((conv: any) => {
+          const convName = validDBName(conv.name);
+
+          outbrainMetrics.forEach(key => {
+            const value = conv[key];
+            if (value !== 0) { // in custom store only valuable data
+              custom[`${convName}_${key}`] = value;
+            }
+          });
+        });
+
+        datum.metrics.custom = JSON.stringify(custom);
+        delete datum.metrics.conversionMetrics;
+      });
+    });
 
     // build data
     switch (type) {
       case 'performance':
         return res.map(campaign => {
           return campaign.results.map((datum: any) => {
-            delete datum.metrics.conversionMetrics;
             return {
               date: datum.metadata.id,
               campaign_id: campaign.campaignId,
@@ -155,7 +162,6 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       case 'performance_publishers':
         return res.map(campaign => {
           return campaign.results.map((datum: any) => {
-            delete datum.metrics.conversionMetrics;
             return {
               date: startDate,
               publisher: datum.metadata,
@@ -167,7 +173,6 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       case 'performance_platforms':
         return res.map(campaign => {
           return campaign.results.map((datum: any) => {
-            delete datum.metrics.conversionMetrics;
             return {
               date: startDate,
               platform: datum.metadata.platform,
@@ -179,7 +184,6 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       case 'performance_geo':
         return res.map(campaign => {
           return campaign.results.map((datum: any) => {
-            delete datum.metrics.conversionMetrics;
             return {
               date: startDate,
               region_code: datum.metadata.code,
@@ -194,7 +198,6 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       case 'performance_content':
         return res.map((datum: any) => {
           delete datum.metadata.imageMetadata;
-          delete datum.metrics.conversionMetrics;
           return {
             date: startDate,
             promoted_link: datum.metadata,

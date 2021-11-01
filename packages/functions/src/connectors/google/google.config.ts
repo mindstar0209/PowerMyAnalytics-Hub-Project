@@ -90,7 +90,7 @@ export const googleAdsSqlQueries: Dictionary = {
 
 export const googleAdsGeo: Dictionary = {
   'geo_fields': ['campaign.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.impressions', 'metrics.interactions', 'metrics.video_views', 'metrics.view_through_conversions'],
-  'geo_breakdown': ['city', 'region'] // add country in the code
+  'geo_breakdown': ['city', 'region', 'postal_code'] // add country in the code
 };
 
 // Google Analytics

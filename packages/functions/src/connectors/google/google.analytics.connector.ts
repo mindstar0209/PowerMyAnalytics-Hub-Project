@@ -120,8 +120,13 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   }
 
   // YYYYMMDD --> YYYY-MM-DD
+  // YYYYMMDDHH --> YYYY-MM-DD-HH
   dateFormatting(date: string) {
-    return date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8);
+    let strDate = date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8); // date
+    if (date.length > 8) {
+      strDate += ` ${date.slice(8, 10)}:00:00`; // datetime
+    }
+    return strDate;
   }
 
   // input: conversionPathValue: [{ interactionType: 'CLICK', nodeValue: 'Paid Search' }, { nodeValue: 'Direct' }, { nodeValue: 'Direct' }]
@@ -162,6 +167,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         const requestDimensions = subsetFields(GoogleAnalyticsFields['dimensions'], config.fields);
         const requestMetrics = subsetFields(GoogleAnalyticsFields['metrics'], config.fields);
         const rateMetrics = subsetFields(GoogleAnalyticsRateMetrics, config.fields);
+        const datesDimensions = subsetFields(GoogleAnalyticsFields['datesDimensions'], config.fields);
 
         const query = {
           'reportRequests': [{
@@ -188,7 +194,10 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           responseDimensions.forEach((d: any, i: any) => fixed[d] = datum.dimensions[i]);
           responseMetrics.forEach((m: any, i: any) => fixed[m] = datum.metrics[0].values[i]);
 
-          fixed['date'] = fixed.date ? this.dateFormatting(fixed.date) : start;
+          datesDimensions.map(d => {
+            fixed[d] = this.dateFormatting(fixed[d]);
+          });
+          fixed.date = fixed.date ? fixed.date : start;
 
           rateMetrics.forEach(m => {
             if (m in fixed) {

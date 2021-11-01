@@ -97,7 +97,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         id: marketer.id,
         name: marketer.name,
         custom: customConversions
-      }
+      };
     }));
   }
 

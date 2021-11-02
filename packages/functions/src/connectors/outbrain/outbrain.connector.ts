@@ -15,6 +15,7 @@ import {outbrainCustomMetrics} from './outbrain.config';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {ProviderAccountDocument} from '../base/account.document';
+import {outbrainFormulas} from './outbrain.config';
 
 export type OutbrainType =
   'campaigns'
@@ -302,9 +303,10 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     });
 
     // build data
+    let report: any[] = [];
     switch (type) {
       case 'performance':
-        return res.map(campaign => {
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             return {
               date: datum.metadata.id,
@@ -313,8 +315,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_publishers':
-        return res.map(campaign => {
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             return {
               date: startDate,
@@ -324,8 +327,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_platforms':
-        return res.map(campaign => {
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             return {
               date: startDate,
@@ -335,8 +339,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_geo':
-        return res.map(campaign => {
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             return {
               date: startDate,
@@ -349,8 +354,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_content':
-        return res.map((datum: any) => {
+        report = res.map((datum: any) => {
           delete datum.metadata.imageMetadata;
           return {
             date: startDate,
@@ -359,7 +365,17 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             ...datum.metrics
           };
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
     }
+
+    // remove formula fields from results
+    report.forEach(datum => {
+      outbrainFormulas.forEach(f => {
+        delete datum[f];
+      });
+    });
+
+    return report;
   }
 
   async reportData(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig): Promise<DataResponse> {

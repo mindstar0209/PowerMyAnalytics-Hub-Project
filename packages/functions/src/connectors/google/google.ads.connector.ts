@@ -28,7 +28,8 @@ export type GoogleAdsType =
   | 'geo'
   | 'geotargets_country'
   | 'geotargets_region'
-  | 'geotargets_city';
+  | 'geotargets_city'
+  | 'geotargets_postal_code';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -79,13 +80,17 @@ const geoCityJoin = {
   keys: ['city_id'],
 };
 
+const geoPostalCodeJoin = {
+  keys: ['postal_code_id'],
+};
+
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
   title = 'Google Ads';
   logoName = 'google/google_a_ds'; // Because of adblockers...
 
   configMainKey = 'account_id';
 
-  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city']);
+  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code']);
 
   dontFetch = new Set<GoogleAdsType>(['geo']);
 
@@ -120,6 +125,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       geotargets_country: geoCountryJoin,
       geotargets_region: geoRegionJoin,
       geotargets_city: geoCityJoin,
+      geotargets_postal_code: geoPostalCodeJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
     }
   };
@@ -146,7 +152,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo', 'geotargets_country', 'geotargets_region', 'geotargets_city'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -748,6 +754,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,
             region_id: datum.segments ? datum.segments.geoTargetRegion ? datum.segments.geoTargetRegion.split('/')[1] : null : null,
             country_id: datum.geographicView ? datum.geographicView.countryCriterionId ? datum.geographicView.countryCriterionId : null : null,
+            postal_code_id: datum.segments ? datum.segments.geoTargetPostalCode ? datum.segments.geoTargetPostalCode.split('/')[1] : null : null,
             type: datum.geographicView ? datum.geographicView.resourceName ? datum.geographicView.resourceName.split('~')[1] : null : null
           };
 
@@ -758,6 +765,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       case 'geotargets_country':
       case 'geotargets_region':
       case 'geotargets_city':
+      case 'geotargets_postal_code':
         return new DataResponse([]);
       default:
         throw new Error('Must supply type');

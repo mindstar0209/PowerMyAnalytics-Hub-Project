@@ -11,3 +11,4 @@ export const outbrainAuthenticationConfig: OutbrainAuthenticationConfig = {
 };
 
 export const outbrainCustomMetrics: string[] = ['totalConversions', 'conversions', 'viewConversions', 'totalSumValue', 'sumValue', 'viewSumValue'];
+export const outbrainFormulas: string[] = ['ctr', 'ecpc', 'conversionRate', 'viewConversionRate', 'cpa', 'totalCpa', 'totalAverageValue', 'averageValue', 'viewAverageValue', 'roas', 'totalRoas'];

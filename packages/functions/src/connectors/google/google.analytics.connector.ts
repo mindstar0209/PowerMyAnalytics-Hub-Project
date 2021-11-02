@@ -119,16 +119,6 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     }];
   }
 
-  // YYYYMMDD --> YYYY-MM-DD
-  // YYYYMMDDHH --> YYYY-MM-DD-HH
-  dateFormatting(date: string) {
-    let strDate = date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8); // date
-    if (date.length > 8) {
-      strDate += ` ${date.slice(8, 10)}:00:00`; // datetime
-    }
-    return strDate;
-  }
-
   // input: conversionPathValue: [{ interactionType: 'CLICK', nodeValue: 'Paid Search' }, { nodeValue: 'Direct' }, { nodeValue: 'Direct' }]
   // output: Paid Search x 1 >> Direct x 2
   pathCounter(conversionPathValue: any) {
@@ -195,7 +185,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           responseMetrics.forEach((m: any, i: any) => fixed[m] = datum.metrics[0].values[i]);
 
           datesDimensions.map(d => {
-            fixed[d] = this.dateFormatting(fixed[d]);
+            fixed[d] = client.dateFormatting(fixed[d]);
           });
           fixed.date = fixed.date ? fixed.date : start;
 
@@ -234,7 +224,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           fields.forEach((f: any, i: any) => fixed[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
 
           if (fixed.conversionDate) {
-            fixed.conversionDate = this.dateFormatting(fixed.conversionDate);
+            fixed.conversionDate = client.dateFormatting(fixed.conversionDate);
           }
 
           fixed.date = start;

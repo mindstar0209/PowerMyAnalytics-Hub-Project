@@ -584,16 +584,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
-              // case 'CALL_ONLY_AD':
-              //   if (datum.adGroupAd.ad.callOnlyAd) {
-              //     adData.headline1 = datum.adGroupAd.ad.callOnlyAd.headline1;
-              //     adData.headline2 = datum.adGroupAd.ad.callOnlyAd.headline2;
-              //     adData.description1 = datum.adGroupAd.ad.callOnlyAd.description1;
-              //     adData.description2 = datum.adGroupAd.ad.callOnlyAd.description2;
-              //     adData.ad_name = adData.headline1;
-              //   }
-              //   break;
-
             case 'EXPANDED_DYNAMIC_SEARCH_AD':
               if (datum.adGroupAd.ad.expandedDynamicSearchAd) {
                 adData.description1 = datum.adGroupAd.ad.expandedDynamicSearchAd.description;

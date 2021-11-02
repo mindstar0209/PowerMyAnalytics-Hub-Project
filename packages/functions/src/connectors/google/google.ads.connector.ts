@@ -7,7 +7,7 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {googleAdsDemoFields, googleAdsDemoFormat, googleAdsDemoView, googleAdsDimensions, googleAdsFields, googleAdsGeo, googleAdsSqlQueries} from './google.config';
+import {googleAdsDimensions, googleAdsFields, googleAdsGeo, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -29,9 +29,7 @@ export type GoogleAdsType =
   | 'geotargets_country'
   | 'geotargets_region'
   | 'geotargets_city'
-  | 'geotargets_postal_code'
-  | 'age_range'
-  | 'gender';
+  | 'geotargets_postal_code';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -94,7 +92,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code']);
 
-  dontFetch = new Set<GoogleAdsType>(['geo', 'age_range', 'gender']);
+  dontFetch = new Set<GoogleAdsType>(['geo']);
 
   tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
 
@@ -154,7 +152,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code', 'age_range', 'gender'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -250,7 +248,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -586,15 +584,15 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
-            // case 'CALL_ONLY_AD':
-            //   if (datum.adGroupAd.ad.callOnlyAd) {
-            //     adData.headline1 = datum.adGroupAd.ad.callOnlyAd.headline1;
-            //     adData.headline2 = datum.adGroupAd.ad.callOnlyAd.headline2;
-            //     adData.description1 = datum.adGroupAd.ad.callOnlyAd.description1;
-            //     adData.description2 = datum.adGroupAd.ad.callOnlyAd.description2;
-            //     adData.ad_name = adData.headline1;
-            //   }
-            //   break;
+              // case 'CALL_ONLY_AD':
+              //   if (datum.adGroupAd.ad.callOnlyAd) {
+              //     adData.headline1 = datum.adGroupAd.ad.callOnlyAd.headline1;
+              //     adData.headline2 = datum.adGroupAd.ad.callOnlyAd.headline2;
+              //     adData.description1 = datum.adGroupAd.ad.callOnlyAd.description1;
+              //     adData.description2 = datum.adGroupAd.ad.callOnlyAd.description2;
+              //     adData.ad_name = adData.headline1;
+              //   }
+              //   break;
 
             case 'EXPANDED_DYNAMIC_SEARCH_AD':
               if (datum.adGroupAd.ad.expandedDynamicSearchAd) {
@@ -769,38 +767,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       case 'geotargets_city':
       case 'geotargets_postal_code':
         return new DataResponse([]);
-
-      case 'age_range':
-      case 'gender':
-        if (!config.fields) {
-          return new DataResponse([]);
-        }
-
-        const demoFields: string[] = subsetFields(googleAdsDemoFields['fields'], this.rewriting(config.fields), ['campaign.id', 'ad_group.id']); // the API always fetch for ad group level
-        req = await reportQuery(`SELECT ${demoFields} FROM ${config.type}_view WHERE segments.date BETWEEN '${start}' AND '${end}'`);
-        res = req.data.results || [];
-
-        report = res.map((datum: any) => {
-          if (datum.metrics.costMicros) {
-            datum.metrics.cost = datum.metrics.costMicros / 1000000;
-            delete datum.metrics.costMicros;
-          }
-
-          const criterionId = datum[googleAdsDemoView[config.type]].resourceName.split('~')[1];
-          const demoVal = googleAdsDemoFormat[config.type][criterionId];
-
-          const fixed: any = {
-            campaign_id: datum.campaign.id,
-            ad_group_id: datum.adGroup.id,
-            date: start,
-            month: toShortISO(start, 'month').replace('-', ''),
-            [config.type]: demoVal
-          };
-
-          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
-        });
-        return new DataResponse(report, req.extras);
-
       default:
         throw new Error('Must supply type');
     }

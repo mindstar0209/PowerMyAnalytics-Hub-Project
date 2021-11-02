@@ -10,6 +10,7 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
 import {accountsService} from '../../services';
+import {outbrainFormulas} from './outbrain.config';
 
 export type OutbrainType =
   'campaigns'
@@ -86,11 +87,17 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const req = await this.provider.request('marketers', token, 'marketers');
     const marketers = req.data.marketers;
 
-    return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
-      id: marketer.id,
-      name: marketer.name
-    })
-    );
+    return await Promise.all(marketers.filter((marketer: any) => marketer.enabled).map(async (marketer: any) => {
+      // Build custom conversions for account
+      const customConversionsArray = (await this.provider.request(`marketers/${marketer.id}/conversionEvents`, token, 'customConversions')).data.conversionEvents;
+      const customConversions = (customConversionsArray || []).map((c: any) => c.name);
+
+      return {
+        id: marketer.id,
+        name: marketer.name,
+        custom: customConversions
+      };
+    }));
   }
 
   getConfigName(account: OutbrainAccount, config: any) {
@@ -134,9 +141,10 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     // });
 
     // build data
+    let report: any[] = [];
     switch (type) {
       case 'performance':
-        return res.map(campaign => {
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             delete datum.metrics.conversionMetrics;
             return {
@@ -146,8 +154,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_publishers':
-        return res.map(campaign => {
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             delete datum.metrics.conversionMetrics;
             return {
@@ -158,8 +167,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_platforms':
-        return res.map(campaign => {
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             delete datum.metrics.conversionMetrics;
             return {
@@ -170,8 +180,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_geo':
-        return res.map(campaign => {
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             delete datum.metrics.conversionMetrics;
             return {
@@ -185,8 +196,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_content':
-        return res.map((datum: any) => {
+        report = res.map((datum: any) => {
           delete datum.metadata.imageMetadata;
           delete datum.metrics.conversionMetrics;
           return {
@@ -196,7 +208,17 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             ...datum.metrics
           };
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
     }
+
+    // remove formula fields from results
+    report.forEach(datum => {
+      outbrainFormulas.forEach(f => {
+        delete datum[f];
+      });
+    });
+
+    return report;
   }
 
   async reportData(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig): Promise<DataResponse> {

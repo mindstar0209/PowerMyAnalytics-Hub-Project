@@ -40,19 +40,19 @@
     }
   },
   {
-  "name": "sales_lead_rate",
-  "tables": [
-    "ads"
-  ],
-  "label": "Generate Lead Rate",
-  "formula": "SUM(sales_lead)/SUM(app_install)",
-  "dataType": "NUMBER",
-  "semantics": {
-    "conceptType": "METRIC",
-    "semanticGroup": "NUMERIC",
-    "semanticType": "PERCENT"
-  }
-},
+    "name": "sales_lead_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "Generate Lead Rate",
+    "formula": "SUM(sales_lead)/SUM(app_install)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
   {
     "name": "CTR",
     "tables": [

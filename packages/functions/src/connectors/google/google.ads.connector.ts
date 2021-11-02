@@ -248,7 +248,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }

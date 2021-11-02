@@ -10,4 +10,4 @@ export const outbrainAuthenticationConfig: OutbrainAuthenticationConfig = {
   apiUrl: 'https://api.outbrain.com/amplify/v0.1/'
 };
 
-export const outbrainMetrics: string[] = ['totalConversions', 'conversions', 'viewConversions', 'totalSumValue', 'sumValue', 'viewSumValue'];
+export const outbrainCustomMetrics: string[] = ['totalConversions', 'conversions', 'viewConversions', 'totalSumValue', 'sumValue', 'viewSumValue'];

@@ -17,6 +17,7 @@ export interface SubscriptionPlan {
   monthlyPrice: number;
   yearlyPrice: number;
   volumePricing?: number | Dictionary<number>;
+  accountAddonId: string;
 }
 
 export interface PublicOrganizationData {
@@ -37,6 +38,11 @@ export interface OrganizationBillingCoupon {
   discountAmount: number;
 }
 
+export interface OrganizationBillingWarning<Time = Date> {
+  isWarn: string;
+  lastWarned: Time;
+}
+
 export interface OrganizationBilling<Time = Date> {
   provider: string;
   customerId: string;
@@ -53,6 +59,8 @@ export interface OrganizationBilling<Time = Date> {
   };
   coupon?: OrganizationBillingCoupon;
   users: string[];
+  trialExtendedCount?: number;
+  warning?: OrganizationBillingWarning<Time>;
 }
 
 export interface OrganizationBillingDetails {

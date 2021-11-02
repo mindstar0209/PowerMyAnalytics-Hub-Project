@@ -1,8 +1,8 @@
-import {waitForAsync, ComponentFixture, TestBed} from '@angular/core/testing';
+import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 
 import {SheetsTableComponent} from './sheets-table.component';
 
-describe('ImportsTableComponent', () => {
+describe('SheetsTableComponent', () => {
   let component: SheetsTableComponent;
   let fixture: ComponentFixture<SheetsTableComponent>;
 

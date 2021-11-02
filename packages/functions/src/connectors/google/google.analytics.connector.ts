@@ -41,6 +41,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   logoName = 'google/google_analytics';
 
   configMainKey = 'view_id';
+  isCurrencySupported = true;
 
   dontFetch = new Set<GoogleAnalyticsType>(['insights', 'mcf']);
 
@@ -118,11 +119,6 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     }];
   }
 
-  // YYYYMMDD --> YYYY-MM-DD
-  dateFormatting(date: string) {
-    return date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8);
-  }
-
   // input: conversionPathValue: [{ interactionType: 'CLICK', nodeValue: 'Paid Search' }, { nodeValue: 'Direct' }, { nodeValue: 'Direct' }]
   // output: Paid Search x 1 >> Direct x 2
   pathCounter(conversionPathValue: any) {
@@ -161,6 +157,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         const requestDimensions = subsetFields(GoogleAnalyticsFields['dimensions'], config.fields);
         const requestMetrics = subsetFields(GoogleAnalyticsFields['metrics'], config.fields);
         const rateMetrics = subsetFields(GoogleAnalyticsRateMetrics, config.fields);
+        const datesDimensions = subsetFields(GoogleAnalyticsFields['datesDimensions'], config.fields);
 
         const query = {
           'reportRequests': [{
@@ -187,7 +184,10 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           responseDimensions.forEach((d: any, i: any) => fixed[d] = datum.dimensions[i]);
           responseMetrics.forEach((m: any, i: any) => fixed[m] = datum.metrics[0].values[i]);
 
-          fixed['date'] = fixed.date ? this.dateFormatting(fixed.date) : start;
+          datesDimensions.map(d => {
+            fixed[d] = client.dateFormatting(fixed[d]);
+          });
+          fixed.date = fixed.date ? fixed.date : start;
 
           rateMetrics.forEach(m => {
             if (m in fixed) {
@@ -224,7 +224,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           fields.forEach((f: any, i: any) => fixed[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
 
           if (fixed.conversionDate) {
-            fixed.conversionDate = this.dateFormatting(fixed.conversionDate);
+            fixed.conversionDate = client.dateFormatting(fixed.conversionDate);
           }
 
           fixed.date = start;

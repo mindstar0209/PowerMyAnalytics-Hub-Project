@@ -198,7 +198,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       member: billing.addons.members,
       location: billing.addons.businessLocations,
       spreadsheets: billing.addons.spreadsheets,
-      account: 0, // OBSOLETE, but don't remove because the comparison will trigger an update to Firstore and Zoho
+      accountEnt: 0,
       accountAgency: 0,
       accountPro: 0,
       accountBiz: 0,
@@ -218,6 +218,9 @@ export class OnWriteOrganization extends OnWriteDocument {
       case 'AGEN':
         addonsNew.accountAgency += billing.addons.accounts;
         break;
+      case 'ENT':
+        addonsNew.accountEnt += billing.addons.accounts;
+        break;
     }
 
     // Update billing addons in Firestore if they changed
@@ -234,7 +237,7 @@ export class OnWriteOrganization extends OnWriteDocument {
     const isYearly = org.billing.planCode !== undefined && org.billing.planCode.indexOf('YRLY') > -1;
     const forceImmediateUpdate = isYearly && isPlanChanged;
 
-    if (orgBefore.billing.planCode !== org.billing.planCode || didAddonsChange) {
+    if (isPlanChanged || didAddonsChange) {
       org.billing.addons = addonsNew;
       const addons = await organizationsService.getZohoAddons(org.billing);
       console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);

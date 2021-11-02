@@ -222,7 +222,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         txn_date: datum.TxnDate,
         txn_type: type,
         doc_num: datum.DocNumber, /* invoice_id */
-        name: datum.CustomerRef.name,
+        name: datum.CustomerRef ? datum.CustomerRef.name : null, // #2005
         memo: datum.PrivateNote,
         dueDate: datum.DueDate,
       };

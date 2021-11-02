@@ -1,0 +1,91 @@
+<ng-container *transloco="let t; read: 'organizations.organization.billing.details'">
+  <!-- Status: Cancelled -->
+
+  <ng-container *ngIf="isBillingCancelled(billing)">
+    <div [class.widget-margin]="!isBillingRoute">
+      <div class="title">{{ t('cancelledTitle') }}</div>
+    </div>
+  </ng-container>
+
+  <!-- Status: Trial -->
+
+  <ng-container *ngIf="billing.status == 'trial' && billing['nextBilling'] as billingPeriod">
+    <div class="flex-row-between" [class.widget-margin]="!isBillingRoute">
+      <div>
+        <div class="title">{{ t('trialTitle') }}</div>
+        <p>
+          <span>{{ t('trialText1') }}&nbsp;&nbsp;</span>
+          <strong *ngIf="billingPeriod.date">{{ billingPeriod.date | date }}</strong>
+        </p>
+        <p *ngIf="isBillingRoute">
+          <strong>{{ t('trialText2') }}&nbsp;</strong>
+          <span>{{ t('trialText3') }}</span>
+        </p>
+      </div>
+      <div>
+        <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+          <img *ngIf="isBillingRoute" alt="Explain billing" src="assets/images/billing-explain.png" width="100">
+          <img *ngIf="!isBillingRoute" alt="Explain billing" src="assets/images/super-girl.png" width="100">
+        </ng-container>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Status: Live, Paused, Expired, Unpaid, Dunning -->
+
+  <ng-container
+    *ngIf="(billing.status == 'live' || billing.status == 'paused' || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
+    <div class="flex-row-between" [class.widget-margin]="!isBillingRoute">
+      <!-- Left side -->
+      <div>
+        <!-- Status: Live -->
+        <div *ngIf="billing.status == 'live' && isBillingRoute" class="title">{{ t('titlePayment') }}</div>
+
+        <!-- Status: Paused -->
+        <ng-container *ngIf="billing.status == 'paused'">
+          <div class="title">{{ t('pausedTitle') }}</div>
+        </ng-container>
+
+        <!-- Status: Expired -->
+        <ng-container *ngIf="isBillingExpired(billing)">
+          <div class="title">{{ t('expiredTitle') }}</div>
+          <p id="expired-message">{{ t('trialText2') }} {{ t('trialExpired') }}</p>
+        </ng-container>
+
+        <!-- Status: Unpaid, Dunning -->
+        <ng-container *ngIf="isBillingUnpaid(billing)">
+          <div class="title">{{ t('unpaidTitle') }}</div>
+        </ng-container>
+
+        <!-- Payment: There is no payment date for expired subscriptions -->
+        <div *ngIf="billingPeriod.date" id="payment">
+          <p class="flex-row-between">
+            <span>{{ t('paymentNext') }}:</span>
+            <span *ngIf="billingPeriod.date" class="payment-value">{{ billingPeriod.date | date }}</span>
+          </p>
+          <p class="flex-row-between">
+            <span>{{ t('paymentAmount') }}:</span>
+            <span *ngIf="billingPeriod.amount" class="payment-value">${{ billingPeriod.amount.toFixed(2) }}</span>
+            <span *ngIf="!billingPeriod.amount" class="payment-value">$0.00</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right side -->
+      <div *ngIf="isBillingRoute">
+        <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+          <img alt="Explain billing" src="assets/images/billing-explain.png" width="100">
+          <br/>
+          <button mat-stroked-button class="button-standard-stroked"
+                  [routerLink]="['/organizations', organizationId, 'billing', 'explain']">{{ t('explain') }}</button>
+        </ng-container>
+      </div>
+
+      <div *ngIf="!isBillingRoute">
+        <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+          <img alt="Explain billing" src="assets/images/super-girl.png" width="100">
+        </ng-container>
+      </div>
+    </div>
+  </ng-container>
+</ng-container>

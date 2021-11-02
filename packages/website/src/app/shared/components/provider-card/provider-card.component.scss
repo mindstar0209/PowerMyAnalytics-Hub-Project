@@ -1,5 +1,9 @@
 @import "variables";
 
+.provider-card-container {
+  background-color: white;
+}
+
 .provider {
   cursor: pointer;
   border-radius: 8px;
@@ -28,11 +32,11 @@
   z-index: 1;
 
   .badge {
-    line-height: 32px;
-    width: 32px;
+    line-height: 36px;
+    width: 36px;
     text-align: center;
     font-weight: bold;
-    font-size: 16px;
+    font-size: 24px;
     border-radius: 100%;
     background-color: #333;
     position: absolute;
@@ -60,5 +64,5 @@ button + button {
 
 .badge-error-icon {
   color: white;
-  font-size: 16px;
+  font-size: 24px;
 }

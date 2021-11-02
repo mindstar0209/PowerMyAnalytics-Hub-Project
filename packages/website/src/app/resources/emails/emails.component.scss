@@ -7,7 +7,7 @@
   box-sizing: border-box;
   margin: auto;
   padding: 0 32px;
-  padding-top: 100px;
+  margin-top: 32px;
 }
 
 #header {
@@ -30,11 +30,22 @@
   border: 1px solid black;
   padding: 4px;
   height: 24px;
-  width: 300px; 
+  width: 300px;
+}
+
+.action-group {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
 }
 
 .action-button {
   background-color: mat-color($app-primary, 500);
+}
+
+.table-emails {
+  overflow-x: scroll;
 }
 
 tr:hover {
@@ -126,10 +137,6 @@ textarea {
 
 .action-edit {
   color: mat-color($app-primary, 700);
-}
-
-.action-delete {
-  color: black;
 }
 
 mat-form-field {

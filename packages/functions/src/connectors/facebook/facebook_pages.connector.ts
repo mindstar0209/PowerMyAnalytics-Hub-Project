@@ -48,7 +48,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     posts: Infinity,
     videos: Infinity
   };
-  onlyLastDay = {pages_lifetime: 2}; // only the day before yesterday have collections data
+  onlyLastDay = {pages_lifetime: 3}; // only the day before yesterday have collections data
 
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
 
@@ -121,6 +121,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookPagesReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
+    const today = toShortISO(new Date());
+
     let token: any;
     if (config.type === 'page') {
       token = account.token;
@@ -134,6 +136,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         insights = await this.getPages(token, ['page_id', 'followers_count', 'fan_count', 'country_page_likes']);
 
         insights = insights.map(datum => {
+          datum.date = today;
+
           datum.page_id = datum.id;
           delete datum.id;
 
@@ -325,7 +329,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   }
 
   async reportQueries(account: FacebookAccount, dateRange?: DateRange<Date>): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
-    const tasks: any = super.reportQueries(account, dateRange);
+    const tasks: any = await super.reportQueries(account, dateRange);
     tasks.page = tasks.pages; // report by page id
 
     return tasks;
@@ -338,7 +342,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
     const tasks: Dictionary<Omit<FacebookPagesReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach((t: any) => tasks[t as FacebookPagesType] = configs);
-    tasks.page = [{} as any];
+    tasks.page = [{account_id: account.id} as any];
 
     return tasks;
   }

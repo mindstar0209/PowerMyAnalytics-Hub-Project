@@ -90,6 +90,8 @@ export interface Task extends InitialTask<string> {
 export interface TaskManager {
   type: string;
 
+  asyncPrefix: string;
+
 
   canRun(task: Task, management: any): boolean;
 
@@ -363,7 +365,7 @@ export class Tasker {
       const isPreviousAsync = task.auxiliary && task.auxiliary.async;
       const isNextAsync = extraTasks[0].auxiliary && extraTasks[0].auxiliary.async;
 
-      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? (extraTasks[0].priority ? '-zzzz' : 'zzzz') + '-' : '';
+      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? (extraTasks[0].priority ? '-' + runner.asyncPrefix : runner.asyncPrefix) + '-' : '';
       extraTasks[0].taskId = newTaskPrefix + taskId;
 
       // Creating additional tasks
@@ -806,8 +808,8 @@ export class Tasker {
     const runTasks = () => this.addRunsFromQueue();
 
     return {
-      resetFailed: functions.runWith(opts).https.onRequest(this.resetFailedTasks.bind(this)),
-      reset: functions.https.onRequest(this.resetTasker.bind(this)),
+      resetFailed: functions.runWith(opts).https.onRequest(this.resetFailedTasks.bind(this) as any),
+      reset: functions.https.onRequest(this.resetTasker.bind(this) as any),
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
@@ -828,22 +830,27 @@ export class Tasker {
     try {
       await childRef.remove();
     } catch (e) {
-      const childValue = await childRef.once('value');
+      const maxLen = 50000;
+      const childValue = await childRef.orderByKey().limitToFirst(maxLen).once('value');
       const children = Object.keys(childValue.val());
       for (const chunk of chunkArray(children, 1000)) {
         await Promise.all(chunk.map(k => this.removeTaskerChild(childRef.child(k))));
+      }
+      if (children.length === maxLen) {
+        await this.removeTaskerChild(childRef);
       }
     }
   }
 
   async removeTasker() {
-    await this.removeTaskerChild(this.counterRef);
     await this.removeTaskerChild(this.failedRef);
     await this.removeTaskerChild(this.queueRef);
     await this.removeTaskerChild(this.runRef);
-    await this.removeTaskerChild(this.unrecoverableRef);
     await this.removeTaskerChild(this.trackerRef);
-    await this.removeTaskerChild(this.tasksRef);
+    await this.removeTaskerChild(this.unrecoverableRef);
+
+    // await this.removeTaskerChild(this.counterRef);
+    // await this.removeTaskerChild(this.tasksRef);
   }
 
   async taskFromLog(jobId: number, taskId?: number, orgId?: string): Promise<InitialTask> {

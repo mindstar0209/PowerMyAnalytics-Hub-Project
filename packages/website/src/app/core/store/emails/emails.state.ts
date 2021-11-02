@@ -1,9 +1,9 @@
 import {Injectable} from '@angular/core';
 import {EmailsAdminService} from '@core/services/emails/emails.service';
-import {Action, State, StateContext, Store} from '@ngxs/store';
+import {Action, State, StateContext} from '@ngxs/store';
 import {DisplayError} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {UpdateEmailTemplate, DeleteEmailTemplate, TestEmailTemplate, StreamEmailTemplates} from './emails.actions';
+import {DeleteEmailTemplate, StreamEmailTemplates, TestEmailTemplate, UpdateEmailTemplate} from './emails.actions';
 import {tap} from 'rxjs/operators';
 
 export interface EmailTemplate {
@@ -53,7 +53,7 @@ export class EmailsState {
   stream({patchState}: StateContext<EmailsStateModel>) {
     return this.service.streamEmailTemplates().pipe(
       tap((templates: EmailTemplates) => {
-        console.log('EmailTemplates stream update:', templates);
+        // console.log('EmailTemplates stream update:', templates);
         patchState({templates});
       })
     );

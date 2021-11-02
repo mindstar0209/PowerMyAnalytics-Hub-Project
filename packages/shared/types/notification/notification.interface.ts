@@ -4,6 +4,7 @@ import {PublicUserData, UserRole} from '../user';
 
 export enum NotificationType {
   Generic = 'generic',
+  Announcement = 'announcement',
   Invitation = 'invitation',
   InvitationAcceptance = 'invitationAcceptance',
   InvitationDismissal = 'invitationDismissal',
@@ -17,6 +18,18 @@ export enum NotificationAction {
   Accept = 'accept',
   Decline = 'decline',
   View = 'view'
+}
+
+export interface GenericNotification extends Notification {
+  type: NotificationType.Generic
+  message: string;
+}
+
+export interface AnnouncementNotification extends Notification {
+  type: NotificationType.Announcement;
+  message: string;
+  linkUrl: string;
+  linkTitle: string;
 }
 
 export interface InvitationNotification extends Notification {

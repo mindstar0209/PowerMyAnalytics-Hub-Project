@@ -6,7 +6,7 @@ import {pick} from 'lodash';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {ReportFilters} from '../base/report/base.report';
 import {wooCommerceOrderStatuses} from './woocommerce.config';
-import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'customers' | 'inventory';
 
@@ -182,7 +182,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           });
         }).reduce((a: any[], b: any[]) => a.concat(b), []);
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'customers':
         req = await this.provider.request('customers', account.token, otherParams);
         res = req.data;
@@ -199,7 +199,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           return customerData;
         });
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'inventory':
         req = await this.provider.request('products', account.token, otherParams);
         res = req.data;
@@ -231,7 +231,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           return productData;
         });
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       default:
         throw new Error('Must supply type');
     }

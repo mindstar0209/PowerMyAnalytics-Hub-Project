@@ -1,6 +1,5 @@
 import {BaseModel} from '../base/base.model';
 
-
 export interface UserModel extends BaseModel {
   uid: string;
   displayName: string | null;
@@ -8,4 +7,8 @@ export interface UserModel extends BaseModel {
   photoURL: string | null;
   isAdmin: boolean;
   apiToken: string | null;
+  settings?: {
+    email: any,
+    defaultOrganization: string;
+  };
 }

@@ -1,0 +1,96 @@
+@use '../../../theme/mixins/constants';
+@import "variables";
+
+:host {
+  display: block;
+  width: constants.$sidenav-width;
+  height: 100%;
+}
+
+/* Side navigation */
+
+.nav-content {
+  width: constants.$sidenav-width;
+  overflow-y: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  margin: 6px 0 6px 0;
+}
+
+.nav-item-child {
+  margin-left: 35px;
+}
+
+.nav-item-group {
+  margin-top: 12px;
+  padding-left: 16px !important;
+}
+
+.nav-item-group-title {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+mat-divider {
+  margin: 12px 0 12px 0;
+}
+
+/* Social media */
+
+#socials-container {
+  height: 50px;
+  margin-top: 32px;
+  margin-bottom: 8px;
+}
+
+#socials {
+  display: flex;
+  justify-content: center;
+}
+
+.social {
+  box-sizing: border-box;
+  background-color: white;
+  border-radius: 100%;
+  line-height: 44px;
+  width: 44px;
+  text-align: center;
+  font-size: 18px;
+  transition: all 50ms ease;
+
+  &.linkedin-in {
+    color: #0E76A8;
+  }
+
+  &.twitter {
+    color: #00ACEE;
+  }
+
+  &.facebook-f {
+    color: #3B5998;
+  }
+
+  &.linkedin-in:hover {
+    border-radius: 100%;
+    border: 1px solid #0E76A8;
+  }
+
+  &.twitter:hover {
+    border-radius: 100%;
+    border: 1px solid #00ACEE;
+  }
+
+  &.facebook-f:hover {
+    border-radius: 100%;
+    border: 1px solid #3B5998;
+  }
+}

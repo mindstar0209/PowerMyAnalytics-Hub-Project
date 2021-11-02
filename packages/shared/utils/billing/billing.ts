@@ -81,7 +81,13 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   dataSourceBreadkdownData.forEach((connectorUsage, i) => {
     if (planLimits.dataSources === -1 || i < planLimits.dataSources) {
       connectorUsage.accountsAllowed = planLimits.accounts;
-      connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);
+
+      // Agency subscriptions only charge for account overages for the single most-used data source
+      if (planCode.indexOf('AGEN') > -1 && i > 0) {
+        connectorUsage.accountsAddon = 0;
+      } else {
+        connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);
+      }
     } else {
       connectorUsage.accountsAllowed = 0;
       connectorUsage.accountsAddon = connectorUsage.accounts;
@@ -120,7 +126,7 @@ export function calculateBillingEstimate(estimateInput: any, pricing: PricingInt
   pricing.plans.forEach((plan: SubscriptionPlan) => {
     const planIsYearly = estimateInput.planIsYearly;
     const planCode = plan.monthlyCode;
-    
+
     // Set plan addon limits, using -1 to mean unlimited
     const planLimits = {
       accounts: plan.accounts || 0,
@@ -210,30 +216,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
   const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
   const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheets');
-
-  let planAddonAccountId = '';
-  switch (planCurrentCodeBase) {
-    case 'CART':
-      planAddonAccountId = 'accountCart';
-      break;
-
-    case 'BIZ':
-      planAddonAccountId = 'accountBiz';
-      break;
-
-    case 'PRO':
-      planAddonAccountId = 'accountPro';
-      break;
-
-    case 'AGEN':
-      planAddonAccountId = 'accountAgency';
-      break;
-
-    default:
-      throw new Error(`Unrecognized subscription plan code '${planCode}'`);
-  }
-  
-  const addonAccount = pricing.addons.find((a: any) => a.id === planAddonAccountId);
+  const addonAccount = pricing.addons.find((a: any) => a.id === plan.accountAddonId);
 
   // Addons pricing
   const addonAccountPrice = calculateAddonPrice(planAddons.accounts, addonAccount, planIsYearly);

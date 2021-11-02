@@ -99,8 +99,6 @@ export class SubscriptionsService {
   }
 
   async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page = 1, retries = 5): Promise<T> {
-    console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
-
     let url = this.config.api + endPoint;
     url += endPoint.indexOf('?') > -1 ? '&' : '?';
     url += 'page=' + page;
@@ -111,12 +109,11 @@ export class SubscriptionsService {
       body: JSON.stringify(body),
       headers
     };
-    console.info('Requesting ZOHO', url, options);
 
+    // console.info('Zoho request:', endPoint, method, body, paginate, page, url, options);
     const res = await fetch(url, options);
-
     const json: ZohoResponse = await res.json();
-    // console.log('ZohoResponse:', json);
+    // console.log('Zoho response:', json);
 
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
@@ -164,7 +161,7 @@ export class SubscriptionsService {
 
     // Create the subscription
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions', 'POST', body);
-    const billing = this.createBilling(subscription, this.config.defaultPlan, {}, [user.uid]) as OrganizationModelBilling;
+    const billing = this.createBilling(subscription, this.config.defaultPlan, {}, [user.uid], null) as OrganizationModelBilling;
     billing.lastBilling = {
       amount: 0,
       date: new Date()
@@ -175,7 +172,7 @@ export class SubscriptionsService {
   async updateOrganizationDetails(organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const billing: OrganizationModelBilling = organizationSnapshot.get('billing');
 
-    const sanitize = (str: string) => (str || '').replace(/[^a-zA-Z0-9 -]/g, '');
+    const sanitize = (str: string) => (str || '');//.replace(/[^a-zA-Z0-9 -]/g, '');
 
     const details: OrganizationBillingDetails = organizationSnapshot.get('details');
     const address = {
@@ -193,13 +190,31 @@ export class SubscriptionsService {
     const customerDisplayName = sanitize(details.customerDisplayName || '');
 
     // Update Customer
-    await this.request(`customers/${billing.customerId}`, 'PUT', {
+    const updateBody = {
       phone: sanitize(details.phoneNumber),
       company_name: companyName,
       display_name: customerDisplayName || companyName,
       // website: details.website,
       ...address,
       custom_fields: [{label: 'VAT #', value: sanitize(details.VAT)}]
+    };
+
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho-customer',
+      payload: JSON.stringify(updateBody)
+    });
+
+    const response = await this.request(`customers/${billing.customerId}`, 'PUT', updateBody);
+
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'from-zoho-customer',
+      payload: JSON.stringify(response)
     });
 
     // Update Invoices
@@ -291,7 +306,7 @@ export class SubscriptionsService {
 
   async update(organization: admin.firestore.DocumentSnapshot, addons: any, forceImmediateUpdate = false): Promise<any> {
     // Get subscription information
-    const billing = <OrganizationDocumentBilling> organization.get('billing');
+    const billing = <OrganizationDocumentBilling>organization.get('billing');
     const currentSubscription = await this.get(billing.subscriptionId, organization);
 
     // Can't update Zoho if subscription isn't active
@@ -347,9 +362,69 @@ export class SubscriptionsService {
         };
         console.log('Updating organization for scheduled changes', organization.id, body);
         await this.organizationsService.update(organization.id, body);
+
+        // Notify organization if the next billing amount is significantly larger than the current billing amount
+        const warnAmountCurrentMinimum = 29.95;
+        const warnChangePercentMinimum = 1.0;
+        const isPlanChanged = billing.planCode !== scheduledChanges.plan.plan_code;
+
+        if (!isPlanChanged && billing.currentBilling && billing.currentBilling.amount !== 0) {
+          const amountCurrent = billing.currentBilling.amount;
+          const amountNext = scheduledChanges.amount;
+          const percentChange = (amountNext - amountCurrent) / amountCurrent;
+          let body = {'billing.warning.isWarn': false};
+
+          if (amountCurrent >= warnAmountCurrentMinimum && percentChange >= warnChangePercentMinimum) {
+            body = {'billing.warning.isWarn': true};
+          }
+
+          await this.organizationsService.update(organization.id, body);
+        }
       } catch (e) {
       }
     }
+
+    return subscription;
+  }
+
+  async extendTrialForPlan(organization: admin.firestore.DocumentSnapshot, planCode: string): Promise<any> {
+    // Extend trial for given plan
+    const billing = <OrganizationDocumentBilling>organization.get('billing');
+
+    const updateBody: any = {
+      end_of_term: false,
+      plan: {
+        plan_code: planCode,
+        trial_days: 1
+      },
+    };
+
+    const log = await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organization.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho',
+      payload: JSON.stringify(updateBody)
+    });
+
+    // Update Zoho
+    let subscription: ZohoSubscription;
+    try {
+      const subscriptionResponse = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
+      subscription = subscriptionResponse.subscription;
+    } catch (e) {
+      await log.update({error: e.message});
+      throw e;
+    }
+
+    // Update organization
+    const updateBodyOrganization = {
+      'billing.planCode': planCode,
+      'billing.status': 'trial',
+      'billing.trialExtendedCount': billing.trialExtendedCount ? billing.trialExtendedCount + 1 : 1
+    };
+
+    await this.organizationsService.update(organization.id, updateBodyOrganization);
 
     return subscription;
   }
@@ -414,7 +489,7 @@ export class SubscriptionsService {
 
 
   async collectInvoices(customerId: string, whenExecuted: string) {
-    // Collect 'overdue' invoices for all customer subscriptions with statuses 'unpaid' and 'dunning'
+    // Collect 'overdue' invoices for all customer subscriptions
     const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
 
     // Use first active payment method (card or paypal)
@@ -428,17 +503,15 @@ export class SubscriptionsService {
     return Promise.all(subscriptions.map(async subscription => {
       console.log('Collect invoices for subscription:', whenExecuted, subscription.subscription_id, subscription.status);
 
-      if (dunningStatuses.has(subscription.status)) {
-        const invoices = await this.getInvoices(subscription.subscription_id);
-        console.log('Collect invoices for subscription, invoices:', invoices);
+      const invoices = await this.getInvoices(subscription.subscription_id);
+      console.log('Collect invoices for subscription, invoices:', invoices);
 
-        for (const inv of invoices) {
-          if (dunningStatuses.has(inv.status)) {
-            console.log('Collect invoice for subscription, invoice status:', whenExecuted, subscription.subscription_id, inv.status);
+      for (const inv of invoices) {
+        if (dunningStatuses.has(inv.status)) {
+          console.log('Collect invoice for subscription, invoice status:', whenExecuted, subscription.subscription_id, inv.status);
 
-            const body = {card_id: card.card_id};
-            await this.request(`invoices/${inv.invoice_id}/collect`, 'POST', body);
-          }
+          const body = {card_id: card.card_id};
+          await this.request(`invoices/${inv.invoice_id}/collect`, 'POST', body);
         }
       }
     }));
@@ -580,7 +653,7 @@ export class SubscriptionsService {
     };
   }
 
-  private createPaymentMethod(subscription: ZohoSubscription): any | null {
+  private createPaymentMethod(subscription: ZohoSubscription, currentPaymentMethod: any | null): any | null {
     // Credit card
     if (subscription.card && subscription.card.card_id) {
       return {
@@ -597,18 +670,23 @@ export class SubscriptionsService {
       };
     }
 
+    // Use existing payment method when the subscription does not contain payment info
+    if (currentPaymentMethod) {
+      return currentPaymentMethod;
+    }
+
     return null;
   }
 
-  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
+  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[], paymentMethod: any | null): Omit<OrganizationBilling, 'lastBilling'> {
     const billing: any = {
       provider: this.provider,
-      customerId: <string> subscription.customer.customer_id,
+      customerId: <string>subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
       planCode: planCode,
       addons: addons,
-      paymentMethod: this.createPaymentMethod(subscription), // NOTE: Some subscription-edited event payloads do NOT contain correct payment info
+      paymentMethod: this.createPaymentMethod(subscription, paymentMethod), // NOTE: Some subscription-edited event payloads do NOT contain correct payment info
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -634,6 +712,7 @@ export class SubscriptionsService {
   }
 
   async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    // Update billing in Firestore for Zoho webhook or for Zoho response when cancelling a subscription
     const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
 
     const subscriptionAmount = subscription.amount;
@@ -646,11 +725,10 @@ export class SubscriptionsService {
     } catch (e) {
     }
 
-    // Because some subscription-edited event payloads do NOT contain correct payment info, do not update payment method here
+    // NOTE: Some subscription-edited event payloads do not contain payment info. In this case, use existing payment info.
     const updateBody = {
       billing: {
-        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
-        paymentMethod: currentBilling.paymentMethod ? currentBilling.paymentMethod : null,
+        ...this.createBilling(subscription, subscription.plan.plan_code || currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users, currentBilling.paymentMethod),
         currentBilling: { // To keep a log of the current billing, before end-of-term updates
           amount: subscriptionAmount,
           date: null
@@ -658,7 +736,8 @@ export class SubscriptionsService {
         lastBilling: {
           amount: currentBilling.lastBilling.amount,
           date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
-        }
+        },
+        trialExtendedCount: currentBilling.trialExtendedCount ? currentBilling.trialExtendedCount : 0
       }
     };
 
@@ -711,5 +790,22 @@ export class SubscriptionsService {
 
     return contactId;
   }
+
+  getMessagePaymentDeclined(code: string): string {
+    let message = 'The payment has been declined';
+
+    switch (code) {
+      case '15005': message = 'The payment has been declined. Please check your billing address and if it looks correct, please contact your credit card company to see if they flagged the transaction as suspect.'; break;
+      case '15006': message = 'The payment has been declined. A hold may exist on the card or the card-issuer may have flagged it. Please contact your credit card company to approve this transaction, then try again.'; break;
+      case '10417': message = 'Transaction declined by your credit card company. Please contact your credit card company or use another card.'; break;
+      case '10201': message = 'Billing agreement has been cancelled. Please contact us and share this message with us.'; break;
+      case '10207': message = 'Error occurred while processing the transaction. Please try again in a few minutes. If this issue persists, please contact us and share this message.'; break;
+      case '10502': message = 'The expiration date appears to be incorrect. Please double-check the expiration date. Please contact us if you are not able to resolve this error and share the error with us.'; break;
+      case '10535': message = 'The credit card number you entered is not valid. Please double-check the number and contact us if you cannot resolve this error.'; break;
+    }
+
+    return message;
+  }
+
 }
 

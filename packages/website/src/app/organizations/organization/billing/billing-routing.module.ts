@@ -19,8 +19,8 @@ const routes: Routes = [
         component: BillingDetailsComponent
       },
       {
-        path: 'plans',
-        loadChildren: () => import('../../../plans/plans.module').then(mod => mod.PlansModule),
+        path: 'plans/:id',
+        loadChildren: () => import('../../../resources/plans/plans.module').then(mod => mod.PlansModule),
       },
       {
         path: 'explain',

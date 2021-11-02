@@ -1,0 +1,72 @@
+<div *transloco="let t; read: 'organizations.organization.usage.table'" class="table-wrapper">
+  <table [dataSource]="dataSource" mat-table matSort matSortActive="usageName" matSortDirection="asc">
+    <!-- Sub-account -->
+    <ng-container matColumnDef="connector">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('connector') }}</th>
+      <td *matCellDef="let usage; last as isLast" mat-cell>
+
+        <div class="sub-account">
+          <!-- Lines -->
+          <div class="sub-account-space"></div>
+          <div class="sub-account-line-vertical" *ngIf="!isLast"></div>
+          <div class="sub-account-line-vertical-last" *ngIf="isLast"></div>
+          <div class="sub-account-line-horizontal"></div>
+          <div class="sub-account-line-space"></div>
+
+          <!-- Connector logo (only shown when there are multiple connectors) -->
+          <div *ngIf="isMultipleConnectors" class="connector-logo-container">
+            <app-picture *ngIf="connectors$ | async as connectors" class="connector-logo"
+                         [alt]="connectors.entities[usage.connector]?.title"
+                         [formats]="['png']"
+                         [matTooltip]="connectors.entities[usage.connector]?.title"
+                         [matTooltipClass]="'explanation-tooltip'"
+                         [srcset]="connectors.entities[usage.connector]?.logoPath"
+                         [encapsulate]="'height'"></app-picture>
+          </div>
+
+          <div *ngIf="usage.usageName" class="sub-account-name"
+               [class.sub-account-name-no-logo]="!isMultipleConnectors">{{ usage.usageName }}</div>
+          <div *ngIf="!usage.usageName" class="sub-account-name"
+               [class.sub-account-name-no-logo]="!isMultipleConnectors">Main account
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
+    <!-- Last used -->
+    <ng-container matColumnDef="lastUsed">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('lastUsed') }}</th>
+      <td *matCellDef="let usage" mat-cell>{{ usage.lastUsed | date }}</td>
+    </ng-container>
+
+    <!-- Empty column, used to control spacing of other columns -->
+    <ng-container matColumnDef="empty">
+      <th *matHeaderCellDef mat-header-cell></th>
+      <td *matCellDef="let account" mat-cell>
+      </td>
+    </ng-container>
+
+    <!-- Actions -->
+    <ng-container matColumnDef="actions">
+      <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
+      <td *matCellDef="let usage" mat-cell>
+        <!-- Stop using account
+        <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')" [matTooltipClass]="'explanation-tooltip'" color="warn" mat-icon-button>
+          <mat-icon fontSet="material-icons">delete</mat-icon>
+        </button>-->
+
+        <!-- Show account details -->
+        <button mat-icon-button class="color-blue"
+                [matTooltip]="t('actions.details')" [matTooltipClass]="'explanation-tooltip'"
+                (click)="toggleAccountDetail.emit([usage.accountId, usage.usageKey])">
+          <mat-icon fontSet="material-icons-outlined">chevron_right</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="displayedColumns" mat-header-row class="hide-header-footer"></tr>
+    <tr *matRowDef="let element; columns: displayedColumns;" mat-row class="sub-account-row"></tr>
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[1000]" class="hide-header-footer"></mat-paginator>
+</div>

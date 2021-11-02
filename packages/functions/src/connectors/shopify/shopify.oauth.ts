@@ -112,13 +112,14 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     try {
       return await graphQLClient.request(query);
     } catch (e) {
+      console.error(e);
       if (e.response.errors === 'Unavailable Shop') { // 402 Payment Required
         throw new UnrecoverableError(e.response.errors);
       }
-      if (e.response.errors.indexOf('Invalid API key') > -1) {
+      if (e.response.errors && e.response.errors.indexOf('Invalid API key') > -1) {
         throw new AuthorizationError(e.response.errors);
       }
-      throw new Error(e);
+      throw new Error(JSON.stringify(e));
     }
   }
 

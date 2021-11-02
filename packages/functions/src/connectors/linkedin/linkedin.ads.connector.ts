@@ -141,7 +141,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     member_county_campaigns: Infinity,
     member_company_campaigns: Infinity,
   };
-  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities']);
+  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county']);
 
   tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company']; // Non-Demographic tables first
   tablesJoin = {
@@ -400,7 +400,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<any> {
     const url = this.provider.config.apiUrl + path;
-    const headers: any = type === 'geo' || type === 'shares' ? {'X-Restli-Protocol-Version': '2.0.0'} : {};
+    const headers: any = type === 'geo' || type === 'shares' || type === 'videos' ? {'X-Restli-Protocol-Version': '2.0.0'} : {};
 
     console.info('requesting LinkedIn Ads', url, token.access_token, type, otherParams);
 
@@ -849,6 +849,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             sharesMap = (await this.request('/v2/shares', account.token, 'shares', `ids=List(${sharesIds.join(',')})`)).results;
           }
 
+          // Sponsored videos - cannot get video creative name using projection
+          let videosMap: any = null;
+          const videosURNs = creatives.filter(c => c.type === 'SPONSORED_VIDEO').map(c => c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost);
+          if (videosURNs.length > 0) {
+            videosMap = (await this.request('/v2/adDirectSponsoredContents', account.token, 'videos', `ids=List(${videosURNs.map(urn => encodeURIComponent(urn)).join(',')})`)).results;
+          }
+
           let variables, entity, destinationUrl;
           return creatives.map(c => {
             const datum: any = {}; // collect creative dimensions
@@ -900,7 +907,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 if (entity) {
                   const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
                   const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
-                  datum.creative_name = title;
+                  const videoURN = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost;
+                  datum.creative_name = videosMap[videoURN] ? videosMap[videoURN].name : null;
                   datum.title = title;
                   datum.text = entityInfo.shareCommentary.text;
 
@@ -972,6 +980,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
                 break;
               case 'UNSUPPORTED': // weird. unsupported but with status active.
+              case 'SPONSORED_UPDATE_EVENT':
                 break; // no data in the creative
               default:
                 // 9 types of ads
@@ -1025,7 +1034,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     let availableFields: string[] = LinkedInAdsMetrics;
 
-    let timeGranularity = 'DAILY';
+    let timeGranularity;
 
     // data availability
     switch (config.type) {
@@ -1044,6 +1053,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'card_index':
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
         availableFields = availableFields.concat(LinkedInAdsNonDemographicMetrics);
+        timeGranularity = config.fields && !config.fields.includes('date') ? 'ALL' : 'DAILY'; // support 'ALL' for unique metrics #2210
         break;
       // Demographic ALL Live: 2 years back - 6 months back accurate data, 6 moths to 2 years back - the API is rounded the date range to monthly boundaries https://github.com/amitmy/pma-auth/issues/1088#issuecomment-649444071
       // TODO if run OK - add as live fields to the account table and delete these tables (2020-06-23)

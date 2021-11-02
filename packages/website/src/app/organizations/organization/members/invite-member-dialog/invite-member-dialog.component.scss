@@ -8,3 +8,23 @@ form {
     margin-block-start: 8px;
   }
 }
+
+::ng-deep .member-dialog .mat-dialog-container {
+  padding: 0;
+  border-radius: 0px;
+}
+
+.diaglog-header {
+  height: 48px;
+  padding: 0px 16px;
+  background-color: lightblue;
+}
+
+.dailog-title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.dialog-body {
+  margin: 16px;
+}

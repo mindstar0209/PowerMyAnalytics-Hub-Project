@@ -92,13 +92,15 @@ export class OrganizationsService {
    * Update usage for account, connector and usage key
    */
   async updateUsage(id: string, accountId: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
-    const updateObj: Dictionary<string> = {};
+    const updateObj: Dictionary<any> = {};
     usageKeys.forEach((k, i) => {
       updateObj[`connections.${accountId}.usage.${type}.${k}`] = date;
       const name = usageNames[i];
       if (name) {
         updateObj[`connections.${accountId}.usageNames.${type}.${k}`] = name;
       }
+      // TODO remove the above usage updated on each connection level. Only keep org level
+      updateObj[`usage.${type}.${accountId}.${k}`] = {date, name, isActive: true};
     });
 
     const ref = this.organizationRef(id);
@@ -106,6 +108,29 @@ export class OrganizationsService {
     return Promise.all([
       this.update(id, updateObj),
       LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date})
+    ]);
+  }
+
+  /**
+   * Remove usage
+   */
+  async removeUsage(id: string, usageData: any[]): Promise<any> {
+    const updateObj: Dictionary<any> = {};
+
+    usageData.forEach((data: any) => {
+      updateObj[`connections.${data.accountId}.usage.${data.type}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
+      updateObj[`connections.${data.accountId}.usageNames.${data.type}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
+
+      // TODO remove the above usage updated on each connection level. Only keep org level
+      updateObj[`usage.${data.type}.${data.accountId}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
+    });
+
+    console.log('Remove usage:', updateObj);
+    const ref = this.organizationRef(id);
+
+    return Promise.all([
+      this.update(id, updateObj),
+      LogsService.log(ref, 'organization.usageRemoved', {usageKeysCount: usageData.length})
     ]);
   }
 

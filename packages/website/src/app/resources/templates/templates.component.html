@@ -1,0 +1,86 @@
+<ng-container *transloco="let t; read: 'resources.templates'">
+  <app-page-title [title]="t('title')" [icon]="'analytics'"></app-page-title>
+  <app-page-header [page]="'templates'"></app-page-header>
+
+  <div class="container-vertical">
+    <!-- Filters -->
+    <div class="flex-row-between flex-row-align-center list-header">
+      <div class="flex-row-start flex-row-align-center">
+        <span class="list-title color-info">{{ t('templatesList') }}</span>
+      </div>
+
+      <div class="flex-row-start flex-row-align-center filter-input-font">
+        <!-- Filter on platform -->
+        <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element">
+          <mat-label>{{ t('filterPlatform') }}</mat-label>
+          <mat-select [(ngModel)]="filterPlatform"
+                      (selectionChange)="filterPlatform = $event.value; updateTemplatesList()">
+            <mat-option *ngFor="let filter of filtersPlatform" [value]="filter.value">
+              {{filter.name}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Filter on category -->
+        <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+          <mat-label>{{ t('filterCategory') }}</mat-label>
+          <mat-select [(ngModel)]="filterCategory"
+                      (selectionChange)="filterCategory = $event.value; updateTemplatesList()">
+            <mat-option *ngFor="let filter of filtersCategory" [value]="filter.value">
+              {{filter.name}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Filter on connector type -->
+        <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element"
+                        *ngIf="connectors$ | async as connectors">
+          <mat-label>{{ t('filterConnector') }}</mat-label>
+          <mat-select [(ngModel)]="filterConnectorType"
+                      (selectionChange)="filterConnectorType = $event.value; updateTemplatesList()">
+            <mat-option [value]="''">ALL</mat-option>
+            <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
+              {{ connector.title }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Filter on search string -->
+        <mat-form-field appearance="outline" class="filter-input list-header-element">
+          <mat-label>{{ t('filterSearch') }}</mat-label>
+          <input [(ngModel)]="filterSearch" matInput (keyup)="updateTemplatesList()"/>
+
+          <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                  (click)="filterSearch = ''; updateTemplatesList()">
+            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+          </button>
+          <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+            <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <!-- Clear filters -->
+        <button mat-icon-button aria-label="Clear"
+                (click)="filterSearch = ''; filterConnectorType = ''; filterPlatform = 'all'; filterCategory = 'all'; updateTemplatesList()"
+                [matTooltip]="t('filterClear')"
+                [matTooltipClass]="'explanation-tooltip'">
+          <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <mat-progress-bar *ngIf="!isLoadedAll" mode="indeterminate"></mat-progress-bar>
+
+    <!-- Templates -->
+    <div *ngIf="isLoadedAll" id="templates-grid">
+      <div *ngFor="let template of templatesFiltered" class="template-grid-item">
+        <app-template-card [template]="template" (click)="openTemplate(template)"></app-template-card>
+      </div>
+    </div>
+
+    <div *ngIf="templatesFiltered.length == 0" class="template-list-empty color-nav">
+      {{ t('noTemplatesFound') }}
+    </div>
+  </div>
+</ng-container>

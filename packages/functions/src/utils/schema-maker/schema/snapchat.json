@@ -7,8 +7,8 @@
       "stats_region",
       "stats_gender_age_bucket"
     ],
-    "label": "CTR",
-    "description": "The CTR, determined by Swipes divided by Impressions.",
+    "label": "Swipe Up Rate",
+    "description": "Percent of Impressions that Swiped-Up",
     "formula": "SUM(swipes)/SUM(impressions)",
     "dataType": "NUMBER",
     "semantics": {
@@ -269,6 +269,21 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "paid_reach",
+    "tables": [
+      "stats"
+    ],
+    "label": "Paid Reach",
+    "formula": "SUM(total_reach)-SUM(earned_reach)",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
     }
   }
 ]

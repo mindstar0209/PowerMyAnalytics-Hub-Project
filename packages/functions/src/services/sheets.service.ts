@@ -7,10 +7,10 @@ import {OrganizationDocument} from '../../../shared/types/organization';
 export class SheetsService {
   /**
    Collection 'sheets' contains usage and trigger info for each spreadsheet
-   Collection 'sheetsTemplates' contains templates defined in external spreadsheets
+   Collection 'templates' contains sheets templates
    */
   static collection = admin.firestore().collection('sheets');
-  static collectionTemplates = admin.firestore().collection('sheetsTemplates');
+  static collectionTemplates = admin.firestore().collection('templates');
 
   /**
    * Get all active docs for organizationId
@@ -162,7 +162,15 @@ export class SheetsService {
     refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string, email: any): Promise<any> {
     // Update trigger info
 
-    const updateFields = {spreadsheetId, platform, refreshTriggerId, refreshSchedule, refreshTimezone, refreshApiKey, email};
+    const updateFields = {
+      spreadsheetId,
+      platform,
+      refreshTriggerId,
+      refreshSchedule,
+      refreshTimezone,
+      refreshApiKey,
+      email
+    };
 
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.set(updateFields, {merge: true});
@@ -220,14 +228,15 @@ export class SheetsService {
   static async getTemplates() {
     const query = await SheetsService.collectionTemplates
       .where('status', '==', 'active')
+      .where('platform', '==', 'sheets')
       .get();
 
     if (query.docs.length === 0) {
-      throw new EntityNotFoundError('sheetsTemplates');
+      throw new EntityNotFoundError('templates');
     }
 
     return query.docs.map(doc => {
-      return { name: doc.id, ...doc.data() };
+      return {id: doc.id, ...doc.data()};
     });
   }
 }

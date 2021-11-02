@@ -1,0 +1,45 @@
+@import "variables";
+
+#page-header {
+  margin: 0px 32px 32px 32px;
+  background-color: white;
+  font-family: 'Product Sans', Roboto sans-serif;
+  font-size: 32px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 16px;
+}
+
+.header-image {
+  height: 150px;
+  margin-right: 32px;
+}
+
+.header-text {
+  padding-right: 24px;
+  max-width: 500px;
+}
+
+.header-title {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.header-description {
+  margin-top: 12px;
+  font-size: 16px;
+}
+
+/* Show some content in page title area */
+
+.layout-title-container {
+  height: 0px;
+}
+
+.layout-title {
+  position: relative;
+  top: -58px;
+  left: 330px;
+}

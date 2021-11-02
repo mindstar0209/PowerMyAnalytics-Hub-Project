@@ -1,27 +1,31 @@
-<button (click)="close()" class="close-dialog" mat-icon-button>
-  <fa-icon [icon]="['fal', 'times']"></fa-icon>
-</button>
-
 <ng-container *ngIf="provider$ | async as provider">
   <ng-container *transloco="let t; read: 'organizations.organization.providers.dialogs.provider'">
+
+    <!-- Header -->
+    <div class="dialog-header flex-row-between flex-row-align-start">
+      <img class="logo-pma" src="assets/images/logo-orange-black.png"/>
+
+      <button (click)="close()" mat-icon-button>
+        <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Connector logo and title -->
     <app-picture [encapsulate]="'height'" [formats]="['png']" [srcset]="provider.logoPath" id="logo"></app-picture>
 
-    <ng-container *ngIf="connections$ | async as connections">
-      <div id="title">
-        <strong>{{ provider.title }}</strong>
-        <span>{{ t('accounts', {count: connections.length}) }}</span>
-      </div>
+    <div id="title">
+      <strong>{{ provider.title }}</strong>
+    </div>
 
-      <ng-container>
-        <button (click)="addAccount()" class="add-account" mat-flat-button>
-          <fa-icon [icon]="['fas', 'plus']"></fa-icon>
-          {{ t('new') }}
-        </button>
-        <app-provider-accounts (addAccount)="addAccount()" *ngIf="connections.length > 0"
-                               [connections]="connections"
-                               [provider]="provider"></app-provider-accounts>
-      </ng-container>
-    </ng-container>
+    <!-- Add account -->
+    <div class="subtitle-choose color-blue-nav">{{ t('choose') }}</div>
+    <div class="subtitle-pma color-info">{{ t('pmaAcess') }}</div>
 
+    <button mat-flat-button class="button-standard button-large" (click)="addAccount()">
+      <mat-icon class="button-icon">add</mat-icon>
+      {{ t('new') }}
+    </button>
+
+    <img id="img-analytics" src="assets/images/background.svg"/>
   </ng-container>
 </ng-container>

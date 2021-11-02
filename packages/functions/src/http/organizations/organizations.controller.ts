@@ -174,6 +174,22 @@ export class OrganizationsController {
     res.status(201).send('');
   }
 
+  static async removeUsage(req: Request, res: Response) {
+    // Escape usage keys
+    const usageData = req.body.usage;
+    const usageDataEscaped = usageData.map((usageData: any) => {
+      return {
+        type: usageData.type,
+        accountId: usageData.accountId,
+        usageKey: escapeDBString(usageData.usageKey)
+      };
+    });
+
+    await organizationsService.removeUsage(req.organizationSnapshot.id, usageDataEscaped);
+
+    res.status(201).send('');
+  }
+
   static async getIntegrationStatus(req: Request, res: Response) {
     const organization = req.organizationSnapshot.data() as OrganizationDocument;
 

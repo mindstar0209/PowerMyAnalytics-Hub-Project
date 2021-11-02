@@ -4,15 +4,17 @@ import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnReason, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
 import {ReportFilterCondition, ReportFilters} from '../base/report/base.report';
+import {Request} from 'express';
+import {ProviderAccountDocument} from '../base/account.document';
 
 type AmazonMWSType =
   'fees'
@@ -131,6 +133,29 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   constructor() {
     super('amazonmws', new AmazonMWSOAuthProvider());
     this.init();
+  }
+
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    schema.push({
+      name: 'reason_', // preserve old formula name
+      tables: [
+        'returns'
+      ],
+      label: 'Return Reason',
+      description: 'Readable Return Reason',
+      dataType: 'STRING',
+      dependencies: [
+        'Return_reason',
+      ],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticGroup: 'TEXT'
+      }
+    });
+
+    return schema;
   }
 
   async accountConfig(account: AmazonMWSAccount): Promise<ConfigItem[]> {
@@ -756,7 +781,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       }
     ];
 
-    if(status.indexOf('Shipped') > -1) { // all "Shipped..." statuses
+    if (status.indexOf('Shipped') > -1) { // all "Shipped..." statuses
       conditions.push({
         field: 'order_status',
         operator: 'startsWith',
@@ -764,7 +789,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       });
     }
 
-    if(status.indexOf('Pending') > -1) { // all "Pending..." statuses
+    if (status.indexOf('Pending') > -1) { // all "Pending..." statuses
       conditions.push({
         field: 'order_status',
         operator: 'startsWith',
@@ -784,5 +809,20 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     }
 
     return null;
+  }
+
+  async formatReportData(data: Dictionary[], account: ProviderAccountDocument) {
+    if (data.length === 0) {
+      return [];
+    }
+
+    // determine if in returns report and should resolve return reason code
+    if ('Return_reason' in data[0]) { // if field in requested fields
+      for (const datum of data) {
+        datum.reason_ = amazonMWSReturnReason[datum.Return_reason] || datum.Return_reason; // Return_reason forced by dependencies for reason_
+      }
+    }
+
+    return data;
   }
 }

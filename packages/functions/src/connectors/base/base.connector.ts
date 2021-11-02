@@ -36,6 +36,7 @@ import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
 import * as moment from 'moment-timezone';
+import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -609,10 +610,18 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     } catch (e) {
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
-        await this.provider.lostAccountCredentials(account);
+        await this.provider.lostAccountCredentials(account, e.message);
       } else {
         throw e;
       }
+    }
+    return [];
+  }
+
+  async runCoverageTask(task: Task, account: T) {
+    const tasks = await getMissingCoverageTasks(this, [account]);
+    if (tasks.length > 0) {
+      await this.tasker.create(tasks, true);
     }
     return [];
   }
@@ -677,7 +686,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       account = await this.provider.getAccount(snapshot);
     } catch (e) {
       if (e instanceof AuthorizationError) {
-        await this.provider.lostAccountCredentials(snapshot.data() as T);
+        await this.provider.lostAccountCredentials(snapshot.data() as T, e.message);
         return [];
       } else {
         throw e;
@@ -686,6 +695,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     if (task.subType === 'config') {
       return this.runConfigTask(task, account);
+    }
+
+    if (task.subType === 'coverage') {
+      return this.runCoverageTask(task, account);
     }
 
     console.log('[Memory] before run data', currentTotalMemory());
@@ -877,6 +890,20 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     };
   }
 
+  getCoverageTask(account: T, priority = true): InitialTask {
+    const now = new Date();
+
+    return {
+      refId: this.provider.id(account),
+      collection: 'accounts',
+      type: this.type,
+      priority,
+      subType: 'coverage',
+      query: {},
+      dates: {start: now, end: now, exclusive: false}
+    };
+  }
+
   /**
    * What are the tasks for a given account
    */
@@ -958,8 +985,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       || this.provider.type === 'facebook'); // TODO remove specific rule
 
     const configOffset = 22 * 60;
+    const coverageOffset = 16 * 60;
 
     const configAccounts = [];
+    const coverageAccounts = [];
     let reportAccounts = [];
 
     // Filter out accounts that have a different time zone and the time is not timeOffset
@@ -974,10 +1003,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (offset == configOffset) {
         configAccounts.push(account);
       }
+      if (offset == coverageOffset) {
+        coverageAccounts.push(account);
+      }
     }
     console.log('filtered accounts', {config: configAccounts.length, report: reportAccounts.length});
 
     const configTasks = configAccounts.map(account => this.getConfigTask(account));
+    const coverageTasks = coverageAccounts.map(account => this.getCoverageTask(account));
 
     // Filter out accounts that have no usage, for no config tasks
     reportAccounts = reportAccounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
@@ -996,7 +1029,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       }
     }
 
-    return reportTasks.concat(configTasks);
+    return reportTasks.concat(configTasks).concat(coverageTasks);
   }
 
 

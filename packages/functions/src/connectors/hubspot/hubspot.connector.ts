@@ -23,6 +23,7 @@ export type HubSpotType =
   | 'utm_content'
   | 'utm_term'
   | 'forms'
+  | 'forms_daily'
   | 'pages'
   | 'contacts'
   | 'companies'
@@ -66,6 +67,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     utm_content: Infinity,
     utm_term: Infinity,
     forms: Infinity,
+    forms_daily: 490, // the results are limited to 500 time points (days)
     landing_pages: Infinity,
     pages: Infinity,
     contacts: Infinity,
@@ -76,7 +78,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   dateRangeInvariant = new Set<HubSpotType>(['landing_pages_dimensions']);
   interpolationIgnoreTypes = new Set<HubSpotType>(['contacts', 'companies', 'deals', 'tickets']);
 
-  tablesPriority: HubSpotType[] = ['sources'];
+  tablesPriority: HubSpotType[] = ['sources', 'forms_daily'];
   tablesJoin = {
     landing_pages: {
       landing_pages_dimensions: {
@@ -128,7 +130,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'contacts', 'companies', 'deals', 'tickets', 'posts', 'landing_pages_dimensions'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'forms_daily', 'pages', 'contacts', 'companies', 'deals', 'tickets', 'posts', 'landing_pages_dimensions'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -526,6 +528,19 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report);
+      case 'forms_daily':
+        req = await this.provider.request('analytics/v2/reports/forms/summarize/daily', account.token, 'analytics', {
+          start,
+          end
+        });
+        res = req.data;
+
+        report = Object.entries<[any]>(res).map(([date, datum]) => ({
+          date,
+          ...datum[0]
+        }));
+
+        return new DataResponse(report);
       case 'pages':
         req = await this.provider.request('analytics/v2/reports/pages/total', account.token, 'analytics', {
           start,
@@ -546,6 +561,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'contacts': // lifetime
+        const owners = account.dealOwners || {};
         const contactPersona = account.contactPersona || {};
 
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
@@ -584,6 +600,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           }
 
           // resolve ids
+          fixed.hubspot_owner = owners[fixed.hubspot_owner_id];
           fixed.hs_persona = contactPersona[fixed.hs_persona];
 
           delete contacts[index]; // clean memory

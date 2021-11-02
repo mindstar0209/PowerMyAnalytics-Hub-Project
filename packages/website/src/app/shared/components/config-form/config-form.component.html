@@ -11,8 +11,10 @@
     </ng-container>
 
     <ng-container *ngSwitchDefault>
-      <mat-form-field *ngIf="isField(field)" [matTooltipClass]="'explanation-tooltip'"
-                      [matTooltipPosition]="'right'" [matTooltip]="t('helpText.' + field.name) || field.helpText">
+      <mat-form-field *ngIf="isField(field)"
+                      [matTooltipClass]="'explanation-tooltip'"
+                      [matTooltipPosition]="'right'"
+                      [matTooltip]="t('helpText.' + field.name) || field.helpText">
         <mat-label>{{t(field.name) || field.displayName }}</mat-label>
         <ng-container [ngSwitch]="field.type">
           <input *ngSwitchCase="'TEXTINPUT'" [formControlName]="field.name" [placeholder]="field.helpText"
@@ -42,9 +44,13 @@
               </mat-select-trigger>
 
               <!-- Option to select/unselect all (when there are many options) -->
-              <mat-option *ngIf="field.options.length > 3 && accounts.length == 0" (click)="toggleSelectAll(field)" [value]="'toggle'">-- SELECT ALL --</mat-option>
-              <mat-option *ngIf="field.options.length > 3 && accounts.length > 0" (click)="toggleSelectAll(field)" [value]="'toggle'">-- UNSELECT ALL --</mat-option>
-              
+              <mat-option *ngIf="field.options.length > 3 && accounts.length == 0" (click)="toggleSelectAll(field)"
+                          [value]="'toggle'">-- SELECT ALL --
+              </mat-option>
+              <mat-option *ngIf="field.options.length > 3 && accounts.length > 0" (click)="toggleSelectAll(field)"
+                          [value]="'toggle'">-- UNSELECT ALL --
+              </mat-option>
+
               <!-- Options -->
               <mat-option *ngFor="let option of field.options"
                           [value]="option.value">{{option.label}}</mat-option>
@@ -60,8 +66,10 @@
             TODO...
           </ng-container>
         </ng-container>
-        <mat-error *ngIf="form.get(field.name) && form.get(field.name).errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
-        <mat-error *ngIf="form.get(field.name) && form.get(field.name).errors?.whitespace">{{ 'forms.errors.whitespace' | transloco }}</mat-error>
+        <mat-error
+          *ngIf="form.get(field.name) && form.get(field.name).errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+        <mat-error
+          *ngIf="form.get(field.name) && form.get(field.name).errors?.whitespace">{{ 'forms.errors.whitespace' | transloco }}</mat-error>
       </mat-form-field>
     </ng-container>
   </ng-container>

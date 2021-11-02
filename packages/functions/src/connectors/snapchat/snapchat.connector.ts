@@ -9,10 +9,11 @@ import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {attributionWindows, conversionTypeOptions, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
+import {attributionWindows, breakdownLevel, conversionTypeOptions, snapchatAccountReportTypes, snapchatAdditionalMetrics, snapchatAttributionReportTypes, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 export type SnapchatType =
   'campaigns'
@@ -138,7 +139,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     templateId: 'f7a06eb0-b2b2-45a0-9783-bc8bba97dee1'
   };
 
-  reportTypes: SnapchatType[] = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_country', 'stats_region', 'stats_gender_age_bucket'];
+  reportTypes: SnapchatType[] = snapchatAccountReportTypes.concat(snapchatAttributionReportTypes);
 
   constructor() {
     super('snapchat', new SnapchatOAuthProvider());
@@ -174,7 +175,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       organization_name: org.organization.name
     }));
 
-    const accounts: any = await Promise.all(reducedOrganizations.map(async(org: any) => {
+    const accounts: any = await Promise.all(reducedOrganizations.map(async (org: any) => {
       const adAccounts = await this.provider.requestSync(`organizations/${org.organization_id}/adaccounts`, token, 'adaccounts', {
         limit: 1000
       });
@@ -238,20 +239,22 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     ];
   }
 
-  buildData(res: any, granularity: string) {
+  buildData(res: any, granularity: string, breakdown: string) {
     const report: any[] = [];
-    const resByAd = granularity === 'DAY' ? res.timeseries_stats[0].timeseries_stat.breakdown_stats.ad : res.total_stats[0].total_stat.breakdown_stats.ad;
-    resByAd.forEach((ad: any) => {
-      const data = granularity === 'DAY' ? ad.timeseries : [ad];
+    const resByLevel = granularity === 'DAY' ? res.timeseries_stats[0].timeseries_stat.breakdown_stats[breakdown] : res.total_stats[0].total_stat.breakdown_stats[breakdown];
+    resByLevel.forEach((objLevel: any) => {
+      const data = granularity === 'DAY' ? objLevel.timeseries : [objLevel];
       data.forEach((datum: any) => {
         const stats = datum.stats;
 
         stats.spend = stats.spend ? stats.spend / 1000000 : null;
         stats.conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
+        breakdown = breakdown === 'adsquad' ? 'ad_squad' : breakdown;
+        const id = breakdown + '_id';
 
         report.push({
           date: toShortISO(datum.start_time),
-          ad_id: ad.id,
+          [id]: objLevel.id,
           ...stats
         });
       });
@@ -298,6 +301,16 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       windows.view_attribution_window = windowsArray[1];
     }
     return windows;
+  }
+
+  // Level priority by order in this dictionary
+  requestLevel(fields: string[]): string {
+    const level: Dictionary<string[]> = breakdownLevel;
+    const subsetTypes: Dictionary<string[]> = {};
+
+    Object.entries(level).forEach(([level, f]) => subsetTypes[level] = subsetFields(f, fields));
+    const allFields: Set<string> = new Set(flatArrayList(Object.values(subsetTypes)));
+    return Object.keys(level).filter(l => subsetTypes[l].length === allFields.size)[0];
   }
 
   async reportData(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig): Promise<DataResponse> {
@@ -423,21 +436,25 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         return new DataResponse(report, req.extras);
       // stats in ads level. join with tables campaigns and adsquads to get other levels
       case 'stats':
-        const granularity = (config.fields && !(config.fields.includes('date'))) ? 'TOTAL' : 'DAY';
+        let granularity = 'DAY', breakdown = 'ad';
+        if (config.fields) {
+          granularity = !(config.fields.includes('date')) ? 'TOTAL' : 'DAY';
+          breakdown = this.requestLevel(config.fields);
+        }
+
         action_report_time = config.conversion_type ? config.conversion_type : 'conversion';
         windows = this.extractAttributionWindow(config.attribution_windows);
         req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
           action_report_time,
           ...windows,
           granularity,
-          breakdown: 'ad',
+          breakdown,
           start_time: start,
           end_time: end,
-          fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
+          fields: subsetFields((snapchatCoreMetrics.concat(snapchatConversionMetrics)).concat(snapchatAdditionalMetrics), config.fields).join(',')
         });
         res = req.data;
-
-        report = this.buildData(res, granularity);
+        report = this.buildData(res, granularity, breakdown);
 
         return new DataResponse(report);
       // Total by date range - in campaign level
@@ -454,7 +471,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           report_dimension: snapchatBreakdownDimensions[config.type],
           start_time: start,
           end_time: end,
-          fields: subsetFields(snapchatBreakdownMetrics.concat(snapchatBreakdownConversionMetrics), config.fields).join(',')
+          fields: subsetFields(snapchatBreakdownMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
         });
         res = req.data.total_stats[0].total_stat;
 
@@ -470,9 +487,15 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     const adAccounts = account.adAccounts || [];
 
     const configs = adAccounts.map(a => ({ad_account: a.id}));
+    const attributionsConfigs = adAccounts.map(a => ({
+      ad_account: a.id,
+      attribution_windows: '',
+      conversion_type: ''
+    }));
 
     const tasks: Dictionary<Omit<SnapchatReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    snapchatAccountReportTypes.forEach(t => tasks[t] = configs);
+    snapchatAttributionReportTypes.forEach(t => tasks[t] = attributionsConfigs);
 
     return tasks;
   }

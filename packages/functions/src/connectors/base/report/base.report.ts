@@ -175,7 +175,7 @@ export class DataConnectorReport {
       if (this.type in this.connector.onlyLastDay && !this.params.fields.has(this.dateColumn)) {
         let days = this.connector.onlyLastDay[this.type] as number;
         if (this.connector.type === 'facebook_pages' && this.params.fields.size === 1 && this.params.fields.has('page_fans_day')) { // TODO remove in new connectors version
-          days -= 1;
+          days -= 2;
         }
         const latest = new Date(toShortISO(new Date(Date.now() - days * dayTime))); // latest date as 00:00:00
         if (this.params.dateRange.end > latest) { // shift dates window

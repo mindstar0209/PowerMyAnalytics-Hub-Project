@@ -3,13 +3,13 @@
     <h3>{{t('title')}}</h3>
 
     <button (click)="close()" mat-icon-button>
-      <fa-icon [icon]="['fal', 'times']"></fa-icon>
+      <mat-icon fontSet="material-icons-outlined">close</mat-icon>
     </button>
   </div>
 
   <ng-container *ngIf="sql$ | async as sql">
     <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
-      
+
       <form id="form" [formGroup]="form">
         <ng-container *ngIf="availableConnectors$ | async as connectors">
 
@@ -43,7 +43,7 @@
                 <mat-option *ngFor="let connection of connections"
                             [value]="connection.id">{{connectionLabel(connection)}}</mat-option>
               </mat-select>
-              
+
               <mat-error *ngIf="form.get('accountId').errors?.required">
                 {{ 'forms.errors.required' | transloco }}
               </mat-error>
@@ -52,9 +52,9 @@
 
           <!-- Choose sub-accounts -->
           <app-config-form *ngIf="sql.connectorConfig"
-                            [fields]="sql.connectorConfig"
-                            [form]="configGroup"
-                            [integration]="'sql'"></app-config-form>
+                           [fields]="sql.connectorConfig"
+                           [form]="configGroup"
+                           [integration]="'sql'"></app-config-form>
 
           <ng-template #loadingConnectors>
             <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -63,11 +63,12 @@
       </form>
 
       <div id="footer" class="flex-row-end">
-        <button form="form" class="submit-button" (click)="submit()" [disabled]="!isFormValid()" mat-raised-button>Add</button>
+        <button form="form" class="submit-button" (click)="submit()" [disabled]="!isFormValid()" mat-raised-button>Add
+        </button>
       </div>
     </ng-container>
   </ng-container>
-  
+
   <ng-template #loadingOrganization>
     <mat-progress-bar mode="indeterminate"></mat-progress-bar>
   </ng-template>

@@ -15,20 +15,6 @@
     }
   },
   {
-    "name": "reason_",
-    "tables": [
-      "returns"
-    ],
-    "label": "Readable Return Reason",
-    "description": "readable return reason",
-    "dataType": "STRING",
-    "formula": "CASE  WHEN Return_reason = \"AMZ-PG-APP-TOO-LARGE\" THEN \"Too Large\" WHEN Return_reason = \"AMZ-PG-MISORDERED\" THEN \"Misordered\"  WHEN Return_reason = \"CR-UNWANTED_ITEM\" THEN \"Unwanted Item\" WHEN Return_reason = \"AMZ-PG-APP-TOO-SMALL\" THEN \"Too Small\" WHEN Return_reason = \"AMZ-PG-APP-STYLE\" THEN \"Style\"  ELSE \"UNKNOWN\" END",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "TEXT"
-    }
-  },
-  {
     "name": "fees",
     "tables": [
       "fees"
@@ -65,6 +51,26 @@
     "label": "Total Supply Quantity",
     "description": "The total item quantity that a seller has in Amazon's fulfillment network supply chain. This includes inventory that is available for shipping, inventory in inbound shipments, and inventory being transferred between Amazon fulfillment centers.",
     "formula": "afn_inbound_shipped_quantity + afn_inbound_receiving_quantity + afn_fulfillable_quantity",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "num_of_orders",
+    "tables": [
+      "feedback",
+      "fees",
+      "orders",
+      "reimb",
+      "returns",
+      "returns_FBA"
+    ],
+    "label": "Number Of Orders",
+    "description": "The number of orders.",
+    "formula": "COUNT_DISTINCT(amazon_order_id)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

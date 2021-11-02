@@ -104,92 +104,93 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       semanticType: 'PERCENT'
     };
 
+    const validDBPrefix = validDBName(prefix);
+
     return [
       {
-        name: `${validDBName(prefix)}conversionRate`,
+        name: `${validDBPrefix}conversionRate`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}Conversion Rate`,
         description: `The average rate of ${prefix}conversions from clicks per click.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBName(prefix)}conversions)/SUM(clicks)`,
+        formula: `SUM(${validDBPrefix}conversions)/SUM(clicks)`,
         semantics: percentSemantics
       },
       {
-        name: `${validDBName(prefix)}viewConversionRate`,
+        name: `${validDBPrefix}viewConversionRate`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}View Conversion Rate`,
         description: `The average rate of ${prefix}view-through conversions per viewable impression..`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBName(prefix)}viewConversions)/SUM(clicks)`,
+        formula: `SUM(${validDBPrefix}viewConversions)/SUM(clicks)`,
         semantics: percentSemantics
       },
       {
-        name: `${validDBName(prefix)}averageValue`,
+        name: `${validDBPrefix}averageValue`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}Average Value`,
         description: `The average amount of money reported for ${prefix}conversions from clicks.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBName(prefix)}sumValue)/SUM(${validDBName(prefix)}conversions)`,
+        formula: `SUM(${validDBPrefix}sumValue)/SUM(${validDBPrefix}conversions)`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBName(prefix)}viewAverageValue`,
+        name: `${validDBPrefix}viewAverageValue`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}View Average Value`,
         description: `The average amount of money reported for ${prefix}view-through conversions.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBName(prefix)}viewSumValue)/SUM(${validDBName(prefix)}viewConversions)`,
+        formula: `SUM(${validDBPrefix}viewSumValue)/SUM(${validDBPrefix}viewConversions)`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBName(prefix)}totalAverageValue`,
+        name: `${validDBPrefix}totalAverageValue`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}Total Average Value`,
         description: `The average amount of money reported for all ${prefix}conversions.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBName(prefix)}totalSumValue)/SUM(${validDBName(prefix)}totalConversions)`,
+        formula: `SUM(${validDBPrefix}totalSumValue)/SUM(${validDBPrefix}totalConversions)`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBName(prefix)}cpa`,
+        name: `${validDBPrefix}cpa`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}CPA`,
         description: `The average CPA (Cost Per Acquisition) calculated for ${prefix}conversions from clicks.`,
         dataType: 'NUMBER',
-        formula: `SUM(spend)/SUM(${validDBName(prefix)}conversions)`,
+        formula: `SUM(spend)/SUM(${validDBPrefix}conversions)`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBName(prefix)}totalCpa`,
+        name: `${validDBPrefix}totalCpa`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}Total CPA`,
         description: `The average CPA (Cost Per Acquisition) calculated for all ${prefix}conversions.`,
         dataType: 'NUMBER',
-        formula: `SUM(spend)/SUM(${validDBName(prefix)}totalConversions)`,
+        formula: `SUM(spend)/SUM(${validDBPrefix}totalConversions)`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBName(prefix)}roas`,
+        name: `${validDBPrefix}roas`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}ROAS`,
         description: `The ${prefix}ROAS, determined by ${prefix}Sum Value divided by Spend.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBName(prefix)}sumValue)/SUM(spend)`,
+        formula: `SUM(${validDBPrefix}sumValue)/SUM(spend)`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBName(prefix)}total_roas`,
+        name: `${validDBPrefix}total_roas`,
         tables: outbrainPerformanceTypes,
         label: `${prefix}Total ROAS`,
         description: `The ${prefix}Total ROAS, determined by ${prefix}Total Sum Value divided by Spend.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBName(prefix)}totalSumValue)/SUM(spend)`,
+        formula: `SUM(${validDBPrefix}totalSumValue)/SUM(spend)`,
         semantics: currencySemantics
       }
     ];
   }
 
-  // TODO delete formulas from db tables (duplicates)
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
     let schema = await super.schema(req, forceAdmin);
 

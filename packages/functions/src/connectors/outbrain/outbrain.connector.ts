@@ -236,7 +236,6 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       this.accountSchemaCurrency(schema, [config.currency]);
     }
 
-    // schema.map((r: any) => console.log(r));
     return schema;
   }
 

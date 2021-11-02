@@ -96,7 +96,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         id: marketer.id,
         name: marketer.name,
         custom: customConversions
-      }
+      };
     }));
   }
 
@@ -215,7 +215,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     report.forEach(datum => {
       outbrainFormulas.forEach(f => {
         delete datum[f];
-      })
+      });
     });
 
     return report;

@@ -22,7 +22,7 @@
         </mat-form-field>
 
         <!-- Filter on category -->
-        <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+        <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element">
           <mat-label>{{ t('filterCategory') }}</mat-label>
           <mat-select [(ngModel)]="filterCategory"
                       (selectionChange)="filterCategory = $event.value; updateTemplatesList()">

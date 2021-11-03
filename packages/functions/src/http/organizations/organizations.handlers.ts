@@ -1,6 +1,7 @@
 import {check} from 'express-validator';
 import {organizationMiddleware, organizationMiddlewareNoSubscriptionCheck, permissionMiddleware} from '../middlewares/organization.middleware';
 import {accountMiddleware} from '../middlewares/account.middleware';
+import {adminMiddleware} from '../middlewares/admin.middleware';
 import {UserRole} from '../../../../shared/types/user';
 import {RoleAction} from '../../utils/permission/role';
 
@@ -40,5 +41,9 @@ export class OrganizationsHandlers {
 
   static getInvoices = [
     organizationMiddlewareNoSubscriptionCheck
+  ];
+
+  static organizationLookup = [
+    adminMiddleware
   ];
 }

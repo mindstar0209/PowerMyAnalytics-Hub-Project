@@ -14,6 +14,7 @@ app.use(cors({origin: true, credentials: true})); // Automatically allow cross-o
 app.use(anyAuthMiddleware); // Add authorization
 
 app.get('/', OrganizationsController.list);
+app.get('/lookup', OrganizationsHandlers.organizationLookup, OrganizationsController.listLookup);
 app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
 app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, OrganizationsController.manageBilling);
 app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoicesRequest.bind(subscriptionService));

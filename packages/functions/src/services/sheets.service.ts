@@ -110,7 +110,7 @@ export class SheetsService {
   static async updateUsage(
     updateType: string, platform: string,
     spreadsheetId: string, spreadsheetName: string, spreadsheetOwner: string, spreadsheetEditors: string,
-    apiKey: string, organizationId: string, userId: string, connectors: string[], status: string): Promise<any> {
+    apiKey: string, organizationId: string, userId: string, connectors: string[], status: string, templateId: string): Promise<any> {
     // Synchronize connectors used, and add to organizations and users
 
     const updateFields = {spreadsheetId, spreadsheetName, spreadsheetOwner, spreadsheetEditors, platform, connectors};
@@ -147,6 +147,15 @@ export class SheetsService {
           status,
           statusCheck: new Date(),
           updatedAt: new Date(),
+        });
+        break;
+
+      case 'template':
+        await docRef.update({
+          template: {
+            templateId: templateId,
+            updatedAt: new Date()
+          }
         });
         break;
     }

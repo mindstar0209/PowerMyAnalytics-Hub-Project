@@ -233,9 +233,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
           });
         }
       });
-
-      this.accountSchemaCurrency(schema, [config.currency]);
     }
+
+    this.fixSchemaCurrency(schema, req);
 
     return schema;
   }

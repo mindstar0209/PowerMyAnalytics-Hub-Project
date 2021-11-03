@@ -120,6 +120,13 @@ export interface Organization<Time = Date> {
   integrations?: { [key: string]: OrganizationIntegration<Time> };
 }
 
+export interface OrganizationLookup {
+  id: string;
+  name: string;
+  subscriptionId: string;
+  emails: string[];
+}
+
 export interface ConnectorUsage {
   organizationId: string;
   accountId: string;

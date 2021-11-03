@@ -6,6 +6,21 @@ export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
 }
 
+export class StreamOrganizationDirect {
+  static readonly type = '[Organizations] Stream Organization Direct';
+
+  constructor(public id: string) {
+  }
+}
+
+export class RemoveOrganizationDirect {
+  static readonly type = '[Organizations] Remove Organization Direct';
+}
+
+export class FetchOrganizationsLookup {
+  static readonly type = '[Organizations] Fetch Organizations Minimal';
+}
+
 export class PatchStreamedOrganizations {
   static readonly type = '[Organizations] Patch Streamed';
 

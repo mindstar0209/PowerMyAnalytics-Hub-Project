@@ -1,0 +1,37 @@
+@import "variables";
+
+.lookup-info {
+  margin-right: 24px;
+  font-size: 16px;
+}
+
+.lookup-organization {
+  width: 300px;
+}
+
+.lookup-ids {
+  width: 200px;
+}
+
+.lookup-results {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 32px;
+}
+
+.lookup-result {
+  margin-bottom: 16px;
+}
+
+.column-header {
+  text-align: left;
+  height: 60px;
+}
+
+tr:nth-child(even) {
+  background: #f0f8fb;
+}
+
+tr:nth-child(odd) {
+  background: white;
+}

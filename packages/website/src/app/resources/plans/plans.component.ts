@@ -8,7 +8,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {ChangeOrganizationBillingCode, ChangePlanAndExtendTrial} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationBillingCode, ChangePlanAndExtendTrial, RemoveSQLDatabase} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
@@ -236,13 +236,22 @@ export class PlansComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => {
+        const actions = [];
+
         if (this.canExtendTrial()) {
           // Change the plan and extend trial for a subscription with status 'trial_expired'
-          return this.store.dispatch(new ChangePlanAndExtendTrial(planCodeNew));
+          actions.push(new ChangePlanAndExtendTrial(planCodeNew));
         } else {
           // Change the plan for an active subscription
-          return this.store.dispatch(new ChangeOrganizationBillingCode(planCodeNew));
+          actions.push(new ChangeOrganizationBillingCode(planCodeNew));
         }
+
+        // Remove SQL database when downgrading from Enterprise plan
+        if (this.planCurrent.code.indexOf('ENT') > -1) {
+          actions.push(new RemoveSQLDatabase());
+        }
+
+        return this.store.dispatch(actions);
       }),
       tap(() => {
         console.log('Plan updated:', planCodeNew);

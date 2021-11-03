@@ -1,14 +1,16 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {SignInWithGoogle, SignOut} from '@store/auth/auth.actions';
 import {AuthStateModel} from '@store/auth/auth.state';
 import {Observable} from 'rxjs';
+import {filter, map, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Router} from '@angular/router';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {SelectOrganization} from '@store/organizations/organizations.actions';
+import {RemoveOrganizationDirect, SelectOrganization} from '@store/organizations/organizations.actions';
 import {Navigate} from '@ngxs/router-plugin';
+import {UserModel} from '@pma/shared/types/user';
 
 interface NavItemAuth {
   titleKey: string;
@@ -21,12 +23,14 @@ interface NavItemAuth {
   templateUrl: './auth-nav-items.component.html',
   styleUrls: ['./auth-nav-items.component.scss']
 })
-export class AuthNavItemsComponent extends BaseComponent {
+export class AuthNavItemsComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth) authState$: Observable<AuthStateModel>;
   @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   isHubnavOpen = false;
+  isAdmin = false;
 
   menuItems: NavItemAuth[] = [
     {
@@ -58,6 +62,24 @@ export class AuthNavItemsComponent extends BaseComponent {
     super();
   }
 
+  ngOnInit() {
+    this.user$.pipe(
+      filter(Boolean),
+      map((user: UserModel) => Boolean(user.isAdmin)),
+      tap(isAdmin => {
+        this.isAdmin = isAdmin;
+
+        if (isAdmin) {
+         this.menuItems.push({
+            titleKey: 'hub.admin',
+            route: 'admin',
+            icon: 'admin_panel_settings'
+          });
+        }
+      })
+    ).subscribe();
+  }
+
   signInWithGoogle() {
     this.store.dispatch(new SignInWithGoogle(true));
   }
@@ -71,12 +93,12 @@ export class AuthNavItemsComponent extends BaseComponent {
   }
 
   switchOrganization(organization: OrganizationModel) {
-    const lastId = this.store.selectSnapshot<string>(state => state.organizations.selectedId);
-    const redirectTo = location.pathname.replace(lastId, organization.id);
+    const redirectTo = 'organizations/' + organization.id;
 
     return this.store.dispatch([
-      new Navigate([redirectTo]),
-      new SelectOrganization(organization.id)
+      new RemoveOrganizationDirect(),
+      new SelectOrganization(organization.id),
+      new Navigate([redirectTo])
     ]);
   }
 }

@@ -1,21 +1,11 @@
-import {BaseModel} from '../base/base.model';
+import {BaseModel} from '../base';
+import {Sheet} from './sheet.interface';
 
-export interface SheetModel extends BaseModel {
+export interface SheetModel extends BaseModel, Sheet {
   id: string;
-  platform: string;
-  spreadsheetId: string;
-  spreadsheetName: string;
-  spreadsheetOwner: string; // Sheets-only (email)
-  spreadsheetEditors: string; // Sheets-only (email CSV)
-  refreshTriggerId: string;
-  refreshSchedule: string;
-  refreshScheduleParsed: string;
-  refreshTimezone: string;
-  refreshApiKey: string;
   organizations: Array<string>;
   connectors: Array<string>;
   users: Array<string>;
-  ownerDisplayName: string;
-  ownerPhotoURL: string;
-  accessedAt: Date;
+  accessedAt?: Date;
+  refreshScheduleParsed: string;
 }

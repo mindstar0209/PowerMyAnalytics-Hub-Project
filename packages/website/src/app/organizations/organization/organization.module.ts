@@ -13,7 +13,6 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslocoModule} from '@ngneat/transloco';
 import {SharedModule} from '@shared/shared.module';
 import {OrganizationNameDialogComponent} from './components/organization-name-dialog/organization-name-dialog.component';
-import {OrganizationTitleComponent} from './components/organization-title/organization-title.component';
 import {OrganizationRoutingModule} from './organization-routing.module';
 import {OrganizationComponent} from './organization.component';
 import {MatChipsModule} from '@angular/material/chips';
@@ -21,7 +20,6 @@ import {MatChipsModule} from '@angular/material/chips';
 @NgModule({
   declarations: [
     OrganizationComponent,
-    OrganizationTitleComponent, // TODO Change to OrganizationNameComponent
     OrganizationNameDialogComponent,
   ],
   imports: [

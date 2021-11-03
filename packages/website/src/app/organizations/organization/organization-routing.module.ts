@@ -1,5 +1,6 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
+import {AdminGuard} from '@core/guards/admin.guard';
 import {OrganizationComponent} from './organization.component';
 
 const routes: Routes = [
@@ -47,13 +48,19 @@ const routes: Routes = [
         path: 'notifications',
         loadChildren: () => import('./notifications-list/notifications-list.module').then(mod => mod.NotificationsListModule),
       },
+      {
+        path: 'admin',
+        loadChildren: () => import('./admin/admin.module').then(mod => mod.AdminModule),
+        canActivate: [AdminGuard]
+      }
     ]
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
+  providers: [AdminGuard]
 })
 export class OrganizationRoutingModule {
 }

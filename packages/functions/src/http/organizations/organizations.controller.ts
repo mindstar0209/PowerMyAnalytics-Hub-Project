@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import {UsersService} from '../../services/users.service';
-import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationDocumentSQLDatabase, OrganizationModel} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationDocumentSQLDatabase, OrganizationLookup, OrganizationModel} from '../../../../shared/types/organization';
 import {admin} from '../../firebase';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
@@ -78,6 +78,31 @@ export class OrganizationsController {
       ...organizationsService.getPublicData(doc)
     }));
     return res.json(publicDocs);
+  }
+
+  /**
+   * Get organization list for lookup
+   * @param req
+   * @param res
+   */
+  static async listLookup(req: Request, res: Response) {
+    const recent = new Date();
+    recent.setDate(recent.getDate() - 30);
+
+    const [orgsActive, orgsTrialExpired] = await Promise.all([
+      admin.firestore().collection('organizations').where('billing.status', 'in', ['live', 'trial', 'paused', 'unpaid', 'dunning']).get(),
+      admin.firestore().collection('organizations').where('billing.status', '==', 'trial_expired').where('createdAt', '>', recent).get()
+    ]);
+
+    if (orgsActive.empty && orgsTrialExpired.empty) {
+      return [];
+    }
+
+    const docsLookupActive: OrganizationLookup[] = orgsActive.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
+    const docsLookupTrialExpired: OrganizationLookup[] = orgsTrialExpired.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
+    const docsLookup = docsLookupActive.concat(docsLookupTrialExpired);
+
+    return res.json(docsLookup);
   }
 
   /**

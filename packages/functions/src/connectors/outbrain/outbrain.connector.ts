@@ -11,11 +11,10 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
 import {accountsService} from '../../services';
 import {readableName, validDBName} from '../../../../shared/utils/snake-to-camel/readable-name';
-import {outbrainCustomMetrics} from './outbrain.config';
+import {outbrainCustomMetrics, outbrainFormulas} from './outbrain.config';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {ProviderAccountDocument} from '../base/account.document';
-import {outbrainFormulas} from './outbrain.config';
 
 export type OutbrainType =
   'campaigns'
@@ -284,21 +283,23 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     // build includeConversionDetails metrics
     res.forEach(campaign => {
       campaign.results.forEach((datum: any) => {
-        const custom: Dictionary = {};
+        if (datum.metrics.conversionMetrics) { // when no conversion there is no conversionMetrics entry
+          const custom: Dictionary = {};
 
-        datum.metrics.conversionMetrics.forEach((conv: any) => {
-          const convDBName = validDBName(conv.name);
+          datum.metrics.conversionMetrics.forEach((conv: any) => {
+            const convDBName = validDBName(conv.name);
 
-          outbrainCustomMetrics.forEach(key => {
-            const value = conv[key];
-            if (value !== 0) { // in custom store only valuable data
-              custom[`${convDBName}_${key}`] = value;
-            }
+            outbrainCustomMetrics.forEach(key => {
+              const value = conv[key];
+              if (value !== 0) { // in custom store only valuable data
+                custom[`${convDBName}_${key}`] = value;
+              }
+            });
           });
-        });
 
-        datum.metrics.custom = JSON.stringify(custom);
-        delete datum.metrics.conversionMetrics;
+          datum.metrics.custom = JSON.stringify(custom);
+          delete datum.metrics.conversionMetrics;
+        }
       });
     });
 

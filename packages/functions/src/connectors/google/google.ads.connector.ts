@@ -778,14 +778,14 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           }
 
           const criterionId = datum[googleAdsDemographicsView[config.type]].resourceName.split('~')[1];
-          const demographicsName = googleAdsDemographicsFormat[config.type][criterionId];
+          const criterionName = googleAdsDemographicsFormat[config.type][criterionId];
 
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
             date: start,
             month: toShortISO(start, 'month').replace('-', ''),
-            [config.type]: demographicsName
+            [config.type]: criterionName
           };
 
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};

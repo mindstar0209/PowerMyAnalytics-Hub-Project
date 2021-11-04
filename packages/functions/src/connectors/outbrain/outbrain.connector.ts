@@ -222,7 +222,8 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
                 dependencies: ['custom'],
                 semantics: {
                   conceptType: 'METRIC',
-                  semanticGroup: 'NUMERIC'
+                  semanticGroup: 'NUMERIC',
+                  semanticType: 'NUMBER'
                 }
               });
             });

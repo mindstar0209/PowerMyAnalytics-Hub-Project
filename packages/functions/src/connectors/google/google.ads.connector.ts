@@ -129,6 +129,14 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       geotargets_city: geoCityJoin,
       geotargets_postal_code: geoPostalCodeJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
+    },
+    age: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin
+    },
+    gender: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin
     }
   };
 

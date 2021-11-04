@@ -29,7 +29,7 @@ export const tiktokAdsMetrics: string[] = ['campaign_id', 'adgroup_id', 'sales_l
 export const tiktokAudienceMetrics: string[] = ['clicks', 'impressions', 'spend', 'conversion', 'real_time_conversion', 'result', 'real_time_result'];
 
 // build formulas fields in schema
-export const tiktokInAppEventMetrics: string[] = ['subscribe', 'login', 'sales_lead', 'launch_app', 'add_to_wishlist', 'view_content', 'checkout', 'registration', 'purchase', 'ratings'];
+export const tiktokInAppEventMetrics: string[] = ['subscribe', 'login', 'launch_app', 'add_to_wishlist', 'view_content', 'checkout', 'registration', 'purchase', 'ratings'];
 export const tiktokInAppEventTotalValueMetrics: string[] = ['subscribe', 'add_to_wishlist', 'view_content', 'checkout', 'purchase', 'ratings'];
 
 export const tiktokOnOffStatus: Dictionary = {

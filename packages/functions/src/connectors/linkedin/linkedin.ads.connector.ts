@@ -111,6 +111,10 @@ const senioritiesJoin = {
   keys: ['member_seniority_id']
 };
 
+const titlesJoin = {
+  keys: ['member_job_title_id']
+};
+
 export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedInOAuthProvider, LinkedInAdsReportDataConfig> {
   title = 'LinkedIn Ads';
 
@@ -173,6 +177,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       campaigns_dimensions: campaignsDimensionsJoin
     },
     member_job_title_campaigns: {
+      titles: titlesJoin,
       campaigns_dimensions: campaignsDimensionsJoin
     },
     member_job_function_campaigns: {
@@ -214,6 +219,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     },
     member_job_function: {
       functions: functionsJoin
+    },
+    member_job_title: {
+      titles: titlesJoin
     }
   };
 
@@ -561,9 +569,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         break;
 
       case 'company':
-      // error 'too much data' in MEMBER_JOB_TITLE
-      case 'member_job_title': // not using cachedMethod on 'titles' because there are more then 22,000 with pagination of 50
-      case 'member_job_title_campaigns':
         req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValues*~(name))))'
@@ -590,8 +595,30 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             ...datum
           };
         });
-        break;
 
+        break;
+      case 'member_job_title':
+      case 'member_job_title_campaigns':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+        });
+        res = req.elements;
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          datum[`${typeCampaigns || type}_id`] = datum.pivotValues[0].split(':')[3];
+
+          delete datum.dateRange;
+          delete datum.pivotValues;
+
+          return {
+            date,
+            ...datum
+          };
+        });
+
+        break;
       case 'member_industry':
       case 'member_seniority':
       case 'member_job_function':

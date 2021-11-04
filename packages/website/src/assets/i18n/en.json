@@ -152,6 +152,7 @@
     "hub.members": "Members",
     "hub.usage": "Usage",
     "hub.billing": "Billing",
+    "hub.admin": "Admin",
     "group.switchHub": "SWITCH HUB",
     "group.signedInAs": "SIGNED IN AS",
     "auth.signIn": "Sign In",
@@ -215,6 +216,8 @@
   "app.page.header.templates.description": "Quickly build dashboards using our report templates for Google Data Studio and Google Sheets.",
   "app.page.header.downtime.title": "Monitor the uptime of Data Studio templates",
   "app.page.header.downtime.description": "Each template is checked hourly for errors, which we show for the last 7 days, including the last known status.",
+  "app.page.header.admin.title": "Administrator Tools",
+  "app.page.header.admin.description": "Act as a user of any organization, and other stuff",
   "organizations.organization.title": "Manage Organization",
   "organizations.organization.dialogs.setName.title": "Name Your Report Hub",
   "organizations.organization.dialogs.setName.p": "Used to group data sources, team members, and billing.\nYou can rename your hub at any time.",
@@ -472,6 +475,20 @@
     "dialogs.import.form.tooltips.connector.type": "Select a data connector to integrate with your SQL database",
     "dialogs.import.form.tooltips.connector.accountId": "Select the data connector account with data to add into your SQL database"
   },
+
+  "organizations.organization.admin.title": "Aministrator Tools",
+  "organizations.organization.admin.titleLookup": "Organization Lookup",
+  "organizations.organization.admin.lookupCount": "organizations in lookup",
+  "organizations.organization.admin.search": "Search",
+  "organizations.organization.admin.resultsFound": "Found",
+  "organizations.organization.admin.resultsFoundOrg": "organizations",
+  "organizations.organization.admin.resultsNone": "No organizations found",
+  "organizations.organization.admin.useOrganization": "Use Organization",
+  "organizations.organization.admin.lookupColumns.organizationName": "Organization Name",
+  "organizations.organization.admin.lookupColumns.organizationId": "Organization ID",
+  "organizations.organization.admin.lookupColumns.subscriptionId": "Subscription ID",
+  "organizations.organization.admin.lookupColumns.emails": "User Emails",
+
   "organizations.organization.integrations.hub": {
     "title": "Data Explorer",
     "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
@@ -789,6 +806,7 @@
   "organizations.organization.billing.invoices.columnTransactionStatus": "Transaction Status",
   "organizations.organization.billing.invoices.columnTransactionTotal": "Total",
   "organizations.organization.billing.invoices.columnTransactionActions": "Actions",
+
   "resources.schema.title": "Schema Explorer",
   "resources.schema.titleFilters": "Filter fields",
   "resources.schema.filter.fieldType": "Field Type",

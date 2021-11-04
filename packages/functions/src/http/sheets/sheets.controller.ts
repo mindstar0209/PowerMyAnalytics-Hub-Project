@@ -65,7 +65,8 @@ export class SheetsController {
       req.organizationSnapshot.id,
       req.userSnapshot.id,
       req.body.connectors,
-      req.body.status);
+      req.body.status,
+      req.body.templateId);
 
     res.status(201).send('');
   }

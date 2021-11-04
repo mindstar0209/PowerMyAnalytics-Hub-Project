@@ -6,7 +6,8 @@ export interface Template {
   title: string;
   description: string;
   platform: 'dataStudio' | 'sheets' | 'sheetsDataStudio' | 'excel';
-  category: 'shopping' | 'advertising' | 'social';
+
+  categories: Array<string>;
   devices: Array<TemplateDevice>;
   modes: Array<TemplateMode>;
   connectors: Array<string>;

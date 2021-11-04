@@ -8,7 +8,7 @@ import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import firebase from 'firebase/app';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {OrganizationBillingDetails, OrganizationDocument, OrganizationModel, OrganizationSQLDatabase} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
@@ -36,6 +36,13 @@ export class OrganizationsService extends BaseService {
       filter<any>(Boolean),
       switchMap(this.getByUser.bind(this))
     );
+  }
+
+  /**
+   * Listen to a stream of an organization requested explicitly
+   */
+  getOrganizationDirect(id: string): Observable<OrganizationModel> {
+    return this.getById(id);
   }
 
   ref(organizationId: string) {
@@ -287,6 +294,26 @@ export class OrganizationsService extends BaseService {
         map((organizations: OrganizationModel[]) =>
           organizations.sort((org1, org2) => org1.billing.isActive > org2.billing.isActive && org1.name > org2.name ? -1 : 1))
       );
+  }
+
+  /**
+   * Get a stream of an organization requested explicitly
+   */
+  private getById(id: string) {
+    return this.afs
+      .collection<OrganizationDocument>('organizations').doc(id)
+      .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
+        map((organization: OrganizationDocument) => {
+          return this.organizationPipe.transform(organization as any);
+        })
+      );
+  }
+
+  /**
+   * Get organization list for lookup
+   */
+  getListLookup(): Promise<OrganizationLookup[]> {
+    return this.http.get<OrganizationLookup[]>(`${this.endpoint}/lookup`).pipe(first()).toPromise();
   }
 
   /**

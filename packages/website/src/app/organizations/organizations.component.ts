@@ -32,6 +32,7 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       first(),
       tap(selectedId => {
+        // console.log('Navigate to organization:', selectedId);
         this.router.navigate([`organizations/${selectedId}${this.organizationRoute}`], { queryParamsHandling: 'merge'});
       }),
       takeUntil(this.ngUnsubscribe)

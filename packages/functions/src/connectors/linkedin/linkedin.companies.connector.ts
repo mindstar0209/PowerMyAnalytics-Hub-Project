@@ -116,7 +116,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     await accountsService.update(this.provider.id(account), {companies});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: 'company_urn',
       displayName: 'Company',
       helpText: 'Select the company you want to report on',

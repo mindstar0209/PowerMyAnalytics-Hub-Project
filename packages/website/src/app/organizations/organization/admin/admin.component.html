@@ -1,0 +1,65 @@
+<ng-container *transloco="let t; read: 'organizations.organization.admin'">
+  <app-page-title [title]="t('title')" [icon]="'admin_panel_settings'"></app-page-title>
+  <app-page-header [page]="'admin'"></app-page-header>
+
+  <div class="container-vertical">
+    <!-- Organization lookup -->
+    <div class="flex-row-between flex-row-align-center list-header">
+      <div class="flex-row-start flex-row-align-center">
+      <span class="list-title color-info">{{ t('titleLookup') }}</span> 
+      </div>
+
+      <div class="flex-row-start flex-row-align-center filter-input-font">
+        <!-- Search field -->
+        <mat-form-field appearance="outline" class="filter-input list-header-element" *ngIf="isEntitiesLoaded">
+          <mat-label>{{ t('search') }}</mat-label>
+          <input [(ngModel)]="search" matInput (keyup)="lookup()"/>
+
+          <button mat-icon-button matSuffix aria-label="Clear" *ngIf="search != ''" (click)="search = ''; lookup()">
+            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Loading lookup data -->
+    <br/>
+    <mat-progress-bar *ngIf="!isEntitiesLoaded" mode="indeterminate"></mat-progress-bar>
+
+    <!-- Organizations in lookup -->
+    <div *ngIf="isEntitiesLoaded && search == ''" class="lookup-results color-blue-nav">
+      {{ entities.length }} {{ t('lookupCount') }}
+    </div>
+
+    <!-- Organization lookup no results -->
+    <div *ngIf="isEntitiesLoaded && search !== '' && searchResults.length == 0" class="lookup-results">
+      {{ t('resultsNone') }} 
+    </div>
+
+    <!-- Organization lookup results -->
+    <div *ngIf="searchResults.length > 0">
+      <div class="lookup-results">{{ t('resultsFound') }} {{ searchResultsCount }} {{ t('resultsFoundOrg') }}</div>
+
+      <table>
+        <tr class="lookup-result">
+          <th scope="col" class="column-header">{{ t('lookupColumns.organizationName') }}</th>
+          <th scope="col" class="column-header">{{ t('lookupColumns.organizationId') }}</th>
+          <th scope="col" class="column-header">{{ t('lookupColumns.subscriptionId') }}</th>
+          <th scope="col" class="column-header">{{ t('lookupColumns.emails') }}</th>
+        </tr>
+        <tr *ngFor="let result of searchResults" class="lookup-result">
+          <td><div class="lookup-info lookup-organization">{{ result.name }}</div></td>
+          <td><div class="lookup-info lookup-ids">{{ result.id }}</div></td>
+          <td><div class="lookup-info lookup-ids">{{ result.subscriptionId }}</div></td>
+          <td><div class="lookup-info">{{ result.emails.join(', ') }}</div></td>
+          <td>
+            <button mat-flat-button class="button-standard button-large" (click)="useOrganization(result.id)">
+              <mat-icon class="button-icon">fingerprint</mat-icon>
+              {{ t('useOrganization') }}
+            </button>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</ng-container>

@@ -73,6 +73,7 @@ export const LinkedInAdsReverseDictionary: TypedDictionary<LinkedInAdsType, stri
   industries: 'member_industry',
   seniorities: 'member_seniority',
   functions: 'member_job_function',
+  titles: 'member_job_title',
 };
 
 export const LinkedInAdsCompanySizeMap: Dictionary<string> = {

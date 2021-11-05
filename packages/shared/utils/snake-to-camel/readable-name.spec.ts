@@ -1,6 +1,6 @@
 import * as expect from 'expect';
-import {readableName, SAVED_WORDS} from './readable-name';
-import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+import {readableName, SAVED_WORDS, validDBName} from './readable-name';
+import {Dictionary} from '../../interfaces/dictionary.interface';
 
 describe('Readable Name', () => {
   const mappings: Dictionary<string> = {
@@ -27,6 +27,25 @@ describe('Readable Name', () => {
 
     it(`Should convert "${src}" saved word to readable name "${target}"`, () => {
       expect(readableName(src)).toBe(target);
+    });
+  });
+});
+
+describe('Valid DB Name', () => {
+  const mappings: Dictionary<string> = {
+    '': '',
+    'word': 'word',
+    'snake_word': 'snake_word',
+    'snake_word_with_num8ers': 'snake_word_with_num8ers',
+    'word_with_ch@r&cters': 'word_with_ch_r_cters',
+    'word_with_d.ts': 'word_with_d_ts',
+    'word with spaces': 'word_with_spaces',
+  };
+
+  Object.keys(mappings).forEach(src => {
+    const target = mappings[src];
+    it(`Should convert "${src}" to valid db name "${target}"`, () => {
+      expect(validDBName(src)).toBe(target);
     });
   });
 });

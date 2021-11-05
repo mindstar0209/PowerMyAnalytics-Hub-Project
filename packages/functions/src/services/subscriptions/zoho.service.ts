@@ -388,11 +388,12 @@ export class SubscriptionsService {
   }
 
   async extendTrialForPlan(organization: admin.firestore.DocumentSnapshot, planCode: string): Promise<any> {
-    // Extend trial for given plan
+    // Extend trial for given plan (with no addons because existing addons may be inconsistent with the new plan)
     const billing = <OrganizationDocumentBilling>organization.get('billing');
 
     const updateBody: any = {
       end_of_term: false,
+      addons: [],
       plan: {
         plan_code: planCode,
         trial_days: 1

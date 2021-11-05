@@ -55,10 +55,11 @@ export type LinkedInAdsType =
   | 'geo_resolver_county'
   | 'functions'
   | 'industries'
-  | 'seniorities';
+  | 'seniorities'
+  | 'titles';
 const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_county_campaigns', 'member_company_campaigns'];
-const linkedInAdsDictionaryTypes: LinkedInAdsType[] = ['functions', 'industries', 'seniorities'];
+const linkedInAdsDictionaryTypes: LinkedInAdsType[] = ['functions', 'industries', 'seniorities', 'titles'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
   type: LinkedInAdsType;
@@ -141,7 +142,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     member_county_campaigns: Infinity,
     member_company_campaigns: Infinity,
   };
-  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county']);
+  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities', 'titles', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county']);
 
   tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company']; // Non-Demographic tables first
   tablesJoin = {
@@ -759,6 +760,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'functions':
       case 'industries':
       case 'seniorities':
+      case 'titles':
         const dictionary = await this.provider.dictionary(account.token, config.type);
         return new DataResponse(Object.entries(dictionary).map(([k, v]) => {
           const type = LinkedInAdsReverseDictionary[config.type];

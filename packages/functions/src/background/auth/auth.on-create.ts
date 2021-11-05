@@ -20,14 +20,20 @@ export class OnCreateAuth {
    * Initialize event
    */
   async init() {
+    console.log('Working on user', this.user);
+    console.log('uid', this.user.uid);
+
     // Reinforce uniqueness of event
     if (!events.isUnique(this.user.uid)) {
       return;
     }
 
     const oldUser = await this.getOldUser();
+    console.log('oldUser', oldUser);
 
     const organizations: FirebaseFirestore.DocumentReference[] = await this.getUserOrganizations(this.user, oldUser);
+    console.log('organizations', organizations);
+
     await this.registerUserWithOrganizations(organizations, Boolean(oldUser), oldUser ? oldUser.token : null);
 
     // Migrate old accounts
@@ -54,6 +60,7 @@ export class OnCreateAuth {
   async getUserOrganizations(user: admin.auth.UserRecord, oldUser?: any): Promise<FirebaseFirestore.DocumentReference[]> {
     // Check if user has invitations
     const userInvitations = await InvitationsService.listForEmail(user.email);
+    console.log('invitations', userInvitations);
     if (userInvitations.length > 0) {
       // Add the new user as a member
       await Promise.all(userInvitations.map(invite => {
@@ -63,6 +70,8 @@ export class OnCreateAuth {
 
       return userInvitations.map(invite => organizationsService.organizationRef(invite.organizationId));
     }
+
+    throw Error('shouldn"t get here');
 
     // If no invites, create a new organization
     const org = await organizationsService.createForUser(this.user, oldUser);
@@ -90,6 +99,7 @@ export class OnCreateAuth {
     if (apiToken) {
       additionalProps.apiToken = apiToken;
     }
+    console.log('additionalProps', additionalProps);
     return UsersService.create(this.user, additionalProps);
   }
 

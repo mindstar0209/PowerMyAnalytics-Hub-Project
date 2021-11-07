@@ -107,84 +107,84 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
     return [
       {
-        name: `${validDBPrefix}conversionRate`,
+        name: `conversionRate${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}Conversion Rate`,
-        description: `The average rate of ${prefix}conversions from clicks per click.`,
+        label: `Conversion Rate${prefix}`,
+        description: `The average rate of conversions${prefix} from clicks per click.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBPrefix}conversions)/SUM(clicks)`,
+        formula: `SUM(conversions${validDBPrefix})/SUM(clicks)`,
         semantics: percentSemantics
       },
       {
-        name: `${validDBPrefix}viewConversionRate`,
+        name: `viewConversionRate${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}View Conversion Rate`,
-        description: `The average rate of ${prefix}view-through conversions per viewable impression..`,
+        label: `View Conversion Rate${prefix}`,
+        description: `The average rate of view-through conversions${prefix} per viewable impression..`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBPrefix}viewConversions)/SUM(clicks)`,
+        formula: `SUM(viewConversions${validDBPrefix})/SUM(clicks)`,
         semantics: percentSemantics
       },
       {
-        name: `${validDBPrefix}averageValue`,
+        name: `averageValue${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}Average Value`,
-        description: `The average amount of money reported for ${prefix}conversions from clicks.`,
+        label: `Average Value${prefix}`,
+        description: `The average amount of money reported for conversions${prefix} from clicks.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBPrefix}sumValue)/SUM(${validDBPrefix}conversions)`,
+        formula: `SUM(sumValue${validDBPrefix})/SUM(conversions${validDBPrefix})`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBPrefix}viewAverageValue`,
+        name: `viewAverageValue${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}View Average Value`,
-        description: `The average amount of money reported for ${prefix}view-through conversions.`,
+        label: `View Average Value${prefix}`,
+        description: `The average amount of money reported for view-through conversions${prefix}.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBPrefix}viewSumValue)/SUM(${validDBPrefix}viewConversions)`,
+        formula: `SUM(viewSumValue${validDBPrefix})/SUM(viewConversions${validDBPrefix})`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBPrefix}totalAverageValue`,
+        name: `totalAverageValue${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}Total Average Value`,
-        description: `The average amount of money reported for all ${prefix}conversions.`,
+        label: `Total Average Value${prefix}`,
+        description: `The average amount of money reported for all conversions${prefix}.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBPrefix}totalSumValue)/SUM(${validDBPrefix}totalConversions)`,
+        formula: `SUM(totalSumValue${validDBPrefix})/SUM(totalConversions${validDBPrefix})`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBPrefix}cpa`,
+        name: `cpa${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}CPA`,
-        description: `The average CPA (Cost Per Acquisition) calculated for ${prefix}conversions from clicks.`,
+        label: `CPA${prefix}`,
+        description: `The average CPA (Cost Per Acquisition) calculated for conversions${prefix} from clicks.`,
         dataType: 'NUMBER',
-        formula: `SUM(spend)/SUM(${validDBPrefix}conversions)`,
+        formula: `SUM(spend)/SUM(conversions${validDBPrefix})`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBPrefix}totalCpa`,
+        name: `totalCpa${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}Total CPA`,
-        description: `The average CPA (Cost Per Acquisition) calculated for all ${prefix}conversions.`,
+        label: `Total CPA${prefix}`,
+        description: `The average CPA (Cost Per Acquisition) calculated for all conversions${prefix}.`,
         dataType: 'NUMBER',
-        formula: `SUM(spend)/SUM(${validDBPrefix}totalConversions)`,
+        formula: `SUM(spend)/SUM(totalConversions${validDBPrefix})`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBPrefix}roas`,
+        name: `roas${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}ROAS`,
-        description: `The ${prefix}ROAS, determined by ${prefix}Sum Value divided by Spend.`,
+        label: `ROAS${prefix}`,
+        description: `The ROAS${prefix}, determined by Sum Value${prefix} divided by Spend.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBPrefix}sumValue)/SUM(spend)`,
+        formula: `SUM(sumValue${validDBPrefix})/SUM(spend)`,
         semantics: currencySemantics
       },
       {
-        name: `${validDBPrefix}total_roas`,
+        name: `total_roas${validDBPrefix}`,
         tables: outbrainPerformanceTypes,
-        label: `${prefix}Total ROAS`,
-        description: `The ${prefix}Total ROAS, determined by ${prefix}Total Sum Value divided by Spend.`,
+        label: `Total ROAS${prefix}`,
+        description: `The Total ROAS${prefix}, determined by Total Sum Value${prefix} divided by Spend.`,
         dataType: 'NUMBER',
-        formula: `SUM(${validDBPrefix}totalSumValue)/SUM(spend)`,
+        formula: `SUM(totalSumValue${validDBPrefix})/SUM(spend)`,
         semantics: currencySemantics
       }
     ];
@@ -214,10 +214,10 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
             outbrainCustomMetrics.forEach(key => {
               schema.push({
-                name: `${convDBName}_${key}`,
+                name: `${key}_${convDBName}`,
                 tables: outbrainPerformanceTypes,
-                label: `${convName} ${readableName(key)}`,
-                description: `${convName} ${readableName(key)}`,
+                label: `${readableName(key)} ${convName}`,
+                description: `${readableName(key)} ${convName}`,
                 dataType: 'NUMBER',
                 dependencies: ['custom'],
                 semantics: {
@@ -229,7 +229,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             });
 
             // add custom formulas
-            schema = schema.concat(this.formulas(`${convName} `));
+            schema = schema.concat(this.formulas(` ${convName}`));
           });
         }
       });
@@ -293,7 +293,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             outbrainCustomMetrics.forEach(key => {
               const value = conv[key];
               if (value !== 0) { // in custom store only valuable data
-                custom[`${convDBName}_${key}`] = value;
+                custom[`${key}_${convDBName}`] = value;
               }
             });
           });

@@ -29,8 +29,17 @@ export interface FacebookAdAccount {
   business_name?: string;
 }
 
-type FacebookAdsType = 'insights' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads' | 'adsets' | 'campaigns';
-const attributionReportTypes: FacebookAdsType[] = ['insights'];
+type FacebookAdsType =
+  'insights'
+  | 'insights_campaigns'
+  | 'insights_account'
+  | 'pixels_list'
+  | 'pixels_data'
+  | 'creatives'
+  | 'ads'
+  | 'adsets'
+  | 'campaigns';
+const attributionReportTypes: FacebookAdsType[] = ['insights', 'insights_campaigns', 'insights_account'];
 const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets', 'campaigns'];
 
 export interface FacebookAdsReportDataConfig extends ReportDataConfig {
@@ -53,12 +62,19 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   isCurrencySupported = true;
 
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns']);
-  tablesPriority = ['insights', 'campaigns', 'adsets'];
+  tablesPriority = ['insights_account', 'insights_campaigns', 'insights', 'campaigns', 'adsets'];
   dateRangeSensitive = {
-    insights: Infinity // Async report. If it fails, don't change to 60, instead perform a date range split
+    insights_account: Infinity, // Async report. If it fails, don't change to 60, instead perform a date range split
+    insights_campaigns: Infinity,
+    insights: Infinity
   };
 
   tablesJoin = {
+    insights_campaigns: {
+      campaigns: {
+        keys: ['campaign_id']
+      }
+    },
     insights: {
       campaigns: {
         keys: ['campaign_id']
@@ -243,7 +259,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     const schema = await super.schema(req, forceAdmin);
 
     const extractFormulas: { name: string, field: string, key: string, label: string, description?: string; tables: string[] }[] = [];
-    const attributionTables = ['insights'];
+    const attributionTables = ['insights', 'insights_campaigns', 'insights_account'];
 
     const formulaFields = new Set(schema.filter(f => f.formula).map(f => f.name));
     Object.entries(attributionFields).forEach(([key, fields]) => {
@@ -424,6 +440,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     switch (config.type) {
       case 'insights':
+      case 'insights_campaigns':
+      case 'insights_account':
         const builtData = req.data
           .map((d: any) => this.buildAdsData(d, 'action_type'))
           .reduce((a, b) => a.concat(b), [])
@@ -546,13 +564,14 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
 
-
     const limit = (config.page ? config.page.limit : null) || (config.type === 'adsets' ? 100 : 500);
     const after = config.page ? config.page.after || undefined : undefined;
 
-    let pixels, fields;
+    let pixels, fields, level;
     switch (config.type) {
-      case 'insights':
+      case 'insights': // ad/adset level (for sure no aggregation across attribution setting)
+      case 'insights_campaigns':
+      case 'insights_account':
         if (config.fields && (config.fields.indexOf('custom') > -1 || config.fields.indexOf('results') > -1)) {
           config.fields.push('actions');
           config.fields.push('action_values');
@@ -579,9 +598,21 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           actionBreakdowns.push('action_type');
         }
 
+        switch (config.type) {
+          case 'insights':
+            level = this.insightsLevel(config.fields || fields);
+            break;
+          case 'insights_campaigns':
+            level = 'campaign';
+            break;
+          case 'insights_account':
+            level = 'account';
+            break;
+        }
+
         const reqParams: Dictionary = {
           action_attribution_windows: windows,
-          level: this.insightsLevel(config.fields || fields),
+          level,
           time_increment: this.timeIncrement(config.fields || fields),
           time_range: {
             since: toShortISO(start),
@@ -783,17 +814,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       return datum;
     });
 
-    // Make sure not joining different adset attributions
-    let checkedFields = new Set();
-    if (config && config.fields && config.action_attribution_setting !== 'account') {
-      const level = this.insightsLevel(config.fields);
-      if (['account', 'campaign'].includes(level)) {
-        checkedFields = new Set(config.fields);
-      }
-    }
-
-    const zeroAggregatedCampaigns: Dictionary<Set<string>> = {};
-
     // Expand attribution fields
     filteredData = filteredData.map(datum => {
       for (const prefix of Object.keys(attributionFields)) {
@@ -804,16 +824,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
             const fieldKey = `${prefix}_${cleanKey}`;
 
-            // Check the data to spot for zero attributions
-            if (checkedFields.has(fieldKey) && !('value' in values) && !('inline' in values)) {
-              const campaignId = datum.campaign_id || '';
-
-              if (!(campaignId in zeroAggregatedCampaigns)) {
-                zeroAggregatedCampaigns[campaignId] = new Set();
-              }
-              zeroAggregatedCampaigns[campaignId].add(fieldKey);
-              // throw new BadRequestError('Facebook prohibits aggregating Adset level data with different attribution settings. Please use the "Account Level" attribution setting in the report config to report this high-level metric.');
-            }
             datum[fieldKey] = values.inline || values.value;
           });
         }
@@ -821,21 +831,18 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       return datum;
     });
 
-    return filteredData.map(datum => {
-      const campaignId: string = datum.campaign_id || '';
-      if (campaignId in zeroAggregatedCampaigns) {
-        zeroAggregatedCampaigns[campaignId].forEach(field => datum[field] = 0);
-      }
-      return datum;
-    });
+    return filteredData;
   }
 
   queries(account: FacebookAccount): Dictionary<any[]> {
     const accounts = account.accounts || [];
 
     const tasks: Dictionary<Omit<FacebookAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = accounts.map(a => ({account: a.id})));
-    tasks.insights = accounts.map(a => ({account: a.id, action_attribution_setting: null}));
+    accountReportTypes.forEach(t => tasks[t] = accounts.map(a => ({account: a.id})));
+    attributionReportTypes.forEach(t => tasks[t] = accounts.map(a => ({
+      account: a.id,
+      action_attribution_setting: null
+    })));
 
     return tasks;
   }

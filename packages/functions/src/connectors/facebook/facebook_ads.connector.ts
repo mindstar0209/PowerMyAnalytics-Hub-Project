@@ -792,11 +792,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
     }
 
-    console.log('config', config);
-    console.log('checkedFields', checkedFields);
-
-    console.log('filteredData', filteredData);
-
     // Expand attribution fields
     return filteredData.map(datum => {
       for (const prefix of Object.keys(attributionFields)) {

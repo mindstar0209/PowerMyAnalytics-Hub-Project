@@ -783,8 +783,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       return datum;
     });
 
-    filteredData = filteredData.slice(0, 1);
-
     // Make sure not joining different adset attributions
     let checkedFields = new Set();
     if (config && config.fields && config.action_attribution_setting !== 'account') {

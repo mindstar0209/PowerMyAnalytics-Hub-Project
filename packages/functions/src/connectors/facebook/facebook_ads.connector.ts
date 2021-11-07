@@ -792,13 +792,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
     }
 
-    console.log('config', config);
-    console.log('checkedFields', checkedFields);
-
-    console.log('filteredData', filteredData);
+    const zeroAggregatedCampaigns: Dictionary<Set<string>> = {};
 
     // Expand attribution fields
-    return filteredData.map(datum => {
+    filteredData = filteredData.map(datum => {
       for (const prefix of Object.keys(attributionFields)) {
         const rawField = prefix + '_raw';
         if (datum[rawField]) {
@@ -809,11 +806,25 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
             // Check the data to spot for zero attributions
             if (checkedFields.has(fieldKey) && !('value' in values) && !('inline' in values)) {
-              throw new BadRequestError('Facebook prohibits aggregating Adset level data with different attribution settings. Please use the "Account Level" attribution setting in the report config to report this high-level metric.');
+              const campaignId = datum.campaign_id || '';
+
+              if (!(campaignId in zeroAggregatedCampaigns)) {
+                zeroAggregatedCampaigns[campaignId] = new Set();
+              }
+              zeroAggregatedCampaigns[campaignId].add(fieldKey);
+              // throw new BadRequestError('Facebook prohibits aggregating Adset level data with different attribution settings. Please use the "Account Level" attribution setting in the report config to report this high-level metric.');
             }
             datum[fieldKey] = values.inline || values.value;
           });
         }
+      }
+      return datum;
+    });
+
+    return filteredData.map(datum => {
+      const campaignId: string = datum.campaign_id || '';
+      if (campaignId in zeroAggregatedCampaigns) {
+        zeroAggregatedCampaigns[campaignId].forEach(field => datum[field] = 0);
       }
       return datum;
     });

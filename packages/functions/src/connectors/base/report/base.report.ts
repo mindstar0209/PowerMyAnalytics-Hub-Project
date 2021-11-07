@@ -362,7 +362,8 @@ export class DataConnectorReport {
     let data = await this.getData();
 
     if (data.length > 0) {
-      data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
+      const formatConfig = {...this.params.config, fields: [...this.params.fields]};
+      data = await this.connector.formatReportData(data, this.account, formatConfig); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation

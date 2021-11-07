@@ -41,7 +41,7 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   page?: {
     limit?: number;
     after?: string;
-  }
+  };
 }
 
 export class FacebookAdsConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider, FacebookAdsReportDataConfig> {
@@ -783,6 +783,20 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       return datum;
     });
 
+    // Make sure not joining different adset attributions
+    let checkedFields = new Set();
+    if (config && config.fields && config.action_attribution_setting !== 'account') {
+      const level = this.insightsLevel(config.fields);
+      if (['account', 'campaign'].includes(level)) {
+        checkedFields = new Set(config.fields);
+      }
+    }
+
+    console.log('config', config);
+    console.log('checkedFields', checkedFields);
+
+    console.log('filteredData', filteredData);
+
     // Expand attribution fields
     return filteredData.map(datum => {
       for (const prefix of Object.keys(attributionFields)) {
@@ -792,45 +806,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           Object.entries(expanded).forEach(([key, values]: [string, any]) => {
             const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
             const fieldKey = `${prefix}_${cleanKey}`;
+
+            // Check the data to spot for zero attributions
+            if (checkedFields.has(fieldKey) && !('value' in values) && !('inline' in values)) {
+              throw new BadRequestError('Facebook prohibits aggregating Adset level data with different attribution settings. Please use the "Account Level" attribution setting in the report config to report this high-level metric.');
+            }
             datum[fieldKey] = values.inline || values.value;
           });
         }
       }
-
-      // if ('click_attribution' in datum && 'view_attribution' in datum) {
-      //   // Override adset attribution window if selected in config
-      //   if (config && config.action_attribution_windows) {
-      //     datum.click_attribution = null;
-      //     datum.view_attribution = null;
-      //
-      //     // Parse config attribution windows
-      //     if (config.action_attribution_windows !== 'none') {
-      //       const windows = config.action_attribution_windows.split(',');
-      //       for (const window of windows) {
-      //         const [days, type] = window.split('d_');
-      //         datum[type + '_attribution'] = Number(days);
-      //       }
-      //     }
-      //   }
-      //
-      //   for (const prefix of Object.keys(attributionFields)) {
-      //     const rawField = prefix + '_raw';
-      //     if (datum[rawField]) {
-      //       const expanded: any = JSON.parse(datum[rawField]);
-      //       Object.entries(expanded).forEach(([key, values]: [string, any]) => {
-      //         const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
-      //         const fieldKey = `${prefix}_${cleanKey}`;
-      //         if (!datum.click_attribution && !datum.view_attribution) {
-      //           datum[fieldKey] = values.value;
-      //         } else {
-      //           const click = values[datum.click_attribution + 'd_click'] || 0;
-      //           const view = values[datum.view_attribution + 'd_view'] || 0;
-      //           datum[fieldKey] = click + view;
-      //         }
-      //       });
-      //     }
-      //   }
-      // }
       return datum;
     });
   }

@@ -1,4 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {PinterestAdsType} from './pinterest_ads.connector';
 
 export interface PinterestAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -20,5 +22,23 @@ export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
 };
 
 // Pinterest Ads
-export const pinterestAdsDateFields = ['created_time', 'start_time', 'end_time', 'updated_time'];
-export const pinterestAdsMicroCurrencyFields = ['daily_spend_cap', 'lifetime_spend_cap'];
+export const pinterestAdsKeys: TypedDictionary<PinterestAdsType, string> = {
+  campaigns: 'campaign_id',
+  ad_groups: 'ad_group_id',
+  ads: 'ad_id'
+};
+export const pinterestAdsDateFields: TypedDictionary<PinterestAdsType, string[]> = {
+  campaigns: ['created_time', 'start_time', 'end_time', 'updated_time'],
+  ad_groups: ['created_time', 'start_time', 'end_time', 'updated_time'],
+  ads: ['created_time', 'updated_time']
+};
+export const pinterestAdsMicroCurrencyFields: TypedDictionary<PinterestAdsType, string[]> = {
+  campaigns: ['daily_spend_cap', 'lifetime_spend_cap'],
+  ad_groups: ['bid_in_micro_currency', 'budget_in_micro_currency'],
+  ads: []
+};
+export const pinterestAdsToDeleteFields: TypedDictionary<PinterestAdsType, string[]> = {
+  campaigns: ['id', 'tracking_urls'],
+  ad_groups: ['id', 'optimization_goal_metadata', 'targeting_spec', 'tracking_urls', 'dca_assets'],
+  ads: ['id', 'tracking_urls', 'rejected_reasons', 'rejection_labels']
+};

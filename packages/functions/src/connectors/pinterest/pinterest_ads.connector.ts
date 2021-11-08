@@ -2,16 +2,16 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
-import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import {accountsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {pinterestAdsDateFields, pinterestAdsMicroCurrencyFields} from './pinterest.config';
+import {pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
+import * as url from 'url';
 
-type PinterestAdsType = 'campaigns' | 'ad_groups' | 'ads';
+export type PinterestAdsType = 'campaigns' | 'ad_groups' | 'ads';
 
 export interface PinterestAdsReportDataConfig extends ReportDataConfig {
   type: PinterestAdsType;
@@ -110,61 +110,47 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
   async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsReportDataConfig) {
     let req: DataResponse, res: any[] | any;
 
-    const today = toShortISO(new Date());
     switch (config.type) {
       case 'campaigns':
-        req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/campaigns`, account.token, {
+      case 'ad_groups':
+      case 'ads':
+        req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/${config.type}`, account.token, {
           page_size: 250,
           ...config.page
         });
 
         res = req.data.map((datum: any) => {
-          datum.campaign_id = datum.id;
-          delete datum.id;
-          delete datum.tracking_urls;
+          datum[pinterestAdsKeys[config.type] as string] = datum.id;
 
-          pinterestAdsDateFields.forEach(d => {
-            datum[d] = datum[d] ? new Date(datum[d] * 1000) : null;
+          // build data
+          (pinterestAdsDateFields[config.type] as string[]).forEach(f => {
+            datum[f] = datum[f] ? new Date(datum[f] * 1000) : null;
           });
-          pinterestAdsMicroCurrencyFields.forEach(d => {
-            datum[d] = datum[d] ? datum[d] / 1000000 : null;
+          (pinterestAdsMicroCurrencyFields[config.type] as string[]).forEach(f => {
+            datum[f] = datum[f] ? datum[f] / 1000000 : null;
+          });
+          (pinterestAdsToDeleteFields[config.type] as string[]).forEach(f => {
+            delete datum[f];
           });
 
           return datum;
         });
 
-        return new DataResponse(res, req.extras);
-      case 'ad_groups':
-        req = await this.provider.request('users/me/boards/feed/', account.token, {
-          page_size: 150,
-          ...config.page
-        });
-
-        res = req.data.map((datum: any) => {
-          datum.date = today;
-          datum.created_at = new Date(datum.created_at);
-          datum.board_id = datum.id;
-          delete datum.id;
-
-          datum.url = datum.url ? 'https://www.pinterest.com' + datum.url : null;
-
-          return datum;
-        });
-
-        return new DataResponse(res, req.extras);
-      case 'ads':
-        req = await this.provider.request('users/me/pins/', account.token, {
-          page_size: 150,
-          ...config.page
-        });
-
-        res = req.data.map((datum: any) => {
-          datum.date = today;
-          datum.created_at = new Date(datum.created_at);
-          datum.pin_id = datum.id;
-
-          return datum;
-        });
+        // UTMs
+        if (config.type === 'ads') {
+          res.forEach((datum: any) => {
+            const utm: any = {};
+            if (datum.destination_url.indexOf('utm_source') > -1) {
+              const params = new url.URLSearchParams(url.parse(datum.destination_url).query || undefined);
+              utm.source = params.get('utm_source');
+              utm.medium = params.get('utm_medium');
+              utm.campaign = params.get('utm_campaign');
+              utm.content = params.get('utm_content');
+              utm.term = params.get('utm_term');
+            }
+            datum.utm = utm;
+          });
+        }
 
         return new DataResponse(res, req.extras);
       default:

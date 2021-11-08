@@ -21,7 +21,7 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
 
   ngOnInit() {
     this.dataSource = new MatTableDataSource(this.logs);
-    console.log('Logs:', this.logs);
+    // console.log('Logs:', this.logs);
   }
 
   ngAfterViewInit() {

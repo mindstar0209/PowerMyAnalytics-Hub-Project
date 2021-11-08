@@ -70,7 +70,23 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     this.logs$.pipe(
       filter((state: LogsStateModel) => state && state.isInitialized),
       tap((state: LogsStateModel) => {
-        this.logsFiltered = state.collection.filter(l => this.logTypes.indexOf(l.type) !== -1);
+        const logs = state.collection.filter(l => this.logTypes.indexOf(l.type) !== -1);
+
+        // Modify task errors to remove the HTML content that transloco is choking on
+        this.logsFiltered = [];
+        logs.forEach(l => {
+          const removeHtml = '<!DOCTYPE html>';
+          const log = Object.assign({}, l);
+
+          if (l.params && 'error' in l.params && l.params.error.indexOf(removeHtml) > -1) {
+            log.params = Object.assign({}, l.params);
+            log.params.error = log.params.error.substr(0, log.params.error.indexOf(removeHtml));
+          }
+
+          this.logsFiltered.push(log);
+        });
+
+        // console.log('Logs:', this.logsFiltered);
         this.isLogsAvailable = true;
 
         // Stop streaming logs
@@ -90,7 +106,11 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
       tap(() => this.notifyUsageRemoved(usage)),
       tap(() => dialogRef.close()),
       catchError(this.handleUsageRemovalError.bind(this)),
-      tap(() => dialogRef.close()),
+      tap(() => {
+        dialogRef.close();
+        // Go back to sources
+        this.toggleAccountDetail.emit(['']);
+      }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 

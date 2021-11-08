@@ -280,10 +280,14 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     }];
   }
 
-  buildData(res: any[], type: string, startDate: string) {
-    // build includeConversionDetails metrics
+  buildConversionMetricsByCampaigns(res: any[]) {
     res.forEach(campaign => {
-      campaign.results.forEach((datum: any) => {
+      this.buildConversionMetrics(campaign.results);
+    });
+  }
+
+  buildConversionMetrics(res: any[]) {
+    res.forEach(datum => {
         if (datum.metrics.conversionMetrics) { // when no conversion there is no conversionMetrics entry
           const custom: Dictionary = {};
 
@@ -302,12 +306,15 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
           delete datum.metrics.conversionMetrics;
         }
       });
-    });
+  }
 
+  buildData(res: any[], type: string, startDate: string) {
     // build data
     let report: any[] = [];
     switch (type) {
       case 'performance':
+        this.buildConversionMetricsByCampaigns(res);
+
         report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             return {
@@ -319,6 +326,8 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         }).reduce((a: any, b: any) => a.concat(b), []);
         break;
       case 'performance_publishers':
+        this.buildConversionMetricsByCampaigns(res);
+
         report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             return {
@@ -331,6 +340,8 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         }).reduce((a: any, b: any) => a.concat(b), []);
         break;
       case 'performance_platforms':
+        this.buildConversionMetricsByCampaigns(res);
+
         report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             return {
@@ -343,6 +354,8 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         }).reduce((a: any, b: any) => a.concat(b), []);
         break;
       case 'performance_geo':
+        this.buildConversionMetricsByCampaigns(res);
+
         report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
             return {
@@ -358,6 +371,8 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         }).reduce((a: any, b: any) => a.concat(b), []);
         break;
       case 'performance_content':
+        this.buildConversionMetrics(res);
+
         report = res.map((datum: any) => {
           delete datum.metadata.imageMetadata;
           return {

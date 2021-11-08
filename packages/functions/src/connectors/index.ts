@@ -17,7 +17,6 @@ import {FacebookAdsConnector} from './facebook/facebook_ads.connector';
 import {WalmartConnector} from './walmart/walmart.connector';
 import {WalmartOAuthProvider} from './walmart/walmart.oauth';
 import {PinterestOAuthProvider} from './pinterest/pinterest.oauth';
-import {PinterestConnector} from './pinterest/pinterest.connector';
 import {ShareASaleOAuthProvider} from './shareasale/shareasale.oauth';
 import {ShareASaleConnector} from './shareasale/shareasale.connector';
 import {PerfectAudienceOAuthProvider} from './perfectaudience/perfectaudience.oauth';
@@ -87,6 +86,7 @@ import {GoogleSearchConsoleConnector} from './google/google.search_console.conne
 import {GoogleYouTubeConnector} from './google/google.youtube.connector';
 import {GA4Connector} from './google/google.analytics_4.connector';
 import {ConstantContactV3OAuthProvider} from './constantcontactV3/constantcontactV3.oauth';
+import {PinterestLifetimeConnector} from './pinterest/pinterest_lifetime.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -141,7 +141,7 @@ export const ConnectorsList: DataConnector[] = [
   new TwitterConnector(),
   new HubSpotConnector(),
   new CriteoConnector(),
-  new PinterestConnector(),
+  new PinterestLifetimeConnector(),
   new YahooGeminiConnector(),
   new EbayConnector(),
   new SnapchatConnector(),

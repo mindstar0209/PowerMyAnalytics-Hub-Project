@@ -5,8 +5,11 @@ import {pinterestAuthenticationConfig, PinterestAuthenticationConfig} from './pi
 import fetch from 'node-fetch';
 import {AuthorizationError, TooManyRequestsError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {PinterestAdsSubAccount} from './pinterest_ads.connector';
 
-export type PinterestAccount = ProviderAccountDocument;
+export interface PinterestAccount extends ProviderAccountDocument {
+  advertisers?: PinterestAdsSubAccount[];
+}
 
 export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<PinterestAccount, PinterestAuthenticationConfig> {
   title = 'Pinterest';
@@ -51,7 +54,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
   }
 
   async account(token: Token) {
-    const accountReq = await this.request('users/me/', token);
+    const accountReq = await this.request('v3/users/me/', token);
     const account = accountReq.data;
     return {
       id: account.id,

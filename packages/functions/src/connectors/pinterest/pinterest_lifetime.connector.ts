@@ -45,7 +45,7 @@ export class PinterestLifetimeConnector extends DataConnector<PinterestAccount, 
     const today = toShortISO(new Date());
     switch (config.type) {
       case 'users':
-        req = await this.provider.request('users/me/', account.token);
+        req = await this.provider.request('v3/users/me/', account.token);
         res = req.data;
 
         res.created_at = new Date(res.created_at);
@@ -55,7 +55,7 @@ export class PinterestLifetimeConnector extends DataConnector<PinterestAccount, 
         res.date = today;
         return new DataResponse([res], req.extras);
       case 'boards':
-        req = await this.provider.request('users/me/boards/feed/', account.token, {
+        req = await this.provider.request('v3/users/me/boards/feed/', account.token, {
           page_size: 150,
           ...config.page
         });
@@ -73,7 +73,7 @@ export class PinterestLifetimeConnector extends DataConnector<PinterestAccount, 
 
         return new DataResponse(res, req.extras);
       case 'pins':
-        req = await this.provider.request('users/me/pins/', account.token, {
+        req = await this.provider.request('v3/users/me/pins/', account.token, {
           page_size: 150,
           ...config.page
         });

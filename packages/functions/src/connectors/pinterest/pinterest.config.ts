@@ -16,5 +16,5 @@ export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
   authorizationPath: 'oauth',
   authScope: 'read_boards,read_pins,read_user_followers,read_users,read_advertisers,read_campaigns,read_pin_promotions',
   // authScope: 'boards:read,pins:read,user_accounts:read,ads:read', TODO V5 scopes
-  apiUrl: 'https://api.pinterest.com/v3/'
+  apiUrl: 'https://api.pinterest.com/'
 };

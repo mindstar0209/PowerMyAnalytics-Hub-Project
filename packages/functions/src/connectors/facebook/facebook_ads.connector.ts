@@ -31,15 +31,15 @@ export interface FacebookAdAccount {
 
 type FacebookAdsType =
   'insights'
-  | 'insights_campaigns'
-  | 'insights_account'
+  | 'campaign_insights'
+  | 'account_insights'
   | 'pixels_list'
   | 'pixels_data'
   | 'creatives'
   | 'ads'
   | 'adsets'
   | 'campaigns';
-const attributionReportTypes: FacebookAdsType[] = ['insights', 'insights_campaigns', 'insights_account'];
+const attributionReportTypes: FacebookAdsType[] = ['insights', 'campaign_insights', 'account_insights'];
 const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets', 'campaigns'];
 
 export interface FacebookAdsReportDataConfig extends ReportDataConfig {
@@ -62,15 +62,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   isCurrencySupported = true;
 
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns']);
-  tablesPriority = ['insights_account', 'insights_campaigns', 'insights', 'campaigns', 'adsets'];
+  tablesPriority = ['account_insights', 'campaign_insights', 'insights', 'campaigns', 'adsets'];
   dateRangeSensitive = {
-    insights_account: Infinity, // Async report. If it fails, don't change to 60, instead perform a date range split
-    insights_campaigns: Infinity,
+    account_insights: Infinity, // Async report. If it fails, don't change to 60, instead perform a date range split
+    campaign_insights: Infinity,
     insights: Infinity
   };
 
   tablesJoin = {
-    insights_campaigns: {
+    campaign_insights: {
       campaigns: {
         keys: ['campaign_id']
       }
@@ -259,7 +259,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     const schema = await super.schema(req, forceAdmin);
 
     const extractFormulas: { name: string, field: string, key: string, label: string, description?: string; tables: string[] }[] = [];
-    const attributionTables = ['insights', 'insights_campaigns', 'insights_account'];
+    const attributionTables = ['insights', 'campaign_insights', 'account_insights'];
 
     const formulaFields = new Set(schema.filter(f => f.formula).map(f => f.name));
     Object.entries(attributionFields).forEach(([key, fields]) => {
@@ -440,8 +440,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     switch (config.type) {
       case 'insights':
-      case 'insights_campaigns':
-      case 'insights_account':
+      case 'campaign_insights':
+      case 'account_insights':
         const builtData = req.data
           .map((d: any) => this.buildAdsData(d, 'action_type'))
           .reduce((a, b) => a.concat(b), [])
@@ -570,8 +570,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     let pixels, fields, level;
     switch (config.type) {
       case 'insights': // ad/adset level (for sure no aggregation across attribution setting)
-      case 'insights_campaigns':
-      case 'insights_account':
+      case 'campaign_insights':
+      case 'account_insights':
         if (config.fields && (config.fields.indexOf('custom') > -1 || config.fields.indexOf('results') > -1)) {
           config.fields.push('actions');
           config.fields.push('action_values');
@@ -602,10 +602,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           case 'insights':
             level = this.insightsLevel(config.fields || fields);
             break;
-          case 'insights_campaigns':
+          case 'campaign_insights':
             level = 'campaign';
             break;
-          case 'insights_account':
+          case 'account_insights':
             level = 'account';
             break;
         }

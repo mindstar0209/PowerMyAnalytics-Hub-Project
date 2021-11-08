@@ -9,17 +9,13 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import {accountsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {pinterestAdsDateFields, pinterestAdsMicroCurrencyFields} from './pinterest.config';
 
-type PinterestAdsType = 'users' | 'pins' | 'boards';
-
-const pinterestAdsDeleteFields = {
-  users: ['id', 'image_medium_url', 'image_large_url', 'image_xlarge_url'],
-  boards: ['id'],
-  pins: ['id', 'rich_metadata', 'image_medium_size_pixels', 'image_large_size_pixels', 'image_square_size_pixels', 'image_medium_size_points', 'image_large_size_points', 'image_square_size_points', 'image_large_url', 'image_square_url', 'parent_pin', 'video_signature', 'dominant_color']
-};
+type PinterestAdsType = 'campaigns' | 'ad_groups' | 'ads';
 
 export interface PinterestAdsReportDataConfig extends ReportDataConfig {
   type: PinterestAdsType;
+  advertiser_id: string;
   page?: any;
 }
 
@@ -34,11 +30,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
   configMainKey = 'advertiser_id';
 
-  lifetimeReporting: any = {
-    boards: ['date', ['board_id']],
-    pins: ['date', ['pin_id']],
-    users: ['date', [this.mainKey]]
-  };
+  dateRangeInvariant = new Set<PinterestAdsType>(['campaigns', 'ad_groups', 'ads']);
 
   dataStudioConfig = {
     appsScriptId: '1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS', // TODO
@@ -46,7 +38,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf' // TODO
   };
 
-  reportTypes: PinterestAdsType[] = ['users', 'pins', 'boards'];
+  reportTypes: PinterestAdsType[] = ['campaigns', 'ad_groups', 'ads'];
 
   constructor() {
     super('pinterest_ads', new PinterestOAuthProvider());
@@ -120,17 +112,29 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
     const today = toShortISO(new Date());
     switch (config.type) {
-      case 'users':
-        req = await this.provider.request('users/me/', account.token);
-        res = req.data;
+      case 'campaigns':
+        req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/campaigns`, account.token, {
+          page_size: 250,
+          ...config.page
+        });
 
-        res.created_at = new Date(res.created_at);
+        res = req.data.map((datum: any) => {
+          datum.campaign_id = datum.id;
+          delete datum.id;
+          delete datum.tracking_urls;
 
-        pinterestAdsDeleteFields.users.forEach(f => delete res[f]);
+          pinterestAdsDateFields.forEach(d => {
+            datum[d] = datum[d] ? new Date(datum[d] * 1000) : null;
+          });
+          pinterestAdsMicroCurrencyFields.forEach(d => {
+            datum[d] = datum[d] ? datum[d] / 1000000 : null;
+          });
 
-        res.date = today;
-        return new DataResponse([res], req.extras);
-      case 'boards':
+          return datum;
+        });
+
+        return new DataResponse(res, req.extras);
+      case 'ad_groups':
         req = await this.provider.request('users/me/boards/feed/', account.token, {
           page_size: 150,
           ...config.page
@@ -148,7 +152,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
         });
 
         return new DataResponse(res, req.extras);
-      case 'pins':
+      case 'ads':
         req = await this.provider.request('users/me/pins/', account.token, {
           page_size: 150,
           ...config.page
@@ -158,8 +162,6 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
           datum.date = today;
           datum.created_at = new Date(datum.created_at);
           datum.pin_id = datum.id;
-
-          pinterestAdsDeleteFields.pins.forEach(f => delete datum[f]);
 
           return datum;
         });

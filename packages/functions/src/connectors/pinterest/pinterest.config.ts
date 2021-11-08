@@ -18,3 +18,7 @@ export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
   // authScope: 'boards:read,pins:read,user_accounts:read,ads:read', TODO V5 scopes
   apiUrl: 'https://api.pinterest.com/'
 };
+
+// Pinterest Ads
+export const pinterestAdsDateFields = ['created_time', 'start_time', 'end_time', 'updated_time'];
+export const pinterestAdsMicroCurrencyFields = ['daily_spend_cap', 'lifetime_spend_cap'];

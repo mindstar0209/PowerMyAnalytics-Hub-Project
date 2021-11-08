@@ -569,7 +569,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     let pixels, fields, level;
     switch (config.type) {
-      case 'insights': // ad/adset level (for sure no aggregation across attribution setting)
+      case 'insights': // ad/adset level (for sure no aggregation across attribution settings)
       case 'campaign_insights':
       case 'account_insights':
         if (config.fields && (config.fields.indexOf('custom') > -1 || config.fields.indexOf('results') > -1)) {

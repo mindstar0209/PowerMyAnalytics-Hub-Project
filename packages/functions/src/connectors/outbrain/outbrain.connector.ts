@@ -288,24 +288,24 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
   buildConversionMetrics(res: any[]) {
     res.forEach(datum => {
-        if (datum.metrics.conversionMetrics) { // when no conversion there is no conversionMetrics entry
-          const custom: Dictionary = {};
+      if (datum.metrics.conversionMetrics) { // when no conversion there is no conversionMetrics entry
+        const custom: Dictionary = {};
 
-          datum.metrics.conversionMetrics.forEach((conv: any) => {
-            const convDBName = validDBName(conv.name);
+        datum.metrics.conversionMetrics.forEach((conv: any) => {
+          const convDBName = validDBName(conv.name);
 
-            outbrainCustomMetrics.forEach(key => {
-              const value = conv[key];
-              if (value !== 0) { // in custom store only valuable data
-                custom[`${key}_${convDBName}`] = value;
-              }
-            });
+          outbrainCustomMetrics.forEach(key => {
+            const value = conv[key];
+            if (value !== 0) { // in custom store only valuable data
+              custom[`${key}_${convDBName}`] = value;
+            }
           });
+        });
 
-          datum.metrics.custom = JSON.stringify(custom);
-          delete datum.metrics.conversionMetrics;
-        }
-      });
+        datum.metrics.custom = JSON.stringify(custom);
+        delete datum.metrics.conversionMetrics;
+      }
+    });
   }
 
   buildData(res: any[], type: string, startDate: string) {

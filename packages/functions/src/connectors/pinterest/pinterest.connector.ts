@@ -24,6 +24,8 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
     users: ['date', [this.mainKey]]
   };
 
+  tablesPriority = ['users', 'boards', 'pins'];
+
   dataStudioConfig = {
     appsScriptId: '1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS',
     deploymentId: 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k',

@@ -62,7 +62,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   isCurrencySupported = true;
 
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns']);
-  tablesPriority = ['account_insights', 'campaign_insights', 'insights', 'campaigns', 'adsets'];
+  tablesPriority = ['campaign_insights', 'insights', 'account_insights', 'campaigns', 'adsets']; // making account_insights unreachable because data is not summing up across IOS14 and non IOS14 campaigns
   dateRangeSensitive = {
     account_insights: Infinity, // Async report. If it fails, don't change to 60, instead perform a date range split
     campaign_insights: Infinity,

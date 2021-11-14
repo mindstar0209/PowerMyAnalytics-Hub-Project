@@ -90,13 +90,39 @@ export const googleAdsSqlQueries: Dictionary = {
 
 export const googleAdsGeo: Dictionary = {
   'geo_fields': ['campaign.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.impressions', 'metrics.interactions', 'metrics.video_views', 'metrics.view_through_conversions'],
-  'geo_breakdown': ['city', 'region'] // add country in the code
+  'geo_breakdown': ['city', 'region', 'postal_code'] // add country in the code
+};
+
+export const googleAdsDemographicsFields: Dictionary = {
+  'fields': ['campaign.id', 'ad_group.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.engagements', 'metrics.gmail_forwards', 'metrics.gmail_saves', 'metrics.gmail_secondary_clicks', 'metrics.impressions', 'metrics.interactions', 'metrics.video_quartile_p100_rate', 'metrics.video_quartile_p25_rate', 'metrics.video_quartile_p50_rate', 'metrics.video_quartile_p75_rate', 'metrics.video_views', 'metrics.view_through_conversions'],
+};
+export const googleAdsDemographicsView: Dictionary = {
+  'age': 'ageRangeView',
+  'gender': 'genderView'
+};
+
+export const googleAdsDemographicsFormat: Dictionary = {
+  'age': {
+    503001: '18-24',
+    503002: '25-34',
+    503003: '35-44',
+    503004: '45-54',
+    503005: '55-64',
+    503006: '65+',
+    503999: 'Undetermined'
+  },
+  'gender': {
+    10: 'Male',
+    11: 'Female',
+    20: 'Undetermined'
+  }
 };
 
 // Google Analytics
 export const GoogleAnalyticsFields: Dictionary = {
-  'dimensions': ['hostname', 'currencyCode', 'searchUsed', 'searchKeywordRefinement', 'searchCategory', 'searchStartPage', 'searchDestinationPage', 'searchAfterDestinationPage', 'interestOtherCategory', 'interestAffinityCategory', 'interestInMarketCategory', 'searchKeyword', 'adDestinationUrl', 'adMatchedQuery', 'adContent', 'date', 'city', 'country', 'region', 'language', 'browser', 'userGender', 'userAgeBracket', 'operatingSystem', 'networkLocation', 'screenResolution', 'sourceMedium', 'medium', 'source', 'referralPath', 'keyword', 'pagePath', 'pageTitle', 'campaign', 'internalPromotionCreative', 'orderCouponCode', 'affiliation', 'transactionId', 'userType', 'clientID', 'productCategory', 'productName', 'productBrand', 'productSku', 'productListName', 'productListPosition', 'productVariant', 'productCouponCode', 'checkoutOptions', 'sessionsToTransaction', 'shoppingStage', 'goalCompletionLocation', 'eventCategory', 'eventAction', 'eventLabel', 'channelGrouping', 'deviceCategory', 'landingPagePath'],
-  'metrics': ['searchResultViews', 'searchUniques', 'searchSessions', 'searchDepth', 'avgSearchDepth', 'searchRefinements', 'searchDuration', 'avgSearchDuration', 'searchExits', 'goalValueAllPerSearch', 'impressions', 'adClicks', 'adCost', 'users', 'sessions', 'sessionDuration', 'newUsers', 'pageviews', 'transactionRevenue', 'transactions', 'uniquePageviews', 'entrances', 'exits', 'pageValue', 'itemRevenue', 'uniquePurchases', 'itemQuantity', 'transactionShipping', 'transactionTax', 'productCheckouts', 'productRefunds', 'productRefundAmount', 'totalRefunds', 'refundAmount', 'goalCompletionsAll', 'goalValueAll', 'goal1Completions', 'goal2Completions', 'goal3Completions', 'goal4Completions', 'goal5Completions', 'goal6Completions', 'goal7Completions', 'goal8Completions', 'goal9Completions', 'goal10Completions', 'goal11Completions', 'goal12Completions', 'goal13Completions', 'goal14Completions', 'goal15Completions', 'goal16Completions', 'goal17Completions', 'goal18Completions', 'goal19Completions', 'goal20Completions', 'goal1Value', 'goal2Value', 'goal3Value', 'goal4Value', 'goal5Value', 'goal6Value', 'goal7Value', 'goal8Value', 'goal9Value', 'goal10Value', 'goal11Value', 'goal12Value', 'goal13Value', 'goal14Value', 'goal15Value', 'goal16Value', 'goal17Value', 'goal18Value', 'goal19Value', 'goal20Value', 'eventValue', 'uniqueEvents', 'totalEvents', 'sessionsWithEvent', 'productDetailViews', 'productAddsToCart', 'avgPageLoadTime']
+  'dimensions': ['dateHour', 'hostname', 'currencyCode', 'searchUsed', 'searchKeywordRefinement', 'searchCategory', 'searchStartPage', 'searchDestinationPage', 'searchAfterDestinationPage', 'interestOtherCategory', 'interestAffinityCategory', 'interestInMarketCategory', 'searchKeyword', 'adDestinationUrl', 'adMatchedQuery', 'adContent', 'date', 'city', 'country', 'region', 'language', 'browser', 'userGender', 'userAgeBracket', 'operatingSystem', 'networkLocation', 'screenResolution', 'sourceMedium', 'medium', 'source', 'referralPath', 'keyword', 'pagePath', 'pageTitle', 'campaign', 'internalPromotionCreative', 'orderCouponCode', 'affiliation', 'transactionId', 'userType', 'clientID', 'productCategory', 'productName', 'productBrand', 'productSku', 'productListName', 'productListPosition', 'productVariant', 'productCouponCode', 'checkoutOptions', 'sessionsToTransaction', 'shoppingStage', 'goalCompletionLocation', 'eventCategory', 'eventAction', 'eventLabel', 'channelGrouping', 'deviceCategory', 'landingPagePath'],
+  'metrics': ['searchResultViews', 'searchUniques', 'searchSessions', 'searchDepth', 'avgSearchDepth', 'searchRefinements', 'searchDuration', 'avgSearchDuration', 'searchExits', 'goalValueAllPerSearch', 'impressions', 'adClicks', 'adCost', 'users', 'sessions', 'sessionDuration', 'newUsers', 'pageviews', 'transactionRevenue', 'transactions', 'uniquePageviews', 'entrances', 'exits', 'pageValue', 'itemRevenue', 'uniquePurchases', 'itemQuantity', 'transactionShipping', 'transactionTax', 'productCheckouts', 'productRefunds', 'productRefundAmount', 'totalRefunds', 'refundAmount', 'goalCompletionsAll', 'goalValueAll', 'goal1Completions', 'goal2Completions', 'goal3Completions', 'goal4Completions', 'goal5Completions', 'goal6Completions', 'goal7Completions', 'goal8Completions', 'goal9Completions', 'goal10Completions', 'goal11Completions', 'goal12Completions', 'goal13Completions', 'goal14Completions', 'goal15Completions', 'goal16Completions', 'goal17Completions', 'goal18Completions', 'goal19Completions', 'goal20Completions', 'goal1Value', 'goal2Value', 'goal3Value', 'goal4Value', 'goal5Value', 'goal6Value', 'goal7Value', 'goal8Value', 'goal9Value', 'goal10Value', 'goal11Value', 'goal12Value', 'goal13Value', 'goal14Value', 'goal15Value', 'goal16Value', 'goal17Value', 'goal18Value', 'goal19Value', 'goal20Value', 'eventValue', 'uniqueEvents', 'totalEvents', 'sessionsWithEvent', 'productDetailViews', 'productAddsToCart', 'avgPageLoadTime'],
+  'datesDimensions': ['date', 'dateHour']
 };
 
 export const GoogleAnalyticsRateMetrics = ['percentSearchRefinements', 'searchExitRate', 'bounceRate', 'goalAbandonRateAll', 'goalConversionRateAll', 'ROAS', 'goal1ConversionRate', 'goal2ConversionRate', 'goal3ConversionRate', 'goal4ConversionRate', 'goal5ConversionRate', 'goal6ConversionRate', 'goal7ConversionRate', 'goal8ConversionRate', 'goal9ConversionRate', 'goal10ConversionRate', 'goal11ConversionRate', 'goal12ConversionRate', 'goal13ConversionRate', 'goal14ConversionRate', 'goal15ConversionRate', 'goal16ConversionRate', 'goal17ConversionRate', 'goal18ConversionRate', 'goal19ConversionRate', 'goal20ConversionRate', 'searchGoal1ConversionRate', 'searchGoal2ConversionRate', 'searchGoal3ConversionRate', 'searchGoal4ConversionRate', 'searchGoal5ConversionRate', 'searchGoal6ConversionRate', 'searchGoal7ConversionRate', 'searchGoal8ConversionRate', 'searchGoal9ConversionRate', 'searchGoal10ConversionRate'];

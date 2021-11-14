@@ -1,0 +1,67 @@
+import {Component, OnInit} from '@angular/core';
+import {Select, Store} from '@ngxs/store';
+import {Observable} from 'rxjs';
+import {filter, map, takeUntil, tap} from 'rxjs/operators';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {UserModel} from '@pma/shared/types/user';
+import {FetchOrganizationsLookup, SelectOrganization} from '@core/store/organizations/organizations.actions';
+import {OrganizationLookup} from '@pma/shared/types/organization';
+import {Router} from '@angular/router';
+
+@Component({
+  selector: 'app-admin',
+  templateUrl: './admin.component.html',
+  styleUrls: ['./admin.component.scss']
+})
+export class AdminComponent extends BaseComponent implements OnInit {
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
+  @Select(state => state.organizations.entityLookup) entityLookup$: Observable<OrganizationLookup[]>;
+
+  isEntitiesLoaded = false;
+  entities: OrganizationLookup[];
+
+  search = '';
+  searchResults: OrganizationLookup[] = [];
+  searchResultsCount = 0;
+
+  constructor(private store: Store, private router: Router) {
+    super();
+  }
+
+  ngOnInit(): void {
+    // Fetch organizations for lookup
+    this.store.dispatch(new FetchOrganizationsLookup());
+
+    // Get list of organizations for lookup
+    this.entityLookup$.pipe(
+      filter(Boolean),
+      tap((entities: OrganizationLookup[]) => {
+        this.entities = entities;
+        this.isEntitiesLoaded = true;
+        // console.log('Organizations for lookup:', this.entities.length, this.entities.slice(0,20));
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  lookup() {
+    // Lookup organizations by ID/name, subscriptionID, or user emails
+    this.searchResults = [];
+    this.searchResultsCount = 0;
+
+    if (this.entities && this.search !== '') {
+      const searchCleaned = this.search.toLowerCase();
+      const searchTarget = (e) => [e.id, e.name ? e.name.toLowerCase() : 'unnamed', e.subscriptionId].concat(e.emails).join('|').toLowerCase();
+      this.searchResults = this.entities.filter(e => searchTarget(e).includes(searchCleaned));
+
+      // Show top results
+      this.searchResultsCount = this.searchResults.length;
+      this.searchResults = this.searchResults.slice(0, 10);
+    }
+  }
+
+  useOrganization(organizationId: string) {
+    this.store.dispatch(new SelectOrganization(organizationId));
+    this.router.navigate(['organizations', organizationId]);
+  }
+}

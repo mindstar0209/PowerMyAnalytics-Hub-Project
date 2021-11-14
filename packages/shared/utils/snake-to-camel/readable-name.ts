@@ -11,5 +11,12 @@ export function readableName(s: string): string {
     .replace(/(\b\w)/g, m => m.toUpperCase()) // fix snake case ("_a" to " A")
     .replace(new RegExp('\\b(' + SAVED_WORDS.join('|') + ')\\b', 'ig'), m => m.toUpperCase()) // fix saved words
     .trim(); // Trim if contains spaces around
+}
 
+export function validDBName(s: string): string {
+  if (s.length === 0) {
+    return s;
+  }
+  return s
+    .replace(/[^a-zA-Z0-9-_]/g, '_') // only A-Z a-z 0-9 and underscore are allowed
 }

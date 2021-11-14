@@ -43,7 +43,6 @@ export class ConnectorState {
     let schema;
     try {
       schema = await this.service.getSchema(type);
-      console.log({schema});
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
@@ -58,8 +57,6 @@ export class ConnectorState {
     let schemaInfo;
     try {
       schemaInfo = await this.service.getSchemaInfo(type);
-      console.log({schemaInfo});
-
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

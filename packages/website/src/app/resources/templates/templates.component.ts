@@ -57,9 +57,15 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   filterCategory = 'all';
   filtersCategory: any[] = [
     {name: 'ALL', value: 'all'},
-    {name: 'Advertising', value: 'advertising'},
-    {name: 'Shopping Cart', value: 'shopping'},
-    {name: 'Social Media', value: 'social'}
+    {name: 'Marketing - Advertising', value: 'marketing_advertising'},
+    {name: 'Marketing - SEM', value: 'marketing_sem'},
+    {name: 'Marketing - SEO', value: 'marketing_seo'},
+    {name: 'Marketing - Social Media', value: 'marketing_social'},
+    {name: 'Marketing - Email', value: 'marketing_email'},
+    {name: 'Agency / Client', value: 'agency_client'},
+    {name: 'E-Commerce', value: 'e_commerce'},
+    {name: 'Lead Generation', value: 'lead_generation'},
+    {name: 'Web Analytics', value: 'web_analytics'}
   ];
 
   // Template images
@@ -125,7 +131,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
       (this.filterSearch === '' || [f.title, f.description].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)) &&
       (this.filterConnectorType === '' || f.connectors.indexOf(this.filterConnectorType) > -1) &&
       (this.filterPlatform === 'all' || f.platform === this.filterPlatform) &&
-      (this.filterCategory === 'all' || f.category === this.filterCategory)
+      (this.filterCategory === 'all' || f.categories.includes(this.filterCategory))
     );
   }
 

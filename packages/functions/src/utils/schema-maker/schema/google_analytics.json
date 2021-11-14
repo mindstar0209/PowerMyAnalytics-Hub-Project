@@ -253,5 +253,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "sessionsPerUser",
+    "tables": [
+      "insights"
+    ],
+    "label": "Number of Sessions per User",
+    "description": "The total number of sessions divided by the total number of users.",
+    "formula": "SUM(sessions)/SUM(users)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

@@ -324,7 +324,7 @@ export class ConnectorSchema {
       {
         name: 'year_week',
         label: 'Year Week',
-        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+        formula: `YEARWEEK(${dateColumn})`,
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',

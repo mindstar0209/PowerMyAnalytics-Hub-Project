@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {OutbrainAccount, OutbrainOAuthProvider} from './outbrain.oauth';
@@ -10,6 +10,11 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
 import {accountsService} from '../../services';
+import {readableName, validDBName} from '../../../../shared/utils/snake-to-camel/readable-name';
+import {outbrainCustomMetrics, outbrainFormulas} from './outbrain.config';
+import {Request} from 'express';
+import {BadRequestError} from '../../utils/errors/errors';
+import {ProviderAccountDocument} from '../base/account.document';
 
 export type OutbrainType =
   'campaigns'
@@ -18,6 +23,9 @@ export type OutbrainType =
   | 'performance_platforms'
   | 'performance_geo'
   | 'performance_content';
+
+const outbrainPerformanceTypes: OutbrainType[] = ['performance', 'performance_publishers', 'performance_platforms', 'performance_geo', 'performance_content'];
+const outbrainDimensionsTypes: OutbrainType[] = ['campaigns'];
 
 export interface OutbrainReportDataConfig extends ReportDataConfig {
   type: OutbrainType;
@@ -28,6 +36,7 @@ export interface OutbrainReportDataConfig extends ReportDataConfig {
 export interface OutbrainSubAccount {
   id: string;
   name: string;
+  custom: string[]; // custom conversions
 }
 
 export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOAuthProvider, OutbrainReportDataConfig> {
@@ -38,7 +47,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   firstCronDays = 365;
 
   tablesPriority = ['performance'];
-  dontFetch = new Set<OutbrainType>(['performance_publishers', 'performance_platforms', 'performance_geo']); // no daily data TODO performance_content
+  dontFetch = new Set<OutbrainType>(['performance_publishers', 'performance_platforms', 'performance_geo', 'performance_content']); // no daily data
   dateRangeInvariant = new Set<OutbrainType>(['campaigns']);
 
   tablesJoin = {
@@ -75,22 +84,177 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     templateId: '7066484c-5910-4394-832e-0fba7fb32662'
   };
 
-  reportTypes: OutbrainType[] = ['campaigns', 'performance', 'performance_publishers', 'performance_platforms', 'performance_geo', 'performance_content'];
+  reportTypes: OutbrainType[] = outbrainPerformanceTypes.concat(outbrainDimensionsTypes);
 
   constructor() {
     super('outbrain', new OutbrainOAuthProvider());
     this.init();
   }
 
+  formulas(prefix: string): SchemaItem[] {
+    const currencySemantics = {
+      conceptType: 'METRIC',
+      semanticGroup: 'CURRENCY',
+      semanticType: 'CURRENCY_USD'
+    };
+    const percentSemantics = {
+      conceptType: 'METRIC',
+      semanticGroup: 'NUMERIC',
+      semanticType: 'PERCENT'
+    };
+
+    const validDBPrefix = validDBName(prefix);
+
+    return [
+      {
+        name: `conversionRate${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `Conversion Rate${prefix}`,
+        description: `The average rate of conversions${prefix} from clicks per click.`,
+        dataType: 'NUMBER',
+        formula: `SUM(conversions${validDBPrefix})/SUM(clicks)`,
+        semantics: percentSemantics
+      },
+      {
+        name: `viewConversionRate${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `View Conversion Rate${prefix}`,
+        description: `The average rate of view-through conversions${prefix} per viewable impression..`,
+        dataType: 'NUMBER',
+        formula: `SUM(viewConversions${validDBPrefix})/SUM(clicks)`,
+        semantics: percentSemantics
+      },
+      {
+        name: `averageValue${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `Average Value${prefix}`,
+        description: `The average amount of money reported for conversions${prefix} from clicks.`,
+        dataType: 'NUMBER',
+        formula: `SUM(sumValue${validDBPrefix})/SUM(conversions${validDBPrefix})`,
+        semantics: currencySemantics
+      },
+      {
+        name: `viewAverageValue${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `View Average Value${prefix}`,
+        description: `The average amount of money reported for view-through conversions${prefix}.`,
+        dataType: 'NUMBER',
+        formula: `SUM(viewSumValue${validDBPrefix})/SUM(viewConversions${validDBPrefix})`,
+        semantics: currencySemantics
+      },
+      {
+        name: `totalAverageValue${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `Total Average Value${prefix}`,
+        description: `The average amount of money reported for all conversions${prefix}.`,
+        dataType: 'NUMBER',
+        formula: `SUM(totalSumValue${validDBPrefix})/SUM(totalConversions${validDBPrefix})`,
+        semantics: currencySemantics
+      },
+      {
+        name: `cpa${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `CPA${prefix}`,
+        description: `The average CPA (Cost Per Acquisition) calculated for conversions${prefix} from clicks.`,
+        dataType: 'NUMBER',
+        formula: `SUM(spend)/SUM(conversions${validDBPrefix})`,
+        semantics: currencySemantics
+      },
+      {
+        name: `totalCpa${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `Total CPA${prefix}`,
+        description: `The average CPA (Cost Per Acquisition) calculated for all conversions${prefix}.`,
+        dataType: 'NUMBER',
+        formula: `SUM(spend)/SUM(totalConversions${validDBPrefix})`,
+        semantics: currencySemantics
+      },
+      {
+        name: `roas${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `ROAS${prefix}`,
+        description: `The ROAS${prefix}, determined by Sum Value${prefix} divided by Spend.`,
+        dataType: 'NUMBER',
+        formula: `SUM(sumValue${validDBPrefix})/SUM(spend)`,
+        semantics: currencySemantics
+      },
+      {
+        name: `total_roas${validDBPrefix}`,
+        tables: outbrainPerformanceTypes,
+        label: `Total ROAS${prefix}`,
+        description: `The Total ROAS${prefix}, determined by Total Sum Value${prefix} divided by Spend.`,
+        dataType: 'NUMBER',
+        formula: `SUM(totalSumValue${validDBPrefix})/SUM(spend)`,
+        semantics: currencySemantics
+      }
+    ];
+  }
+
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    let schema = await super.schema(req, forceAdmin);
+
+    // Add native formulas
+    schema = schema.concat(this.formulas(''));
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts: OutbrainSubAccount[] = (req as any).accountSnapshot.get('marketers') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these outbrain marketers');
+      }
+
+      accounts.forEach((account: OutbrainSubAccount) => {
+        if (account.custom) {
+          account.custom.forEach(convName => {
+            const convDBName = validDBName(convName);
+
+            outbrainCustomMetrics.forEach(key => {
+              schema.push({
+                name: `${key}_${convDBName}`,
+                tables: outbrainPerformanceTypes,
+                label: `${readableName(key)} ${convName}`,
+                description: `${readableName(key)} ${convName}`,
+                dataType: 'NUMBER',
+                dependencies: ['custom'],
+                semantics: {
+                  conceptType: 'METRIC',
+                  semanticGroup: 'NUMERIC',
+                  semanticType: 'NUMBER'
+                }
+              });
+            });
+
+            // add custom formulas
+            schema = schema.concat(this.formulas(` ${convName}`));
+          });
+        }
+      });
+    }
+
+    this.fixSchemaCurrency(schema, req);
+
+    return schema;
+  }
+
   async marketers(token: Token): Promise<OutbrainSubAccount[]> {
     const req = await this.provider.request('marketers', token, 'marketers');
     const marketers = req.data.marketers;
 
-    return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
+    return await Promise.all(marketers.filter((marketer: any) => marketer.enabled).map(async (marketer: any) => {
+      // Build custom conversions for account
+      const customConversionsArray = (await this.provider.request(`marketers/${marketer.id}/conversionEvents`, token, 'customConversions')).data.conversionEvents;
+      const customConversions = (customConversionsArray || []).map((c: any) => c.name);
+
+      return {
         id: marketer.id,
-        name: marketer.name
-      })
-    );
+        name: marketer.name,
+        custom: customConversions
+      };
+    }));
   }
 
   getConfigName(account: OutbrainAccount, config: any) {
@@ -116,64 +280,84 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     }];
   }
 
-  // TODO add formulas
-  buildData(res: any[], type: string, startDate: string) {
-    // build includeConversionDetails metrics
-    // res.forEach(campaign => {
-    //   campaign.results.forEach((datum: any) => {
-    //     datum.metrics.conversionMetrics.forEach((conv: any) => {
-    //       const convName = conv.name.replace(' ', '_');
-    //       delete conv.name;
-    //
-    //       Object.entries(conv).forEach(([k, v]) => {
-    //         datum.metrics[`${convName}_${k}`] = v;
-    //       });
-    //     });
-    //     delete datum.metrics.conversionMetrics;
-    //   });
-    // });
+  buildConversionMetricsByCampaigns(res: any[]) {
+    res.forEach(campaign => {
+      this.buildConversionMetrics(campaign.results);
+    });
+  }
 
+  buildConversionMetrics(res: any[]) {
+    res.forEach(datum => {
+      if (datum.metrics.conversionMetrics) { // when no conversion there is no conversionMetrics entry
+        const custom: Dictionary = {};
+
+        datum.metrics.conversionMetrics.forEach((conv: any) => {
+          const convDBName = validDBName(conv.name);
+
+          outbrainCustomMetrics.forEach(key => {
+            const value = conv[key];
+            if (value !== 0) { // in custom store only valuable data
+              custom[`${key}_${convDBName}`] = value;
+            }
+          });
+        });
+
+        datum.metrics.custom = JSON.stringify(custom);
+        delete datum.metrics.conversionMetrics;
+      }
+    });
+  }
+
+  buildData(res: any[], type: string, startDate: string) {
     // build data
+    let report: any[] = [];
     switch (type) {
       case 'performance':
-        return res.map(campaign => {
+        this.buildConversionMetricsByCampaigns(res);
+
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
-            delete datum.metrics.conversionMetrics;
             return {
               date: datum.metadata.id,
               campaign_id: campaign.campaignId,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_publishers':
-        return res.map(campaign => {
+        this.buildConversionMetricsByCampaigns(res);
+
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
-            delete datum.metrics.conversionMetrics;
             return {
               date: startDate,
               publisher: datum.metadata,
               campaign_id: campaign.campaignId,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_platforms':
-        return res.map(campaign => {
+        this.buildConversionMetricsByCampaigns(res);
+
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
-            delete datum.metrics.conversionMetrics;
             return {
               date: startDate,
               platform: datum.metadata.platform,
               campaign_id: campaign.campaignId,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_geo':
-        return res.map(campaign => {
+        this.buildConversionMetricsByCampaigns(res);
+
+        report = res.map(campaign => {
           return campaign.results.map((datum: any) => {
-            delete datum.metrics.conversionMetrics;
             return {
               date: startDate,
               region_code: datum.metadata.code,
@@ -182,21 +366,33 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
               country_name: datum.metadata.countryName,
               campaign_id: campaign.campaignId,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
       case 'performance_content':
-        return res.map((datum: any) => {
+        this.buildConversionMetrics(res);
+
+        report = res.map((datum: any) => {
           delete datum.metadata.imageMetadata;
-          delete datum.metrics.conversionMetrics;
           return {
             date: startDate,
             promoted_link: datum.metadata,
             campaign_id: datum.metadata.campaignId,
             ...datum.metrics
-          }
+          };
         }).reduce((a: any, b: any) => a.concat(b), []);
+        break;
     }
+
+    // remove formula fields from results
+    report.forEach(datum => {
+      outbrainFormulas.forEach(f => {
+        delete datum[f];
+      });
+    });
+
+    return report;
   }
 
   async reportData(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig): Promise<DataResponse> {
@@ -221,12 +417,11 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         res = req.data;
 
         report = res.campaigns.map((datum: any) => {
-          // TODO full destination URLs are in the Promotion Link level
           const utm: any = {};
           const destination_url = datum.suffixTrackingCode ? datum.suffixTrackingCode : null;
           // destinationUrl not always contains utm data. utm_source is required
           if (destination_url && destination_url.indexOf('utm_source') > -1) {
-            const params = new url.URLSearchParams(url.parse('https://powermyanalytics.com?' + destination_url).query || undefined);
+            const params = new url.URLSearchParams(url.parse('https://powermyanalytics.com/?' + destination_url).query || undefined); // pma prefix is a hack because prefixTrackingCode is not working, full destination URLs are in the Promotion Link level.
             utm.source = params.get('utm_source');
             utm.medium = params.get('utm_medium');
             utm.campaign = params.get('utm_campaign');
@@ -306,6 +501,19 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument, config?: any) {
+    // Expand custom conversions fields
+    return data.map(datum => {
+      if (datum.custom) {
+        const expanded: any = JSON.parse(datum.custom);
+
+        return {...datum, ...expanded};
+      }
+
+      return datum;
+    });
   }
 
   queries(account: OutbrainAccount) {

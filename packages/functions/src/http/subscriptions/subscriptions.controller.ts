@@ -274,8 +274,24 @@ export class SubscriptionsController {
     }
 
     console.log('Subscription reactivate request:', billing.subscriptionId, updateBody, statusNew);
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: req.organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho-reactivate',
+      payload: JSON.stringify(updateBody)
+    });
+
     const {subscription} = await subscriptionService.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
+
     console.log('Subscription reactivate response:', subscription);
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: req.organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'from-zoho-reactivate',
+      payload: JSON.stringify(subscription)
+    });
 
     await organizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
     res.status(201).send('');

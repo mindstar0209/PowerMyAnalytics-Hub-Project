@@ -55,10 +55,11 @@ export type LinkedInAdsType =
   | 'geo_resolver_county'
   | 'functions'
   | 'industries'
-  | 'seniorities';
+  | 'seniorities'
+  | 'titles';
 const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_county_campaigns', 'member_company_campaigns'];
-const linkedInAdsDictionaryTypes: LinkedInAdsType[] = ['functions', 'industries', 'seniorities'];
+const linkedInAdsDictionaryTypes: LinkedInAdsType[] = ['functions', 'industries', 'seniorities', 'titles'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
   type: LinkedInAdsType;
@@ -110,6 +111,10 @@ const senioritiesJoin = {
   keys: ['member_seniority_id']
 };
 
+const titlesJoin = {
+  keys: ['member_job_title_id']
+};
+
 export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedInOAuthProvider, LinkedInAdsReportDataConfig> {
   title = 'LinkedIn Ads';
 
@@ -141,7 +146,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     member_county_campaigns: Infinity,
     member_company_campaigns: Infinity,
   };
-  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county']);
+  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities', 'titles', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county']);
 
   tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company']; // Non-Demographic tables first
   tablesJoin = {
@@ -172,6 +177,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       campaigns_dimensions: campaignsDimensionsJoin
     },
     member_job_title_campaigns: {
+      titles: titlesJoin,
       campaigns_dimensions: campaignsDimensionsJoin
     },
     member_job_function_campaigns: {
@@ -213,6 +219,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     },
     member_job_function: {
       functions: functionsJoin
+    },
+    member_job_title: {
+      titles: titlesJoin
     }
   };
 
@@ -560,9 +569,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         break;
 
       case 'company':
-      // error 'too much data' in MEMBER_JOB_TITLE
-      case 'member_job_title': // not using cachedMethod on 'titles' because there are more then 22,000 with pagination of 50
-      case 'member_job_title_campaigns':
         req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValues*~(name))))'
@@ -589,8 +595,30 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             ...datum
           };
         });
-        break;
 
+        break;
+      case 'member_job_title':
+      case 'member_job_title_campaigns':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+        });
+        res = req.elements;
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          datum[`${typeCampaigns || type}_id`] = datum.pivotValues[0].split(':')[3];
+
+          delete datum.dateRange;
+          delete datum.pivotValues;
+
+          return {
+            date,
+            ...datum
+          };
+        });
+
+        break;
       case 'member_industry':
       case 'member_seniority':
       case 'member_job_function':
@@ -759,6 +787,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'functions':
       case 'industries':
       case 'seniorities':
+      case 'titles':
         const dictionary = await this.provider.dictionary(account.token, config.type);
         return new DataResponse(Object.entries(dictionary).map(([k, v]) => {
           const type = LinkedInAdsReverseDictionary[config.type];
@@ -907,7 +936,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 if (entity) {
                   const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
                   const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
-                  datum.creative_name = videosMap[c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost].name;
+                  const videoURN = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost;
+                  datum.creative_name = videosMap[videoURN] ? videosMap[videoURN].name : null;
                   datum.title = title;
                   datum.text = entityInfo.shareCommentary.text;
 
@@ -979,6 +1009,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
                 break;
               case 'UNSUPPORTED': // weird. unsupported but with status active.
+              case 'SPONSORED_UPDATE_EVENT':
                 break; // no data in the creative
               default:
                 // 9 types of ads

@@ -13,6 +13,19 @@
     }
   },
   {
+    "name": "cost_per_unique_generate_lead",
+    "tables": [
+      "ads"
+    ],
+    "label": "Cost per Unique Generate Lead",
+    "formula": "SUM(spend)/SUM(sales_lead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
     "name": "real_time_app_install_cost",
     "tables": [
       "ads"
@@ -32,6 +45,20 @@
     ],
     "label": "Value per Generate Lead",
     "formula": "SUM(total_sales_lead_value)/SUM(total_sales_lead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "sales_lead_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "Generate Lead Rate",
+    "formula": "SUM(sales_lead)/SUM(app_install)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

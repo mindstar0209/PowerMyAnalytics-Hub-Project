@@ -1,12 +1,12 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, StreamOrganizationDirect, RemoveOrganizationDirect, FetchOrganizationsLookup, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
-import {Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
+import {Observable, of, Subject} from 'rxjs';
+import {catchError, distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {OrganizationModel} from '@pma/shared/types/organization';
+import {OrganizationLookup, OrganizationModel} from '@pma/shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
@@ -28,6 +28,8 @@ export interface OrganizationTransactionsStateModel {
 export interface OrganizationsStateModel {
   isInitialized: boolean;
   entities: Dictionary<OrganizationModel>;
+  entityDirect: OrganizationModel; // Allow admins to act as a specfic organization
+  entityLookup: OrganizationLookup[];
   selectedId: string;
   billingUrl: string;
   invoices: OrganizationsInvoicesStateModel;
@@ -37,6 +39,8 @@ export interface OrganizationsStateModel {
 const initialState: OrganizationsStateModel = {
   isInitialized: false,
   entities: undefined,
+  entityDirect: undefined,
+  entityLookup: undefined,
   selectedId: undefined,
   billingUrl: undefined,
   invoices: {
@@ -57,6 +61,7 @@ const initialState: OrganizationsStateModel = {
   defaults: initialState
 })
 export class OrganizationsState implements NgxsOnInit {
+  static organizationSelectedChanged = new Subject<void>();
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   constructor(private service: OrganizationsService, private store: Store, private httpErrorsService: HttpErrorsService) {
@@ -69,7 +74,11 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Selector()
   static selected(state: OrganizationsStateModel) {
-    return (state && state.entities) ? state.entities[state.selectedId] : undefined;
+    if (state && state.entityDirect) {
+      return state.entityDirect;
+    } else {
+      return (state && state.entities) ? state.entities[state.selectedId] : undefined;
+    }
   }
 
   /**
@@ -85,6 +94,8 @@ export class OrganizationsState implements NgxsOnInit {
         return 1;
       } else if (a.billing.isActive && !b.billing.isActive) {
         return -1;
+      } else if (!a.name || !b.name) {
+        return Number(Boolean(a.name)) - Number(Boolean(b.name));
       } else {
         return (a.name.toLowerCase() < b.name.toLowerCase()) ? -1 : (a.name.toLowerCase() > b.name.toLowerCase()) ? 1 : 0;
       }
@@ -138,9 +149,14 @@ export class OrganizationsState implements NgxsOnInit {
             entities
           }));
 
-        // If no organization is selected then select an organization immediately. This is necessary for routes outside of 'organization'
+        // A new user does not belong to any organization for a moment
+        if (Object.keys(entities).length === 0) {
+          console.log('User does not belong to any hub');
+        }
+
+        // If no organization is selected then select an organization immediately
         const {selectedId} = getState();
-        if (!selectedId) {
+        if (!selectedId && entities && Object.keys(entities).length > 0) {
           let organizationId = getFirstKey(entities);
 
           const user = this.store.snapshot().auth.user;
@@ -148,7 +164,7 @@ export class OrganizationsState implements NgxsOnInit {
             organizationId = user.settings.defaultOrganization;
           }
 
-          // console.log('Choose organization in StreamOrganizations action:', organizationId, user);
+          // console.log('Select organization in StreamOrganizations:', organizationId);
           dispatch(new SelectOrganization(organizationId));
         }
       }),
@@ -157,18 +173,80 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
+   * Stream the direct organization
+   */
+  @Action(StreamOrganizationDirect)
+  streamDirect({dispatch, patchState}: StateContext<OrganizationsStateModel>, {id}: StreamOrganizationDirect) {
+    return this.service.getOrganizationDirect(id).pipe(
+        tap(organization => patchState({entityDirect: organization})),
+        catchError(e => dispatch(new DisplayError(e))),
+        takeUntil(OrganizationsState.organizationSelectedChanged)
+     );
+  }
+
+  /**
+   * Remove the direct organization
+   */
+  @Action(RemoveOrganizationDirect)
+  removeOrganizationDirect({dispatch, patchState}: StateContext<OrganizationsStateModel>) {
+    patchState({entityDirect: undefined});
+  }
+
+  /**
+   * Get organization lookup
+   */
+  @Action(FetchOrganizationsLookup)
+  async fetchOrganizationsLookup({getState, dispatch, patchState}: StateContext<OrganizationsStateModel>) {
+    const lookup = getState().entityLookup;
+    if (!lookup) {
+      try {
+        const list = await this.service.getListLookup();
+        patchState({entityLookup: list});
+      } catch (e) {
+        dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+      }
+    }
+  }
+
+  /**
    * Select the current working organization
    * @param patchState - patch state
    * @param selectedId - selected organization id
    */
   @Action(SelectOrganization)
-  select({patchState}: StateContext<OrganizationsStateModel>, {selectedId}: SelectOrganization) {
-    return patchState({
-      selectedId,
-      billingUrl: undefined,
-      invoices: initialState.invoices,
-      transactions: initialState.transactions
-    });
+  select({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {selectedId}: SelectOrganization) {
+    const {entities, entityDirect} = getState();
+    console.log('SelectOrganization:', selectedId, entityDirect ? entityDirect.id : null);
+
+    if (entities && Object.keys(entities).indexOf(selectedId) > -1) {
+      // Selected one of the user's organization
+      OrganizationsState.organizationSelectedChanged.next();
+
+      return patchState({
+        selectedId,
+        billingUrl: undefined,
+        invoices: initialState.invoices,
+        transactions: initialState.transactions
+      });
+    } else {
+      // Selected an organization directly by an administrator
+      const user = this.store.snapshot().auth.user;
+
+      if (user && user.isAdmin && (!entityDirect || entityDirect.id !== selectedId)) {
+        console.log('SelectOrganization direct, get entity:', selectedId);
+        OrganizationsState.organizationSelectedChanged.next();
+        dispatch(new StreamOrganizationDirect(selectedId));
+
+        // Do not set selectedId becuase it is not a key of entities
+        return patchState({
+          billingUrl: undefined,
+          invoices: initialState.invoices,
+          transactions: initialState.transactions
+        });
+      } else {
+        return null;
+      }
+    }
   }
 
   /**

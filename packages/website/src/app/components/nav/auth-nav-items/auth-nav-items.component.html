@@ -51,7 +51,7 @@
 
         <!-- Organization list, allow organization switching -->
         <ng-container *ngIf="organizations$ | async as organizations">
-          <ng-container *ngIf="organizations.length > 1">
+          <ng-container *ngIf="organizations.length > 1 || isAdmin">
             <div class="nav-divider">{{ t('group.switchHub') }}</div>
             <button mat-menu-item class="nav-item-hub-switch" *ngFor="let organization of organizations"
                     (click)="switchOrganization(organization)">

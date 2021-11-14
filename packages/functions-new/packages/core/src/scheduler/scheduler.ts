@@ -340,8 +340,8 @@ export abstract class Scheduler {
     // Handle running tasks and timeouts
     for (const [k, task] of runningTasks) {
       if (Date.now() - task.time > 10 * 60 * 1000) {
-        update[`${k}.state`] = 'failed';
-        update[`${k}.lastError`] = 'Timeout';
+        update[`${k}/state`] = 'failed';
+        update[`${k}/lastError`] = 'Timeout';
 
         runningTasksCount--;
       } else {
@@ -364,8 +364,8 @@ export abstract class Scheduler {
         this.localPreRun(task, management);
         await this.preRun(task);
         // Initiate task running
-        update[`${k}.state`] = 'running';
-        update[`${k}.time`] = Date.now();
+        update[`${k}/state`] = 'running';
+        update[`${k}/time`] = Date.now();
       }
     }
 

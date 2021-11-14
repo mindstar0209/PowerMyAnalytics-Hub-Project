@@ -17,6 +17,7 @@ admin.initializeApp({
   storageBucket: `${PROJECT_ID}.appspot.com`
 });
 
+console.log('THIS SHOULDN\'T RUN DURING TESTING');
 
 export const defaultBucket = admin.storage().bucket();
 

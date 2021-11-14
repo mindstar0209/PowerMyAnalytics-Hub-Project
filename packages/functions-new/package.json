@@ -4,7 +4,8 @@
   "scripts": {
     "lint": "eslint packages",
     "lint!": "eslint packages --fix",
-    "test:circular": "madge --circular lib"
+    "test:circular": "madge --circular lib",
+    "firebase:emulator:database": "firebase emulators:start --only database"
   },
   "private": true,
   "workspaces": [
@@ -22,7 +23,6 @@
     "@typescript-eslint/parser": "^4.33.0",
     "eslint": "^7.32.0",
     "eslint-plugin-import": "^2.24.2",
-    "firebase-mock": "^2.3.2",
     "jest": "^27.2.4",
     "madge": "^5.0.1",
     "ts-jest": "^27.0.5",

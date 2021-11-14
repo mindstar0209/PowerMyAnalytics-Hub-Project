@@ -19,12 +19,16 @@ import {Change, EventContext} from 'firebase-functions';
 export abstract class Scheduler {
   period = 60; // minutes between creating new tasks
 
-  readonly ref: admin.database.Reference = admin.database().ref().child('scheduler').child(this.path);
+  readonly ref: admin.database.Reference = this.dbRef();
   readonly queueRef: admin.database.Reference = this.ref.child('queue');
   readonly trackerRef: admin.database.Reference = this.ref.child('tracker');
   readonly manageRef: admin.database.Reference = this.ref.child('management');
 
   protected constructor(public path: string) {
+  }
+
+  protected dbRef() {
+    return admin.database().ref().child('scheduler').child(this.path);
   }
 
   // Can we currently run a given task?
@@ -36,13 +40,13 @@ export abstract class Scheduler {
   }
 
   // What should happen before a task is executed, to lock other tasks from getting in
-  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+  async preRun(task: Task): Promise<void> {
   }
 
   abstract run(task: Task, snapshot: DocumentSnapshot): Promise<Task[]>;
 
   // What should happen after a task is executed, to free other tasks from getting in
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null): Promise<Task[]> {
+  async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
     // Delete the current task, and run the following additional tasks
     return [];
   }
@@ -137,7 +141,7 @@ export abstract class Scheduler {
     // TODO update job log, job time if this is done?
 
 
-    const tasks = await this.postRun(task, this.manageRef.child(task.type), tracker);
+    const tasks = await this.postRun(task, tracker);
 
     // If tracker is empty, and no more tasks are needed, the job is complete
     if (!tracker && tasks.length === 0) {
@@ -318,6 +322,59 @@ export abstract class Scheduler {
     }
   }
 
+  async queueChanged(snapshot: DataSnapshot) {
+    if (!snapshot.exists()) {
+      // TODO make sure this kills the function
+      throw new Error('Queue is empty');
+    }
+    const tasks = Object.entries<Task>(snapshot.val());
+
+    const managementSnapshot = await this.manageRef.get();
+    const management = managementSnapshot.exists() ? managementSnapshot.val() : {};
+
+    const update: Dictionary = {};
+
+    const runningTasks = tasks.filter(([k, task]) => task.state === 'running');
+    let runningTasksCount = runningTasks.length;
+
+    // Handle running tasks and timeouts
+    for (const [k, task] of runningTasks) {
+      if (Date.now() - task.time > 10 * 60 * 1000) {
+        update[`${k}.state`] = 'failed';
+        update[`${k}.lastError`] = 'Timeout';
+
+        runningTasksCount--;
+      } else {
+        this.localPreRun(task, management, true);
+      }
+    }
+
+    for (const [k, task] of tasks) {
+      if (runningTasksCount >= 100) {
+        break;
+      }
+
+      if (task.state) {
+        continue;
+      }
+
+      const canRun = await this.canRun(task, management);
+      if (canRun) {
+        runningTasksCount++;
+        this.localPreRun(task, management);
+        await this.preRun(task);
+        // Initiate task running
+        update[`${k}.state`] = 'running';
+        update[`${k}.time`] = Date.now();
+      }
+    }
+
+    // Batch update all tasks to be running
+    if (Object.keys(update).length > 0) {
+      await this.queueRef.update(update);
+    }
+  }
+
   async manageQueue() {
     let lock = false; // Lock to prevent simultaneous updates when queue changes
     this.queueRef.on('value', async (snapshot) => {
@@ -325,57 +382,7 @@ export abstract class Scheduler {
         return;
       }
       lock = true;
-
-      if (!snapshot.exists()) {
-        // TODO make sure this kills the function
-        throw new Error('Queue is empty');
-      }
-      const tasks = Object.entries<Task>(snapshot.val());
-
-      const managementSnapshot = await this.manageRef.get();
-      const management = managementSnapshot.exists() ? managementSnapshot.val() : {};
-
-      const update: Dictionary = {};
-
-      const runningTasks = tasks.filter(([k, task]) => task.state === 'running');
-      let runningTasksCount = runningTasks.length;
-
-      // Handle running tasks and timeouts
-      for (const [k, task] of runningTasks) {
-        if (Date.now() - task.time > 10 * 60 * 1000) {
-          update[`${k}.state`] = 'failed';
-          update[`${k}.lastError`] = 'Timeout';
-
-          runningTasksCount--;
-        } else {
-          this.localPreRun(task, management, true);
-        }
-      }
-
-      for (const [k, task] of tasks) {
-        if (runningTasksCount >= 100) {
-          break;
-        }
-
-        if (task.state) {
-          continue;
-        }
-
-        const canRun = await this.canRun(task, management);
-        if (canRun) {
-          runningTasksCount++;
-          this.localPreRun(task, management);
-          await this.preRun(task, this.manageRef);
-          // Initiate task running
-          update[`${k}.state`] = 'running';
-          update[`${k}.time`] = Date.now();
-        }
-      }
-
-      // Batch update all tasks to be running
-      if (Object.keys(update).length > 0) {
-        await this.queueRef.update(update);
-      }
+      await this.queueChanged(snapshot as any);
       lock = false;
     });
   }

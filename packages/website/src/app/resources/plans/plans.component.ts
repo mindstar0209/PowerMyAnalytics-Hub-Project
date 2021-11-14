@@ -436,7 +436,8 @@ export class PlansComponent extends BaseComponent implements OnInit {
     };
 
     if (this.pricing) {
-      const estimates = calculateBillingEstimate(estimateInput, this.pricing);
+      // Exclude Enterprise from estimates
+      const estimates = calculateBillingEstimate(estimateInput, this.pricing).filter(e => e.planCode !== 'ENT');
       // console.log('Estimates raw:', estimates);
 
       // Transform each plan estimate into a single row to compare cost of different plans

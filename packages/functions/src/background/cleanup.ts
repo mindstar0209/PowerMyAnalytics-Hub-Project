@@ -13,7 +13,7 @@ export class CleanupCron {
         maxResults: 1000,
         autoPaginate: true
       });
-      if (files.length === 0) {
+      if (files.length <= 1) {
         break;
       }
       startOffset = files[files.length - 1].name;

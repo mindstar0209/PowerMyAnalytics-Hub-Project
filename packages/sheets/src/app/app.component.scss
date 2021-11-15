@@ -1,0 +1,125 @@
+
+/* Expansion panels */
+
+.mat-expansion-panel-header-description {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 43%;
+  position: absolute;
+  right: 7%;
+  font-size: 12px;
+}
+
+.panel-border {
+  border: 1px solid black;
+}
+
+/* Pane header */
+
+.toolbar-hidden {
+  height: 0px !important;
+}
+
+.logo-image {
+  height: 42px;
+  margin: 6px;
+}
+
+.api-key-input {
+  position: relative;
+  top: 0px;
+  width: 65px;
+  padding: 6px !important;
+  padding-bottom: 0px !important;
+  border-radius: 4px;
+}
+
+.pane-header {
+  background-color: rgba(0,0,0,.87);
+  height: 70px;
+}
+
+.pane-header-admin {
+  background-color: rgba(0,0,0,.87);
+  height: 55px;
+}
+
+/* Reports list */
+
+.report-header {
+  position: relative;
+  top: 2px;
+  font-size: 16px;
+  font-weight: bold;
+  color: black;
+}
+
+.report-header-template {
+  font-size: 16px;
+  font-weight: normal;
+  color: black;
+}
+
+.report-list {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.report-list-item {
+  margin-bottom: 6px !important;
+}
+
+.report-list-error {
+  position: relative;
+  top: 5px;
+  left: 5px;
+}
+
+.report-preview {
+  margin-top: 16px;
+}
+
+.report-name {
+  font-style: italic;
+}
+
+.report-name-input {
+  background-color: white;
+  width: 110px;
+  padding: 10px 10px 0px 10px;
+  margin-left: 10px;
+  border-radius: 6px;
+}
+
+.report-create-update {
+  margin-top: 30px;
+}
+
+#menuReport {
+  height: 250px !important;
+}
+
+/* Plain text */
+
+.message {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+ul {
+  margin-top: 0px;
+  margin-bottom: 0px;
+}
+
+li {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+/* Remove extra space around form field */
+
+::ng-deep .api-key-input .mat-form-field-infix {
+  padding-top: 0px !important;
+}

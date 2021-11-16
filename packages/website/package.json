@@ -30,7 +30,7 @@
     "@ngxs/form-plugin": "^3.7.1",
     "@ngxs/router-plugin": "^3.7.1",
     "@ngxs/store": "^3.7.1",
-    "@pma/shared": "file:../shared",
+    "@pma/shared": "workspace:*",
     "ag-grid-angular": "^25.3.0",
     "ag-grid-community": "^25.3.0",
     "core-js": "^3.8.1",

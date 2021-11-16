@@ -55,10 +55,7 @@ import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatCardModule} from '@angular/material/card';
 import {MatRadioModule} from '@angular/material/radio';
 
-import {FaIconLibrary, FontAwesomeModule} from '@fortawesome/angular-fontawesome';
-import {faFacebookF} from '@fortawesome/free-brands-svg-icons/faFacebookF';
-import {faLinkedinIn} from '@fortawesome/free-brands-svg-icons/faLinkedinIn';
-import {faTwitter} from '@fortawesome/free-brands-svg-icons/faTwitter';
+
 import {MatCheckboxModule} from '@angular/material/checkbox';
 
 
@@ -102,7 +99,6 @@ const sharedComponents = [
   exports: [
     ...sharedPipes,
     ...sharedComponents,
-    FontAwesomeModule,
     MatIconModule,
     PageTitleComponent,
     PageHeaderComponent,
@@ -115,7 +111,6 @@ const sharedComponents = [
     NgxsModule.forFeature([LogsState]),
     FormsModule,
     ReactiveFormsModule,
-    FontAwesomeModule,
     BackfillMenuModule,
     MatDialogModule,
     MatButtonModule,
@@ -144,13 +139,4 @@ const sharedComponents = [
   ]
 })
 export class SharedModule {
-  constructor(library: FaIconLibrary) {
-    const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
-    // const lightIcons = [falChevronDown, falChevronLeft, falChevronRight, faTimes];
-    // const regularIcons = [faSearch];
-    // const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-    //   faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown, faTimesCircle, faBolt];
-
-    library.addIcons(...flatten([brandIcons]));
-  }
 }

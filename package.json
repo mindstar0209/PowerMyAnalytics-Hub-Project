@@ -1,11 +1,11 @@
 {
   "name": "@pma/root",
-  "scripts": {
-    "bootstrap": "lerna bootstrap",
-    "link": "lerna link"
-  },
   "private": true,
-  "devDependencies": {
-    "lerna": "^3.22.1"
+  "workspaces": [
+    "packages/**"
+  ],
+  "engines": {
+    "node": "16",
+    "npm": "8"
   }
 }

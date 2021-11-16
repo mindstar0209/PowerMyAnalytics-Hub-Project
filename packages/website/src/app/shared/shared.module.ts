@@ -60,35 +60,7 @@ import {faFacebookF} from '@fortawesome/free-brands-svg-icons/faFacebookF';
 import {faLinkedinIn} from '@fortawesome/free-brands-svg-icons/faLinkedinIn';
 import {faTwitter} from '@fortawesome/free-brands-svg-icons/faTwitter';
 import {MatCheckboxModule} from '@angular/material/checkbox';
-/*
-import {faChevronDown as falChevronDown} from '@fortawesome/pro-light-svg-icons/faChevronDown';
-import {faChevronLeft as falChevronLeft} from '@fortawesome/pro-light-svg-icons/faChevronLeft';
-import {faChevronRight as falChevronRight} from '@fortawesome/pro-light-svg-icons/faChevronRight';
-import {faTimes} from '@fortawesome/pro-light-svg-icons/faTimes';
-import {faSearch} from '@fortawesome/pro-regular-svg-icons/faSearch';
-import {faCog} from '@fortawesome/pro-solid-svg-icons/faCog';
-import {faEdit} from '@fortawesome/pro-solid-svg-icons/faEdit';
-import {faInbox} from '@fortawesome/pro-solid-svg-icons/faInbox';
-import {faPrintSearch} from '@fortawesome/pro-solid-svg-icons/faPrintSearch';
-import {faTrash} from '@fortawesome/pro-solid-svg-icons/faTrash';
-import {faPlus} from '@fortawesome/pro-solid-svg-icons/faPlus';
-import {faCaretDown} from '@fortawesome/pro-solid-svg-icons/faCaretDown';
-import {faCheckCircle} from '@fortawesome/pro-solid-svg-icons/faCheckCircle';
-import {faInfoCircle} from '@fortawesome/pro-solid-svg-icons/faInfoCircle';
-import {faEye} from '@fortawesome/pro-solid-svg-icons/faEye';
-import {faExclamationTriangle} from '@fortawesome/pro-solid-svg-icons/faExclamationTriangle';
-import {faArrowCircleLeft} from '@fortawesome/pro-solid-svg-icons/faArrowCircleLeft';
-import {faSignOut} from '@fortawesome/pro-solid-svg-icons/faSignOut';
-import {faUserCircle} from '@fortawesome/pro-solid-svg-icons/faUserCircle';
-import {faClock} from '@fortawesome/pro-solid-svg-icons/faClock';
-import {faDatabase} from '@fortawesome/pro-solid-svg-icons/faDatabase';
-import {faTimesSquare} from '@fortawesome/pro-solid-svg-icons/faTimesSquare';
-import {faCloudUpload} from '@fortawesome/pro-solid-svg-icons/faCloudUpload';
-import {faMinus} from '@fortawesome/pro-solid-svg-icons/faMinus';
-import {faSyncAlt} from '@fortawesome/pro-solid-svg-icons/faSyncAlt';
-import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
-import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
-*/
+
 
 const sharedPipes = [
   UserPipe,

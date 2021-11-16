@@ -1,5 +1,6 @@
 {
   "name": "@pma/functions",
+  "version": "0.0.0",
   "scripts": {
     "lint": "eslint src",
     "lint!": "eslint src --fix",
@@ -19,7 +20,8 @@
     "deploy": "firebase deploy --except=functions"
   },
   "engines": {
-    "node": "12"
+    "node": "16",
+    "npm": "8"
   },
   "main": "lib/functions/src/index.js",
   "dependencies": {

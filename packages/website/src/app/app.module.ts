@@ -22,7 +22,6 @@ import {GetStartedComponent} from './components/get-started/get-started.componen
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {ServiceWorkerModule} from '@angular/service-worker';
 import {environment} from '../environments/environment';
-import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
 import {NavSideComponent} from './components/nav-side/nav-side.component';
 import {MatSidenavModule} from '@angular/material/sidenav';
 import {MatListModule} from '@angular/material/list';
@@ -55,7 +54,6 @@ import {MatListModule} from '@angular/material/list';
     MatTooltipModule,
     ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
     ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
-    FontAwesomeModule,
     MatSidenavModule,
     MatListModule
   ],

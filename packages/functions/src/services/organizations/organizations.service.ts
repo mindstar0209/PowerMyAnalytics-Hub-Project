@@ -115,7 +115,7 @@ export class OrganizationsService {
         updateObj[`connections.${accountId}.usageNames.${type}.${k}`] = name;
       }
       // TODO remove the above usage updated on each connection level. Only keep org level
-      updateObj[`usage.${type}.${accountId}.${k}`] = {date, name, isActive: true};
+      updateObj[`usage.${type}.${accountId}.${k}`] = {date, name: (name === undefined) ? null : name, isActive: true};
     });
 
     const ref = this.organizationRef(id);

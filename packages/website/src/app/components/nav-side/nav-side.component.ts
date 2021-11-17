@@ -23,7 +23,7 @@ export class NavSideComponent implements OnInit {
   isAdmin = false;
   menuGroups: NavItemGroup[] = [];
 
-  socials: Array<{ icon: unknown, href: string }> = [
+  socials: Array<{ icon: string, href: string }> = [
     {icon: 'linkedin-in', href: 'https://www.linkedin.com/company/power-my-analytics/'},
     {icon: 'twitter', href: 'https://twitter.com/ShowMeROI'},
     {icon: 'facebook-f', href: 'https://www.facebook.com/PowerMyAnalytics/'},

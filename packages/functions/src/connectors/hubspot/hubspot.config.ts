@@ -23,8 +23,7 @@ export const HubspotPropertiesTypes: TypedDictionary<HubSpotType, string> = {
   contacts: 'v1',
   deals: 'v1',
   companies: 'v1',
-  tickets: 'v2',
-  line_items: 'v2'
+  tickets: 'v2'
 };
 
 export const HubspotPropertiesIdPref: TypedDictionary<HubSpotType, string> = {

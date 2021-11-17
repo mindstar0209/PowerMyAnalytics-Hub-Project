@@ -764,8 +764,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         return new DataResponse(report, req.extras, account.timezone);
 
       case 'line_items':
-        customProperties = account.customproperties ?  account.customproperties[config.type] ? account.customproperties[config.type].map((p: any) => p.name) : [] : [];
-        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+        // TODO handling with line items custom properties
+        properties = HubSpotDefaultProperties[config.type] as string[];
         body = this.creatBody(config, dateRange, properties);
 
         req = await this.provider.request(`crm/v3/objects/${config.type}/search`, account.token, config.type, {}, body, 'POST');
@@ -775,15 +775,12 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         res = req.data.results;
 
-        customPropertiesSet = new Set(customProperties);
-
         const indexId = 'line_items_hs_object_id';
         report = res.map((entity: any) => entity.properties);
         report.forEach((datum: any) => {
           datum[indexId] = datum.hs_object_id; // unique name for object id
           delete datum.hs_object_id;
           datum.date = datum.createdate;
-          datum.custom = this.collectCustomProperties(datum, customPropertiesSet);
 
           return datum;
         });

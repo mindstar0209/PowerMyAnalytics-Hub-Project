@@ -5,7 +5,7 @@ import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
 import {functions, functionsURL} from '@pma-functions/core/src/firebase';
 // @ts-ignore
-import * as uuid from 'uuid/v4';
+import {v4 as uuid} from 'uuid';
 import * as express from 'express';
 import * as cors from 'cors';
 import {BadRequestError} from '@pma-functions/core/src/errors';

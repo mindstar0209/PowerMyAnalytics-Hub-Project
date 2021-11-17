@@ -1,7 +1,7 @@
-import * as NodeRSA from 'node-rsa';
 import {EncryptionKey} from '../../config/encryption';
 import {ServerError} from '../errors/errors';
 
+const NodeRSA = require('node-rsa');
 const rsa = new NodeRSA(EncryptionKey);
 
 export function encrypt(src: string) {

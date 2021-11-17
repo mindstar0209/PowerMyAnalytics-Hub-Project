@@ -61,9 +61,9 @@ export interface InitialTask<D = Date> {
   refId?: string;
   collection?: string;
   type: string;
-  subType?: string;
-  dates: DateRange<D>;
-  priority: boolean;
+  subType?: string; // TODO remove
+  dates?: DateRange<D>;
+  priority?: boolean;
   jobId?: number;
   query?: any;
   tracker?: string;

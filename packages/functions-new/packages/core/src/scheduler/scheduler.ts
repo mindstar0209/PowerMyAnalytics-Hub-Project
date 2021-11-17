@@ -4,20 +4,28 @@ import {admin, functions} from '../firebase';
 import {UnrecoverableError} from '../../../../../functions/src/utils/errors/errors';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {currentTotalMemory} from '../../../../../functions/src/utils/inspect/memory';
-import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
-import {organizationsService, sql} from '../../../../../functions/src/services';
+import {mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
+import {sql} from '../../../../../functions/src/services';
 import {chunkArray} from '../../../../../functions/src/utils/chunk-array/chunk-array';
 import {retry} from '../../../../../functions/src/utils/retry/retry';
 import {SystemLogEntry, SystemLogsService} from '../../../../../functions/src/services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
-// @ts-ignore
-import * as uuid from 'uuid/v4';
+import {v4 as uuid} from 'uuid';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {Change, EventContext} from 'firebase-functions';
 
 
+export interface Job {
+  collection?: string;
+  refId?: string;
+  type: string;
+  tracker?: string;
+}
+
+type TaskLike = Job | Task;
+
 export abstract class Scheduler {
-  period = 60; // minutes between creating new tasks
+  schedule = '0 * * * *'; // Run every hour
 
   readonly ref: admin.database.Reference = this.dbRef();
   readonly queueRef: admin.database.Reference = this.ref.child('queue');
@@ -51,7 +59,7 @@ export abstract class Scheduler {
     return [];
   }
 
-  async periodicTasks(timeOffset: number | null, organizations: Set<string>): Promise<Task[]> {
+  async periodicTasks(): Promise<Job[]> {
     return [];
   }
 
@@ -179,13 +187,12 @@ export abstract class Scheduler {
 
   /** Base implementation **/
 
-  async addPeriodicTasks(overrideOffset = false) {
-    const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
-    console.log('Creating tasks at offset', timeOffset);
+  async addPeriodicTasks() {
+    // const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
 
-    const activateOrganizations = new Set(await organizationsService.listActiveIds());
+    // const activateOrganizations = new Set(await organizationsService.listActiveIds());
 
-    const tasks = await this.periodicTasks(timeOffset, activateOrganizations);
+    const tasks = await this.periodicTasks();
 
     return this.createTasks(tasks.filter(this.isValidTask.bind(this), true));
   }
@@ -233,7 +240,7 @@ export abstract class Scheduler {
     }
   }
 
-  async chunkUpdate(ref: admin.database.Reference, tasks: InitialTask[]) {
+  async chunkUpdate(ref: admin.database.Reference, tasks: TaskLike[]) {
     for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
       chunk.forEach(task => tasksChunk[uuid()] = Object.assign({time: Date.now()}, task));
@@ -241,18 +248,16 @@ export abstract class Scheduler {
     }
   }
 
-  async createTasks(tasks: InitialTask<any>[], isNewTasks = false, track = true) {
+  async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
     console.log('Creating', tasks.length, 'tasks');
 
     if (tasks.length === 0) {
       return 0;
     }
 
-    // Convert all date objects to a string
-    tasks.forEach(task => task.dates = dateRangeToStringRange(task.dates));
-
     // log new jobs if any
-    await this.logNewJobs(tasks);
+    const newJobs = tasks.filter(t => !('jobId' in t));
+    await this.logNewJobs(newJobs);
 
     if (track) {
       await this.trackTasks(tasks, isNewTasks);
@@ -264,13 +269,11 @@ export abstract class Scheduler {
     return tasks.length;
   }
 
-  async logNewJobs(tasks: InitialTask[]) {
-    const newTasks = tasks.filter(t => !t.jobId);
-
+  async logNewJobs(jobs: Job[]) {
     // Make all jobs with the same tracker the same jobId
     const newTrackers: Dictionary<InitialTask[]> = {};
     const noTrackers: InitialTask[] = [];
-    for (const task of newTasks) {
+    for (const task of jobs) {
       const tracker = task.tracker;
       if (tracker) {
         if (!(tracker in newTrackers)) {
@@ -287,8 +290,12 @@ export abstract class Scheduler {
     const trackerTasks: InitialTask[][] = Object.values(newTrackers) as any;
     for (const tasks of trackerTasks) {
       const task = cloneDeep(tasks[0]);
-      task.dates.start = tasks.map(t => t.dates.start).sort()[0];
-      task.dates.end = tasks.map(t => t.dates.end).sort()[tasks.length - 1];
+      if ('dates' in task) {
+        // @ts-ignore TODO
+        task.dates.start = tasks.map(t => t.dates.start).sort()[0];
+        // @ts-ignore TODO
+        task.dates.end = tasks.map(t => t.dates.end).sort()[tasks.length - 1];
+      }
       jobsToCreate.push(task);
     }
 
@@ -299,8 +306,8 @@ export abstract class Scheduler {
         date: now,
         collection: t.collection || null,
         refId: t.refId,
-        start: t.dates.start,
-        end: t.dates.end,
+        start: 'dates' in t ? t.dates?.start : null,
+        end: 'dates' in t ? t.dates?.end : null,
         type: t.type,
         subType: t.subType || null,
         query: t.query ? JSON.stringify(t.query) : null,

@@ -1,10 +1,9 @@
-// import {Scheduler} from './scheduler';
 import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
-import firebase from 'firebase/compat';
 import {RulesTestEnvironment} from '@firebase/rules-unit-testing/dist/src/public_types';
 import {Scheduler} from './scheduler';
 import {InitialTask, Task} from '../../../../../functions/src/background/tasker/tasker';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import firebase from 'firebase/compat';
 
 
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
@@ -48,7 +47,7 @@ describe('Scheduler', () => {
 
     const snapshot: any = await scheduler.queueRef.get();
     const change = scheduler.queueChanged(snapshot);
-    await expect(change).rejects.toEqual(new Error('Queue is empty'));
+    await (expect(change) as any).rejects.toEqual(new Error('Queue is empty'));
   });
 
   it('preRun should update database management', async () => {

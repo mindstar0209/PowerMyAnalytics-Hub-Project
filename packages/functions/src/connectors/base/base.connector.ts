@@ -22,7 +22,7 @@ import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestErr
 import {DataConnectorReport, ReportFilters, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, ComplexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
-import * as uuid from 'uuid/v4';
+import {v4 as uuid} from 'uuid';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';

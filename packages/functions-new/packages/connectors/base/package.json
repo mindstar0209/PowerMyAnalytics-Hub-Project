@@ -2,8 +2,8 @@
   "name": "@pma-functions/connectors-base",
   "version": "1.0.0",
   "dependencies": {
-    "@pma/shared": "file:../../../../shared",
-    "@pma-functions/core": "file:../../core",
+    "@pma-functions/core": "workspace:*",
+    "@pma/shared": "workspace:*",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.5",
     "cors": "^2.8.5",

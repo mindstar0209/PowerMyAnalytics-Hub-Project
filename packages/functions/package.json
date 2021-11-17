@@ -1,5 +1,6 @@
 {
   "name": "@pma/functions",
+  "version": "0.0.0",
   "scripts": {
     "lint": "eslint src",
     "lint!": "eslint src --fix",
@@ -19,7 +20,8 @@
     "deploy": "firebase deploy --except=functions"
   },
   "engines": {
-    "node": "12"
+    "node": "16",
+    "npm": "8"
   },
   "main": "lib/functions/src/index.js",
   "dependencies": {
@@ -83,6 +85,7 @@
     "@types/jest": "^26.0.20",
     "@types/js-md5": "^0.4.2",
     "@types/json2csv": "^4.5.1",
+    "@types/lodash": "^4.14.177",
     "@types/mocha": "^7.0.2",
     "@types/moment-timezone": "^0.5.30",
     "@types/mysql": "^2.15.15",

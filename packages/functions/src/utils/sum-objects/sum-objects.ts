@@ -72,7 +72,7 @@ function fixDateFormat(f: string) {
 }
 
 function getFuncAndArgs(name: string, formula: string): [string, string[]] | null {
-  const fIndex = formula.indexOf(name);
+  const fIndex = formula.indexOf(name + '(');
   if (fIndex === -1) {
     return null;
   }

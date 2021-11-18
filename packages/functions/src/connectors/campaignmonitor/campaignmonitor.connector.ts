@@ -173,7 +173,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
     await accountsService.update(this.provider.id(account), {clients});
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Clients',
       helpText: 'Select the client you want to report on',

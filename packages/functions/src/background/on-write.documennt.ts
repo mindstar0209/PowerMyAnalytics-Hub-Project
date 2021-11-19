@@ -14,7 +14,7 @@ export abstract class OnWriteDocument {
 
   snapshot!: Change<DocumentSnapshot>;
   context!: EventContext;
-  entity: string = 'Document';
+  entity = 'Document';
 
   ignoreTriggerFields = ['createdAt', 'updatedAt'];
   updateFieldsTriggers: Array<UpdateTrigger> = [];

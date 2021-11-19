@@ -104,6 +104,7 @@
     "eslint-plugin-import": "^2.22.1",
     "expect": "^26.6.2",
     "firebase-functions-test": "^0.2.3",
+    "firebase-tools": "^9.23.0",
     "madge": "^4.0.2",
     "mocha": "^8.2.1",
     "mocha.parallel": "^0.15.6",

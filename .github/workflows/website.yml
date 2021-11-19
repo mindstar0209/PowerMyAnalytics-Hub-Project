@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v2
 
       - name: Install Dependencies
-        run: npx lerna bootstrap
+        run: yarn install
 
       - name: Build code
         working-directory: packages/website
@@ -68,7 +68,7 @@ jobs:
 #      - uses: actions/checkout@v2
 #
 #      - name: Install Dependencies
-#        run: npx lerna bootstrap
+#        run: yarn install
 #
 #      - name: Run tests
 #        working-directory: packages/website
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@v2
 
       - name: Install Dependencies
-        run: npx lerna bootstrap
+        run: yarn install
 
       - name: Analyze code style
         working-directory: packages/website

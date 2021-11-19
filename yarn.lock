@@ -3545,64 +3545,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@pma/sheets@workspace:packages/sheets":
-  version: 0.0.0-use.local
-  resolution: "@pma/sheets@workspace:packages/sheets"
-  dependencies:
-    "@angular-devkit/build-angular": ~0.1001.4
-    "@angular-devkit/build-optimizer": ~0.900.5
-    "@angular-eslint/eslint-plugin": ^0.4.0-beta.2
-    "@angular-eslint/eslint-plugin-template": ^0.4.0-beta.2
-    "@angular/animations": ^10.1.4
-    "@angular/cdk": ^10.2.3
-    "@angular/cli": ~10.1.4
-    "@angular/common": ~10.1.4
-    "@angular/compiler": ~10.1.4
-    "@angular/compiler-cli": ~10.1.4
-    "@angular/core": ~10.1.4
-    "@angular/forms": ~10.1.4
-    "@angular/language-service": ~10.1.4
-    "@angular/material": ^10.2.3
-    "@angular/platform-browser": ~10.1.4
-    "@angular/platform-browser-dynamic": ~10.1.4
-    "@angular/router": ~10.1.4
-    "@microsoft/office-js": ^1.1.38
-    "@microsoft/office-js-helpers": ^1.0.2
-    "@ngxs/devtools-plugin": ^3.6.0
-    "@ngxs/logger-plugin": ^3.6.0
-    "@ngxs/router-plugin": ^3.6.0
-    "@ngxs/schematics": ^0.0.1-alpha.5
-    "@ngxs/store": ^3.6.0
-    "@types/jasmine": ~3.3.8
-    "@types/jasminewd2": ^2.0.8
-    "@types/node": ~8.9.4
-    "@types/office-js": ^1.0.104
-    "@typescript-eslint/eslint-plugin": ^4.2.0
-    "@typescript-eslint/eslint-plugin-tslint": ^4.2.0
-    "@typescript-eslint/parser": ^4.2.0
-    codelyzer: ^5.2.1
-    eslint: ^7.9.0
-    eslint-plugin-import: ^2.22.0
-    eslint-plugin-jsdoc: ^30.5.1
-    eslint-plugin-prefer-arrow: ^1.2.2
-    jasmine-core: ~3.5.0
-    jasmine-spec-reporter: ~5.0.0
-    karma: ~5.0.0
-    karma-chrome-launcher: ~3.1.0
-    karma-coverage-istanbul-reporter: ~3.0.2
-    karma-jasmine: ~4.0.0
-    karma-jasmine-html-reporter: ^1.5.0
-    protractor: ~7.0.0
-    rxjs: ~6.5.3
-    ts-node: ~8.3.0
-    tslib: ^2.0.0
-    tslint: ~6.1.0
-    typescript: ~4.0.3
-    webpack-bundle-analyzer: ^3.6.1
-    zone.js: ~0.10.3
-  languageName: unknown
-  linkType: soft
-
 "@pma/website@workspace:packages/website":
   version: 0.0.0-use.local
   resolution: "@pma/website@workspace:packages/website"
@@ -5977,6 +5919,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"bintrees@npm:~0.0.7":
+  version: 0.0.10
+  resolution: "bintrees@npm:0.0.10"
+  checksum: 6e0383b1bf86ff5075f099e5a1891965b78eba31491a99b80563e98acd7d481075b668e66a5ba397a6dbbcd919c348a00a69654e6dcdaabd5dfdb387616fd3ba
+  languageName: node
+  linkType: hard
+
 "bl@npm:^4.0.3, bl@npm:^4.1.0":
   version: 4.1.0
   resolution: "bl@npm:4.1.0"
@@ -6270,6 +6219,24 @@ __metadata:
   dependencies:
     https-proxy-agent: ^2.2.1
   checksum: 7e36b9e2128b3f37708909bc5ae1bdea4cfd7f4e81023def1d4c0f7a0ac88b865b8e5490bfe79893845cb540d0c306101cc879703f8d376df30f8ef1415d4991
+  languageName: node
+  linkType: hard
+
+"bson@npm:0.1.8":
+  version: 0.1.8
+  resolution: "bson@npm:0.1.8"
+  dependencies:
+    node-gyp: latest
+  checksum: 9814fad3551cbd1f2c937cc5ee79f1c9fcf4f1f4462c18564be3051e7a92288e145dd2422b3f840210e4c6c0381d98079d9247b8a601101bec9cdde0144fdfed
+  languageName: node
+  linkType: hard
+
+"bson@npm:~0.1.5":
+  version: 0.1.9
+  resolution: "bson@npm:0.1.9"
+  dependencies:
+    node-gyp: latest
+  checksum: 93c37cf0e11080be3e17beb6e7851492c47c89baff2c2bb8eef0dedf20da1c497bf88d7c6c97db7d435565847cf2984670c6984556d74e704826be4927ddd5e4
   languageName: node
   linkType: hard
 
@@ -16311,6 +16278,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"mongodb@npm:~1.2.9":
+  version: 1.2.14
+  resolution: "mongodb@npm:1.2.14"
+  dependencies:
+    bson: 0.1.8
+  checksum: af7cbaf9a510b323064ae8a11e805254c34b571872c307b0f5bde4511bfdec72a779092d4695f9d5ceba00355fabaadd01aac8ded899c02cef9f95f03d0d0f70
+  languageName: node
+  linkType: hard
+
 "morgan@npm:^1.10.0, morgan@npm:^1.8.2":
   version: 1.10.0
   resolution: "morgan@npm:1.10.0"
@@ -16758,6 +16734,13 @@ __metadata:
   dependencies:
     "@babel/parser": ^7.0.0
   checksum: 995979cdd34e708a93c0ab0a9a7c6d89b46060608d12c5a92cb277e7a6e68707e3182dfcc5b50f17c21e442f47b0f3986aa6699bd21ab07e5c7e054652bb9fe8
+  languageName: node
+  linkType: hard
+
+"node-uuid@npm:~1.3.3":
+  version: 1.3.3
+  resolution: "node-uuid@npm:1.3.3"
+  checksum: eee63ef5a6894b1657f8b005df71bbd6fcb5330a0c15ffcc1e92fe977609edecc7df2cbf1f12e77f9ac894a46eff18076f5f0cfb31fc29a01ce06adc1da40eed
   languageName: node
   linkType: hard
 
@@ -21288,6 +21271,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"shared@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "shared@npm:0.2.0"
+  dependencies:
+    bintrees: ~0.0.7
+    bson: ~0.1.5
+    mongodb: ~1.2.9
+    node-uuid: ~1.3.3
+    underscore: ~1.4.0
+  checksum: 6c42e85afb23a3cf58c93c7b63a37a08643034f4e36e4157c352b486fe4aa60fd76d54c93c6953d8c672afdfd2d7ae10c9a8b51794e8311846433d294e73152d
+  languageName: node
+  linkType: hard
+
 "shebang-command@npm:^1.2.0":
   version: 1.2.0
   resolution: "shebang-command@npm:1.2.0"
@@ -21319,6 +21315,65 @@ __metadata:
   checksum: 1a2bcae50de99034fcd92ad4212d8e01eedf52c7ec7830eedcf886622804fe36884278f2be8be0ea5fde3fd1c23911643a4e0f726c8685b61871c8908af01222
   languageName: node
   linkType: hard
+
+"sheets@workspace:packages/sheets":
+  version: 0.0.0-use.local
+  resolution: "sheets@workspace:packages/sheets"
+  dependencies:
+    "@angular-devkit/build-angular": ~0.1001.4
+    "@angular-devkit/build-optimizer": ~0.900.5
+    "@angular-eslint/eslint-plugin": ^0.4.0-beta.2
+    "@angular-eslint/eslint-plugin-template": ^0.4.0-beta.2
+    "@angular/animations": ^10.1.4
+    "@angular/cdk": ^10.2.3
+    "@angular/cli": ~10.1.4
+    "@angular/common": ~10.1.4
+    "@angular/compiler": ~10.1.4
+    "@angular/compiler-cli": ~10.1.4
+    "@angular/core": ~10.1.4
+    "@angular/forms": ~10.1.4
+    "@angular/language-service": ~10.1.4
+    "@angular/material": ^10.2.3
+    "@angular/platform-browser": ~10.1.4
+    "@angular/platform-browser-dynamic": ~10.1.4
+    "@angular/router": ~10.1.4
+    "@microsoft/office-js": ^1.1.38
+    "@microsoft/office-js-helpers": ^1.0.2
+    "@ngxs/devtools-plugin": ^3.6.0
+    "@ngxs/logger-plugin": ^3.6.0
+    "@ngxs/router-plugin": ^3.6.0
+    "@ngxs/schematics": ^0.0.1-alpha.5
+    "@ngxs/store": ^3.6.0
+    "@types/jasmine": ~3.3.8
+    "@types/jasminewd2": ^2.0.8
+    "@types/node": ~8.9.4
+    "@types/office-js": ^1.0.104
+    "@typescript-eslint/eslint-plugin": ^4.2.0
+    "@typescript-eslint/eslint-plugin-tslint": ^4.2.0
+    "@typescript-eslint/parser": ^4.2.0
+    codelyzer: ^5.2.1
+    eslint: ^7.9.0
+    eslint-plugin-import: ^2.22.0
+    eslint-plugin-jsdoc: ^30.5.1
+    eslint-plugin-prefer-arrow: ^1.2.2
+    jasmine-core: ~3.5.0
+    jasmine-spec-reporter: ~5.0.0
+    karma: ~5.0.0
+    karma-chrome-launcher: ~3.1.0
+    karma-coverage-istanbul-reporter: ~3.0.2
+    karma-jasmine: ~4.0.0
+    karma-jasmine-html-reporter: ^1.5.0
+    protractor: ~7.0.0
+    rxjs: ~6.5.3
+    shared: ^0.2.0
+    ts-node: ~8.3.0
+    tslib: ^2.0.0
+    tslint: ~6.1.0
+    typescript: ~4.0.3
+    webpack-bundle-analyzer: ^3.6.1
+    zone.js: ~0.10.3
+  languageName: unknown
+  linkType: soft
 
 "shimmer@npm:^1.1.0, shimmer@npm:^1.2.0":
   version: 1.2.1
@@ -23684,6 +23739,13 @@ __metadata:
   version: 1.12.1
   resolution: "underscore@npm:1.12.1"
   checksum: ec327603aa112b99fe9d74cd9bf3b3b7451465a9d2610ceab269a532e3f191650ab017903be34dc86fe406a11d04d8905a3b04dd4c129493e51bee09a3f3074c
+  languageName: node
+  linkType: hard
+
+"underscore@npm:~1.4.0":
+  version: 1.4.4
+  resolution: "underscore@npm:1.4.4"
+  checksum: d9d731fe7ef51fbf8cf3d1b72659a9d0da51d655a67ed866ee33d563d7ce474df37086fa9f37a2fddf85750aee5b9bf5297e80bf41024eeb447fd5e11add83ba
   languageName: node
   linkType: hard
 

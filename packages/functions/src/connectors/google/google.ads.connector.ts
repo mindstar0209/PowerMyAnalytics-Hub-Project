@@ -278,7 +278,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       const allAccounts: GoogleAdsSubAccount[] = (req as any).accountSnapshot.get('adsAccounts') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these google ads accounts');
+        throw new BadRequestError('Can not access one or more of these google ads accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
@@ -413,7 +413,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
     if (!account.adsAccounts) {
-      throw new BadRequestError('Account has no Google Ads accounts');
+      throw new BadRequestError('Account has no Google Ads accounts. Please reconnect. | ');
     }
 
     const adsAccount = account.adsAccounts.find(a => a.id === config.account_id);

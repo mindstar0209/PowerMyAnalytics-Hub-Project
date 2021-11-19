@@ -219,7 +219,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {
     if (!account.myBusinessAccounts) {
-      throw new BadRequestError('Account has no Google My Business accounts');
+      throw new BadRequestError('Account has no Google My Business accounts. Please reconnect. | ');
     }
 
     const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);

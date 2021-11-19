@@ -83,7 +83,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
       const allAccounts: Dictionary = this.accounts((req as any).accountSnapshot.get('accounts') || {});
       const accounts = Object.keys(allAccounts).filter(a => relevantAccountIds.has(a));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these taboola accounts');
+        throw new BadRequestError('Can not access one or more of these taboola accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => allAccounts[a]));

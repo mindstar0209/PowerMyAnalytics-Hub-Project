@@ -204,7 +204,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       const allAccounts: OutbrainSubAccount[] = (req as any).accountSnapshot.get('marketers') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these outbrain marketers');
+        throw new BadRequestError('Can not access one or more of these outbrain marketers');
       }
 
       accounts.forEach((account: OutbrainSubAccount) => {

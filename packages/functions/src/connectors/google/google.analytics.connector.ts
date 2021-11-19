@@ -140,7 +140,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig): Promise<DataResponse> {
     if (!account.analyticsAccounts) {
-      throw new BadRequestError('Account has no Google Analytics accounts');
+      throw new BadRequestError('Account has no Google Analytics accounts. Please reconnect. | ');
     }
 
     const analyticsAccount = account.analyticsAccounts.find(a => a.id === config.view_id);

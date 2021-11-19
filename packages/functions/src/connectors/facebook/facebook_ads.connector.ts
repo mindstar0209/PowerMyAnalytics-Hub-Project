@@ -281,7 +281,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       const allFbAccounts = (req as any).accountSnapshot.get('accounts') || [];
       const fbAccounts = allFbAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (fbAccounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these facebook accounts');
+        throw new BadRequestError('Can not access one or more of these facebook accounts. Please reconnect. | ');
       }
 
       const customTypes: Dictionary = {

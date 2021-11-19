@@ -560,7 +560,7 @@ export class DataConnectorReport {
   sharedTables(tables: string[][]) {
     const possible: string[] | null = tables.reduce(intersect, null);
     if (!possible || possible.length === 0) {
-      throw new BadRequestError('Can\'t mix and match fields from different tables');
+      throw new BadRequestError('Can\'t mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause');
     }
     console.log('Possible tables', possible);
     possible.sort((a, b) => 100 / this.connector.tablesPriority.indexOf(a) > 100 / this.connector.tablesPriority.indexOf(b) ? -1 : 1);
@@ -612,7 +612,7 @@ export class DataConnectorReport {
     }
     const accountConnection = connections[accountId];
     if (!accountConnection) {
-      throw new ServerError('Organization has no connection to this account');
+      throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
     }
 
     const usage = accountConnection.usage || {};

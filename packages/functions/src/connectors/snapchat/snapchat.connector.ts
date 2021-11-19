@@ -157,7 +157,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       const allAccounts: SnapchatSubAccount[] = (req as any).accountSnapshot.get('adAccounts') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these snapchat accounts');
+        throw new BadRequestError('Can not access one or more of these snapchat accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));

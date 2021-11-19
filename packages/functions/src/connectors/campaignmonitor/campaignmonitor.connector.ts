@@ -103,7 +103,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       const allAccounts: CampaignMonitorSubAccount[] = (req as any).accountSnapshot.get('clients') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these campaign monitor accounts');
+        throw new BadRequestError('Can not access one or more of these campaign monitor accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));

@@ -1,0 +1,40 @@
+#connectors {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+mat-action-list {
+  padding: 0;
+
+  button {
+    display: block;
+    border-bottom: 1px solid;
+    img {
+      width: 28px;
+      margin-right: 12px;
+    }
+  }
+}
+
+.connector-multiselect {
+  height: 160px;
+  overflow-y: scroll;
+  margin-right: 22px;
+}
+
+.expansion-panel-margin {
+  margin-left: 24px;
+}
+
+.margin-choose {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+::ng-deep .mat-pseudo-checkbox-checked {
+  background-color: #d3742c !important;
+}
+
+::ng-deep .connector-multiselect .mat-list-item .mat-list-item-content {
+  padding-right: 8px !important;
+}

@@ -1,0 +1,23 @@
+#dates-container {
+  display: flex;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+#last-days-input {
+  border: 1px solid black;
+  padding: 2px;
+  width: 40px;
+}
+
+.last-days-error {
+  color: red;
+  font-size: 14px;
+}
+
+.last-days-button {
+  height: 24px;
+  line-height: 20px;
+}

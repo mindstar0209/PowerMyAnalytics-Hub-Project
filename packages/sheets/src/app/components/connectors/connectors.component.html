@@ -1,0 +1,48 @@
+<mat-spinner *ngIf="!(connectors$ | async)" [diameter]="50"></mat-spinner>
+
+<div *ngIf="connectors$ | async" id="connectors">
+
+  <!-- With a multi-connector template, one or multiple connectors can be selected -->
+
+  <div class="expansion-panel-margin"
+      *ngIf="template &&
+            !template.isSingleConnector &&
+            (template.action === 'create' || template.action === 'add')">
+    <br/>
+    <span class="font-16 font-bold margin-choose">Choose the connectors:</span>
+    <br/><br/>
+    <div class="connector-multiselect">
+      <mat-selection-list [(ngModel)]="templateConnectorsSelected" (ngModelChange)="onNgModelChange($event)">
+        <mat-list-option *ngFor="let connector of connectorsTemplate" [value]="connector.type" [disabled]="template.isCompletedConnectors">
+
+          <div class="layout_flex_row_start layout_flex_align_items_center">
+            <img [src]="connectorImage(connector.logoName)" [alt]="connector.title" width="30"/>
+            <div class="layout_spacer"></div>
+            {{connector.title}}
+          </div>
+        </mat-list-option>
+      </mat-selection-list>
+    </div>
+
+    <br/>
+    <button mat-raised-button (click)="setConnectors()" [disabled]="!isValidConnectorSelection() || template.isCompletedConnectors" class="width-120">
+      Set Connectors
+    </button>
+    <br/><br/>
+  </div>
+
+  <!-- With a single-connector template or without template, a single connector can be selected -->
+
+  <mat-action-list *ngIf="!template ||
+                          (template.action === 'none' || template.action === 'edit') ||
+                          (template.isSingleConnector && (template.action === 'create' || template.action === 'add'))">
+    <button mat-list-item *ngFor="let connector of connectors$ | async"
+        (click)="selectConnector(connector)"
+        [disabled]="template && template.isSingleConnector"
+        [style.borderColor]="connector.color.base">
+
+      <img [src]="connectorImage(connector.logoName)" [alt]="connector.title"/>
+      {{connector.title}}
+    </button>
+  </mat-action-list>
+</div>

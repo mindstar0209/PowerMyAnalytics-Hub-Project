@@ -1,0 +1,54 @@
+<br/>
+<mat-form-field>
+  <mat-label>Order By</mat-label>
+  <mat-select [(ngModel)]="orderBy" (selectionChange)="setOptions()">
+    <mat-option *ngFor="let field of fields$ | async" [value]="field">{{labels[field]}}</mat-option>
+  </mat-select>
+</mat-form-field>
+
+<div>
+  Ascending
+  <mat-slide-toggle [(ngModel)]="desc" (change)="setOptions()"></mat-slide-toggle>
+  Descending
+</div>
+
+<br/>
+<mat-form-field>
+  <mat-label>Limit</mat-label>
+  <mat-select [(ngModel)]="limit" (selectionChange)="setOptions()">
+    <mat-option *ngFor="let num of [1,5,10,50,100,500,1000,10000,100000]" [value]="num">{{num}}</mat-option>
+  </mat-select>
+</mat-form-field>
+
+<br/>
+<div class="layout_flex_row_start layout_flex_align_items_center">
+  <mat-checkbox 
+    [checked]="showHeader"
+    (change)="setOptionShowHeader($event.checked)">
+      Show report header
+  </mat-checkbox>
+
+  <div class="layout_spacer_small"></div>
+  <mat-icon class="color-gray font-16"
+    matTooltip="Add a header row showing the report date range" matTooltipPosition="left">help</mat-icon>
+</div>
+
+<div class="layout_flex_row_start layout_flex_align_items_center">
+  <mat-checkbox 
+    [checked]="showHeaderColumns"
+    (change)="setOptionShowHeaderColumns($event.checked)">
+      Show column headers
+  </mat-checkbox>
+</div>
+
+<div class="layout_flex_row_start layout_flex_align_items_center">
+  <mat-checkbox
+    [checked]="showAllTimeValues"
+    (change)="setOptionShowallTimeValues($event.checked)">
+      Show all time values
+  </mat-checkbox>
+
+  <div class="layout_spacer_small"></div>
+  <mat-icon class="color-gray font-16"
+    matTooltip="Fill in data for missing date or time values" matTooltipPosition="left">help</mat-icon>
+</div>

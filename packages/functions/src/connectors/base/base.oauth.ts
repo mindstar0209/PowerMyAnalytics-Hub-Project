@@ -105,7 +105,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
     // Get profile
     const organizationReference = await organizationsService.organizationRef(organizationId);
-    const account = (await this.account(token, organizationReference, extra)) as T;
+    const account = (await this.account(token, organizationReference, extra)) as unknown as T;
     account.type = this.type; // Add provider type
 
     // Create GA Page view

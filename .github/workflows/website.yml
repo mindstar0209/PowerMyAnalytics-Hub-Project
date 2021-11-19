@@ -29,7 +29,7 @@ jobs:
 
       - name: Build code
         working-directory: packages/website
-        run: npm run build:prod
+        run: yarn run build:prod
 
       - name: Archive dist
         uses: actions/upload-artifact@v2
@@ -72,7 +72,7 @@ jobs:
 #
 #      - name: Run tests
 #        working-directory: packages/website
-#        run: npm run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
+#        run: yarn run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
 
 
   website-lint:
@@ -87,4 +87,4 @@ jobs:
 
       - name: Analyze code style
         working-directory: packages/website
-        run: npm run lint
+        run: yarn run lint

@@ -1,6 +1,9 @@
 {
   "name": "@pma/root",
   "private": true,
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  },
   "workspaces": [
     "packages/**"
   ],
@@ -8,7 +11,7 @@
     "node": "16",
     "npm": "8"
   },
-  "packageManager": "yarn@3.1.0",
+  "packageManager": "yarn@2.4.3",
   "devDependencies": {
     "typescript": "4.4.4"
   }

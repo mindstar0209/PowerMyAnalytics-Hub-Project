@@ -2,12 +2,12 @@ import {Injectable} from '@angular/core';
 import {PMAService} from './pma.service.interface';
 import {DateRange, ReportOptions, ReportFilter} from './report.types';
 
-import * as OfficeHelpers from '@microsoft/office-js-helpers';
+import { Authenticator} from '@microsoft/office-js-helpers';
 import { MatSnackBarVerticalPosition } from '@angular/material/snack-bar';
 
 interface StringHash {
   [key: string]: any;
-} 
+}
 
 // Implement PMA Service for Microsoft Excel
 
@@ -16,7 +16,7 @@ interface StringHash {
 })
 export class PMAServiceMicrsoftExcel extends PMAService {
   requestSource = 'excel';
-  
+
   // OAuth configuration
 
   readonly oAuth = {
@@ -37,11 +37,11 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     // Authentication
 
-    this.authenticator = new OfficeHelpers.Authenticator();
+    this.authenticator = new Authenticator();
     this.authState = this.getGuid().replace(/-/g, '');
     this.authRegister();
   }
-  
+
   // Excel authentication, using API key explicitly or using OfficeHelpers for Google auth
 
   authRegister(): void {
@@ -62,7 +62,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         //redirectUrl: 'https://localhost:3000', // Defaults to window.location.origin
         responseType: 'code', // use 'code' for Authorization Code flow, or 'token' for Implicit flow  (this is ignored by PMA)
         scope: '',
-        extraQueryParameters: { // Additional object for query parameters 
+        extraQueryParameters: { // Additional object for query parameters
           'approval_prompt': 'force',
           'state': this.authState,
           'orgRoute': 'providers' // New website redirect
@@ -95,7 +95,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     const token = await this.authSignIn();
     this.apiKey = token.access_token;
   }
-  
+
   // API
 
   async makeRequest(endpoint: string, requestMethod: string, requestPayload?: any) {
@@ -115,7 +115,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     let url = this.backend + endpoint + separator + 'source=' + this.requestSource;
     //console.log('Requesting url:', requestMethod, endpoint);
     //console.log('Requesting payload:', token, JSON.stringify(requestPayload));
-    
+
     // Make request with retry logic
 
     let response;
@@ -127,7 +127,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     let asyncId;
     let asyncTimeout = false;
     let requestStart = Date.now();
-    
+
     let tries = 0;
     let triesMax = 3;
     while (tries < triesMax || (asyncId && !asyncTimeout)) {
@@ -194,7 +194,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         }
       }
     }
-    
+
     // Handle errors
     if (resCode !== 200 || !json) {
       errorMessage = errorPma;
@@ -214,7 +214,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         errorMessage = errorServer;
       } else if (json && json.message) {
         errorMessage = json.message;
-      } 
+      }
     }
 
     if (errorMessage) {
@@ -237,14 +237,14 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
         this.snackbar.open(errorMessage, null, { duration: 4000, verticalPosition: position }); // The snackbar wont close using a close button because it was initiated via an NGXS action outside the Angular zone !
       }
-      
+
       return {
         isError: true,
         message: errorMessage,
         executionId: json && json.executionId ? json.executionId : null
       };
     }
-    
+
     return json;
   }
 
@@ -267,7 +267,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   async getConfig(connector: string, connectorApiType: string, organizationId: string, accountId: string) {
     // Get connector config for the given connector-type, organization and provider account
 
-    const url = 'connectors-' + connectorApiType.replace('_', '-') + '-config?' + 
+    const url = 'connectors-' + connectorApiType.replace('_', '-') + '-config?' +
       'organizationId=' + organizationId +
       '&accountId=' + encodeURIComponent(accountId);
 
@@ -297,7 +297,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     };
 
     // Simplify filters
-    
+
     let filtersSimple = {};
     if (filters && filters.conditions) {
       const conditions = filters.conditions
@@ -422,7 +422,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     let schema = response.schema.filter((f: any) => fields.indexOf(f.name) > -1);
     let data = response.data;
-    
+
     // Reformat data to be objects instead of arrays
 
     if (data.length > 0 && Array.isArray(data[0])) {
@@ -445,9 +445,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
       data = dataObjects;
     }
-    
+
     // Sort fields, dimensions first then metrics in the order selected by the user
-  
+
     schema = schema.sort((f1: any, f2: any) => {
       const f1_type = f1.semantics ? f1.semantics.conceptType : 'METRIC';
       const f2_type = f2.semantics ? f2.semantics.conceptType : 'METRIC';
@@ -521,9 +521,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           });
         }
       });
-          
+
       // Distinguish decimal versus integer values for metrics by looking at values in first row
-    
+
       schema.forEach((f: any, index: number) => {
         if (f.semantics && f.semantics.conceptType === 'METRIC' && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === "NUMERIC")) {
           if (rows.length > 0 && rows[0][index] && rows[0][index].toString().indexOf('.') != -1) {
@@ -542,7 +542,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           rows.forEach( (rowValues) => {
             if (rowValues.length > index) {
               let dateFormatted = '';
-              
+
               if (f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') === -1) {
                 // Format some types (format with full month name to avoid issues in Spanish in Excel desktop)
                 dateFormatted = rowValues[index];
@@ -651,7 +651,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
       (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString() + ':' +
       columnLast;
-      
+
     if (isUseTable) {
       rangeTableString = rangeTableString +
         (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString();
@@ -662,7 +662,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     // Clear the range up to the row limit
 
-    rangeAllString = 
+    rangeAllString =
       this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
       (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number).toString() + ':' +
       columnLast +
@@ -675,7 +675,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       console.log("Range table: " + rangeTableString);
       console.log("Range all: " + rangeAllString);
 
-      console.log("Table ID: " + reportId);    
+      console.log("Table ID: " + reportId);
       console.log("Table columns:", columns);
       console.log("Table rows:", rows.length);
     }
@@ -689,9 +689,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       if (sheet.isNullObject) {
         return;
       }
-     
+
       // Delete existing table (for legacy spreadsheets)
-      
+
       const t = sheet.tables.getItemOrNullObject(reportId);
       if (t != null) { // The property 'isNullObject' is not available on tables for some reason
         if (isDebug) { console.log("Delete existing table ..."); }
@@ -706,7 +706,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       await context.sync();
 
       // Add report header
-      
+
       if (options.showHeader) {
         const startText = dateRange.start instanceof Date ? this.getStringFromDate(dateRange.start) : dateRange.start;
         const endText = dateRange.end instanceof Date ? this.getStringFromDate(dateRange.end) : dateRange.end;
@@ -717,7 +717,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         const rangeHeader = sheet.getRange(rangeHeaderString);
         rangeHeader.values = [[tableHeader]];
         rangeHeader.format.autofitColumns();
-        
+
         if (isUseTable) {
           // Match default table colors
           rangeHeader.format.fill.color = "#4472C4";
@@ -743,16 +743,16 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
       // Add report data
 
-      if (isDebug) { console.log("Add report data rows:", rows.length); }   
+      if (isDebug) { console.log("Add report data rows:", rows.length); }
       if (isUseTable) {
         // Add data in an Excel table
-    
+
         reportTable = sheet.tables.add(rangeTableString, true); // NOTE: Add headers = false creates a blank row and moves the data down.
         reportTable.name = reportId;
         reportTable.getHeaderRowRange().values = [columns];
         //reportTable.showHeaders = true; // NOTE: Setting this to false hide the headers but does not remove the header row.
         reportTable.rows.add(null, rows);
-        
+
         // Auto-fit columns and rows
 
         if (isDebug) { console.log("Auto-fit columns and rows ..."); }
@@ -777,7 +777,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         let numberFormat;
 
         if (f.semantics) {
-          if (f.semantics.semanticType === 'DATETIME '&& f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') > -1) {  
+          if (f.semantics.semanticType === 'DATETIME '&& f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') > -1) {
             // Allow spreadsheet locale to determine the date format instead of setting the format explicitly
             //numberFormat = [['yyyy-MM-dd']];
           } else if (f.semantics.semanticGroup === 'CURRENCY') {
@@ -806,12 +806,12 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           if (isUseTable) {
             reportTable.columns.getItemAt(index).getRange().numberFormat = [[numberFormat]];
           } else {
-            const rangeFormatString = 
+            const rangeFormatString =
               this.spreadsheetColumnNumToLetter(index + 1) +
               (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString() + ':' +
               this.spreadsheetColumnNumToLetter(index + 1) +
               (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable + rows.length - 1).toString();
-  
+
             const rangeFormat = sheet.getRange(rangeFormatString);
             rangeFormat.numberFormat = [[numberFormat]];
           }
@@ -822,7 +822,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     });
 
     // Return response for success
-    
+
     const responseInfo = {
       isError: false,
       message: message,
@@ -856,7 +856,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     let timeGranularity = '';
     let isDebugShowAllTime = false;
     let message = '';
-    
+
     // Use left-most date field
 
     let countDateFields = 0;
@@ -877,7 +877,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     // First verify there are no duplicate dates in the data which can happen if multiple dimension values are selected
 
-    let dateUnique: StringHash = {};  
+    let dateUnique: StringHash = {};
     let dateIsDuplicate = false;
 
     for (let i=0; i < data.length; i++) {
@@ -933,7 +933,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
           for (const f of schema) {
             switch(f.semantics.conceptType) {
-              case 'METRIC': 
+              case 'METRIC':
                 datumNew[f.name] = 0;
                 break;
 
@@ -978,7 +978,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
         for (const f of schema) {
           switch (f.semantics.conceptType) {
-            case 'METRIC': 
+            case 'METRIC':
               datumNew[f.name] = 0;
               break;
 
@@ -1053,7 +1053,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   async getDocumentUrl(): Promise<string> {
     // Use Common API to get the URL of the current document
     // Note: The value of 'Office.context.document.url' is the url with the ORIGINAL file name, which does not update !
-    
+
     return Office.context.document.url.toString();
   }
 
@@ -1163,7 +1163,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     try {
         response = await fetch(url, {
           method: 'POST',
-          headers: { 
+          headers: {
             'Content-Type': 'application/json',
             Authorization: 'Bearer ' + token
           },

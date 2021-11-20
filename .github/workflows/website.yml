@@ -23,13 +23,11 @@ jobs:
     needs: website-dependencies
     steps:
       - uses: actions/checkout@v2
-
-      - name: Install Dependencies
-        run: npx lerna bootstrap
+      - uses: ./.github/actions/dependencies
 
       - name: Build code
         working-directory: packages/website
-        run: npm run build:prod
+        run: yarn run build:prod
 
       - name: Archive dist
         uses: actions/upload-artifact@v2
@@ -68,11 +66,11 @@ jobs:
 #      - uses: actions/checkout@v2
 #
 #      - name: Install Dependencies
-#        run: npx lerna bootstrap
+#        run: yarn install
 #
 #      - name: Run tests
 #        working-directory: packages/website
-#        run: npm run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
+#        run: yarn run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
 
 
   website-lint:
@@ -81,10 +79,8 @@ jobs:
     needs: website-dependencies
     steps:
       - uses: actions/checkout@v2
-
-      - name: Install Dependencies
-        run: npx lerna bootstrap
+      - uses: ./.github/actions/dependencies
 
       - name: Analyze code style
         working-directory: packages/website
-        run: npm run lint
+        run: yarn run lint

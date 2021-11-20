@@ -9,6 +9,7 @@ import {MatMenuModule} from '@angular/material/menu';
 import {MatButtonModule} from '@angular/material/button';
 import {HubSheetsComponent} from './hub.component';
 import {AgGridModule} from 'ag-grid-angular';
+// import {AppModule} from '@pma/sheets/src/app/app.module';
 
 @NgModule({
   declarations: [
@@ -27,6 +28,8 @@ import {AgGridModule} from 'ag-grid-angular';
       path: '',
       component: HubSheetsComponent
     }]),
+
+    // AppModule,
 
     AgGridModule.withComponents([])
   ]

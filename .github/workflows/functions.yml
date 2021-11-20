@@ -23,7 +23,7 @@ jobs:
     needs: functions-dependencies
     steps:
       - uses: actions/checkout@v2
-      - uses: actions/dependencies@v1
+      - uses: ./.github/actions/dependencies
 
       - name: Build code
         working-directory: packages/functions
@@ -48,10 +48,6 @@ jobs:
           name: build-lib
           path: packages/functions/lib
 
-      - name: Install Madge
-        working-directory: packages/functions
-        run: npm i madge
-
       - name: Run madge
         working-directory: packages/functions
         run: yarn run test:circular
@@ -62,7 +58,7 @@ jobs:
     needs: functions-build
     steps:
       - uses: actions/checkout@v2
-      - uses: actions/dependencies@v1
+      - uses: ./.github/actions/dependencies
 
       - name: Run static tests
         working-directory: packages/functions
@@ -99,7 +95,7 @@ jobs:
     needs: functions-dependencies
     steps:
       - uses: actions/checkout@v2
-      - uses: actions/dependencies@v1
+      - uses: ./.github/actions/dependencies
 
       - name: Analyze code style
         working-directory: packages/functions

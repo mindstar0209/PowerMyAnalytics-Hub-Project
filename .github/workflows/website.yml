@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
+      - uses: actions/dependencies@v1
 
   website-build:
     name: Build Code
@@ -23,9 +24,7 @@ jobs:
     needs: website-dependencies
     steps:
       - uses: actions/checkout@v2
-
-      - name: Install Dependencies
-        run: yarn install
+      - uses: actions/dependencies@v1
 
       - name: Build code
         working-directory: packages/website
@@ -81,9 +80,7 @@ jobs:
     needs: website-dependencies
     steps:
       - uses: actions/checkout@v2
-
-      - name: Install Dependencies
-        run: yarn install
+      - uses: actions/dependencies@v1
 
       - name: Analyze code style
         working-directory: packages/website

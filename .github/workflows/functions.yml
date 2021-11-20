@@ -23,9 +23,7 @@ jobs:
     needs: functions-dependencies
     steps:
       - uses: actions/checkout@v2
-
-      - name: Install Dependencies
-        run: yarn install
+      - uses: actions/dependencies@v1
 
       - name: Build code
         working-directory: packages/functions
@@ -64,9 +62,7 @@ jobs:
     needs: functions-build
     steps:
       - uses: actions/checkout@v2
-
-      - name: Install Dependencies
-        run: yarn install
+      - uses: actions/dependencies@v1
 
       - name: Run static tests
         working-directory: packages/functions
@@ -103,9 +99,7 @@ jobs:
     needs: functions-dependencies
     steps:
       - uses: actions/checkout@v2
-
-      - name: Install Dependencies
-        run: yarn install
+      - uses: actions/dependencies@v1
 
       - name: Analyze code style
         working-directory: packages/functions

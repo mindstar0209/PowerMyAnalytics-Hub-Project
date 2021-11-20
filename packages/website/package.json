@@ -36,6 +36,7 @@
     "ag-grid-community": "^25.3.0",
     "core-js": "^3.8.1",
     "firebase": "^8.2.1",
+    "lodash": "^4.17.21",
     "proxy-polyfill": "^0.3.2",
     "rxjs": "~6.6.0",
     "tslib": "^2.0.0",

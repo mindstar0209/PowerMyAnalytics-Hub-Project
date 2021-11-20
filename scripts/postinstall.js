@@ -1,7 +1,11 @@
 // This postinstall script removes the word "default" from the office js helpers.
 
 const fs = require('fs');
-const f = 'node_modules/@microsoft/office-js-helpers/dist/office.helpers.d.ts';
+let f = 'node_modules/@microsoft/office-js-helpers/dist/office.helpers.d.ts';
+
+if (!fs.existsSync('node_modules/@microsoft/office-js-helpers')) {
+  f = '../../' + f;
+}
 
 fs.readFile(f, 'utf8', function (err, data) {
   if (err) {
@@ -16,3 +20,6 @@ fs.readFile(f, 'utf8', function (err, data) {
     }
   });
 });
+
+
+console.log('Office JS Postinstall ran');

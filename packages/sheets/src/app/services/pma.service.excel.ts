@@ -1,9 +1,9 @@
 import {Injectable} from '@angular/core';
 import {PMAService} from './pma.service.interface';
-import {DateRange, ReportOptions, ReportFilter} from './report.types';
+import {DateRange, ReportFilter, ReportOptions} from './report.types';
 
-import { Authenticator} from '@microsoft/office-js-helpers';
-import { MatSnackBarVerticalPosition } from '@angular/material/snack-bar';
+import {Authenticator} from '@microsoft/office-js-helpers';
+import {MatSnackBarVerticalPosition} from '@angular/material/snack-bar';
 
 interface StringHash {
   [key: string]: any;
@@ -20,11 +20,11 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   // OAuth configuration
 
   readonly oAuth = {
-      serviceName: 'pma', // Authentication service
-      type: 'OAUTH2', // oAuth type
-      clientId: 'PMA-GDS-YW1pdA', // Public client ID
-      authorizationURL: this.frontend, // Authorization URL
-      tokenURL: this.backend + 'http-thirdParty-token' // Access token URL
+    serviceName: 'pma', // Authentication service
+    type: 'OAUTH2', // oAuth type
+    clientId: 'PMA-GDS-YW1pdA', // Public client ID
+    authorizationURL: this.frontend, // Authorization URL
+    tokenURL: this.backend + 'http-thirdParty-token' // Access token URL
   };
 
   // Debug
@@ -142,7 +142,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
             method: 'POST',
             headers: {
               Authorization: 'Bearer ' + token,
-              'Content-Type': 'application/json' },
+              'Content-Type': 'application/json'
+            },
             body: JSON.stringify(requestPayload)
           });
         }
@@ -188,8 +189,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         } else if (text.indexOf('Please try again in 30 seconds') > -1 || text.indexOf('Error: could not handle the request') > -1) {
           console.log('Retry request:', tries, text, endpoint);
           tries++;
-        }
-        else {
+        } else {
           tries = triesMax;
         }
       }
@@ -235,7 +235,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           position = 'bottom';
         }
 
-        this.snackbar.open(errorMessage, null, { duration: 4000, verticalPosition: position }); // The snackbar wont close using a close button because it was initiated via an NGXS action outside the Angular zone !
+        this.snackbar.open(errorMessage, null, {duration: 4000, verticalPosition: position}); // The snackbar wont close using a close button because it was initiated via an NGXS action outside the Angular zone !
       }
 
       return {
@@ -281,7 +281,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       'organizationId=' + organizationId +
       '&accountId=' + encodeURIComponent(accountId);
 
-    const configPost = { config };
+    const configPost = {config};
     return this.makeRequest(url, 'post', configPost);
   }
 
@@ -329,7 +329,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       '&fields=' + fields.join(',') +
       '&aggregate=1';
 
-    const body = { config, filters: filtersSimple };
+    const body = {config, filters: filtersSimple};
     return this.makeRequest(url, 'post', body);
   }
 
@@ -361,8 +361,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         try {
           const range = sheet.getRange(cellName);
           await context.sync();
-        }
-        catch (e) {
+        } catch (e) {
           isError = true;
           message = 'Cell does not exist: "' + cellName + '"';
         }
@@ -402,8 +401,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       };
       console.log('Response with error:', errorInfo);
       return errorInfo;
-    }
-    else if (response.isError) {
+    } else if (response.isError) {
       const errorInfo = {
         ...response,
         reportId,
@@ -489,8 +487,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     if (!options.showAllTimeValues && data.length === 0) {
       rows.push(schema.map(f => 'No data'));
-    }
-    else {
+    } else {
       schema.forEach((f: any, index: number) => {
         if (f.semantics && f.semantics.conceptType === 'DIMENSION') {
           // Fix formatting of dimension values which are just a sequence of 12 or more digits (e.g. Campaign ID) by adding a prefix
@@ -501,9 +498,11 @@ export class PMAServiceMicrsoftExcel extends PMAService {
             isNumber = false;
           }
 
-          if (isDebug) { console.log('Field is dimension:', f, rows[0], index, rows[0][index]); }
+          if (isDebug) {
+            console.log('Field is dimension:', f, rows[0], index, rows[0][index]);
+          }
 
-          rows.forEach( (rowValues) => {
+          rows.forEach((rowValues) => {
             if (rowValues[index] &&
               ((!isNumber && rowValues[index].match(/^[0-9]{12,}$/)) || (isNumber && rowValues[index].toString().match(/^[0-9]{12,}$/)))) {
               // Prefix value with apostrophe to force it to be text in Excel
@@ -516,7 +515,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         // Fix percent values
 
         if (f.semantics && f.semantics.conceptType === 'METRIC' && (f.semantics.semanticType === 'PERCENT' || f.label.toLowerCase().indexOf('percent')) > -1) {
-          rows.forEach( (rowValues) => {
+          rows.forEach((rowValues) => {
             rowValues[index] = rowValues[index] / 100.0;
           });
         }
@@ -539,7 +538,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       schema.forEach((f: any, index: number) => {
         if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
           let indexRow = 0;
-          rows.forEach( (rowValues) => {
+          rows.forEach((rowValues) => {
             if (rowValues.length > index) {
               let dateFormatted = '';
 
@@ -548,16 +547,48 @@ export class PMAServiceMicrsoftExcel extends PMAService {
                 dateFormatted = rowValues[index];
 
                 switch (f.semantics.semanticType) {
-                  case 'YEAR_QUARTER': if (dateFormatted.length === 5) { dateFormatted = 'Q' + dateFormatted.substr(4, 1) + ', ' + dateFormatted.substr(0, 4); } break; // '20213' => 'Q3, 2021'
-                  case 'YEAR_MONTH': if (dateFormatted.length === 6) { dateFormatted = this.getMonthName(Number(dateFormatted.substr(4, 2)) - 1, locale, true) + ' ' + dateFormatted.substr(0, 4); } break; // '202107' => 'Jul 2021'
-                  case 'YEAR_WEEK': if (dateFormatted.length === 6) { dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2); } break; // '202128' => '2021 Week 28'
-                  case 'YEAR': if (dateFormatted.length === 4) { dateFormatted = dateFormatted.substr(0, 4); } break; // '2021' => '2021'
-                  case 'QUARTER': dateFormatted = 'Q' + dateFormatted; break; // '3' => 'Q3'
-                  case 'WEEK': dateFormatted = 'Week ' + dateFormatted; break; // '28' => 'Week 28'
-                  case 'MONTH': if (dateFormatted.length === 2) { dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true); } break; // '07' => 'July'
-                  case 'MONTH_DAY': if (dateFormatted.length === 4) { dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true) + ' ' + dateFormatted.substr(2, 2); } break; // '0717' => 'Jul 17'
-                  case 'DAY': dateFormatted = dateFormatted; break; // '17' => '17'
-                  case 'DAY_OF_WEEK': dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale); break; // '6' => 'Saturday'
+                  case 'YEAR_QUARTER':
+                    if (dateFormatted.length === 5) {
+                      dateFormatted = 'Q' + dateFormatted.substr(4, 1) + ', ' + dateFormatted.substr(0, 4);
+                    }
+                    break; // '20213' => 'Q3, 2021'
+                  case 'YEAR_MONTH':
+                    if (dateFormatted.length === 6) {
+                      dateFormatted = this.getMonthName(Number(dateFormatted.substr(4, 2)) - 1, locale, true) + ' ' + dateFormatted.substr(0, 4);
+                    }
+                    break; // '202107' => 'Jul 2021'
+                  case 'YEAR_WEEK':
+                    if (dateFormatted.length === 6) {
+                      dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
+                    }
+                    break; // '202128' => '2021 Week 28'
+                  case 'YEAR':
+                    if (dateFormatted.length === 4) {
+                      dateFormatted = dateFormatted.substr(0, 4);
+                    }
+                    break; // '2021' => '2021'
+                  case 'QUARTER':
+                    dateFormatted = 'Q' + dateFormatted;
+                    break; // '3' => 'Q3'
+                  case 'WEEK':
+                    dateFormatted = 'Week ' + dateFormatted;
+                    break; // '28' => 'Week 28'
+                  case 'MONTH':
+                    if (dateFormatted.length === 2) {
+                      dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true);
+                    }
+                    break; // '07' => 'July'
+                  case 'MONTH_DAY':
+                    if (dateFormatted.length === 4) {
+                      dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true) + ' ' + dateFormatted.substr(2, 2);
+                    }
+                    break; // '0717' => 'Jul 17'
+                  case 'DAY':
+                    dateFormatted = dateFormatted;
+                    break; // '17' => '17'
+                  case 'DAY_OF_WEEK':
+                    dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
+                    break; // '6' => 'Saturday'
                 }
               } else {
                 let date;
@@ -565,8 +596,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
                 if (rowValues[index] instanceof Date) {
                   // The value was converted to a date when filling in gaps
                   date = rowValues[index];
-                }
-                else {
+                } else {
                   // Convert to Date object. NOTE: Value can be null
                   if (rowValues[index]) {
                     date = this.getDateFromStringData(rowValues[index], false);
@@ -579,10 +609,18 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
                   // Format dates
                   switch (f.semantics.semanticType) {
-                    case 'YEAR_MONTH': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1); break;
-                    case 'YEAR_MONTH_DAY': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()); break;
-                    case 'YEAR_MONTH_DAY_HOUR': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, true); break;
-                    case 'YEAR_MONTH_DAY_SECOND': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, false); break;
+                    case 'YEAR_MONTH':
+                      dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1);
+                      break;
+                    case 'YEAR_MONTH_DAY':
+                      dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate());
+                      break;
+                    case 'YEAR_MONTH_DAY_HOUR':
+                      dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, true);
+                      break;
+                    case 'YEAR_MONTH_DAY_SECOND':
+                      dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, false);
+                      break;
                   }
 
                   // Test date
@@ -694,14 +732,18 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
       const t = sheet.tables.getItemOrNullObject(reportId);
       if (t !== null) { // The property 'isNullObject' is not available on tables for some reason
-        if (isDebug) { console.log('Delete existing table ...'); }
+        if (isDebug) {
+          console.log('Delete existing table ...');
+        }
         t.delete();
         await context.sync();
       }
 
       // Clear the range
 
-      if (isDebug) { console.log('Clear full range:', rangeAllString); }
+      if (isDebug) {
+        console.log('Clear full range:', rangeAllString);
+      }
       sheet.getRange(rangeAllString).clear();
       await context.sync();
 
@@ -712,7 +754,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         const endText = dateRange.end instanceof Date ? this.getStringFromDate(dateRange.end) : dateRange.end;
         const tableHeader = 'Report between ' + startText + ' and ' + endText;
 
-        if (isDebug) { console.log('Add report header:', tableHeader); }
+        if (isDebug) {
+          console.log('Add report header:', tableHeader);
+        }
 
         const rangeHeader = sheet.getRange(rangeHeaderString);
         rangeHeader.values = [[tableHeader]];
@@ -733,7 +777,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       }
 
       if (options.showHeaderColumns && !isUseTable) {
-        if (isDebug) { console.log('Add report columns:', columns); }
+        if (isDebug) {
+          console.log('Add report columns:', columns);
+        }
 
         const rangeColumns = sheet.getRange(rangeColumnsString);
         rangeColumns.values = [columns];
@@ -743,7 +789,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
       // Add report data
 
-      if (isDebug) { console.log('Add report data rows:', rows.length); }
+      if (isDebug) {
+        console.log('Add report data rows:', rows.length);
+      }
       if (isUseTable) {
         // Add data in an Excel table
 
@@ -755,7 +803,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
         // Auto-fit columns and rows
 
-        if (isDebug) { console.log('Auto-fit columns and rows ...'); }
+        if (isDebug) {
+          console.log('Auto-fit columns and rows ...');
+        }
         reportTable.getRange().format.autofitColumns();
         reportTable.getRange().format.autofitRows();
       } else {
@@ -766,13 +816,17 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
         // Auto-fit columns and rows
 
-        if (isDebug) { console.log('Auto-fit columns and rows ...'); }
+        if (isDebug) {
+          console.log('Auto-fit columns and rows ...');
+        }
         rangeTable.format.autofitColumns();
       }
 
       // Format metrics
 
-      if (isDebug) { console.log('Format metrics ...'); }
+      if (isDebug) {
+        console.log('Format metrics ...');
+      }
       schema.forEach((f: any, index: number) => {
         let numberFormat;
 
@@ -801,7 +855,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
         // Format the column
         if (numberFormat) {
-          if (isDebug) { console.log('Number format:', index, numberFormat); }
+          if (isDebug) {
+            console.log('Number format:', index, numberFormat);
+          }
 
           if (isUseTable) {
             reportTable.columns.getItemAt(index).getRange().numberFormat = [[numberFormat]];
@@ -842,12 +898,12 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     const date = new Date();
     const resultDate = new Date(date.getTime());
     resultDate.setDate(date.getDate() + (7 + dayOfWeek - date.getDay()) % 7);
-    return resultDate.toLocaleDateString(locale, { weekday: 'long' });
+    return resultDate.toLocaleDateString(locale, {weekday: 'long'});
   }
 
   getMonthName(monthNumber: number, locale: string, isLong: boolean) {
     const date = new Date(2021, monthNumber, 1);
-    return isLong ? date.toLocaleDateString(locale, { month: 'long' }) : date.toLocaleDateString(locale, { month: 'short' });
+    return isLong ? date.toLocaleDateString(locale, {month: 'long'}) : date.toLocaleDateString(locale, {month: 'short'});
   }
 
   addReportDataGaps(schema: any, data: any, options: any, stringDateRange: any): string {
@@ -887,8 +943,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         dateIsDuplicate = true;
         message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
         break;
-      }
-      else {
+      } else {
         dateUnique[datum[fieldNameDate]] = true;
       }
     }
@@ -910,7 +965,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       }
       */
 
-      if (isDebugShowAllTime) { console.log('Amending data for date range:', fieldNameDate, timeGranularity, dateRangeStart, dateRangeEnd); }
+      if (isDebugShowAllTime) {
+        console.log('Amending data for date range:', fieldNameDate, timeGranularity, dateRangeStart, dateRangeEnd);
+      }
 
       // Step through data (in ascending date order)
 
@@ -928,7 +985,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
         // Fill in gap
 
-        while ( !this.dateIsEqual(dateExpected, date, timeGranularity)) {
+        while (!this.dateIsEqual(dateExpected, date, timeGranularity)) {
           const datumNew: any = {};
 
           for (const f of schema) {
@@ -939,10 +996,18 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
               case 'DIMENSION':
                 switch (f.semantics.semanticType.split('_')[0]) {
-                  case 'NUMBER': datumNew[f.name] = 0; break;
-                  case 'PERCENT': datumNew[f.name] = 0; break;
-                  case 'CURRENCY': datumNew[f.name] = 0; break;
-                  case 'TEXT': datumNew[f.name] = ''; break;
+                  case 'NUMBER':
+                    datumNew[f.name] = 0;
+                    break;
+                  case 'PERCENT':
+                    datumNew[f.name] = 0;
+                    break;
+                  case 'CURRENCY':
+                    datumNew[f.name] = 0;
+                    break;
+                  case 'TEXT':
+                    datumNew[f.name] = '';
+                    break;
                 }
                 break;
             }
@@ -950,19 +1015,26 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
           datumNew[fieldNameDate] = new Date(dateExpected.getTime());
           (options.descending) ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
-          if (isDebugShowAllTime) { console.log('Amended data (gap):', dateExpected, datumNew); }
+          if (isDebugShowAllTime) {
+            console.log('Amended data (gap):', dateExpected, datumNew);
+          }
 
           dateExpected = this.dateAdvance(dateExpected, timeGranularity);
-          j++; if (j > jMax) { break; }
+          j++;
+          if (j > jMax) {
+            break;
+          }
         }
 
         // Now add the current row of data, then advance date unless at end of date range
 
         datum[fieldNameDate] = this.getDateFromStringData(datum[fieldNameDate], false); // Convert to date for consistency with added rows
         (options.descending) ? dataAmended.unshift(datum) : dataAmended.push(datum);
-        if (isDebugShowAllTime) { console.log('Existing data:', dateExpected, datum); }
+        if (isDebugShowAllTime) {
+          console.log('Existing data:', dateExpected, datum);
+        }
 
-        if ( !this.dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
+        if (!this.dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
           dateExpected = this.dateAdvance(dateExpected, timeGranularity);
         }
 
@@ -973,7 +1045,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
       // Add data at end if necessary
 
-      while ( !this.dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
+      while (!this.dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
         const datumNew: any = {};
 
         for (const f of schema) {
@@ -984,21 +1056,34 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
             case 'DIMENSION':
               switch (f.semantics.semanticType.split('_')[0]) {
-                  case 'NUMBER': datumNew[f.name] = 0; break;
-                  case 'PERCENT': datumNew[f.name] = 0; break;
-                  case 'CURRENCY': datumNew[f.name] = 0; break;
-                  case 'TEXT': datumNew[f.name] = ''; break;
+                case 'NUMBER':
+                  datumNew[f.name] = 0;
+                  break;
+                case 'PERCENT':
+                  datumNew[f.name] = 0;
+                  break;
+                case 'CURRENCY':
+                  datumNew[f.name] = 0;
+                  break;
+                case 'TEXT':
+                  datumNew[f.name] = '';
+                  break;
               }
               break;
-            }
+          }
         }
 
         datumNew[fieldNameDate] = new Date(dateExpected.getTime());
         (options.descending) ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
-        if (isDebugShowAllTime) { console.log('Amended data (end):', dateExpected, datumNew); }
+        if (isDebugShowAllTime) {
+          console.log('Amended data (end):', dateExpected, datumNew);
+        }
 
         dateExpected = this.dateAdvance(dateExpected, timeGranularity);
-        j++; if (j > jMax) { break; }
+        j++;
+        if (j > jMax) {
+          break;
+        }
       }
 
       // Set amended data
@@ -1012,17 +1097,17 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         const asc = options.descending ? -1 : 1;
         // data.sort((a:any, b:any) => a[options.orderBy] > b[options.orderBy] ? asc : -asc);
         data.sort((a: any, b: any) => {
-            if (a[options.orderBy] === b[options.orderBy]) {
-                return 0;
-            } else if (a[options.orderBy] === null) {
-                return 1;
-            } else if (b[options.orderBy] === null) {
-                return -1;
-            } else if (a[options.orderBy] > b[options.orderBy]) {
-                return asc;
-            } else {
-                return -asc;
-            }
+          if (a[options.orderBy] === b[options.orderBy]) {
+            return 0;
+          } else if (a[options.orderBy] === null) {
+            return 1;
+          } else if (b[options.orderBy] === null) {
+            return -1;
+          } else if (a[options.orderBy] > b[options.orderBy]) {
+            return asc;
+          } else {
+            return -asc;
+          }
         });
       }
     }
@@ -1069,29 +1154,26 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get document properties, if supported
 
     if (Office.context.document.getFilePropertiesAsync) {
-      return new Promise(function(resolve, reject) {
+      return new Promise(function (resolve, reject) {
 
         try {
-          Office.context.document.getFilePropertiesAsync(function(asyncResult) {
+          Office.context.document.getFilePropertiesAsync(function (asyncResult) {
             // console.log("Callback result:", asyncResult);
             // console.log("Callback result value:", asyncResult.value); // WTF
             // console.log('Callback result URL:', asyncResult.value.url);
 
             if (asyncResult.status === Office.AsyncResultStatus.Succeeded) {
               resolve(asyncResult.value.url);
-            }
-            else {
+            } else {
               resolve('');
             }
           });
-        }
-        catch (error) {
+        } catch (error) {
           console.log(error);
           resolve('');
         }
       });
-    }
-    else {
+    } else {
       console.log('API method \'Office.context.document.getFilePropertiesAsync\' is NOT supported');
       return '';
     }
@@ -1107,47 +1189,74 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     let aIso = '', bIso = '';
 
     switch (timeGranularity) {
-        case 'YEAR_MONTH': aIso = a.toISOString().substr(0, 7); bIso = b.toISOString().substr(0, 7); break;
-        case 'YEAR_MONTH_DAY': aIso = a.toISOString().substr(0, 10); bIso = b.toISOString().substr(0, 10); break;
-        case 'YEAR_MONTH_DAY_HOUR': aIso = a.toISOString().substr(0, 13); bIso = b.toISOString().substr(0, 13); break;
-        case 'YEAR_MONTH_DAY_MINUTE': aIso = a.toISOString().substr(0, 16); bIso = b.toISOString().substr(0, 16); break;
-        case 'YEAR_MONTH_DAY_SECOND': aIso = a.toISOString().substr(0, 19); bIso = b.toISOString().substr(0, 19); break;
+      case 'YEAR_MONTH':
+        aIso = a.toISOString().substr(0, 7);
+        bIso = b.toISOString().substr(0, 7);
+        break;
+      case 'YEAR_MONTH_DAY':
+        aIso = a.toISOString().substr(0, 10);
+        bIso = b.toISOString().substr(0, 10);
+        break;
+      case 'YEAR_MONTH_DAY_HOUR':
+        aIso = a.toISOString().substr(0, 13);
+        bIso = b.toISOString().substr(0, 13);
+        break;
+      case 'YEAR_MONTH_DAY_MINUTE':
+        aIso = a.toISOString().substr(0, 16);
+        bIso = b.toISOString().substr(0, 16);
+        break;
+      case 'YEAR_MONTH_DAY_SECOND':
+        aIso = a.toISOString().substr(0, 19);
+        bIso = b.toISOString().substr(0, 19);
+        break;
     }
 
     return aIso === bIso;
   }
 
   dateAdvance(date: Date, timeGranularity: string): Date {
-      const dateNext = new Date(date.getTime());
+    const dateNext = new Date(date.getTime());
 
-      switch (timeGranularity) {
-        case 'YEAR_MONTH': dateNext.setMonth(dateNext.getMonth() + 1); break;
-        case 'YEAR_MONTH_DAY': dateNext.setDate(dateNext.getDate() + 1); break;
-        case 'YEAR_MONTH_DAY_HOUR': dateNext.setHours(dateNext.getHours() + 1); break;
-        case 'YEAR_MONTH_DAY_MINUTE': dateNext.setMinutes(dateNext.getMinutes() + 1); break;
-        case 'YEAR_MONTH_DAY_SECOND': dateNext.setSeconds(dateNext.getSeconds() + 1); break;
-      }
+    switch (timeGranularity) {
+      case 'YEAR_MONTH':
+        dateNext.setMonth(dateNext.getMonth() + 1);
+        break;
+      case 'YEAR_MONTH_DAY':
+        dateNext.setDate(dateNext.getDate() + 1);
+        break;
+      case 'YEAR_MONTH_DAY_HOUR':
+        dateNext.setHours(dateNext.getHours() + 1);
+        break;
+      case 'YEAR_MONTH_DAY_MINUTE':
+        dateNext.setMinutes(dateNext.getMinutes() + 1);
+        break;
+      case 'YEAR_MONTH_DAY_SECOND':
+        dateNext.setSeconds(dateNext.getSeconds() + 1);
+        break;
+    }
 
-      return dateNext;
+    return dateNext;
   }
 
   getDateFromStringData(dataDate: string, isUTC: boolean): Date {
     // Get date (in local timezone) from a string with formats used in API data
 
     let dateString = dataDate.trim();
-    if ( !isUTC) { dateString = dateString.replace('Z', ''); }
+    if (!isUTC) {
+      dateString = dateString.replace('Z', '');
+    }
 
     let date;
     if (isNaN(dateString as any)) {
-        // 2020-10-02T00:00:00.000Z
-        date = new Date(dateString);
+      // 2020-10-02T00:00:00.000Z
+      date = new Date(dateString);
     } else {
-        // 202010 or 20201002
-        const year = dateString.substr(0, 4);
-        const month = dateString.substr(4, 2);
-        const day = dateString.length > 6 ? dateString.substr(6, 2) : '01';
-        const hour = dateString.length > 8 ? dateString.substr(8, 2) : '00';
-        date = new Date(`${year}-${month}-${day}T${hour}:00:00`);
+      // 202010 or 20201002
+      const year = dateString.substr(0, 4);
+      const month = dateString.substr(4, 2);
+      const day = dateString.length > 6 ? dateString.substr(6, 2) : '01';
+      const hour = dateString.length > 8 ? dateString.substr(8, 2) : '00';
+      date = new Date(`${year}-${month}-${day}T${hour}:00:00`);
     }
 
     return date;
@@ -1161,19 +1270,19 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     let response;
     let json;
     try {
-        response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + token
-          },
-          body: JSON.stringify(ticketData)
-        });
+      response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token
+        },
+        body: JSON.stringify(ticketData)
+      });
 
-        json = await response.json();
+      json = await response.json();
     } catch (e) {
-        console.log(e);
-        return {};
+      console.log(e);
+      return {};
     }
 
     return json;
@@ -1187,22 +1296,21 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     console.log('testOfficeDialog() ...');
 
     const options = {
-        height: 30,
-        width: 60,
-        promptBeforeOpen: true,
+      height: 30,
+      width: 60,
+      promptBeforeOpen: true,
     };
 
     const url = 'https://hub.powermyanalytics.com/organizations/?response_type=code&client_id=PMA-GS-YW1pdA&redirect_uri=https:%2F%2Fpma-excel-addin.azurewebsites.net&state=test1&approval_prompt=force&scope=';
 
-    Office.context.ui.displayDialogAsync(url, options, function(asyncResult) {
-        console.log('testOfficeDialog callback:', asyncResult);
+    Office.context.ui.displayDialogAsync(url, options, function (asyncResult) {
+      console.log('testOfficeDialog callback:', asyncResult);
 
-        if (asyncResult.status === Office.AsyncResultStatus.Failed) {
-            console.log('testOfficeDialog failed to open', event);
-        }
-        else {
-            console.log('testOfficeDialog opened successfully');
-        }
+      if (asyncResult.status === Office.AsyncResultStatus.Failed) {
+        console.log('testOfficeDialog failed to open', event);
+      } else {
+        console.log('testOfficeDialog opened successfully');
+      }
     });
   }
 }

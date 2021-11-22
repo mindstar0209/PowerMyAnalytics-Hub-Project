@@ -1,303 +1,322 @@
 import {Injectable} from '@angular/core';
-import {PMAService} from '../services/pma.service.interface';
-import {DateRange, ReportOptions, Report, ReportFilter} from './report.types';
+import {DateRange, Report, ReportFilter, ReportOptions} from './report.types';
 import {APIDataModel} from '../store/api-data/api-data.state';
-import { Subject } from 'rxjs';
+import {Subject} from 'rxjs';
 
 // Report service abstraction
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export abstract class ReportsService {
-    sheetPmaConfig = 'PMA Config';
-    reportList: Report[] = [];
+  sheetPmaConfig = 'PMA Config';
+  reportList: Report[] = [];
 
-    rangeReports = 'A1:Y99';
-    rangeCurrent = '';
+  rangeReports = 'A1:Y99';
+  rangeCurrent = '';
 
-    constructor() {}
+  constructor() {
+  }
 
-    // Communicate changes in range selection to the app
+  // Communicate changes in range selection to the app
 
-    rangeChangedSource = new Subject<string>();
-    rangeChanged$ = this.rangeChangedSource.asObservable();
+  rangeChangedSource = new Subject<string>();
+  rangeChanged$ = this.rangeChangedSource.asObservable();
 
-    // Report list
+  // Report list
 
-    abstract refreshReportsList(): Promise<void>;
-    abstract getReportsList(spreadsheetId: string): Promise<Report[]>;
-    abstract getSheetName(): Promise<string>;
-    abstract getSheetRange(): Promise<string>;
+  abstract refreshReportsList(): Promise<void>;
 
-    // Report validation
+  abstract getReportsList(spreadsheetId: string): Promise<Report[]>;
 
-    abstract sheetExists(sheetName: string): Promise<boolean>;
-    abstract validateReportCreate(fieldsCount: number): Promise<string>;
-    abstract validateReportUpdate(id: string, reportAddress: string, fieldsCount: number): Promise<string>;
-    abstract validateReportMove(id: string, reportAddress: string, fieldsCount: number): Promise<string>;
-    abstract validateReportLocation(sheetName: string, cellName: string): Promise<string>;
+  abstract getSheetName(): Promise<string>;
 
-    // Report actions
+  abstract getSheetRange(): Promise<string>;
 
-    abstract removeReport(id: string): Promise<void>;
-    abstract removeReportsForTemplate(): Promise<void>;
-    abstract duplicateReport(id: string, sheetName: string, cellName: string, reportId: string): Promise<void>;
-    abstract moveReport(id: string, sheetName: string, cellName: string): Promise<void>;
-    abstract refreshReports(id: string): Promise<any[]>;
+  // Report validation
 
-    abstract addReport(
-        id: string, name: string,
-        sheet: string, cell: string,
-        connector: string, organizationId: string, accountId: string,
-        config: any, fields: string[], fieldNames: string[], filters: ReportFilter,
-        dateRange: DateRange, options: ReportOptions, friendly: string): Promise<void>;
+  abstract sheetExists(sheetName: string): Promise<boolean>;
 
-    abstract addReports(reports: Report[]);
+  abstract validateReportCreate(fieldsCount: number): Promise<string>;
 
-    abstract updateReport(
-        id: string, name: string,
-        sheet: string, cell: string,
-        connector: string, organizationId: string, accountId: string,
-        config: any, fields: string[], fieldNames: string[], filters: ReportFilter,
-        dateRange: DateRange, options: ReportOptions, friendly: string, templateId: string): Promise<void>;
+  abstract validateReportUpdate(id: string, reportAddress: string, fieldsCount: number): Promise<string>;
 
-    abstract updateReportTemplateDateRange(dateRange: DateRange): Promise<void>;
-    abstract updateReportResult(id: string, executionId: string, error: string): Promise<void>;
+  abstract validateReportMove(id: string, reportAddress: string, fieldsCount: number): Promise<string>;
 
-    abstract addReportIsOverlap(id: string, reportAddress: string, columnsCount: number): Promise<Report>;
+  abstract validateReportLocation(sheetName: string, cellName: string): Promise<string>;
 
-    abstract addReportIsOverlapCompare(
-        startColumn: number, endColumn: number,
-        startColumnExisting: number, endColumnExisting: number): boolean;
+  // Report actions
 
-    // Helper methods
+  abstract removeReport(id: string): Promise<void>;
 
-    formatDate(date: string|Date) {
-        if (typeof date === 'string') {
-            return date;
-        }
+  abstract removeReportsForTemplate(): Promise<void>;
 
-        let day = String(date.getDate());
-        day = day.length === 1 ? '0' + day : day;
-        let month = String(date.getMonth() + 1);
-        month = month.length === 1 ? '0' + month : month;
+  abstract duplicateReport(id: string, sheetName: string, cellName: string, reportId: string): Promise<void>;
 
-        return [date.getFullYear(), month, day].join('-');
+  abstract moveReport(id: string, sheetName: string, cellName: string): Promise<void>;
+
+  abstract refreshReports(id: string): Promise<any[]>;
+
+  abstract addReport(
+    id: string, name: string,
+    sheet: string, cell: string,
+    connector: string, organizationId: string, accountId: string,
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter,
+    dateRange: DateRange, options: ReportOptions, friendly: string): Promise<void>;
+
+  abstract addReports(reports: Report[]);
+
+  abstract updateReport(
+    id: string, name: string,
+    sheet: string, cell: string,
+    connector: string, organizationId: string, accountId: string,
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter,
+    dateRange: DateRange, options: ReportOptions, friendly: string, templateId: string): Promise<void>;
+
+  abstract updateReportTemplateDateRange(dateRange: DateRange): Promise<void>;
+
+  abstract updateReportResult(id: string, executionId: string, error: string): Promise<void>;
+
+  abstract addReportIsOverlap(id: string, reportAddress: string, columnsCount: number): Promise<Report>;
+
+  abstract addReportIsOverlapCompare(
+    startColumn: number, endColumn: number,
+    startColumnExisting: number, endColumnExisting: number): boolean;
+
+  // Helper methods
+
+  formatDate(date: string | Date) {
+    if (typeof date === 'string') {
+      return date;
     }
 
-    getReportFriendly(
-        isTemplate: boolean, apiData: APIDataModel, templateDataAccounts: any[], templateDataConfig: any[],
-        connector: string, organizationId: string, accountId: string, config: any, fields: string[], fieldOrder: string, filters: any): string {
-        // Get friendly report info as a JSON string
+    let day = String(date.getDate());
+    day = day.length === 1 ? '0' + day : day;
+    let month = String(date.getMonth() + 1);
+    month = month.length === 1 ? '0' + month : month;
 
-        let accountConfigLabel = '';
-        let fieldsMetric = [];
-        let fieldsDimension = [];
-        let fieldOrderBy = '';
+    return [date.getFullYear(), month, day].join('-');
+  }
 
-        if (isTemplate) {
-            // console.log('Template friendly:', apiData, templateDataAccounts, templateDataConfig);
-        }
+  getReportFriendly(
+    isTemplate: boolean, apiData: APIDataModel, templateDataAccounts: any[], templateDataConfig: any[],
+    connector: string, organizationId: string, accountId: string, config: any, fields: string[], fieldOrder: string, filters: any): string {
+    // Get friendly report info as a JSON string
 
-        try {
-            // Connectors, organizations
+    let accountConfigLabel = '';
+    let fieldsMetric = [];
+    let fieldsDimension = [];
+    let fieldOrderBy = '';
 
-            const connectorObject = apiData.connectors.find(c => c.type === connector);
-            const organization = apiData.organizations.find(c => c.id === organizationId);
+    if (isTemplate) {
+      // console.log('Template friendly:', apiData, templateDataAccounts, templateDataConfig);
+    }
 
-            // Account
+    try {
+      // Connectors, organizations
 
-            let account;
-            if (isTemplate) {
-                account = templateDataAccounts.find(a => a.id === accountId);
-            }
-            else {
-                account = apiData.accounts.find(a => a.id === accountId);
-            }
+      const connectorObject = apiData.connectors.find(c => c.type === connector);
+      const organization = apiData.organizations.find(c => c.id === organizationId);
 
-            // Config (account)
+      // Account
 
-            let accountConfigObject;
-            let accountConfigName;
-            if (isTemplate) {
-                accountConfigObject = templateDataConfig.find(c => c.name.indexOf('account') > -1);
-            }
-            else {
-                accountConfigObject = apiData.config.find(c => c.name.indexOf('account') > -1);
-            }
+      let account;
+      if (isTemplate) {
+        account = templateDataAccounts.find(a => a.id === accountId);
+      } else {
+        account = apiData.accounts.find(a => a.id === accountId);
+      }
 
-            try {
-                if (accountConfigObject) {
-                    accountConfigName = accountConfigObject.name;
-                    // console.log('Friendly config:', apiData.config, accountConfigObject, accountConfigName, config);
+      // Config (account)
 
-                    if (Array.isArray(config.account)) {
-                        config[accountConfigName].forEach(accountValue => {
-                            const accountConfig = accountConfigObject.options.find(o => o.value === accountValue);
-                            if (accountConfig) {
-                                if (accountConfigLabel !== '') {
-                                    accountConfigLabel = accountConfigLabel + ', ';
-                                }
+      let accountConfigObject;
+      let accountConfigName;
+      if (isTemplate) {
+        accountConfigObject = templateDataConfig.find(c => c.name.indexOf('account') > -1);
+      } else {
+        accountConfigObject = apiData.config.find(c => c.name.indexOf('account') > -1);
+      }
 
-                                accountConfigLabel = accountConfigLabel + accountConfig.label;
-                            }
-                        });
-                    }
-                    else {
-                        const accountConfig = accountConfigObject.options.find(o => o.value === config[accountConfigName]);
-                        accountConfigLabel = accountConfig.label;
-                    }
+      try {
+        if (accountConfigObject) {
+          accountConfigName = accountConfigObject.name;
+          // console.log('Friendly config:', apiData.config, accountConfigObject, accountConfigName, config);
+
+          if (Array.isArray(config.account)) {
+            config[accountConfigName].forEach(accountValue => {
+              const accountConfig = accountConfigObject.options.find(o => o.value === accountValue);
+              if (accountConfig) {
+                if (accountConfigLabel !== '') {
+                  accountConfigLabel = accountConfigLabel + ', ';
                 }
-            } catch (e) {
-                console.log('Friendly config exception:', e);
-            }
 
-            // console.log('Template friendly account, config:', accountId, account, accountConfigObject, config.account, accountConfig);
-
-            // Fields (remove tables)
-
-            if (isTemplate) {
-                // Template fields don't have friendly names because I never fetched the API data for fields
-
-                fieldsMetric = fields.slice(1, fields.length);
-                fieldsDimension = [fields[0]];
-                fieldOrderBy = fields[0];
-            }
-            else {
-                fields.forEach(fieldName => {
-                    const fieldFound = apiData.schema.find(f => f.name === fieldName && f.semantics.conceptType === 'METRIC');
-                    if (fieldFound) {
-                        fieldsMetric.push(this.cleanFieldName(fieldFound));
-                    }
-                });
-
-                fields.forEach(fieldName => {
-                    const fieldFound = apiData.schema.find(f => f.name === fieldName && f.semantics.conceptType === 'DIMENSION');
-                    if (fieldFound) {
-                        fieldsDimension.push(this.cleanFieldName(fieldFound));
-                    }
-                });
-
-                const fieldFound = apiData.schema.find(f => f.name === fieldOrder && f.semantics.conceptType === 'DIMENSION');
-                if (fieldFound) {
-                    fieldOrderBy = this.cleanFieldName(fieldFound);
-                }
-            }
-
-            // Filters
-
-            let filtersInfo = '';
-            if (filters && filters.conditions && filters.conditions.length > 0) {
-              filtersInfo = (filters.behaviorIncludeExclude === 'include' ? 'Include data' : 'Exclude data') + ' based on fields: ';
-              filtersInfo = filtersInfo + filters.conditions.map(c => c.field.label).join(', ');
-            }
-
-            // Friendly object
-
-            const friendlyObject = {
-                connector: connectorObject.title,
-                organization: organization.name,
-                account: account.displayName,
-                accountConfig: accountConfigLabel,
-                fieldsMetric,
-                fieldsDimension,
-                fieldOrderBy,
-                filters: filtersInfo
-            };
-
-            // console.log('Friendly:', friendlyObject, JSON.stringify(friendlyObject));
-            return JSON.stringify(friendlyObject);
+                accountConfigLabel = accountConfigLabel + accountConfig.label;
+              }
+            });
+          } else {
+            const accountConfig = accountConfigObject.options.find(o => o.value === config[accountConfigName]);
+            accountConfigLabel = accountConfig.label;
+          }
         }
-        catch (e) {
-            console.log('getReportFriendly error', e);
-            return '{}';
-        }
-    }
+      } catch (e) {
+        console.log('Friendly config exception:', e);
+      }
 
-    cleanFieldName(field: any) {
-        return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
-            .replace(' [collection]', '');
-    }
+      // console.log('Template friendly account, config:', accountId, account, accountConfigObject, config.account, accountConfig);
 
-    refreshReportsPrepareResults(refresh_what: string, results: any) {
-        // Prepare refresh results message
-        let isError = false;
-        let successCount = 0;
-        let message = '';
-        let messageFinal = '';
-        let isSnackbarRequireClose = false;
+      // Fields (remove tables)
 
-        // Collect results messages (error or non-error)
-        results.forEach(result => {
-            if (result.isError) {
-                isError = true;
-            }
-            else {
-                successCount++;
-            }
+      if (isTemplate) {
+        // Template fields don't have friendly names because I never fetched the API data for fields
 
-            if (result.message !== '') {
-                message = message + result.reportName + ': ' + result.message + '\n\n';
-            }
+        fieldsMetric = fields.slice(1, fields.length);
+        fieldsDimension = [fields[0]];
+        fieldOrderBy = fields[0];
+      } else {
+        fields.forEach(fieldName => {
+          const fieldFound = apiData.schema.find(f => f.name === fieldName && f.semantics.conceptType === 'METRIC');
+          if (fieldFound) {
+            fieldsMetric.push(this.cleanFieldName(fieldFound));
+          }
         });
 
-        // Build result message
-        if (!isError) {
-            // No errors occurred, but include non-error messages
-            messageFinal = (refresh_what === 'all') ? 'All reports refreshed' : 'Report refreshed';
+        fields.forEach(fieldName => {
+          const fieldFound = apiData.schema.find(f => f.name === fieldName && f.semantics.conceptType === 'DIMENSION');
+          if (fieldFound) {
+            fieldsDimension.push(this.cleanFieldName(fieldFound));
+          }
+        });
 
-            if (message !== '') {
-                messageFinal = messageFinal + '\n\n' + message;
-                isSnackbarRequireClose = true;
-            }
-        } else {
-            // One or more errors occurred
-            isSnackbarRequireClose = true;
-
-            if (results.length > 1) {
-                messageFinal = successCount.toString() + ' reports refreshed\n\n' + message;
-            } else {
-                messageFinal = message;
-            }
+        const fieldFound = apiData.schema.find(f => f.name === fieldOrder && f.semantics.conceptType === 'DIMENSION');
+        if (fieldFound) {
+          fieldOrderBy = this.cleanFieldName(fieldFound);
         }
+      }
 
-        return {
-            message: messageFinal,
-            isSnackbarRequireClose
-        };
+      // Filters
+
+      let filtersInfo = '';
+      if (filters && filters.conditions && filters.conditions.length > 0) {
+        filtersInfo = (filters.behaviorIncludeExclude === 'include' ? 'Include data' : 'Exclude data') + ' based on fields: ';
+        filtersInfo = filtersInfo + filters.conditions.map(c => c.field.label).join(', ');
+      }
+
+      // Friendly object
+
+      const friendlyObject = {
+        connector: connectorObject.title,
+        organization: organization.name,
+        account: account.displayName,
+        accountConfig: accountConfigLabel,
+        fieldsMetric,
+        fieldsDimension,
+        fieldOrderBy,
+        filters: filtersInfo
+      };
+
+      // console.log('Friendly:', friendlyObject, JSON.stringify(friendlyObject));
+      return JSON.stringify(friendlyObject);
+    } catch (e) {
+      console.log('getReportFriendly error', e);
+      return '{}';
+    }
+  }
+
+  cleanFieldName(field: any) {
+    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+      .replace(' [collection]', '');
+  }
+
+  refreshReportsPrepareResults(refresh_what: string, results: any) {
+    // Prepare refresh results message
+    let isError = false;
+    let successCount = 0;
+    let message = '';
+    let messageFinal = '';
+    let isSnackbarRequireClose = false;
+
+    // Collect results messages (error or non-error)
+    results.forEach(result => {
+      if (result.isError) {
+        isError = true;
+      } else {
+        successCount++;
+      }
+
+      if (result.message !== '') {
+        message = message + result.reportName + ': ' + result.message + '\n\n';
+      }
+    });
+
+    // Build result message
+    if (!isError) {
+      // No errors occurred, but include non-error messages
+      messageFinal = (refresh_what === 'all') ? 'All reports refreshed' : 'Report refreshed';
+
+      if (message !== '') {
+        messageFinal = messageFinal + '\n\n' + message;
+        isSnackbarRequireClose = true;
+      }
+    } else {
+      // One or more errors occurred
+      isSnackbarRequireClose = true;
+
+      if (results.length > 1) {
+        messageFinal = successCount.toString() + ' reports refreshed\n\n' + message;
+      } else {
+        messageFinal = message;
+      }
     }
 
-    // Excel-specfic methods
+    return {
+      message: messageFinal,
+      isSnackbarRequireClose
+    };
+  }
 
-    async getOfficePlatform(): Promise<string> { return ''; }
+  // Excel-specfic methods
 
-    // Document properties
+  async getOfficePlatform(): Promise<string> {
+    return '';
+  }
 
-    abstract getSpreadsheetId(): Promise<string>;
-    abstract getConfigSheetId(): Promise<string>;
-    abstract getSpreadsheetName(): Promise<string>;
-    abstract getSpreadsheetOwner(): Promise<string>;
-    abstract getSpreadsheetEditors(): Promise<string>;
-    abstract getSheetNames(): Promise<string[]>;
+  // Document properties
 
-    // Scheduled refresh (Sheets only)
+  abstract getSpreadsheetId(): Promise<string>;
 
-    abstract getSchedledRefresh(spreadsheetId: string): Promise<any>;
-    abstract setSchedledRefresh(spreadsheetId: string, organizationId: string, schedule: string, timezoneName: string, apiKey: string, emailConfig: any): Promise<string>;
-    abstract testSchedledRefresh(triggerId: string): Promise<string>;
+  abstract getConfigSheetId(): Promise<string>;
 
-    // Create and delete sheets
+  abstract getSpreadsheetName(): Promise<string>;
 
-    abstract createSheet(sheetName: string): Promise<any>;
-    abstract deleteSheet(sheetName: string): Promise<any>;
+  abstract getSpreadsheetOwner(): Promise<string>;
 
-    // Templates (Google Sheets only)
+  abstract getSpreadsheetEditors(): Promise<string>;
 
-    abstract deleteSheetsDashboard(sheetsExclude: string[]);
-    abstract addTemplateMerged(sheetNameMerged: string, formulaTotals: string): Promise<void>;
+  abstract getSheetNames(): Promise<string[]>;
 
-    abstract copySheet(spreadsheetIdSource: string, spreadsheetIdDestination: string, sheetsInclude: string[], sheetsExclude: string[]): Promise<void>;
-    abstract getChartRanges(spreadsheetIdSource: string, sheetsExclude: string[]): Promise<any>;
-    abstract setChartRanges(sheetName: string, chartRanges: any): Promise<void>;
+  // Scheduled refresh (Sheets only)
+
+  abstract getSchedledRefresh(spreadsheetId: string): Promise<any>;
+
+  abstract setSchedledRefresh(spreadsheetId: string, organizationId: string, schedule: string, timezoneName: string, apiKey: string, emailConfig: any): Promise<string>;
+
+  abstract testSchedledRefresh(triggerId: string): Promise<string>;
+
+  // Create and delete sheets
+
+  abstract createSheet(sheetName: string): Promise<any>;
+
+  abstract deleteSheet(sheetName: string): Promise<any>;
+
+  // Templates (Google Sheets only)
+
+  abstract deleteSheetsDashboard(sheetsExclude: string[]);
+
+  abstract addTemplateMerged(sheetNameMerged: string, formulaTotals: string): Promise<void>;
+
+  abstract copySheet(spreadsheetIdSource: string, spreadsheetIdDestination: string, sheetsInclude: string[], sheetsExclude: string[]): Promise<void>;
+
+  abstract getChartRanges(spreadsheetIdSource: string, sheetsExclude: string[]): Promise<any>;
+
+  abstract setChartRanges(sheetName: string, chartRanges: any): Promise<void>;
 }

@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 
-import {DateRange, ReportOptions, ReportFilter, Report} from './report.types';
+import {DateRange, Report, ReportFilter, ReportOptions} from './report.types';
 import {ReportsService} from './reports.service.interface';
 import {PMAService} from '../services/pma.service.interface';
 
@@ -11,11 +11,11 @@ function scriptRunPromise(): any {
   const ks = Object.keys(window.google.script.run);
 
   for (let i = 0; i < ks.length; i++) {
-    gs[ks[i]] = (function(k) {
-      return function() {
+    gs[ks[i]] = (function (k) {
+      return function () {
         const args = arguments;
 
-        return new Promise(function(resolve, reject) {
+        return new Promise(function (resolve, reject) {
           window.google.script.run
             .withSuccessHandler((...args) => {
               console.log('Success', k, args);
@@ -68,15 +68,15 @@ export class ReportsServiceGoogleSheets extends ReportsService {
     // Poll the server-side selection state by running function getSheetRange() a few times per second. UGH
 
     window.google.script.run
-      .withSuccessHandler(function(range) {
-          if (this.rangeCurrent !== range) {
-            this.rangeChange(range);
-          }
-          setTimeout(this.rangeChangeEventHandler.bind(this), 500);
-        }.bind(this))
-      .withFailureHandler(function() {
-          setTimeout(this.rangeChangeEventHandler.bind(this), 500);
-        }.bind(this))
+      .withSuccessHandler(function (range) {
+        if (this.rangeCurrent !== range) {
+          this.rangeChange(range);
+        }
+        setTimeout(this.rangeChangeEventHandler.bind(this), 500);
+      }.bind(this))
+      .withFailureHandler(function () {
+        setTimeout(this.rangeChangeEventHandler.bind(this), 500);
+      }.bind(this))
       .getSheetRange();
   }
 
@@ -218,7 +218,7 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   addReportIsOverlapCompare(
     startColumn: number, endColumn: number,
     startColumnExisting: number, endColumnExisting: number): boolean {
-      return false;
+    return false;
   }
 
   // Document properties

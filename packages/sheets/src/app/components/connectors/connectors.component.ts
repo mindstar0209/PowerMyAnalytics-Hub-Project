@@ -57,9 +57,9 @@ export class ConnectorsComponent implements OnInit {
   }
 
   ngOnInit() {
-     // For single-connector template immediatley select the connector
+    // For single-connector template immediatley select the connector
 
-     if (this.template && this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add')) {
+    if (this.template && this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add')) {
       const templateInfoSelected = this.template.templateInfo.find(t => t.id === this.template.templateId);
 
       if (templateInfoSelected) {
@@ -71,7 +71,7 @@ export class ConnectorsComponent implements OnInit {
       }
 
       this.setConnectors();
-     }
+    }
   }
 
   selectConnector(connector) {
@@ -81,7 +81,7 @@ export class ConnectorsComponent implements OnInit {
   setConnectors() {
     // Multi-connector template
 
-    const connectorObjects = this.templateConnectorsSelected.map( (connectorType) => {
+    const connectorObjects = this.templateConnectorsSelected.map((connectorType) => {
       return this.connectors.find(c => c.type === connectorType);
     });
 
@@ -94,7 +94,7 @@ export class ConnectorsComponent implements OnInit {
     }
   }
 
-  onNgModelChange(event){
+  onNgModelChange(event) {
     // console.log('onNgModelChange', event, this.templateConnectorsSelected);
   }
 

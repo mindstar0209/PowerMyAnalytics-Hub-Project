@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {PMAServiceMicrsoftExcel} from './pma.service.excel';
-import {DateRange, ReportOptions, ReportFilter} from './report.types';
+import {DateRange, ReportFilter, ReportOptions} from './report.types';
 
 // Implement PMA Service for Hub
 
@@ -31,7 +31,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
     config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions) {
     // Post report data to parent window, letting parent know the request started
-    const requestInfo = { status: 'requestStart' };
+    const requestInfo = {status: 'requestStart'};
     window.parent.postMessage(JSON.stringify(requestInfo), this.iframeParentUrl);
 
     // Get report data
@@ -60,8 +60,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
       window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
       console.log('Response with error:', errorInfo);
       return errorInfo;
-    }
-    else if (response.isError) {
+    } else if (response.isError) {
       const errorInfo = {
         ...response,
         status: 'requestError',
@@ -137,13 +136,35 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
               dateFormatted = datum[f.name];
 
               switch (f.semantics.semanticType) {
-                case 'YEAR_QUARTER': if (dateFormatted.length === 5) { dateFormatted = dateFormatted.substr(0, 4) + ' Q' + dateFormatted.substr(4, 1); } break;
-                case 'YEAR_MONTH': if (dateFormatted.length === 6) { dateFormatted = dateFormatted.substr(0, 4) + '/' + dateFormatted.substr(4, 2); } break;
-                case 'YEAR_WEEK': if (dateFormatted.length === 6) { dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2); } break;
-                case 'QUARTER': dateFormatted = 'Q' + dateFormatted; break;
-                case 'WEEK': dateFormatted = 'Week ' + dateFormatted; break;
-                case 'MONTH_DAY': if (dateFormatted.length === 4) { dateFormatted = dateFormatted.substr(0, 2) + '/' + dateFormatted.substr(2, 2); } break;
-                case 'DAY_OF_WEEK': dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale); break;
+                case 'YEAR_QUARTER':
+                  if (dateFormatted.length === 5) {
+                    dateFormatted = dateFormatted.substr(0, 4) + ' Q' + dateFormatted.substr(4, 1);
+                  }
+                  break;
+                case 'YEAR_MONTH':
+                  if (dateFormatted.length === 6) {
+                    dateFormatted = dateFormatted.substr(0, 4) + '/' + dateFormatted.substr(4, 2);
+                  }
+                  break;
+                case 'YEAR_WEEK':
+                  if (dateFormatted.length === 6) {
+                    dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
+                  }
+                  break;
+                case 'QUARTER':
+                  dateFormatted = 'Q' + dateFormatted;
+                  break;
+                case 'WEEK':
+                  dateFormatted = 'Week ' + dateFormatted;
+                  break;
+                case 'MONTH_DAY':
+                  if (dateFormatted.length === 4) {
+                    dateFormatted = dateFormatted.substr(0, 2) + '/' + dateFormatted.substr(2, 2);
+                  }
+                  break;
+                case 'DAY_OF_WEEK':
+                  dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
+                  break;
               }
             } else {
               let date;
@@ -161,10 +182,18 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
               // Format date
               switch (f.semantics.semanticType) {
-                case 'YEAR_MONTH': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1); break;
-                case 'YEAR_MONTH_DAY': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()); break;
-                case 'YEAR_MONTH_DAY_HOUR': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, true); break;
-                case 'YEAR_MONTH_DAY_SECOND': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, false); break;
+                case 'YEAR_MONTH':
+                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1);
+                  break;
+                case 'YEAR_MONTH_DAY':
+                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate());
+                  break;
+                case 'YEAR_MONTH_DAY_HOUR':
+                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, true);
+                  break;
+                case 'YEAR_MONTH_DAY_SECOND':
+                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, false);
+                  break;
               }
             }
 

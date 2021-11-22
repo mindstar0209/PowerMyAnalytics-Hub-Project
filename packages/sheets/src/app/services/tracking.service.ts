@@ -19,8 +19,8 @@ export class TrackingService {
       hub_organization_id: organizationId,
       hub_subscription_id: tracking.subscriptionId,
       hub_trackers: {
-          latestClientId: tracking.latestClientId,
-          initialClientId: tracking.initialClientId
+        latestClientId: tracking.latestClientId,
+        initialClientId: tracking.initialClientId
       }
     };
   }
@@ -30,8 +30,7 @@ export class TrackingService {
 
     if (event.match(/^report/)) {
       eventGa = 'addon_' + event; // ['addon_report_added', 'addon_report_updated']
-    }
-    else {
+    } else {
       eventGa = 'addon_selected_' + event; // funnel of 'report-creation' steps [account, config, dates, fields, options]
     }
 
@@ -46,8 +45,7 @@ export class TrackingService {
           event: eventGa,
           provider_type: connector
         });
-      }
-      else {
+      } else {
         dataLayer.push({
           event: eventGa,
           provider_type: connector

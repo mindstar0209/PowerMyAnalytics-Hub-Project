@@ -4,37 +4,38 @@
   <span>All reports are refreshed on schedule</span>
   &nbsp;
   <mat-icon class="color-gray font-16"
-    matTooltip="TIP: To ensure that the most recent data is available, choose the latest possible time of day." matTooltipPosition="left">help</mat-icon>
+            matTooltip="TIP: To ensure that the most recent data is available, choose the latest possible time of day." matTooltipPosition="left">help
+  </mat-icon>
 </div>
 
 <div class="pane pane-background">
   <div class="pane-group">
     <mat-form-field>
-        <mat-label>Refresh period</mat-label>
-        <mat-select [(ngModel)]="refreshPeriod" (selectionChange)="refreshSetPeriod($event.value)">
-            <mat-option *ngFor="let period of refreshPeriods" [value]="period.id" [disabled]="period.disabled">{{period.name}}</mat-option>
-        </mat-select>
+      <mat-label>Refresh period</mat-label>
+      <mat-select [(ngModel)]="refreshPeriod" (selectionChange)="refreshSetPeriod($event.value)">
+        <mat-option *ngFor="let period of refreshPeriods" [value]="period.id" [disabled]="period.disabled">{{period.name}}</mat-option>
+      </mat-select>
     </mat-form-field>
 
     <mat-form-field *ngIf="refreshPeriod === 'month'">
-        <mat-label>Refresh on</mat-label>
-        <mat-select [(ngModel)]="refreshPeriodValue" (selectionChange)="refreshSetPeriodValue($event.value)">
-            <mat-option *ngFor="let month of refreshMonthDays" [value]="month.id">{{month.name}}</mat-option>
-        </mat-select>
+      <mat-label>Refresh on</mat-label>
+      <mat-select [(ngModel)]="refreshPeriodValue" (selectionChange)="refreshSetPeriodValue($event.value)">
+        <mat-option *ngFor="let month of refreshMonthDays" [value]="month.id">{{month.name}}</mat-option>
+      </mat-select>
     </mat-form-field>
 
     <mat-form-field *ngIf="refreshPeriod === 'week'">
-        <mat-label>Refresh on</mat-label>
-        <mat-select [(ngModel)]="refreshPeriodValue" (selectionChange)="refreshSetPeriodValue($event.value)">
-            <mat-option *ngFor="let week of refreshWeekDays" [value]="week.id">{{week.name}}</mat-option>
-        </mat-select>
+      <mat-label>Refresh on</mat-label>
+      <mat-select [(ngModel)]="refreshPeriodValue" (selectionChange)="refreshSetPeriodValue($event.value)">
+        <mat-option *ngFor="let week of refreshWeekDays" [value]="week.id">{{week.name}}</mat-option>
+      </mat-select>
     </mat-form-field>
 
     <mat-form-field *ngIf="refreshPeriod != 'none' && refreshPeriod != 'hour'">
-        <mat-label>Refresh at hour</mat-label>
-        <mat-select [(ngModel)]="refreshHour" (selectionChange)="refreshSetHour($event.value)">
-            <mat-option *ngFor="let hour of refreshHours" [value]="hour.id">{{hour.name}}</mat-option>
-        </mat-select>
+      <mat-label>Refresh at hour</mat-label>
+      <mat-select [(ngModel)]="refreshHour" (selectionChange)="refreshSetHour($event.value)">
+        <mat-option *ngFor="let hour of refreshHours" [value]="hour.id">{{hour.name}}</mat-option>
+      </mat-select>
     </mat-form-field>
 
     <span class="font-12 font-bold">Timezone:&nbsp;</span>
@@ -103,15 +104,18 @@
         </mat-form-field>
 
         <br/><br/>
-        <mat-checkbox formControlName="attachmentOptionSheetLink" labelPosition="after" class="font-14">Include spreadsheet link</mat-checkbox><br/>
-        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionPortrait" labelPosition="after" class="font-14">Portrait orientation</mat-checkbox><br/>
-        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionFitWidth" labelPosition="after" class="font-14">Fit to page width</mat-checkbox><br/>
+        <mat-checkbox formControlName="attachmentOptionSheetLink" labelPosition="after" class="font-14">Include spreadsheet link</mat-checkbox>
+        <br/>
+        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionPortrait" labelPosition="after" class="font-14">Portrait orientation</mat-checkbox>
+        <br/>
+        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionFitWidth" labelPosition="after" class="font-14">Fit to page width</mat-checkbox>
+        <br/>
         <!-- Grid lines option doesn't work
         <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionGridLines" labelPosition="after" class="font-14">Grid lines</mat-checkbox><br/>-->
 
         <div class="layout_flex_row_end">
           <a *ngIf="!isShowAdvanced" (click)="isShowAdvanced = !isShowAdvanced" class="color-blue font-14 cursor-pointer">Show advanced</a>
-          <a *ngIf="isShowAdvanced"(click)="isShowAdvanced = !isShowAdvanced" class="color-blue font-14 cursor-pointer">Hide advanced</a>
+          <a *ngIf="isShowAdvanced" (click)="isShowAdvanced = !isShowAdvanced" class="color-blue font-14 cursor-pointer">Hide advanced</a>
         </div>
       </ng-container>
     </div>

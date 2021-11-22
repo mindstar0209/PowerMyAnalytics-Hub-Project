@@ -5,7 +5,7 @@
   <!-- With a multi-connector template, one or multiple connectors can be selected -->
 
   <div class="expansion-panel-margin"
-      *ngIf="template &&
+       *ngIf="template &&
             !template.isSingleConnector &&
             (template.action === 'create' || template.action === 'add')">
     <br/>
@@ -37,9 +37,9 @@
                           (template.action === 'none' || template.action === 'edit') ||
                           (template.isSingleConnector && (template.action === 'create' || template.action === 'add'))">
     <button mat-list-item *ngFor="let connector of connectors$ | async"
-        (click)="selectConnector(connector)"
-        [disabled]="template && template.isSingleConnector"
-        [style.borderColor]="connector.color.base">
+            (click)="selectConnector(connector)"
+            [disabled]="template && template.isSingleConnector"
+            [style.borderColor]="connector.color.base">
 
       <img [src]="connectorImage(connector.logoName)" [alt]="connector.title"/>
       {{connector.title}}

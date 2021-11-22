@@ -1,21 +1,18 @@
-
 import {Injectable, NgZone} from '@angular/core';
 import {Observable} from 'rxjs';
 import {filter, take} from 'rxjs/operators';
-import {Action, State, StateContext, Select, Store} from '@ngxs/store';
+import {Action, Select, State, StateContext, Store} from '@ngxs/store';
 
 import {PMAService} from '../../services/pma.service.interface';
 import {ReportsService} from '../../services/reports.service.interface';
 import {DatesService} from '../../services/dates.service';
 import {TrackingService} from '../../services/tracking.service';
 
-import {GetConfigAction, GetSchemaAction, GetOrganizationAccountsAction, ClearDataAction} from '../api-data/api-data.actions';
+import {ClearDataAction, GetConfigAction, GetOrganizationAccountsAction, GetSchemaAction} from '../api-data/api-data.actions';
 import {APIDataModel} from '../api-data/api-data.state';
 
 import {ReportModel} from '../reports/reports.state';
-import {SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetReportSkipped, SetReportEditMessage} from './report.actions';
-import {SetFieldsAction, SetFieldNames, SetFiltersAction, SetOptionsAction, SetOrganizationAction} from './report.actions';
-import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, UpdateReportAction, TestReportAction} from './report.actions';
+import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldNames, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SetReportEditMessage, SetReportSkipped, TestReportAction, UpdateReportAction} from './report.actions';
 
 import {TemplateStateModel} from '../../store/template/template.state';
 import {SetTemplateEditing, SetTemplateNextConnector} from '../../store/template/template.actions';
@@ -116,8 +113,7 @@ export class ReportState {
 
         dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
         dispatch(new SetConnectorAction(connectorNext));
-      }
-      else {
+      } else {
         // Commpleted all connectors in template, finally get date range to complete the template
 
         // console.log('Template config completed for all connectors');
@@ -126,8 +122,7 @@ export class ReportState {
           activeTab: 'dateRange',
         });
       }
-    }
-    else {
+    } else {
       patchState({
         accountId,
         activeTab: 'config'
@@ -155,7 +150,8 @@ export class ReportState {
 
       dispatch(new SetTemplateNextConnector())
         .subscribe({
-          next: event => {},
+          next: event => {
+          },
           error: error => {
             console.log('Template SetTemplateNextConnector (error):', error);
           },
@@ -182,8 +178,7 @@ export class ReportState {
             }
           }
         });
-    }
-    else {
+    } else {
       // When editing an existing report, verify that all accounts defined in the report are still valid options. Remove any that are not valid.
       let reportEditedMessage = '';
 
@@ -371,7 +366,7 @@ export class ReportState {
           resultMessage = 'Error: ' + resultMessage;
         }
 
-        patchState( {reportAddedOrUpdated: true, reportAddedOrUpdatedMessage: resultMessage } );
+        patchState({reportAddedOrUpdated: true, reportAddedOrUpdatedMessage: resultMessage});
       } catch (e) {
         console.log(e);
         dialogRef.close();
@@ -396,7 +391,7 @@ export class ReportState {
     // console.log('Validating updated report:', sheet, cell, id, fields.length);
     // console.log('Validating updated report (fieldNames):', fieldNames);
 
-    const reportAddress = sheet + '!'  + cell;
+    const reportAddress = sheet + '!' + cell;
     const messageValidation = await this.reportsService.validateReportUpdate(id, reportAddress, fields.length);
 
     if (messageValidation !== '') {
@@ -440,7 +435,7 @@ export class ReportState {
           resultMessage = 'Error: ' + resultMessage;
         }
 
-        patchState( {reportAddedOrUpdated: true, reportAddedOrUpdatedMessage: resultMessage } );
+        patchState({reportAddedOrUpdated: true, reportAddedOrUpdatedMessage: resultMessage});
 
         // Stop editing the template report
 
@@ -519,7 +514,7 @@ export class ReportState {
         isIncludeToday: true,
         predefinedRangeName: 'Last month'
       },
-      config: { action_attribution_windows: '', currency: '', account: 'act_1471714852893750' },
+      config: {action_attribution_windows: '', currency: '', account: 'act_1471714852893750'},
       fields: ['date', 'clicks'],
       filters: {
         behaviorIncludeExclude: 'include',
@@ -579,8 +574,8 @@ export class SubTitlesState {
 
   shouldShowSubtitle(): boolean {
     return !this.template ||
-            (this.template.action === 'none' || this.template.action === 'edit') ||
-            (this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add'));
+      (this.template.action === 'none' || this.template.action === 'edit') ||
+      (this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add'));
   }
 
   // @ts-ignore
@@ -661,14 +656,12 @@ export class SubTitlesState {
         datesTitle =
           this.pmaService.getStringFromDate(startDate).substr(5, 5) + ' to ' +
           this.pmaService.getStringFromDate(endDate).substr(5, 5);
-      }
-      else {
+      } else {
         datesTitle =
           this.pmaService.getStringFromDate(startDate) + ' to ' +
           this.pmaService.getStringFromDate(endDate);
       }
-    }
-    else if (datesTitle.indexOf(':') > -1) { // 'Last X days:45'
+    } else if (datesTitle.indexOf(':') > -1) { // 'Last X days:45'
       const parts = datesTitle.split(':');
       datesTitle = parts[0].replace('X', parts[1]);
     }
@@ -720,7 +713,7 @@ export class SubTitlesState {
   }
 
   @Action(ClearSubTitlesAction)
-  clearSubTitles({ patchState}: StateContext<SubTitlesModel>) {
+  clearSubTitles({patchState}: StateContext<SubTitlesModel>) {
     patchState({
       connectors: '',
       account: '',

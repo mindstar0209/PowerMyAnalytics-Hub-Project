@@ -7,7 +7,7 @@
     <div class="layout_flex_row_start layout_flex_align_items_center">
       <div class="layout_spacer_small"></div>
       <img src="https://pma-sheets.firebaseapp.com/assets/powermyanalytics.png" class="logo-image"
-            matTooltip="Version {{version}}" matTooltipPosition="left">
+           matTooltip="Version {{version}}" matTooltipPosition="left">
       <div class="layout_spacer"></div>
     </div>
 
@@ -135,33 +135,33 @@
 <div class="pane-background" *ngIf="!pmaService.isSignedIn">
 
   <div *ngIf="platform !== 'OfficeDesktop'" class="font-14 font-bold message">
-    <br />
+    <br/>
     <span>Note: To use this addon, please ensure that you are logged into only a single Google account.</span>
   </div>
 
-  <br /><br />
+  <br/><br/>
   <div class="font-14 font-bold message">
     <span>Data is your power&nbsp;!</span>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 message">
     <span>Unlock it with automated Excel reports that include all the metrics you need to enable data-driven marketing.</span>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 message">
     <span>Pull and integrate data from your website analytics, social media, email, CRM, shopping cart, and more.</span>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 message">
     <span>Let</span>
     <span class="font-bold">&nbsp;Power My Analytics&nbsp;</span>
     <span>data hub automatically integrate Excel with metrics from popular platforms like Google, Facebook, HubSpot, Amazon, Shopify, and <a target="_blank" href="https://www.powermyanalytics.com/connectors/">many more</a>.</span>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 font-bold message">Key features:</div>
   <div class="pane-background layout_spacer_vertical"></div>
   <div class="font-14 message">
@@ -172,24 +172,28 @@
     </ul>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 font-bold message">Requirements:</div>
   <div class="pane-background layout_spacer_vertical"></div>
   <div class="font-14 message">
     <ul>
       <li>Subscription - After a 14-day trial period, a Power My Analytics subscription is required to continue
-        receiving data. See our <a target="_blank" href="https://www.powermyanalytics.com/pricing/">pricing</a> for more details.</li>
+        receiving data. See our
+        <a target="_blank" href="https://www.powermyanalytics.com/pricing/">pricing</a> for more details.
+      </li>
       <li>Data source account(s) - Must be able to authenticate with at least one third-party platform to pull data
-        from. See a <a target="_blank" href="https://www.powermyanalytics.com/connectors/">full list of connectors</a> supported.</li>
+        from. See a
+        <a target="_blank" href="https://www.powermyanalytics.com/connectors/">full list of connectors</a> supported.
+      </li>
     </ul>
   </div>
 
-  <br />
+  <br/>
   <div *ngIf="platform === 'OfficeDesktop'" class="font-14 message">
     <span>Find your API key at&nbsp;&nbsp;</span>
     <a target="_blank" class="font-14" href="https://hub.powermyanalytics.com/organizations?orgRoute=integrations%2Fapi">Integrations -> API</a>
   </div>
-  <br />
+  <br/>
 </div>
 
 <!-- App state header (when NOT showing the list of reports) -->
@@ -228,7 +232,8 @@
                         template.isCompletedConnectors &&
                         !template.isCompletedConfig">
       <button mat-raised-button class="width-45 button-blue"
-              (click)="templateSkipReport()">Skip</button>
+              (click)="templateSkipReport()">Skip
+      </button>
       <div class="layout_spacer"></div>
     </ng-container>
 
@@ -236,7 +241,8 @@
 
     <button mat-raised-button class="width-60 button-blue"
             *ngIf="!isLoadingReport"
-            (click)="reportCancel()">Cancel</button>
+            (click)="reportCancel()">Cancel
+    </button>
 
     <div class="layout_spacer"></div>
   </div>
@@ -289,7 +295,7 @@
 
   <!-- Report list header commands -->
 
-  <br />
+  <br/>
   <div class="layout_flex_row layout_flex_align_items_center">
     <div class="layout_flex_row_start layout_flex_align_items_center">
       <div class="layout_spacer"></div>
@@ -369,8 +375,8 @@
   </div>
 
   <preview *ngIf="reportPreview"
-    [report]="reportPreview"
-    [platform]="platform">
+           [report]="reportPreview"
+           [platform]="platform">
   </preview>
 
   <!-- Report list -->
@@ -384,10 +390,10 @@
         <span *ngIf="platform === 'hub'">{{ report.Name }}</span>
 
         <mat-icon class="report-list-error color-error" *ngIf="report.Error != '' && report.Error != ' '"
-          matTooltip="{{report.Error}}" matTooltipPosition="below">error_outline</mat-icon>
+                  matTooltip="{{report.Error}}" matTooltipPosition="below">error_outline</mat-icon>
 
         <span *ngIf="platform !== 'hub' && report.Name !== 'Unnamed'" class='report-name'
-          matTooltip="{{report.Name}}" matTooltipPosition="below">&nbsp;&nbsp;&nbsp;{{ report.Name }}</span>
+              matTooltip="{{report.Name}}" matTooltipPosition="below">&nbsp;&nbsp;&nbsp;{{ report.Name }}</span>
       </span>
       <span matLine class="font-14 color-blue">
         {{ '(' + getReportConnectorName(report) + ', ' + getReportOrganizationName(report) + ')' }}
@@ -431,16 +437,16 @@
 <!-- Report definition wizard -->
 
 <div class="pane-background"
-  *ngIf="appState === appStateValue.CreatingReport || appState === appStateValue.EditingReport">
+     *ngIf="appState === appStateValue.CreatingReport || appState === appStateValue.EditingReport">
 
   <mat-accordion>
     <mat-expansion-panel
-        *ngFor="let panel of panels"
-        [id]="'panel-'+panel.id"
-        [disabled]="panelIsDisabled(panel)"
-        [expanded]="panel.id === this.report.activeTab"
-        [class.panel-border]="panel.id === this.report.activeTab"
-        (opened)="panelOpened(panel.id)">
+      *ngFor="let panel of panels"
+      [id]="'panel-'+panel.id"
+      [disabled]="panelIsDisabled(panel)"
+      [expanded]="panel.id === this.report.activeTab"
+      [class.panel-border]="panel.id === this.report.activeTab"
+      (opened)="panelOpened(panel.id)">
 
       <mat-expansion-panel-header>
         <mat-panel-title>{{panel.title}}</mat-panel-title>
@@ -480,7 +486,7 @@
   <!-- Create/update at selected sheet cell (only for Excel because it is too expensive to poll Google sheets for selected cell) -->
 
   <div class="layout_flex_row_end layout_flex_align_items_center"
-    *ngIf="appState === appStateValue.CreatingReport && platform != 'sheets' && platform != 'hub'">
+       *ngIf="appState === appStateValue.CreatingReport && platform != 'sheets' && platform != 'hub'">
 
     <div class="layout_spacer"></div>
     <div class="font-16">at</div>

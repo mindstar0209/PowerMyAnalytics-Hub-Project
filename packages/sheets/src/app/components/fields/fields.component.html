@@ -14,12 +14,13 @@
   <mat-form-field>
     <div class="layout_flex_row">
       <input matInput #input placeholder="Select fields..." style="width:250px;"
-        [formControl]="fieldCtrl"
-        [matAutocomplete]="auto"
-        [matChipInputFor]="chipList"/>
+             [formControl]="fieldCtrl"
+             [matAutocomplete]="auto"
+             [matChipInputFor]="chipList"/>
 
       <mat-icon class="color-orange"
-        (click)="focusFieldCtrl()">add</mat-icon>
+                (click)="focusFieldCtrl()">add
+      </mat-icon>
     </div>
 
     <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectField($event)">
@@ -27,26 +28,26 @@
         matTooltip="{{field.labelNoTables}}" [matTooltipDisabled]="disableTooltip(optionElement)" -->
 
       <mat-option #optionElement style="font-size: 12px; height: 30px"
-        *ngFor="let field of filteredAvailableSchema()"
-        matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}"
-        [value]="field.name">{{field.labelNoTables}}</mat-option>
+                  *ngFor="let field of filteredAvailableSchema()"
+                  matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}"
+                  [value]="field.name">{{field.labelNoTables}}</mat-option>
     </mat-autocomplete>
   </mat-form-field>
 
   <!-- Selected fields (dimensions) -->
   <mat-chip-list #chipList aria-label="Select dimensions" class="field-chips"
-    cdkDropList
-    cdkDropListOrientation="vertical"
-    (cdkDropListDropped)="drop('dimension', $event)">
+                 cdkDropList
+                 cdkDropListOrientation="vertical"
+                 (cdkDropListDropped)="drop('dimension', $event)">
 
     <span *ngIf="fieldsSelectedDimension.length === 0">&nbsp;&bull;&nbsp;No dimensions selected</span>
     <mat-chip cdkDrag style="font-size: 11px;"
-      *ngFor="let field of selectedFieldObjects('dimension')"
-      [removable]="true"
-      (removed)="removeField('dimension', field)" selected
-      [style.color]="'white'"
-      [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#d3742c90' : '#008ccb90'"
-      matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}">
+              *ngFor="let field of selectedFieldObjects('dimension')"
+              [removable]="true"
+              (removed)="removeField('dimension', field)" selected
+              [style.color]="'white'"
+              [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#d3742c90' : '#008ccb90'"
+              matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}">
 
       {{field.labelNoTablesShort}}
       <mat-icon matChipRemove>cancel</mat-icon>
@@ -55,18 +56,18 @@
 
   <!-- Selected fields (metrics) -->
   <mat-chip-list #chipList aria-label="Select metrics" class="field-chips"
-    cdkDropList
-    cdkDropListOrientation="vertical"
-    (cdkDropListDropped)="drop('metric', $event)">
+                 cdkDropList
+                 cdkDropListOrientation="vertical"
+                 (cdkDropListDropped)="drop('metric', $event)">
 
     <span *ngIf="fieldsSelectedMetric.length === 0">&nbsp;&bull;&nbsp;No metrics selected</span>
     <mat-chip cdkDrag style="font-size: 11px;"
-      *ngFor="let field of selectedFieldObjects('metric')"
-      [removable]="true"
-      (removed)="removeField('metric', field)" selected
-      [style.color]="'white'"
-      [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#d3742c90' : '#008ccb90'"
-      matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}">
+              *ngFor="let field of selectedFieldObjects('metric')"
+              [removable]="true"
+              (removed)="removeField('metric', field)" selected
+              [style.color]="'white'"
+              [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#d3742c90' : '#008ccb90'"
+              matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}">
 
       {{field.labelNoTablesShort}}
       <mat-icon matChipRemove>cancel</mat-icon>

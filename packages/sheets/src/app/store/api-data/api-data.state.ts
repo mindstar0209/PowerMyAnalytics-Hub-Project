@@ -1,7 +1,6 @@
-import {Action, Select, State, StateContext, Store} from '@ngxs/store';
+import {Action, Select, State, StateContext} from '@ngxs/store';
 import {PMAService} from '../../services/pma.service.interface';
-import {GetConfigAction, GetConnectorsAction, GetOrganizationAccountsAction, GetOrganizationsAction, GetSchemaAction, ClearDataAction} from './api-data.actions';
-import {Login, Logout} from './api-data.actions';
+import {ClearDataAction, GetConfigAction, GetConnectorsAction, GetOrganizationAccountsAction, GetOrganizationsAction, GetSchemaAction, Login, Logout} from './api-data.actions';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {ReportModel} from '../reports/reports.state';

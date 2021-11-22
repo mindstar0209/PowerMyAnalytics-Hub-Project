@@ -1,4 +1,4 @@
-import {Action, State, StateContext} from '@ngxs/store';
+import {State} from '@ngxs/store';
 import {Injectable} from '@angular/core';
 
 export type ReportTab = 'connectors' | 'account' | 'dateRange' | 'config' | 'fields' | 'filters' | 'options';

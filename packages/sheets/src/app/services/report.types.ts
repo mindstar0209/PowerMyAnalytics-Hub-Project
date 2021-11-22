@@ -1,20 +1,19 @@
-
 // Report configuration
 
 export interface DateRange {
-    start: string | Date;
-    end: string | Date;
-    predefinedRangeName: string;
-    isIncludeToday: boolean;
+  start: string | Date;
+  end: string | Date;
+  predefinedRangeName: string;
+  isIncludeToday: boolean;
 }
 
 export interface ReportOptions {
-    orderBy: string;
-    descending: boolean;
-    limit: number;
-    showHeader: boolean; // Date range header
-    showHeaderColumns: boolean; // Column headers
-    showAllTimeValues: boolean;
+  orderBy: string;
+  descending: boolean;
+  limit: number;
+  showHeader: boolean; // Date range header
+  showHeaderColumns: boolean; // Column headers
+  showAllTimeValues: boolean;
 }
 
 export interface FilterField {
@@ -40,41 +39,41 @@ export interface ReportFilter {
 // Report
 
 export interface Report {
-    'ID': string;
-    'Name': string;
-    'Sheet': string;
-    'Cell': string;
-    'Connector ID': string;
-    'Organization ID': string;
-    'Account ID': string;
-    'Configuration': any;
-    'Fields': string[];
-    'Field Names': string[];
-    'Filters': any;
-    'Start Date': string;
-    'End Date': string;
-    'Date Range Name': string;
-    'Include Today': boolean;
-    'Order By': string;
-    'Descending': boolean;
-    'Limit': number;
-    'Show Header': boolean;
-    'Show Header Columns': boolean;
-    'Show All Time': boolean;
-    'Friendly': string;
-    'Execution ID': string;
-    'Error': string;
-    'Template ID': string;
+  'ID': string;
+  'Name': string;
+  'Sheet': string;
+  'Cell': string;
+  'Connector ID': string;
+  'Organization ID': string;
+  'Account ID': string;
+  'Configuration': any;
+  'Fields': string[];
+  'Field Names': string[];
+  'Filters': any;
+  'Start Date': string;
+  'End Date': string;
+  'Date Range Name': string;
+  'Include Today': boolean;
+  'Order By': string;
+  'Descending': boolean;
+  'Limit': number;
+  'Show Header': boolean;
+  'Show Header Columns': boolean;
+  'Show All Time': boolean;
+  'Friendly': string;
+  'Execution ID': string;
+  'Error': string;
+  'Template ID': string;
 }
 
 // Report sheet headers
 
 export const CONFIG_TITLES = [
-    'ID', 'Name',
-    'Sheet', 'Cell',
-    'Connector ID', 'Organization ID', 'Account ID',
-    'Configuration', 'Fields', 'Field Names', 'Filters',
-    'Start Date', 'End Date', 'Date Range Name', 'Include Today',
-    'Order By', 'Descending', 'Limit', 'Show Header', 'Show Header Columns', 'Show All Time',
-    'Friendly', 'Execution ID', 'Error', 'Template ID'
+  'ID', 'Name',
+  'Sheet', 'Cell',
+  'Connector ID', 'Organization ID', 'Account ID',
+  'Configuration', 'Fields', 'Field Names', 'Filters',
+  'Start Date', 'End Date', 'Date Range Name', 'Include Today',
+  'Order By', 'Descending', 'Limit', 'Show Header', 'Show Header Columns', 'Show All Time',
+  'Friendly', 'Execution ID', 'Error', 'Template ID'
 ];

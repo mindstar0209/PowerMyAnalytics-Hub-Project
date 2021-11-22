@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {PMAService} from './pma.service.interface';
-import {DateRange, ReportOptions, ReportFilter} from './report.types';
+import {DateRange, ReportFilter, ReportOptions} from './report.types';
 
 // Implement mock PMA Service for development
 
@@ -26,776 +26,776 @@ export class PMAServiceMock extends PMAService {
     // return request('http-connectors');
     return [
       {
-          type: 'facebook_ads',
-          provider: 'facebook',
-          title: 'Facebook Ads',
-          color: {
-              base: '#3b5998',
-              contrast: 'white'
-          },
-          logoName: 'facebook/facebook',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxGg02Gvr4mgqIEGf1sa2eyflhgVSZ_yBvfTqJ0udF7C_oKsrrxBUc',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'facebook_ads',
+        provider: 'facebook',
+        title: 'Facebook Ads',
+        color: {
+          base: '#3b5998',
+          contrast: 'white'
+        },
+        logoName: 'facebook/facebook',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxGg02Gvr4mgqIEGf1sa2eyflhgVSZ_yBvfTqJ0udF7C_oKsrrxBUc',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'facebook_pages',
-          provider: 'facebook',
-          title: 'Facebook Insights',
-          color: {
-              base: '#3b5998',
-              contrast: 'white'
-          },
-          logoName: 'facebook/facebook',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'facebook_pages',
+        provider: 'facebook',
+        title: 'Facebook Insights',
+        color: {
+          base: '#3b5998',
+          contrast: 'white'
+        },
+        logoName: 'facebook/facebook',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'facebook_instagram_ads',
-          provider: 'facebook',
-          title: 'Instagram Ads',
-          color: {
-              base: '#E1306C',
-              contrast: 'white',
-              iconColors: [
-                  '#515BD4',
-                  '#8134AF',
-                  '#DD2A7B',
-                  '#FEDA77',
-                  '#F58529'
-              ]
-          },
-          logoName: 'instagram/instagram',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzJaJmuL8bo6Zzzcd-dkejJbRE5Tfoz9bk7k4sYlz5ZIaQPeSaktSSn36fT4-io2oU',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'facebook_instagram_ads',
+        provider: 'facebook',
+        title: 'Instagram Ads',
+        color: {
+          base: '#E1306C',
+          contrast: 'white',
+          iconColors: [
+            '#515BD4',
+            '#8134AF',
+            '#DD2A7B',
+            '#FEDA77',
+            '#F58529'
+          ]
+        },
+        logoName: 'instagram/instagram',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzJaJmuL8bo6Zzzcd-dkejJbRE5Tfoz9bk7k4sYlz5ZIaQPeSaktSSn36fT4-io2oU',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'facebook_instagram',
-          provider: 'facebook',
-          title: 'Instagram Insights',
-          color: {
-              base: '#E1306C',
-              contrast: 'white',
-              iconColors: [
-                  '#515BD4',
-                  '#8134AF',
-                  '#DD2A7B',
-                  '#FEDA77',
-                  '#F58529'
-              ]
-          },
-          logoName: 'instagram/instagram',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycby-ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'facebook_instagram',
+        provider: 'facebook',
+        title: 'Instagram Insights',
+        color: {
+          base: '#E1306C',
+          contrast: 'white',
+          iconColors: [
+            '#515BD4',
+            '#8134AF',
+            '#DD2A7B',
+            '#FEDA77',
+            '#F58529'
+          ]
+        },
+        logoName: 'instagram/instagram',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycby-ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'bing',
-          provider: 'bing',
-          title: 'Microsoft Ads',
-          color: {
-              base: '#00ADEF',
-              contrast: 'white',
-              iconColors: [
-                  '#F25022',
-                  '#7FBA00',
-                  '#00A4EF',
-                  '#FFB900'
-              ]
-          },
-          logoName: 'bing/bing',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxyQIOsJTY3AmVg2dsDjcg7l0X68d18s_c3_eiB6otK9lHY6136aVYgreFRigSM1ZE',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'bing',
+        provider: 'bing',
+        title: 'Microsoft Ads',
+        color: {
+          base: '#00ADEF',
+          contrast: 'white',
+          iconColors: [
+            '#F25022',
+            '#7FBA00',
+            '#00A4EF',
+            '#FFB900'
+          ]
+        },
+        logoName: 'bing/bing',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxyQIOsJTY3AmVg2dsDjcg7l0X68d18s_c3_eiB6otK9lHY6136aVYgreFRigSM1ZE',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'amazonmws',
-          provider: 'amazonmws',
-          title: 'Amazon MWS',
-          color: {
-              base: '#ff9900',
-              contrast: 'black'
-          },
-          logoName: 'amazon/amazon',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxR5HcCy7_IVCg3_lK2CczPRIeg0OFLcUBorchFdfd8ut-sTHRPjYUX',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'amazonmws',
+        provider: 'amazonmws',
+        title: 'Amazon MWS',
+        color: {
+          base: '#ff9900',
+          contrast: 'black'
+        },
+        logoName: 'amazon/amazon',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxR5HcCy7_IVCg3_lK2CczPRIeg0OFLcUBorchFdfd8ut-sTHRPjYUX',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'linkedin_companies',
-          provider: 'linkedin',
-          title: 'LinkedIn Companies',
-          color: {
-              base: '#0077b5',
-              contrast: 'white'
-          },
-          logoName: 'linkedin/linkedin',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzGZATqdVe5SYkiG4xuzujdfTXiuRHVxnF-p8TouWGM5ZH9x-aVR32u9m0DKTykBUww',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'linkedin_companies',
+        provider: 'linkedin',
+        title: 'LinkedIn Companies',
+        color: {
+          base: '#0077b5',
+          contrast: 'white'
+        },
+        logoName: 'linkedin/linkedin',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzGZATqdVe5SYkiG4xuzujdfTXiuRHVxnF-p8TouWGM5ZH9x-aVR32u9m0DKTykBUww',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'linkedin_ads',
-          provider: 'linkedin',
-          title: 'LinkedIn Ads',
-          color: {
-              base: '#0077b5',
-              contrast: 'white'
-          },
-          logoName: 'linkedin/linkedin',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxi_wYFELWtVU0TyHS8CC7QIuaH1dcUSWgvueG5gctkvd7QcjhKttI',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'linkedin_ads',
+        provider: 'linkedin',
+        title: 'LinkedIn Ads',
+        color: {
+          base: '#0077b5',
+          contrast: 'white'
+        },
+        logoName: 'linkedin/linkedin',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxi_wYFELWtVU0TyHS8CC7QIuaH1dcUSWgvueG5gctkvd7QcjhKttI',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_mybusiness',
-          provider: 'google',
-          title: 'Google My Business',
-          color: {
-              base: '#4285F4',
-              contrast: 'white',
-              iconColors: [
-                  '#4285F4',
-                  '#DB4437',
-                  '#F4B400',
-                  '#0F9D58'
-              ]
-          },
-          logoName: 'google/google',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_mybusiness',
+        provider: 'google',
+        title: 'Google My Business',
+        color: {
+          base: '#4285F4',
+          contrast: 'white',
+          iconColors: [
+            '#4285F4',
+            '#DB4437',
+            '#F4B400',
+            '#0F9D58'
+          ]
+        },
+        logoName: 'google/google',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'adroll',
-          provider: 'adroll',
-          title: 'AdRoll',
-          color: {
-              base: '#2C9FDD',
-              contrast: 'white'
-          },
-          logoName: 'a_droll/a_droll',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'adroll',
+        provider: 'adroll',
+        title: 'AdRoll',
+        color: {
+          base: '#2C9FDD',
+          contrast: 'white'
+        },
+        logoName: 'a_droll/a_droll',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'mailchimp',
-          provider: 'mailchimp',
-          title: 'Mailchimp Analytics',
-          color: {
-              base: '#111111',
-              contrast: 'white'
-          },
-          logoName: 'mailchimp/mailchimp',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'mailchimp',
+        provider: 'mailchimp',
+        title: 'Mailchimp Analytics',
+        color: {
+          base: '#111111',
+          contrast: 'white'
+        },
+        logoName: 'mailchimp/mailchimp',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'twitter_analytics',
-          provider: 'twitter',
-          title: 'Twitter Analytics',
-          color: {
-              base: '#00aced',
-              contrast: 'white'
-          },
-          logoName: 'twitter/twitter',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyuHGP0JwDlevtwlwY-jI_dHqEokgcyG3l_ejBC8_cSY78UrbB8i17c',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'twitter_analytics',
+        provider: 'twitter',
+        title: 'Twitter Analytics',
+        color: {
+          base: '#00aced',
+          contrast: 'white'
+        },
+        logoName: 'twitter/twitter',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyuHGP0JwDlevtwlwY-jI_dHqEokgcyG3l_ejBC8_cSY78UrbB8i17c',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'hubspot',
-          provider: 'hubspot',
-          title: 'HubSpot',
-          color: {
-              base: '#ff6f69',
-              contrast: 'black'
-          },
-          logoName: 'hubspot/hubspot',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'hubspot',
+        provider: 'hubspot',
+        title: 'HubSpot',
+        color: {
+          base: '#ff6f69',
+          contrast: 'black'
+        },
+        logoName: 'hubspot/hubspot',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'criteo',
-          provider: 'criteo',
-          title: 'Criteo',
-          color: {
-              base: '#FB9816',
-              contrast: 'white'
-          },
-          logoName: 'criteo/criteo',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyHF6mUr1B4KKy1s51xAhrZJ7Gr5SAUieQrU6J8Y5q85D8oU3PA4ls',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'criteo',
+        provider: 'criteo',
+        title: 'Criteo',
+        color: {
+          base: '#FB9816',
+          contrast: 'white'
+        },
+        logoName: 'criteo/criteo',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyHF6mUr1B4KKy1s51xAhrZJ7Gr5SAUieQrU6J8Y5q85D8oU3PA4ls',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'pinterest',
-          provider: 'pinterest',
-          title: 'Pinterest',
-          color: {
-              base: '#C92228',
-              contrast: 'white'
-          },
-          logoName: 'pinterest/pinterest',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'pinterest',
+        provider: 'pinterest',
+        title: 'Pinterest',
+        color: {
+          base: '#C92228',
+          contrast: 'white'
+        },
+        logoName: 'pinterest/pinterest',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'yahoo_gemini',
-          provider: 'yahoo',
-          title: 'Verizon Media Native Ads',
-          color: {
-              base: '#111111',
-              contrast: 'white'
-          },
-          logoName: 'yahoo/yahoo',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbw_vzbI97mAIeV8IRFgndJu1nZzl3eka9fAKXM76IITX9sm5ma8VJs',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'yahoo_gemini',
+        provider: 'yahoo',
+        title: 'Verizon Media Native Ads',
+        color: {
+          base: '#111111',
+          contrast: 'white'
+        },
+        logoName: 'yahoo/yahoo',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbw_vzbI97mAIeV8IRFgndJu1nZzl3eka9fAKXM76IITX9sm5ma8VJs',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'ebay',
-          provider: 'ebay',
-          title: 'eBay',
-          color: {
-              base: '#b62020',
-              contrast: 'white',
-              iconColors: [
-                  '#E53238',
-                  '#0064D2',
-                  '#F5AF02',
-                  '#86B817'
-              ]
-          },
-          logoName: 'ebay/ebay',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzKSXD-PGJJYLK0TntMgMKYPdqSeyluF9xVcMWsNMRaNsRi-iXTpWJR',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'ebay',
+        provider: 'ebay',
+        title: 'eBay',
+        color: {
+          base: '#b62020',
+          contrast: 'white',
+          iconColors: [
+            '#E53238',
+            '#0064D2',
+            '#F5AF02',
+            '#86B817'
+          ]
+        },
+        logoName: 'ebay/ebay',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzKSXD-PGJJYLK0TntMgMKYPdqSeyluF9xVcMWsNMRaNsRi-iXTpWJR',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'snapchat',
-          provider: 'snapchat',
-          title: 'Snapchat',
-          color: {
-              base: '#fffc00',
-              contrast: 'black',
-              text: 'black'
-          },
-          logoName: 'snapchat/snapchat',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'snapchat',
+        provider: 'snapchat',
+        title: 'Snapchat',
+        color: {
+          base: '#fffc00',
+          contrast: 'black',
+          text: 'black'
+        },
+        logoName: 'snapchat/snapchat',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'shopify',
-          provider: 'shopify',
-          title: 'Shopify',
-          color: {
-              base: '#92B558',
-              contrast: 'white'
-          },
-          logoName: 'shopify/shopify',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxV0--B1PTl6TuPsnqJ7RaZl9P09FlT7OQ7Isbq38Na3hjhkNEhypDG1wgTgoWPTKQ',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'shopify',
+        provider: 'shopify',
+        title: 'Shopify',
+        color: {
+          base: '#92B558',
+          contrast: 'white'
+        },
+        logoName: 'shopify/shopify',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxV0--B1PTl6TuPsnqJ7RaZl9P09FlT7OQ7Isbq38Na3hjhkNEhypDG1wgTgoWPTKQ',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'paypal',
-          provider: 'paypal',
-          title: 'PayPal',
-          color: {
-              base: '#003087',
-              contrast: 'white',
-              iconColors: [
-                  '#00457C',
-                  '#0079C1'
-              ]
-          },
-          logoName: 'paypal/paypal',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbybDBmmNrMq255ykeU8GNuuoczvNA5RnnWvtbSMFdTPpYBb7yrusoEs',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'paypal',
+        provider: 'paypal',
+        title: 'PayPal',
+        color: {
+          base: '#003087',
+          contrast: 'white',
+          iconColors: [
+            '#00457C',
+            '#0079C1'
+          ]
+        },
+        logoName: 'paypal/paypal',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbybDBmmNrMq255ykeU8GNuuoczvNA5RnnWvtbSMFdTPpYBb7yrusoEs',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'outbrain',
-          provider: 'outbrain',
-          title: 'Outbrain',
-          color: {
-              base: '#ff9900',
-              contrast: 'white'
-          },
-          logoName: 'outbrain/outbrain',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzdiZ9R5_0ePBia2qJpiZck65KzSyNOQ6w3N91mqEMvmFEa4zkH8B-e57naQXELVnKS',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'outbrain',
+        provider: 'outbrain',
+        title: 'Outbrain',
+        color: {
+          base: '#ff9900',
+          contrast: 'white'
+        },
+        logoName: 'outbrain/outbrain',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzdiZ9R5_0ePBia2qJpiZck65KzSyNOQ6w3N91mqEMvmFEa4zkH8B-e57naQXELVnKS',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'walmart',
-          provider: 'walmart',
-          title: 'Walmart',
-          color: {
-              base: '#DAA520',
-              contrast: 'white'
-          },
-          logoName: 'walmart/walmart',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbysbK_RSLcWOtdHsMMJ-diAZg3noFgSOGqjHe0PeW59aNwjjRi19jUhB7joxkRH54wC',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'walmart',
+        provider: 'walmart',
+        title: 'Walmart',
+        color: {
+          base: '#DAA520',
+          contrast: 'white'
+        },
+        logoName: 'walmart/walmart',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbysbK_RSLcWOtdHsMMJ-diAZg3noFgSOGqjHe0PeW59aNwjjRi19jUhB7joxkRH54wC',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'quickbooks',
-          provider: 'quickbooks',
-          title: 'QuickBooks',
-          color: {
-              base: '#108000',
-              contrast: 'white'
-          },
-          logoName: 'quickbooks/quickbooks',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxx4bQ0Qjiv4QfowI42fB6dd22CqIUFyohq6GpZyF5lhafOklA9EYgUuKQdipqq_Dg',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'quickbooks',
+        provider: 'quickbooks',
+        title: 'QuickBooks',
+        color: {
+          base: '#108000',
+          contrast: 'white'
+        },
+        logoName: 'quickbooks/quickbooks',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxx4bQ0Qjiv4QfowI42fB6dd22CqIUFyohq6GpZyF5lhafOklA9EYgUuKQdipqq_Dg',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'perfectaudience',
-          provider: 'perfectaudience',
-          title: 'Perfect Audience',
-          color: {
-              base: '#696969',
-              contrast: 'white'
-          },
-          logoName: 'perfectaudience/perfectaudience',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyTbmUgMCEiMbj1LQ66tP6k8xcLjgefxLowATuQzMoSjWhv2f5gLmhEujyxbPU9AyPm',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'perfectaudience',
+        provider: 'perfectaudience',
+        title: 'Perfect Audience',
+        color: {
+          base: '#696969',
+          contrast: 'white'
+        },
+        logoName: 'perfectaudience/perfectaudience',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyTbmUgMCEiMbj1LQ66tP6k8xcLjgefxLowATuQzMoSjWhv2f5gLmhEujyxbPU9AyPm',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'shareasale',
-          provider: 'shareasale',
-          title: 'ShareASale',
-          color: {
-              base: '#ffcc00',
-              contrast: 'white'
-          },
-          logoName: 'shareasale/shareasale',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyLETMhRLQdtDBzIJGFs0iWcIUrrGvsoO3qWuqh653c7Wt0qFfNG7YIMVMPX8SEnLnX',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'shareasale',
+        provider: 'shareasale',
+        title: 'ShareASale',
+        color: {
+          base: '#ffcc00',
+          contrast: 'white'
+        },
+        logoName: 'shareasale/shareasale',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyLETMhRLQdtDBzIJGFs0iWcIUrrGvsoO3qWuqh653c7Wt0qFfNG7YIMVMPX8SEnLnX',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'cartstack',
-          provider: 'cartstack',
-          title: 'CartStack',
-          color: {
-              base: '#52527a',
-              contrast: 'white'
-          },
-          logoName: 'cartstack/cartstack',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbwR8jy5ilri4LENMrSIXPfc6rN7UNs4KXU4NfkAQISnY0XyAhFa3-CAFVz7GtOwOvg',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'cartstack',
+        provider: 'cartstack',
+        title: 'CartStack',
+        color: {
+          base: '#52527a',
+          contrast: 'white'
+        },
+        logoName: 'cartstack/cartstack',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbwR8jy5ilri4LENMrSIXPfc6rN7UNs4KXU4NfkAQISnY0XyAhFa3-CAFVz7GtOwOvg',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'taboola',
-          provider: 'taboola',
-          title: 'Taboola',
-          color: {
-              base: '#004d99',
-              contrast: 'white'
-          },
-          logoName: 'taboola/taboola',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbz4NefnulCw90uuptalLGof2RYfsxKj1jArYGC6SAcYfuD-Slgz_3AjvY5XnW_YZCY',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'taboola',
+        provider: 'taboola',
+        title: 'Taboola',
+        color: {
+          base: '#004d99',
+          contrast: 'white'
+        },
+        logoName: 'taboola/taboola',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbz4NefnulCw90uuptalLGof2RYfsxKj1jArYGC6SAcYfuD-Slgz_3AjvY5XnW_YZCY',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'campaignmonitor',
-          provider: 'campaignmonitor',
-          title: 'Campaign Monitor',
-          color: {
-              base: '#7856ff',
-              contrast: 'white'
-          },
-          logoName: 'campaignmonitor/campaignmonitor',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbw0Kwc6VRuxbGKhTOgWWRZ9cKgJ7_dw-w741ya-gfDCxknWBYyIq0hr7tN2bCJqxnI',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'campaignmonitor',
+        provider: 'campaignmonitor',
+        title: 'Campaign Monitor',
+        color: {
+          base: '#7856ff',
+          contrast: 'white'
+        },
+        logoName: 'campaignmonitor/campaignmonitor',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbw0Kwc6VRuxbGKhTOgWWRZ9cKgJ7_dw-w741ya-gfDCxknWBYyIq0hr7tN2bCJqxnI',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'quora',
-          provider: 'quora',
-          title: 'Quora Ads (Beta)',
-          color: {
-              base: '#b92b27',
-              contrast: 'black'
-          },
-          logoName: 'quora/quora',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyIMmFN8Wq6L8cYOsxBmiTQN8iOcqHfIHmPQRvXXWm69e3WCcf_p1DEjc-oAtv7udFr',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'quora',
+        provider: 'quora',
+        title: 'Quora Ads (Beta)',
+        color: {
+          base: '#b92b27',
+          contrast: 'black'
+        },
+        logoName: 'quora/quora',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbyIMmFN8Wq6L8cYOsxBmiTQN8iOcqHfIHmPQRvXXWm69e3WCcf_p1DEjc-oAtv7udFr',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'stripe',
-          provider: 'stripe',
-          title: 'Stripe',
-          color: {
-              base: '#6772e5',
-              contrast: 'white'
-          },
-          logoName: 'stripe/stripe',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxX8s8cVwirRM58LPjPfZV8GFeuqwYyWb1PPkjs_1uIoJovOayiH21w48U-P-IPz4JU',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'stripe',
+        provider: 'stripe',
+        title: 'Stripe',
+        color: {
+          base: '#6772e5',
+          contrast: 'white'
+        },
+        logoName: 'stripe/stripe',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbxX8s8cVwirRM58LPjPfZV8GFeuqwYyWb1PPkjs_1uIoJovOayiH21w48U-P-IPz4JU',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'constantcontact',
-          provider: 'constantcontact',
-          title: 'ConstantContact',
-          color: {
-              base: '#1856ed',
-              contrast: 'white'
-          },
-          logoName: 'constantcontact/constantcontact',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzwtBTyrAB3mfVq_9ksNOCwBPRiJkUsno57y0uNK5aEbFMlMzkQ6Tw',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'constantcontact',
+        provider: 'constantcontact',
+        title: 'ConstantContact',
+        color: {
+          base: '#1856ed',
+          contrast: 'white'
+        },
+        logoName: 'constantcontact/constantcontact',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbzwtBTyrAB3mfVq_9ksNOCwBPRiJkUsno57y0uNK5aEbFMlMzkQ6Tw',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'tiktok',
-          provider: 'tiktok',
-          title: 'TikTok',
-          color: {
-              base: '#111111',
-              contrast: 'white'
-          },
-          logoName: 'tiktok/tiktok',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbwPPMPObMT5pbSDZqV4vFOdbWt-Bl2Wa4AtE9zmgX7MOQoktSMMOFVDAeTDejSCNxU',
-              googleAnalytics: true,
-              googleSheets: true
-          }
+        type: 'tiktok',
+        provider: 'tiktok',
+        title: 'TikTok',
+        color: {
+          base: '#111111',
+          contrast: 'white'
+        },
+        logoName: 'tiktok/tiktok',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=AKfycbwPPMPObMT5pbSDZqV4vFOdbWt-Bl2Wa4AtE9zmgX7MOQoktSMMOFVDAeTDejSCNxU',
+          googleAnalytics: true,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_ads',
-          provider: 'google',
-          title: 'Google Ads',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_ads',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=11',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_ads',
+        provider: 'google',
+        title: 'Google Ads',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_ads',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=11',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_bigquery',
-          provider: 'google',
-          title: 'BigQuery',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_bigquery',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=2',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_bigquery',
+        provider: 'google',
+        title: 'BigQuery',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_bigquery',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=2',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_campaign_manager',
-          provider: 'google',
-          title: 'Campaign Manager',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_campaign_manager',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=12',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_campaign_manager',
+        provider: 'google',
+        title: 'Campaign Manager',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_campaign_manager',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=12',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_cloud_spanner',
-          provider: 'google',
-          title: 'Cloud Spanner',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_cloud_spanner',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=22',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_cloud_spanner',
+        provider: 'google',
+        title: 'Cloud Spanner',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_cloud_spanner',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=22',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_cloud_sql',
-          provider: 'google',
-          title: 'Cloud SQL for MySQL',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_cloud_sql',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=9',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_cloud_sql',
+        provider: 'google',
+        title: 'Cloud SQL for MySQL',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_cloud_sql',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=9',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_display_and_video_360',
-          provider: 'google',
-          title: 'Display & Video 360',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_display_and_video_360',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=25',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_display_and_video_360',
+        provider: 'google',
+        title: 'Display & Video 360',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_display_and_video_360',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=25',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_extract_data',
-          provider: 'google',
-          title: 'Extract Data',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_extract_data',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=23',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_extract_data',
+        provider: 'google',
+        title: 'Extract Data',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_extract_data',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=23',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_file_upload',
-          provider: 'google',
-          title: 'File Upload',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_file_upload',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=13',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_file_upload',
+        provider: 'google',
+        title: 'File Upload',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_file_upload',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=13',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_ad_manager',
-          provider: 'google',
-          title: 'Google Ad Manager',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_ad_manager',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=16',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_ad_manager',
+        provider: 'google',
+        title: 'Google Ad Manager',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_ad_manager',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=16',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_ga',
-          provider: 'google',
-          title: 'Google Analytics',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_ga',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=1',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_ga',
+        provider: 'google',
+        title: 'Google Analytics',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_ga',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=1',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_cloud_storage',
-          provider: 'google',
-          title: 'Google Cloud Storage',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_cloud_storage',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=19',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_cloud_storage',
+        provider: 'google',
+        title: 'Google Cloud Storage',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_cloud_storage',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=19',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_sheets',
-          provider: 'google',
-          title: 'Google Sheets',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_sheets',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=4',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_sheets',
+        provider: 'google',
+        title: 'Google Sheets',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_sheets',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=4',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_storage',
-          provider: 'google',
-          title: 'MySQL',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_storage',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=8',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_storage',
+        provider: 'google',
+        title: 'MySQL',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_storage',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=8',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_storage_postgre',
-          provider: 'google',
-          title: 'PostgreSQL',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_storage_postgre',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=15',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_storage_postgre',
+        provider: 'google',
+        title: 'PostgreSQL',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_storage_postgre',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=15',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_search_ads_360',
-          provider: 'google',
-          title: 'Search Ads 360',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_search_ads_360',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=26',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_search_ads_360',
+        provider: 'google',
+        title: 'Search Ads 360',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_search_ads_360',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=26',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_searchconsole',
-          provider: 'google',
-          title: 'Search Console',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_searchconsole',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=14',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_searchconsole',
+        provider: 'google',
+        title: 'Search Console',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_searchconsole',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=14',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       },
       {
-          type: 'google_youtube',
-          provider: 'google',
-          title: 'YouTube Analytics',
-          color: {
-              base: '#1a73e8',
-              contrast: 'white'
-          },
-          logoName: 'google/third_party/google_youtube',
-          integrations: {
-              dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=7',
-              googleAnalytics: false,
-              googleSheets: true
-          }
+        type: 'google_youtube',
+        provider: 'google',
+        title: 'YouTube Analytics',
+        color: {
+          base: '#1a73e8',
+          contrast: 'white'
+        },
+        logoName: 'google/third_party/google_youtube',
+        integrations: {
+          dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=7',
+          googleAnalytics: false,
+          googleSheets: true
+        }
       }
     ];
   }
@@ -1770,1862 +1770,1862 @@ export class PMAServiceMock extends PMAService {
   async getConfig(connector: string, connectorApiType: string, organizationId: string, accountId: string) {
     // return request('connectors-' + connectorApiType.replace('_', '-') + '-config')
     return [
-    {
+      {
         type: 'SELECT_MULTIPLE',
         name: 'account',
         displayName: 'Ads Account',
         helpText: 'Select the account you want to report on',
         options: [
-            {
-                label: ' - Morgan Jones',
-                value: 'act_1409739989158707'
-            },
-            {
-                label: 'ASQ - Amanda Cottonaro',
-                value: 'act_101117930004561'
-            },
-            {
-                label: 'Eventticketscenter - ETC Clicks',
-                value: 'act_38746196'
-            },
-            {
-                label: 'Eventticketscenter - ETC Instagram',
-                value: 'act_2529424570615183'
-            },
-            {
-                label: 'Power My Analytics - Power My Analytics',
-                value: 'act_530766864193549'
-            },
-            {
-                label: 'StickerYou - StickerYou - 112640568940790',
-                value: 'act_112640568940790'
-            },
-            {
-                label: 'Tambourine - 3550 South Ocean',
-                value: 'act_1493530320712203'
-            },
-            {
-                label: 'Tambourine - 54Thirty',
-                value: 'act_2465744840163584'
-            },
-            {
-                label: 'Tambourine - Airtel Plaza Hotel and Conference Center',
-                value: 'act_1253848321347072'
-            },
-            {
-                label: 'Tambourine - Alpine Inn',
-                value: 'act_1421174734829165'
-            },
-            {
-                label: 'Tambourine - Amara Cay',
-                value: 'act_1004549859610254'
-            },
-            {
-                label: 'Tambourine - Avalon Beverly Hills',
-                value: 'act_818099391588636'
-            },
-            {
-                label: 'Tambourine - Avalon Hotel Palm Springs',
-                value: 'act_820432728021969'
-            },
-            {
-                label: 'Tambourine - Bahamas Out Islands Promotion Board',
-                value: 'act_712519065480003'
-            },
-            {
-                label: 'Tambourine - Bahamasair',
-                value: 'act_283504098915427'
-            },
-            {
-                label: 'Tambourine - Battery Wharf',
-                value: 'act_839641782767730'
-            },
-            {
-                label: 'Tambourine - Beach Enclave',
-                value: 'act_1561003310631570'
-            },
-            {
-                label: 'Tambourine - Beach Walk Hotel Waikiki',
-                value: 'act_1299216810143556'
-            },
-            {
-                label: 'Tambourine - Beachcomber Resort and Villas',
-                value: 'act_1851286311615896'
-            },
-            {
-                label: 'Tambourine - Bear Mountain Inn and The Barn',
-                value: 'act_431736644065815'
-            },
-            {
-                label: 'Tambourine - Bellasera Resort',
-                value: 'act_1499067126825189'
-            },
-            {
-                label: 'Tambourine - Best Western',
-                value: 'act_1400415986911687'
-            },
-            {
-                label: 'Tambourine - Best Western Cincinatti',
-                value: 'act_890912134431963'
-            },
-            {
-                label: 'Tambourine - Best Western Plus Peppertree Bend',
-                value: 'act_1655107227887844'
-            },
-            {
-                label: 'Tambourine - Best Western Plus Peppertree Nampa',
-                value: 'act_1559245807473987'
-            },
-            {
-                label: 'Tambourine - Best Western Plus Peppertree Omak',
-                value: 'act_1559248934140341'
-            },
-            {
-                label: 'Tambourine - Best Western Plus Peppertree Spokane',
-                value: 'act_1559249784140256'
-            },
-            {
-                label: 'Tambourine - Bianca Sands',
-                value: 'act_1529834350415133'
-            },
-            {
-                label: 'Tambourine - Blackbird Caye Resort',
-                value: 'act_347675392568008'
-            },
-            {
-                label: 'Tambourine - BMOT Bahamas',
-                value: 'act_1471714852893750'
-            },
-            {
-                label: 'Tambourine - BMOT France',
-                value: 'act_915750018845297'
-            },
-            {
-                label: 'Tambourine - BMOT Latam',
-                value: 'act_1584615811603653'
-            },
-            {
-                label: 'Tambourine - BMOT UK',
-                value: 'act_244593093256613'
-            },
-            {
-                label: 'Tambourine - Broadway Plaza Hotel',
-                value: 'act_1335251529873417'
-            },
-            {
-                label: 'Tambourine - Bungalows Key Largo',
-                value: 'act_1322372584494645'
-            },
-            {
-                label: 'Tambourine - Cal-a-Vie Health Spa',
-                value: 'act_1545309565610253'
-            },
-            {
-                label: 'Tambourine - Canvas',
-                value: 'act_3248154991922311'
-            },
-            {
-                label: 'Tambourine - Caribbean Travel',
-                value: 'act_895651503833424'
-            },
-            {
-                label: 'Tambourine - Casa Cupula',
-                value: 'act_1136962346369004'
-            },
-            {
-                label: 'Tambourine - Casa Legado',
-                value: 'act_1528678710530697'
-            },
-            {
-                label: 'Tambourine - Chamberlain',
-                value: 'act_886653938066514'
-            },
-            {
-                label: 'Tambourine - Chateau on the Lake Resort Spa & Convention Center',
-                value: 'act_1486891278042774'
-            },
-            {
-                label: 'Tambourine - Chatham Bars Inn',
-                value: 'act_866036933461548'
-            },
-            {
-                label: 'Tambourine - Chesapeake Hospitality',
-                value: 'act_1265544200177484'
-            },
-            {
-                label: 'Tambourine - Closed Account',
-                value: 'act_2120359378261841'
-            },
-            {
-                label: 'Tambourine - Colgate Inn',
-                value: 'act_1101625026569403'
-            },
-            {
-                label: 'Tambourine - Comfort Suites Paradise Island',
-                value: 'act_1375360189407258'
-            },
-            {
-                label: 'Tambourine - Couples Resorts',
-                value: 'act_776524575746118'
-            },
-            {
-                label: 'Tambourine - Cove Haven Resort',
-                value: 'act_704573129607930'
-            },
-            {
-                label: 'Tambourine - Coyote South',
-                value: 'act_314201092525669'
-            },
-            {
-                label: 'Tambourine - Crockett Hotel',
-                value: 'act_1004126009652639'
-            },
-            {
-                label: 'Tambourine - Crowne Plaza Executive Center',
-                value: 'act_1060218740710032'
-            },
-            {
-                label: 'Tambourine - Crowne Plaza HY36 Midtown Manhattan',
-                value: 'act_1346865878711982'
-            },
-            {
-                label: 'Tambourine - Crowne Plaza Milwaukee Airport',
-                value: 'act_1459073544157881'
-            },
-            {
-                label: 'Tambourine - Crowne Plaza Ravinia',
-                value: 'act_414204916085771'
-            },
-            {
-                label: 'Tambourine - Dakota Landing',
-                value: 'act_1375918079351102'
-            },
-            {
-                label: 'Tambourine - Daytona Beach Resort',
-                value: 'act_207111600129915'
-            },
-            {
-                label: 'Tambourine - Deer Path Inn',
-                value: 'act_1240072612724643'
-            },
-            {
-                label: 'Tambourine - Dentist Art',
-                value: 'act_798976376834271'
-            },
-            {
-                label: 'Tambourine - Desoto',
-                value: 'act_1345318072200096'
-            },
-            {
-                label: 'Tambourine - Dewberry',
-                value: 'act_957704944294746'
-            },
-            {
-                label: 'Tambourine - Diamondhead (Sunstream)',
-                value: 'act_1553002704764964'
-            },
-            {
-                label: 'Tambourine - Divani Collection Hotels',
-                value: 'act_1394201890645047'
-            },
-            {
-                label: 'Tambourine - Don\'t Use...',
-                value: 'act_39820917'
-            },
-            {
-                label: 'Tambourine - DoubleTree By Hilton Orlando at SeaWorld',
-                value: 'act_1420423131356256'
-            },
-            {
-                label: 'Tambourine - Doubletree Philly',
-                value: 'act_1036968616368378'
-            },
-            {
-                label: 'Tambourine - DoubleTree Syracuse',
-                value: 'act_1198500593548512'
-            },
-            {
-                label: 'Tambourine - Dream Inn',
-                value: 'act_1161743173890921'
-            },
-            {
-                label: 'Tambourine - Eagles Ridge',
-                value: 'act_1379150049031225'
-            },
-            {
-                label: 'Tambourine - East Town Kitchen & Bar',
-                value: 'act_2408847735824363'
-            },
-            {
-                label: 'Tambourine - Edge Hotel',
-                value: 'act_877122855686289'
-            },
-            {
-                label: 'Tambourine - Edwin Hotel',
-                value: 'act_1003430439722196'
-            },
-            {
-                label: 'Tambourine - El Conquistador Tucson, A Hilton Resort',
-                value: 'act_1060224994042740'
-            },
-            {
-                label: 'Tambourine - El Tropicano',
-                value: 'act_614435182341891'
-            },
-            {
-                label: 'Tambourine - Ella\'s Table',
-                value: 'act_624693701601250'
-            },
-            {
-                label: 'Tambourine - Ellington\'s Mid Way Bar & Grill',
-                value: 'act_1058066611212386'
-            },
-            {
-                label: 'Tambourine - Embassy Suites',
-                value: 'act_1289769817754922'
-            },
-            {
-                label: 'Tambourine - Embassy Suites Lake Buena Vista',
-                value: 'act_1097269893671583'
-            },
-            {
-                label: 'Tambourine - Empty Account',
-                value: 'act_649486618814880'
-            },
-            {
-                label: 'Tambourine - Empty Account',
-                value: 'act_747260362005873'
-            },
-            {
-                label: 'Tambourine - Entre Cielos',
-                value: 'act_1659988320733068'
-            },
-            {
-                label: 'Tambourine - EVEN HOTELS',
-                value: 'act_1298072173591353'
-            },
-            {
-                label: 'Tambourine - Fairlane Hotel (Tambo)',
-                value: 'act_1659887394076494'
-            },
-            {
-                label: 'Tambourine - Farmhouse Inn',
-                value: 'act_1342258745839362'
-            },
-            {
-                label: 'Tambourine - Fenwick',
-                value: 'act_1083483328383573'
-            },
-            {
-                label: 'Tambourine - Fisherman\'s Cove',
-                value: 'act_774912593069462'
-            },
-            {
-                label: 'Tambourine - Florida Hotel & Conference Center',
-                value: 'act_1482151375183431'
-            },
-            {
-                label: 'Tambourine - Fort Garry Hotel',
-                value: 'act_1036960103035896'
-            },
-            {
-                label: 'Tambourine - Foxhall Resort',
-                value: 'act_756373104721663'
-            },
-            {
-                label: 'Tambourine - French Quarter Inn',
-                value: 'act_1120930364638869'
-            },
-            {
-                label: 'Tambourine - Fulton Lane Inn',
-                value: 'act_1627026647362569'
-            },
-            {
-                label: 'Tambourine - Garden City Hotel',
-                value: 'act_341697039312315'
-            },
-            {
-                label: 'Tambourine - Glen Cove Mansion',
-                value: 'act_1606002022798365'
-            },
-            {
-                label: 'Tambourine - Go Paradise Island',
-                value: 'act_1378006585769584'
-            },
-            {
-                label: 'Tambourine - Golden Nugget Atlantic City',
-                value: 'act_1222464747818763'
-            },
-            {
-                label: 'Tambourine - Golden Plough Inn (USE THIS ONE)',
-                value: 'act_747260562005853'
-            },
-            {
-                label: 'Tambourine - Grand Lucayan',
-                value: 'act_1378642695693254'
-            },
-            {
-                label: 'Tambourine - Gullwing',
-                value: 'act_1489530567778845'
-            },
-            {
-                label: 'Tambourine - Hampton Inn Virginia Beach Oceanfront North',
-                value: 'act_1283196948412209'
-            },
-            {
-                label: 'Tambourine - Harbor Court',
-                value: 'act_886654528066455'
-            },
-            {
-                label: 'Tambourine - Harbor Hotel Provincetown',
-                value: 'act_1328317313900172'
-            },
-            {
-                label: 'Tambourine - Harbour Village Bonaire',
-                value: 'act_797711587260942'
-            },
-            {
-                label: 'Tambourine - Harbourtowne',
-                value: 'act_882016168530291'
-            },
-            {
-                label: 'Tambourine - Harbourview',
-                value: 'act_1236224699776101'
-            },
-            {
-                label: 'Tambourine - Hard Rock Hotel Daytona Beach',
-                value: 'act_1499068490158386'
-            },
-            {
-                label: 'Tambourine - Harvest Inn',
-                value: 'act_978068962633162'
-            },
-            {
-                label: 'Tambourine - Harvest Inn (Woodside)',
-                value: 'act_224557391639574'
-            },
-            {
-                label: 'Tambourine - Haven Nightclub',
-                value: 'act_1222480127817225'
-            },
-            {
-                label: 'Tambourine - Hermosa Inn',
-                value: 'act_679038155862394'
-            },
-            {
-                label: 'Tambourine - Higgins Hotel & Conference Center',
-                value: 'act_419188572095497'
-            },
-            {
-                label: 'Tambourine - Hilton Frontenac St. Louis',
-                value: 'act_1523705377735972'
-            },
-            {
-                label: 'Tambourine - Hilton Philadelphia City Avenue',
-                value: 'act_2250024575293478'
-            },
-            {
-                label: 'Tambourine - Holiday Inn Asheville',
-                value: 'act_886716298060278'
-            },
-            {
-                label: 'Tambourine - Holiday Inn Columbia',
-                value: 'act_1060229534042286'
-            },
-            {
-                label: 'Tambourine - Holiday Inn Tulsa City Center',
-                value: 'act_295115484575355'
-            },
-            {
-                label: 'Tambourine - Hollywood Hotel (Use This One)',
-                value: 'act_1512691278796107'
-            },
-            {
-                label: 'Tambourine - Hotel Alba',
-                value: 'act_813427722352310'
-            },
-            {
-                label: 'Tambourine - Hotel Chicago West Loop',
-                value: 'act_704593179992946'
-            },
-            {
-                label: 'Tambourine - Hotel Clermont (Tambourine Account)',
-                value: 'act_293271974663223'
-            },
-            {
-                label: 'Tambourine - Hotel EPIK',
-                value: 'act_1622233397841894'
-            },
-            {
-                label: 'Tambourine - Hotel Galvez and Spa',
-                value: 'act_1919427091694562'
-            },
-            {
-                label: 'Tambourine - Hotel Gibbs',
-                value: 'act_1891690341122370'
-            },
-            {
-                label: 'Tambourine - Hotel Hayden',
-                value: 'act_1207845282614043'
-            },
-            {
-                label: 'Tambourine - Hotel Hendricks',
-                value: 'act_239958420233291'
-            },
-            {
-                label: 'Tambourine - Hotel Henri',
-                value: 'act_1139135109485061'
-            },
-            {
-                label: 'Tambourine - Hotel Hugo',
-                value: 'act_1374293829487547'
-            },
-            {
-                label: 'Tambourine - Hotel Indigo Athens',
-                value: 'act_1068447236553849'
-            },
-            {
-                label: 'Tambourine - Hotel Indigo Baltimore',
-                value: 'act_1068441986554374'
-            },
-            {
-                label: 'Tambourine - Hotel Maverick',
-                value: 'act_1370964112968825'
-            },
-            {
-                label: 'Tambourine - Hotel Modera',
-                value: 'act_1378626402202596'
-            },
-            {
-                label: 'Tambourine - Hotel Northland Green Bay',
-                value: 'act_224114724969564'
-            },
-            {
-                label: 'Tambourine - Hotel Pennsylvania NYC',
-                value: 'act_1034792963359132'
-            },
-            {
-                label: 'Tambourine - Hotel Renew',
-                value: 'act_1555736351158266'
-            },
-            {
-                label: 'Tambourine - Hotel Shattuck',
-                value: 'act_1896115877114623'
-            },
-            {
-                label: 'Tambourine - Hotel Simone',
-                value: 'act_668566936988933'
-            },
-            {
-                label: 'Tambourine - Hotel Spero',
-                value: 'act_2232935933418389'
-            },
-            {
-                label: 'Tambourine - Hotel Trundle',
-                value: 'act_1534607159937852'
-            },
-            {
-                label: 'Tambourine - Hotel Zico',
-                value: 'act_1440253389567668'
-            },
-            {
-                label: 'Tambourine - hotelesb3',
-                value: 'act_890074547724453'
-            },
-            {
-                label: 'Tambourine - HSMAI',
-                value: 'act_298367297753633'
-            },
-            {
-                label: 'Tambourine - Hyde Beach House',
-                value: 'act_2548506248767722'
-            },
-            {
-                label: 'Tambourine - Hyde Resort',
-                value: 'act_1144340452297860'
-            },
-            {
-                label: 'Tambourine - Idle Awhile',
-                value: 'act_942742695790971'
-            },
-            {
-                label: 'Tambourine - Indianapolis Airport Suites',
-                value: 'act_1627280490670518'
-            },
-            {
-                label: 'Tambourine - Inn at 500 Capitol',
-                value: 'act_353834972185969'
-            },
-            {
-                label: 'Tambourine - Inn at Carnall Hall',
-                value: 'act_1335075903224313'
-            },
-            {
-                label: 'Tambourine - Inn at the 5th',
-                value: 'act_420758338559987'
-            },
-            {
-                label: 'Tambourine - InterContinental Boston',
-                value: 'act_1652502301547417'
-            },
-            {
-                label: 'Tambourine - Intercontinental Buckhead Atlanta',
-                value: 'act_1402660783132491'
-            },
-            {
-                label: 'Tambourine - InterContinental Chicago Magnificent Mile',
-                value: 'act_521865268562936'
-            },
-            {
-                label: 'Tambourine - Intercontinental Houston',
-                value: 'act_514195582778753'
-            },
-            {
-                label: 'Tambourine - Intercontinental San Diego',
-                value: 'act_240416123351289'
-            },
-            {
-                label: 'Tambourine - International Palms Cocoa Beach',
-                value: 'act_1036341619764411'
-            },
-            {
-                label: 'Tambourine - International Palms Orlando',
-                value: 'act_1036330599765513'
-            },
-            {
-                label: 'Tambourine - Ivey Spencer Leadership Centre',
-                value: 'act_344890926351806'
-            },
-            {
-                label: 'Tambourine - Jackson Hole Lodge',
-                value: 'act_378173482773663'
-            },
-            {
-                label: 'Tambourine - John Rutledge House',
-                value: 'act_1627036424028258'
-            },
-            {
-                label: 'Tambourine - JW Marriott Nashville',
-                value: 'act_1511211012277467'
-            },
-            {
-                label: 'Tambourine - Kings Courtyard Inn',
-                value: 'act_1627034467361787'
-            },
-            {
-                label: 'Tambourine - Kolbe Hotel Rome',
-                value: 'act_877701692414652'
-            },
-            {
-                label: 'Tambourine - L Hotel',
-                value: 'act_1147453978653174'
-            },
-            {
-                label: 'Tambourine - La Siesta (Ocean Properties / Islamorada Resort Company)',
-                value: 'act_1593313240733910'
-            },
-            {
-                label: 'Tambourine - Lani Kai Island Resort',
-                value: 'act_1572596326138935'
-            },
-            {
-                label: 'Tambourine - Le Parc Suites Hotel',
-                value: 'act_1259286414136596'
-            },
-            {
-                label: 'Tambourine - Le Soleil d’Or (Use This One)',
-                value: 'act_1438244772907425'
-            },
-            {
-                label: 'Tambourine - Litchfield Inn-USE THIS ONE',
-                value: 'act_1457536790978223'
-            },
-            {
-                label: 'Tambourine - Live! Casino & Hotel',
-                value: 'act_243310363288974'
-            },
-            {
-                label: 'Tambourine - Lodge of 4 Seasons',
-                value: 'act_1393152667416636'
-            },
-            {
-                label: 'Tambourine - Lotte Hotel Seattle',
-                value: 'act_1051776945277586'
-            },
-            {
-                label: 'Tambourine - Lotte New York Palace',
-                value: 'act_1405106532887916'
-            },
-            {
-                label: 'Tambourine - Lovers Key Resort',
-                value: 'act_472058176844334'
-            },
-            {
-                label: 'Tambourine - Luxe Hotels',
-                value: 'act_183157635732429'
-            },
-            {
-                label: 'Tambourine - Luxe Life Hotel',
-                value: 'act_1423319904491243'
-            },
-            {
-                label: 'Tambourine - Luxe Sunset Boulevard Hotel',
-                value: 'act_274693979739414'
-            },
-            {
-                label: 'Tambourine - Manhattan Times Square',
-                value: 'act_1083392511725988'
-            },
-            {
-                label: 'Tambourine - Marcus Whitman',
-                value: 'act_384284392295797'
-            },
-            {
-                label: 'Tambourine - Marin Suites',
-                value: 'act_1623052407759993'
-            },
-            {
-                label: 'Tambourine - Marlin Bay',
-                value: 'act_319755292200395'
-            },
-            {
-                label: 'Tambourine - Menlo Park ',
-                value: 'act_255907761276739'
-            },
-            {
-                label: 'Tambourine - Mission Point',
-                value: 'act_1585429884855579'
-            },
-            {
-                label: 'Tambourine - Monterey Plaza Hotel & Spa',
-                value: 'act_2648312968819210'
-            },
-            {
-                label: 'Tambourine - Montrose West Hollywood',
-                value: 'act_1012433495488557'
-            },
-            {
-                label: 'Tambourine - My St. Kitts',
-                value: 'act_1374750919417112'
-            },
-            {
-                label: 'Tambourine - Naples Bay',
-                value: 'act_1353149074750329'
-            },
-            {
-                label: 'Tambourine - Nationwide Hotel',
-                value: 'act_866071910124717'
-            },
-            {
-                label: 'Tambourine - Newpark Resort',
-                value: 'act_839677322764176'
-            },
-            {
-                label: 'Tambourine - Nihiwatu',
-                value: 'act_726133940785182'
-            },
-            {
-                label: 'Tambourine - Nob Hill Hotel (San Fran)',
-                value: 'act_1622001904531710'
-            },
-            {
-                label: 'Tambourine - Novo',
-                value: 'act_372938130210205'
-            },
-            {
-                label: 'Tambourine - Ocean Edge Resort & Golf Club',
-                value: 'act_555453241623281'
-            },
-            {
-                label: 'Tambourine - Oceana',
-                value: 'act_1012430965488810'
-            },
-            {
-                label: 'Tambourine - Oceanside Inn (Sunstream)',
-                value: 'act_1535412983190603'
-            },
-            {
-                label: 'Tambourine - Online Vacation Center',
-                value: 'act_1044847918913781'
-            },
-            {
-                label: 'Tambourine - Origin Hotel Lexington',
-                value: 'act_583546735764537'
-            },
-            {
-                label: 'Tambourine - Overton Hotel',
-                value: 'act_1374838376137792'
-            },
-            {
-                label: 'Tambourine - Palms Hotel (Charlestowne Hotels)',
-                value: 'act_1526026867462548'
-            },
-            {
-                label: 'Tambourine - Paper Factory',
-                value: 'act_1360468747351695'
-            },
-            {
-                label: 'Tambourine - Park James',
-                value: 'act_1031128503703905'
-            },
-            {
-                label: 'Tambourine - Park Shore Resort (Use This One)',
-                value: 'act_1505354436196458'
-            },
-            {
-                label: 'Tambourine - Paws Up',
-                value: 'act_2193093957447496'
-            },
-            {
-                label: 'Tambourine - Peddlers Village',
-                value: 'act_992645074134066'
-            },
-            {
-                label: 'Tambourine - Pelican (Ocean Properties / Islamorada Resort Company)',
-                value: 'act_1593314817400419'
-            },
-            {
-                label: 'Tambourine - Pelican Landing',
-                value: 'act_573839590041493'
-            },
-            {
-                label: 'Tambourine - Perdido Beach Resort',
-                value: 'act_202690767242840'
-            },
-            {
-                label: 'Tambourine - Perrine',
-                value: 'act_2466598836908637'
-            },
-            {
-                label: 'Tambourine - Perry\'s Ocean Edge Resort (Daytona)',
-                value: 'act_1594363437295557'
-            },
-            {
-                label: 'Tambourine - Pier 66 Hotel',
-                value: 'act_322925435180806'
-            },
-            {
-                label: 'Tambourine - Pier 66 Marina',
-                value: 'act_522688848568446'
-            },
-            {
-                label: 'Tambourine - Planters Inn',
-                value: 'act_1367068556691714'
-            },
-            {
-                label: 'Tambourine - Plunge',
-                value: 'act_936479293083978'
-            },
-            {
-                label: 'Tambourine - Pointe Estero Resort (Sunstream)',
-                value: 'act_1489532807778621'
-            },
-            {
-                label: 'Tambourine - Port of The Islands (Sunstream)',
-                value: 'act_1535377433194158'
-            },
-            {
-                label: 'Tambourine - Postcard Inn (Ocean Properties / Islamorada Resort Company)',
-                value: 'act_1593315767400324'
-            },
-            {
-                label: 'Tambourine - Postcard Inn St Pete',
-                value: 'act_1079837832081456'
-            },
-            {
-                label: 'Tambourine - Pueblo Bonito',
-                value: 'act_916100948455146'
-            },
-            {
-                label: 'Tambourine - Quirk Hotel',
-                value: 'act_866965323368709'
-            },
-            {
-                label: 'Tambourine - Ramada Williston',
-                value: 'act_342590236775309'
-            },
-            {
-                label: 'Tambourine - Rancho Pescadero',
-                value: 'act_1326038817461355'
-            },
-            {
-                label: 'Tambourine - Reefs Bermuda',
-                value: 'act_918363614895546'
-            },
-            {
-                label: 'Tambourine - Renwick',
-                value: 'act_1660044580727442'
-            },
-            {
-                label: 'Tambourine - Riverwalk',
-                value: 'act_794987357233173'
-            },
-            {
-                label: 'Tambourine - Rosedon Hotel',
-                value: 'act_1586371981428036'
-            },
-            {
-                label: 'Tambourine - Safina Restaurant',
-                value: 'act_422858835098689'
-            },
-            {
-                label: 'Tambourine - Salmon Falls Resort',
-                value: 'act_1474953959236506'
-            },
-            {
-                label: 'Tambourine - Sandyport Beach Resort',
-                value: 'act_1410360145695888'
-            },
-            {
-                label: 'Tambourine - Santa Fe Sage Inn',
-                value: 'act_1566708913394343'
-            },
-            {
-                label: 'Tambourine - Seacoast Suites',
-                value: 'act_1379695208762382'
-            },
-            {
-                label: 'Tambourine - Seascape Beach Resort',
-                value: 'act_790839404601833'
-            },
-            {
-                label: 'Tambourine - Seaview Dolce Hotel',
-                value: 'act_780832715315304'
-            },
-            {
-                label: 'Tambourine - Sedona Rouge',
-                value: 'act_284141875436981'
-            },
-            {
-                label: 'Tambourine - Seven Stars Resort',
-                value: 'act_828684483863460'
-            },
-            {
-                label: 'Tambourine - Shaka Bungalow',
-                value: 'act_991940274204546'
-            },
-            {
-                label: 'Tambourine - Shem Creek',
-                value: 'act_1581731765225391'
-            },
-            {
-                label: 'Tambourine - Shem Creek Inn (Use this one)',
-                value: 'act_1367089736689596'
-            },
-            {
-                label: 'Tambourine - Sheraton Valley Forge',
-                value: 'act_3166629003566956'
-            },
-            {
-                label: 'Tambourine - Shire Woodstock',
-                value: 'act_229555101256798'
-            },
-            {
-                label: 'Tambourine - Shore Hotel',
-                value: 'act_1399765490088687'
-            },
-            {
-                label: 'Tambourine - Shores Of Panama',
-                value: 'act_881484142187665'
-            },
-            {
-                label: 'Tambourine - Showboat',
-                value: 'act_1053447761387130'
-            },
-            {
-                label: 'Tambourine - Silversands Grenada',
-                value: 'act_267510537402180'
-            },
-            {
-                label: 'Tambourine - Skylonda Lodge',
-                value: 'act_2055890528061118'
-            },
-            {
-                label: 'Tambourine - South Shore (Use This One)',
-                value: 'act_1070465859685320'
-            },
-            {
-                label: 'Tambourine - Sparrow',
-                value: 'act_2591480720880844'
-            },
-            {
-                label: 'Tambourine - St Croix Wisconsin Casino',
-                value: 'act_299673473977105'
-            },
-            {
-                label: 'Tambourine - St. Regis San Fran',
-                value: 'act_1005070869558153'
-            },
-            {
-                label: 'Tambourine - Stanford Park Hotel',
-                value: 'act_1620304278034806'
-            },
-            {
-                label: 'Tambourine - Stock Island Marina (Perry)',
-                value: 'act_999842650189213'
-            },
-            {
-                label: 'Tambourine - Sun Viking Lodge',
-                value: 'act_2157828214529327'
-            },
-            {
-                label: 'Tambourine - Surfside Beach Resort',
-                value: 'act_1367039620027941'
-            },
-            {
-                label: 'Tambourine - Tambourine',
-                value: 'act_647771175659487'
-            },
-            {
-                label: 'Tambourine - Temecula Creek Inn',
-                value: 'act_697097977465402'
-            },
-            {
-                label: 'Tambourine - Terrace Grill (Dalmar Hotel)',
-                value: 'act_1050361451824189'
-            },
-            {
-                label: 'Tambourine - The Abernathy',
-                value: 'act_1205749946156910'
-            },
-            {
-                label: 'Tambourine - The Alexander Wyndham (Use This One)',
-                value: 'act_369550780465566'
-            },
-            {
-                label: 'Tambourine - The Artezen Hotel',
-                value: 'act_329322761004498'
-            },
-            {
-                label: 'Tambourine - The Beeman Hotel',
-                value: 'act_405624440316822'
-            },
-            {
-                label: 'Tambourine - The Betsy Hotel',
-                value: 'act_1133455143386391'
-            },
-            {
-                label: 'Tambourine - The Bristol Hotel',
-                value: 'act_472163516569675'
-            },
-            {
-                label: 'Tambourine - The Brown Hotel',
-                value: 'act_1258335457565025'
-            },
-            {
-                label: 'Tambourine - The Carillon Hotel',
-                value: 'act_831756113556297'
-            },
-            {
-                label: 'Tambourine - The Cliff House at Pikes Peak',
-                value: 'act_1055682211163685'
-            },
-            {
-                label: 'Tambourine - The Collector Luxury Inn & Gardens',
-                value: 'act_1117575118307727'
-            },
-            {
-                label: 'Tambourine - The Colony Hotel',
-                value: 'act_1301452573253313'
-            },
-            {
-                label: 'Tambourine - The Cove of Lake Geneva',
-                value: 'act_288967338695778'
-            },
-            {
-                label: 'Tambourine - The Cutting Board Restaurant & Bar',
-                value: 'act_440107050095690'
-            },
-            {
-                label: 'Tambourine - The Dalmar',
-                value: 'act_1572574969474404'
-            },
-            {
-                label: 'Tambourine - The Dominick',
-                value: 'act_364161414379804'
-            },
-            {
-                label: 'Tambourine - The Dunmore',
-                value: 'act_499575570500398'
-            },
-            {
-                label: 'Tambourine - The Ellery Hotel',
-                value: 'act_308442976533484'
-            },
-            {
-                label: 'Tambourine - The Elliot House',
-                value: 'act_2251779851768518'
-            },
-            {
-                label: 'Tambourine - The Fives Downtown Hotel',
-                value: 'act_1471690979562804'
-            },
-            {
-                label: 'Tambourine - The Georgetown Inn',
-                value: 'act_1859125384183382'
-            },
-            {
-                label: 'Tambourine - The Getaway Carmel',
-                value: 'act_1894902643952434'
-            },
-            {
-                label: 'Tambourine - The Gordon Hotel',
-                value: 'act_782657195840341'
-            },
-            {
-                label: 'Tambourine - The Grafton on Sunset',
-                value: 'act_1600172496714651'
-            },
-            {
-                label: 'Tambourine - The Gregory Hotel',
-                value: 'act_1535141059884462'
-            },
-            {
-                label: 'Tambourine - The Hideaway Carmel',
-                value: 'act_236745823882280'
-            },
-            {
-                label: 'Tambourine - The Inn at Elon',
-                value: 'act_703964770105581'
-            },
-            {
-                label: 'Tambourine - The Inn at Newport Ranch',
-                value: 'act_2180833005541335'
-            },
-            {
-                label: 'Tambourine - The Landings St. Lucia',
-                value: 'act_1156496074415631'
-            },
-            {
-                label: 'Tambourine - The Marker',
-                value: 'act_2094497950670226'
-            },
-            {
-                label: 'Tambourine - The Menger Hotel',
-                value: 'act_1505985746133327'
-            },
-            {
-                label: 'Tambourine - The Meridian Club',
-                value: 'act_1207804545951450'
-            },
-            {
-                label: 'Tambourine - The Moorings Village and Spa',
-                value: 'act_1296913150373922'
-            },
-            {
-                label: 'Tambourine - The Nest Palo Alto',
-                value: 'act_325568554800341'
-            },
-            {
-                label: 'Tambourine - The Orchard Garden Hotel',
-                value: 'act_1404978626234040'
-            },
-            {
-                label: 'Tambourine - The Orchard Hotel',
-                value: 'act_1404964642902105'
-            },
-            {
-                label: 'Tambourine - The Palms Hotel & Spa (Miami)',
-                value: 'act_2793559620889473'
-            },
-            {
-                label: 'Tambourine - The Palms Hotel & Spa | Miami',
-                value: 'act_691455301454732'
-            },
-            {
-                label: 'Tambourine - The Paul Hotel NYC',
-                value: 'act_578319719241471'
-            },
-            {
-                label: 'Tambourine - The Perry Hotel Key West',
-                value: 'act_1566837056714862'
-            },
-            {
-                label: 'Tambourine - The Pierre',
-                value: 'act_484083755495106'
-            },
-            {
-                label: 'Tambourine - The Press Hotel/Union',
-                value: 'act_268834480569116'
-            },
-            {
-                label: 'Tambourine - The Redbury NYC',
-                value: 'act_239943663368874'
-            },
-            {
-                label: 'Tambourine - The Reef Cocobeach',
-                value: 'act_1382261488697532'
-            },
-            {
-                label: 'Tambourine - The Reef Playacar',
-                value: 'act_1381909515399764'
-            },
-            {
-                label: 'Tambourine - The Reefs 28',
-                value: 'act_1609042099161024'
-            },
-            {
-                label: 'Tambourine - The Roger New York',
-                value: 'act_334837257199803'
-            },
-            {
-                label: 'Tambourine - The Scottsdale Plaza Resort',
-                value: 'act_1410343882364181'
-            },
-            {
-                label: 'Tambourine - The Sewanee Inn',
-                value: 'act_1386823801382856'
-            },
-            {
-                label: 'Tambourine - The Spectator',
-                value: 'act_1236225359776035'
-            },
-            {
-                label: 'Tambourine - The Stella Hotel',
-                value: 'act_1233577033374201'
-            },
-            {
-                label: 'Tambourine - The Stowehof',
-                value: 'act_483941028747979'
-            },
-            {
-                label: 'Tambourine - The Tavern',
-                value: 'act_1084286951636544'
-            },
-            {
-                label: 'Tambourine - The Tillary Hotel Brooklyn',
-                value: 'act_1480432575355311'
-            },
-            {
-                label: 'Tambourine - The Tremont House',
-                value: 'act_288007888587634'
-            },
-            {
-                label: 'Tambourine - The Wayfarer Los Angeles',
-                value: 'act_325537978077070'
-            },
-            {
-                label: 'Tambourine - The Wayfinder Hotel',
-                value: 'act_540299783318298'
-            },
-            {
-                label: 'Tambourine - The Weyanoke',
-                value: 'act_1140013479522077'
-            },
-            {
-                label: 'Tambourine - The Whitehall Houston',
-                value: 'act_1253740528024518'
-            },
-            {
-                label: 'Tambourine - Tick Tock Travel',
-                value: 'act_816868111711764'
-            },
-            {
-                label: 'Tambourine - Tides South Beach',
-                value: 'act_1032467650151808'
-            },
-            {
-                label: 'Tambourine - Triton Hotel',
-                value: 'act_886655484733026'
-            },
-            {
-                label: 'Tambourine - Tropic Ocean',
-                value: 'act_208094363363999'
-            },
-            {
-                label: 'Tambourine - Tru by Hilton Louisville Airport',
-                value: 'act_448468432282825'
-            },
-            {
-                label: 'Tambourine - Trump',
-                value: 'act_923409654390942'
-            },
-            {
-                label: 'Tambourine - TRYP by Wyndham Sebastian Hotel St. Augustine',
-                value: 'act_2042069992682084'
-            },
-            {
-                label: 'Tambourine - Tryp Maritime by Wyndham',
-                value: 'act_1045398695525370'
-            },
-            {
-                label: 'Tambourine - TRYP\'s of Florida',
-                value: 'act_294390527907849'
-            },
-            {
-                label: 'Tambourine - Union Club Hotel',
-                value: 'act_968451576889418'
-            },
-            {
-                label: 'Tambourine - Union Teller Delicatessen',
-                value: 'act_501860913646407'
-            },
-            {
-                label: 'Tambourine - USC Raddison',
-                value: 'act_292104178089172'
-            },
-            {
-                label: 'Tambourine - Vacation St. Maarten',
-                value: 'act_1378754279015870'
-            },
-            {
-                label: 'Tambourine - Vail Valley',
-                value: 'act_1040850019313571'
-            },
-            {
-                label: 'Tambourine - Valhalla',
-                value: 'act_415469492366448'
-            },
-            {
-                label: 'Tambourine - Vistal',
-                value: 'act_273922629937634'
-            },
-            {
-                label: 'Tambourine - Vive Hotel Waikiki',
-                value: 'act_2364542737090962'
-            },
-            {
-                label: 'Tambourine - Vivian\'s Table',
-                value: 'act_492284011718718'
-            },
-            {
-                label: 'Tambourine - Vivo Resorts',
-                value: 'act_1437407566408712'
-            },
-            {
-                label: 'Tambourine - Wards Marine',
-                value: 'act_1378760595676221'
-            },
-            {
-                label: 'Tambourine - Waterstone Resort & Marina',
-                value: 'act_1421349457930290'
-            },
-            {
-                label: 'Tambourine - Wentworth Mansion',
-                value: 'act_1615001611898406'
-            },
-            {
-                label: 'Tambourine - Westward Look (Wyndham)',
-                value: 'act_2160259480953340'
-            },
-            {
-                label: 'Tambourine - Williamsburg Hotel',
-                value: 'act_545315762954284'
-            },
-            {
-                label: 'Tambourine - Wye River (Wyndham)',
-                value: 'act_275736839842610'
-            },
-            {
-                label: 'Tambourine - Wye River Conference Center Wyndham',
-                value: 'act_641235282941479'
-            },
-            {
-                label: 'Tambourine - Wyndham Clearwater',
-                value: 'act_1993062910808896'
-            },
-            {
-                label: 'Tambourine - Wyndham Grand Orlando Bonnet Creek (Tambo)',
-                value: 'act_1645654608833106'
-            },
-            {
-                label: 'Tambourine - Wyndham Grand Rio Mar',
-                value: 'act_1237412696415864'
-            },
-            {
-                label: 'Tambourine - Wyndham New Orleans French Quarter',
-                value: 'act_441801296511261'
-            },
-            {
-                label: 'Tambourine - YVE Hotel Miami Downtown',
-                value: 'act_806065676125341'
-            },
-            {
-                label: 'Tambourine - Z Ocean Hotel South Beach',
-                value: 'act_631417127602496'
-            },
-            {
-                label: 'Tambourine 2 - 54 Thirty Restaurant',
-                value: 'act_542217703226468'
-            },
-            {
-                label: 'Tambourine 2 - Acre 41',
-                value: 'act_462706384378819'
-            },
-            {
-                label: 'Tambourine 2 - Azul Rooftop Bar & Lounge',
-                value: 'act_429638094531866'
-            },
-            {
-                label: 'Tambourine 2 - Bitter\'s End Louisville',
-                value: 'act_789156658202110'
-            },
-            {
-                label: 'Tambourine 2 - Burger Bar Congress',
-                value: 'act_282289159303518'
-            },
-            {
-                label: 'Tambourine 2 - Burger Bar Fort Wayne',
-                value: 'act_582794682574004'
-            },
-            {
-                label: 'Tambourine 2 - Caroline',
-                value: 'act_402240087180894'
-            },
-            {
-                label: 'Tambourine 2 - Central Bar + Kitchen',
-                value: 'act_468299733898122'
-            },
-            {
-                label: 'Tambourine 2 - Conner\'s Ft. Wayne',
-                value: 'act_224707868416517'
-            },
-            {
-                label: 'Tambourine 2 - Conner\'s Kitchen + Bar Indianapolis',
-                value: 'act_499010834029434'
-            },
-            {
-                label: 'Tambourine 2 - Copper Fox',
-                value: 'act_368097677302201'
-            },
-            {
-                label: 'Tambourine 2 - Corinne Restaurant',
-                value: 'act_572725440143330'
-            },
-            {
-                label: 'Tambourine 2 - Corner Bar',
-                value: 'act_276013649758490'
-            },
-            {
-                label: 'Tambourine 2 - East Town Kitchen & Bar Restaurant',
-                value: 'act_448746398992335'
-            },
-            {
-                label: 'Tambourine 2 - Edge Rooftop & Bar',
-                value: 'act_520386958592041'
-            },
-            {
-                label: 'Tambourine 2 - Good Day Good Night',
-                value: 'act_300154241392298'
-            },
-            {
-                label: 'Tambourine 2 - Harvest Inn',
-                value: 'act_291577832215329'
-            },
-            {
-                label: 'Tambourine 2 - High Velocity Sports Bar',
-                value: 'act_553915558731895'
-            },
-            {
-                label: 'Tambourine 2 - Intercontinental Miami Hotel',
-                value: 'act_2740768762808245'
-            },
-            {
-                label: 'Tambourine 2 - Origin Hotel Red Rocks',
-                value: 'act_563670564329285'
-            },
-            {
-                label: 'Tambourine 2 - Osteria Pronto',
-                value: 'act_2190320891216024'
-            },
-            {
-                label: 'Tambourine 2 - Osteria Pronto Indy',
-                value: 'act_540467809834821'
-            },
-            {
-                label: 'Tambourine 2 - Otopia',
-                value: 'act_2576581912576199'
-            },
-            {
-                label: 'Tambourine 2 - Porch Kitchen & Bar Restaurant',
-                value: 'act_511240516269740'
-            },
-            {
-                label: 'Tambourine 2 - Repeal',
-                value: 'act_2578732768858275'
-            },
-            {
-                label: 'Tambourine 2 - Stella San Jac',
-                value: 'act_237876513776137'
-            },
-            {
-                label: 'Tambourine 2 - Stella Van Buren Restaurant',
-                value: 'act_554813372015449'
-            },
-            {
-                label: 'Tambourine 2 - The Atlantic Hotel',
-                value: 'act_259700525100402'
-            },
-            {
-                label: 'Tambourine 2 - Upstairs at Caroline',
-                value: 'act_1300277426815910'
-            },
-            {
-                label: 'Tambourine 2 - Zanzibar Austin',
-                value: 'act_803267210409350'
-            },
-            {
-                label: 'Tambourine 2 - Zombie Taco',
-                value: 'act_356434041606142'
-            },
-            {
-                label: 'Tambourine 2 - Zombie Taco Louisville',
-                value: 'act_381814666030723'
-            }
+          {
+            label: ' - Morgan Jones',
+            value: 'act_1409739989158707'
+          },
+          {
+            label: 'ASQ - Amanda Cottonaro',
+            value: 'act_101117930004561'
+          },
+          {
+            label: 'Eventticketscenter - ETC Clicks',
+            value: 'act_38746196'
+          },
+          {
+            label: 'Eventticketscenter - ETC Instagram',
+            value: 'act_2529424570615183'
+          },
+          {
+            label: 'Power My Analytics - Power My Analytics',
+            value: 'act_530766864193549'
+          },
+          {
+            label: 'StickerYou - StickerYou - 112640568940790',
+            value: 'act_112640568940790'
+          },
+          {
+            label: 'Tambourine - 3550 South Ocean',
+            value: 'act_1493530320712203'
+          },
+          {
+            label: 'Tambourine - 54Thirty',
+            value: 'act_2465744840163584'
+          },
+          {
+            label: 'Tambourine - Airtel Plaza Hotel and Conference Center',
+            value: 'act_1253848321347072'
+          },
+          {
+            label: 'Tambourine - Alpine Inn',
+            value: 'act_1421174734829165'
+          },
+          {
+            label: 'Tambourine - Amara Cay',
+            value: 'act_1004549859610254'
+          },
+          {
+            label: 'Tambourine - Avalon Beverly Hills',
+            value: 'act_818099391588636'
+          },
+          {
+            label: 'Tambourine - Avalon Hotel Palm Springs',
+            value: 'act_820432728021969'
+          },
+          {
+            label: 'Tambourine - Bahamas Out Islands Promotion Board',
+            value: 'act_712519065480003'
+          },
+          {
+            label: 'Tambourine - Bahamasair',
+            value: 'act_283504098915427'
+          },
+          {
+            label: 'Tambourine - Battery Wharf',
+            value: 'act_839641782767730'
+          },
+          {
+            label: 'Tambourine - Beach Enclave',
+            value: 'act_1561003310631570'
+          },
+          {
+            label: 'Tambourine - Beach Walk Hotel Waikiki',
+            value: 'act_1299216810143556'
+          },
+          {
+            label: 'Tambourine - Beachcomber Resort and Villas',
+            value: 'act_1851286311615896'
+          },
+          {
+            label: 'Tambourine - Bear Mountain Inn and The Barn',
+            value: 'act_431736644065815'
+          },
+          {
+            label: 'Tambourine - Bellasera Resort',
+            value: 'act_1499067126825189'
+          },
+          {
+            label: 'Tambourine - Best Western',
+            value: 'act_1400415986911687'
+          },
+          {
+            label: 'Tambourine - Best Western Cincinatti',
+            value: 'act_890912134431963'
+          },
+          {
+            label: 'Tambourine - Best Western Plus Peppertree Bend',
+            value: 'act_1655107227887844'
+          },
+          {
+            label: 'Tambourine - Best Western Plus Peppertree Nampa',
+            value: 'act_1559245807473987'
+          },
+          {
+            label: 'Tambourine - Best Western Plus Peppertree Omak',
+            value: 'act_1559248934140341'
+          },
+          {
+            label: 'Tambourine - Best Western Plus Peppertree Spokane',
+            value: 'act_1559249784140256'
+          },
+          {
+            label: 'Tambourine - Bianca Sands',
+            value: 'act_1529834350415133'
+          },
+          {
+            label: 'Tambourine - Blackbird Caye Resort',
+            value: 'act_347675392568008'
+          },
+          {
+            label: 'Tambourine - BMOT Bahamas',
+            value: 'act_1471714852893750'
+          },
+          {
+            label: 'Tambourine - BMOT France',
+            value: 'act_915750018845297'
+          },
+          {
+            label: 'Tambourine - BMOT Latam',
+            value: 'act_1584615811603653'
+          },
+          {
+            label: 'Tambourine - BMOT UK',
+            value: 'act_244593093256613'
+          },
+          {
+            label: 'Tambourine - Broadway Plaza Hotel',
+            value: 'act_1335251529873417'
+          },
+          {
+            label: 'Tambourine - Bungalows Key Largo',
+            value: 'act_1322372584494645'
+          },
+          {
+            label: 'Tambourine - Cal-a-Vie Health Spa',
+            value: 'act_1545309565610253'
+          },
+          {
+            label: 'Tambourine - Canvas',
+            value: 'act_3248154991922311'
+          },
+          {
+            label: 'Tambourine - Caribbean Travel',
+            value: 'act_895651503833424'
+          },
+          {
+            label: 'Tambourine - Casa Cupula',
+            value: 'act_1136962346369004'
+          },
+          {
+            label: 'Tambourine - Casa Legado',
+            value: 'act_1528678710530697'
+          },
+          {
+            label: 'Tambourine - Chamberlain',
+            value: 'act_886653938066514'
+          },
+          {
+            label: 'Tambourine - Chateau on the Lake Resort Spa & Convention Center',
+            value: 'act_1486891278042774'
+          },
+          {
+            label: 'Tambourine - Chatham Bars Inn',
+            value: 'act_866036933461548'
+          },
+          {
+            label: 'Tambourine - Chesapeake Hospitality',
+            value: 'act_1265544200177484'
+          },
+          {
+            label: 'Tambourine - Closed Account',
+            value: 'act_2120359378261841'
+          },
+          {
+            label: 'Tambourine - Colgate Inn',
+            value: 'act_1101625026569403'
+          },
+          {
+            label: 'Tambourine - Comfort Suites Paradise Island',
+            value: 'act_1375360189407258'
+          },
+          {
+            label: 'Tambourine - Couples Resorts',
+            value: 'act_776524575746118'
+          },
+          {
+            label: 'Tambourine - Cove Haven Resort',
+            value: 'act_704573129607930'
+          },
+          {
+            label: 'Tambourine - Coyote South',
+            value: 'act_314201092525669'
+          },
+          {
+            label: 'Tambourine - Crockett Hotel',
+            value: 'act_1004126009652639'
+          },
+          {
+            label: 'Tambourine - Crowne Plaza Executive Center',
+            value: 'act_1060218740710032'
+          },
+          {
+            label: 'Tambourine - Crowne Plaza HY36 Midtown Manhattan',
+            value: 'act_1346865878711982'
+          },
+          {
+            label: 'Tambourine - Crowne Plaza Milwaukee Airport',
+            value: 'act_1459073544157881'
+          },
+          {
+            label: 'Tambourine - Crowne Plaza Ravinia',
+            value: 'act_414204916085771'
+          },
+          {
+            label: 'Tambourine - Dakota Landing',
+            value: 'act_1375918079351102'
+          },
+          {
+            label: 'Tambourine - Daytona Beach Resort',
+            value: 'act_207111600129915'
+          },
+          {
+            label: 'Tambourine - Deer Path Inn',
+            value: 'act_1240072612724643'
+          },
+          {
+            label: 'Tambourine - Dentist Art',
+            value: 'act_798976376834271'
+          },
+          {
+            label: 'Tambourine - Desoto',
+            value: 'act_1345318072200096'
+          },
+          {
+            label: 'Tambourine - Dewberry',
+            value: 'act_957704944294746'
+          },
+          {
+            label: 'Tambourine - Diamondhead (Sunstream)',
+            value: 'act_1553002704764964'
+          },
+          {
+            label: 'Tambourine - Divani Collection Hotels',
+            value: 'act_1394201890645047'
+          },
+          {
+            label: 'Tambourine - Don\'t Use...',
+            value: 'act_39820917'
+          },
+          {
+            label: 'Tambourine - DoubleTree By Hilton Orlando at SeaWorld',
+            value: 'act_1420423131356256'
+          },
+          {
+            label: 'Tambourine - Doubletree Philly',
+            value: 'act_1036968616368378'
+          },
+          {
+            label: 'Tambourine - DoubleTree Syracuse',
+            value: 'act_1198500593548512'
+          },
+          {
+            label: 'Tambourine - Dream Inn',
+            value: 'act_1161743173890921'
+          },
+          {
+            label: 'Tambourine - Eagles Ridge',
+            value: 'act_1379150049031225'
+          },
+          {
+            label: 'Tambourine - East Town Kitchen & Bar',
+            value: 'act_2408847735824363'
+          },
+          {
+            label: 'Tambourine - Edge Hotel',
+            value: 'act_877122855686289'
+          },
+          {
+            label: 'Tambourine - Edwin Hotel',
+            value: 'act_1003430439722196'
+          },
+          {
+            label: 'Tambourine - El Conquistador Tucson, A Hilton Resort',
+            value: 'act_1060224994042740'
+          },
+          {
+            label: 'Tambourine - El Tropicano',
+            value: 'act_614435182341891'
+          },
+          {
+            label: 'Tambourine - Ella\'s Table',
+            value: 'act_624693701601250'
+          },
+          {
+            label: 'Tambourine - Ellington\'s Mid Way Bar & Grill',
+            value: 'act_1058066611212386'
+          },
+          {
+            label: 'Tambourine - Embassy Suites',
+            value: 'act_1289769817754922'
+          },
+          {
+            label: 'Tambourine - Embassy Suites Lake Buena Vista',
+            value: 'act_1097269893671583'
+          },
+          {
+            label: 'Tambourine - Empty Account',
+            value: 'act_649486618814880'
+          },
+          {
+            label: 'Tambourine - Empty Account',
+            value: 'act_747260362005873'
+          },
+          {
+            label: 'Tambourine - Entre Cielos',
+            value: 'act_1659988320733068'
+          },
+          {
+            label: 'Tambourine - EVEN HOTELS',
+            value: 'act_1298072173591353'
+          },
+          {
+            label: 'Tambourine - Fairlane Hotel (Tambo)',
+            value: 'act_1659887394076494'
+          },
+          {
+            label: 'Tambourine - Farmhouse Inn',
+            value: 'act_1342258745839362'
+          },
+          {
+            label: 'Tambourine - Fenwick',
+            value: 'act_1083483328383573'
+          },
+          {
+            label: 'Tambourine - Fisherman\'s Cove',
+            value: 'act_774912593069462'
+          },
+          {
+            label: 'Tambourine - Florida Hotel & Conference Center',
+            value: 'act_1482151375183431'
+          },
+          {
+            label: 'Tambourine - Fort Garry Hotel',
+            value: 'act_1036960103035896'
+          },
+          {
+            label: 'Tambourine - Foxhall Resort',
+            value: 'act_756373104721663'
+          },
+          {
+            label: 'Tambourine - French Quarter Inn',
+            value: 'act_1120930364638869'
+          },
+          {
+            label: 'Tambourine - Fulton Lane Inn',
+            value: 'act_1627026647362569'
+          },
+          {
+            label: 'Tambourine - Garden City Hotel',
+            value: 'act_341697039312315'
+          },
+          {
+            label: 'Tambourine - Glen Cove Mansion',
+            value: 'act_1606002022798365'
+          },
+          {
+            label: 'Tambourine - Go Paradise Island',
+            value: 'act_1378006585769584'
+          },
+          {
+            label: 'Tambourine - Golden Nugget Atlantic City',
+            value: 'act_1222464747818763'
+          },
+          {
+            label: 'Tambourine - Golden Plough Inn (USE THIS ONE)',
+            value: 'act_747260562005853'
+          },
+          {
+            label: 'Tambourine - Grand Lucayan',
+            value: 'act_1378642695693254'
+          },
+          {
+            label: 'Tambourine - Gullwing',
+            value: 'act_1489530567778845'
+          },
+          {
+            label: 'Tambourine - Hampton Inn Virginia Beach Oceanfront North',
+            value: 'act_1283196948412209'
+          },
+          {
+            label: 'Tambourine - Harbor Court',
+            value: 'act_886654528066455'
+          },
+          {
+            label: 'Tambourine - Harbor Hotel Provincetown',
+            value: 'act_1328317313900172'
+          },
+          {
+            label: 'Tambourine - Harbour Village Bonaire',
+            value: 'act_797711587260942'
+          },
+          {
+            label: 'Tambourine - Harbourtowne',
+            value: 'act_882016168530291'
+          },
+          {
+            label: 'Tambourine - Harbourview',
+            value: 'act_1236224699776101'
+          },
+          {
+            label: 'Tambourine - Hard Rock Hotel Daytona Beach',
+            value: 'act_1499068490158386'
+          },
+          {
+            label: 'Tambourine - Harvest Inn',
+            value: 'act_978068962633162'
+          },
+          {
+            label: 'Tambourine - Harvest Inn (Woodside)',
+            value: 'act_224557391639574'
+          },
+          {
+            label: 'Tambourine - Haven Nightclub',
+            value: 'act_1222480127817225'
+          },
+          {
+            label: 'Tambourine - Hermosa Inn',
+            value: 'act_679038155862394'
+          },
+          {
+            label: 'Tambourine - Higgins Hotel & Conference Center',
+            value: 'act_419188572095497'
+          },
+          {
+            label: 'Tambourine - Hilton Frontenac St. Louis',
+            value: 'act_1523705377735972'
+          },
+          {
+            label: 'Tambourine - Hilton Philadelphia City Avenue',
+            value: 'act_2250024575293478'
+          },
+          {
+            label: 'Tambourine - Holiday Inn Asheville',
+            value: 'act_886716298060278'
+          },
+          {
+            label: 'Tambourine - Holiday Inn Columbia',
+            value: 'act_1060229534042286'
+          },
+          {
+            label: 'Tambourine - Holiday Inn Tulsa City Center',
+            value: 'act_295115484575355'
+          },
+          {
+            label: 'Tambourine - Hollywood Hotel (Use This One)',
+            value: 'act_1512691278796107'
+          },
+          {
+            label: 'Tambourine - Hotel Alba',
+            value: 'act_813427722352310'
+          },
+          {
+            label: 'Tambourine - Hotel Chicago West Loop',
+            value: 'act_704593179992946'
+          },
+          {
+            label: 'Tambourine - Hotel Clermont (Tambourine Account)',
+            value: 'act_293271974663223'
+          },
+          {
+            label: 'Tambourine - Hotel EPIK',
+            value: 'act_1622233397841894'
+          },
+          {
+            label: 'Tambourine - Hotel Galvez and Spa',
+            value: 'act_1919427091694562'
+          },
+          {
+            label: 'Tambourine - Hotel Gibbs',
+            value: 'act_1891690341122370'
+          },
+          {
+            label: 'Tambourine - Hotel Hayden',
+            value: 'act_1207845282614043'
+          },
+          {
+            label: 'Tambourine - Hotel Hendricks',
+            value: 'act_239958420233291'
+          },
+          {
+            label: 'Tambourine - Hotel Henri',
+            value: 'act_1139135109485061'
+          },
+          {
+            label: 'Tambourine - Hotel Hugo',
+            value: 'act_1374293829487547'
+          },
+          {
+            label: 'Tambourine - Hotel Indigo Athens',
+            value: 'act_1068447236553849'
+          },
+          {
+            label: 'Tambourine - Hotel Indigo Baltimore',
+            value: 'act_1068441986554374'
+          },
+          {
+            label: 'Tambourine - Hotel Maverick',
+            value: 'act_1370964112968825'
+          },
+          {
+            label: 'Tambourine - Hotel Modera',
+            value: 'act_1378626402202596'
+          },
+          {
+            label: 'Tambourine - Hotel Northland Green Bay',
+            value: 'act_224114724969564'
+          },
+          {
+            label: 'Tambourine - Hotel Pennsylvania NYC',
+            value: 'act_1034792963359132'
+          },
+          {
+            label: 'Tambourine - Hotel Renew',
+            value: 'act_1555736351158266'
+          },
+          {
+            label: 'Tambourine - Hotel Shattuck',
+            value: 'act_1896115877114623'
+          },
+          {
+            label: 'Tambourine - Hotel Simone',
+            value: 'act_668566936988933'
+          },
+          {
+            label: 'Tambourine - Hotel Spero',
+            value: 'act_2232935933418389'
+          },
+          {
+            label: 'Tambourine - Hotel Trundle',
+            value: 'act_1534607159937852'
+          },
+          {
+            label: 'Tambourine - Hotel Zico',
+            value: 'act_1440253389567668'
+          },
+          {
+            label: 'Tambourine - hotelesb3',
+            value: 'act_890074547724453'
+          },
+          {
+            label: 'Tambourine - HSMAI',
+            value: 'act_298367297753633'
+          },
+          {
+            label: 'Tambourine - Hyde Beach House',
+            value: 'act_2548506248767722'
+          },
+          {
+            label: 'Tambourine - Hyde Resort',
+            value: 'act_1144340452297860'
+          },
+          {
+            label: 'Tambourine - Idle Awhile',
+            value: 'act_942742695790971'
+          },
+          {
+            label: 'Tambourine - Indianapolis Airport Suites',
+            value: 'act_1627280490670518'
+          },
+          {
+            label: 'Tambourine - Inn at 500 Capitol',
+            value: 'act_353834972185969'
+          },
+          {
+            label: 'Tambourine - Inn at Carnall Hall',
+            value: 'act_1335075903224313'
+          },
+          {
+            label: 'Tambourine - Inn at the 5th',
+            value: 'act_420758338559987'
+          },
+          {
+            label: 'Tambourine - InterContinental Boston',
+            value: 'act_1652502301547417'
+          },
+          {
+            label: 'Tambourine - Intercontinental Buckhead Atlanta',
+            value: 'act_1402660783132491'
+          },
+          {
+            label: 'Tambourine - InterContinental Chicago Magnificent Mile',
+            value: 'act_521865268562936'
+          },
+          {
+            label: 'Tambourine - Intercontinental Houston',
+            value: 'act_514195582778753'
+          },
+          {
+            label: 'Tambourine - Intercontinental San Diego',
+            value: 'act_240416123351289'
+          },
+          {
+            label: 'Tambourine - International Palms Cocoa Beach',
+            value: 'act_1036341619764411'
+          },
+          {
+            label: 'Tambourine - International Palms Orlando',
+            value: 'act_1036330599765513'
+          },
+          {
+            label: 'Tambourine - Ivey Spencer Leadership Centre',
+            value: 'act_344890926351806'
+          },
+          {
+            label: 'Tambourine - Jackson Hole Lodge',
+            value: 'act_378173482773663'
+          },
+          {
+            label: 'Tambourine - John Rutledge House',
+            value: 'act_1627036424028258'
+          },
+          {
+            label: 'Tambourine - JW Marriott Nashville',
+            value: 'act_1511211012277467'
+          },
+          {
+            label: 'Tambourine - Kings Courtyard Inn',
+            value: 'act_1627034467361787'
+          },
+          {
+            label: 'Tambourine - Kolbe Hotel Rome',
+            value: 'act_877701692414652'
+          },
+          {
+            label: 'Tambourine - L Hotel',
+            value: 'act_1147453978653174'
+          },
+          {
+            label: 'Tambourine - La Siesta (Ocean Properties / Islamorada Resort Company)',
+            value: 'act_1593313240733910'
+          },
+          {
+            label: 'Tambourine - Lani Kai Island Resort',
+            value: 'act_1572596326138935'
+          },
+          {
+            label: 'Tambourine - Le Parc Suites Hotel',
+            value: 'act_1259286414136596'
+          },
+          {
+            label: 'Tambourine - Le Soleil d’Or (Use This One)',
+            value: 'act_1438244772907425'
+          },
+          {
+            label: 'Tambourine - Litchfield Inn-USE THIS ONE',
+            value: 'act_1457536790978223'
+          },
+          {
+            label: 'Tambourine - Live! Casino & Hotel',
+            value: 'act_243310363288974'
+          },
+          {
+            label: 'Tambourine - Lodge of 4 Seasons',
+            value: 'act_1393152667416636'
+          },
+          {
+            label: 'Tambourine - Lotte Hotel Seattle',
+            value: 'act_1051776945277586'
+          },
+          {
+            label: 'Tambourine - Lotte New York Palace',
+            value: 'act_1405106532887916'
+          },
+          {
+            label: 'Tambourine - Lovers Key Resort',
+            value: 'act_472058176844334'
+          },
+          {
+            label: 'Tambourine - Luxe Hotels',
+            value: 'act_183157635732429'
+          },
+          {
+            label: 'Tambourine - Luxe Life Hotel',
+            value: 'act_1423319904491243'
+          },
+          {
+            label: 'Tambourine - Luxe Sunset Boulevard Hotel',
+            value: 'act_274693979739414'
+          },
+          {
+            label: 'Tambourine - Manhattan Times Square',
+            value: 'act_1083392511725988'
+          },
+          {
+            label: 'Tambourine - Marcus Whitman',
+            value: 'act_384284392295797'
+          },
+          {
+            label: 'Tambourine - Marin Suites',
+            value: 'act_1623052407759993'
+          },
+          {
+            label: 'Tambourine - Marlin Bay',
+            value: 'act_319755292200395'
+          },
+          {
+            label: 'Tambourine - Menlo Park ',
+            value: 'act_255907761276739'
+          },
+          {
+            label: 'Tambourine - Mission Point',
+            value: 'act_1585429884855579'
+          },
+          {
+            label: 'Tambourine - Monterey Plaza Hotel & Spa',
+            value: 'act_2648312968819210'
+          },
+          {
+            label: 'Tambourine - Montrose West Hollywood',
+            value: 'act_1012433495488557'
+          },
+          {
+            label: 'Tambourine - My St. Kitts',
+            value: 'act_1374750919417112'
+          },
+          {
+            label: 'Tambourine - Naples Bay',
+            value: 'act_1353149074750329'
+          },
+          {
+            label: 'Tambourine - Nationwide Hotel',
+            value: 'act_866071910124717'
+          },
+          {
+            label: 'Tambourine - Newpark Resort',
+            value: 'act_839677322764176'
+          },
+          {
+            label: 'Tambourine - Nihiwatu',
+            value: 'act_726133940785182'
+          },
+          {
+            label: 'Tambourine - Nob Hill Hotel (San Fran)',
+            value: 'act_1622001904531710'
+          },
+          {
+            label: 'Tambourine - Novo',
+            value: 'act_372938130210205'
+          },
+          {
+            label: 'Tambourine - Ocean Edge Resort & Golf Club',
+            value: 'act_555453241623281'
+          },
+          {
+            label: 'Tambourine - Oceana',
+            value: 'act_1012430965488810'
+          },
+          {
+            label: 'Tambourine - Oceanside Inn (Sunstream)',
+            value: 'act_1535412983190603'
+          },
+          {
+            label: 'Tambourine - Online Vacation Center',
+            value: 'act_1044847918913781'
+          },
+          {
+            label: 'Tambourine - Origin Hotel Lexington',
+            value: 'act_583546735764537'
+          },
+          {
+            label: 'Tambourine - Overton Hotel',
+            value: 'act_1374838376137792'
+          },
+          {
+            label: 'Tambourine - Palms Hotel (Charlestowne Hotels)',
+            value: 'act_1526026867462548'
+          },
+          {
+            label: 'Tambourine - Paper Factory',
+            value: 'act_1360468747351695'
+          },
+          {
+            label: 'Tambourine - Park James',
+            value: 'act_1031128503703905'
+          },
+          {
+            label: 'Tambourine - Park Shore Resort (Use This One)',
+            value: 'act_1505354436196458'
+          },
+          {
+            label: 'Tambourine - Paws Up',
+            value: 'act_2193093957447496'
+          },
+          {
+            label: 'Tambourine - Peddlers Village',
+            value: 'act_992645074134066'
+          },
+          {
+            label: 'Tambourine - Pelican (Ocean Properties / Islamorada Resort Company)',
+            value: 'act_1593314817400419'
+          },
+          {
+            label: 'Tambourine - Pelican Landing',
+            value: 'act_573839590041493'
+          },
+          {
+            label: 'Tambourine - Perdido Beach Resort',
+            value: 'act_202690767242840'
+          },
+          {
+            label: 'Tambourine - Perrine',
+            value: 'act_2466598836908637'
+          },
+          {
+            label: 'Tambourine - Perry\'s Ocean Edge Resort (Daytona)',
+            value: 'act_1594363437295557'
+          },
+          {
+            label: 'Tambourine - Pier 66 Hotel',
+            value: 'act_322925435180806'
+          },
+          {
+            label: 'Tambourine - Pier 66 Marina',
+            value: 'act_522688848568446'
+          },
+          {
+            label: 'Tambourine - Planters Inn',
+            value: 'act_1367068556691714'
+          },
+          {
+            label: 'Tambourine - Plunge',
+            value: 'act_936479293083978'
+          },
+          {
+            label: 'Tambourine - Pointe Estero Resort (Sunstream)',
+            value: 'act_1489532807778621'
+          },
+          {
+            label: 'Tambourine - Port of The Islands (Sunstream)',
+            value: 'act_1535377433194158'
+          },
+          {
+            label: 'Tambourine - Postcard Inn (Ocean Properties / Islamorada Resort Company)',
+            value: 'act_1593315767400324'
+          },
+          {
+            label: 'Tambourine - Postcard Inn St Pete',
+            value: 'act_1079837832081456'
+          },
+          {
+            label: 'Tambourine - Pueblo Bonito',
+            value: 'act_916100948455146'
+          },
+          {
+            label: 'Tambourine - Quirk Hotel',
+            value: 'act_866965323368709'
+          },
+          {
+            label: 'Tambourine - Ramada Williston',
+            value: 'act_342590236775309'
+          },
+          {
+            label: 'Tambourine - Rancho Pescadero',
+            value: 'act_1326038817461355'
+          },
+          {
+            label: 'Tambourine - Reefs Bermuda',
+            value: 'act_918363614895546'
+          },
+          {
+            label: 'Tambourine - Renwick',
+            value: 'act_1660044580727442'
+          },
+          {
+            label: 'Tambourine - Riverwalk',
+            value: 'act_794987357233173'
+          },
+          {
+            label: 'Tambourine - Rosedon Hotel',
+            value: 'act_1586371981428036'
+          },
+          {
+            label: 'Tambourine - Safina Restaurant',
+            value: 'act_422858835098689'
+          },
+          {
+            label: 'Tambourine - Salmon Falls Resort',
+            value: 'act_1474953959236506'
+          },
+          {
+            label: 'Tambourine - Sandyport Beach Resort',
+            value: 'act_1410360145695888'
+          },
+          {
+            label: 'Tambourine - Santa Fe Sage Inn',
+            value: 'act_1566708913394343'
+          },
+          {
+            label: 'Tambourine - Seacoast Suites',
+            value: 'act_1379695208762382'
+          },
+          {
+            label: 'Tambourine - Seascape Beach Resort',
+            value: 'act_790839404601833'
+          },
+          {
+            label: 'Tambourine - Seaview Dolce Hotel',
+            value: 'act_780832715315304'
+          },
+          {
+            label: 'Tambourine - Sedona Rouge',
+            value: 'act_284141875436981'
+          },
+          {
+            label: 'Tambourine - Seven Stars Resort',
+            value: 'act_828684483863460'
+          },
+          {
+            label: 'Tambourine - Shaka Bungalow',
+            value: 'act_991940274204546'
+          },
+          {
+            label: 'Tambourine - Shem Creek',
+            value: 'act_1581731765225391'
+          },
+          {
+            label: 'Tambourine - Shem Creek Inn (Use this one)',
+            value: 'act_1367089736689596'
+          },
+          {
+            label: 'Tambourine - Sheraton Valley Forge',
+            value: 'act_3166629003566956'
+          },
+          {
+            label: 'Tambourine - Shire Woodstock',
+            value: 'act_229555101256798'
+          },
+          {
+            label: 'Tambourine - Shore Hotel',
+            value: 'act_1399765490088687'
+          },
+          {
+            label: 'Tambourine - Shores Of Panama',
+            value: 'act_881484142187665'
+          },
+          {
+            label: 'Tambourine - Showboat',
+            value: 'act_1053447761387130'
+          },
+          {
+            label: 'Tambourine - Silversands Grenada',
+            value: 'act_267510537402180'
+          },
+          {
+            label: 'Tambourine - Skylonda Lodge',
+            value: 'act_2055890528061118'
+          },
+          {
+            label: 'Tambourine - South Shore (Use This One)',
+            value: 'act_1070465859685320'
+          },
+          {
+            label: 'Tambourine - Sparrow',
+            value: 'act_2591480720880844'
+          },
+          {
+            label: 'Tambourine - St Croix Wisconsin Casino',
+            value: 'act_299673473977105'
+          },
+          {
+            label: 'Tambourine - St. Regis San Fran',
+            value: 'act_1005070869558153'
+          },
+          {
+            label: 'Tambourine - Stanford Park Hotel',
+            value: 'act_1620304278034806'
+          },
+          {
+            label: 'Tambourine - Stock Island Marina (Perry)',
+            value: 'act_999842650189213'
+          },
+          {
+            label: 'Tambourine - Sun Viking Lodge',
+            value: 'act_2157828214529327'
+          },
+          {
+            label: 'Tambourine - Surfside Beach Resort',
+            value: 'act_1367039620027941'
+          },
+          {
+            label: 'Tambourine - Tambourine',
+            value: 'act_647771175659487'
+          },
+          {
+            label: 'Tambourine - Temecula Creek Inn',
+            value: 'act_697097977465402'
+          },
+          {
+            label: 'Tambourine - Terrace Grill (Dalmar Hotel)',
+            value: 'act_1050361451824189'
+          },
+          {
+            label: 'Tambourine - The Abernathy',
+            value: 'act_1205749946156910'
+          },
+          {
+            label: 'Tambourine - The Alexander Wyndham (Use This One)',
+            value: 'act_369550780465566'
+          },
+          {
+            label: 'Tambourine - The Artezen Hotel',
+            value: 'act_329322761004498'
+          },
+          {
+            label: 'Tambourine - The Beeman Hotel',
+            value: 'act_405624440316822'
+          },
+          {
+            label: 'Tambourine - The Betsy Hotel',
+            value: 'act_1133455143386391'
+          },
+          {
+            label: 'Tambourine - The Bristol Hotel',
+            value: 'act_472163516569675'
+          },
+          {
+            label: 'Tambourine - The Brown Hotel',
+            value: 'act_1258335457565025'
+          },
+          {
+            label: 'Tambourine - The Carillon Hotel',
+            value: 'act_831756113556297'
+          },
+          {
+            label: 'Tambourine - The Cliff House at Pikes Peak',
+            value: 'act_1055682211163685'
+          },
+          {
+            label: 'Tambourine - The Collector Luxury Inn & Gardens',
+            value: 'act_1117575118307727'
+          },
+          {
+            label: 'Tambourine - The Colony Hotel',
+            value: 'act_1301452573253313'
+          },
+          {
+            label: 'Tambourine - The Cove of Lake Geneva',
+            value: 'act_288967338695778'
+          },
+          {
+            label: 'Tambourine - The Cutting Board Restaurant & Bar',
+            value: 'act_440107050095690'
+          },
+          {
+            label: 'Tambourine - The Dalmar',
+            value: 'act_1572574969474404'
+          },
+          {
+            label: 'Tambourine - The Dominick',
+            value: 'act_364161414379804'
+          },
+          {
+            label: 'Tambourine - The Dunmore',
+            value: 'act_499575570500398'
+          },
+          {
+            label: 'Tambourine - The Ellery Hotel',
+            value: 'act_308442976533484'
+          },
+          {
+            label: 'Tambourine - The Elliot House',
+            value: 'act_2251779851768518'
+          },
+          {
+            label: 'Tambourine - The Fives Downtown Hotel',
+            value: 'act_1471690979562804'
+          },
+          {
+            label: 'Tambourine - The Georgetown Inn',
+            value: 'act_1859125384183382'
+          },
+          {
+            label: 'Tambourine - The Getaway Carmel',
+            value: 'act_1894902643952434'
+          },
+          {
+            label: 'Tambourine - The Gordon Hotel',
+            value: 'act_782657195840341'
+          },
+          {
+            label: 'Tambourine - The Grafton on Sunset',
+            value: 'act_1600172496714651'
+          },
+          {
+            label: 'Tambourine - The Gregory Hotel',
+            value: 'act_1535141059884462'
+          },
+          {
+            label: 'Tambourine - The Hideaway Carmel',
+            value: 'act_236745823882280'
+          },
+          {
+            label: 'Tambourine - The Inn at Elon',
+            value: 'act_703964770105581'
+          },
+          {
+            label: 'Tambourine - The Inn at Newport Ranch',
+            value: 'act_2180833005541335'
+          },
+          {
+            label: 'Tambourine - The Landings St. Lucia',
+            value: 'act_1156496074415631'
+          },
+          {
+            label: 'Tambourine - The Marker',
+            value: 'act_2094497950670226'
+          },
+          {
+            label: 'Tambourine - The Menger Hotel',
+            value: 'act_1505985746133327'
+          },
+          {
+            label: 'Tambourine - The Meridian Club',
+            value: 'act_1207804545951450'
+          },
+          {
+            label: 'Tambourine - The Moorings Village and Spa',
+            value: 'act_1296913150373922'
+          },
+          {
+            label: 'Tambourine - The Nest Palo Alto',
+            value: 'act_325568554800341'
+          },
+          {
+            label: 'Tambourine - The Orchard Garden Hotel',
+            value: 'act_1404978626234040'
+          },
+          {
+            label: 'Tambourine - The Orchard Hotel',
+            value: 'act_1404964642902105'
+          },
+          {
+            label: 'Tambourine - The Palms Hotel & Spa (Miami)',
+            value: 'act_2793559620889473'
+          },
+          {
+            label: 'Tambourine - The Palms Hotel & Spa | Miami',
+            value: 'act_691455301454732'
+          },
+          {
+            label: 'Tambourine - The Paul Hotel NYC',
+            value: 'act_578319719241471'
+          },
+          {
+            label: 'Tambourine - The Perry Hotel Key West',
+            value: 'act_1566837056714862'
+          },
+          {
+            label: 'Tambourine - The Pierre',
+            value: 'act_484083755495106'
+          },
+          {
+            label: 'Tambourine - The Press Hotel/Union',
+            value: 'act_268834480569116'
+          },
+          {
+            label: 'Tambourine - The Redbury NYC',
+            value: 'act_239943663368874'
+          },
+          {
+            label: 'Tambourine - The Reef Cocobeach',
+            value: 'act_1382261488697532'
+          },
+          {
+            label: 'Tambourine - The Reef Playacar',
+            value: 'act_1381909515399764'
+          },
+          {
+            label: 'Tambourine - The Reefs 28',
+            value: 'act_1609042099161024'
+          },
+          {
+            label: 'Tambourine - The Roger New York',
+            value: 'act_334837257199803'
+          },
+          {
+            label: 'Tambourine - The Scottsdale Plaza Resort',
+            value: 'act_1410343882364181'
+          },
+          {
+            label: 'Tambourine - The Sewanee Inn',
+            value: 'act_1386823801382856'
+          },
+          {
+            label: 'Tambourine - The Spectator',
+            value: 'act_1236225359776035'
+          },
+          {
+            label: 'Tambourine - The Stella Hotel',
+            value: 'act_1233577033374201'
+          },
+          {
+            label: 'Tambourine - The Stowehof',
+            value: 'act_483941028747979'
+          },
+          {
+            label: 'Tambourine - The Tavern',
+            value: 'act_1084286951636544'
+          },
+          {
+            label: 'Tambourine - The Tillary Hotel Brooklyn',
+            value: 'act_1480432575355311'
+          },
+          {
+            label: 'Tambourine - The Tremont House',
+            value: 'act_288007888587634'
+          },
+          {
+            label: 'Tambourine - The Wayfarer Los Angeles',
+            value: 'act_325537978077070'
+          },
+          {
+            label: 'Tambourine - The Wayfinder Hotel',
+            value: 'act_540299783318298'
+          },
+          {
+            label: 'Tambourine - The Weyanoke',
+            value: 'act_1140013479522077'
+          },
+          {
+            label: 'Tambourine - The Whitehall Houston',
+            value: 'act_1253740528024518'
+          },
+          {
+            label: 'Tambourine - Tick Tock Travel',
+            value: 'act_816868111711764'
+          },
+          {
+            label: 'Tambourine - Tides South Beach',
+            value: 'act_1032467650151808'
+          },
+          {
+            label: 'Tambourine - Triton Hotel',
+            value: 'act_886655484733026'
+          },
+          {
+            label: 'Tambourine - Tropic Ocean',
+            value: 'act_208094363363999'
+          },
+          {
+            label: 'Tambourine - Tru by Hilton Louisville Airport',
+            value: 'act_448468432282825'
+          },
+          {
+            label: 'Tambourine - Trump',
+            value: 'act_923409654390942'
+          },
+          {
+            label: 'Tambourine - TRYP by Wyndham Sebastian Hotel St. Augustine',
+            value: 'act_2042069992682084'
+          },
+          {
+            label: 'Tambourine - Tryp Maritime by Wyndham',
+            value: 'act_1045398695525370'
+          },
+          {
+            label: 'Tambourine - TRYP\'s of Florida',
+            value: 'act_294390527907849'
+          },
+          {
+            label: 'Tambourine - Union Club Hotel',
+            value: 'act_968451576889418'
+          },
+          {
+            label: 'Tambourine - Union Teller Delicatessen',
+            value: 'act_501860913646407'
+          },
+          {
+            label: 'Tambourine - USC Raddison',
+            value: 'act_292104178089172'
+          },
+          {
+            label: 'Tambourine - Vacation St. Maarten',
+            value: 'act_1378754279015870'
+          },
+          {
+            label: 'Tambourine - Vail Valley',
+            value: 'act_1040850019313571'
+          },
+          {
+            label: 'Tambourine - Valhalla',
+            value: 'act_415469492366448'
+          },
+          {
+            label: 'Tambourine - Vistal',
+            value: 'act_273922629937634'
+          },
+          {
+            label: 'Tambourine - Vive Hotel Waikiki',
+            value: 'act_2364542737090962'
+          },
+          {
+            label: 'Tambourine - Vivian\'s Table',
+            value: 'act_492284011718718'
+          },
+          {
+            label: 'Tambourine - Vivo Resorts',
+            value: 'act_1437407566408712'
+          },
+          {
+            label: 'Tambourine - Wards Marine',
+            value: 'act_1378760595676221'
+          },
+          {
+            label: 'Tambourine - Waterstone Resort & Marina',
+            value: 'act_1421349457930290'
+          },
+          {
+            label: 'Tambourine - Wentworth Mansion',
+            value: 'act_1615001611898406'
+          },
+          {
+            label: 'Tambourine - Westward Look (Wyndham)',
+            value: 'act_2160259480953340'
+          },
+          {
+            label: 'Tambourine - Williamsburg Hotel',
+            value: 'act_545315762954284'
+          },
+          {
+            label: 'Tambourine - Wye River (Wyndham)',
+            value: 'act_275736839842610'
+          },
+          {
+            label: 'Tambourine - Wye River Conference Center Wyndham',
+            value: 'act_641235282941479'
+          },
+          {
+            label: 'Tambourine - Wyndham Clearwater',
+            value: 'act_1993062910808896'
+          },
+          {
+            label: 'Tambourine - Wyndham Grand Orlando Bonnet Creek (Tambo)',
+            value: 'act_1645654608833106'
+          },
+          {
+            label: 'Tambourine - Wyndham Grand Rio Mar',
+            value: 'act_1237412696415864'
+          },
+          {
+            label: 'Tambourine - Wyndham New Orleans French Quarter',
+            value: 'act_441801296511261'
+          },
+          {
+            label: 'Tambourine - YVE Hotel Miami Downtown',
+            value: 'act_806065676125341'
+          },
+          {
+            label: 'Tambourine - Z Ocean Hotel South Beach',
+            value: 'act_631417127602496'
+          },
+          {
+            label: 'Tambourine 2 - 54 Thirty Restaurant',
+            value: 'act_542217703226468'
+          },
+          {
+            label: 'Tambourine 2 - Acre 41',
+            value: 'act_462706384378819'
+          },
+          {
+            label: 'Tambourine 2 - Azul Rooftop Bar & Lounge',
+            value: 'act_429638094531866'
+          },
+          {
+            label: 'Tambourine 2 - Bitter\'s End Louisville',
+            value: 'act_789156658202110'
+          },
+          {
+            label: 'Tambourine 2 - Burger Bar Congress',
+            value: 'act_282289159303518'
+          },
+          {
+            label: 'Tambourine 2 - Burger Bar Fort Wayne',
+            value: 'act_582794682574004'
+          },
+          {
+            label: 'Tambourine 2 - Caroline',
+            value: 'act_402240087180894'
+          },
+          {
+            label: 'Tambourine 2 - Central Bar + Kitchen',
+            value: 'act_468299733898122'
+          },
+          {
+            label: 'Tambourine 2 - Conner\'s Ft. Wayne',
+            value: 'act_224707868416517'
+          },
+          {
+            label: 'Tambourine 2 - Conner\'s Kitchen + Bar Indianapolis',
+            value: 'act_499010834029434'
+          },
+          {
+            label: 'Tambourine 2 - Copper Fox',
+            value: 'act_368097677302201'
+          },
+          {
+            label: 'Tambourine 2 - Corinne Restaurant',
+            value: 'act_572725440143330'
+          },
+          {
+            label: 'Tambourine 2 - Corner Bar',
+            value: 'act_276013649758490'
+          },
+          {
+            label: 'Tambourine 2 - East Town Kitchen & Bar Restaurant',
+            value: 'act_448746398992335'
+          },
+          {
+            label: 'Tambourine 2 - Edge Rooftop & Bar',
+            value: 'act_520386958592041'
+          },
+          {
+            label: 'Tambourine 2 - Good Day Good Night',
+            value: 'act_300154241392298'
+          },
+          {
+            label: 'Tambourine 2 - Harvest Inn',
+            value: 'act_291577832215329'
+          },
+          {
+            label: 'Tambourine 2 - High Velocity Sports Bar',
+            value: 'act_553915558731895'
+          },
+          {
+            label: 'Tambourine 2 - Intercontinental Miami Hotel',
+            value: 'act_2740768762808245'
+          },
+          {
+            label: 'Tambourine 2 - Origin Hotel Red Rocks',
+            value: 'act_563670564329285'
+          },
+          {
+            label: 'Tambourine 2 - Osteria Pronto',
+            value: 'act_2190320891216024'
+          },
+          {
+            label: 'Tambourine 2 - Osteria Pronto Indy',
+            value: 'act_540467809834821'
+          },
+          {
+            label: 'Tambourine 2 - Otopia',
+            value: 'act_2576581912576199'
+          },
+          {
+            label: 'Tambourine 2 - Porch Kitchen & Bar Restaurant',
+            value: 'act_511240516269740'
+          },
+          {
+            label: 'Tambourine 2 - Repeal',
+            value: 'act_2578732768858275'
+          },
+          {
+            label: 'Tambourine 2 - Stella San Jac',
+            value: 'act_237876513776137'
+          },
+          {
+            label: 'Tambourine 2 - Stella Van Buren Restaurant',
+            value: 'act_554813372015449'
+          },
+          {
+            label: 'Tambourine 2 - The Atlantic Hotel',
+            value: 'act_259700525100402'
+          },
+          {
+            label: 'Tambourine 2 - Upstairs at Caroline',
+            value: 'act_1300277426815910'
+          },
+          {
+            label: 'Tambourine 2 - Zanzibar Austin',
+            value: 'act_803267210409350'
+          },
+          {
+            label: 'Tambourine 2 - Zombie Taco',
+            value: 'act_356434041606142'
+          },
+          {
+            label: 'Tambourine 2 - Zombie Taco Louisville',
+            value: 'act_381814666030723'
+          }
         ],
         parameterControl: {
-            allowOverride: true
+          allowOverride: true
         }
-    },
-    {
+      },
+      {
         type: 'SELECT_SINGLE',
         name: 'action_attribution_windows',
         displayName: 'Action Attribution Windows',
         helpText: 'Select the attribution to report on',
         integrations: {
-            ga: false
+          ga: false
         },
         options: [
-            {
-                label: '1 Day Click',
-                value: '1d_click'
-            },
-            {
-                label: '1 Day Click + 1 Days View',
-                value: '1d_click,1d_view'
-            },
-            {
-                label: '1 Day Click + 28 Days View',
-                value: '1d_click,28d_view'
-            },
-            {
-                label: '1 Day Click + 7 Days View',
-                value: '1d_click,7d_view'
-            },
-            {
-                label: '1 Days View',
-                value: '1d_view'
-            },
-            {
-                label: '28 Days Click',
-                value: '28d_click'
-            },
-            {
-                label: '28 Days Click + 1 Days View',
-                value: '28d_click,1d_view'
-            },
-            {
-                label: '28 Days Click + 28 Days View',
-                value: '28d_click,28d_view'
-            },
-            {
-                label: '28 Days Click + 7 Days View',
-                value: '28d_click,7d_view'
-            },
-            {
-                label: '28 Days View',
-                value: '28d_view'
-            },
-            {
-                label: '7 Days Click',
-                value: '7d_click'
-            },
-            {
-                label: '7 Days Click + 1 Days View',
-                value: '7d_click,1d_view'
-            },
-            {
-                label: '7 Days Click + 28 Days View',
-                value: '7d_click,28d_view'
-            },
-            {
-                label: '7 Days Click + 7 Days View',
-                value: '7d_click,7d_view'
-            },
-            {
-                label: '7 Days View',
-                value: '7d_view'
-            },
-            {
-                label: 'Default - None (Fastest)',
-                value: ''
-            }
+          {
+            label: '1 Day Click',
+            value: '1d_click'
+          },
+          {
+            label: '1 Day Click + 1 Days View',
+            value: '1d_click,1d_view'
+          },
+          {
+            label: '1 Day Click + 28 Days View',
+            value: '1d_click,28d_view'
+          },
+          {
+            label: '1 Day Click + 7 Days View',
+            value: '1d_click,7d_view'
+          },
+          {
+            label: '1 Days View',
+            value: '1d_view'
+          },
+          {
+            label: '28 Days Click',
+            value: '28d_click'
+          },
+          {
+            label: '28 Days Click + 1 Days View',
+            value: '28d_click,1d_view'
+          },
+          {
+            label: '28 Days Click + 28 Days View',
+            value: '28d_click,28d_view'
+          },
+          {
+            label: '28 Days Click + 7 Days View',
+            value: '28d_click,7d_view'
+          },
+          {
+            label: '28 Days View',
+            value: '28d_view'
+          },
+          {
+            label: '7 Days Click',
+            value: '7d_click'
+          },
+          {
+            label: '7 Days Click + 1 Days View',
+            value: '7d_click,1d_view'
+          },
+          {
+            label: '7 Days Click + 28 Days View',
+            value: '7d_click,28d_view'
+          },
+          {
+            label: '7 Days Click + 7 Days View',
+            value: '7d_click,7d_view'
+          },
+          {
+            label: '7 Days View',
+            value: '7d_view'
+          },
+          {
+            label: 'Default - None (Fastest)',
+            value: ''
+          }
         ],
         parameterControl: {
-            allowOverride: true
+          allowOverride: true
         }
-    },
-    {
+      },
+      {
         type: 'SELECT_SINGLE',
         name: 'currency',
         displayName: 'Currency',
         helpText: 'Select the currency symbol that you want to show in the report. If not found and Data Studio support it, please inform us. Be aware, this is not a conversion.',
         options: [
-            {
-                label: 'USD - US Dollar ($)',
-                value: ''
-            },
-            {
-                label: 'EUR - Euro (€)',
-                value: 'EUR'
-            },
-            {
-                label: 'GBP - British Pound Sterling (£)',
-                value: 'GBP'
-            },
-            {
-                label: 'ILS - Israeli New Shekel (₪)',
-                value: 'ILS'
-            },
-            {
-                label: 'AED - United Arab Emirates Dirham (dh)',
-                value: 'AED'
-            },
-            {
-                label: 'ALL - Albanian Lek (Lek)',
-                value: 'ALL'
-            },
-            {
-                label: 'ARS - Argentine Pesos ($)',
-                value: 'ARS'
-            },
-            {
-                label: 'AUD - Australian Dollar ($)',
-                value: 'AUD'
-            },
-            {
-                label: 'BDT - Bangladeshi Taka (৳)',
-                value: 'BDT'
-            },
-            {
-                label: 'BGN - Bulgarian Lev (lev)',
-                value: 'BGN'
-            },
-            {
-                label: 'BOB - Bolivian Boliviano (Bs)',
-                value: 'BOB'
-            },
-            {
-                label: 'BRL - Brazilian Real (R$)',
-                value: 'BRL'
-            },
-            {
-                label: 'CAD - Canadian Dollar ($)',
-                value: 'CAD'
-            },
-            {
-                label: 'CDF - Congolese Franc (FrCD)',
-                value: 'CDF'
-            },
-            {
-                label: 'CHF - Swiss Franc (CHF)',
-                value: 'CHF'
-            },
-            {
-                label: 'CLP - Chilean Peso ($)',
-                value: 'CLP'
-            },
-            {
-                label: 'CNY - Chinese Yuan (¥)',
-                value: 'CNY'
-            },
-            {
-                label: 'COP - Colombian Peso ($)',
-                value: 'COP'
-            },
-            {
-                label: 'CRC - Costa Rican Colon (₡)',
-                value: 'CRC'
-            },
-            {
-                label: 'CZK - Czech Koruna (Kč)',
-                value: 'CZK'
-            },
-            {
-                label: 'DKK - Danish Krone (kr.)',
-                value: 'DKK'
-            },
-            {
-                label: 'DOP - Dominican Peso (RD$)',
-                value: 'DOP'
-            },
-            {
-                label: 'EGP - Egyptian Pound (£)',
-                value: 'EGP'
-            },
-            {
-                label: 'ETB - Ethiopian Birr (Birr)',
-                value: 'ETB'
-            },
-            {
-                label: 'HKD - Hong Kong Dollar ($)',
-                value: 'HKD'
-            },
-            {
-                label: 'HRK - Croatian Kuna (kn)',
-                value: 'HRK'
-            },
-            {
-                label: 'HUF - Hungarian Forint (Ft)',
-                value: 'HUF'
-            },
-            {
-                label: 'IDR - Indonesian Rupiah (Rp)',
-                value: 'IDR'
-            },
-            {
-                label: 'INR - Indian Rupee (₹)',
-                value: 'INR'
-            },
-            {
-                label: 'IRR - Iranian Rial (Rial)',
-                value: 'IRR'
-            },
-            {
-                label: 'ISK - Icelandic Krona (kr)',
-                value: 'ISK'
-            },
-            {
-                label: 'JMD - Jamaican Dollar ($)',
-                value: 'JMD'
-            },
-            {
-                label: 'JPY - Japanese Yen (¥)',
-                value: 'JPY'
-            },
-            {
-                label: 'KRW - South Korean Won (₩)',
-                value: 'KRW'
-            },
-            {
-                label: 'LKR - Sri Lankan Rupee (Rs)',
-                value: 'LKR'
-            },
-            {
-                label: 'LTL - Lithuanian Litas (Lt)',
-                value: 'LTL'
-            },
-            {
-                label: 'MNT - Mongolian Tugrik (₮)',
-                value: 'MNT'
-            },
-            {
-                label: 'MVR - Maldivian Rufiyaa (Rf)',
-                value: 'MVR'
-            },
-            {
-                label: 'MXN - Mexican Peso ($)',
-                value: 'MXN'
-            },
-            {
-                label: 'MYR - Malaysian Ringgit (RM)',
-                value: 'MYR'
-            },
-            {
-                label: 'NOK - Norwegian Krone (kr)',
-                value: 'NOK'
-            },
-            {
-                label: 'NZD - New Zealand Dollar ($)',
-                value: 'NZD'
-            },
-            {
-                label: 'PAB - Panamanian Balboa (B/.)',
-                value: 'PAB'
-            },
-            {
-                label: 'PEN - Peruvian Nuevo Sol (S/.)',
-                value: 'PEN'
-            },
-            {
-                label: 'PHP - Philippine Peso (₱)',
-                value: 'PHP'
-            },
-            {
-                label: 'PKR - Pakistani Rupee (Rs)',
-                value: 'PKR'
-            },
-            {
-                label: 'PLN - Polish Zloty (zł)',
-                value: 'PLN'
-            },
-            {
-                label: 'RON - Romanian Leu (RON)',
-                value: 'RON'
-            },
-            {
-                label: 'RSD - Serbian Dinar (din)',
-                value: 'RSD'
-            },
-            {
-                label: 'RUB - Russian Ruble (₽)',
-                value: 'RUB'
-            },
-            {
-                label: 'SAR - Saudi Riyal (Rial)',
-                value: 'SAR'
-            },
-            {
-                label: 'SEK - Swedish Krona (kr)',
-                value: 'SEK'
-            },
-            {
-                label: 'SGD - Singapore Dollar ($)',
-                value: 'SGD'
-            },
-            {
-                label: 'THB - Thai Baht (฿)',
-                value: 'THB'
-            },
-            {
-                label: 'TRY - Turkish Lira (₺)',
-                value: 'TRY'
-            },
-            {
-                label: 'TWD - New Taiwan Dollar (NT$)',
-                value: 'TWD'
-            },
-            {
-                label: 'TZS - Tanzanian Shilling (TSh)',
-                value: 'TZS'
-            },
-            {
-                label: 'UAH - Ukrainian Hryvnia (грн.)',
-                value: 'UAH'
-            },
-            {
-                label: 'USD - US Dollar ($)',
-                value: 'USD'
-            },
-            {
-                label: 'UYU - Uruguayan Peso ($)',
-                value: 'UYU'
-            },
-            {
-                label: 'VEF - Venezuela Bolivar Fuerte (Bs)',
-                value: 'VEF'
-            },
-            {
-                label: 'VND - Vietnamese Dong (₫)',
-                value: 'VND'
-            },
-            {
-                label: 'YER - Yemeni Rial (Rial)',
-                value: 'YER'
-            },
-            {
-                label: 'ZAR - South African Rand (R)',
-                value: 'ZAR'
-            }
+          {
+            label: 'USD - US Dollar ($)',
+            value: ''
+          },
+          {
+            label: 'EUR - Euro (€)',
+            value: 'EUR'
+          },
+          {
+            label: 'GBP - British Pound Sterling (£)',
+            value: 'GBP'
+          },
+          {
+            label: 'ILS - Israeli New Shekel (₪)',
+            value: 'ILS'
+          },
+          {
+            label: 'AED - United Arab Emirates Dirham (dh)',
+            value: 'AED'
+          },
+          {
+            label: 'ALL - Albanian Lek (Lek)',
+            value: 'ALL'
+          },
+          {
+            label: 'ARS - Argentine Pesos ($)',
+            value: 'ARS'
+          },
+          {
+            label: 'AUD - Australian Dollar ($)',
+            value: 'AUD'
+          },
+          {
+            label: 'BDT - Bangladeshi Taka (৳)',
+            value: 'BDT'
+          },
+          {
+            label: 'BGN - Bulgarian Lev (lev)',
+            value: 'BGN'
+          },
+          {
+            label: 'BOB - Bolivian Boliviano (Bs)',
+            value: 'BOB'
+          },
+          {
+            label: 'BRL - Brazilian Real (R$)',
+            value: 'BRL'
+          },
+          {
+            label: 'CAD - Canadian Dollar ($)',
+            value: 'CAD'
+          },
+          {
+            label: 'CDF - Congolese Franc (FrCD)',
+            value: 'CDF'
+          },
+          {
+            label: 'CHF - Swiss Franc (CHF)',
+            value: 'CHF'
+          },
+          {
+            label: 'CLP - Chilean Peso ($)',
+            value: 'CLP'
+          },
+          {
+            label: 'CNY - Chinese Yuan (¥)',
+            value: 'CNY'
+          },
+          {
+            label: 'COP - Colombian Peso ($)',
+            value: 'COP'
+          },
+          {
+            label: 'CRC - Costa Rican Colon (₡)',
+            value: 'CRC'
+          },
+          {
+            label: 'CZK - Czech Koruna (Kč)',
+            value: 'CZK'
+          },
+          {
+            label: 'DKK - Danish Krone (kr.)',
+            value: 'DKK'
+          },
+          {
+            label: 'DOP - Dominican Peso (RD$)',
+            value: 'DOP'
+          },
+          {
+            label: 'EGP - Egyptian Pound (£)',
+            value: 'EGP'
+          },
+          {
+            label: 'ETB - Ethiopian Birr (Birr)',
+            value: 'ETB'
+          },
+          {
+            label: 'HKD - Hong Kong Dollar ($)',
+            value: 'HKD'
+          },
+          {
+            label: 'HRK - Croatian Kuna (kn)',
+            value: 'HRK'
+          },
+          {
+            label: 'HUF - Hungarian Forint (Ft)',
+            value: 'HUF'
+          },
+          {
+            label: 'IDR - Indonesian Rupiah (Rp)',
+            value: 'IDR'
+          },
+          {
+            label: 'INR - Indian Rupee (₹)',
+            value: 'INR'
+          },
+          {
+            label: 'IRR - Iranian Rial (Rial)',
+            value: 'IRR'
+          },
+          {
+            label: 'ISK - Icelandic Krona (kr)',
+            value: 'ISK'
+          },
+          {
+            label: 'JMD - Jamaican Dollar ($)',
+            value: 'JMD'
+          },
+          {
+            label: 'JPY - Japanese Yen (¥)',
+            value: 'JPY'
+          },
+          {
+            label: 'KRW - South Korean Won (₩)',
+            value: 'KRW'
+          },
+          {
+            label: 'LKR - Sri Lankan Rupee (Rs)',
+            value: 'LKR'
+          },
+          {
+            label: 'LTL - Lithuanian Litas (Lt)',
+            value: 'LTL'
+          },
+          {
+            label: 'MNT - Mongolian Tugrik (₮)',
+            value: 'MNT'
+          },
+          {
+            label: 'MVR - Maldivian Rufiyaa (Rf)',
+            value: 'MVR'
+          },
+          {
+            label: 'MXN - Mexican Peso ($)',
+            value: 'MXN'
+          },
+          {
+            label: 'MYR - Malaysian Ringgit (RM)',
+            value: 'MYR'
+          },
+          {
+            label: 'NOK - Norwegian Krone (kr)',
+            value: 'NOK'
+          },
+          {
+            label: 'NZD - New Zealand Dollar ($)',
+            value: 'NZD'
+          },
+          {
+            label: 'PAB - Panamanian Balboa (B/.)',
+            value: 'PAB'
+          },
+          {
+            label: 'PEN - Peruvian Nuevo Sol (S/.)',
+            value: 'PEN'
+          },
+          {
+            label: 'PHP - Philippine Peso (₱)',
+            value: 'PHP'
+          },
+          {
+            label: 'PKR - Pakistani Rupee (Rs)',
+            value: 'PKR'
+          },
+          {
+            label: 'PLN - Polish Zloty (zł)',
+            value: 'PLN'
+          },
+          {
+            label: 'RON - Romanian Leu (RON)',
+            value: 'RON'
+          },
+          {
+            label: 'RSD - Serbian Dinar (din)',
+            value: 'RSD'
+          },
+          {
+            label: 'RUB - Russian Ruble (₽)',
+            value: 'RUB'
+          },
+          {
+            label: 'SAR - Saudi Riyal (Rial)',
+            value: 'SAR'
+          },
+          {
+            label: 'SEK - Swedish Krona (kr)',
+            value: 'SEK'
+          },
+          {
+            label: 'SGD - Singapore Dollar ($)',
+            value: 'SGD'
+          },
+          {
+            label: 'THB - Thai Baht (฿)',
+            value: 'THB'
+          },
+          {
+            label: 'TRY - Turkish Lira (₺)',
+            value: 'TRY'
+          },
+          {
+            label: 'TWD - New Taiwan Dollar (NT$)',
+            value: 'TWD'
+          },
+          {
+            label: 'TZS - Tanzanian Shilling (TSh)',
+            value: 'TZS'
+          },
+          {
+            label: 'UAH - Ukrainian Hryvnia (грн.)',
+            value: 'UAH'
+          },
+          {
+            label: 'USD - US Dollar ($)',
+            value: 'USD'
+          },
+          {
+            label: 'UYU - Uruguayan Peso ($)',
+            value: 'UYU'
+          },
+          {
+            label: 'VEF - Venezuela Bolivar Fuerte (Bs)',
+            value: 'VEF'
+          },
+          {
+            label: 'VND - Vietnamese Dong (₫)',
+            value: 'VND'
+          },
+          {
+            label: 'YER - Yemeni Rial (Rial)',
+            value: 'YER'
+          },
+          {
+            label: 'ZAR - South African Rand (R)',
+            value: 'ZAR'
+          }
         ],
         parameterControl: {
-            allowOverride: false
+          allowOverride: false
         },
         integrations: {
-            ga: false
+          ga: false
         }
-    }
-  ];
+      }
+    ];
   }
 
   /*async getSchema(connector: string, connectorApiType: string, organizationId: string, accountId: string, config: any) {
@@ -16436,6 +16436,6 @@ export class PMAServiceMock extends PMAService {
   }
 
   async bugReport(endpoint: string, token: string, ticketData: any): Promise<any> {
-    return { id: 1 };
+    return {id: 1};
   }
 }

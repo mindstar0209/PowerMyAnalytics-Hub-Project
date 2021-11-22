@@ -1,47 +1,45 @@
-import {APIDataModel} from '../api-data/api-data.state';
-
 export class GetTemplateInfo {
-    public static readonly type = '[TemplateReports] Set GetTemplateInfo';
+  public static readonly type = '[TemplateReports] Set GetTemplateInfo';
 
-    constructor() {
-    }
+  constructor() {
+  }
 }
 
 // Template flow
 
 export class SetTemplateClear {
-    public static readonly type = '[TemplateReports] Set TemplateClear';
+  public static readonly type = '[TemplateReports] Set TemplateClear';
 
-    constructor() {
-    }
+  constructor() {
+  }
 }
 
 export class SetTemplateDeleteExisting {
-    public static readonly type = '[TemplateReports] Set TemplateDeleteExisting';
+  public static readonly type = '[TemplateReports] Set TemplateDeleteExisting';
 
-    constructor(public templateId: string) {
-    }
+  constructor(public templateId: string) {
+  }
 }
 
 export class SetTemplateStarted {
-    public static readonly type = '[TemplateReports] Set TemplateStarted';
+  public static readonly type = '[TemplateReports] Set TemplateStarted';
 
-    constructor(public templateId: string, public templateAction: string) {
-    }
+  constructor(public templateId: string, public templateAction: string) {
+  }
 }
 
 export class SetTemplateEditing {
-    public static readonly type = '[TemplateReports] Set TemplateEditing';
+  public static readonly type = '[TemplateReports] Set TemplateEditing';
 
-    constructor(public isEditingToggle: boolean) {
-    }
+  constructor(public isEditingToggle: boolean) {
+  }
 }
 
 export class SetTemplateNextConnector {
-    public static readonly type = '[TemplateReports] Set TemplateNextConnector ';
+  public static readonly type = '[TemplateReports] Set TemplateNextConnector ';
 
-    constructor() {
-    }
+  constructor() {
+  }
 }
 
 // Template setters
@@ -54,51 +52,51 @@ export class SetTemplateConnectorsAction {
 }
 
 export class SetTemplateReports {
-    public static readonly type = '[TemplateReports] Set TemplateReports';
+  public static readonly type = '[TemplateReports] Set TemplateReports';
 
-    constructor() {
-    }
+  constructor() {
+  }
 }
 
 export class AddTemplateReports {
-    public static readonly type = '[TemplateReports] Add TemplateReports';
+  public static readonly type = '[TemplateReports] Add TemplateReports';
 
-    constructor() {
-    }
+  constructor() {
+  }
 }
 
 export class SetTemplateCompletedDateRange {
-    public static readonly type = '[TemplateReports] Set TemplateCompletedDateRange';
+  public static readonly type = '[TemplateReports] Set TemplateCompletedDateRange';
 
-    constructor() {
-    }
+  constructor() {
+  }
 }
 
 export class SetTemplateCompletedFilters {
-    public static readonly type = '[TemplateReports] Set TemplateCompletedFilters';
+  public static readonly type = '[TemplateReports] Set TemplateCompletedFilters';
 
-    constructor() {
-    }
+  constructor() {
+  }
 }
 
 export class SetTemplateApiDataAccountAction {
-    public static readonly type = '[TemplateReports] Set TemplateReportApiDataAccount';
+  public static readonly type = '[TemplateReports] Set TemplateReportApiDataAccount';
 
-    constructor(public apiDataAccount: any[]) {
-    }
+  constructor(public apiDataAccount: any[]) {
+  }
 }
 
 export class SetTemplateApiDataConfigAction {
-    public static readonly type = '[TemplateReports] Set TemplateReportApiDataConfig';
+  public static readonly type = '[TemplateReports] Set TemplateReportApiDataConfig';
 
-    constructor(public apiDataConfig: any[]) {
-    }
+  constructor(public apiDataConfig: any[]) {
+  }
 }
 
 export class SetTemplateSkipConnector {
-    public static readonly type = '[TemplateReports] Set TemplateReportSkip';
+  public static readonly type = '[TemplateReports] Set TemplateReportSkip';
 
-    constructor() {
-    }
+  constructor() {
+  }
 }
 

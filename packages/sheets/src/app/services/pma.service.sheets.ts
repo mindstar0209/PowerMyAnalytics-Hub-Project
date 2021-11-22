@@ -1,9 +1,11 @@
 import {Injectable} from '@angular/core';
 import {PMAService} from './pma.service.interface';
-import {DateRange, ReportOptions, ReportFilter} from './report.types';
+import {DateRange, ReportFilter, ReportOptions} from './report.types';
 
 declare global {
-  interface Window { google: any; } // TODO, find the type for Google Appsscript runner :)
+  interface Window {
+    google: any;
+  } // TODO, find the type for Google Appsscript runner :)
 }
 
 // Bridge to Google app script for Google Sheets add-in
@@ -13,11 +15,11 @@ function scriptRunPromise(): any {
   const ks = Object.keys(window.google.script.run);
 
   for (let i = 0; i < ks.length; i++) {
-    gs[ks[i]] = (function(k) {
-      return function() {
+    gs[ks[i]] = (function (k) {
+      return function () {
         const args = arguments;
 
-        return new Promise(function(resolve, reject) {
+        return new Promise(function (resolve, reject) {
           window.google.script.run
             .withSuccessHandler((...args) => {
               console.log('Success', k, args);

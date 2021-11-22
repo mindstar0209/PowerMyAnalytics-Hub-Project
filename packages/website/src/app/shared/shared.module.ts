@@ -6,7 +6,6 @@ import {TranslocoModule} from '@ngneat/transloco';
 import {NgxsModule} from '@ngxs/store';
 import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
 import {LogsState} from '@store/logs/logs.state';
-import {flatten} from 'lodash';
 
 import {BaseComponent} from './components/base/base.component';
 import {ConfigFormComponent} from './components/config-form/config-form.component';

@@ -127,7 +127,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
     } else {
       return null;
     }
-  }
+  };
 
   setPlan() {
     this.planCurrent.plan = this.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(this.organization.billing.planCode) > -1);

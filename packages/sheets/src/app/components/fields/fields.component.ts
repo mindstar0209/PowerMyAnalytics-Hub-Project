@@ -10,7 +10,7 @@ function intersection(setA, setB) {
   const _intersection = new Set();
   for (const elem of setB) {
     if (setA.has(elem)) {
-        _intersection.add(elem);
+      _intersection.add(elem);
     }
   }
   return _intersection;
@@ -19,7 +19,7 @@ function intersection(setA, setB) {
 function union(setA, setB) {
   const _union = new Set(setA);
   for (const elem of setB) {
-      _union.add(elem);
+    _union.add(elem);
   }
   return _union;
 }
@@ -69,10 +69,10 @@ export class FieldsComponent {
           // Clean up fields (remove tables)
 
           this.schema[field.name] = {
-              ...field,
-              labelNoTables: this.cleanFieldName(field, false),
-              labelNoTablesShort: this.cleanFieldName(field, true)
-            };
+            ...field,
+            labelNoTables: this.cleanFieldName(field, false),
+            labelNoTablesShort: this.cleanFieldName(field, true)
+          };
 
           // Check if all fields are either dimensions or metrics
           /*
@@ -98,7 +98,9 @@ export class FieldsComponent {
         let connectorHelp = connector;
 
         switch (connector) {
-          case 'facebook_pages': connectorHelp = 'facebook_insights'; break;
+          case 'facebook_pages':
+            connectorHelp = 'facebook_insights';
+            break;
         }
 
         this.urlFieldsHelp = this.urlFieldsHelpTemplate.replace('CONNECTOR', connectorHelp); // .replace(/_/g, '-');
@@ -184,9 +186,15 @@ export class FieldsComponent {
     }
 
     switch (this.fieldsType) {
-      case 'all': return this.availableSchemaNoTables.filter(f => search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1); break;
-      case 'metrics': return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'METRIC' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1)); break;
-      case 'dimensions': return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'DIMENSION' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1)); break;
+      case 'all':
+        return this.availableSchemaNoTables.filter(f => search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1);
+        break;
+      case 'metrics':
+        return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'METRIC' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1));
+        break;
+      case 'dimensions':
+        return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'DIMENSION' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1));
+        break;
     }
   }
 
@@ -229,7 +237,9 @@ export class FieldsComponent {
         tables = union(tables, new Set(fields[0].join));
       }
 
-      if (isDebug) { console.log('Tables/joins for first field selected:', tables, fields[0]); }
+      if (isDebug) {
+        console.log('Tables/joins for first field selected:', tables, fields[0]);
+      }
 
       // Get intersection of tables/joins for all fields selected
 
@@ -255,7 +265,9 @@ export class FieldsComponent {
       }
     }
 
-    if (isDebug) { console.log('Tables intersection for all fields selected', tables); }
+    if (isDebug) {
+      console.log('Tables intersection for all fields selected', tables);
+    }
 
     const fieldNames = new Set(fields.map(f => f.name));
 
@@ -278,7 +290,9 @@ export class FieldsComponent {
         }
 
         if (isExclude) {
-          if (isDebug) { console.log('Field excluded, it did not match collection prefix:', isCollectionPrefix, f); }
+          if (isDebug) {
+            console.log('Field excluded, it did not match collection prefix:', isCollectionPrefix, f);
+          }
           return false;
         }
       }
@@ -303,7 +317,9 @@ export class FieldsComponent {
         }
       }
 
-      if (isDebug) { console.log('Field excluded, it was already selected or it did not share tables/joins:', f, tables); }
+      if (isDebug) {
+        console.log('Field excluded, it was already selected or it did not share tables/joins:', f, tables);
+      }
       return false;
     });
 

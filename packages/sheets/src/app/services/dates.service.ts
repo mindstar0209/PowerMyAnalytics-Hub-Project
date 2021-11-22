@@ -139,8 +139,7 @@ export class DatesService {
       this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks - 1)));
       this.lastXWeeksSunSat.endDate.setDate(prevMonday.getDate() - 2);
       return this.lastXWeeksSunSat;
-    }
-    else {
+    } else {
       this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(), endDate: new Date()};
       this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks - 1)));
       this.lastXWeeksMonSun.endDate.setDate(prevMonday.getDate() - 1);

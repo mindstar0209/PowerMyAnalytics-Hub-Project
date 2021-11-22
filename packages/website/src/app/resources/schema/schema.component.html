@@ -157,7 +157,7 @@
             </ng-container>
 
             <mat-form-field *ngIf="isEditing" [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip'">
-              <input (change)="change(imp, 'label', $event.target['value'])"  [value]="imp.label" matInput/>
+              <input (change)="change(imp, 'label', $event.target['value'])" [value]="imp.label" matInput/>
             </mat-form-field>
           </td>
         </ng-container>

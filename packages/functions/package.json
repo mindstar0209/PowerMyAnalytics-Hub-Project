@@ -20,7 +20,7 @@
     "deploy": "firebase deploy --except=functions"
   },
   "engines": {
-    "node": "16",
+    "node": "14",
     "npm": "8"
   },
   "main": "lib/functions/src/index.js",

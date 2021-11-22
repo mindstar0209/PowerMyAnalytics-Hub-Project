@@ -259,7 +259,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     }
 
     return null;
-  };
+  }
 
   cleanFieldName(field: any, isShortened: boolean) {
     const fieldLengthMax = 40;

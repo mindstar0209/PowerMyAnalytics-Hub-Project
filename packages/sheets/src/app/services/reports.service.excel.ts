@@ -9,29 +9,29 @@ import {PMAService} from '../services/pma.service.interface';
     providedIn: 'root'
   })
   export class ReportsServiceMicrosoftExcel extends ReportsService {
-    sheetPmaConfigID: string = '';
+    sheetPmaConfigID = '';
     rowsInstructions = [
         ['Power My Analytics Reports'],
         [''],
         ['All of the Power My Analytics reports are defined here, each in its own row.'],
-        ["In general it is recommended to use the sidebar to create and edit reports. However, you can edit the following parameters of a report directly in this sheet."],
-        ["Do NOT change the parameters 'Connector ID', 'Organization ID', 'Configuration', or 'Filters' fields since these have special formatting."],
+        ['In general it is recommended to use the sidebar to create and edit reports. However, you can edit the following parameters of a report directly in this sheet.'],
+        ['Do NOT change the parameters \'Connector ID\', \'Organization ID\', \'Configuration\', or \'Filters\' fields since these have special formatting.'],
         [''],
-        ["1. The report 'Name'."],
-        ["2. The report location, as 'Sheet' and 'Cell'.  The cell should be formatted simply like 'A1'."],
-        ["3. The report 'Account ID' (if you know the correct accounts IDs for the specfic connector platform)."],
-        ["4. The report 'Start Date' and 'End Date'.  Changing these dates will only take effect if you are NOT using one of the predfined date ranges which updates automatically."],
-        ["5. The report 'Fields'. Because the field names are NOT the same as the more friendly field labels, the field names should only be copied from another report which was defined using the sidebar."],
-        ["6. The report options which have 'TRUE' or 'FALSE' values."],
+        ['1. The report \'Name\'.'],
+        ['2. The report location, as \'Sheet\' and \'Cell\'.  The cell should be formatted simply like \'A1\'.'],
+        ['3. The report \'Account ID\' (if you know the correct accounts IDs for the specfic connector platform).'],
+        ['4. The report \'Start Date\' and \'End Date\'.  Changing these dates will only take effect if you are NOT using one of the predfined date ranges which updates automatically.'],
+        ['5. The report \'Fields\'. Because the field names are NOT the same as the more friendly field labels, the field names should only be copied from another report which was defined using the sidebar.'],
+        ['6. The report options which have \'TRUE\' or \'FALSE\' values.'],
         [''],
         ['You can also add new reports and remove existing reports.'],
         [''],
-        ["1. To add a new report, copy and paste an existing report row, and modify the location of the new report so that it does not overlap any existing reports."],
-        ["    Provide the name of an existing sheet for the new report in the 'Sheet' column, and provide the cell for the new report in the 'Cell' column.  You can leave the report 'ID' as is. A unique 'ID' for the report will be generated automatically."],
+        ['1. To add a new report, copy and paste an existing report row, and modify the location of the new report so that it does not overlap any existing reports.'],
+        ['    Provide the name of an existing sheet for the new report in the \'Sheet\' column, and provide the cell for the new report in the \'Cell\' column.  You can leave the report \'ID\' as is. A unique \'ID\' for the report will be generated automatically.'],
         [''],
-        ["2. To delete a report, simply delete the report row."],
+        ['2. To delete a report, simply delete the report row.'],
         [''],
-        ["AFTER editing this sheet, refresh the report list in the sidebar by clicking the button with 3 dots, and choosing 'Update Report List' from the menu."],
+        ['AFTER editing this sheet, refresh the report list in the sidebar by clicking the button with 3 dots, and choosing \'Update Report List\' from the menu.'],
         ['Do NOT delete or rename this sheet. You CAN hide this sheet.'],
         ['Do NOT delete or modify the report column headers on this sheet.'],
         ['']
@@ -47,7 +47,7 @@ import {PMAService} from '../services/pma.service.interface';
 
         // Excel-specific initialization which expects the PMA config sheet to exist
 
-        //this.protectConfigSheet(environment.production); // Now allowing editing of PMA config sheet
+        // this.protectConfigSheet(environment.production); // Now allowing editing of PMA config sheet
         this.eventHandlerRegister();
         this.rangeChangeEventHandler(null);
     }
@@ -56,13 +56,13 @@ import {PMAService} from '../services/pma.service.interface';
         // Protect the PMA config sheet
 
         return await Excel.run(async context => {
-            var sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
-            await context.sync();  
+            const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+            await context.sync();
 
-            //console.log('Protect sheet:', isProtect, sheet);
+            // console.log('Protect sheet:', isProtect, sheet);
 
             if ( !sheet.isNullObject) {
-                sheet.load("protection/protected");
+                sheet.load('protection/protected');
                 await context.sync();
 
                 if (isProtect && !sheet.protection.protected) {
@@ -81,13 +81,13 @@ import {PMAService} from '../services/pma.service.interface';
         Excel.run(async context => {
             // Handle change in selected range anywhere in the workbook
 
-            //console.log("Register event handler: onSelectionChanged");
+            // console.log("Register event handler: onSelectionChanged");
             context.workbook.onSelectionChanged.add(this.rangeChangeEventHandler.bind(this));
 
             // Handle change of data in PMA config worksheet
 
-            //console.log("Register event handler: onChanged");
-            var sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+            // console.log("Register event handler: onChanged");
+            const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
             await context.sync();
 
             if ( !sheet.isNullObject) {
@@ -103,7 +103,7 @@ import {PMAService} from '../services/pma.service.interface';
             // Get selected range
 
             const range = context.workbook.getSelectedRange();
-            range.load("address");
+            range.load('address');
             await context.sync();
 
             this.rangeChange(range.address);
@@ -120,22 +120,22 @@ import {PMAService} from '../services/pma.service.interface';
         // NOTE: Reverting the value causes a inifinite loop, so avoid using this method to prevent edits
 
         return await Excel.run(async context => {
-            var details = event.details;
-            var address = event.address;
+            const details = event.details;
+            const address = event.address;
 
-            //console.log('event.changeType:', event.changeType);
-            //console.log(`Change at ${address}: was ${details.valueBefore}(${details.valueTypeBefore}),` + ` now is ${details.valueAfter}(${details.valueTypeAfter})`);
+            // console.log('event.changeType:', event.changeType);
+            // console.log(`Change at ${address}: was ${details.valueBefore}(${details.valueTypeBefore}),` + ` now is ${details.valueAfter}(${details.valueTypeAfter})`);
 
             if (event.changeType === Excel.DataChangeType.rangeEdited && details) {
                 // This was a single cell edit because event.details is defined
 
-                if (event.worksheetId == this.sheetPmaConfigID) {
-                    var rangeEdited = event.getRangeOrNullObject(context);
+                if (event.worksheetId === this.sheetPmaConfigID) {
+                    const rangeEdited = event.getRangeOrNullObject(context);
                     await context.sync();
 
                     if ( !rangeEdited.isNullObject) {
-                        //rangeEdited.values = [[details.valueAfter]];
-                        //await context.sync();
+                        // rangeEdited.values = [[details.valueAfter]];
+                        // await context.sync();
                     }
                 }
             }
@@ -149,40 +149,40 @@ import {PMAService} from '../services/pma.service.interface';
     }
 
     getDateFromExcel(excelDateValue) {
-        // Excel stores dates and times as a number representing the number of days since 1900-Jan-0, plus a fractional portion of 
+        // Excel stores dates and times as a number representing the number of days since 1900-Jan-0, plus a fractional portion of
         // a 24 hour day: ddddd.tttttt . This is called a serial date, or serial date-time.
 
-        return new Date((excelDateValue - (25567+1)) * 86400 * 1000);
+        return new Date((excelDateValue - (25567 + 1)) * 86400 * 1000);
     }
-  
+
     async getReportsList(spreadsheetId: string = '') {
         // Get a list of reports in the PMA config sheet
 
-        let reports: Report[] = [];
+        const reports: Report[] = [];
         let isUpdateColumnsRequired = '';
         let isUpdateAddInstructions = false;
 
         try {
             // Ensure the PMA config sheet exists first
-            
+
             const sheet = await this.getReportsSheet();
 
             await Excel.run(async context => {
                 // Get config sheet
 
-                var sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+                const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
                 await context.sync();
 
                 if ( !sheet.isNullObject) {
                     const columnIndexMax = 30; // 25th column (A25) is used for last refresh date
                     let rowIndexHeaders = 0;
                     let columnHeaders = [];
-                    
+
                     // First get column headers and header row index (row indecies are 0-based)
-                    
+
                     for (let i = 0; i < 100; i++) {
-                        let rangeRow = sheet.getRangeByIndexes(i, 0, 1, columnIndexMax);
-                        rangeRow.load("values");
+                        const rangeRow = sheet.getRangeByIndexes(i, 0, 1, columnIndexMax);
+                        rangeRow.load('values');
                         await context.sync();
 
                         if (rangeRow.values[0][0] === 'ID') {
@@ -204,83 +204,83 @@ import {PMAService} from '../services/pma.service.interface';
                     for (let i = rowIndexHeaders + 1; i > 0; i++) {
                         // Get values from current line
 
-                        let rangeRow = sheet.getRangeByIndexes(i, 0, 1, columnIndexMax);
-                        rangeRow.load("values");
+                        const rangeRow = sheet.getRangeByIndexes(i, 0, 1, columnIndexMax);
+                        rangeRow.load('values');
                         await context.sync();
-                        //console.log('Report row values:', i, rangeRow.values[0]);
+                        // console.log('Report row values:', i, rangeRow.values[0]);
 
                         // Break if the first cell of a report row is blank
 
                         if (rangeRow.values[0][0] === '') {
                             break;
                         }
-                        
+
                         // Build the report object
                         // NOTE: Excel converts the strings "TRUE" and "FALSE" to booleans which cannot be compared to an empty string !!
 
-                        let obj: any = {};
+                        const obj: any = {};
                         columnHeaders.forEach((t, j) => {
-                            if (rangeRow.values[0][j] != '' || typeof(rangeRow.values[0][j]) == 'boolean') { obj[t] = rangeRow.values[0][j]; }
+                            if (rangeRow.values[0][j] !== '' || typeof(rangeRow.values[0][j]) === 'boolean') { obj[t] = rangeRow.values[0][j]; }
                         });
-                    
+
                         // Ensure newer report properties are set
 
-                        if (obj['Name'] == undefined) {
-                            obj['Name'] = 'Unnamed';
+                        if (obj.Name === undefined) {
+                            obj.Name = 'Unnamed';
                             isUpdateColumnsRequired = 'Name';
                         }
 
-                        if (obj['Include Today'] == undefined) {
+                        if (obj['Include Today'] === undefined) {
                             obj['Include Today'] = 'FALSE';
                             isUpdateColumnsRequired = 'Include Today';
                         }
 
-                        if (obj['Date Range Name'] == undefined || obj['Date Range Name'] == 'None') {
+                        if (obj['Date Range Name'] === undefined || obj['Date Range Name'] === 'None') {
                             obj['Date Range Name'] = 'Custom'; // There's no way to know what pre-defined range was chosen
                             isUpdateColumnsRequired = 'Date Range Name';
                         }
 
-                        if (obj['Show Header'] == undefined) {
+                        if (obj['Show Header'] === undefined) {
                             obj['Show Header'] = 'TRUE';
                             isUpdateColumnsRequired = 'Show Header';
                         }
 
-                        if (obj['Show Header Columns'] == undefined) {
+                        if (obj['Show Header Columns'] === undefined) {
                             obj['Show Header Columns'] = 'TRUE';
                             isUpdateColumnsRequired = 'Show Header Columns';
                         }
 
-                        if (obj['Show All Time'] == undefined) {
+                        if (obj['Show All Time'] === undefined) {
                             obj['Show All Time'] = 'FALSE';
                             isUpdateColumnsRequired = 'Show All Time';
                         }
 
-                        if (obj['Friendly'] == undefined) {
-                            obj['Friendly'] = '{}';
+                        if (obj.Friendly === undefined) {
+                            obj.Friendly = '{}';
                             isUpdateColumnsRequired = 'Friendly';
                         }
 
-                        if (obj['Field Names'] == undefined) {
+                        if (obj['Field Names'] === undefined) {
                             obj['Field Names'] = ' '; // Space intended
                             isUpdateColumnsRequired = 'Field Names';
                         }
 
-                        if (obj['Filters'] == undefined || obj['Filters'] == 'null') {
-                            obj['Filters'] = '{}';
+                        if (obj.Filters === undefined || obj.Filters === 'null') {
+                            obj.Filters = '{}';
                             isUpdateColumnsRequired = 'Filters';
                         }
 
-                        if (obj['Execution ID'] == undefined) {
+                        if (obj['Execution ID'] === undefined) {
                             obj['Execution ID'] = ' '; // Space intended
                             isUpdateColumnsRequired = 'Execution ID';
                         }
-            
-                        if (obj['Error'] == undefined) {
-                            obj['Error'] = ' '; // Space intended
+
+                        if (obj.Error === undefined) {
+                            obj.Error = ' '; // Space intended
                             isUpdateColumnsRequired = 'Error';
                         }
 
-                        if (obj['Template ID'] == undefined) {
+                        if (obj['Template ID'] === undefined) {
                             obj['Template ID'] = ' '; // Space intended
                             isUpdateColumnsRequired = 'Template ID';
                         }
@@ -295,63 +295,63 @@ import {PMAService} from '../services/pma.service.interface';
                           obj['Start Date'] = this.formatDate(new Date());
                           obj['End Date'] = this.formatDate(new Date());
                         }
-                        
+
                         // Convert other fields to proper data types
 
-                        obj['Limit'] = parseInt(obj['Limit']);
-                        if (isNaN(obj['Limit'])) {
+                        obj.Limit = parseInt(obj.Limit);
+                        if (isNaN(obj.Limit)) {
                           console.log('PMA config invalid (limit):', obj);
-                          obj['Limit'] = 100;
+                          obj.Limit = 100;
                         }
 
                         try {
-                          obj['Configuration'] = JSON.parse(obj['Configuration']);
+                          obj.Configuration = JSON.parse(obj.Configuration);
                         } catch (e) {
                           console.log('PMA config invalid (configuration):', e, obj);
-                          obj['Configuration'] = {};
-                        }
-            
-                        try {
-                          obj['Filters'] = JSON.parse(obj['Filters']);
-                        } catch (e) {
-                          console.log('PMA config invalid (filters):', e, obj);
-                          obj['Filters'] = { behaviorIncludeExclude: 'include', behaviorAndOr: 'and', conditions: []};
+                          obj.Configuration = {};
                         }
 
                         try {
-                          obj['Fields'] = obj['Fields'].split(',');
+                          obj.Filters = JSON.parse(obj.Filters);
+                        } catch (e) {
+                          console.log('PMA config invalid (filters):', e, obj);
+                          obj.Filters = { behaviorIncludeExclude: 'include', behaviorAndOr: 'and', conditions: []};
+                        }
+
+                        try {
+                          obj.Fields = obj.Fields.split(',');
                           obj['Field Names'] = (obj['Field Names'] === '' || obj['Field Names'] === ' ') ? [] : obj['Field Names'].split(',');
-                          
+
                           obj['Include Today'] = obj['Include Today'] === 'TRUE' || obj['Include Today'] === true;
-                          obj['Descending'] = obj['Descending'] === 'TRUE' || obj['Descending'] === true;
+                          obj.Descending = obj.Descending === 'TRUE' || obj.Descending === true;
                           obj['Show Header'] = obj['Show Header'] === 'TRUE' || obj['Show Header'] === true;
                           obj['Show Header Columns'] = obj['Show Header Columns'] === 'TRUE' || obj['Show Header Columns'] === true;
                           obj['Show All Time'] = obj['Show All Time'] === 'TRUE' || obj['Show All Time'] === true;
                         } catch (e) {
                           console.log('PMA config invalid (other fields):', e, obj);
                         }
-                        
+
                         // Ensure report ID is unique
 
-                        const reportDuplicate = reports.find(r => r['ID'] === obj['ID']);
+                        const reportDuplicate = reports.find(r => r.ID === obj.ID);
                         if (reportDuplicate) {
-                            obj['ID'] = this.pmaService.getGuidReportId();
+                            obj.ID = this.pmaService.getGuidReportId();
                             isUpdateColumnsRequired = 'ID Duplicate';
                         }
 
                         // Validate sheet and cell
 
-                        const messageInvalid = await this.validateReportLocation(obj['Sheet'], obj['Cell']);
+                        const messageInvalid = await this.validateReportLocation(obj.Sheet, obj.Cell);
                         if (messageInvalid === '') {
                             // Clear error if it is an 'Invalid' error
 
-                            if (obj['Error'].match(/^Invalid:/)) {
-                                obj['Error'] = ' '; // Space intended
-                                //isUpdateColumnsRequired = 'Error: clear';
+                            if (obj.Error.match(/^Invalid:/)) {
+                                obj.Error = ' '; // Space intended
+                                // isUpdateColumnsRequired = 'Error: clear';
                             }
                         } else {
-                            obj['Error'] = 'Invalid: ' + messageInvalid;
-                            //isUpdateColumnsRequired = 'Error: invalid'
+                            obj.Error = 'Invalid: ' + messageInvalid;
+                            // isUpdateColumnsRequired = 'Error: invalid'
                         }
 
                         // Add report
@@ -359,7 +359,7 @@ import {PMAService} from '../services/pma.service.interface';
                         reports.push(obj as Report);
                     }
                 }
-            });  
+            });
         } catch (error) {
             console.log(error);
         }
@@ -383,7 +383,7 @@ import {PMAService} from '../services/pma.service.interface';
 
         try {
             await Excel.run(async context => {
-                let currentWorksheet = context.workbook.worksheets.getActiveWorksheet();
+                const currentWorksheet = context.workbook.worksheets.getActiveWorksheet();
                 currentWorksheet.load(['id', 'name']);
                 await context.sync();
 
@@ -403,8 +403,8 @@ import {PMAService} from '../services/pma.service.interface';
 
         try {
             await Excel.run(async context => {
-                let range = context.workbook.getSelectedRange();
-                range.load("address");
+                const range = context.workbook.getSelectedRange();
+                range.load('address');
                 await context.sync();
                 rangeSelected = range.address;
             });
@@ -414,7 +414,7 @@ import {PMAService} from '../services/pma.service.interface';
 
         return Promise.resolve(rangeSelected.replace(/'/g, ''));
     }
-    
+
     async sheetExists(sheetName: string) {
         // Verify sheets with given name exists
 
@@ -422,7 +422,7 @@ import {PMAService} from '../services/pma.service.interface';
 
         try {
             await Excel.run(async context => {
-                var dataSheet = context.workbook.worksheets.getItemOrNullObject(sheetName);
+                const dataSheet = context.workbook.worksheets.getItemOrNullObject(sheetName);
                 await context.sync();
 
                 if (dataSheet.isNullObject) {
@@ -443,36 +443,36 @@ import {PMAService} from '../services/pma.service.interface';
             await Excel.run(async context => {
                 // Get current worksheet
 
-                var currentWorksheet = context.workbook.worksheets.getActiveWorksheet();
+                const currentWorksheet = context.workbook.worksheets.getActiveWorksheet();
                 currentWorksheet.load(['id', 'name']);
                 await context.sync();
-                //console.log(`The active sheet ID = "${currentWorksheet.id}", name = "${currentWorksheet.name}"`);
+                // console.log(`The active sheet ID = "${currentWorksheet.id}", name = "${currentWorksheet.name}"`);
 
                 // Fail if the current sheet is the PMA config sheet
 
-                if (currentWorksheet.name == this.sheetPmaConfig) {
-                    throw new Error("You can't create a report on the PMA configuration sheet.");
+                if (currentWorksheet.name === this.sheetPmaConfig) {
+                    throw new Error('You can\'t create a report on the PMA configuration sheet.');
                 }
 
                 // Verify a cell is selected
 
                 const range = context.workbook.getSelectedRange();
-                range.load("address");
+                range.load('address');
                 await context.sync();
-                //console.log(`The address of the selected range is "${range.address}"`);
+                // console.log(`The address of the selected range is "${range.address}"`);
 
                 // Fail if no range is selected
 
-                var range_parts = range.address.match(/^([^!]+)!([A-Z]+)([0-9]+)$/i);
-                if (range_parts == null) {
+                const range_parts = range.address.match(/^([^!]+)!([A-Z]+)([0-9]+)$/i);
+                if (range_parts === null) {
                     throw new Error('Select a single cell to position the report.');
                 }
 
                 // Verify table does not overlap an existing table
 
-                var tableOverlapping = await this.addReportIsOverlap('', range.address, fieldsCount);
+                const tableOverlapping = await this.addReportIsOverlap('', range.address, fieldsCount);
                 if (tableOverlapping) {
-                    var error = 'The new report would overlap the existing report at ' +
+                    const error = 'The new report would overlap the existing report at ' +
                         tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
 
                     throw new Error(error);
@@ -492,9 +492,9 @@ import {PMAService} from '../services/pma.service.interface';
             await Excel.run(async context => {
                 // Verify updated report does not overlap an existing report
 
-                var tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount);
+                const tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount);
                 if (tableOverlapping) {
-                    var error = 'The report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+                    const error = 'The report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
                     throw new Error(error);
                 }
             });
@@ -512,25 +512,25 @@ import {PMAService} from '../services/pma.service.interface';
         const rangeParts = reportAddress.split('!');
         const sheetName = rangeParts[0];
         const cellName = rangeParts[1];
-  
+
         // Verify range is not on config sheet
 
-        if (sheetName == this.sheetPmaConfig) {
-          throw new Error("You can't create a report on the PMA configuration sheet.");
+        if (sheetName === this.sheetPmaConfig) {
+          throw new Error('You can\'t create a report on the PMA configuration sheet.');
         }
-        
+
         // Verify a single cell is selected
 
         if (cellName.split(':').length > 1) {
           throw new Error('Select a single cell to position the report.');
         }
-      
+
         await Excel.run(async context => {
           // Verify updated report does not overlap an existing report
 
-          var tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount);
+          const tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount);
           if (tableOverlapping) {
-            var error = 'The report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+            const error = 'The report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
             throw new Error(error);
           }
         });
@@ -568,15 +568,15 @@ import {PMAService} from '../services/pma.service.interface';
     // Report create/edit
 
     async removeReport(id: string) {
-        var reports: Report[] = await this.getReportsList();
-        reports = reports.filter(r => r['ID'] != id);
+        let reports: Report[] = await this.getReportsList();
+        reports = reports.filter(r => r.ID !== id);
         await this.setReports(reports);
     }
-    
+
     async removeReportsForTemplate() {
         // Remove all template reports (which use explicit field names for the columns)
 
-        var reports: Report[] = await this.getReportsList();
+        let reports: Report[] = await this.getReportsList();
         reports = reports.filter(r => r['Template ID'] === ' ');
         await this.setReports(reports);
     }
@@ -586,14 +586,14 @@ import {PMAService} from '../services/pma.service.interface';
 
         let reports: Report[] = await this.getReportsList();
 
-        if (id != '') {
-            reports = reports.filter(r => r.ID == id);
+        if (id !== '') {
+            reports = reports.filter(r => r.ID === id);
         }
-        
+
         console.log(reports.length + ' reports will be refreshed');
 
         // First update the date ranges in the config sheet
-     
+
         let reportWasUpdated = false;
 
         await Promise.all(reports.map(async report => {
@@ -603,37 +603,37 @@ import {PMAService} from '../services/pma.service.interface';
                 let start = this.pmaService.getDateFromString(report['Start Date']);
                 let end = this.pmaService.getDateFromString(report['End Date']);
 
-                let dateRange = this.pmaService.getDateRange(report['Date Range Name'], start, report['Include Today']);
+                const dateRange = this.pmaService.getDateRange(report['Date Range Name'], start, report['Include Today']);
                 start = dateRange.start;
                 end = dateRange.end;
 
                 await this.updateReport(
-                    report['ID'],
-                    report['Name'],
-                    report['Sheet'],
-                    report['Cell'],
+                    report.ID,
+                    report.Name,
+                    report.Sheet,
+                    report.Cell,
                     report['Connector ID'],
                     report['Organization ID'],
                     report['Account ID'],
-                    report['Configuration'],
-                    report['Fields'],
+                    report.Configuration,
+                    report.Fields,
                     report['Field Names'],
-                    report['Filters'],
-                    { 
-                        start: start,
-                        end: end,
+                    report.Filters,
+                    {
+                        start,
+                        end,
                         predefinedRangeName: report['Date Range Name'],
                         isIncludeToday: report['Include Today']
                     },
                     {
-                        limit: report['Limit'],
+                        limit: report.Limit,
                         orderBy: report['Order By'],
-                        descending: report['Descending'],
+                        descending: report.Descending,
                         showHeader: report['Show Header'],
                         showHeaderColumns: report['Show Header Columns'],
                         showAllTimeValues: report['Show All Time']
                     },
-                    report['Friendly'],
+                    report.Friendly,
                     report['Template ID']);
                 }
         }));
@@ -643,8 +643,8 @@ import {PMAService} from '../services/pma.service.interface';
         if (reportWasUpdated) {
             reports = await this.getReportsList();
 
-            if (id != '') {
-                reports = reports.filter(r => r.ID == id);
+            if (id !== '') {
+                reports = reports.filter(r => r.ID === id);
             }
         }
 
@@ -654,28 +654,28 @@ import {PMAService} from '../services/pma.service.interface';
             console.log('Refreshing report:', report);
 
             return this.pmaService.addReportData(
-                report['ID'],
-                report['Sheet'],
-                report['Cell'],
+                report.ID,
+                report.Sheet,
+                report.Cell,
                 report['Show Header'],
                 report['Connector ID'],
                 report['Connector ID'] === 'facebook_instagram_ads' ? 'facebook_ads' : report['Connector ID'], // connectorApiType is not in PMA config sheet
                 report['Organization ID'],
                 report['Account ID'],
-                report['Configuration'],
-                report['Fields'],
+                report.Configuration,
+                report.Fields,
                 report['Field Names'],
-                report['Filters'],
-                { 
+                report.Filters,
+                {
                     start: report['Start Date'],
                     end: report['End Date'],
                     predefinedRangeName: report['Date Range Name'],
                     isIncludeToday: report['Include Today']
                 },
                 {
-                    limit: report['Limit'],
+                    limit: report.Limit,
                     orderBy: report['Order By'],
-                    descending: report['Descending'],
+                    descending: report.Descending,
                     showHeader: report['Show Header'],
                     showHeaderColumns: report['Show Header Columns'],
                     showAllTimeValues: report['Show All Time']
@@ -683,17 +683,17 @@ import {PMAService} from '../services/pma.service.interface';
         }));
 
         // Update latest executionId and error for each report
-        
+
         await Promise.all(results.map(result => {
           return this.updateReportResult(
             result.reportId,
-            result.executionId ? result.executionId : ' ', 
+            result.executionId ? result.executionId : ' ',
             result.isError ? result.message : ' ');
         }));
 
         return results;
     }
-    
+
     async addReports(reportsToAdd: Report[]) {
         const reports: Report[] = await this.getReportsList();
         reportsToAdd.map(r => reports.push(r));
@@ -712,33 +712,33 @@ import {PMAService} from '../services/pma.service.interface';
             end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10)
         };
 
-        var reports: Report[] = await this.getReportsList();
+        const reports: Report[] = await this.getReportsList();
 
         reports.push({
-            'ID': id,
-            'Name': name,
-            'Sheet': sheet,
-            'Cell': cell,
+            ID: id,
+            Name: name,
+            Sheet: sheet,
+            Cell: cell,
             'Connector ID': connector,
             'Organization ID': organizationId,
             'Account ID': accountId,
-            'Configuration': config,
-            'Fields': fields,
+            Configuration: config,
+            Fields: fields,
             'Field Names': fieldNames,
-            'Filters': filters,
+            Filters: filters,
             'Start Date': stringDateRange.start,
             'End Date': stringDateRange.end,
             'Date Range Name': dateRange.predefinedRangeName,
             'Include Today': dateRange.isIncludeToday,
             'Order By': options.orderBy,
-            'Descending': options.descending,
-            'Limit': options.limit,
+            Descending: options.descending,
+            Limit: options.limit,
             'Show Header': options.showHeader,
             'Show Header Columns': options.showHeaderColumns,
             'Show All Time':  options.showAllTimeValues,
-            'Friendly': friendly,
+            Friendly: friendly,
             'Execution ID': ' ',
-            'Error': ' ',
+            Error: ' ',
             'Template ID': ' ' // Method addReports() is used to add template reports
         } as Report);
 
@@ -756,59 +756,59 @@ import {PMAService} from '../services/pma.service.interface';
           end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10)
       };
 
-      var reportUpdated = {
-          'ID': id,
-          'Name': name,
-          'Sheet': sheet,
-          'Cell': cell,
+      const reportUpdated = {
+          ID: id,
+          Name: name,
+          Sheet: sheet,
+          Cell: cell,
           'Connector ID': connector,
           'Organization ID': organizationId,
           'Account ID': accountId,
-          'Configuration': config,
-          'Fields': fields,
+          Configuration: config,
+          Fields: fields,
           'Field Names': fieldNames,
-          'Filters': filters,
+          Filters: filters,
           'Start Date': stringDateRange.start,
           'End Date': stringDateRange.end,
           'Date Range Name': dateRange.predefinedRangeName,
           'Include Today': dateRange.isIncludeToday,
           'Order By': options.orderBy,
-          'Descending': options.descending,
-          'Limit': options.limit,
+          Descending: options.descending,
+          Limit: options.limit,
           'Show Header': options.showHeader,
           'Show Header Columns': options.showHeaderColumns,
           'Show All Time':  options.showAllTimeValues,
-          'Friendly': friendly,
+          Friendly: friendly,
           'Execution ID': ' ',
-          'Error': ' ',
+          Error: ' ',
           'Template ID': templateId
       } as Report;
 
-      var reports: Report[] = await this.getReportsList();
+      const reports: Report[] = await this.getReportsList();
 
       // Update the single report row. Rows and column indecies are 0-based
       try {
         const sheet = await this.getReportsSheet();
-        //await this.protectConfigSheet(false); // Unprotect to make changes
+        // await this.protectConfigSheet(false); // Unprotect to make changes
 
         await Excel.run(async context => {
-            var sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+            const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
             await context.sync();
 
             if ( !sheet.isNullObject) {
-                const rowIndex = this.rowsInstructions.length + 1 + reports.findIndex(r => r.ID == id);
+                const rowIndex = this.rowsInstructions.length + 1 + reports.findIndex(r => r.ID === id);
                 const columnIndex = 0;
                 const columnCount = CONFIG_TITLES.length;
-                
+
                 const range = sheet.getRangeByIndexes(rowIndex, columnIndex, 1, columnCount);
                 const reportRow = this.getReportRow(reportUpdated);
-                //console.log('Update report:', rowIndex, columnIndex, columnCount, [reportRow]);
+                // console.log('Update report:', rowIndex, columnIndex, columnCount, [reportRow]);
                 range.values = [reportRow];
                 await context.sync();
             }
         });
 
-        //await this.protectConfigSheet(environment.production);
+        // await this.protectConfigSheet(environment.production);
       } catch (error) {
           console.log(error);
       }
@@ -823,10 +823,10 @@ import {PMAService} from '../services/pma.service.interface';
 
       try {
           const sheet = await this.getReportsSheet();
-          //await this.protectConfigSheet(false); // Unprotect to make changes
+          // await this.protectConfigSheet(false); // Unprotect to make changes
 
           await Excel.run(async context => {
-              var sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+              const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
               await context.sync();
 
               if ( !sheet.isNullObject) {
@@ -840,12 +840,12 @@ import {PMAService} from '../services/pma.service.interface';
                   const rowValues = [[executionId, error]];
                   const range = sheet.getRangeByIndexes(rowIndex, columnIndex, 1, columnCount);
                   range.values = rowValues;
-                  //console.log('Update report execution results:', rowValues, rowIndex, columnIndex);
+                  // console.log('Update report execution results:', rowValues, rowIndex, columnIndex);
                   await context.sync();
               }
           });
 
-          //await this.protectConfigSheet(environment.production);
+          // await this.protectConfigSheet(environment.production);
       } catch (error) {
           console.log(error);
       }
@@ -855,7 +855,7 @@ import {PMAService} from '../services/pma.service.interface';
         // Duplicate the a non-template report at the selected range
 
         const reports: Report[] = await this.getReportsList();
-        const report = reports.find(r => r.ID == id);
+        const report = reports.find(r => r.ID === id);
         if (report) {
             const result = await this.pmaService.addReportData(
                 reportId,
@@ -866,20 +866,20 @@ import {PMAService} from '../services/pma.service.interface';
                 report['Connector ID'] === 'facebook_instagram_ads' ? 'facebook_ads' : report['Connector ID'], // connectorApiType is not in PMA config sheet
                 report['Organization ID'],
                 report['Account ID'],
-                report['Configuration'],
-                report['Fields'],
+                report.Configuration,
+                report.Fields,
                 report['Field Names'],
-                report['Filters'],
-                { 
+                report.Filters,
+                {
                     start: report['Start Date'],
                     end: report['End Date'],
                     predefinedRangeName: report['Date Range Name'],
                     isIncludeToday: report['Include Today']
                 },
                 {
-                    limit: report['Limit'],
+                    limit: report.Limit,
                     orderBy: report['Order By'],
-                    descending: report['Descending'],
+                    descending: report.Descending,
                     showHeader: report['Show Header'],
                     showHeaderColumns: report['Show Header Columns'],
                     showAllTimeValues: report['Show All Time']
@@ -889,35 +889,35 @@ import {PMAService} from '../services/pma.service.interface';
 
             await this.addReport(
                 reportId,
-                report['Name'] + ' copy',
+                report.Name + ' copy',
                 sheetName,
                 cellName,
                 report['Connector ID'],
                 report['Organization ID'],
                 report['Account ID'],
-                report['Configuration'],
-                report['Fields'],
+                report.Configuration,
+                report.Fields,
                 report['Field Names'],
-                report['Filters'],
-                { 
+                report.Filters,
+                {
                     start: report['Start Date'],
                     end: report['End Date'],
                     predefinedRangeName: report['Date Range Name'],
                     isIncludeToday: report['Include Today']
                 },
                 {
-                    limit: report['Limit'],
+                    limit: report.Limit,
                     orderBy: report['Order By'],
-                    descending: report['Descending'],
+                    descending: report.Descending,
                     showHeader: report['Show Header'],
                     showHeaderColumns: report['Show Header Columns'],
                     showAllTimeValues: report['Show All Time']
                 },
-                report['Friendly']);
+                report.Friendly);
 
-              await this.updateReportResult(
+            await this.updateReportResult(
                   reportId,
-                  result.executionId ? result.executionId : ' ', 
+                  result.executionId ? result.executionId : ' ',
                   result.isError ? result.message : ' ');
         }
     }
@@ -926,23 +926,23 @@ import {PMAService} from '../services/pma.service.interface';
       // Move the given report to the selected range
 
       let rangeOld = '';
-      let reports: Report[] = await this.getReportsList();
+      const reports: Report[] = await this.getReportsList();
 
       const reportsUpdated = reports.map(report => {
-        if (report['ID'] === id) {
-          rangeOld = report['Cell'] + ':' + report['Cell'];
+        if (report.ID === id) {
+          rangeOld = report.Cell + ':' + report.Cell;
 
-          report['Cell'] = cellName
-          report['Sheet'] = sheetName;
+          report.Cell = cellName;
+          report.Sheet = sheetName;
         }
-        
+
         return report;
       });
 
       // Clear the old table header (the table itself is removed separately)
 
       await Excel.run(async context => {
-        var sheet = context.workbook.worksheets.getItemOrNullObject(sheetName);
+        const sheet = context.workbook.worksheets.getItemOrNullObject(sheetName);
         await context.sync();
 
         if (!sheet.isNullObject) {
@@ -950,7 +950,7 @@ import {PMAService} from '../services/pma.service.interface';
           await context.sync();
         }
       });
-            
+
       // Set updated reports
 
       await this.setReports(reportsUpdated);
@@ -958,34 +958,34 @@ import {PMAService} from '../services/pma.service.interface';
 
     async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number) {
         // Check for overlap with existing report columns
- 
-        var sheet = this.pmaService.spreadsheetGetRangeComponent(reportAddress, 'sheet') as string;
-        var startColumn = this.pmaService.spreadsheetGetRangeComponent(reportAddress, 'startColumn') as string;
-        
-        //console.log("Check report overlap for: ", sheet, startColumn, columnsCount);
+
+        const sheet = this.pmaService.spreadsheetGetRangeComponent(reportAddress, 'sheet') as string;
+        const startColumn = this.pmaService.spreadsheetGetRangeComponent(reportAddress, 'startColumn') as string;
+
+        // console.log("Check report overlap for: ", sheet, startColumn, columnsCount);
 
         let overlapExists = false;
         let overlapReport: Report = {} as Report;
 
-        var reports: Report[] = await this.getReportsList();
+        const reports: Report[] = await this.getReportsList();
         reports.forEach( (report) => {
             // Check for overlap with existing report, using count of fields to determine table columns
 
-            if (report.ID != id) {
-                var reportAddressExisting = report.Sheet + '!' + report.Cell;
-                var sheetExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'sheet') as string;
-                var startColumnExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'startColumn') as string;
-                var columnsCountExisting = report.Fields.length;
+            if (report.ID !== id) {
+                const reportAddressExisting = report.Sheet + '!' + report.Cell;
+                const sheetExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'sheet') as string;
+                const startColumnExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'startColumn') as string;
+                const columnsCountExisting = report.Fields.length;
 
-                //console.log("Compare to report at: ", sheetExisting, startColumnExisting, columnsCountExisting);
+                // console.log("Compare to report at: ", sheetExisting, startColumnExisting, columnsCountExisting);
 
-                if (report.Sheet == sheet && this.addReportIsOverlapCompare(
+                if (report.Sheet === sheet && this.addReportIsOverlapCompare(
                     this.pmaService.spreadsheetColumnLetterToNum(startColumn),
                     this.pmaService.spreadsheetColumnLetterToNum(startColumn) + columnsCount - 1,
                     this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting),
                     this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting) + columnsCountExisting - 1)) {
                     // Overlap exists
-                    
+
                     overlapExists = true;
                     overlapReport = report;
                 }
@@ -1009,7 +1009,7 @@ import {PMAService} from '../services/pma.service.interface';
         if (
             (startColumn >= startColumnExisting && startColumn <= endColumnExisting) ||
             (endColumn >= startColumnExisting && endColumn <= endColumnExisting)) {
-                isOverlap = true; 
+                isOverlap = true;
         }
 
         return isOverlap;
@@ -1020,13 +1020,13 @@ import {PMAService} from '../services/pma.service.interface';
     async getOfficePlatform() {
         let platformOffice = Office.context.platform.toString();
 
-        // The value of platform for the desktop version changed from the generic 'OfficeDesktop' to more specific values 'PC', 'Mac', etc 
+        // The value of platform for the desktop version changed from the generic 'OfficeDesktop' to more specific values 'PC', 'Mac', etc
         // https://docs.microsoft.com/en-us/javascript/api/office/office.platformtype?view=excel-js-preview
 
         if (platformOffice !== 'OfficeOnline') {
             platformOffice = 'OfficeDesktop';
         }
-    
+
         return Promise.resolve(platformOffice);
     }
 
@@ -1034,12 +1034,12 @@ import {PMAService} from '../services/pma.service.interface';
 
     async getReportsSheet() {
         // Get report sheet, creating it if it does not exist
-    
-        var sheet = null;
+
+        let sheet = null;
 
         try {
             await Excel.run(async context => {
-                var dataSheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+                const dataSheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
                 await context.sync();
 
                 if (dataSheet.isNullObject) {
@@ -1047,16 +1047,16 @@ import {PMAService} from '../services/pma.service.interface';
 
                     console.log('Adding config sheet:', this.sheetPmaConfig);
 
-                    var dataSheetNew = context.workbook.worksheets.add(this.sheetPmaConfig);
-                    dataSheetNew.load("name, position");
+                    const dataSheetNew = context.workbook.worksheets.add(this.sheetPmaConfig);
+                    dataSheetNew.load('name, position');
                     await context.sync();
 
                     console.log(`Added worksheet named "${dataSheetNew.name}" in position ${dataSheetNew.position}`);
 
                     // Hide the sheet (Don't do this since it isn't writable)
 
-                    //dataSheetNew.visibility = Excel.SheetVisibility.hidden;
-                    //await context.sync();
+                    // dataSheetNew.visibility = Excel.SheetVisibility.hidden;
+                    // await context.sync();
 
                     sheet = dataSheetNew;
 
@@ -1092,18 +1092,18 @@ import {PMAService} from '../services/pma.service.interface';
 
         try {
             const sheet = await this.getReportsSheet();
-            //await this.protectConfigSheet(false); // Unprotect to make changes
+            // await this.protectConfigSheet(false); // Unprotect to make changes
 
             await Excel.run(async context => {
                 // Get config sheet
 
-                var sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+                const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
                 await context.sync();
 
                 if ( !sheet.isNullObject) {
                     // Clear the sheet
 
-                    var range = sheet.getRange(this.rangeReports);
+                    let range = sheet.getRange(this.rangeReports);
                     range.clear();
                     await context.sync();
 
@@ -1143,7 +1143,7 @@ import {PMAService} from '../services/pma.service.interface';
                 }
             });
 
-            //await this.protectConfigSheet(environment.production);
+            // await this.protectConfigSheet(environment.production);
         } catch (error) {
             console.log(error);
         }
@@ -1153,11 +1153,11 @@ import {PMAService} from '../services/pma.service.interface';
         const r: any = {};
         Object.keys(report).forEach((k) => r[k] = report[k as keyof Report]);
 
-        r['Configuration'] = JSON.stringify(r['Configuration']);
-        r['Fields'] = r['Fields'] ? r['Fields'].join(',') : '';
+        r.Configuration = JSON.stringify(r.Configuration);
+        r.Fields = r.Fields ? r.Fields.join(',') : '';
         r['Field Names'] = (r['Field Names'] && r['Field Names'].length > 0 && r['Field Names'][0] !== ' ') ? r['Field Names'].join(',') : ' '; // Space intended
-        r['Filters'] = JSON.stringify(r['Filters']);
-        r['Descending'] = r['Descending'] ? 'TRUE' : 'FALSE';
+        r.Filters = JSON.stringify(r.Filters);
+        r.Descending = r.Descending ? 'TRUE' : 'FALSE';
         r['Include Today'] = r['Include Today'] ? 'TRUE' : 'FALSE';
         r['Show Header'] = r['Show Header'] ? 'TRUE' : 'FALSE';
         r['Show Header Columns'] = r['Show Header Columns'] ? 'TRUE' : 'FALSE';
@@ -1229,17 +1229,17 @@ import {PMAService} from '../services/pma.service.interface';
 
     async createSheet(sheetName: string) {
         // Create sheet if it does not exist
-    
-        var sheet = null;
+
+        const sheet = null;
 
         try {
             await Excel.run(async context => {
-                var dataSheet = context.workbook.worksheets.getItemOrNullObject(sheetName);
+                const dataSheet = context.workbook.worksheets.getItemOrNullObject(sheetName);
                 await context.sync();
 
                 if (dataSheet.isNullObject) {
-                    var dataSheetNew = context.workbook.worksheets.add(sheetName);
-                    dataSheetNew.load("name, position");
+                    const dataSheetNew = context.workbook.worksheets.add(sheetName);
+                    dataSheetNew.load('name, position');
                     await context.sync();
                 }
             });
@@ -1252,12 +1252,12 @@ import {PMAService} from '../services/pma.service.interface';
 
     async deleteSheet(sheetName: string) {
         // Delete sheet if it exist
-    
-        var sheet = null;
+
+        const sheet = null;
 
         try {
             await Excel.run(async context => {
-                var dataSheet = context.workbook.worksheets.getItemOrNullObject(sheetName);
+                const dataSheet = context.workbook.worksheets.getItemOrNullObject(sheetName);
                 await context.sync();
 
                 if (!dataSheet.isNullObject) {
@@ -1303,11 +1303,11 @@ import {PMAService} from '../services/pma.service.interface';
             await Excel.run(async context => {
                 // Get sheets
 
-                var sheets = context.workbook.worksheets;
-                sheets.load("items/name");
+                const sheets = context.workbook.worksheets;
+                sheets.load('items/name');
                 await context.sync();
 
-                sheets.items.forEach(function (sheet) {
+                sheets.items.forEach(function(sheet) {
                     console.log(sheet.name);
                 });
             });
@@ -1318,17 +1318,17 @@ import {PMAService} from '../services/pma.service.interface';
 
         // Test get report sheet
 
-        var sheet = await this.getReportsSheet();
+        const sheet = await this.getReportsSheet();
         console.log(sheet);
 
         // Test get reports
 
-        var reports = await this.getReportsList();
+        const reports = await this.getReportsList();
         console.log(reports);
-        
+
         // Test set reports
 
-        await this.setReports(reports);       
+        await this.setReports(reports);
 
         // Test add report
 
@@ -1340,11 +1340,11 @@ import {PMAService} from '../services/pma.service.interface';
             'LythOlpWZHzQFv6XPeRV',
             'facebook-1580411788887233',
             {
-                "currency": "",
-                "account": "act_776524575746118",
-                "action_attribution_windows": ""
+                currency: '',
+                account: 'act_776524575746118',
+                action_attribution_windows: ''
             },
-            ['date','impressions','spend','reach'],
+            ['date', 'impressions', 'spend', 'reach'],
             [],
             {
               behaviorIncludeExclude: 'include',
@@ -1352,8 +1352,8 @@ import {PMAService} from '../services/pma.service.interface';
               conditions: []
             },
             {
-                start: new Date(2020,3,3),
-                end: new Date(2020,3,5),
+                start: new Date(2020, 3, 3),
+                end: new Date(2020, 3, 5),
                 predefinedRangeName: 'Last month',
                 isIncludeToday: true
             },

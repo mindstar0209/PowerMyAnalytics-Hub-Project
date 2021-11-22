@@ -18,9 +18,9 @@ export class ScheduleComponent implements OnInit {
 
   // Refresh schedule
 
-  refreshPeriod: string = '';
-  refreshPeriodValue: string = '0';
-  refreshHour: string = '0';
+  refreshPeriod = '';
+  refreshPeriodValue = '0';
+  refreshHour = '0';
 
   // Email configuration
 
@@ -137,49 +137,49 @@ export class ScheduleComponent implements OnInit {
 
     // Enable hourly refresh for specific billing plans
 
-    let refreshPeriod = this.refreshPeriods.find(p => p.id === 'hour');
+    const refreshPeriod = this.refreshPeriods.find(p => p.id === 'hour');
     refreshPeriod.disabled = this.planCode.indexOf('AGEN') === -1;
   }
 
   parseSchedule(): void {
       // Parse schedule: (none,month=1,week=0,day,hour):13
-  
+
       this.refreshPeriod = 'week';
       this.refreshPeriodValue = '1';
       this.refreshHour = '7';
 
-      //console.log('parseSchedule():', this.scheduleFormatted);
-      let scheduleParts = this.scheduleFormatted.split(':');
-      let recurrance = scheduleParts[0];
+      // console.log('parseSchedule():', this.scheduleFormatted);
+      const scheduleParts = this.scheduleFormatted.split(':');
+      const recurrance = scheduleParts[0];
 
       if (scheduleParts.length > 1) {
         this.refreshHour = scheduleParts[1];
       }
-      
-      let recurranceParts = recurrance.split('=');
+
+      const recurranceParts = recurrance.split('=');
       this.refreshPeriod = recurranceParts[0];
 
       if (recurranceParts.length > 1) {
           this.refreshPeriodValue = recurranceParts[1];
       }
   }
-  
+
   refreshSetPeriod(period: string) {
     if (period === 'none') {
       // Disable options if no schedule is set
-      this.form.controls['isEmail'].setValue(false);
-      this.form.controls['isEmailOnError'].setValue(false);
+      this.form.controls.isEmail.setValue(false);
+      this.form.controls.isEmailOnError.setValue(false);
     }
   }
 
   refreshSetPeriodValue(periodValue: string) {
-    //console.log('refreshSetPeriodValue:', periodValue);
+    // console.log('refreshSetPeriodValue:', periodValue);
   }
 
   refreshSetHour(hour: string) {
-    //console.log('refreshSetHour:', hour);
+    // console.log('refreshSetHour:', hour);
   }
-  
+
   emailValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
     const isEmail = control.get('isEmail');
     const isEmailOnError = control.get('isEmailOnError');
@@ -195,13 +195,13 @@ export class ScheduleComponent implements OnInit {
     }
 
     return null;
-  };
+  }
 
   save() {
     // Schedule
     let scheduleFormattedNew = this.refreshPeriod;
-    
-    if (this.refreshPeriod == 'month' || this.refreshPeriod == 'week') {
+
+    if (this.refreshPeriod === 'month' || this.refreshPeriod === 'week') {
       scheduleFormattedNew = scheduleFormattedNew + '=' + this.refreshPeriodValue;
     }
 
@@ -210,7 +210,7 @@ export class ScheduleComponent implements OnInit {
     // Email configuration
 
     const emailConfigNew = this.form.value as EmailConfig;
-    
+
     // Save
 
     const settings = {

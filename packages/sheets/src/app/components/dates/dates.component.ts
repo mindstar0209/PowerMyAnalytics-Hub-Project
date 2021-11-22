@@ -25,16 +25,16 @@ export class DatesComponent {
   endDisabled = true;
 
   predefinedRange: PredefinedRange;
-  predefinedRangeName: string = 'Custom';
-  
-  isIncludeTodayVisible: boolean = false;
-  isIncludeToday: boolean = false; // Default is false
+  predefinedRangeName = 'Custom';
+
+  isIncludeTodayVisible = false;
+  isIncludeToday = false; // Default is false
   islastXPeriods = false;
   lastXPeriodsName = 'days';
   lastXPeriods = '1';
 
   template: TemplateStateModel;
-  
+
   constructor(private store: Store, private dialog: MatDialog, public datesService: DatesService) {
     this.dateRange$.subscribe(dateRange => {
       if (dateRange) {
@@ -64,7 +64,7 @@ export class DatesComponent {
         }
 
         this.predefinedRangeName = rangeName;
-        this.predefinedRange = datesService.ranges.find(r => r.title == rangeName);
+        this.predefinedRange = datesService.ranges.find(r => r.title === rangeName);
 
         this.setCalendarDisabled(this.predefinedRangeName);
         this.setOptionIncludeTodayVisibility(this.predefinedRange);
@@ -81,31 +81,31 @@ export class DatesComponent {
     this.predefinedRangeName = predefinedRange.title;
     this.islastXPeriods = false;
     this.lastXPeriods = '1';
-    //console.log('Selected date range:', this.predefinedRangeName);
+    // console.log('Selected date range:', this.predefinedRangeName);
 
     // Update dates
-    if (predefinedRange.title == 'Custom start to date') {
+    if (predefinedRange.title === 'Custom start to date') {
       this.endDate = new Date(predefinedRange.endDate);
     }
-    else if (predefinedRange.title == 'Custom start to yesterday') {
+    else if (predefinedRange.title === 'Custom start to yesterday') {
       this.endDate = new Date(predefinedRange.endDate);
     }
-    else if (predefinedRange.title == 'Last X days') {
+    else if (predefinedRange.title === 'Last X days') {
       this.setLastXPeriods('days');
       this.lastXPeriodsName = 'days';
       this.islastXPeriods = true;
     }
-    else if (predefinedRange.title == 'Last X weeks (Sun-Sat)') {
+    else if (predefinedRange.title === 'Last X weeks (Sun-Sat)') {
       this.setLastXPeriods('weeks', true);
       this.lastXPeriodsName = 'weeks';
       this.islastXPeriods = true;
     }
-    else if (predefinedRange.title == 'Last X weeks (Mon-Sun)') {
+    else if (predefinedRange.title === 'Last X weeks (Mon-Sun)') {
       this.setLastXPeriods('weeks', false);
       this.lastXPeriodsName = 'weeks';
       this.islastXPeriods = true;
     }
-    else if (predefinedRange.title == 'Last X months') {
+    else if (predefinedRange.title === 'Last X months') {
       this.setLastXPeriods('months');
       this.lastXPeriodsName = 'months';
       this.islastXPeriods = true;
@@ -146,7 +146,7 @@ export class DatesComponent {
       this.isIncludeTodayVisible = false;
     }
   }
-  
+
   setCalendarDisabled(predefinedRangeName: string) {
     // The input element on the date-pickers should be disabled to prevent users from typing dates
     // Also disable the mat-datepicker-toggle control depending on the selection of pre-defined range
@@ -155,10 +155,10 @@ export class DatesComponent {
     this.startDisabled = true;
     this.endDisabled = true;
 
-    if (predefinedRangeName == 'Custom start to date' || predefinedRangeName == 'Custom start to yesterday') {
+    if (predefinedRangeName === 'Custom start to date' || predefinedRangeName === 'Custom start to yesterday') {
       this.startDisabled = false;
     }
-    else if (predefinedRangeName == 'Custom') {
+    else if (predefinedRangeName === 'Custom') {
       this.startDisabled = false;
       this.endDisabled = false;
     }
@@ -170,7 +170,7 @@ export class DatesComponent {
   }
 
   setLastXPeriods(period: string, isSunSat: boolean = true) {
-    //console.log('setLastXPeriods', period, isSunSat);
+    // console.log('setLastXPeriods', period, isSunSat);
     const periods = Number(this.lastXPeriods);
     let range;
 
@@ -201,7 +201,7 @@ export class DatesComponent {
       if (isNaN(Number(this.lastXPeriods))) {
         return false;
       }
-      
+
       const periods = Number(this.lastXPeriods);
       if (periods < 1) {
         return false;

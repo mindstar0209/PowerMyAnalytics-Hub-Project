@@ -2,8 +2,8 @@
 
 <div *ngIf="config">
   <div class="expansion-panel-margin layout_flex_row_start layout_flex_align_items_center"
-        *ngIf="template && 
-              (template.action === 'create' || template.action === 'add') && 
+        *ngIf="template &&
+              (template.action === 'create' || template.action === 'add') &&
               !template.isSingleConnector && template.templateReportIndex >= 0">
     <span class="font-14">Account for&nbsp;&nbsp;</span>
     <span class="font-bold font-16">{{template.templateReports[template.templateReportIndex].connector.title}}</span>
@@ -36,9 +36,9 @@
           </mat-select-trigger>
 
           <!-- Provide option to select/unselect all when there are many options -->
-          <mat-option *ngIf="row.options.length > 3 && (!value[row.name] || value[row.name]?.length == 0)" (click)="toggleAllSelection(row)" [value]="''">-- Select All --</mat-option>
+          <mat-option *ngIf="row.options.length > 3 && (!value[row.name] || value[row.name]?.length === 0)" (click)="toggleAllSelection(row)" [value]="''">-- Select All --</mat-option>
           <mat-option *ngIf="row.options.length > 3 && value[row.name]?.length > 0" (click)="toggleAllSelection(row)" [value]="''">-- Unselect All --</mat-option>
-          
+
           <mat-option *ngFor="let option of row.options"
                       [value]="option.value"
                       matTooltip="{{option.label}}">{{option.label}}</mat-option>
@@ -46,7 +46,7 @@
       </mat-form-field>
 
       <!-- The primary multiple-select control will have the ability to search (for account selection) -->
-      <mat-form-field *ngIf="row.name == selectMultipleConfigName">
+      <mat-form-field *ngIf="row.name === selectMultipleConfigName">
         <mat-label>{{row.displayName}}</mat-label>
 
           <mat-select (openedChange)="openedChange($event)" placeholder="Select" [formControl]="selectMultipleControl" multiple>
@@ -67,21 +67,21 @@
                   <button *ngIf="!search.value" matSuffix mat-icon-button aria-label="Search" [disableRipple]="true">
                     <mat-icon>search</mat-icon>
                   </button>
-                  
+
                   <button *ngIf="search.value" matSuffix mat-icon-button aria-label="Clear" [disableRipple]="true" (click)="clearSearch($event)">
                     <mat-icon>close</mat-icon>
                   </button>
                 </mat-form-field>
               </mat-optgroup>
 
-              <mat-optgroup *ngIf="(selectMultipleOptionsFiltered | async).length == 0">
+              <mat-optgroup *ngIf="(selectMultipleOptionsFiltered | async).length === 0">
                 <div>No results found</div>
               </mat-optgroup>
 
               <!-- Provide options to select/unselect all when there are many options -->
-              <mat-option *ngIf="selectMultipleControlSearch.value == '' && selectMultipleControl.value && selectMultipleControl.value.length == 0" (click)="toggleAllSelectionPrimary()" [value]="''">-- Select All --</mat-option>
-              <mat-option *ngIf="selectMultipleControlSearch.value == '' && selectMultipleControl.value && selectMultipleControl.value.length > 0 && selectMultipleControl.value[0] != ''" (click)="toggleAllSelectionPrimary()" [value]="''">-- Unselect All --</mat-option>
-          
+              <mat-option *ngIf="selectMultipleControlSearch.value === '' && selectMultipleControl.value && selectMultipleControl.value.length === 0" (click)="toggleAllSelectionPrimary()" [value]="''">-- Select All --</mat-option>
+              <mat-option *ngIf="selectMultipleControlSearch.value === '' && selectMultipleControl.value && selectMultipleControl.value.length > 0 && selectMultipleControl.value[0] != ''" (click)="toggleAllSelectionPrimary()" [value]="''">-- Unselect All --</mat-option>
+
               <mat-option
                 *ngFor="let option of selectMultipleOptionsFiltered | async"
                 [value]="option.value"

@@ -33,7 +33,7 @@
   </button>
 </div>
 
-<div *ngIf="isEditing && isEditingIndex == -1" class="font-bold">Add condition:</div>
+<div *ngIf="isEditing && isEditingIndex === -1" class="font-bold">Add condition:</div>
 <div *ngIf="isEditing && isEditingIndex !== -1" class="font-bold">Edit condition:</div>
 
 <mat-list *ngIf="!isEditing && conditions.length > 0" class="filter-list">
@@ -47,7 +47,7 @@
                 <mat-icon [matMenuTriggerFor]="menuFilter" class="cursor-pointer">more_vert</mat-icon>
                 <mat-menu #menuFilter="matMenu">
                     <button mat-menu-item (click)="editFilter(filter, i)"><mat-icon>edit</mat-icon>&nbsp;Edit</button>
-                    <button mat-menu-item (click)="deleteFilter(i)"><mat-icon>delete</mat-icon>&nbsp;Delete</button>  
+                    <button mat-menu-item (click)="deleteFilter(i)"><mat-icon>delete</mat-icon>&nbsp;Delete</button>
                 </mat-menu>
             </div>
         </div>
@@ -73,9 +73,9 @@
               [removable]="true"
               (removed)="removeFieldSelected(field)" selected
               [style.color]="'white'"
-              [style.background-color]="field.type == 'NUMBER' || field.type == 'CURRENCY' || field.type == 'PERCENT' ? '#d3742c90' : '#008ccb90'"
+              [style.background-color]="field.type === 'NUMBER' || field.type === 'CURRENCY' || field.type === 'PERCENT' ? '#d3742c90' : '#008ccb90'"
               matTooltip="{{field.label}} &#13;&#13; {{field.description}}">
-      
+
               {{field.label}}
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
@@ -116,7 +116,7 @@
         </mat-form-field>
 
         <!-- Condition comparison value is a date -->
-        <mat-form-field *ngIf="conditionEditing.field.type == 'YEAR_MONTH_DAY'">
+        <mat-form-field *ngIf="conditionEditing.field.type === 'YEAR_MONTH_DAY'">
           <mat-label>Comparison Date</mat-label>
           <input matInput formControlName="filterComparisonValueDate" [matDatepicker]="datePicker"/>
           <mat-datepicker-toggle matSuffix [for]="datePicker" [disabled]="false"></mat-datepicker-toggle>
@@ -139,11 +139,11 @@
 
 <br/>
 <div class="layout_flex_row_start">
-  <button mat-raised-button *ngIf="!template || template.action == 'none'" (click)="setFilters()" [disabled]="!isValid()" class="width-160">
+  <button mat-raised-button *ngIf="!template || template.action === 'none'" (click)="setFilters()" [disabled]="!isValid()" class="width-160">
     Set Conditions
   </button>
 
   <!-- When editing a template report this is the last step -->
-  <button mat-raised-button *ngIf="template && template.action == 'edit'" (click)="setFilters()" [disabled]="!isValid()" class="width-200">Set Conditions and Finish
+  <button mat-raised-button *ngIf="template && template.action === 'edit'" (click)="setFilters()" [disabled]="!isValid()" class="width-200">Set Conditions and Finish
   </button>
 </div>

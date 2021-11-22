@@ -36,18 +36,18 @@ export class AccountComponent implements OnInit {
     this.accountId$.subscribe((accountId) => this.accountId = accountId);
 
     // Sort accounts
-    
+
     this.accounts$.subscribe((accountsRaw: any[] | null) => {
       // Sort on a mutable copy of the state object
       // NOTE: The accounts observable may an object instead of an array when there is an error
-      
-      if (accountsRaw != null && Array.isArray(accountsRaw)) { 
+
+      if (accountsRaw !== null && Array.isArray(accountsRaw)) {
         this.accountsSorted = accountsRaw.slice().sort((a, b) => a.displayName < b.displayName ? -1 : a.displayName > b.displayName ? 1 : 0);
       }
 
       if (this.template && this.template.templateReportIndex > -1) {
         this.store.dispatch(new SetTemplateApiDataAccountAction(this.accountsSorted));
-        //console.log('Template set apiData accounts:', this.template.templateReportIndex);
+        // console.log('Template set apiData accounts:', this.template.templateReportIndex);
       }
     });
 
@@ -60,7 +60,7 @@ export class AccountComponent implements OnInit {
     this.connector$.pipe(
       filter(Boolean),
       tap((connector: string) => this.provider = connector.split('_')[0])
-    ).subscribe()
+    ).subscribe();
   }
 
   setOrganization(organizationId: string) {
@@ -86,13 +86,13 @@ export class AccountComponent implements OnInit {
   accountLabel(account) {
     let label = account.displayName;
     if (account.email) {
-      label += ` (${account.email})`
+      label += ` (${account.email})`;
     }
 
     return label;
   }
 
   connectorImage(logoName: string) {
-    return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.png`
+    return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.png`;
   }
 }

@@ -10,13 +10,13 @@ if (environment.production) {
   enableProdMode();
 }
 
-if (environment.platform == 'sheets' || environment.platform == 'hub') {
+if (environment.platform === 'sheets' || environment.platform === 'hub') {
   // Bootstrap AppModule
 
   platformBrowserDynamic().bootstrapModule(AppModule)
     .catch(err => console.error(err));
 }
-else if (environment.platform == 'excel') {
+else if (environment.platform === 'excel') {
   // Initialize office first
 
   Office.initialize = reason => {

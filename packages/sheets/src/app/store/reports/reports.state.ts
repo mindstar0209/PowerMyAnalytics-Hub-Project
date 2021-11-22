@@ -6,7 +6,7 @@ export type ReportTab = 'connectors' | 'account' | 'dateRange' | 'config' | 'fie
 export interface ReportModel {
   activeTab: ReportTab;
   connector: any;
-  connectorApiType: string,
+  connectorApiType: string;
   organizationId: string;
   accountId: string;
   dateRange: { start: Date, end: Date, isIncludeToday: boolean, predefinedRangeName: string };

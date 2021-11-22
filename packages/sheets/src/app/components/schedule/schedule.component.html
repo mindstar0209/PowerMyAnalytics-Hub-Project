@@ -16,14 +16,14 @@
         </mat-select>
     </mat-form-field>
 
-    <mat-form-field *ngIf="refreshPeriod == 'month'">
+    <mat-form-field *ngIf="refreshPeriod === 'month'">
         <mat-label>Refresh on</mat-label>
         <mat-select [(ngModel)]="refreshPeriodValue" (selectionChange)="refreshSetPeriodValue($event.value)">
             <mat-option *ngFor="let month of refreshMonthDays" [value]="month.id">{{month.name}}</mat-option>
         </mat-select>
     </mat-form-field>
 
-    <mat-form-field *ngIf="refreshPeriod == 'week'">
+    <mat-form-field *ngIf="refreshPeriod === 'week'">
         <mat-label>Refresh on</mat-label>
         <mat-select [(ngModel)]="refreshPeriodValue" (selectionChange)="refreshSetPeriodValue($event.value)">
             <mat-option *ngFor="let week of refreshWeekDays" [value]="week.id">{{week.name}}</mat-option>
@@ -43,7 +43,7 @@
 
   <!-- Email configuration -->
   <form id="form" [formGroup]="form" (ngSubmit)="save()">
-  
+
     <!-- Email alerts -->
     <div class="pane-group">
       <mat-checkbox formControlName="isEmailOnError" labelPosition="after" class="font-14">Send email alert on report error</mat-checkbox>
@@ -64,7 +64,7 @@
     <!-- Email reports -->
     <div class="pane-group">
       <mat-checkbox formControlName="isEmail" labelPosition="after" class="font-14">Send email with reports</mat-checkbox>
-      
+
       <ng-container *ngIf="form.get('isEmail').value">
         <br/><br/>
         <mat-form-field>
@@ -104,10 +104,10 @@
 
         <br/><br/>
         <mat-checkbox formControlName="attachmentOptionSheetLink" labelPosition="after" class="font-14">Include spreadsheet link</mat-checkbox><br/>
-        <mat-checkbox *ngIf="form.get('attachmentType').value == 'pdf'" formControlName="attachmentOptionPortrait" labelPosition="after" class="font-14">Portrait orientation</mat-checkbox><br/>
-        <mat-checkbox *ngIf="form.get('attachmentType').value == 'pdf'" formControlName="attachmentOptionFitWidth" labelPosition="after" class="font-14">Fit to page width</mat-checkbox><br/>
-        <!-- Grid lines option doesn't work 
-        <mat-checkbox *ngIf="form.get('attachmentType').value == 'pdf'" formControlName="attachmentOptionGridLines" labelPosition="after" class="font-14">Grid lines</mat-checkbox><br/>-->
+        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionPortrait" labelPosition="after" class="font-14">Portrait orientation</mat-checkbox><br/>
+        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionFitWidth" labelPosition="after" class="font-14">Fit to page width</mat-checkbox><br/>
+        <!-- Grid lines option doesn't work
+        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionGridLines" labelPosition="after" class="font-14">Grid lines</mat-checkbox><br/>-->
 
         <div class="layout_flex_row_end">
           <a *ngIf="!isShowAdvanced" (click)="isShowAdvanced = !isShowAdvanced" class="color-blue font-14 cursor-pointer">Show advanced</a>
@@ -159,7 +159,7 @@
   </form>
 
   <!-- Test on save -->
-  
+
   <div *ngIf="form.get('isEmail').value" class="test-email">
     <br/>
     <mat-checkbox [(ngModel)]="isEmailTest" labelPosition="after" class="font-14">Send test email</mat-checkbox>

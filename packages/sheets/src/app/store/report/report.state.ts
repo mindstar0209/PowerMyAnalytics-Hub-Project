@@ -50,7 +50,7 @@ export class ReportState {
 
   apiData: APIDataModel;
   template: TemplateStateModel;
-  
+
   constructor(
     private pmaService: PMAService,
     private reportsService: ReportsService,
@@ -94,7 +94,7 @@ export class ReportState {
       organizationId,
       accountId: null
     });
-    
+
     const {connector} = getState();
     return dispatch(new GetOrganizationAccountsAction(organizationId, connector));
   }
@@ -112,7 +112,7 @@ export class ReportState {
         // Next connector in template
 
         const connectorNext = this.template.templateReports[indexNext].connector;
-        //console.log('Template next connector (no account):', connectorNext);
+        // console.log('Template next connector (no account):', connectorNext);
 
         dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
         dispatch(new SetConnectorAction(connectorNext));
@@ -120,7 +120,7 @@ export class ReportState {
       else {
         // Commpleted all connectors in template, finally get date range to complete the template
 
-        //console.log('Template config completed for all connectors');
+        // console.log('Template config completed for all connectors');
 
         patchState({
           activeTab: 'dateRange',
@@ -143,7 +143,7 @@ export class ReportState {
   @Action(SetConfigAction)
   setConfig({getState, patchState, dispatch}: StateContext<ReportModel>, {config}: SetConfigAction) {
     const {connector, organizationId, accountId} = getState();
-    
+
     // When using a template, advance to the next connector in template
 
     if (this.template.action === 'create' || this.template.action === 'add') {
@@ -160,24 +160,24 @@ export class ReportState {
             console.log('Template SetTemplateNextConnector (error):', error);
           },
           complete: () => {
-            //console.log('Template SetTemplateNextConnector (completed)');
+            // console.log('Template SetTemplateNextConnector (completed)');
 
             if (this.template.isCompletedConfig) {
               // Commpleted all connectors in template, finally get date range to complete the template
-      
-              //console.log('Template config completed for all connectors');
-      
+
+              // console.log('Template config completed for all connectors');
+
               patchState({
                 activeTab: 'dateRange',
               });
             } else {
               // Next connector in template
-      
+
               const connectorNext = this.template.templateReports[this.template.templateReportIndex].connector;
-              //console.log('Template next connector:', connectorNext);
-      
+              // console.log('Template next connector:', connectorNext);
+
               dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
-              //console.log('Template next connector (cleared report):');
+              // console.log('Template next connector (cleared report):');
               dispatch(new SetConnectorAction(connectorNext));
             }
           }
@@ -200,13 +200,13 @@ export class ReportState {
         if (apiDataConfig) {
           const accountsValid = [];
           const accountsInvalid = [];
-          //console.log('Validate report accounts:', configKeyAccount, apiDataConfig);
+          // console.log('Validate report accounts:', configKeyAccount, apiDataConfig);
 
           if (Array.isArray(config[configKeyAccount])) {
             config[configKeyAccount].forEach(accountId => {
               // Verify the report account is still a valid option
               const optionValid = apiDataConfig.options.find(o => o.value === accountId);
-              //console.log('Validate report accounts (check account):', accountId, optionValid);
+              // console.log('Validate report accounts (check account):', accountId, optionValid);
 
               if (optionValid) {
                 accountsValid.push(accountId);
@@ -220,7 +220,7 @@ export class ReportState {
             // Use only the valid accounts
             config[configKeyAccount] = accountsValid;
             reportEditedMessage = 'The following accounts were removed from the report because they are no longer available: ' + accountsInvalid.join(', ');
-            //console.log('Validate report accounts (invalid account found), will use accounts:', accountsValid, config);
+            // console.log('Validate report accounts (invalid account found), will use accounts:', accountsValid, config);
           }
         }
       }
@@ -230,7 +230,7 @@ export class ReportState {
         config,
         reportEditedMessage
       });
-    
+
       const {connector, connectorApiType} = getState();
       this.trackingService.log('config', connector);
 
@@ -258,7 +258,7 @@ export class ReportState {
 
       const connectorIndex = this.template.templateReportIndex;
       const connectorNext = this.template.templateReports[connectorIndex].connector;
-      
+
       dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
       dispatch(new SetConnectorAction(connectorNext));
     }
@@ -266,7 +266,7 @@ export class ReportState {
 
   @Action(SetDateRangeAction)
   setDateRange({getState, patchState}: StateContext<ReportModel>, {startDate, endDate, isIncludeToday, predefinedRangeName}: SetDateRangeAction) {
-    patchState({dateRange: {start: startDate, end: endDate, isIncludeToday: isIncludeToday, predefinedRangeName: predefinedRangeName}});
+    patchState({dateRange: {start: startDate, end: endDate, isIncludeToday, predefinedRangeName}});
 
     const {connector} = getState();
     this.trackingService.log('dates', connector);
@@ -288,7 +288,7 @@ export class ReportState {
 
     if (options && fields.indexOf(options.orderBy) === -1) {
       return dispatch(new SetOptionsAction(options.limit, fields[0], options.descending, options.showHeader, options.showHeaderColumns, options.showAllTimeValues));
-    } 
+    }
   }
 
   @Action(SetFieldNames)
@@ -301,7 +301,7 @@ export class ReportState {
   @Action(SetFiltersAction)
   setFilters({getState, patchState, dispatch}: StateContext<ReportModel>, {filters}: SetFiltersAction) {
     patchState({
-      //activeTab: 'options',
+      // activeTab: 'options',
       filters
     });
   }
@@ -322,10 +322,10 @@ export class ReportState {
 
     // Validate report
 
-    //console.log('Validating new report with fields count:', fields.length);
+    // console.log('Validating new report with fields count:', fields.length);
 
     const messageValidation = await this.reportsService.validateReportCreate(fields.length);
-    if (messageValidation != '') {
+    if (messageValidation !== '') {
       this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
       return;
     }
@@ -342,7 +342,7 @@ export class ReportState {
         const reportId = this.pmaService.getGuidReportId();
 
         // Get report data and add it to the current sheet
-        //console.log('Adding report data:', sheetName, cellName, reportId);
+        // console.log('Adding report data:', sheetName, cellName, reportId);
         const result = await this.pmaService.addReportData(
           reportId, sheetName, cellName, options.showHeader,
           connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options);
@@ -352,7 +352,7 @@ export class ReportState {
           false, apiData, null, null,
           connector, organizationId, accountId, config, fields, options.orderBy, filters);
 
-        //console.log('Adding report config:', reportId, sheetName, cellName);
+        // console.log('Adding report config:', reportId, sheetName, cellName);
         await this.reportsService.addReport(
           reportId, name,
           sheetName, this.pmaService.spreadsheetGetRangeComponent(rangeSelected, 'start') as string,
@@ -361,9 +361,9 @@ export class ReportState {
         await this.reportsService.refreshReportsList(); // Need to update this.reportList after adding a report
         await this.reportsService.updateReportResult(
           reportId,
-          result.executionId ? result.executionId : ' ', 
+          result.executionId ? result.executionId : ' ',
           result.isError ? result.message : ' ');
-          
+
         // Report was added
 
         let resultMessage = result.message;
@@ -393,9 +393,9 @@ export class ReportState {
 
     // Validate report
 
-    //console.log('Validating updated report:', sheet, cell, id, fields.length);
-    //console.log('Validating updated report (fieldNames):', fieldNames);
-    
+    // console.log('Validating updated report:', sheet, cell, id, fields.length);
+    // console.log('Validating updated report (fieldNames):', fieldNames);
+
     const reportAddress = sheet + '!'  + cell;
     const messageValidation = await this.reportsService.validateReportUpdate(id, reportAddress, fields.length);
 
@@ -411,8 +411,8 @@ export class ReportState {
 
       try {
         // Get report data and add it to the sheet
-        const templateId = this.template.action === 'edit'? this.template.templateId : ' ';
-        //console.log('Updating report:', id, templateId, sheet, cell, options, dateRange, filters);
+        const templateId = this.template.action === 'edit' ? this.template.templateId : ' ';
+        // console.log('Updating report:', id, templateId, sheet, cell, options, dateRange, filters);
         const result = await this.pmaService.addReportData(
           id, sheet, cell, options.showHeader,
           connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options);
@@ -421,18 +421,18 @@ export class ReportState {
         const friendly = this.reportsService.getReportFriendly(
           false, apiData, null, null,
           connector, organizationId, accountId, config, fields, options.orderBy, filters);
-        
-        //console.log('Updating report config:', id, sheet, cell, friendly);
+
+        // console.log('Updating report config:', id, sheet, cell, friendly);
         await this.reportsService.updateReport(
           id, name,
           sheet, cell,
           connector, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options, friendly, templateId);
-        
+
         await this.reportsService.updateReportResult(
           id,
-          result.executionId ? result.executionId : ' ', 
+          result.executionId ? result.executionId : ' ',
           result.isError ? result.message : ' ');
-        
+
         // Report was updated
 
         let resultMessage = result.message;
@@ -458,7 +458,7 @@ export class ReportState {
 
         setTimeout(() => {
           this.snackbar.open(message, 'Close', {verticalPosition: 'top'});
-        }, 500); 
+        }, 500);
       } finally {
         dialogRef.close();
       }
@@ -497,7 +497,7 @@ export class ReportState {
       connector: 'amazonmws',
       organizationId: 'LythOlpWZHzQFv6XPeRV',
       accountId: 'amazonmws-A21J0N0ZYP0SZ9',
-      dateRange: { 
+      dateRange: {
         start: new Date(2020,4,11),
         end: new Date(2020,5,8)
       },
@@ -513,9 +513,9 @@ export class ReportState {
       connector: 'facebook_ads',
       organizationId: 'LythOlpWZHzQFv6XPeRV',
       accountId: 'facebook-1580411788887233',
-      dateRange: { 
-        start: new Date(2020,6,27),
-        end: new Date(2020,7,23),
+      dateRange: {
+        start: new Date(2020, 6, 27),
+        end: new Date(2020, 7, 23),
         isIncludeToday: true,
         predefinedRangeName: 'Last month'
       },
@@ -578,7 +578,7 @@ export class SubTitlesState {
   }
 
   shouldShowSubtitle(): boolean {
-    return !this.template || 
+    return !this.template ||
             (this.template.action === 'none' || this.template.action === 'edit') ||
             (this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add'));
   }
@@ -597,7 +597,7 @@ export class SubTitlesState {
       const accounts = this.store.snapshot().data.accounts;
       const account = accounts.find(a => a.id === accountId);
       const accountName: string = account ? account.displayName : '';
-      
+
       patchState({account: accountName});
     }
   }
@@ -631,9 +631,9 @@ export class SubTitlesState {
             if (option) {
               label = option.label;
             }
-            
+
             if (config[field.name].length > 1) {
-              //label = label + ' + ' + (config[field.name].length - 1).toString() + ' options'; // Show first option plus count of remaining options
+              // label = label + ' + ' + (config[field.name].length - 1).toString() + ' options'; // Show first option plus count of remaining options
               label = (config[field.name].length).toString() + ' options'; // Show count of options only
             }
           }
@@ -641,8 +641,8 @@ export class SubTitlesState {
       }
     }
 
-    //console.log('Subtitles SetConfigAction:', fields, field, option, label, config[field.name].length);
-    
+    // console.log('Subtitles SetConfigAction:', fields, field, option, label, config[field.name].length);
+
     if (this.shouldShowSubtitle()) {
       patchState({config: label});
     }
@@ -652,19 +652,19 @@ export class SubTitlesState {
   @Action(SetDateRangeAction)
   setDateRange({getState, patchState}: StateContext<SubTitlesModel>, {startDate, endDate, isIncludeToday, predefinedRangeName}: SetDateRangeAction) {
     // Show name of predefined range when using one
-    
+
     let datesTitle = predefinedRangeName;
 
-    if (datesTitle == 'Custom') {
-      if (this.pmaService.getStringFromDate(startDate).substr(0,4) == this.pmaService.getStringFromDate(endDate).substr(0,4)) {
+    if (datesTitle === 'Custom') {
+      if (this.pmaService.getStringFromDate(startDate).substr(0, 4) === this.pmaService.getStringFromDate(endDate).substr(0, 4)) {
         // Exclude year when start and end are in the same year
         datesTitle =
-          this.pmaService.getStringFromDate(startDate).substr(5,5) +' to ' +
-          this.pmaService.getStringFromDate(endDate).substr(5,5);
+          this.pmaService.getStringFromDate(startDate).substr(5, 5) + ' to ' +
+          this.pmaService.getStringFromDate(endDate).substr(5, 5);
       }
       else {
         datesTitle =
-          this.pmaService.getStringFromDate(startDate) +' to ' +
+          this.pmaService.getStringFromDate(startDate) + ' to ' +
           this.pmaService.getStringFromDate(endDate);
       }
     }
@@ -672,7 +672,7 @@ export class SubTitlesState {
       const parts = datesTitle.split(':');
       datesTitle = parts[0].replace('X', parts[1]);
     }
-    
+
     patchState({dateRange: datesTitle});
   }
 
@@ -696,7 +696,7 @@ export class SubTitlesState {
   @Action(SetFiltersAction)
   setFilters({getState, patchState}: StateContext<SubTitlesModel>, {filters}: SetFiltersAction) {
     const filtersCount = filters.conditions ? filters.conditions.length : 0;
-    const filtersTitle = filtersCount == 1 ? '1 filter condition' : filtersCount == 0 ? 'No filter conditions' : filtersCount.toString() + ' filter conditions';
+    const filtersTitle = filtersCount === 1 ? '1 filter condition' : filtersCount === 0 ? 'No filter conditions' : filtersCount.toString() + ' filter conditions';
     patchState({filters: filtersTitle});
   }
 

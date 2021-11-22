@@ -9,7 +9,7 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
     providedIn: 'root'
   })
   export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
-    
+
     constructor(public pmaService: PMAService) {
         super(pmaService);
         this.initialize();
@@ -26,7 +26,7 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
 
         let reports: Report[] = [];
 
-        let reportsStorage = localStorage.getItem('pma-reports');
+        const reportsStorage = localStorage.getItem('pma-reports');
         if (reportsStorage) {
             reports = JSON.parse(reportsStorage);
         }
@@ -34,64 +34,64 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
         // Ensure newer report properties are defined
 
         reports.forEach(obj => {
-            if (obj['Name'] == undefined) {
-                obj['Name'] = 'Unnamed';
+            if (obj.Name === undefined) {
+                obj.Name = 'Unnamed';
             }
 
-            if (obj['Field Names'] == undefined) {
+            if (obj['Field Names'] === undefined) {
                 obj['Field Names'] = [];
             }
 
-            if (obj['Configuration'] == undefined) {
-                obj['Configuration'] = {};
-            }
-   
-            if (obj['Filters'] == undefined) {
-                obj['Filters'] = { behaviorIncludeExclude: 'include', behaviorAndOr: 'and', conditions: []};
+            if (obj.Configuration === undefined) {
+                obj.Configuration = {};
             }
 
-            if (obj['Limit'] == undefined) {
-                obj['Limit'] = 100;
+            if (obj.Filters === undefined) {
+                obj.Filters = { behaviorIncludeExclude: 'include', behaviorAndOr: 'and', conditions: []};
             }
 
-            if (obj['Include Today'] == undefined) {
+            if (obj.Limit === undefined) {
+                obj.Limit = 100;
+            }
+
+            if (obj['Include Today'] === undefined) {
                 obj['Include Today'] = false;
             }
 
-            if (obj['Date Range Name'] == undefined) {
+            if (obj['Date Range Name'] === undefined) {
                 obj['Date Range Name'] = 'Custom';
             }
 
-            if (obj['Show Header'] == undefined) {
+            if (obj['Show Header'] === undefined) {
                 obj['Show Header'] = true;
             }
 
-            if (obj['Show Header Columns'] == undefined) {
+            if (obj['Show Header Columns'] === undefined) {
                 obj['Show Header Columns'] = true;
             }
 
-            if (obj['Show All Time'] == undefined) {
+            if (obj['Show All Time'] === undefined) {
                 obj['Show All Time'] = false;
             }
 
-            if (obj['Friendly'] == undefined) {
-                obj['Friendly'] = '';
+            if (obj.Friendly === undefined) {
+                obj.Friendly = '';
             }
 
-            if (obj['Execution ID'] == undefined) {
+            if (obj['Execution ID'] === undefined) {
                 obj['Execution ID'] = ' '; // Space intended
             }
 
-            if (obj['Error'] == undefined) {
-                obj['Error'] = ' '; // Space intended
+            if (obj.Error === undefined) {
+                obj.Error = ' '; // Space intended
             }
 
-            if (obj['Template ID'] == undefined) {
+            if (obj['Template ID'] === undefined) {
                 obj['Template ID'] = ' '; // Space intended
             }
         });
-        
-        //console.log('Get reports from storage:', reports);
+
+        // console.log('Get reports from storage:', reports);
         return Promise.resolve(reports);
     }
 
@@ -102,7 +102,7 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
         try {
             const reportsJson = JSON.stringify(reports);
             localStorage.setItem('pma-reports', reportsJson);
-            //console.log('Set reports in storage as JSON:', reportsJson);
+            // console.log('Set reports in storage as JSON:', reportsJson);
         } catch (error) {
             console.log(error);
         }
@@ -112,39 +112,39 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
 
     async getSheetName() {
         // Get current worksheet name
-        let sheetName = 'hub';
+        const sheetName = 'hub';
         return sheetName;
     }
 
     async getSheetRange() {
         // Get selected range, including the sheet name
-        let rangeSelected = 'hub';
+        const rangeSelected = 'hub';
         return rangeSelected;
     }
-    
+
     async sheetExists(sheetName: string) {
         // Verify sheets with given name exists
-        let sheetExists = true;
+        const sheetExists = true;
         return sheetExists;
     }
 
     async validateReportCreate(fieldsCount: number) {
-        let validationMessage = '';
+        const validationMessage = '';
         return validationMessage;
     }
 
     async validateReportUpdate(id: string, reportAddress: string, fieldsCount: number) {
-        let validationMessage = '';
+        const validationMessage = '';
         return validationMessage;
     }
 
     async validateReportMove(id: string, reportAddress: string, fieldsCount: number) {
-      let validationMessage = '';
+      const validationMessage = '';
       return validationMessage;
     }
 
     async validateReportLocation(sheetName: string, cellName: string) {
-        let validationMessage = '';
+        const validationMessage = '';
         return validationMessage;
     }
 
@@ -162,36 +162,36 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
         };
 
         const reportUpdated = {
-            'ID': id,
-            'Name': name,
-            'Sheet': sheet,
-            'Cell': cell,
+            ID: id,
+            Name: name,
+            Sheet: sheet,
+            Cell: cell,
             'Connector ID': connector,
             'Organization ID': organizationId,
             'Account ID': accountId,
-            'Configuration': config,
-            'Fields': fields,
+            Configuration: config,
+            Fields: fields,
             'Field Names': fieldNames,
-            'Filters': filters,
+            Filters: filters,
             'Start Date': stringDateRange.start,
             'End Date': stringDateRange.end,
             'Date Range Name': dateRange.predefinedRangeName,
             'Include Today': dateRange.isIncludeToday,
             'Order By': options.orderBy,
-            'Descending': options.descending,
-            'Limit': options.limit,
+            Descending: options.descending,
+            Limit: options.limit,
             'Show Header': options.showHeader,
             'Show Header Columns': options.showHeaderColumns,
             'Show All Time':  options.showAllTimeValues,
-            'Friendly': friendly,
+            Friendly: friendly,
             'Execution ID': ' ',
-            'Error': ' ',
+            Error: ' ',
             'Template ID': templateId
         } as Report;
 
-        let reports: Report[] = await this.getReportsList();
-        
-        const index = reports.findIndex(r => r.ID == id);
+        const reports: Report[] = await this.getReportsList();
+
+        const index = reports.findIndex(r => r.ID === id);
         if (index > -1) {
             reports[index] = reportUpdated;
             await this.setReports(reports);
@@ -206,11 +206,11 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
       // Update the report execution results
 
       const reports: Report[] = await this.getReportsList();
-    
-      let report = reports.find(r => r.ID === reportId);
+
+      const report = reports.find(r => r.ID === reportId);
       if (report) {
         report['Execution ID'] = executionId;
-        report['Error'] = error;
+        report.Error = error;
 
         await this.setReports(reports);
       }
@@ -243,7 +243,7 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
     // Create and delete sheets
 
     async createSheet(sheetName: string) {
-        var sheet = null;
+        const sheet = null;
         return sheet;
     }
 
@@ -257,7 +257,7 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
         // Templates are not implemented for 'hub'
         return;
     }
-  
+
     async addTemplateMerged(sheetNameMerged: string, formulaTotals: string): Promise<void> {
         // Templates are not implemented for 'hub'
         return;

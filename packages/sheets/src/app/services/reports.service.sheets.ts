@@ -7,33 +7,33 @@ import {PMAService} from '../services/pma.service.interface';
 // Bridge to Google app script for Google Sheets add-in
 
 function scriptRunPromise(): any {
-  let gs = {};
-  let ks = Object.keys(window['google'].script.run);
+  const gs = {};
+  const ks = Object.keys(window.google.script.run);
 
   for (let i = 0; i < ks.length; i++) {
-    gs[ks[i]] = (function (k) {
-      return function () {
-        var args = arguments;
+    gs[ks[i]] = (function(k) {
+      return function() {
+        const args = arguments;
 
-        return new Promise(function (resolve, reject) {
-          window['google'].script.run
+        return new Promise(function(resolve, reject) {
+          window.google.script.run
             .withSuccessHandler((...args) => {
               console.log('Success', k, args);
-              resolve(...args)
+              resolve(...args);
             })
             .withFailureHandler((...args) => {
               console.error('Failed', k, args);
               alert(args[0].message);
-              reject(...args)
+              reject(...args);
             })
-            [k].apply(window['google'].script.run, args);
+            [k].apply(window.google.script.run, args);
 
           // Log server-side function execution
-          
+
           console.log('Running', k, args);
         });
-      }
-    })(ks[i])
+      };
+    })(ks[i]);
   }
   return gs;
 }
@@ -50,7 +50,7 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   constructor(private pmaService: PMAService) {
     super();
     this.initialize();
-    //console.log("window['google']", window['google']);
+    // console.log("window['google']", window['google']);
   }
 
   async initialize() {
@@ -58,8 +58,8 @@ export class ReportsServiceGoogleSheets extends ReportsService {
 
     // Detect changes in selected range by polling the server-side state, but allow time to load the add-in before polling for selection changes
     // NOTE: Don't do this, it is too expensive and unncessary.
-    
-    //setTimeout(this.rangeChangeEventHandler.bind(this), 1000);
+
+    // setTimeout(this.rangeChangeEventHandler.bind(this), 1000);
   }
 
   // Range changed event handling
@@ -67,7 +67,7 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   rangeChangeEventHandler() {
     // Poll the server-side selection state by running function getSheetRange() a few times per second. UGH
 
-    window['google'].script.run
+    window.google.script.run
       .withSuccessHandler(function(range) {
           if (this.rangeCurrent !== range) {
             this.rangeChange(range);
@@ -94,7 +94,7 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   async getReportsList(spreadsheetId: string = '') {
     return this.scriptRunner.getReportsList(spreadsheetId);
   }
-  
+
   // Report validation
 
   async getSheetName() {
@@ -152,7 +152,7 @@ export class ReportsServiceGoogleSheets extends ReportsService {
       predefinedRangeName: dateRange.predefinedRangeName,
       isIncludeToday: dateRange.isIncludeToday
     };
-      
+
     return this.scriptRunner.addReport(
       id, name,
       sheet, cell,
@@ -171,14 +171,14 @@ export class ReportsServiceGoogleSheets extends ReportsService {
     connector: string, organizationId: string, accountId: string,
     config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions, friendly: string,
     templateId: string): Promise<void> {
-    
+
     const stringDateRange = {
       start: dateRange.start instanceof Date ? this.pmaService.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
       end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
       predefinedRangeName: dateRange.predefinedRangeName,
       isIncludeToday: dateRange.isIncludeToday
     };
-    
+
     return this.scriptRunner.updateReport(
       id, name,
       sheet, cell,

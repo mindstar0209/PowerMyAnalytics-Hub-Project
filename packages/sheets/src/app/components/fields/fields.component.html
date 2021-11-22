@@ -35,11 +35,11 @@
 
   <!-- Selected fields (dimensions) -->
   <mat-chip-list #chipList aria-label="Select dimensions" class="field-chips"
-    cdkDropList 
+    cdkDropList
     cdkDropListOrientation="vertical"
     (cdkDropListDropped)="drop('dimension', $event)">
 
-    <span *ngIf="fieldsSelectedDimension.length == 0">&nbsp;&bull;&nbsp;No dimensions selected</span>
+    <span *ngIf="fieldsSelectedDimension.length === 0">&nbsp;&bull;&nbsp;No dimensions selected</span>
     <mat-chip cdkDrag style="font-size: 11px;"
       *ngFor="let field of selectedFieldObjects('dimension')"
       [removable]="true"
@@ -55,11 +55,11 @@
 
   <!-- Selected fields (metrics) -->
   <mat-chip-list #chipList aria-label="Select metrics" class="field-chips"
-    cdkDropList 
+    cdkDropList
     cdkDropListOrientation="vertical"
     (cdkDropListDropped)="drop('metric', $event)">
 
-    <span *ngIf="fieldsSelectedMetric.length == 0">&nbsp;&bull;&nbsp;No metrics selected</span>
+    <span *ngIf="fieldsSelectedMetric.length === 0">&nbsp;&bull;&nbsp;No metrics selected</span>
     <mat-chip cdkDrag style="font-size: 11px;"
       *ngFor="let field of selectedFieldObjects('metric')"
       [removable]="true"
@@ -75,7 +75,7 @@
 
   <br/>
   <div class="layout_flex_row_start layout_flex_align_items_center">
-    <button mat-raised-button (click)="setSchema()" [disabled]="fieldsSelectedDimension.length == 0 && fieldsSelectedMetric.length == 0" class="width-90">
+    <button mat-raised-button (click)="setSchema()" [disabled]="fieldsSelectedDimension.length === 0 && fieldsSelectedMetric.length === 0" class="width-90">
       Set Fields
     </button>
 

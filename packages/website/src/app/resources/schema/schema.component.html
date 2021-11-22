@@ -70,9 +70,8 @@
         <mat-form-field appearance="outline" class="list-header-element input-report-type">
           <mat-label>{{t('filter.table')}}</mat-label>
           <mat-select [(ngModel)]="filterTable" (selectionChange)="updateTable()">
-            <mat-option [value]="'all'">All reports</mat-option>
-            <mat-option *ngFor="let table of tables" [value]="table.value">{{ table.label }} ({{ table.fieldCount }}
-              fields)
+            <mat-option [value]="'all'">All tables</mat-option>
+            <mat-option *ngFor="let table of tables" [value]="table.value">{{ table.label }} ({{ table.fieldCount }} fields)
             </mat-option>
           </mat-select>
         </mat-form-field>

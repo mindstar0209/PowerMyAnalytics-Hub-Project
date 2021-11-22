@@ -173,21 +173,22 @@ export abstract class ReportsService {
         fieldsDimension = [fields[0]];
         fieldOrderBy = fields[0];
       } else {
+        let fieldFound;
         fields.forEach(fieldName => {
-          const fieldFound = apiData.schema.find(f => f.name === fieldName && f.semantics.conceptType === 'METRIC');
+          fieldFound = apiData.schema.find(f => f.name === fieldName && f.semantics.conceptType === 'METRIC');
           if (fieldFound) {
             fieldsMetric.push(this.cleanFieldName(fieldFound));
           }
         });
 
         fields.forEach(fieldName => {
-          const fieldFound = apiData.schema.find(f => f.name === fieldName && f.semantics.conceptType === 'DIMENSION');
+          fieldFound = apiData.schema.find(f => f.name === fieldName && f.semantics.conceptType === 'DIMENSION');
           if (fieldFound) {
             fieldsDimension.push(this.cleanFieldName(fieldFound));
           }
         });
 
-        const fieldFound = apiData.schema.find(f => f.name === fieldOrder && f.semantics.conceptType === 'DIMENSION');
+        fieldFound = apiData.schema.find(f => f.name === fieldOrder && f.semantics.conceptType === 'DIMENSION');
         if (fieldFound) {
           fieldOrderBy = this.cleanFieldName(fieldFound);
         }
@@ -227,7 +228,7 @@ export abstract class ReportsService {
       .replace(' [collection]', '');
   }
 
-  refreshReportsPrepareResults(refresh_what: string, results: any) {
+  refreshReportsPrepareResults(refreshWhat: string, results: any) {
     // Prepare refresh results message
     let isError = false;
     let successCount = 0;
@@ -251,7 +252,7 @@ export abstract class ReportsService {
     // Build result message
     if (!isError) {
       // No errors occurred, but include non-error messages
-      messageFinal = (refresh_what === 'all') ? 'All reports refreshed' : 'Report refreshed';
+      messageFinal = (refreshWhat === 'all') ? 'All reports refreshed' : 'Report refreshed';
 
       if (message !== '') {
         messageFinal = messageFinal + '\n\n' + message;

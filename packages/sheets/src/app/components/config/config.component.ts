@@ -103,7 +103,7 @@ export class ConfigComponent implements OnInit {
       );
   }
 
-  getFilteredOptions(name: string): String[] {
+  getFilteredOptions(name: string): string[] {
     // Get filtered options for the single multi-select control
     const filterValue = name.toLowerCase();
     const filteredList = this.selectMultipleOptionsAll.filter(option => option.label.toLowerCase().indexOf(filterValue) > -1);

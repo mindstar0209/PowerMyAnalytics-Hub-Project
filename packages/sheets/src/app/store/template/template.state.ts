@@ -346,10 +346,7 @@ export class TemplateState {
   }
 
   @Action(SetTemplateDeleteExisting)
-  async setTemplateDeleteExisting({
-                                    getState,
-                                    patchState
-                                  }: StateContext<TemplateStateModel>, {templateId}: SetTemplateDeleteExisting) {
+  async setTemplateDeleteExisting({getState, patchState}: StateContext<TemplateStateModel>, {templateId}: SetTemplateDeleteExisting) {
     const {templateInfo} = getState();
 
     // Delete existing template reports (all reports that have explicit field names)
@@ -447,10 +444,7 @@ export class TemplateState {
   }
 
   @Action(SetTemplateApiDataAccountAction)
-  setTemplateApiDataAccountAction({
-                                    getState,
-                                    patchState
-                                  }: StateContext<TemplateStateModel>, {apiDataAccount}: SetTemplateApiDataAccountAction) {
+  setTemplateApiDataAccountAction({getState, patchState}: StateContext<TemplateStateModel>, {apiDataAccount}: SetTemplateApiDataAccountAction) {
     const {templateReportIndex, templateReports} = getState();
 
     const templateReportsNew = [];
@@ -467,10 +461,7 @@ export class TemplateState {
   }
 
   @Action(SetTemplateApiDataConfigAction)
-  setTemplateApiDataAccountConfig({
-                                    getState,
-                                    patchState
-                                  }: StateContext<TemplateStateModel>, {apiDataConfig}: SetTemplateApiDataConfigAction) {
+  setTemplateApiDataAccountConfig({getState, patchState}: StateContext<TemplateStateModel>, {apiDataConfig}: SetTemplateApiDataConfigAction) {
     const {templateReportIndex, templateReports} = getState();
 
     const templateReportsNew = [];
@@ -532,11 +523,7 @@ export class TemplateState {
   }
 
   @Action(SetTemplateSkipConnector)
-  setTemplateSkipConnector({
-                             getState,
-                             patchState,
-                             dispatch
-                           }: StateContext<TemplateStateModel>, {}: SetTemplateSkipConnector) {
+  setTemplateSkipConnector({getState, patchState, dispatch}: StateContext<TemplateStateModel>, {}: SetTemplateSkipConnector) {
     const {templateReportIndex, templateReports} = getState();
 
     // Skip current connector

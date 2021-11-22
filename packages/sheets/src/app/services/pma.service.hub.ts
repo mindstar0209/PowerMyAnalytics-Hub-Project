@@ -100,14 +100,14 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     // Sort fields, dimensions first then metrics in the order selected by the user
 
     schema = schema.sort((f1: any, f2: any) => {
-      const f1_type = f1.semantics ? f1.semantics.conceptType : 'METRIC';
-      const f2_type = f2.semantics ? f2.semantics.conceptType : 'METRIC';
+      const fieldType1 = f1.semantics ? f1.semantics.conceptType : 'METRIC';
+      const fieldType2 = f2.semantics ? f2.semantics.conceptType : 'METRIC';
 
-      if (f1_type === 'DIMENSION' && f2_type === 'METRIC') {
+      if (fieldType1 === 'DIMENSION' && fieldType2 === 'METRIC') {
         return -1;
       }
 
-      if (f2_type === 'DIMENSION' && f1_type === 'METRIC') {
+      if (fieldType2 === 'DIMENSION' && fieldType1 === 'METRIC') {
         return 1;
       }
 
@@ -126,7 +126,6 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
     schema.forEach((f: any, index: number) => {
       if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
-        let index = 0;
         for (const datum of data) {
           if (datum[f.name]) {
             let dateFormatted = '';
@@ -199,8 +198,6 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
             datum[f.name] = dateFormatted;
           }
-
-          index++;
         }
       }
     });

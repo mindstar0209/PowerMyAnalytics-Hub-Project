@@ -447,14 +447,14 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Sort fields, dimensions first then metrics in the order selected by the user
 
     schema = schema.sort((f1: any, f2: any) => {
-      const f1_type = f1.semantics ? f1.semantics.conceptType : 'METRIC';
-      const f2_type = f2.semantics ? f2.semantics.conceptType : 'METRIC';
+      const fieldType1 = f1.semantics ? f1.semantics.conceptType : 'METRIC';
+      const fieldType2 = f2.semantics ? f2.semantics.conceptType : 'METRIC';
 
-      if (f1_type === 'DIMENSION' && f2_type === 'METRIC') {
+      if (fieldType1 === 'DIMENSION' && fieldType2 === 'METRIC') {
         return -1;
       }
 
-      if (f2_type === 'DIMENSION' && f1_type === 'METRIC') {
+      if (fieldType2 === 'DIMENSION' && fieldType1 === 'METRIC') {
         return 1;
       }
 
@@ -936,9 +936,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     const dateUnique: StringHash = {};
     let dateIsDuplicate = false;
 
-    for (let i = 0; i < data.length; i++) {
-      const datum = data[i];
-
+    for (const datum of data) {
       if (dateUnique[datum[fieldNameDate]]) {
         dateIsDuplicate = true;
         message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
@@ -972,7 +970,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       // Step through data (in ascending date order)
 
       let dateExpected = new Date(dateRangeStart.getTime());
-      let j = 0, jMax = 10000; // Failsafe to prevent infinite loop
+      const jMax = 10000; // Failsafe to prevent infinite loop
+      let j = 0;
       let i = 0;
 
       if (options.descending) {
@@ -1154,10 +1153,10 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get document properties, if supported
 
     if (Office.context.document.getFilePropertiesAsync) {
-      return new Promise(function (resolve, reject) {
+      return new Promise((resolve, reject) => {
 
         try {
-          Office.context.document.getFilePropertiesAsync(function (asyncResult) {
+          Office.context.document.getFilePropertiesAsync((asyncResult) => {
             // console.log("Callback result:", asyncResult);
             // console.log("Callback result value:", asyncResult.value); // WTF
             // console.log('Callback result URL:', asyncResult.value.url);
@@ -1186,7 +1185,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   // Date helpers to fill in gaps
 
   dateIsEqual(a: Date, b: Date, timeGranularity: string): boolean {
-    let aIso = '', bIso = '';
+    let aIso = '';
+    let bIso = '';
 
     switch (timeGranularity) {
       case 'YEAR_MONTH':
@@ -1303,11 +1303,11 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     const url = 'https://hub.powermyanalytics.com/organizations/?response_type=code&client_id=PMA-GS-YW1pdA&redirect_uri=https:%2F%2Fpma-excel-addin.azurewebsites.net&state=test1&approval_prompt=force&scope=';
 
-    Office.context.ui.displayDialogAsync(url, options, function (asyncResult) {
+    Office.context.ui.displayDialogAsync(url, options, (asyncResult) => {
       console.log('testOfficeDialog callback:', asyncResult);
 
       if (asyncResult.status === Office.AsyncResultStatus.Failed) {
-        console.log('testOfficeDialog failed to open', event);
+        console.log('testOfficeDialog failed to open');
       } else {
         console.log('testOfficeDialog opened successfully');
       }

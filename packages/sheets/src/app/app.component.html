@@ -374,10 +374,10 @@
     <mat-icon (click)="previewReportClose()">close</mat-icon>
   </div>
 
-  <preview *ngIf="reportPreview"
+  <app-preview *ngIf="reportPreview"
            [report]="reportPreview"
            [platform]="platform">
-  </preview>
+  </app-preview>
 
   <!-- Report list -->
 
@@ -425,13 +425,13 @@
 
 <div class="pane-background" *ngIf="appState === appStateValue.SchedulingRefresh">
 
-  <schedule [spreadsheetTimezoneName]="spreadsheetTimezoneName"
+  <app-schedule [spreadsheetTimezoneName]="spreadsheetTimezoneName"
             [scheduleFormatted]="scheduleFormatted"
             [emailConfig]="emailConfig"
             [emailConfigSheets]="emailConfigSheets"
             [planCode]="planCode"
             (schedule)="onScheduleSet($event)">
-  </schedule>
+  </app-schedule>
 </div>
 
 <!-- Report definition wizard -->

@@ -7,21 +7,21 @@ import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {SetFieldsAction} from '../../store/report/report.actions';
 
 function intersection(setA, setB) {
-  const _intersection = new Set();
+  const intersectionSet = new Set();
   for (const elem of setB) {
     if (setA.has(elem)) {
-      _intersection.add(elem);
+      intersectionSet.add(elem);
     }
   }
-  return _intersection;
+  return intersectionSet;
 }
 
 function union(setA, setB) {
-  const _union = new Set(setA);
+  const unionSet = new Set(setA);
   for (const elem of setB) {
-    _union.add(elem);
+    unionSet.add(elem);
   }
-  return _union;
+  return unionSet;
 }
 
 @Component({

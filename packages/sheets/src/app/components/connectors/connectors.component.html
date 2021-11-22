@@ -1,4 +1,4 @@
-<mat-spinner *ngIf="!(connectors$ | async)" [diameter]="50"></mat-spinner>
+<mat-spinner *ngIf="(connectors$ | async) === undefined" [diameter]="50"></mat-spinner>
 
 <div *ngIf="connectors$ | async" id="connectors">
 

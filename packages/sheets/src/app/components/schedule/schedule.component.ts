@@ -3,7 +3,7 @@ import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from 
 import {EmailConfig} from '../../services/config.types';
 
 @Component({
-  selector: 'schedule',
+  selector: 'app-schedule',
   templateUrl: './schedule.component.html',
   styleUrls: ['./schedule.component.scss']
 })
@@ -195,7 +195,7 @@ export class ScheduleComponent implements OnInit {
     }
 
     return null;
-  };
+  }
 
   save() {
     // Schedule

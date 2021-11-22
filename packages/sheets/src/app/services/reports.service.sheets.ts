@@ -10,12 +10,12 @@ function scriptRunPromise(): any {
   const gs = {};
   const ks = Object.keys(window.google.script.run);
 
-  for (let i = 0; i < ks.length; i++) {
-    gs[ks[i]] = (function (k) {
-      return function () {
+  for (const scriptKey of ks) {
+    gs[scriptKey] = ((k) => { // tslint:disable
+      return function() { // tslint:disable
         const args = arguments;
 
-        return new Promise(function (resolve, reject) {
+        return new Promise((resolve, reject) => {
           window.google.script.run
             .withSuccessHandler((...args) => {
               console.log('Success', k, args);
@@ -33,7 +33,7 @@ function scriptRunPromise(): any {
           console.log('Running', k, args);
         });
       };
-    })(ks[i]);
+    })(scriptKey);
   }
   return gs;
 }
@@ -68,13 +68,13 @@ export class ReportsServiceGoogleSheets extends ReportsService {
     // Poll the server-side selection state by running function getSheetRange() a few times per second. UGH
 
     window.google.script.run
-      .withSuccessHandler(function (range) {
+      .withSuccessHandler(function(range) {
         if (this.rangeCurrent !== range) {
           this.rangeChange(range);
         }
         setTimeout(this.rangeChangeEventHandler.bind(this), 500);
       }.bind(this))
-      .withFailureHandler(function () {
+      .withFailureHandler(function() {
         setTimeout(this.rangeChangeEventHandler.bind(this), 500);
       }.bind(this))
       .getSheetRange();

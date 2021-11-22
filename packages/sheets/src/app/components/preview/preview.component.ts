@@ -3,7 +3,7 @@ import {Component, Input, OnInit} from '@angular/core';
 // import {Report} from '../../services/report.types';
 
 @Component({
-  selector: 'preview',
+  selector: 'app-preview',
   templateUrl: './preview.component.html',
   styleUrls: ['./preview.component.scss']
 })

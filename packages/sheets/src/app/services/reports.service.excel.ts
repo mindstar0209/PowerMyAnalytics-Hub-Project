@@ -164,12 +164,12 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     try {
       // Ensure the PMA config sheet exists first
 
-      const sheet = await this.getReportsSheet();
+      let sheet = await this.getReportsSheet();
 
       await Excel.run(async context => {
         // Get config sheet
 
-        const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+        sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
         await context.sync();
 
         if (!sheet.isNullObject) {
@@ -299,7 +299,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
             // Convert other fields to proper data types
 
-            obj.Limit = parseInt(obj.Limit);
+            obj.Limit = parseInt(obj.Limit, 10);
             if (isNaN(obj.Limit)) {
               console.log('PMA config invalid (limit):', obj);
               obj.Limit = 100;
@@ -464,8 +464,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
         // Fail if no range is selected
 
-        const range_parts = range.address.match(/^([^!]+)!([A-Z]+)([0-9]+)$/i);
-        if (range_parts === null) {
+        const rangeParts = range.address.match(/^([^!]+)!([A-Z]+)([0-9]+)$/i);
+        if (rangeParts === null) {
           throw new Error('Select a single cell to position the report.');
         }
 
@@ -747,7 +747,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
   async updateReport(
     id: string, name: string,
-    sheet: string, cell: string,
+    sheetName: string, cell: string,
     connector: string, organizationId: string, accountId: string,
     config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions, friendly: string, templateId: string) {
 
@@ -759,7 +759,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     const reportUpdated = {
       ID: id,
       Name: name,
-      Sheet: sheet,
+      Sheet: sheetName,
       Cell: cell,
       'Connector ID': connector,
       'Organization ID': organizationId,
@@ -788,11 +788,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
     // Update the single report row. Rows and column indecies are 0-based
     try {
-      const sheet = await this.getReportsSheet();
+      let sheet = await this.getReportsSheet();
       // await this.protectConfigSheet(false); // Unprotect to make changes
 
       await Excel.run(async context => {
-        const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+        sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
         await context.sync();
 
         if (!sheet.isNullObject) {
@@ -822,11 +822,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     // Update the report execution results in PMA config sheet
 
     try {
-      const sheet = await this.getReportsSheet();
+      let sheet = await this.getReportsSheet();
       // await this.protectConfigSheet(false); // Unprotect to make changes
 
       await Excel.run(async context => {
-        const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+        sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
         await context.sync();
 
         if (!sheet.isNullObject) {
@@ -1089,13 +1089,13 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     // Reset all of the reports in the PMA config sheet
 
     try {
-      const sheet = await this.getReportsSheet();
+      let sheet = await this.getReportsSheet();
       // await this.protectConfigSheet(false); // Unprotect to make changes
 
       await Excel.run(async context => {
         // Get config sheet
 
-        const sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
+        sheet = context.workbook.worksheets.getItemOrNullObject(this.sheetPmaConfig);
         await context.sync();
 
         if (!sheet.isNullObject) {
@@ -1305,8 +1305,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
         sheets.load('items/name');
         await context.sync();
 
-        sheets.items.forEach(function (sheet) {
-          console.log(sheet.name);
+        sheets.items.forEach(sheetTest => {
+          console.log(sheetTest.name);
         });
       });
     } catch (error) {

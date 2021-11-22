@@ -120,10 +120,20 @@ export abstract class PMAService {
   }
 
   getGuid(): string {
+    const guidReplace = (c) => { // tslint:disable
+      const r = Math.random() * 16 | 0; // tslint:disable
+      const v = c === 'x' ? r : (r & 0x3 | 0x8); // tslint:disable
+      return v.toString(16);
+    };
+
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, guidReplace);
+
+    /*
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
       const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
       return v.toString(16);
     });
+    */
   }
 
   getGuidReportId(): string {
@@ -328,7 +338,8 @@ export abstract class PMAService {
   // Helper methods (spreadsheet)
 
   spreadsheetColumnNumToLetter(column: number): string {
-    let temp, letter = '';
+    let temp;
+    let letter = '';
 
     while (column > 0) {
       temp = (column - 1) % 26;
@@ -339,7 +350,8 @@ export abstract class PMAService {
   }
 
   spreadsheetColumnLetterToNum(letter: string): number {
-    let column = 0, length = letter.length;
+    let column = 0;
+    const length = letter.length;
 
     for (let i = 0; i < length; i++) {
       column += (letter.charCodeAt(i) - 64) * Math.pow(26, length - i - 1);
@@ -354,62 +366,62 @@ export abstract class PMAService {
       return range;
     }
 
-    const regex_range_single_cell = /^([^!]+)!([A-Z]+)([0-9]+)$/i;
-    const regex_range_multi_cell = /^([^!]+)!([A-Z]+)([0-9]+):([A-Z]+)?([0-9]+)$/i;
+    const regexRangeSingleCell = /^([^!]+)!([A-Z]+)([0-9]+)$/i;
+    const regexRangeMultiCell = /^([^!]+)!([A-Z]+)([0-9]+):([A-Z]+)?([0-9]+)$/i;
 
-    let is_range_multi_cell = true;
-    let range_parts = range.match(regex_range_multi_cell);
+    let isRangeMultiCell = true;
+    let rangeParts = range.match(regexRangeMultiCell);
 
-    if (range_parts === null) {
-      is_range_multi_cell = false;
-      range_parts = range.match(regex_range_single_cell);
+    if (rangeParts === null) {
+      isRangeMultiCell = false;
+      rangeParts = range.match(regexRangeSingleCell);
     }
 
-    if (range_parts === null) {
+    if (rangeParts === null) {
       return 'Malformed address';
     }
 
-    const sheet_name = range_parts[1];
+    const sheeName = rangeParts[1];
 
-    const cell_start_column = range_parts[2];
-    const cell_start_row = parseInt(range_parts[3]);
+    const cellStartColumn = rangeParts[2];
+    const cellStartRow = parseInt(rangeParts[3], 10);
 
-    let cell_end_column = '';
-    let cell_end_row = 0;
+    let cellEndColumn = '';
+    let cellEndRow = 0;
 
-    if (is_range_multi_cell) {
-      cell_end_column = range_parts[4];
-      cell_end_row = parseInt(range_parts[5]);
+    if (isRangeMultiCell) {
+      cellEndColumn = rangeParts[4];
+      cellEndRow = parseInt(rangeParts[5], 10);
     }
 
-    const cell_start = cell_start_column + cell_start_row.toString();
-    const cell_end = cell_end_column + cell_end_row.toString();
-    const cellRange = cell_start + ':' + cell_end;
+    const cellStart = cellStartColumn + cellStartRow.toString();
+    const cellEnd = cellEndColumn + cellEndRow.toString();
+    const cellRange = cellStart + ':' + cellEnd;
 
     switch (component) {
       case 'sheet':
-        return sheet_name;
+        return sheeName;
         break;
       case 'range':
         return cellRange;
         break;
       case 'start':
-        return cell_start;
+        return cellStart;
         break;
       case 'end':
-        return cell_end;
+        return cellEnd;
         break;
       case 'startRow':
-        return cell_start_row;
+        return cellStartRow;
         break;
       case 'startColumn':
-        return cell_start_column;
+        return cellStartColumn;
         break;
       case 'endRow':
-        return cell_end_row;
+        return cellEndRow;
         break;
       case 'endColumn':
-        return cell_end_column;
+        return cellEndColumn;
         break;
       default:
         return cellRange;

@@ -137,7 +137,7 @@ export class ReportState {
 
   @Action(SetConfigAction)
   setConfig({getState, patchState, dispatch}: StateContext<ReportModel>, {config}: SetConfigAction) {
-    const {connector, organizationId, accountId} = getState();
+    const {connector, connectorApiType, organizationId, accountId} = getState();
 
     // When using a template, advance to the next connector in template
 
@@ -198,15 +198,15 @@ export class ReportState {
           // console.log('Validate report accounts:', configKeyAccount, apiDataConfig);
 
           if (Array.isArray(config[configKeyAccount])) {
-            config[configKeyAccount].forEach(accountId => {
+            config[configKeyAccount].forEach(configAccountId => {
               // Verify the report account is still a valid option
-              const optionValid = apiDataConfig.options.find(o => o.value === accountId);
+              const optionValid = apiDataConfig.options.find(o => o.value === configAccountId);
               // console.log('Validate report accounts (check account):', accountId, optionValid);
 
               if (optionValid) {
-                accountsValid.push(accountId);
+                accountsValid.push(configAccountId);
               } else {
-                accountsInvalid.push(accountId);
+                accountsInvalid.push(configAccountId);
               }
             });
           }
@@ -226,7 +226,6 @@ export class ReportState {
         reportEditedMessage
       });
 
-      const {connector, connectorApiType} = getState();
       this.trackingService.log('config', connector);
 
       return dispatch(new GetSchemaAction(connector, connectorApiType, organizationId, accountId, config));

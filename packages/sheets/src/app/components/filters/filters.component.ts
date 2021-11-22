@@ -221,7 +221,7 @@ export class FiltersComponent {
     }
 
     return null;
-  };
+  }
 
   cleanFieldName(field: any, isShortened: boolean) {
     const fieldLengthMax = 40;

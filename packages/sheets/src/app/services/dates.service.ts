@@ -1,9 +1,9 @@
 import {Injectable} from '@angular/core';
 
 export interface PredefinedRange {
-  title: string,
-  startDate: Date,
-  endDate: Date
+  title: string;
+  startDate: Date;
+  endDate: Date;
 }
 
 @Injectable({
@@ -60,7 +60,7 @@ export class DatesService {
     this.lastXdays.startDate.setDate(this.lastXdays.startDate.getDate() - 1);
 
     // Weeks
-    let prevMonday = new Date();
+    const prevMonday = new Date();
     prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
 
     this.thisWeekSunSat = {title: 'This week (Sun-Sat)', startDate: new Date(), endDate: new Date()};
@@ -80,11 +80,11 @@ export class DatesService {
     this.lastWeekMonSun.endDate.setDate(prevMonday.getDate() - 1);
 
     this.lastXWeeksSunSat = {title: 'Last X weeks (Sun-Sat)', startDate: new Date(), endDate: new Date()};
-    this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7*1));
+    this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * 1));
     this.lastXWeeksSunSat.endDate.setDate(prevMonday.getDate() - 2);
 
     this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(), endDate: new Date()};
-    this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7*1));
+    this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * 1));
     this.lastXWeeksMonSun.endDate.setDate(prevMonday.getDate() - 1);
 
     // Months
@@ -100,7 +100,7 @@ export class DatesService {
 
     this.last13months = {title: 'Last 13 months', startDate: new Date(), endDate: new Date()};
     this.last13months.startDate.setMonth(this.last13months.startDate.getMonth() - 13, 1);
-  
+
     this.lastXmonths = {title: 'Last X months', startDate: new Date(), endDate: new Date()};
     this.lastXmonths.startDate.setMonth(this.lastXmonths.startDate.getMonth() - 1, 1);
 
@@ -131,18 +131,17 @@ export class DatesService {
 
   getLastWeeks(weeks: number, isSunSat: boolean, isIncludeToday: boolean) {
     // For now ignore isIncludeToday because it makes things complicated
-    let prevMonday = new Date();
+    const prevMonday = new Date();
     prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
 
     if (isSunSat) {
       this.lastXWeeksSunSat = {title: 'Last X weeks (Sun-Sat)', startDate: new Date(), endDate: new Date()};
-      this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks-1)));
+      this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks - 1)));
       this.lastXWeeksSunSat.endDate.setDate(prevMonday.getDate() - 2);
       return this.lastXWeeksSunSat;
-    }
-    else {
+    } else {
       this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(), endDate: new Date()};
-      this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks-1)));
+      this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks - 1)));
       this.lastXWeeksMonSun.endDate.setDate(prevMonday.getDate() - 1);
       return this.lastXWeeksMonSun;
     }

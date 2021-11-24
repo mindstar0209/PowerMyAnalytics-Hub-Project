@@ -1,43 +1,38 @@
+import {AfterViewInit, ChangeDetectorRef, Component, OnInit} from '@angular/core';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {environment} from '../environments/environment';
+import {Observable} from 'rxjs';
+import {switchMap, tap} from 'rxjs/operators';
+import {Select, Store} from '@ngxs/store';
 
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { environment } from '../environments/environment';
-import { Observable } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
-import { Select, Store } from '@ngxs/store';
+import {APIDataModel} from './store/api-data/api-data.state';
+import {ClearDataAction, GetConnectorsAction, GetOrganizationsAction, Login, Logout} from './store/api-data/api-data.actions';
 
-import { APIDataModel } from './store/api-data/api-data.state';
-import { Login, Logout, GetConnectorsAction, GetOrganizationsAction, ClearDataAction } from './store/api-data/api-data.actions';
+import {ReportModel} from './store/reports/reports.state';
+import {SubTitlesModel} from './store/report/report.state';
+import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldNames, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SetReportEditMessage, TestReportAction, UpdateReportAction} from './store/report/report.actions';
 
-import { ReportModel } from './store/reports/reports.state';
-import { SubTitlesModel } from './store/report/report.state';
-import { SetActiveTab, SetFieldNames, SetReportEditMessage } from './store/report/report.actions';
-import { SetConnectorAction, SetOrganizationAction, SetAccountAction, SetDateRangeAction } from './store/report/report.actions';
-import { SetConfigAction, SetFieldsAction, SetFiltersAction, SetOptionsAction } from './store/report/report.actions';
-import { ClearReportAction, ClearSubTitlesAction } from './store/report/report.actions';
-import { CreateReportAction, UpdateReportAction, TestReportAction } from './store/report/report.actions';
+import {TemplateStateModel} from './store/template/template.state';
+import {AddTemplateReports, GetTemplateInfo, SetTemplateClear, SetTemplateDeleteExisting, SetTemplateEditing, SetTemplateReports, SetTemplateSkipConnector, SetTemplateStarted} from './store/template/template.actions';
 
-import { TemplateStateModel } from './store/template/template.state';
-import { SetTemplateStarted, SetTemplateEditing, SetTemplateClear, SetTemplateSkipConnector, SetTemplateDeleteExisting, SetTemplateReports, AddTemplateReports, GetTemplateInfo } from './store/template/template.actions';
+import {ConnectorsComponent} from './components/connectors/connectors.component';
+import {AccountComponent} from './components/account/account.component';
+import {DatesComponent} from './components/dates/dates.component';
+import {ConfigComponent} from './components/config/config.component';
+import {FieldsComponent} from './components/fields/fields.component';
+import {OptionsComponent} from './components/options/options.component';
+import {FiltersComponent} from './components/filters/filters.component';
 
-import { ConnectorsComponent } from './components/connectors/connectors.component';
-import { AccountComponent } from './components/account/account.component';
-import { DatesComponent } from './components/dates/dates.component';
-import { ConfigComponent } from './components/config/config.component';
-import { FieldsComponent } from './components/fields/fields.component';
-import { OptionsComponent } from './components/options/options.component';
-import { FiltersComponent } from './components/filters/filters.component';
+import {Report} from './services/report.types';
+import {EmailConfig} from './services/config.types';
 
-import { Report } from './services/report.types';
-import { EmailConfig } from './services/config.types';
+import {PMAService} from './services/pma.service.interface';
+import {ReportsService} from './services/reports.service.interface';
+import {TrackingService} from './services/tracking.service';
 
-import { PMAService } from './services/pma.service.interface';
-import { ReportsService } from './services/reports.service.interface';
-import { TrackingService } from './services/tracking.service';
-
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatSpinner } from '@angular/material/progress-spinner';
+import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {MatSpinner} from '@angular/material/progress-spinner';
 
 interface Panel {
   id: string;
@@ -58,7 +53,7 @@ export enum AppState {
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, AfterViewInit {
   // State observables
 
   @Select(state => state.subTitles) subTitles$: Observable<SubTitlesModel>;
@@ -80,19 +75,19 @@ export class AppComponent implements OnInit {
 
   appState: AppState = AppState.None;
   appStateValue = AppState;
-  isLoadingReport: boolean = false;
-  isAllowTemplates: boolean = true;
+  isLoadingReport = false;
+  isAllowTemplates = true;
 
   // Admins can override API key for testing with client data
 
-  isAdmin: boolean = false;
-  isAdminSettingApiKey: boolean = false;
-  isShowingAdmin: boolean = false;
+  isAdmin = false;
+  isAdminSettingApiKey = false;
+  isShowingAdmin = false;
 
   // Selected range in Spreadsheet
 
-  rangeSelected: string = 'Select a cell';
-  rangeSelectedDefault: string = 'Select a cell';
+  rangeSelected = 'Select a cell';
+  rangeSelectedDefault = 'Select a cell';
 
   // API data model
 
@@ -109,25 +104,60 @@ export class AppComponent implements OnInit {
   // Report panels
 
   panels = [
-    { id: 'connectors', title: 'Connector', component: ConnectorsComponent, panelIsDisabled: () => !this.report || ((this.template.action === 'create' || this.template.action === 'add') && this.template.isCompletedConnectors) },
-    { id: 'account', title: 'Data Account', component: AccountComponent, panelIsDisabled: () => !this.report.connector || ((this.template.action === 'create' || this.template.action === 'add') && this.template.isCompletedConfig) },
-    { id: 'config', title: 'Configure', component: ConfigComponent, panelIsDisabled: () => !this.report.organizationId || !this.report.accountId || ((this.template.action === 'create' || this.template.action === 'add') && this.template.isCompletedConfig) },
-    { id: 'dateRange', title: 'Date Range', component: DatesComponent, panelIsDisabled: () => !this.report || !this.report.config },
-    { id: 'fields', title: 'Fields', component: FieldsComponent, panelIsDisabled: () => !this.report || !this.report.dateRange || this.template.action !== 'none'},
-    { id: 'filters', title: 'Filter', component: FiltersComponent, panelIsDisabled: () => !this.report || !this.report.fields || (this.template.action === 'create' || this.template.action === 'add') },
-    { id: 'options', title: 'Options', component: OptionsComponent, panelIsDisabled: () => !this.report || !this.report.fields || this.template.action !== 'none' },
+    {
+      id: 'connectors',
+      title: 'Connector',
+      component: ConnectorsComponent,
+      panelIsDisabled: () => !this.report || ((this.template.action === 'create' || this.template.action === 'add') && this.template.isCompletedConnectors)
+    },
+    {
+      id: 'account',
+      title: 'Data Account',
+      component: AccountComponent,
+      panelIsDisabled: () => !this.report.connector || ((this.template.action === 'create' || this.template.action === 'add') && this.template.isCompletedConfig)
+    },
+    {
+      id: 'config',
+      title: 'Configure',
+      component: ConfigComponent,
+      panelIsDisabled: () => !this.report.organizationId || !this.report.accountId || ((this.template.action === 'create' || this.template.action === 'add') && this.template.isCompletedConfig)
+    },
+    {
+      id: 'dateRange',
+      title: 'Date Range',
+      component: DatesComponent,
+      panelIsDisabled: () => !this.report || !this.report.config
+    },
+    {
+      id: 'fields',
+      title: 'Fields',
+      component: FieldsComponent,
+      panelIsDisabled: () => !this.report || !this.report.dateRange || this.template.action !== 'none'
+    },
+    {
+      id: 'filters',
+      title: 'Filter',
+      component: FiltersComponent,
+      panelIsDisabled: () => !this.report || !this.report.fields || (this.template.action === 'create' || this.template.action === 'add')
+    },
+    {
+      id: 'options',
+      title: 'Options',
+      component: OptionsComponent,
+      panelIsDisabled: () => !this.report || !this.report.fields || this.template.action !== 'none'
+    },
   ];
 
   // Microsoft certification - provide option to login with API key
 
-  isMicrosoftCertification: boolean = false; // PRODUCTION: Set to false after Microsoft certification
+  isMicrosoftCertification = false; // PRODUCTION: Set to false after Microsoft certification
 
   // For contact-less approval by Microsoft, use API key method for login
 
-  isDebugStateReports: boolean = false;
-  isDebugStateApi: boolean = false;
-  isDebugStateSubtitles: boolean = false;
-  isDebugApi: boolean = false;
+  isDebugStateReports = false;
+  isDebugStateApi = false;
+  isDebugStateSubtitles = false;
+  isDebugApi = false;
 
   // Controls
 
@@ -185,7 +215,7 @@ export class AppComponent implements OnInit {
     private dialog: MatDialog,
     private changeDetector: ChangeDetectorRef) {
 
-    //console.log ('App environment, singed in:', environment, ',', this.pmaService.isSignedIn);
+    // console.log ('App environment, singed in:', environment, ',', this.pmaService.isSignedIn);
 
     try {
       // Subscribe to changes in selected range
@@ -193,14 +223,16 @@ export class AppComponent implements OnInit {
       this.rangeSelected = this.rangeSelectedDefault;
 
       reportsService.rangeChanged$.subscribe((range) => {
-        //console.log('Range changed', range);
+        // console.log('Range changed', range);
         this.spreadhseetRangeChanged(range);
       });
 
       // Subscribe to login state changes
 
       this.loginToken$.subscribe((loginToken) => {
-        if (this.isDebugApi) { console.log("Login token updated: " + loginToken); }
+        if (this.isDebugApi) {
+          console.log('Login token updated: ' + loginToken);
+        }
 
         if (loginToken.length > 0) {
           this.signInHandler(loginToken.toString());
@@ -217,7 +249,7 @@ export class AppComponent implements OnInit {
 
       this.report$.subscribe(report => {
         if (this.isDebugStateReports) {
-          console.log("Report model updated:")
+          console.log('Report model updated:');
           console.log(report);
         }
 
@@ -229,7 +261,7 @@ export class AppComponent implements OnInit {
 
         if (this.report && this.report.reportEditedMessage !== '') {
           this.store.dispatch(new SetReportEditMessage(''));
-          this.snackbar.open(this.report.reportEditedMessage, 'Close', { verticalPosition: 'top' });
+          this.snackbar.open(this.report.reportEditedMessage, 'Close', {verticalPosition: 'top'});
         }
       });
 
@@ -237,14 +269,14 @@ export class AppComponent implements OnInit {
 
       this.subTitles$.subscribe(subTitles => {
         if (this.isDebugStateSubtitles) {
-          console.log("Subtitles updated:");
+          console.log('Subtitles updated:');
           console.log(subTitles);
         }
 
         // Show first field plus a count of remaining fields, handle case of field label "Clicks (All) (insights)"
 
-        var fieldsCleaned = subTitles.fields.indexOf('(') > 0 ? subTitles.fields.substr(0, subTitles.fields.indexOf('(') - 1) : subTitles.fields;
-        var fieldsCount = subTitles.fields.replace('(All)', '').split('(').length - 2;
+        let fieldsCleaned = subTitles.fields.indexOf('(') > 0 ? subTitles.fields.substr(0, subTitles.fields.indexOf('(') - 1) : subTitles.fields;
+        const fieldsCount = subTitles.fields.replace('(All)', '').split('(').length - 2;
 
         if (fieldsCount > 0) {
           fieldsCleaned = fieldsCleaned + '  + ' + fieldsCount + ' fields';
@@ -252,13 +284,13 @@ export class AppComponent implements OnInit {
 
         // Clean up options
 
-        var optionsCleaned = '';
+        let optionsCleaned = '';
 
-        if (subTitles.options != '') {
-          var optionsCleaning = subTitles.options.split('|');
+        if (subTitles.options !== '') {
+          const optionsCleaning = subTitles.options.split('|');
 
-          var sort = optionsCleaning[0].indexOf('(') > 0 ? optionsCleaning[0].substr(0, optionsCleaning[0].indexOf('(') - 1) : optionsCleaning[0]
-          var limit = optionsCleaning[1];
+          const sort = optionsCleaning[0].indexOf('(') > 0 ? optionsCleaning[0].substr(0, optionsCleaning[0].indexOf('(') - 1) : optionsCleaning[0];
+          const limit = optionsCleaning[1];
           optionsCleaned = sort + ' | ' + limit;
         }
 
@@ -273,7 +305,7 @@ export class AppComponent implements OnInit {
 
       this.template$.subscribe(template => {
         this.template = template;
-        //console.log('Template state:', this.template);
+        // console.log('Template state:', this.template);
 
         if (this.template.isCreated) {
           // Done updating template reports
@@ -290,15 +322,15 @@ export class AppComponent implements OnInit {
           if (this.template.templateReports.length > 0) {
             if (isReportNotSkipped) {
               // Log template usage
-              //console.log('Template usage:', this.template.templateReports[0].organizationId, this.template.templateId);
+              // console.log('Template usage:', this.template.templateReports[0].organizationId, this.template.templateId);
               this.usageUpdateTemplate(this.template.templateReports[0].organizationId, this.template.templateId);
             } else {
-              //console.log('Template (All connectors were skipped):', this.appState, this.template.templateReports);
-              this.snackbar.open('All connectors were skipped.', null, { duration: 2000, verticalPosition: 'top' });
+              // console.log('Template (All connectors were skipped):', this.appState, this.template.templateReports);
+              this.snackbar.open('All connectors were skipped.', null, {duration: 2000, verticalPosition: 'top'});
             }
           }
 
-          //console.log('Template created');
+          // console.log('Template created');
           this.store.dispatch(new SetTemplateClear());
           this.appState = AppState.None;
         } else {
@@ -309,7 +341,7 @@ export class AppComponent implements OnInit {
               // Template create/add flow finishes when the date range is selected
               if (this.template.isCompletedDateRange) {
                 console.log('Template date range completed', this.template);
-    
+
                 if (!this.template.isCreating) {
                   // Create/add template reports
                   console.log('Template create/add template reports ...', this.template);
@@ -357,13 +389,14 @@ export class AppComponent implements OnInit {
     // For Google Sheets or Hub integration, authentication has already happened, so get the initial dataset
     // For Excel, first handle authentication explicitly
 
-    if (this.platform == 'sheets' || this.platform == 'hub') {
+    if (this.platform === 'sheets' || this.platform === 'hub') {
       this.reportGetInitialData();
       this.adminCheck();
       this.appsScriptCheck();
-      setTimeout(() => { this.initializeUsage(); }, this.delayUsageUpdate); // Delay until report list is loaded
-    }
-    else if (this.platform == 'excel') {
+      setTimeout(() => {
+        this.initializeUsage();
+      }, this.delayUsageUpdate); // Delay until report list is loaded
+    } else if (this.platform === 'excel') {
       // Handle sign-in via Google auth or API key
       // NOTE: the platform will be updated to either 'OfficeOnline' or 'OfficeDesktop'
 
@@ -382,9 +415,9 @@ export class AppComponent implements OnInit {
     // For online platform use PMA hub auth (Google auth)
 
     this.platform = await this.reportsService.getOfficePlatform();
-    console.log("Excel platform:", this.platform);
+    console.log('Excel platform:', this.platform);
 
-    if (this.platform == 'OfficeOnline') {
+    if (this.platform === 'OfficeOnline') {
       // Handle sign-in via PMA hub (Google auth) for online Excel platform
 
       this.pmaService.authType = 'GoogleAuth';
@@ -393,19 +426,19 @@ export class AppComponent implements OnInit {
       if (this.pmaService.isSignedIn) {
         this.reportGetInitialData();
         this.adminCheck();
-        setTimeout(() => { this.initializeUsage(); }, this.delayUsageUpdate); // Delay until report list is loaded
-      }
-      else {
+        setTimeout(() => {
+          this.initializeUsage();
+        }, this.delayUsageUpdate); // Delay until report list is loaded
+      } else {
         this.signInAuth(); // Get initial data after sign-in completes
       }
-    }
-    else {
+    } else {
       // Handle sign-in via API key for desktop Excel platforms, due to issue with IE11 auth
 
       this.pmaService.authType = 'ApiKey';
       const apiKey = await this.pmaService.getApiKeyLocalStorage();
 
-      if (apiKey != '') {
+      if (apiKey !== '') {
         this.signInHandler(apiKey);
       }
     }
@@ -451,12 +484,12 @@ export class AppComponent implements OnInit {
   panelOpened(id) {
     // When panel is opened manually, make sure that state.report.activeTab matches
 
-    //console.log("Panel opened: " + id);
+    // console.log("Panel opened: " + id);
     this.store.dispatch(new SetActiveTab(id));
   }
 
   panelIsDisabled(panel) {
-    for (let prevPanel of this.panels) {
+    for (const prevPanel of this.panels) {
       if (prevPanel.panelIsDisabled()) {
         return true;
       }
@@ -485,12 +518,11 @@ export class AppComponent implements OnInit {
   signInApiKey(): void {
     // Allow sign in explicitly with API key (Excel desktop)
 
-    var apiKey = this.apiKeyCtrl.value || '';
+    const apiKey = this.apiKeyCtrl.value || '';
 
-    if (apiKey == '') {
-      this.snackbar.open('Please provide your API key.', 'Close', { verticalPosition: 'top' });
-    }
-    else {
+    if (apiKey === '') {
+      this.snackbar.open('Please provide your API key.', 'Close', {verticalPosition: 'top'});
+    } else {
       this.apiKeyCtrl.setValue('');
 
       // Check if an admin is setting the API key for testing
@@ -501,8 +533,7 @@ export class AppComponent implements OnInit {
         this.isAdminSettingApiKey = false;
         this.pmaService.tokenOverride = apiKey;
         this.reportGetInitialData();
-      }
-      else {
+      } else {
         this.signInHandler(apiKey);
       }
     }
@@ -519,7 +550,9 @@ export class AppComponent implements OnInit {
 
     this.reportGetInitialData();
     this.adminCheck();
-    setTimeout(() => { this.initializeUsage(); }, this.delayUsageUpdate); // Delay until report list is loaded
+    setTimeout(() => {
+      this.initializeUsage();
+    }, this.delayUsageUpdate); // Delay until report list is loaded
   }
 
   async signOut() {
@@ -553,7 +586,7 @@ export class AppComponent implements OnInit {
 
     if (this.template.action !== 'none') {
       this.store.dispatch(new SetTemplateClear());
-      await this.reportsService.refreshReportsList(); // Update report list because old template reports may have been deleted 
+      await this.reportsService.refreshReportsList(); // Update report list because old template reports may have been deleted
     }
   }
 
@@ -575,22 +608,21 @@ export class AppComponent implements OnInit {
       this.store.dispatch(new SetTemplateStarted(templateId, 'add'));
     }
   }
-  
+
   async reportAddOrUpdate() {
-    if (this.appState == AppState.CreatingReport) {
+    if (this.appState === AppState.CreatingReport) {
       // Check integration status for report organization
 
       const integrationIsPaused = await this.isIntegrationPaused(this.report.organizationId);
       if (!integrationIsPaused) {
         this.store.dispatch(new CreateReportAction(this.reportName, this.apiData));
       }
-    }
-    else if (this.appState == AppState.EditingReport) {
-      let reportSelectedIndex = this.reportsService.reportList.findIndex(r =>
-        r.Sheet == this.reportSelected.Sheet &&
-        r.Cell == this.reportSelected.Cell);
+    } else if (this.appState === AppState.EditingReport) {
+      const reportSelectedIndex = this.reportsService.reportList.findIndex(r =>
+        r.Sheet === this.reportSelected.Sheet &&
+        r.Cell === this.reportSelected.Cell);
 
-      if (reportSelectedIndex != -1) {
+      if (reportSelectedIndex !== -1) {
         // Check integration status for report organization
 
         const integrationIsPaused = await this.isIntegrationPaused(this.reportSelected['Organization ID']);
@@ -609,15 +641,13 @@ export class AppComponent implements OnInit {
       // Failure
 
       message = reportMessage;
-      this.snackbar.open(message, 'Close', { verticalPosition: 'top' });
-    }
-    else {
+      this.snackbar.open(message, 'Close', {verticalPosition: 'top'});
+    } else {
       // Success with optional message
 
-      if (this.appState == AppState.CreatingReport) {
+      if (this.appState === AppState.CreatingReport) {
         message = 'Report added';
-      }
-      else if (this.appState == AppState.EditingReport) {
+      } else if (this.appState === AppState.EditingReport) {
         message = 'Report updated';
         isUpdated = true;
       }
@@ -626,7 +656,7 @@ export class AppComponent implements OnInit {
         message = message + '. ' + reportMessage;
       }
 
-      this.snackbar.open(message, null, { duration: 2000, verticalPosition: 'top' });
+      this.snackbar.open(message, null, {duration: 2000, verticalPosition: 'top'});
     }
 
     // Finish add/update process async
@@ -654,31 +684,29 @@ export class AppComponent implements OnInit {
   // Report editing
 
   getReportConnectorName(report: Report) {
-    if (this.apiData == null || this.apiData.connectors == undefined || this.apiData.connectors.length == 0) {
+    if (this.apiData === null || this.apiData.connectors === undefined || this.apiData.connectors.length === 0) {
       return 'Loading report ...';
     }
 
-    const connector = this.apiData.connectors.find(c => c.type == report['Connector ID']);
+    const connector = this.apiData.connectors.find(c => c.type === report['Connector ID']);
     if (connector) {
       return connector.title;
-    }
-    else {
+    } else {
       return 'Unknown connector';
     }
   }
 
   getReportOrganizationName(report: Report) {
-    if (this.apiData == null || this.apiData.organizations == undefined || !Array.isArray(this.apiData.organizations) || this.apiData.organizations.length == 0) {
+    if (this.apiData === null || this.apiData.organizations === undefined || !Array.isArray(this.apiData.organizations) || this.apiData.organizations.length === 0) {
       return '';
     }
 
-    //console.log('getReportOrganizationName:', this.apiData.organizations);
-    const organization = this.apiData.organizations.find(c => c.id == report['Organization ID']);
+    // console.log('getReportOrganizationName:', this.apiData.organizations);
+    const organization = this.apiData.organizations.find(c => c.id === report['Organization ID']);
 
-    if (organization == null) {
+    if (organization === null) {
       return 'Org unknown'; // This can happen when using the override of the API key  when the current user does not belong to the organization)
-    }
-    else {
+    } else {
       return organization.name;
     }
   }
@@ -686,8 +714,7 @@ export class AppComponent implements OnInit {
   userIsInOrganization(organizationId: string): boolean {
     if (this.apiData && this.apiData.organizations && Array.isArray(this.apiData.organizations) && this.apiData.organizations.find(c => c.id === organizationId)) {
       return true;
-    }
-    else {
+    } else {
       return false;
     }
   }
@@ -696,11 +723,11 @@ export class AppComponent implements OnInit {
     // Check sheets integration status for organization
 
     const integrationStatus = await this.pmaService.getSheetsIntegration(organizationId);
-    //console.log('integrationStatus:', integrationStatus);
+    // console.log('integrationStatus:', integrationStatus);
 
     if (integrationStatus === 'paused') {
       const message = 'Spreadsheets integration is disabled. You can re-enable this feature at https://hub.powermyanalytics.com/ under the integrations tab.';
-      this.snackbar.open(message, 'Close', { verticalPosition: 'top' });
+      this.snackbar.open(message, 'Close', {verticalPosition: 'top'});
       return true;
     }
 
@@ -712,16 +739,16 @@ export class AppComponent implements OnInit {
   }
 
   async reportDelete() {
-    // Remove the selected report 
+    // Remove the selected report
 
     // TODO: Confirm delete
-    //if (window.confirm('Are you sure you want to delete the report?')) {}
+    // if (window.confirm('Are you sure you want to delete the report?')) {}
 
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     try {
-      await this.reportsService.removeReport(this.reportSelected['ID']);
-      this.snackbar.open('Report deleted', null, { duration: 2000, verticalPosition: 'top' });
+      await this.reportsService.removeReport(this.reportSelected.ID);
+      this.snackbar.open('Report deleted', null, {duration: 2000, verticalPosition: 'top'});
 
       // Update list of reports
 
@@ -731,7 +758,7 @@ export class AppComponent implements OnInit {
 
       dialogRef.close();
       const messageFormatted = this.formatExceptionMessage(e.message);
-      this.snackbar.open(messageFormatted, 'Close', { verticalPosition: 'top' });
+      this.snackbar.open(messageFormatted, 'Close', {verticalPosition: 'top'});
     } finally {
       dialogRef.close();
     }
@@ -740,31 +767,31 @@ export class AppComponent implements OnInit {
   async reportMove() {
     // Move the selected report to the selected range
 
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     try {
       // Validate move to selected address
 
-      const id = this.reportSelected['ID'];
-      const fieldsCount = this.reportSelected['Fields'].length;
+      const id = this.reportSelected.ID;
+      const fieldsCount = this.reportSelected.Fields.length;
 
       const rangeSelected = await this.reportsService.getSheetRange();
       const rangeSelectedParts = rangeSelected.split('!');
       const sheetName = rangeSelectedParts[0];
       const cellName = rangeSelectedParts[1];
 
-      //console.log('Move report validate:', sheetName, cellName, id, fieldsCount);
+      // console.log('Move report validate:', sheetName, cellName, id, fieldsCount);
       const messageValidation = await this.reportsService.validateReportMove(id, rangeSelected, fieldsCount);
       if (messageValidation !== '') {
-        this.snackbar.open(messageValidation, 'Close', { verticalPosition: 'top' });
+        this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
         return;
       }
 
       // Move the report
 
-      //console.log('Move report:', id, sheetName, cellName, fieldsCount);
+      // console.log('Move report:', id, sheetName, cellName, fieldsCount);
       await this.reportsService.moveReport(id, sheetName, cellName);
-      this.snackbar.open('Report moved. Refreshing ...', null, { duration: 2000, verticalPosition: 'top' });
+      this.snackbar.open('Report moved. Refreshing ...', null, {duration: 2000, verticalPosition: 'top'});
 
       // Refresh the report and the report list
 
@@ -774,7 +801,7 @@ export class AppComponent implements OnInit {
       console.log(e);
       dialogRef.close();
       const messageFormatted = this.formatExceptionMessage(e.message);
-      this.snackbar.open(messageFormatted, 'Close', { verticalPosition: 'top' });
+      this.snackbar.open(messageFormatted, 'Close', {verticalPosition: 'top'});
     } finally {
       dialogRef.close();
     }
@@ -783,16 +810,15 @@ export class AppComponent implements OnInit {
   async reportDuplicate() {
     // Duplicate the selected report at the selected range
 
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     try {
       // Validate
 
-      const messageValidation = await this.reportsService.validateReportCreate(this.reportSelected['Fields'].length);
-      if (messageValidation != '') {
-        this.snackbar.open(messageValidation, 'Close', { verticalPosition: 'top' });
-      }
-      else {
+      const messageValidation = await this.reportsService.validateReportCreate(this.reportSelected.Fields.length);
+      if (messageValidation !== '') {
+        this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
+      } else {
         // Check integration status for report organization
 
         const organizationId = this.reportSelected['Organization ID'];
@@ -805,9 +831,9 @@ export class AppComponent implements OnInit {
           const cellName = rangeSelected.split('!')[1];
           const reportId = this.pmaService.getGuidReportId();
 
-          await this.reportsService.duplicateReport(this.reportSelected['ID'], sheetName, cellName, reportId);
+          await this.reportsService.duplicateReport(this.reportSelected.ID, sheetName, cellName, reportId);
 
-          this.snackbar.open('Report duplicated', null, { duration: 2000, verticalPosition: 'top' });
+          this.snackbar.open('Report duplicated', null, {duration: 2000, verticalPosition: 'top'});
           await this.reportsService.refreshReportsList();
         }
       }
@@ -815,7 +841,7 @@ export class AppComponent implements OnInit {
       console.log(e);
       dialogRef.close();
       const messageFormatted = this.formatExceptionMessage(e.message);
-      this.snackbar.open(messageFormatted, 'Close', { verticalPosition: 'top' });
+      this.snackbar.open(messageFormatted, 'Close', {verticalPosition: 'top'});
     } finally {
       dialogRef.close();
     }
@@ -826,33 +852,33 @@ export class AppComponent implements OnInit {
 
     this.store.dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
 
-    var connector = this.apiData.connectors.find(c => c.type == this.reportSelected['Connector ID']);
-    if (connector == null) {
-      this.snackbar.open('Connector not recognized: ' + this.reportSelected['Connector ID'], 'Close', { verticalPosition: 'top' });
+    const connector = this.apiData.connectors.find(c => c.type === this.reportSelected['Connector ID']);
+    if (connector === null) {
+      this.snackbar.open('Connector not recognized: ' + this.reportSelected['Connector ID'], 'Close', {verticalPosition: 'top'});
       return;
     }
 
     this.appState = AppState.EditingReport;
     this.reportPreview = null;
-    this.reportName = this.reportSelected['Name'];
-    //console.log("Report selected:", this.reportSelected);
+    this.reportName = this.reportSelected.Name;
+    // console.log("Report selected:", this.reportSelected);
 
     // Get date range
 
     let start = this.pmaService.getDateFromString(this.reportSelected['Start Date']);
     let end = this.pmaService.getDateFromString(this.reportSelected['End Date']);
-    //console.log("Dates from report:", this.reportSelected['Start Date'], this.reportSelected['End Date']);
-    //console.log("Dates before update:", start, end);
+    // console.log("Dates from report:", this.reportSelected['Start Date'], this.reportSelected['End Date']);
+    // console.log("Dates before update:", start, end);
     if (this.reportSelected['Date Range Name'] !== 'Custom') {
-      let dateRange = this.pmaService.getDateRange(this.reportSelected['Date Range Name'], start, this.reportSelected['Include Today']);
+      const dateRange = this.pmaService.getDateRange(this.reportSelected['Date Range Name'], start, this.reportSelected['Include Today']);
       start = dateRange.start;
       end = dateRange.end;
     }
-    //console.log("Dates after update:", start, end);
+    // console.log("Dates after update:", start, end);
 
     // Show modal dialog during report loading
 
-    this.dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    this.dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     // NGXS dispatch returns observable, wait for action to complete
 
@@ -864,36 +890,36 @@ export class AppComponent implements OnInit {
         end,
         this.reportSelected['Include Today'],
         this.reportSelected['Date Range Name']))),
-      switchMap(() => this.store.dispatch(new SetConfigAction(this.reportSelected['Configuration']))),
-      switchMap(() => this.store.dispatch(new SetFieldsAction(this.reportSelected['Fields']))),
-      switchMap(() => this.store.dispatch(new SetFiltersAction(this.reportSelected['Filters']))),
+      switchMap(() => this.store.dispatch(new SetConfigAction(this.reportSelected.Configuration))),
+      switchMap(() => this.store.dispatch(new SetFieldsAction(this.reportSelected.Fields))),
+      switchMap(() => this.store.dispatch(new SetFiltersAction(this.reportSelected.Filters))),
       switchMap(() => this.store.dispatch(new SetOptionsAction(
-        this.reportSelected['Limit'],
+        this.reportSelected.Limit,
         this.reportSelected['Order By'],
-        this.reportSelected['Descending'],
+        this.reportSelected.Descending,
         this.reportSelected['Show Header'],
         this.reportSelected['Show Header Columns'],
         this.reportSelected['Show All Time']))),
       tap(event => {
-        //console.log('Loading event: ', event);
+        // console.log('Loading event: ', event);
       })
     )
       .subscribe({
         next: event => {
-          //console.log('Loading event: ', event);
+          // console.log('Loading event: ', event);
         },
         error: error => {
           console.log('Loading error: ', error),
             this.dialogRef.close();
-          this.snackbar.open(error.message, 'Close', { verticalPosition: 'top' });
+          this.snackbar.open(error.message, 'Close', {verticalPosition: 'top'});
         },
         complete: () => {
-          //console.log('Loading complete');
+          // console.log('Loading complete');
           this.isLoadingReport = false;
           this.dialogRef.close();
 
           // Set appropriate tab for editing either a regular report or a template report (identified by having 'Field Names')
-          if (this.reportSelected['Template ID'] != ' ') {
+          if (this.reportSelected['Template ID'] !== ' ') {
             // Template report
             this.store.dispatch(new SetFieldNames(this.reportSelected['Field Names'])); // Preserve existing template field names
             this.store.dispatch(new SetTemplateEditing(true));
@@ -906,23 +932,27 @@ export class AppComponent implements OnInit {
       });
   }
 
-  async reportRefresh(refresh_what: string) {
+  async reportRefresh(refreshWhat: string) {
     // Refresh all reports
 
     if (this.reportsService.reportList.length === 0) {
-      this.snackbar.open('There are no reports to refresh', null, { duration: 2000, verticalPosition: 'top', panelClass: 'snackbar-multiline' });
+      this.snackbar.open('There are no reports to refresh', null, {
+        duration: 2000,
+        verticalPosition: 'top',
+        panelClass: 'snackbar-multiline'
+      });
       return;
     }
 
     this.reportPreview = null;
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     try {
       // Check integration status for a single organization, either the first report organization or the selected report organization
 
       let organizationId = '';
 
-      if (refresh_what == 'all') {
+      if (refreshWhat === 'all') {
         if (this.reportsService.reportList.length > 0) {
           organizationId = this.reportsService.reportList[0]['Organization ID'];
         }
@@ -937,18 +967,29 @@ export class AppComponent implements OnInit {
 
           let results: any[] = [];
 
-          const messageRefreshing = refresh_what == 'all' ? 'Refreshing all reports' : 'Refreshing selected report';
-          this.snackbar.open(messageRefreshing, null, { duration: 5000, verticalPosition: 'top', panelClass: 'snackbar-multiline' });
-          results = await this.reportsService.refreshReports(refresh_what == 'all' ? '' : this.reportSelected['ID']);
-          //console.log('Refresh reports results:', results);
+          const messageRefreshing = refreshWhat === 'all' ? 'Refreshing all reports' : 'Refreshing selected report';
+          this.snackbar.open(messageRefreshing, null, {
+            duration: 5000,
+            verticalPosition: 'top',
+            panelClass: 'snackbar-multiline'
+          });
+          results = await this.reportsService.refreshReports(refreshWhat === 'all' ? '' : this.reportSelected.ID);
+          // console.log('Refresh reports results:', results);
 
           // Show refresh results
 
-          const resultsHandled = this.reportsService.refreshReportsPrepareResults(refresh_what, results);
+          const resultsHandled = this.reportsService.refreshReportsPrepareResults(refreshWhat, results);
           if (resultsHandled.isSnackbarRequireClose) {
-            this.snackbar.open(resultsHandled.message, 'Close', { verticalPosition: 'top', panelClass: 'snackbar-multiline' });
+            this.snackbar.open(resultsHandled.message, 'Close', {
+              verticalPosition: 'top',
+              panelClass: 'snackbar-multiline'
+            });
           } else {
-            this.snackbar.open(resultsHandled.message, null, { duration: 2000, verticalPosition: 'top', panelClass: 'snackbar-multiline' });
+            this.snackbar.open(resultsHandled.message, null, {
+              duration: 2000,
+              verticalPosition: 'top',
+              panelClass: 'snackbar-multiline'
+            });
           }
 
           // Update list of reports to show errors
@@ -960,7 +1001,7 @@ export class AppComponent implements OnInit {
       console.log(e);
       dialogRef.close();
       const messageFormatted = this.formatExceptionMessage(e.message);
-      this.snackbar.open(messageFormatted, 'Close', { verticalPosition: 'top' });
+      this.snackbar.open(messageFormatted, 'Close', {verticalPosition: 'top'});
     } finally {
       dialogRef.close();
     }
@@ -969,7 +1010,7 @@ export class AppComponent implements OnInit {
   async updateReportList() {
     // Update the report list from the PMA config sheet after manual edits
 
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     try {
       await this.reportsService.refreshReportsList();
@@ -979,11 +1020,11 @@ export class AppComponent implements OnInit {
       dialogRef.close();
     }
 
-    this.snackbar.open('Report list refreshed', null, { duration: 2000, verticalPosition: 'top' });
+    this.snackbar.open('Report list refreshed', null, {duration: 2000, verticalPosition: 'top'});
   }
 
   // Report preview
-   
+
   previewReportClose() {
     this.reportPreview = null;
   }
@@ -991,32 +1032,31 @@ export class AppComponent implements OnInit {
   previewReport(report: Report) {
     // Show friendly report info
 
-    let preview = {};
+    const preview: any = {};
     Object.keys(report).forEach(k => preview[k] = report[k as keyof Report]);
 
     try {
-      const friendlyObject = JSON.parse(report['Friendly']);
-      //console.log('friendlyObject:', friendlyObject);
+      const friendlyObject = JSON.parse(report.Friendly);
+      // console.log('friendlyObject:', friendlyObject);
 
-      preview['Connector ID'] = friendlyObject['connector'];
-      preview['Organization ID'] = friendlyObject['organization'];
-      preview['Account ID'] = friendlyObject['account'];
-      preview['Configuration'] = friendlyObject['accountConfig'];
-      preview['fieldsMetric'] = friendlyObject['fieldsMetric'];
-      preview['fieldsDimension'] = friendlyObject['fieldsDimension'];
-      preview['Order By'] = friendlyObject['fieldOrderBy'];
+      preview['Connector ID'] = friendlyObject.connector;
+      preview['Organization ID'] = friendlyObject.organization;
+      preview['Account ID'] = friendlyObject.account;
+      preview.Configuration = friendlyObject.accountConfig;
+      preview.fieldsMetric = friendlyObject.fieldsMetric;
+      preview.fieldsDimension = friendlyObject.fieldsDimension;
+      preview['Order By'] = friendlyObject.fieldOrderBy;
 
-      preview['filters'] = '';
+      preview.filters = '';
       if ('filters' in friendlyObject) {
-        preview['filters'] = friendlyObject['filters'];
+        preview.filters = friendlyObject.filters;
       }
-    }
-    catch (e) {
+    } catch (e) {
       console.log('previewReport', e);
     }
 
     preview['Include Today'] = report['Include Today'] ? 'Yes' : 'No';
-    preview['Descending'] = report['Descending'] ? 'Desc' : 'Asc';
+    preview.Descending = report.Descending ? 'Desc' : 'Asc';
     preview['Show Header'] = report['Show Header'] ? 'Yes' : 'No';
     preview['Show Header Columns'] = report['Show Header Columns'] ? 'Yes' : 'No';
     preview['Show All Time'] = report['Show All Time'] ? 'Yes' : 'No';
@@ -1025,7 +1065,7 @@ export class AppComponent implements OnInit {
   }
 
   previewScrollTo(element: HTMLElement) {
-    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    element.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
   // Templates
@@ -1053,24 +1093,24 @@ export class AppComponent implements OnInit {
     const templateId = this.template.templateId;
     console.log('Template create:', templateId);
 
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     this.store.dispatch(new SetTemplateDeleteExisting(templateId)).pipe(
       switchMap(() => this.store.dispatch(new SetTemplateReports()))
     )
-    .subscribe({
-      next: event => {
-        //console.log('Template creation (next):', event);
-      },
-      error: error => {
-        console.log('Template creation (error):', error);
-        dialogRef.close();
-      },
-      complete: () => {
-        //console.log('Template creation (completed)');
-        dialogRef.close();
-      }
-    });
+      .subscribe({
+        next: event => {
+          // console.log('Template creation (next):', event);
+        },
+        error: error => {
+          console.log('Template creation (error):', error);
+          dialogRef.close();
+        },
+        complete: () => {
+          // console.log('Template creation (completed)');
+          dialogRef.close();
+        }
+      });
   }
 
   async templateReportsAdd() {
@@ -1079,32 +1119,36 @@ export class AppComponent implements OnInit {
     const templateId = this.template.templateId;
     console.log('Template add reports:', templateId);
 
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     this.store.dispatch(new AddTemplateReports()).pipe()
-    .subscribe({
-      next: event => {
-        //console.log('Template add (next):', event);
-      },
-      error: error => {
-        console.log('Template add (error):', error);
-        dialogRef.close();
-      },
-      complete: () => {
-        //console.log('Template add (completed)');
-        dialogRef.close();
-      }
-    });
+      .subscribe({
+        next: event => {
+          // console.log('Template add (next):', event);
+        },
+        error: error => {
+          console.log('Template add (error):', error);
+          dialogRef.close();
+        },
+        complete: () => {
+          // console.log('Template add (completed)');
+          dialogRef.close();
+        }
+      });
   }
 
   // Bug report in ZohoDesk
 
   getPlatformSimplified(): string {
     switch (this.platform) {
-      case 'sheets': return 'sheets';
-      case 'hub': return 'hub';
-      case 'OfficeDesktop': return 'excel';
-      case 'OfficeOnline': return 'excel';
+      case 'sheets':
+        return 'sheets';
+      case 'hub':
+        return 'hub';
+      case 'OfficeDesktop':
+        return 'excel';
+      case 'OfficeOnline':
+        return 'excel';
     }
   }
 
@@ -1132,20 +1176,20 @@ export class AppComponent implements OnInit {
     const configData = JSON.stringify(reportList);
 
     const ticketData = {
-      "platform": this.getPlatformSimplified(),
-      "category": "Addin",
-      "channel": "Addin",
-      "subject": this.bugForm.controls['bugSubject'].value,
-      "description": this.bugForm.controls['bugDescription'].value,
-      "config": configData,
-      "bugId": this.pmaService.apiKey,  // Include apiKey as bugId
-      "linkSpreadsheet": documentUrl
+      platform: this.getPlatformSimplified(),
+      category: 'Addin',
+      channel: 'Addin',
+      subject: this.bugForm.controls.bugSubject.value,
+      description: this.bugForm.controls.bugDescription.value,
+      config: configData,
+      bugId: this.pmaService.apiKey,  // Include apiKey as bugId
+      linkSpreadsheet: documentUrl
     };
 
     console.log('Bug submit:', ticketData);
 
     let ticketId = '';
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     try {
       const ticket = await this.pmaService.bugReport(this.bugEndpoint, this.pmaService.apiKey, ticketData);
@@ -1157,9 +1201,8 @@ export class AppComponent implements OnInit {
     } catch (e) {
       console.log(e);
       const messageFormatted = this.formatExceptionMessage(e.message);
-      this.snackbar.open(messageFormatted, 'Close', { verticalPosition: 'top' });
-    }
-    finally {
+      this.snackbar.open(messageFormatted, 'Close', {verticalPosition: 'top'});
+    } finally {
       dialogRef.close();
     }
 
@@ -1167,15 +1210,14 @@ export class AppComponent implements OnInit {
 
     this.appState = AppState.None;
 
-    if (ticketId != '') {
+    if (ticketId !== '') {
       const message =
-        "Request submitted. " +
-        "To help us resolve your issue, please share this spreadsheet with '" + this.bugEmail + "'";
+        'Request submitted. ' +
+        'To help us resolve your issue, please share this spreadsheet with \'' + this.bugEmail + '\'';
 
-      this.snackbar.open(message, 'Close', { verticalPosition: 'top' });
-    }
-    else {
-      this.snackbar.open('Failed to create support ticket', 'Close', { verticalPosition: 'top' });
+      this.snackbar.open(message, 'Close', {verticalPosition: 'top'});
+    } else {
+      this.snackbar.open('Failed to create support ticket', 'Close', {verticalPosition: 'top'});
     }
   }
 
@@ -1192,32 +1234,29 @@ export class AppComponent implements OnInit {
       // Google Sheets, identify admin user by email in apps script
 
       this.isAdmin = await this.pmaService.isAdminUser();
-    }
-    else if (this.platform === 'hub') {
+    } else if (this.platform === 'hub') {
       // Hub, disallow admin
 
       this.isAdmin = await this.pmaService.isAdminUser();
-    }
-    else {
+    } else {
       // Excel, identify admin user by the API token snippet since I don't have a user email to compare
 
-      if (this.pmaService.apiKey == undefined) {
+      if (this.pmaService.apiKey === undefined) {
         this.isAdmin = false;
-      }
-      else {
+      } else {
         this.isAdmin = this.pmaService.apiKey.indexOf('86b6-410a-b9a6-fb4c796a3068') !== -1 || // brian@powermyanalytics.com
-                      this.pmaService.apiKey.indexOf('4af7-4c58-9fd3-21f6f6e58767') !== -1 || // support@powermyanalytics.com
-                      this.pmaService.apiKey.indexOf('8231-42f5-9690-58604a549bb3') !== -1 || // dev@powermyanalytics.co
-                      this.pmaService.apiKey.indexOf('f1f1-4e6c-98c5-b07b5ec0517e') !== -1 || // morgan.jones@powermyanalytics.com
-                      this.pmaService.apiKey.indexOf('fd6f-41f9-8c2d-b873ba6cf9eb') !== -1 || // amit.moryossef@powermyanalytics.com
-                      this.pmaService.apiKey.indexOf('8845-44ec-9369-60b87cd8ec71') !== -1 || // snir.yadid@powermyanalytics.com
-                      this.pmaService.apiKey.indexOf('468f-48ec-9a3d-40f9e7ab735d') !== -1 || // amichay.miara@powermyanalytics.com
-                      this.pmaService.apiKey.indexOf('4d54-41f0-8134-7c4b98d41ed0') !== -1 || // matthew.kretman@powermyanalytics.com
-                      this.pmaService.apiKey.indexOf('f137-4860-9b09-7091f1648e8a') !== -1; // chris.araldi@powermyanalytics.com            
+          this.pmaService.apiKey.indexOf('4af7-4c58-9fd3-21f6f6e58767') !== -1 || // support@powermyanalytics.com
+          this.pmaService.apiKey.indexOf('8231-42f5-9690-58604a549bb3') !== -1 || // dev@powermyanalytics.co
+          this.pmaService.apiKey.indexOf('f1f1-4e6c-98c5-b07b5ec0517e') !== -1 || // morgan.jones@powermyanalytics.com
+          this.pmaService.apiKey.indexOf('fd6f-41f9-8c2d-b873ba6cf9eb') !== -1 || // amit.moryossef@powermyanalytics.com
+          this.pmaService.apiKey.indexOf('8845-44ec-9369-60b87cd8ec71') !== -1 || // snir.yadid@powermyanalytics.com
+          this.pmaService.apiKey.indexOf('468f-48ec-9a3d-40f9e7ab735d') !== -1 || // amichay.miara@powermyanalytics.com
+          this.pmaService.apiKey.indexOf('4d54-41f0-8134-7c4b98d41ed0') !== -1 || // matthew.kretman@powermyanalytics.com
+          this.pmaService.apiKey.indexOf('f137-4860-9b09-7091f1648e8a') !== -1; // chris.araldi@powermyanalytics.com
       }
     }
 
-    //console.log('isAdmin:', this.isAdmin);
+    // console.log('isAdmin:', this.isAdmin);
   }
 
   // Apps script version check
@@ -1236,13 +1275,13 @@ export class AppComponent implements OnInit {
   async schedulePrepare() {
     // Get schedule
 
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     try {
       const spreadsheetId = await this.reportsService.getSpreadsheetId();
       const spreadsheetData = await this.reportsService.getSchedledRefresh(spreadsheetId);
-      
-      //console.log('Spreadsheet data:', spreadsheetData);
+
+      // console.log('Spreadsheet data:', spreadsheetData);
       this.scheduleFormatted = spreadsheetData.refreshSchedule || 'none';
       this.planCode = spreadsheetData.planCode || 'none';
       this.emailConfig = (spreadsheetData.email && spreadsheetData.email.sheet) ? spreadsheetData.email as EmailConfig : this.emailConfigDefault;
@@ -1250,9 +1289,8 @@ export class AppComponent implements OnInit {
     } catch (e) {
       console.log(e);
       const messageFormatted = this.formatExceptionMessage(e.message);
-      this.snackbar.open(messageFormatted, 'Close', { verticalPosition: 'top' });
-    }
-    finally {
+      this.snackbar.open(messageFormatted, 'Close', {verticalPosition: 'top'});
+    } finally {
       dialogRef.close();
     }
 
@@ -1273,7 +1311,7 @@ export class AppComponent implements OnInit {
     let triggerId = '';
     let isError = false;
 
-    const dialogRef = this.dialog.open(MatSpinner, { disableClose: true });
+    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
     // Need organizationId to update the trigger
 
@@ -1288,9 +1326,8 @@ export class AppComponent implements OnInit {
       console.log(e);
       isError = true;
       const messageFormatted = this.formatExceptionMessage(e.message);
-      this.snackbar.open(messageFormatted, 'Close', { verticalPosition: 'top' });
-    }
-    finally {
+      this.snackbar.open(messageFormatted, 'Close', {verticalPosition: 'top'});
+    } finally {
       dialogRef.close();
     }
 
@@ -1298,18 +1335,20 @@ export class AppComponent implements OnInit {
 
     this.appState = AppState.None;
 
-    //console.log('Scheduled refresh with triggerId:', triggerId);
+    // console.log('Scheduled refresh with triggerId:', triggerId);
 
-    if (triggerId != '') {
+    if (triggerId !== '') {
       if (settings.isEmailTest) {
-        this.snackbar.open('Schedule updated. Testing refresh with email ...', null, { duration: 2000, verticalPosition: 'top' });
+        this.snackbar.open('Schedule updated. Testing refresh with email ...', null, {
+          duration: 2000,
+          verticalPosition: 'top'
+        });
         await this.reportsService.testSchedledRefresh(triggerId);
       } else {
-        this.snackbar.open('Schedule updated', null, { duration: 2000, verticalPosition: 'top' });
+        this.snackbar.open('Schedule updated', null, {duration: 2000, verticalPosition: 'top'});
       }
-    }
-    else if (!isError) {
-      this.snackbar.open('Failed to schedule refresh', 'Close', { verticalPosition: 'top' });
+    } else if (!isError) {
+      this.snackbar.open('Failed to schedule refresh', 'Close', {verticalPosition: 'top'});
     }
   }
 
@@ -1325,9 +1364,9 @@ export class AppComponent implements OnInit {
     try {
       let spreadsheetId = '';
       let spreadsheetName = '';
-      let spreadsheetOwner = await this.reportsService.getSpreadsheetOwner(); // Sheets only
-      let spreadsheetEditors = await this.reportsService.getSpreadsheetEditors(); // Sheets only
-      let platformSimplified = this.getPlatformSimplified();
+      const spreadsheetOwner = await this.reportsService.getSpreadsheetOwner(); // Sheets only
+      const spreadsheetEditors = await this.reportsService.getSpreadsheetEditors(); // Sheets only
+      const platformSimplified = this.getPlatformSimplified();
 
       switch (platformSimplified) {
         case 'hub':
@@ -1355,7 +1394,7 @@ export class AppComponent implements OnInit {
 
           // Get ID of config sheet
 
-          let sheetId = await this.reportsService.getConfigSheetId();
+          const sheetId = await this.reportsService.getConfigSheetId();
           spreadsheetId = sheetId.replace('{', '').replace('}', '').replace(/-/g, '');
 
           // Extract info from the document URL
@@ -1366,7 +1405,7 @@ export class AppComponent implements OnInit {
             let userId = '';
             const pieces = documentUrlProperties.replace('https://d.docs.live.net/', '').split('/');
 
-            if (pieces.length == 2) {
+            if (pieces.length === 2) {
               userId = pieces[0]; // '8571a4844e1c449e'
               spreadsheetName = pieces[1]; // 'Book1.xlsx'
             }
@@ -1374,19 +1413,16 @@ export class AppComponent implements OnInit {
             // For online documents, include userId in the spreadsheetId in order to construct the document link later
 
             spreadsheetId = spreadsheetId + '-' + userId;
-          }
-          else if (documentUrlProperties.indexOf(':\\') > -1) {
+          } else if (documentUrlProperties.indexOf(':\\') > -1) {
             // Desktop, saved document. Extract the filename (final component of file path):  E.G.  M:\Marketplace\eBay\eBay Weekly Sales PMA.xlsx
 
             const index = documentUrlProperties.lastIndexOf('\\');
             if (index > -1) {
               spreadsheetName = 'Desktop: ' + documentUrlProperties.substr(index + 1); // 'Desktop: eBay Weekly Sales PMA.xlsx'
-            }
-            else {
+            } else {
               spreadsheetName = 'Desktop: ' + documentUrlProperties;
             }
-          }
-          else if (documentUrlProperties == '') {
+          } else if (documentUrlProperties === '') {
             // Desktop, unsaved document. The document URL will be blank, so use a proxy ID for this session
 
             spreadsheetName = 'Desktop unsaved:' + this.pmaService.getGuidReportId();
@@ -1395,7 +1431,7 @@ export class AppComponent implements OnInit {
           // URL encode spreadsheetId since it will be used in request URL
 
           spreadsheetName = decodeURI(spreadsheetName);
-          //console.log("Document URL, spreadsheetId, spreadsheetName:", documentUrlProperties, spreadsheetId, spreadsheetName);
+          // console.log("Document URL, spreadsheetId, spreadsheetName:", documentUrlProperties, spreadsheetId, spreadsheetName);
           spreadsheetId = encodeURIComponent(spreadsheetId);
           break;
       }
@@ -1404,37 +1440,33 @@ export class AppComponent implements OnInit {
       let usageData;
 
       if (updateType === 'template') {
-        usageData = {
-          'updateType': updateType,
-          'templateId': templateId
-        };
+        usageData = {updateType, templateId};
       } else {
         usageData = {
-          'updateType': updateType,
-          'platform': platformSimplified,
-          'spreadsheetName': spreadsheetName,
-          'spreadsheetOwner': spreadsheetOwner,
-          'spreadsheetEditors': spreadsheetEditors,
-          'connectors': connectors
+          updateType,
+          platform: platformSimplified,
+          spreadsheetName,
+          spreadsheetOwner,
+          spreadsheetEditors,
+          connectors
         };
       }
 
       const endpoint = 'http-sheets/' + spreadsheetId + '/usage?organizationId=' + organizationId;
       const url = this.pmaService.backend + endpoint;
 
-      //console.log('Usage update:', spreadsheetId, usageData, url);
+      // console.log('Usage update:', spreadsheetId, usageData, url);
 
       await fetch(url, {
         method: 'POST',
         headers: {
-          'Authorization': 'Bearer ' + this.pmaService.apiKey,
+          Authorization: 'Bearer ' + this.pmaService.apiKey,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(usageData)
       });
-    }
-    catch (error) {
-      console.log("usageUpdate error:", error);
+    } catch (error) {
+      console.log('usageUpdate error:', error);
     }
   }
 
@@ -1451,10 +1483,10 @@ export class AppComponent implements OnInit {
   // Testing
 
   setCookie(cname, cvalue, exdays) {
-    var d = new Date();
+    const d = new Date();
     d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
-    var expires = "expires=" + d.toUTCString();
-    document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+    const expires = 'expires=' + d.toUTCString();
+    document.cookie = cname + '=' + cvalue + ';' + expires + ';path=/';
   }
 
   async testMisc() {
@@ -1526,7 +1558,7 @@ export class AppComponent implements OnInit {
       settings.add("NeedsReview", true);
       var needsReview = settings.getItem("NeedsReview");
       needsReview.load("value");
-  
+
       await context.sync();
       //console.log('Excel document settings, workbook needs review:' + needsReview.value);
     });

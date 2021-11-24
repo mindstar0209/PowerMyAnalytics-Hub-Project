@@ -1,7 +1,7 @@
 <ng-container *ngIf="organizations$ | async as organizations else loading">
-  
+
   <div class="expansion-panel-margin layout_flex_row_start layout_flex_align_items_center"
-        *ngIf="template && 
+       *ngIf="template &&
               (template.action === 'create' || template.action === 'add') &&
               !template.isSingleConnector && template.templateReportIndex >= 0 &&
               template.templateReportIndex < template.templateReports.length">
@@ -9,7 +9,7 @@
     <span class="font-bold font-16">{{template.templateReports[template.templateReportIndex].connector.title}}</span>
     <div class="layout_spacer"></div>
     <img [src]="connectorImage(template.templateReports[template.templateReportIndex].connector.logoName)"
-      [alt]="template.templateReports[template.templateReportIndex].connector.title" width="30"/>
+         [alt]="template.templateReports[template.templateReportIndex].connector.title" width="30"/>
   </div>
   <br/>
 
@@ -24,8 +24,8 @@
     <mat-form-field>
       <mat-label>Account</mat-label>
       <mat-select [(ngModel)]="accountId" (selectionChange)="setAccount($event.value)" [disabled]="!organizationId"
-        style="font-size: 12px !important;">
-        
+                  style="font-size: 12px !important;">
+
         <mat-option *ngFor="let account of accountsSorted"
                     [value]="account.id"
                     matTooltip="{{accountLabel(account)}}">{{accountLabel(account)}}</mat-option>
@@ -40,7 +40,7 @@
       to connect additional accounts.
     </div>
   </ng-container>
-  
+
   <ng-template #fakeSelect>
     <mat-form-field>
       <mat-label>Account</mat-label>
@@ -53,7 +53,7 @@
 
 <br/>
 <button mat-raised-button class="width-120"
-  *ngIf="template && false" (click)="setAccount(null)">
+        *ngIf="template && false" (click)="setAccount(null)">
   Skip connector
 </button>
 

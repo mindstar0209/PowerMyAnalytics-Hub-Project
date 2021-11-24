@@ -14,7 +14,6 @@
     "build:stats": "ng build --prod --stats-json",
     "test": "ng test",
     "lint": "ng lint",
-    "eslint": "eslint -c .eslintrc.js --ext .ts src",
     "e2e": "ng e2e",
     "analyze": "webpack-bundle-analyzer dist/sheets/stats-es2015.json",
     "deploy": "npm run build && firebase deploy",

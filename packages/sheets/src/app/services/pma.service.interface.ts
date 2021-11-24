@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {DateRange, ReportOptions, ReportFilter} from './report.types';
+import {DateRange, ReportFilter, ReportOptions} from './report.types';
 import {MatSnackBar} from '@angular/material/snack-bar';
 
 declare var dataLayer; // GA
@@ -10,26 +10,38 @@ declare var dataLayer; // GA
   providedIn: 'root'
 })
 export abstract class PMAService {
-  constructor() {}
+  constructor() {
+  }
 
   readonly frontend = 'https://hub.powermyanalytics.com/organizations/';
   readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/'; // PRODUCTION: Uncomment this
-  //readonly backend = 'http://localhost:5000/power-my-analytics/us-central1/'; // TESTING
+  // readonly backend = 'http://localhost:5000/power-my-analytics/us-central1/'; // TESTING
 
   snackbar: MatSnackBar = null; // Shared from app component
-  isSignedIn: boolean = false;
-  apiKey: string = '';
-  tokenOverride: string = ''; // Override apiKey in order to reproduce client errors
+  isSignedIn = false;
+  apiKey = '';
+  tokenOverride = ''; // Override apiKey in order to reproduce client errors
   trackers: any = null; // GA
+
+  // Excel authentication, using API key explicitly (for desktop platforms) or using OfficeHelpers for Google auth
+
+  authType = 'GoogleAuth'; // 'GoogleAuth' or 'ApiKey'
+  authenticator: OfficeHelpers.Authenticator;
+  authProvider = 'pma3'; // Change this to clear cache
+  authState = '';
 
   // API
 
-  abstract async getConnectors(): Promise<any>; // Could return Promise of explictly typed array of connectors
-  abstract async getOrganizations(): Promise<any>;
-  abstract async getOrganizationAccounts(organizationId: string, connector: string): Promise<any>;
-  abstract async getConfig(connector: string, connectorApiType: string, organizationId: string, accountId: string): Promise<any>;
-  abstract async getSchema(connector: string, connectorApiType: string, organizationId: string, accountId: string, config: any): Promise<any>;
-  abstract async getData(
+  abstract getConnectors(): Promise<any>; // Could return Promise of explictly typed array of connectors
+  abstract getOrganizations(): Promise<any>;
+
+  abstract getOrganizationAccounts(organizationId: string, connector: string): Promise<any>;
+
+  abstract getConfig(connector: string, connectorApiType: string, organizationId: string, accountId: string): Promise<any>;
+
+  abstract getSchema(connector: string, connectorApiType: string, organizationId: string, accountId: string, config: any): Promise<any>;
+
+  abstract getData(
     connector: string,
     connectorApiType: string,
     organizationId: string,
@@ -40,37 +52,43 @@ export abstract class PMAService {
     dateRange: DateRange,
     options: ReportOptions): Promise<any>;
 
-  abstract async addReportData(
+  abstract addReportData(
     reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
     config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions): Promise<any>;
 
   // Helpers
 
-  abstract async isAdminUser(): Promise<boolean>; // Sheets only
-  abstract async getUserEmail(): Promise<string>; // Sheets only
-  abstract async getSpreadsheetTimeZone(): Promise<string>; // Sheets only
-  abstract async getDocumentUrl(): Promise<string>;
-  abstract async getDocumentProperties(): Promise<string>;
-  abstract async getAppsScriptVersion(): Promise<string>;
+  abstract isAdminUser(): Promise<boolean>; // Sheets only
+  abstract getUserEmail(): Promise<string>; // Sheets only
+  abstract getSpreadsheetTimeZone(): Promise<string>; // Sheets only
+  abstract getDocumentUrl(): Promise<string>;
+
+  abstract getDocumentProperties(): Promise<string>;
+
+  abstract getAppsScriptVersion(): Promise<string>;
 
   // Bug report
-  
-  abstract async bugReport(endpoint: string, token: string, ticketData: any): Promise<any>;
-  
-  // Excel authentication, using API key explicitly (for desktop platforms) or using OfficeHelpers for Google auth
 
-  authType: string = 'GoogleAuth'; // 'GoogleAuth' or 'ApiKey'
-  authenticator: OfficeHelpers.Authenticator;
-  authProvider: string = 'pma3'; // Change this to clear cache
-  authState: string = '';
+  abstract bugReport(endpoint: string, token: string, ticketData: any): Promise<any>;
 
-  authRegister(): void {}
-  authIsSignedIn(): boolean { return true; }
-  authSignOut(): void {}
-  authSignIn(): Promise<any> { return Promise.resolve({status: ''}); }
-  authReset() {}
-  
+  authRegister(): void {
+  }
+
+  authIsSignedIn(): boolean {
+    return true;
+  }
+
+  authSignOut(): void {
+  }
+
+  authSignIn(): Promise<any> {
+    return Promise.resolve({status: ''});
+  }
+
+  authReset() {
+  }
+
   // Helper methods
 
   async getApiKeyLocalStorage() {
@@ -79,21 +97,21 @@ export abstract class PMAService {
     let apiKey = '';
 
     try {
-        apiKey = localStorage.getItem("PmaApiKey");  
+      apiKey = localStorage.getItem('PmaApiKey');
     } catch (error) {
-        console.log(error);
+      console.log(error);
     }
 
     return apiKey;
   }
 
-  async setApiKeyLocalStorage (apiKey: string) {
+  async setApiKeyLocalStorage(apiKey: string) {
     // Set API key in local storage
 
     try {
-        localStorage.setItem("PmaApiKey", apiKey); 
+      localStorage.setItem('PmaApiKey', apiKey);
     } catch (error) {
-        console.log(error);
+      console.log(error);
     }
   }
 
@@ -102,10 +120,20 @@ export abstract class PMAService {
   }
 
   getGuid(): string {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-      var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+    const guidReplace = (c) => { // tslint:disable
+      const r = Math.random() * 16 | 0; // tslint:disable
+      const v = c === 'x' ? r : (r & 0x3 | 0x8); // tslint:disable
+      return v.toString(16);
+    };
+
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, guidReplace);
+
+    /*
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
       return v.toString(16);
     });
+    */
   }
 
   getGuidReportId(): string {
@@ -115,8 +143,8 @@ export abstract class PMAService {
   // Date handling
 
   appendLeadingZeroes(n: number): string {
-    if (n <= 9){
-      return "0" + n;
+    if (n <= 9) {
+      return '0' + n;
     }
     return n.toString();
   }
@@ -124,9 +152,9 @@ export abstract class PMAService {
   getDateFromString(date: string) {
     // Get date from a string with format '2020-10-05' (in local time)
 
-    const year = date.substr(0,4);
-    const month = date.substr(5,2);
-    const day = date.substr(8,2);
+    const year = date.substr(0, 4);
+    const month = date.substr(5, 2);
+    const day = date.substr(8, 2);
 
     return new Date(`${year}-${month}-${day}T00:00:00`);
   }
@@ -139,25 +167,24 @@ export abstract class PMAService {
 
   formatDateTime(date, isHours) {
     // Format time, optionally return time with hours only and AM/PM
-    
-    var hours = date.getHours();
-    var minutes = date.getMinutes();
-    var seconds = date.getSeconds();
 
-    var strTime = '';
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    let seconds = date.getSeconds();
+
+    let strTime = '';
 
     if (isHours) {
-      var ampm = hours >= 12 ? 'pm' : 'am';
+      const ampm = hours >= 12 ? 'pm' : 'am';
       hours = hours % 12;
       hours = hours ? hours : 12; // the hour '0' should be '12'
 
       strTime = hours.toString() + ':00 ' + ampm;
-    }
-    else {
-      seconds = seconds < 10 ? '0'+seconds : seconds;
-      minutes = minutes < 10 ? '0'+minutes : minutes;
+    } else {
+      seconds = seconds < 10 ? '0' + seconds : seconds;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
 
-      hours = hours < 10 ? '0'+hours : hours;
+      hours = hours < 10 ? '0' + hours : hours;
       strTime = hours + ':' + minutes + ':' + seconds;
     }
 
@@ -173,7 +200,7 @@ export abstract class PMAService {
     const yesterday = new Date();
     yesterday.setDate(new Date().getDate() - 1);
 
-    var prevMonday = new Date();
+    const prevMonday = new Date();
     prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
 
     if (predefinedRangeName.indexOf(':') > -1) { // 'Last X days:45'
@@ -187,12 +214,12 @@ export abstract class PMAService {
           break;
 
         case 'Last X weeks (Sun-Sat)':
-          start.setDate(prevMonday.getDate() - (8 + 7 * (periods-1)));
+          start.setDate(prevMonday.getDate() - (8 + 7 * (periods - 1)));
           end.setDate(prevMonday.getDate() - 2);
           break;
-          
+
         case 'Last X weeks (Mon-Sun)':
-          start.setDate(prevMonday.getDate() - (7 + 7 * (periods-1)));
+          start.setDate(prevMonday.getDate() - (7 + 7 * (periods - 1)));
           end.setDate(prevMonday.getDate() - 1);
           break;
 
@@ -200,13 +227,12 @@ export abstract class PMAService {
           start.setMonth(start.getMonth() - periods, 1);
           break;
       }
-    }
-    else {
+    } else {
       switch (predefinedRangeName) {
         case 'Custom start to date':
           start = startCustom;
           break;
-        
+
         case 'Custom start to yesterday':
           start = startCustom;
           end = yesterday;
@@ -231,7 +257,7 @@ export abstract class PMAService {
         case 'Last 30 days':
           start.setDate(start.getDate() - 29);
           break;
-          
+
         case 'Last 13 months':
           start.setMonth(start.getMonth() - 13, 1);
           break;
@@ -269,7 +295,7 @@ export abstract class PMAService {
           start.setDate(1);
           end = yesterday;
           break;
-        
+
         case 'This year to date':
           start.setDate(1);
           start.setMonth(0);
@@ -285,10 +311,10 @@ export abstract class PMAService {
     let isIncludeTodayRelevant = true;
 
     if (['Custom', 'Today', 'Last month'].indexOf(predefinedRangeName) !== -1 ||
-        predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1  ||
-        predefinedRangeName.toLowerCase().indexOf('this week') !== -1  || // Weeks is complicated
-        predefinedRangeName.toLowerCase().indexOf('last week') !== -1  || // Weeks is complicated
-        predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1 ) { // Weeks is complicated
+      predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1 ||
+      predefinedRangeName.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
+      predefinedRangeName.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
+      predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1) { // Weeks is complicated
       isIncludeTodayRelevant = false;
     }
 
@@ -297,22 +323,23 @@ export abstract class PMAService {
 
       // Also adjust start date unless the start date should be fixed
       if (predefinedRangeName !== 'Custom start to date' &&
-          predefinedRangeName !== 'This month to date' &&
-          predefinedRangeName !== 'This year to date') {
+        predefinedRangeName !== 'This month to date' &&
+        predefinedRangeName !== 'This year to date') {
         start.setDate(start.getDate() - 1);
       }
     }
 
     return {
-      start: start,
-      end: end
+      start,
+      end
     };
   }
 
   // Helper methods (spreadsheet)
 
   spreadsheetColumnNumToLetter(column: number): string {
-    var temp, letter = '';
+    let temp;
+    let letter = '';
 
     while (column > 0) {
       temp = (column - 1) % 26;
@@ -323,64 +350,81 @@ export abstract class PMAService {
   }
 
   spreadsheetColumnLetterToNum(letter: string): number {
-    var column = 0, length = letter.length;
+    let column = 0;
+    const length = letter.length;
 
-    for (var i = 0; i < length; i++)
-    {
+    for (let i = 0; i < length; i++) {
       column += (letter.charCodeAt(i) - 64) * Math.pow(26, length - i - 1);
     }
     return column;
   }
 
-  spreadsheetGetRangeComponent(range: string, component: string): string|number {
+  spreadsheetGetRangeComponent(range: string, component: string): string | number {
     // Parse the sheet range and return one of its components.  "Sheet1!AA" or "Sheet1!AA1:BB14"
 
     if (range === 'hub') {
       return range;
     }
-    
-    const regex_range_single_cell = /^([^!]+)!([A-Z]+)([0-9]+)$/i;
-    const regex_range_multi_cell = /^([^!]+)!([A-Z]+)([0-9]+):([A-Z]+)?([0-9]+)$/i;
 
-    var is_range_multi_cell = true;
-    var range_parts = range.match(regex_range_multi_cell);
+    const regexRangeSingleCell = /^([^!]+)!([A-Z]+)([0-9]+)$/i;
+    const regexRangeMultiCell = /^([^!]+)!([A-Z]+)([0-9]+):([A-Z]+)?([0-9]+)$/i;
 
-    if (range_parts == null) {
-      is_range_multi_cell = false;
-      range_parts = range.match(regex_range_single_cell);
+    let isRangeMultiCell = true;
+    let rangeParts = range.match(regexRangeMultiCell);
+
+    if (rangeParts === null) {
+      isRangeMultiCell = false;
+      rangeParts = range.match(regexRangeSingleCell);
     }
 
-    if (range_parts == null) {
+    if (rangeParts === null) {
       return 'Malformed address';
     }
 
-    var sheet_name = range_parts[1];
+    const sheeName = rangeParts[1];
 
-    var cell_start_column = range_parts[2];
-    var cell_start_row = parseInt(range_parts[3]);
+    const cellStartColumn = rangeParts[2];
+    const cellStartRow = parseInt(rangeParts[3], 10);
 
-    var cell_end_column = '';
-    var cell_end_row = 0;
+    let cellEndColumn = '';
+    let cellEndRow = 0;
 
-    if (is_range_multi_cell) {
-      cell_end_column = range_parts[4];
-      cell_end_row = parseInt(range_parts[5]);
+    if (isRangeMultiCell) {
+      cellEndColumn = rangeParts[4];
+      cellEndRow = parseInt(rangeParts[5], 10);
     }
-    
-    var cell_start = cell_start_column + cell_start_row.toString();
-    var cell_end = cell_end_column + cell_end_row.toString();
-    var range = cell_start + ':' + cell_end;   
+
+    const cellStart = cellStartColumn + cellStartRow.toString();
+    const cellEnd = cellEndColumn + cellEndRow.toString();
+    const cellRange = cellStart + ':' + cellEnd;
 
     switch (component) {
-      case "sheet": return sheet_name; break;
-      case "range": return range; break;
-      case "start": return cell_start; break;
-      case "end": return cell_end; break;
-      case "startRow": return cell_start_row; break;
-      case "startColumn": return cell_start_column; break;
-      case "endRow": return cell_end_row; break;
-      case "endColumn": return cell_end_column; break;
-      default: return range;
+      case 'sheet':
+        return sheeName;
+        break;
+      case 'range':
+        return cellRange;
+        break;
+      case 'start':
+        return cellStart;
+        break;
+      case 'end':
+        return cellEnd;
+        break;
+      case 'startRow':
+        return cellStartRow;
+        break;
+      case 'startColumn':
+        return cellStartColumn;
+        break;
+      case 'endRow':
+        return cellEndRow;
+        break;
+      case 'endColumn':
+        return cellEndColumn;
+        break;
+      default:
+        return cellRange;
     }
   }
 
@@ -389,72 +433,72 @@ export abstract class PMAService {
 
     const currencies = {
       '': {name: 'US Dollar', symbol: '$'},
-      'EUR': {name: 'Euro', symbol: '€'},
-      'GBP': {name: 'British Pound Sterling', symbol: '£'},
-      'ILS': {name: 'Israeli New Shekel', symbol: '₪'},
-      'AED': {name: 'United Arab Emirates Dirham', symbol: 'dh'},
-      'ALL': {name: 'Albanian Lek', symbol: 'Lek'},
-      'ARS': {name: 'Argentine Pesos', symbol: '$'},
-      'AUD': {name: 'Australian Dollar', symbol: '$'},
-      'BDT': {name: 'Bangladeshi Taka', symbol: '৳'},
-      'BGN': {name: 'Bulgarian Lev', symbol: 'lev'},
-      'BOB': {name: 'Bolivian Boliviano', symbol: 'Bs'},
-      'BRL': {name: 'Brazilian Real', symbol: 'R$'},
-      'CAD': {name: 'Canadian Dollar', symbol: '$'},
-      'CDF': {name: 'Congolese Franc', symbol: 'FrCD'},
-      'CHF': {name: 'Swiss Franc', symbol: 'CHF'},
-      'CLP': {name: 'Chilean Peso', symbol: '$'},
-      'CNY': {name: 'Chinese Yuan', symbol: '¥'},
-      'COP': {name: 'Colombian Peso', symbol: '$'},
-      'CRC': {name: 'Costa Rican Colon', symbol: '₡'},
-      'CZK': {name: 'Czech Koruna', symbol: 'Kč'},
-      'DKK': {name: 'Danish Krone', symbol: 'kr.'},
-      'DOP': {name: 'Dominican Peso', symbol: 'RD$'},
-      'EGP': {name: 'Egyptian Pound', symbol: '£'},
-      'ETB': {name: 'Ethiopian Birr', symbol: 'Birr'},
-      'HKD': {name: 'Hong Kong Dollar', symbol: '$'},
-      'HRK': {name: 'Croatian Kuna', symbol: 'kn'},
-      'HUF': {name: 'Hungarian Forint', symbol: 'Ft'},
-      'IDR': {name: 'Indonesian Rupiah', symbol: 'Rp'},
-      'INR': {name: 'Indian Rupee', symbol: '₹'},
-      'IRR': {name: 'Iranian Rial', symbol: 'Rial'},
-      'ISK': {name: 'Icelandic Krona', symbol: 'kr'},
-      'JMD': {name: 'Jamaican Dollar', symbol: '$'},
-      'JPY': {name: 'Japanese Yen', symbol: '¥'},
-      'KRW': {name: 'South Korean Won', symbol: '₩'},
-      'LKR': {name: 'Sri Lankan Rupee', symbol: 'Rs'},
-      'LTL': {name: 'Lithuanian Litas', symbol: 'Lt'},
-      'MNT': {name: 'Mongolian Tugrik', symbol: '₮'},
-      'MVR': {name: 'Maldivian Rufiyaa', symbol: 'Rf'},
-      'MXN': {name: 'Mexican Peso', symbol: '$'},
-      'MYR': {name: 'Malaysian Ringgit', symbol: 'RM'},
-      'NOK': {name: 'Norwegian Krone', symbol: 'kr'},
-      'NZD': {name: 'New Zealand Dollar', symbol: '$'},
-      'PAB': {name: 'Panamanian Balboa', symbol: 'B/.'},
-      'PEN': {name: 'Peruvian Nuevo Sol', symbol: 'S/.'},
-      'PHP': {name: 'Philippine Peso', symbol: '₱'},
-      'PKR': {name: 'Pakistani Rupee', symbol: 'Rs'},
-      'PLN': {name: 'Polish Zloty', symbol: 'zł'},
-      'RON': {name: 'Romanian Leu', symbol: 'RON'},
-      'RSD': {name: 'Serbian Dinar', symbol: 'din'},
-      'RUB': {name: 'Russian Ruble', symbol: '₽'},
-      'SAR': {name: 'Saudi Riyal', symbol: 'Rial'},
-      'SEK': {name: 'Swedish Krona', symbol: 'kr'},
-      'SGD': {name: 'Singapore Dollar', symbol: '$'},
-      'THB': {name: 'Thai Baht', symbol: '฿'},
-      'TRY': {name: 'Turkish Lira', symbol: '₺'},
-      'TWD': {name: 'New Taiwan Dollar', symbol: 'NT$'},
-      'TZS': {name: 'Tanzanian Shilling', symbol: 'TSh'},
-      'UAH': {name: 'Ukrainian Hryvnia', symbol: 'грн.'},
-      'USD': {name: 'US Dollar', symbol: '$'},
-      'UYU': {name: 'Uruguayan Peso', symbol: '$'},
-      'VEF': {name: 'Venezuela Bolivar Fuerte', symbol: 'Bs'},
-      'VND': {name: 'Vietnamese Dong', symbol: '₫'},
-      'YER': {name: 'Yemeni Rial', symbol: 'Rial'},
-      'ZAR': {name: 'South African Rand', symbol: 'R'},
+      EUR: {name: 'Euro', symbol: '€'},
+      GBP: {name: 'British Pound Sterling', symbol: '£'},
+      ILS: {name: 'Israeli New Shekel', symbol: '₪'},
+      AED: {name: 'United Arab Emirates Dirham', symbol: 'dh'},
+      ALL: {name: 'Albanian Lek', symbol: 'Lek'},
+      ARS: {name: 'Argentine Pesos', symbol: '$'},
+      AUD: {name: 'Australian Dollar', symbol: '$'},
+      BDT: {name: 'Bangladeshi Taka', symbol: '৳'},
+      BGN: {name: 'Bulgarian Lev', symbol: 'lev'},
+      BOB: {name: 'Bolivian Boliviano', symbol: 'Bs'},
+      BRL: {name: 'Brazilian Real', symbol: 'R$'},
+      CAD: {name: 'Canadian Dollar', symbol: '$'},
+      CDF: {name: 'Congolese Franc', symbol: 'FrCD'},
+      CHF: {name: 'Swiss Franc', symbol: 'CHF'},
+      CLP: {name: 'Chilean Peso', symbol: '$'},
+      CNY: {name: 'Chinese Yuan', symbol: '¥'},
+      COP: {name: 'Colombian Peso', symbol: '$'},
+      CRC: {name: 'Costa Rican Colon', symbol: '₡'},
+      CZK: {name: 'Czech Koruna', symbol: 'Kč'},
+      DKK: {name: 'Danish Krone', symbol: 'kr.'},
+      DOP: {name: 'Dominican Peso', symbol: 'RD$'},
+      EGP: {name: 'Egyptian Pound', symbol: '£'},
+      ETB: {name: 'Ethiopian Birr', symbol: 'Birr'},
+      HKD: {name: 'Hong Kong Dollar', symbol: '$'},
+      HRK: {name: 'Croatian Kuna', symbol: 'kn'},
+      HUF: {name: 'Hungarian Forint', symbol: 'Ft'},
+      IDR: {name: 'Indonesian Rupiah', symbol: 'Rp'},
+      INR: {name: 'Indian Rupee', symbol: '₹'},
+      IRR: {name: 'Iranian Rial', symbol: 'Rial'},
+      ISK: {name: 'Icelandic Krona', symbol: 'kr'},
+      JMD: {name: 'Jamaican Dollar', symbol: '$'},
+      JPY: {name: 'Japanese Yen', symbol: '¥'},
+      KRW: {name: 'South Korean Won', symbol: '₩'},
+      LKR: {name: 'Sri Lankan Rupee', symbol: 'Rs'},
+      LTL: {name: 'Lithuanian Litas', symbol: 'Lt'},
+      MNT: {name: 'Mongolian Tugrik', symbol: '₮'},
+      MVR: {name: 'Maldivian Rufiyaa', symbol: 'Rf'},
+      MXN: {name: 'Mexican Peso', symbol: '$'},
+      MYR: {name: 'Malaysian Ringgit', symbol: 'RM'},
+      NOK: {name: 'Norwegian Krone', symbol: 'kr'},
+      NZD: {name: 'New Zealand Dollar', symbol: '$'},
+      PAB: {name: 'Panamanian Balboa', symbol: 'B/.'},
+      PEN: {name: 'Peruvian Nuevo Sol', symbol: 'S/.'},
+      PHP: {name: 'Philippine Peso', symbol: '₱'},
+      PKR: {name: 'Pakistani Rupee', symbol: 'Rs'},
+      PLN: {name: 'Polish Zloty', symbol: 'zł'},
+      RON: {name: 'Romanian Leu', symbol: 'RON'},
+      RSD: {name: 'Serbian Dinar', symbol: 'din'},
+      RUB: {name: 'Russian Ruble', symbol: '₽'},
+      SAR: {name: 'Saudi Riyal', symbol: 'Rial'},
+      SEK: {name: 'Swedish Krona', symbol: 'kr'},
+      SGD: {name: 'Singapore Dollar', symbol: '$'},
+      THB: {name: 'Thai Baht', symbol: '฿'},
+      TRY: {name: 'Turkish Lira', symbol: '₺'},
+      TWD: {name: 'New Taiwan Dollar', symbol: 'NT$'},
+      TZS: {name: 'Tanzanian Shilling', symbol: 'TSh'},
+      UAH: {name: 'Ukrainian Hryvnia', symbol: 'грн.'},
+      USD: {name: 'US Dollar', symbol: '$'},
+      UYU: {name: 'Uruguayan Peso', symbol: '$'},
+      VEF: {name: 'Venezuela Bolivar Fuerte', symbol: 'Bs'},
+      VND: {name: 'Vietnamese Dong', symbol: '₫'},
+      YER: {name: 'Yemeni Rial', symbol: 'Rial'},
+      ZAR: {name: 'South African Rand', symbol: 'R'},
     };
 
-    var currency = currencies[countryCode];
+    let currency = currencies[countryCode];
 
     if (!currency) {
       currency = currencies[''];
@@ -476,13 +520,12 @@ export abstract class PMAService {
 
       const res = await fetch(url, {
         method: 'GET',
-        headers: {'Authorization': 'Bearer ' + this.apiKey }
+        headers: {Authorization: 'Bearer ' + this.apiKey}
       });
 
       json = await res.json();
-    }
-    catch(error) {
-      console.log("getGaTrackers() error:", error);
+    } catch (error) {
+      console.log('getGaTrackers() error:', error);
     }
 
     return json;
@@ -499,18 +542,17 @@ export abstract class PMAService {
 
       const response = await fetch(url, {
         method: 'GET',
-        headers: {'Authorization': 'Bearer ' + this.apiKey }
+        headers: {Authorization: 'Bearer ' + this.apiKey}
       });
 
       const responseCode = response.status;
-      if (responseCode == 400) {
+      if (responseCode === 400) {
         return json;
       }
 
       json = await response.json();
-    }
-    catch(error) {
-      console.log("getSheetsIntegration() error:", error);
+    } catch (error) {
+      console.log('getSheetsIntegration() error:', error);
     }
 
     return json;
@@ -527,13 +569,12 @@ export abstract class PMAService {
 
       const response = await fetch(url, {
         method: 'GET',
-        headers: {'Authorization': 'Bearer ' + this.apiKey }
+        headers: {Authorization: 'Bearer ' + this.apiKey}
       });
 
       json = await response.json();
-    }
-    catch(error) {
-      console.log("getTemplates() error:", error);
+    } catch (error) {
+      console.log('getTemplates() error:', error);
     }
 
     return json;

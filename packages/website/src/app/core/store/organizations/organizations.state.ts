@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, StreamOrganizationDirect, RemoveOrganizationDirect, FetchOrganizationsLookup, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of, Subject} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
@@ -178,10 +178,10 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(StreamOrganizationDirect)
   streamDirect({dispatch, patchState}: StateContext<OrganizationsStateModel>, {id}: StreamOrganizationDirect) {
     return this.service.getOrganizationDirect(id).pipe(
-        tap(organization => patchState({entityDirect: organization})),
-        catchError(e => dispatch(new DisplayError(e))),
-        takeUntil(OrganizationsState.organizationSelectedChanged)
-     );
+      tap(organization => patchState({entityDirect: organization})),
+      catchError(e => dispatch(new DisplayError(e))),
+      takeUntil(OrganizationsState.organizationSelectedChanged)
+    );
   }
 
   /**

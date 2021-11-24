@@ -1,16 +1,16 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {waitForAsync, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { ScheduleComponent } from './schedule.component';
+import {ScheduleComponent} from './schedule.component';
 
 describe('ScheduleComponent', () => {
   let component: ScheduleComponent;
-  let fixture: ComponentFixture<ScheduleComponent>;
+  const fixture: ComponentFixture<ScheduleComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ ScheduleComponent ]
+      declarations: [ScheduleComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -23,3 +23,4 @@ describe('ScheduleComponent', () => {
     expect(component).toBeTruthy();
   });
 });
+

@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {PMAServiceMicrsoftExcel} from './pma.service.excel';
-import {DateRange, ReportOptions, ReportFilter} from './report.types';
+import {DateRange, ReportFilter, ReportOptions} from './report.types';
 
 // Implement PMA Service for Hub
 
@@ -9,7 +9,7 @@ import {DateRange, ReportOptions, ReportFilter} from './report.types';
 })
 export class PMAServiceHub extends PMAServiceMicrsoftExcel {
   requestSource = 'google_sheets';
-  //iframeParentUrl = 'http://localhost:4200'; // TESTING
+  // iframeParentUrl = 'http://localhost:4200'; // TESTING
   iframeParentUrl = 'https://hub.powermyanalytics.com'; // PRODUCTION: Uncomment this
 
   constructor() {
@@ -18,8 +18,8 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     this.isSignedIn = true;
 
     // Listen for data posted from parent window
-    window.addEventListener("message", (event) => {
-      //console.log("Received message from parent window:", event);
+    window.addEventListener('message', (event) => {
+      // console.log("Received message from parent window:", event);
       if (event.origin !== this.iframeParentUrl) {
         return;
       }
@@ -31,7 +31,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
     config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions) {
     // Post report data to parent window, letting parent know the request started
-    const requestInfo = { status: 'requestStart' };
+    const requestInfo = {status: 'requestStart'};
     window.parent.postMessage(JSON.stringify(requestInfo), this.iframeParentUrl);
 
     // Get report data
@@ -44,29 +44,28 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
     const reportName = 'Report';
     let message = ''; // Non-error message
-    let response = await this.getData(connector, connectorApiType, organizationId, accountId, config, fields, filters, stringDateRange, options)
+    const response = await this.getData(connector, connectorApiType, organizationId, accountId, config, fields, filters, stringDateRange, options);
 
     // Handle error
-    if (response == undefined) {
-      let errorInfo = {
+    if (response === undefined) {
+      const errorInfo = {
         isError: true,
         status: 'requestError',
         message: 'No response',
-        reportId: reportId,
-        reportName: reportName
+        reportId,
+        reportName
       };
-    
+
       // Let parent window know the request failed
       window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
       console.log('Response with error:', errorInfo);
       return errorInfo;
-    }
-    else if (response.isError) {
-      let errorInfo = {
+    } else if (response.isError) {
+      const errorInfo = {
         ...response,
         status: 'requestError',
-        reportId: reportId,
-        reportName: reportName
+        reportId,
+        reportName
       };
 
       // Let parent window know the request failed
@@ -79,7 +78,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
     let schema = response.schema.filter((f: any) => fields.indexOf(f.name) > -1);
     let data = response.data;
-    
+
     // Reformat data to be objects instead of arrays
 
     if (data.length > 0 && Array.isArray(data[0])) {
@@ -97,18 +96,18 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
       data = dataObjects;
     }
-    
-    // Sort fields, dimensions first then metrics in the order selected by the user
-  
-    schema = schema.sort((f1: any, f2: any) => {
-      const f1_type = f1.semantics ? f1.semantics.conceptType : 'METRIC';
-      const f2_type = f2.semantics ? f2.semantics.conceptType : 'METRIC';
 
-      if (f1_type == 'DIMENSION' && f2_type == 'METRIC') {
+    // Sort fields, dimensions first then metrics in the order selected by the user
+
+    schema = schema.sort((f1: any, f2: any) => {
+      const fieldType1 = f1.semantics ? f1.semantics.conceptType : 'METRIC';
+      const fieldType2 = f2.semantics ? f2.semantics.conceptType : 'METRIC';
+
+      if (fieldType1 === 'DIMENSION' && fieldType2 === 'METRIC') {
         return -1;
       }
 
-      if (f2_type == 'DIMENSION' && f1_type == 'METRIC') {
+      if (fieldType2 === 'DIMENSION' && fieldType1 === 'METRIC') {
         return 1;
       }
 
@@ -127,7 +126,6 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
     schema.forEach((f: any, index: number) => {
       if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
-        let index = 0;
         for (const datum of data) {
           if (datum[f.name]) {
             let dateFormatted = '';
@@ -137,13 +135,35 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
               dateFormatted = datum[f.name];
 
               switch (f.semantics.semanticType) {
-                case 'YEAR_QUARTER': if (dateFormatted.length == 5) { dateFormatted = dateFormatted.substr(0,4) + ' Q' + dateFormatted.substr(4,1); }; break;
-                case 'YEAR_MONTH': if (dateFormatted.length == 6) { dateFormatted = dateFormatted.substr(0,4) + '/' + dateFormatted.substr(4,2) }; break;
-                case 'YEAR_WEEK': if (dateFormatted.length == 6) { dateFormatted = dateFormatted.substr(0,4) + ' Week ' + dateFormatted.substr(4,2) }; break;
-                case 'QUARTER': dateFormatted = 'Q' + dateFormatted; break;
-                case 'WEEK': dateFormatted = 'Week ' + dateFormatted; break;
-                case 'MONTH_DAY': if (dateFormatted.length == 4) { dateFormatted = dateFormatted.substr(0,2) + '/' + dateFormatted.substr(2,2) }; break;
-                case 'DAY_OF_WEEK': dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale); break;
+                case 'YEAR_QUARTER':
+                  if (dateFormatted.length === 5) {
+                    dateFormatted = dateFormatted.substr(0, 4) + ' Q' + dateFormatted.substr(4, 1);
+                  }
+                  break;
+                case 'YEAR_MONTH':
+                  if (dateFormatted.length === 6) {
+                    dateFormatted = dateFormatted.substr(0, 4) + '/' + dateFormatted.substr(4, 2);
+                  }
+                  break;
+                case 'YEAR_WEEK':
+                  if (dateFormatted.length === 6) {
+                    dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
+                  }
+                  break;
+                case 'QUARTER':
+                  dateFormatted = 'Q' + dateFormatted;
+                  break;
+                case 'WEEK':
+                  dateFormatted = 'Week ' + dateFormatted;
+                  break;
+                case 'MONTH_DAY':
+                  if (dateFormatted.length === 4) {
+                    dateFormatted = dateFormatted.substr(0, 2) + '/' + dateFormatted.substr(2, 2);
+                  }
+                  break;
+                case 'DAY_OF_WEEK':
+                  dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
+                  break;
               }
             } else {
               let date;
@@ -157,21 +177,27 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
               }
 
               // Update date for timezone of spreadsheet
-              //date.setTime(date.getTime() + date.getTimezoneOffset() * 60 * 1000);
+              // date.setTime(date.getTime() + date.getTimezoneOffset() * 60 * 1000);
 
               // Format date
               switch (f.semantics.semanticType) {
-                case 'YEAR_MONTH': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth()+1); break;
-                case 'YEAR_MONTH_DAY': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth()+1) + '/' + this.appendLeadingZeroes(date.getDate()); break;
-                case 'YEAR_MONTH_DAY_HOUR': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth()+1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, true); break;
-                case 'YEAR_MONTH_DAY_SECOND': dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth()+1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, false); break;
+                case 'YEAR_MONTH':
+                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1);
+                  break;
+                case 'YEAR_MONTH_DAY':
+                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate());
+                  break;
+                case 'YEAR_MONTH_DAY_HOUR':
+                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, true);
+                  break;
+                case 'YEAR_MONTH_DAY_SECOND':
+                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, false);
+                  break;
               }
             }
 
             datum[f.name] = dateFormatted;
           }
-
-          index++;
         }
       }
     });
@@ -184,21 +210,21 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     // Post report data to parent window
     const reportData = {
       status: 'requestData',
-      header: header, //isAddHeader ? header : '',
-      schema: schema,
-      data: data
+      header, // isAddHeader ? header : '',
+      schema,
+      data
     };
 
     const postData = JSON.stringify(reportData);
-    //console.log("Send report data to parent:", postData);
+    // console.log("Send report data to parent:", postData);
     window.parent.postMessage(postData, this.iframeParentUrl);
 
     // Return response for success
-    let responseInfo = {
+    const responseInfo = {
       isError: false,
-      message: message,
-      reportId: reportId,
-      reportName: reportName,
+      message,
+      reportId,
+      reportName,
       executionId: response.executionId ? response.executionId : ''
     };
 

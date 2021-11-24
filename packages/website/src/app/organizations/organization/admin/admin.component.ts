@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
-import {filter, map, takeUntil, tap} from 'rxjs/operators';
+import {filter, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel} from '@pma/shared/types/user';
 import {FetchOrganizationsLookup, SelectOrganization} from '@core/store/organizations/organizations.actions';

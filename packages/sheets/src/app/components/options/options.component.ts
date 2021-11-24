@@ -12,13 +12,13 @@ export class OptionsComponent {
   @Select(state => state.data.schema) schema$: Observable<any[]>;
   @Select(state => state.report.fields) fields$: Observable<any>;
   @Select(state => state.report.options) options$: Observable<any>;
-  
-  limit: number = 100;
-  desc: boolean = false;
+
+  limit = 100;
+  desc = false;
   orderBy: string;
-  showHeader: boolean = true;
-  showHeaderColumns: boolean = true;
-  showAllTimeValues: boolean = false;
+  showHeader = true;
+  showHeaderColumns = true;
+  showAllTimeValues = false;
   labels = {};
 
   constructor(private store: Store) {
@@ -43,7 +43,7 @@ export class OptionsComponent {
         if (this.orderBy) {
           this.orderBy = options.orderBy.indexOf('(') > 0 ? options.orderBy.substr(0, options.orderBy.indexOf('(') - 1) : options.orderBy;
         }
-        
+
         this.limit = options.limit;
         this.desc = options.descending;
         this.showHeader = options.showHeader;
@@ -55,7 +55,7 @@ export class OptionsComponent {
 
   cleanFieldName(field: any) {
     return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
-      .replace(' [collection]', '')
+      .replace(' [collection]', '');
   }
 
   setOptions() {

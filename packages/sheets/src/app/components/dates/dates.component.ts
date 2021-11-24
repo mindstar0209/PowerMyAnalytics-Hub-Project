@@ -25,16 +25,16 @@ export class DatesComponent {
   endDisabled = true;
 
   predefinedRange: PredefinedRange;
-  predefinedRangeName: string = 'Custom';
-  
-  isIncludeTodayVisible: boolean = false;
-  isIncludeToday: boolean = false; // Default is false
+  predefinedRangeName = 'Custom';
+
+  isIncludeTodayVisible = false;
+  isIncludeToday = false; // Default is false
   islastXPeriods = false;
   lastXPeriodsName = 'days';
   lastXPeriods = '1';
 
   template: TemplateStateModel;
-  
+
   constructor(private store: Store, private dialog: MatDialog, public datesService: DatesService) {
     this.dateRange$.subscribe(dateRange => {
       if (dateRange) {
@@ -54,17 +54,15 @@ export class DatesComponent {
 
           if (rangeName.indexOf('days') > -1) {
             this.lastXPeriodsName = 'days';
-          }
-          else if (rangeName.indexOf('weeks') > -1) {
+          } else if (rangeName.indexOf('weeks') > -1) {
             this.lastXPeriodsName = 'weeks';
-          }
-          else if (rangeName.indexOf('months') > -1) {
+          } else if (rangeName.indexOf('months') > -1) {
             this.lastXPeriodsName = 'months';
           }
         }
 
         this.predefinedRangeName = rangeName;
-        this.predefinedRange = datesService.ranges.find(r => r.title == rangeName);
+        this.predefinedRange = datesService.ranges.find(r => r.title === rangeName);
 
         this.setCalendarDisabled(this.predefinedRangeName);
         this.setOptionIncludeTodayVisibility(this.predefinedRange);
@@ -81,36 +79,30 @@ export class DatesComponent {
     this.predefinedRangeName = predefinedRange.title;
     this.islastXPeriods = false;
     this.lastXPeriods = '1';
-    //console.log('Selected date range:', this.predefinedRangeName);
+    // console.log('Selected date range:', this.predefinedRangeName);
 
     // Update dates
-    if (predefinedRange.title == 'Custom start to date') {
+    if (predefinedRange.title === 'Custom start to date') {
       this.endDate = new Date(predefinedRange.endDate);
-    }
-    else if (predefinedRange.title == 'Custom start to yesterday') {
+    } else if (predefinedRange.title === 'Custom start to yesterday') {
       this.endDate = new Date(predefinedRange.endDate);
-    }
-    else if (predefinedRange.title == 'Last X days') {
+    } else if (predefinedRange.title === 'Last X days') {
       this.setLastXPeriods('days');
       this.lastXPeriodsName = 'days';
       this.islastXPeriods = true;
-    }
-    else if (predefinedRange.title == 'Last X weeks (Sun-Sat)') {
+    } else if (predefinedRange.title === 'Last X weeks (Sun-Sat)') {
       this.setLastXPeriods('weeks', true);
       this.lastXPeriodsName = 'weeks';
       this.islastXPeriods = true;
-    }
-    else if (predefinedRange.title == 'Last X weeks (Mon-Sun)') {
+    } else if (predefinedRange.title === 'Last X weeks (Mon-Sun)') {
       this.setLastXPeriods('weeks', false);
       this.lastXPeriodsName = 'weeks';
       this.islastXPeriods = true;
-    }
-    else if (predefinedRange.title == 'Last X months') {
+    } else if (predefinedRange.title === 'Last X months') {
       this.setLastXPeriods('months');
       this.lastXPeriodsName = 'months';
       this.islastXPeriods = true;
-    }
-    else if (predefinedRange.title !== 'Custom') {
+    } else if (predefinedRange.title !== 'Custom') {
       this.startDate = new Date(predefinedRange.startDate);
       this.endDate = new Date(predefinedRange.endDate);
     }
@@ -127,8 +119,8 @@ export class DatesComponent {
 
       // Also adjust start date unless the start date should be fixed
       if (predefinedRange.title !== 'Custom start to date' &&
-          predefinedRange.title !== 'This month to date' &&
-          predefinedRange.title !== 'This year to date') {
+        predefinedRange.title !== 'This month to date' &&
+        predefinedRange.title !== 'This year to date') {
         this.startDate.setDate(this.startDate.getDate() - 1);
       }
     }
@@ -139,14 +131,14 @@ export class DatesComponent {
     this.isIncludeTodayVisible = true;
 
     if (['Custom', 'Today', 'Last month'].indexOf(predefinedRange.title) !== -1 ||
-        predefinedRange.title.toLowerCase().indexOf('yesterday') !== -1  ||
-        predefinedRange.title.toLowerCase().indexOf('this week') !== -1  || // Weeks is complicated
-        predefinedRange.title.toLowerCase().indexOf('last week') !== -1  || // Weeks is complicated
-        predefinedRange.title.toLowerCase().indexOf('last x weeks') !== -1 ) { // Weeks is complicated
+      predefinedRange.title.toLowerCase().indexOf('yesterday') !== -1 ||
+      predefinedRange.title.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
+      predefinedRange.title.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
+      predefinedRange.title.toLowerCase().indexOf('last x weeks') !== -1) { // Weeks is complicated
       this.isIncludeTodayVisible = false;
     }
   }
-  
+
   setCalendarDisabled(predefinedRangeName: string) {
     // The input element on the date-pickers should be disabled to prevent users from typing dates
     // Also disable the mat-datepicker-toggle control depending on the selection of pre-defined range
@@ -155,10 +147,9 @@ export class DatesComponent {
     this.startDisabled = true;
     this.endDisabled = true;
 
-    if (predefinedRangeName == 'Custom start to date' || predefinedRangeName == 'Custom start to yesterday') {
+    if (predefinedRangeName === 'Custom start to date' || predefinedRangeName === 'Custom start to yesterday') {
       this.startDisabled = false;
-    }
-    else if (predefinedRangeName == 'Custom') {
+    } else if (predefinedRangeName === 'Custom') {
       this.startDisabled = false;
       this.endDisabled = false;
     }
@@ -170,7 +161,7 @@ export class DatesComponent {
   }
 
   setLastXPeriods(period: string, isSunSat: boolean = true) {
-    //console.log('setLastXPeriods', period, isSunSat);
+    // console.log('setLastXPeriods', period, isSunSat);
     const periods = Number(this.lastXPeriods);
     let range;
 
@@ -201,7 +192,7 @@ export class DatesComponent {
       if (isNaN(Number(this.lastXPeriods))) {
         return false;
       }
-      
+
       const periods = Number(this.lastXPeriods);
       if (periods < 1) {
         return false;
@@ -237,11 +228,11 @@ export class DatesComponent {
   isValid() {
     let valid = true;
 
-    if ( !this.startDate || !this.endDate) {
+    if (!this.startDate || !this.endDate) {
       valid = false;
     }
 
-    if ( !this.isValidLastXPeriods()) {
+    if (!this.isValidLastXPeriods()) {
       valid = false;
     }
 
@@ -260,14 +251,14 @@ export class DatesComponent {
     switch (this.template.action) {
       case 'create':
       case 'add':
-          // Template create/add flow does not allow selection of fields, filters, or options, so begin creating template reports now that the date range is selected
-          this.store.dispatch(new SetTemplateCompletedDateRange());
-          break;
+        // Template create/add flow does not allow selection of fields, filters, or options, so begin creating template reports now that the date range is selected
+        this.store.dispatch(new SetTemplateCompletedDateRange());
+        break;
       case 'edit':
         // Template reporting editing allows editing of filters for the single report
-          this.store.dispatch(new SetTemplateCompletedDateRange());
-          this.store.dispatch(new SetActiveTab('filters'));
-          break;
+        this.store.dispatch(new SetTemplateCompletedDateRange());
+        this.store.dispatch(new SetActiveTab('filters'));
+        break;
       case 'none':
         // Next step for regular report
         this.store.dispatch(new SetActiveTab('fields'));

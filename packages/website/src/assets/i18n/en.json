@@ -475,7 +475,6 @@
     "dialogs.import.form.tooltips.connector.type": "Select a data connector to integrate with your SQL database",
     "dialogs.import.form.tooltips.connector.accountId": "Select the data connector account with data to add into your SQL database"
   },
-
   "organizations.organization.admin.title": "Aministrator Tools",
   "organizations.organization.admin.titleLookup": "Organization Lookup",
   "organizations.organization.admin.lookupCount": "organizations in lookup",
@@ -488,7 +487,6 @@
   "organizations.organization.admin.lookupColumns.organizationId": "Organization ID",
   "organizations.organization.admin.lookupColumns.subscriptionId": "Subscription ID",
   "organizations.organization.admin.lookupColumns.emails": "User Emails",
-
   "organizations.organization.integrations.hub": {
     "title": "Data Explorer",
     "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
@@ -567,7 +565,6 @@
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultMedium": "Set the medium or your traffic (E.g cpc, email, referral)",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.filter.includeExclude": "Choose whether to include or exclude data that matches the filter conditions",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.filter.andOr": "Choose whether all filter conditions must be met (AND), or whether any condition must be met (OR).",
-
   "organizations.organization.billing.title": "Hub status - {{status}}",
   "organizations.organization.billing.trial": "Trial started",
   "organizations.organization.billing.lastBilling": "Last Payment",
@@ -806,11 +803,10 @@
   "organizations.organization.billing.invoices.columnTransactionStatus": "Transaction Status",
   "organizations.organization.billing.invoices.columnTransactionTotal": "Total",
   "organizations.organization.billing.invoices.columnTransactionActions": "Actions",
-
   "resources.schema.title": "Schema Explorer",
   "resources.schema.titleFilters": "Filter fields",
   "resources.schema.filter.fieldType": "Field Type",
-  "resources.schema.filter.table": "Report",
+  "resources.schema.filter.table": "Table",
   "resources.schema.filter.search": "Field search",
   "resources.schema.clearFields": "Clear selected fields",
   "resources.schema.clearFilters": "Clear filters",
@@ -824,8 +820,8 @@
   "resources.schema.columns.description": "Description",
   "resources.schema.columns.fieldType": "Field Type",
   "resources.schema.columns.type": "Data Type",
-  "resources.schema.columns.tables": "Report",
-  "resources.schema.columns.joins": "Report Blend",
+  "resources.schema.columns.tables": "Table",
+  "resources.schema.columns.joins": "Table Blend",
   "resources.schema.columns.isAdvanced": "Advanced",
   "resources.schema.columns.isHidden": "Hidden",
   "resources.templates.title": "Report Templates",

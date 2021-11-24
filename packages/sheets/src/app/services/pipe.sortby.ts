@@ -1,10 +1,9 @@
-
-import { Pipe, PipeTransform } from '@angular/core';
+import {Pipe, PipeTransform} from '@angular/core';
 
 // *ngFor="let myObj of myArr | sort:'fieldName'"
 
 @Pipe({
-  name: "sort"
+  name: 'sort'
 })
 export class ArraySortPipe implements PipeTransform {
   transform(array: any, field: string): any[] {

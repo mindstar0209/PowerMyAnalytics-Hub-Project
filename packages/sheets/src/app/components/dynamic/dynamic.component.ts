@@ -1,12 +1,4 @@
-import {
-  Component,
-  ComponentFactoryResolver, ComponentRef,
-  Input,
-  OnInit,
-  Type,
-  ViewChild,
-  ViewContainerRef
-} from '@angular/core';
+import {Component, ComponentFactoryResolver, ComponentRef, Input, OnInit, Type, ViewChild, ViewContainerRef} from '@angular/core';
 
 @Component({
   selector: 'app-dynamic',

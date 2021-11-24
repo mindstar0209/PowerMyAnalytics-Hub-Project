@@ -43,11 +43,13 @@ export class ClearDataAction {
 export class Login {
   public static readonly type = '[API Data] Login';
 
-  constructor() {}
+  constructor() {
+  }
 }
 
 export class Logout {
   public static readonly type = '[API Data] Logout';
 
-  constructor() {}
+  constructor() {
+  }
 }

@@ -1,18 +1,17 @@
-import {Action, Select, State, StateContext, Store} from '@ngxs/store';
+import {Action, Select, State, StateContext} from '@ngxs/store';
 import {PMAService} from '../../services/pma.service.interface';
-import {GetConfigAction, GetConnectorsAction, GetOrganizationAccountsAction, GetOrganizationsAction, GetSchemaAction, ClearDataAction} from './api-data.actions';
-import {Login, Logout} from './api-data.actions';
+import {ClearDataAction, GetConfigAction, GetConnectorsAction, GetOrganizationAccountsAction, GetOrganizationsAction, GetSchemaAction, Login, Logout} from './api-data.actions';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {ReportModel} from '../reports/reports.state';
 
 export interface APIDataModel {
-  connectors: any[],
-  organizations: any[],
-  accounts: any[] | null,
-  config: any[],
-  schema: any[],
-  loginToken: string,
+  connectors: any[];
+  organizations: any[];
+  accounts: any[] | null;
+  config: any[];
+  schema: any[];
+  loginToken: string;
 }
 
 const connectorSort = [
@@ -84,19 +83,19 @@ export class APIDataState {
     // Omit unsupported Google connectors and sort connectors by popularity
     const connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube', 'google_analytics4'];
     const connectors = connectorsAll
-      .filter(c => c.provider != 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
-      //.filter(c => c.type !== 'pinterest') // Pinterest is down for maintenance
+      .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
+      // .filter(c => c.type !== 'pinterest') // Pinterest is down for maintenance
       .sort((a, b) => connectorSort.indexOf(a.type) < connectorSort.indexOf(b.type) ? -1 : 1);
 
-    //console.log('Connectors all:', connectorsAll);
-    //console.log('Connectors filtered:', connectors.map(c => { return {provider: c.provider, type: c.type}} ));
+    // console.log('Connectors all:', connectorsAll);
+    // console.log('Connectors filtered:', connectors.map(c => { return {provider: c.provider, type: c.type}} ));
     patchState({connectors});
   }
 
   @Action(GetOrganizationsAction)
   async getOrganizations({patchState}: StateContext<APIDataModel>) {
     const organizations = await this.pmaService.getOrganizations();
-    //console.log('Organizations:', JSON.stringify(organizations));
+    // console.log('Organizations:', JSON.stringify(organizations));
     patchState({organizations});
   }
 
@@ -104,7 +103,7 @@ export class APIDataState {
   async getOrganizationsAccounts({patchState}: StateContext<APIDataModel>, {organizationId, connector}: GetOrganizationAccountsAction) {
     patchState({accounts: null});
     const accounts = await this.pmaService.getOrganizationAccounts(organizationId, connector.split('_')[0]);
-    //console.log('Accounts:', JSON.stringify(accounts));
+    // console.log('Accounts:', JSON.stringify(accounts));
     patchState({accounts});
   }
 
@@ -112,7 +111,7 @@ export class APIDataState {
   async getConfig({getState, patchState}: StateContext<APIDataModel>, {connector, connectorApiType, organizationId, accountId}: GetConfigAction) {
     patchState({config: null, schema: null});
     const config = await this.pmaService.getConfig(connector, connectorApiType, organizationId, accountId);
-    //console.log('Config:', JSON.stringify(config));
+    // console.log('Config:', JSON.stringify(config));
     patchState({config});
   }
 
@@ -120,14 +119,14 @@ export class APIDataState {
   async getSchema({getState, patchState}: StateContext<APIDataModel>, {connector, connectorApiType, organizationId, accountId, config}: GetSchemaAction) {
     patchState({schema: null});
     const schema = await this.pmaService.getSchema(connector, connectorApiType, organizationId, accountId, config);
-    //console.log('Schema:', JSON.stringify(schema));
+    // console.log('Schema:', JSON.stringify(schema));
     patchState({schema});
   }
 
   @Action(ClearDataAction)
   clearData({patchState}: StateContext<APIDataModel>) {
     // Clear API data except connectors and organizations
-    
+
     patchState({
       accounts: null,
       config: null,

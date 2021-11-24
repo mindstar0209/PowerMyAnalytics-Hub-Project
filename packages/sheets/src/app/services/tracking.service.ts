@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {environment} from '../../environments/environment';
 
-declare var dataLayer; 
+declare var dataLayer;
 
 @Injectable({
   providedIn: 'root'
@@ -14,13 +14,13 @@ export class TrackingService {
 
   setTrackers(organizationId: string, tracking: any) {
     // Push trackers into GA dataLayer one time for the organization
-    
+
     this.trackers = {
-      'hub_organization_id': organizationId,
-      'hub_subscription_id': tracking.subscriptionId,
-      'hub_trackers': {
-          'latestClientId': tracking.latestClientId,
-          'initialClientId': tracking.initialClientId
+      hub_organization_id: organizationId,
+      hub_subscription_id: tracking.subscriptionId,
+      hub_trackers: {
+        latestClientId: tracking.latestClientId,
+        initialClientId: tracking.initialClientId
       }
     };
   }
@@ -30,27 +30,25 @@ export class TrackingService {
 
     if (event.match(/^report/)) {
       eventGa = 'addon_' + event; // ['addon_report_added', 'addon_report_updated']
-    }
-    else {
+    } else {
       eventGa = 'addon_selected_' + event; // funnel of 'report-creation' steps [account, config, dates, fields, options]
     }
 
     // Log event only if trackers have been set (when selecting an organization)
-    
+
     if (this.trackers && environment.production) {
       console.log('Tracking log:', event, eventGa, connector, this.trackers);
 
-      if (event == 'organization') {
+      if (event === 'organization') {
         dataLayer.push({
           ...this.trackers,
           event: eventGa,
-          'provider_type': connector
+          provider_type: connector
         });
-      }
-      else {
+      } else {
         dataLayer.push({
           event: eventGa,
-          'provider_type': connector
+          provider_type: connector
         });
       }
     }

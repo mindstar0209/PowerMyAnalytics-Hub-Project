@@ -1,13 +1,13 @@
 <!-- PMA toolbar -->
 
-<div #toolbar class="layout_flex_row layout_flex_align_items_center pane-header" [class.toolbar-hidden]="platform == 'hub'">
+<div #toolbar class="layout_flex_row layout_flex_align_items_center pane-header" [class.toolbar-hidden]="platform === 'hub'">
   <ng-container *ngIf="platform != 'hub'">
     <!-- PMA logo -->
 
     <div class="layout_flex_row_start layout_flex_align_items_center">
       <div class="layout_spacer_small"></div>
       <img src="https://pma-sheets.firebaseapp.com/assets/powermyanalytics.png" class="logo-image"
-            matTooltip="Version {{version}}" matTooltipPosition="left">
+           matTooltip="Version {{version}}" matTooltipPosition="left">
       <div class="layout_spacer"></div>
     </div>
 
@@ -17,7 +17,7 @@
       <!-- Sign in using Google auth (Excel online platform or Sheets platform) -->
 
       <button mat-raised-button class="button-orange"
-              *ngIf="platform == 'OfficeOnline' && !pmaService.isSignedIn"
+              *ngIf="platform === 'OfficeOnline' && !pmaService.isSignedIn"
               matTooltip="Log in" matTooltipPosition="left"
               (click)="signInAuth()">
         <mat-icon>login</mat-icon>
@@ -25,10 +25,10 @@
 
       <!-- Sign in using API key (Excel non-online platforms) for MICROSOFT CERTIFICATION -->
 
-      <div class="layout_spacer_small" *ngIf="platform == 'OfficeOnline' && !pmaService.isSignedIn && isMicrosoftCertification"></div>
+      <div class="layout_spacer_small" *ngIf="platform === 'OfficeOnline' && !pmaService.isSignedIn && isMicrosoftCertification"></div>
 
       <button mat-raised-button class="button-orange-light"
-              *ngIf="platform == 'OfficeOnline' && !pmaService.isSignedIn && isMicrosoftCertification"
+              *ngIf="platform === 'OfficeOnline' && !pmaService.isSignedIn && isMicrosoftCertification"
               matTooltip="Log in using API key" matTooltipPosition="left"
               (click)="signInWithApiKey()">
         <mat-icon>login</mat-icon>
@@ -37,14 +37,14 @@
       <!-- Sign in using API key (Excel non-online platforms) -->
 
       <mat-form-field appearance="legacy" class="api-key-input pane-background"
-                      *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform == 'OfficeDesktop')">
+                      *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform === 'OfficeDesktop')">
         <mat-label>API key</mat-label>
         <input matInput [formControl]="apiKeyCtrl">
       </mat-form-field>
 
-      <div class="layout_spacer_small" *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform == 'OfficeDesktop')"></div>
+      <div class="layout_spacer_small" *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform === 'OfficeDesktop')"></div>
       <button mat-raised-button class="button-orange"
-              *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform == 'OfficeDesktop')"
+              *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform === 'OfficeDesktop')"
               matTooltip="Set API key" matTooltipPosition="left"
               (click)="signInApiKey()">
         <mat-icon>login</mat-icon>
@@ -55,16 +55,16 @@
       <button mat-raised-button class="button-orange"
               *ngIf="pmaService.isSignedIn && platform != 'sheets' && platform != 'hub' && !isAdminSettingApiKey"
               matTooltip="Log out" matTooltipPosition="left"
-              [disabled]="appState == appStateValue.CreatingReport || appState == appStateValue.EditingReport"
+              [disabled]="appState === appStateValue.CreatingReport || appState === appStateValue.EditingReport"
               (click)="signOut()">
         <mat-icon>login</mat-icon>
       </button>
 
       <!-- Bug report -->
 
-      <div *ngIf="pmaService.isSignedIn && !isAdminSettingApiKey && appState == appStateValue.None" class="layout_spacer_small"></div>
+      <div *ngIf="pmaService.isSignedIn && !isAdminSettingApiKey && appState === appStateValue.None" class="layout_spacer_small"></div>
       <button mat-raised-button class="button-blue"
-              *ngIf="pmaService.isSignedIn && !isAdminSettingApiKey && appState == appStateValue.None"
+              *ngIf="pmaService.isSignedIn && !isAdminSettingApiKey && appState === appStateValue.None"
               matTooltip="Request support" matTooltipPosition="left"
               (click)="bugReportCreate()">
         <mat-icon>bug_report</mat-icon>
@@ -72,16 +72,16 @@
 
       <!-- Admin commands -->
 
-      <div *ngIf="pmaService.isSignedIn && isAdmin && !isAdminSettingApiKey && appState == appStateValue.None" class="layout_spacer_small"></div>
+      <div *ngIf="pmaService.isSignedIn && isAdmin && !isAdminSettingApiKey && appState === appStateValue.None" class="layout_spacer_small"></div>
       <button mat-raised-button class="button-blue"
-              *ngIf="pmaService.isSignedIn && isAdmin && !isAdminSettingApiKey && appState == appStateValue.None && !isShowingAdmin"
+              *ngIf="pmaService.isSignedIn && isAdmin && !isAdminSettingApiKey && appState === appStateValue.None && !isShowingAdmin"
               matTooltip="Show admin" matTooltipPosition="left"
               (click)="toggleAdminCommands()">
 
         <mat-icon>expand_more</mat-icon>
       </button>
       <button mat-raised-button class="button-blue"
-              *ngIf="pmaService.isSignedIn && isAdmin && !isAdminSettingApiKey && appState == appStateValue.None && isShowingAdmin"
+              *ngIf="pmaService.isSignedIn && isAdmin && !isAdminSettingApiKey && appState === appStateValue.None && isShowingAdmin"
               matTooltip="Hide admin" matTooltipPosition="left"
               (click)="toggleAdminCommands()">
 
@@ -100,14 +100,14 @@
   <!-- Admins are allowed to enter API key for testing of client requests -->
 
   <button mat-raised-button class="button-blue"
-          *ngIf="!isAdminSettingApiKey && appState == appStateValue.None"
+          *ngIf="!isAdminSettingApiKey && appState === appStateValue.None"
           matTooltip="Override API key" matTooltipPosition="left"
           (click)="isAdminSettingApiKey = true">
 
     <mat-icon>fingerprint</mat-icon>
   </button>
 
-  <!-- Test report 
+  <!-- Test report
   <div *ngIf="!isAdminSettingApiKey" class="layout_spacer_small"></div>
   <button mat-raised-button class="button-blue"
     *ngIf="!isAdminSettingApiKey"
@@ -135,33 +135,33 @@
 <div class="pane-background" *ngIf="!pmaService.isSignedIn">
 
   <div *ngIf="platform !== 'OfficeDesktop'" class="font-14 font-bold message">
-    <br />
+    <br/>
     <span>Note: To use this addon, please ensure that you are logged into only a single Google account.</span>
   </div>
 
-  <br /><br />
+  <br/><br/>
   <div class="font-14 font-bold message">
     <span>Data is your power&nbsp;!</span>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 message">
     <span>Unlock it with automated Excel reports that include all the metrics you need to enable data-driven marketing.</span>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 message">
     <span>Pull and integrate data from your website analytics, social media, email, CRM, shopping cart, and more.</span>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 message">
     <span>Let</span>
     <span class="font-bold">&nbsp;Power My Analytics&nbsp;</span>
     <span>data hub automatically integrate Excel with metrics from popular platforms like Google, Facebook, HubSpot, Amazon, Shopify, and <a target="_blank" href="https://www.powermyanalytics.com/connectors/">many more</a>.</span>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 font-bold message">Key features:</div>
   <div class="pane-background layout_spacer_vertical"></div>
   <div class="font-14 message">
@@ -172,24 +172,28 @@
     </ul>
   </div>
 
-  <br />
+  <br/>
   <div class="font-14 font-bold message">Requirements:</div>
   <div class="pane-background layout_spacer_vertical"></div>
   <div class="font-14 message">
     <ul>
       <li>Subscription - After a 14-day trial period, a Power My Analytics subscription is required to continue
-        receiving data. See our <a target="_blank" href="https://www.powermyanalytics.com/pricing/">pricing</a> for more details.</li>
+        receiving data. See our
+        <a target="_blank" href="https://www.powermyanalytics.com/pricing/">pricing</a> for more details.
+      </li>
       <li>Data source account(s) - Must be able to authenticate with at least one third-party platform to pull data
-        from. See a <a target="_blank" href="https://www.powermyanalytics.com/connectors/">full list of connectors</a> supported.</li>
+        from. See a
+        <a target="_blank" href="https://www.powermyanalytics.com/connectors/">full list of connectors</a> supported.
+      </li>
     </ul>
   </div>
 
-  <br />
-  <div *ngIf="platform == 'OfficeDesktop'" class="font-14 message">
+  <br/>
+  <div *ngIf="platform === 'OfficeDesktop'" class="font-14 message">
     <span>Find your API key at&nbsp;&nbsp;</span>
     <a target="_blank" class="font-14" href="https://hub.powermyanalytics.com/organizations?orgRoute=integrations%2Fapi">Integrations -> API</a>
   </div>
-  <br />
+  <br/>
 </div>
 
 <!-- App state header (when NOT showing the list of reports) -->
@@ -199,20 +203,20 @@
 
   <div class="report-header layout_flex_row_start layout_flex_align_items_center">
     <div class="layout_spacer"></div>
-    <div *ngIf="appState == appStateValue.CreatingReport && template.action == 'none'">Add report:</div>
-    <div *ngIf="appState == appStateValue.EditingReport && isLoadingReport">Loading report ...</div>
-    <div *ngIf="appState == appStateValue.EditingReport && !isLoadingReport">Edit report:</div>
-    <div *ngIf="appState == appStateValue.CreatingBugReport">Request support:</div>
-    <div *ngIf="appState == appStateValue.SchedulingRefresh">Schedule refresh:</div>
+    <div *ngIf="appState === appStateValue.CreatingReport && template.action === 'none'">Add report:</div>
+    <div *ngIf="appState === appStateValue.EditingReport && isLoadingReport">Loading report ...</div>
+    <div *ngIf="appState === appStateValue.EditingReport && !isLoadingReport">Edit report:</div>
+    <div *ngIf="appState === appStateValue.CreatingBugReport">Request support:</div>
+    <div *ngIf="appState === appStateValue.SchedulingRefresh">Schedule refresh:</div>
 
     <!-- Single-connector template -->
-    <div *ngIf="appState == appStateValue.CreatingReport && (template.action == 'create' || template.action == 'add') && template.templateReports.length <= 1">
+    <div *ngIf="appState === appStateValue.CreatingReport && (template.action === 'create' || template.action === 'add') && template.templateReports.length <= 1">
       {{template.templateTitle}}
       <span class="report-header-template">&nbsp;:</span>
     </div>
 
     <!-- Multi-connector template -->
-    <div *ngIf="appState == appStateValue.CreatingReport && (template.action == 'create' || template.action == 'add') && template.templateReports.length > 1" class="layout_flex_row_start layout_flex_align_items_center">
+    <div *ngIf="appState === appStateValue.CreatingReport && (template.action === 'create' || template.action === 'add') && template.templateReports.length > 1" class="layout_flex_row_start layout_flex_align_items_center">
       Report
       <span *ngIf="!template.isCompletedConfig" class="report-header-template">&nbsp;&nbsp;({{template.templateReportIndex + 1}} of {{template.templateReports.length}})&nbsp;:</span>
       <span *ngIf="template.isCompletedConfig" class="report-header-template">&nbsp;(Dates)&nbsp;:</span>
@@ -222,13 +226,14 @@
   <div class="layout_flex_row_end layout_flex_align_items_center">
     <!-- Skip template connector (for multi-connector templates)-->
 
-    <ng-container *ngIf="!isLoadingReport && 
+    <ng-container *ngIf="!isLoadingReport &&
                         (template.action === 'create' || template.action === 'add') &&
                         !template.isSingleConnector &&
                         template.isCompletedConnectors &&
                         !template.isCompletedConfig">
       <button mat-raised-button class="width-45 button-blue"
-              (click)="templateSkipReport()">Skip</button>
+              (click)="templateSkipReport()">Skip
+      </button>
       <div class="layout_spacer"></div>
     </ng-container>
 
@@ -236,7 +241,8 @@
 
     <button mat-raised-button class="width-60 button-blue"
             *ngIf="!isLoadingReport"
-            (click)="reportCancel()">Cancel</button>
+            (click)="reportCancel()">Cancel
+    </button>
 
     <div class="layout_spacer"></div>
   </div>
@@ -244,7 +250,7 @@
 
 <!-- Bug report -->
 
-<div class="pane-background" *ngIf="appState == appStateValue.CreatingBugReport">
+<div class="pane-background" *ngIf="appState === appStateValue.CreatingBugReport">
 
   <div class="pane pane-background">
     <span class="font-14">The support request will use the contact name and email from your</span>
@@ -285,11 +291,11 @@
 
 <!-- Report list -->
 
-<div class="pane-background" *ngIf="pmaService.isSignedIn && appState == appStateValue.None">
+<div class="pane-background" *ngIf="pmaService.isSignedIn && appState === appStateValue.None">
 
   <!-- Report list header commands -->
 
-  <br />
+  <br/>
   <div class="layout_flex_row layout_flex_align_items_center">
     <div class="layout_flex_row_start layout_flex_align_items_center">
       <div class="layout_spacer"></div>
@@ -297,7 +303,7 @@
     </div>
 
     <div class="layout_flex_row_end layout_flex_align_items_center">
-      
+
       <!-- Add report or report template -->
       <div class="layout_spacer"></div>
       <button mat-raised-button color="secondary"
@@ -312,7 +318,7 @@
 
           <!-- Templates are available in Sheets only -->
           <button mat-menu-item [matMenuTriggerFor]="menuTemplate"
-                  *ngIf="platform == 'sheets' && isAllowTemplates">
+                  *ngIf="platform === 'sheets' && isAllowTemplates">
             <mat-icon [matMenuTriggerFor]="menuTemplate" class="color-blue cursor-pointer">batch_prediction</mat-icon>
             <span>Create Template</span>
           </button>
@@ -349,9 +355,9 @@
       </button>
 
       <!-- Schedule refresh offline (only on platform 'sheets')  -->
-      <div *ngIf="platform == 'sheets' && reportsService.reportList.length > 0" class="layout_spacer_small"></div>
+      <div *ngIf="platform === 'sheets' && reportsService.reportList.length > 0" class="layout_spacer_small"></div>
       <button mat-raised-button color="secondary"
-              *ngIf="platform == 'sheets' && reportsService.reportList.length > 0"
+              *ngIf="platform === 'sheets' && reportsService.reportList.length > 0"
               matTooltip="Schedule refresh" matTooltipPosition="left"
               (click)="schedulePrepare()">
         <mat-icon class="color-blue">alarm</mat-icon>
@@ -368,10 +374,10 @@
     <mat-icon (click)="previewReportClose()">close</mat-icon>
   </div>
 
-  <preview *ngIf="reportPreview"
-    [report]="reportPreview"
-    [platform]="platform">
-  </preview>
+  <app-preview *ngIf="reportPreview"
+           [report]="reportPreview"
+           [platform]="platform">
+  </app-preview>
 
   <!-- Report list -->
 
@@ -381,13 +387,13 @@
 
       <span matLine class="font-14 report-list-item">
         <span *ngIf="platform !== 'hub'">{{ report.Sheet + ':' + report.Cell }}</span>
-        <span *ngIf="platform == 'hub'">{{ report.Name }}</span>
+        <span *ngIf="platform === 'hub'">{{ report.Name }}</span>
 
         <mat-icon class="report-list-error color-error" *ngIf="report.Error != '' && report.Error != ' '"
-          matTooltip="{{report.Error}}" matTooltipPosition="below">error_outline</mat-icon>
+                  matTooltip="{{report.Error}}" matTooltipPosition="below">error_outline</mat-icon>
 
         <span *ngIf="platform !== 'hub' && report.Name !== 'Unnamed'" class='report-name'
-          matTooltip="{{report.Name}}" matTooltipPosition="below">&nbsp;&nbsp;&nbsp;{{ report.Name }}</span>
+              matTooltip="{{report.Name}}" matTooltipPosition="below">&nbsp;&nbsp;&nbsp;{{ report.Name }}</span>
       </span>
       <span matLine class="font-14 color-blue">
         {{ '(' + getReportConnectorName(report) + ', ' + getReportOrganizationName(report) + ')' }}
@@ -417,30 +423,30 @@
 
 <!-- Report scheduled refresh -->
 
-<div class="pane-background" *ngIf="appState == appStateValue.SchedulingRefresh">
+<div class="pane-background" *ngIf="appState === appStateValue.SchedulingRefresh">
 
-  <schedule [spreadsheetTimezoneName]="spreadsheetTimezoneName"
+  <app-schedule [spreadsheetTimezoneName]="spreadsheetTimezoneName"
             [scheduleFormatted]="scheduleFormatted"
             [emailConfig]="emailConfig"
             [emailConfigSheets]="emailConfigSheets"
             [planCode]="planCode"
             (schedule)="onScheduleSet($event)">
-  </schedule>
+  </app-schedule>
 </div>
 
 <!-- Report definition wizard -->
 
 <div class="pane-background"
-  *ngIf="appState == appStateValue.CreatingReport || appState == appStateValue.EditingReport">
+     *ngIf="appState === appStateValue.CreatingReport || appState === appStateValue.EditingReport">
 
   <mat-accordion>
     <mat-expansion-panel
-        *ngFor="let panel of panels"
-        [id]="'panel-'+panel.id"
-        [disabled]="panelIsDisabled(panel)"
-        [expanded]="panel.id == this.report.activeTab"
-        [class.panel-border]="panel.id == this.report.activeTab"
-        (opened)="panelOpened(panel.id)">
+      *ngFor="let panel of panels"
+      [id]="'panel-'+panel.id"
+      [disabled]="panelIsDisabled(panel)"
+      [expanded]="panel.id === this.report.activeTab"
+      [class.panel-border]="panel.id === this.report.activeTab"
+      (opened)="panelOpened(panel.id)">
 
       <mat-expansion-panel-header>
         <mat-panel-title>{{panel.title}}</mat-panel-title>
@@ -453,7 +459,7 @@
 
   <!-- Create/update report controls (not used for templates)-->
 
-  <div *ngIf="!template || (template && template.action == 'none')" class="layout_flex_row_center layout_flex_align_items_center report-create-update">
+  <div *ngIf="!template || (template && template.action === 'none')" class="layout_flex_row_center layout_flex_align_items_center report-create-update">
     <mat-form-field appearance="legacy" class="report-name-input">
       <mat-label>Report Name</mat-label>
       <input matInput [(ngModel)]="reportName">
@@ -461,16 +467,16 @@
 
     <div class="layout_spacer"></div>
     <button mat-raised-button class="width-120 button-orange"
-            *ngIf="appState == appStateValue.CreatingReport"
-            [disabled]="!this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy || reportName == '' ||
-              (platform != 'sheets' && platform != 'hub' && rangeSelected == rangeSelectedDefault)"
+            *ngIf="appState === appStateValue.CreatingReport"
+            [disabled]="!this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy || reportName === '' ||
+              (platform != 'sheets' && platform != 'hub' && rangeSelected === rangeSelectedDefault)"
             (click)="reportAddOrUpdate()">
       <span>Create Report</span>
     </button>
 
     <button mat-raised-button class="width-120 button-orange"
-            *ngIf="appState == appStateValue.EditingReport"
-            [disabled]="!this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy || reportName == ''"
+            *ngIf="appState === appStateValue.EditingReport"
+            [disabled]="!this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy || reportName === ''"
             (click)="reportAddOrUpdate()">
       <span>Update Report</span>
     </button>
@@ -480,7 +486,7 @@
   <!-- Create/update at selected sheet cell (only for Excel because it is too expensive to poll Google sheets for selected cell) -->
 
   <div class="layout_flex_row_end layout_flex_align_items_center"
-    *ngIf="appState == appStateValue.CreatingReport && platform != 'sheets' && platform != 'hub'">
+       *ngIf="appState === appStateValue.CreatingReport && platform != 'sheets' && platform != 'hub'">
 
     <div class="layout_spacer"></div>
     <div class="font-16">at</div>

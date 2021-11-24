@@ -258,6 +258,8 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                     unitCost {
                       amount
                     }
+                    harmonizedSystemCode
+                    countryCodeOfOrigin
                   }
                 }
               }

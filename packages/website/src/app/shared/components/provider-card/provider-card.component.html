@@ -4,7 +4,7 @@
     <div [style.backgroundColor]="provider.color.base + '14'" class="provider {{provider.type}}">
       <div [matRippleColor]="provider.color.base + '8a'" class="provider-container" matRipple>
         <div class="logo-wrapper">
-          <div *ngIf="!provider.isError" [hidden]="!counter[provider.type]"
+          <div *ngIf="!provider.isError && !provider.isUnavailable" [hidden]="!counter[provider.type]"
                [style.backgroundColor]="provider.color.base"
                [style.color]="provider.color.contrast"
                class="badge">
@@ -17,6 +17,14 @@
                       [matTooltipClass]="'explanation-tooltip'">warning
             </mat-icon>
           </div>
+
+          <div *ngIf="provider.isUnavailable" class="badge badge-error">
+            <mat-icon fontSet="material-icons-outlined" class="badge-error-icon"
+                      [matTooltip]="t('unavailable')" [matTooltipPosition]="'right'"
+                      [matTooltipClass]="'explanation-tooltip'">warning
+            </mat-icon>
+          </div>
+
           <app-picture [encapsulate]="'height'" [srcset]="provider.logoPath"></app-picture>
         </div>
 

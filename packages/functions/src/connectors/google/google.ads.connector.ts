@@ -7,7 +7,7 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {googleAdsDimensions, googleAdsFields, googleAdsGeo, googleAdsSqlQueries} from './google.config';
+import {googleAdsDemographicsFields, googleAdsDemographicsFormat, googleAdsDemographicsView, googleAdsDimensions, googleAdsFields, googleAdsGeo, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -28,7 +28,10 @@ export type GoogleAdsType =
   | 'geo'
   | 'geotargets_country'
   | 'geotargets_region'
-  | 'geotargets_city';
+  | 'geotargets_city'
+  | 'geotargets_postal_code'
+  | 'age'
+  | 'gender';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -79,15 +82,19 @@ const geoCityJoin = {
   keys: ['city_id'],
 };
 
+const geoPostalCodeJoin = {
+  keys: ['postal_code_id'],
+};
+
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
   title = 'Google Ads';
   logoName = 'google/google_a_ds'; // Because of adblockers...
 
   configMainKey = 'account_id';
 
-  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city']);
+  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code']);
 
-  dontFetch = new Set<GoogleAdsType>(['geo']);
+  dontFetch = new Set<GoogleAdsType>(['geo', 'age', 'gender']);
 
   tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
 
@@ -120,7 +127,16 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       geotargets_country: geoCountryJoin,
       geotargets_region: geoRegionJoin,
       geotargets_city: geoCityJoin,
+      geotargets_postal_code: geoPostalCodeJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
+    },
+    age: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin
+    },
+    gender: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin
     }
   };
 
@@ -146,7 +162,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo', 'geotargets_country', 'geotargets_region', 'geotargets_city'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code', 'age', 'gender'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -205,6 +221,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       if (JSON.stringify(json).indexOf('NOT_ADS_USER') !== -1) {
         throw new UnrecoverableError('NOT ADS USER');
       } else if (json.error.details) {
+        if (json.error.details[0].errors[0].message.indexOf('Cannot select the following segments because at least one unsupported metric is found') !== -1) {
+          throw new BadRequestError('Invalid combination of metrics and dimensions\n' +
+            'Report configuration issue - please select a valid combination of dimensions and/or metrics in the property panel.');
+        }
         throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
       } else {
         console.error(json.error);
@@ -242,7 +262,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -262,7 +282,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       const allAccounts: GoogleAdsSubAccount[] = (req as any).accountSnapshot.get('adsAccounts') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these google ads accounts');
+        throw new BadRequestError('Can not access one or more of these google ads accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
@@ -397,7 +417,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
     if (!account.adsAccounts) {
-      throw new BadRequestError('Account has no Google Ads accounts');
+      throw new BadRequestError('Account has no Google Ads accounts. Please reconnect. | ');
     }
 
     const adsAccount = account.adsAccounts.find(a => a.id === config.account_id);
@@ -578,16 +598,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
-              // case 'CALL_ONLY_AD':
-              //   if (datum.adGroupAd.ad.callOnlyAd) {
-              //     adData.headline1 = datum.adGroupAd.ad.callOnlyAd.headline1;
-              //     adData.headline2 = datum.adGroupAd.ad.callOnlyAd.headline2;
-              //     adData.description1 = datum.adGroupAd.ad.callOnlyAd.description1;
-              //     adData.description2 = datum.adGroupAd.ad.callOnlyAd.description2;
-              //     adData.ad_name = adData.headline1;
-              //   }
-              //   break;
-
             case 'EXPANDED_DYNAMIC_SEARCH_AD':
               if (datum.adGroupAd.ad.expandedDynamicSearchAd) {
                 adData.description1 = datum.adGroupAd.ad.expandedDynamicSearchAd.description;
@@ -748,6 +758,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,
             region_id: datum.segments ? datum.segments.geoTargetRegion ? datum.segments.geoTargetRegion.split('/')[1] : null : null,
             country_id: datum.geographicView ? datum.geographicView.countryCriterionId ? datum.geographicView.countryCriterionId : null : null,
+            postal_code_id: datum.segments ? datum.segments.geoTargetPostalCode ? datum.segments.geoTargetPostalCode.split('/')[1] : null : null,
             type: datum.geographicView ? datum.geographicView.resourceName ? datum.geographicView.resourceName.split('~')[1] : null : null
           };
 
@@ -758,7 +769,41 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       case 'geotargets_country':
       case 'geotargets_region':
       case 'geotargets_city':
+      case 'geotargets_postal_code':
         return new DataResponse([]);
+
+      case 'age':
+      case 'gender':
+        if (!config.fields) {
+          return new DataResponse([]);
+        }
+
+        const table = config.type === 'age' ? 'age_range' : config.type;
+        const demographicsFields: string[] = subsetFields(googleAdsDemographicsFields['fields'], this.rewriting(config.fields), ['campaign.id', 'ad_group.id']); // the API always fetch for ad group level
+        req = await reportQuery(`SELECT ${demographicsFields} FROM ${table}_view WHERE segments.date BETWEEN '${start}' AND '${end}'`);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          if (datum.metrics.costMicros) {
+            datum.metrics.cost = datum.metrics.costMicros / 1000000;
+            delete datum.metrics.costMicros;
+          }
+
+          const criterionId = datum[googleAdsDemographicsView[config.type]].resourceName.split('~')[1];
+          const criterionName = googleAdsDemographicsFormat[config.type][criterionId];
+
+          const fixed: any = {
+            campaign_id: datum.campaign.id,
+            ad_group_id: datum.adGroup.id,
+            date: start,
+            month: toShortISO(start, 'month').replace('-', ''),
+            [config.type]: criterionName
+          };
+
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
+        });
+        return new DataResponse(report, req.extras);
+
       default:
         throw new Error('Must supply type');
     }

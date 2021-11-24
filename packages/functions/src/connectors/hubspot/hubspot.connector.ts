@@ -69,7 +69,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     utm_content: Infinity,
     utm_term: Infinity,
     forms: Infinity,
-    forms_daily: Infinity,
+    forms_daily: 490, // the results are limited to 500 time points (days)
     landing_pages: Infinity,
     pages: Infinity,
     contacts: Infinity,

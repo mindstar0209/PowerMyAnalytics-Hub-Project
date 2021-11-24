@@ -21,6 +21,8 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     lists: ['date', ['list_id'], true],
   };
 
+  dontFetch = new Set<ConstantContactType>(['campaigns']);
+
   dataStudioConfig = {
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
     deploymentId: 'AKfycbzwtBTyrAB3mfVq_9ksNOCwBPRiJkUsno57y0uNK5aEbFMlMzkQ6Tw',

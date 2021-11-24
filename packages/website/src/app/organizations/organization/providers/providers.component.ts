@@ -102,6 +102,12 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       const filterSearchClean = this.filterSearch.toLowerCase();
       this.providersFiltered = this.providersSorted.filter(p => p.title.toLowerCase().indexOf(filterSearchClean) > -1);
     }
+
+    // A connector is currently unavailable
+    const provider = this.providersFiltered.find(p => p.type === 'unavailableConnectorType');
+    if (provider) {
+      provider.isUnavailable = true;
+    }
   }
 
   private onQueryParams() {
@@ -113,13 +119,19 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
         if (params.provider) {
           const provider = params.provider;
 
-          if (params.redirect_uri && params.state && params.scope) {
-            // Add account initiated from Data Studio
-            // E.G. providers?provider=linkedin&client_id=PMA-GDS-YW1pdA&response_type=code&redirect_uri=xxxk&state=xxx&scope=pma&approval_prompt=force
-            this.openProviderDialog(provider);
+          // Do nothing if provider is unavailable
+          const providerModel = this.providersFiltered.find(p => p.type === provider);
+          if (providerModel && providerModel.isUnavailable) {
+            console.log('Provider is unavailable:', provider);
           } else {
-            // Add account initiated from Hub, when user clicks on provider card
-            this.addAccount(provider);
+            if (params.redirect_uri && params.state && params.scope) {
+              // Add account initiated from Data Studio
+              // E.G. providers?provider=linkedin&client_id=PMA-GDS-YW1pdA&response_type=code&redirect_uri=xxxk&state=xxx&scope=pma&approval_prompt=force
+              this.openProviderDialog(provider);
+            } else {
+              // Add account initiated from Hub, when user clicks on provider card
+              this.addAccount(provider);
+            }
           }
         }
       }),

@@ -238,11 +238,11 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
   urlParamsUTM(params: any[]) {
     const utm: Dictionary<string | null> = {};
     params.forEach(urlParams => {
-      utm.source = urlParams.get('utm_source') || utm.source || null;
-      utm.medium = urlParams.get('utm_medium') || utm.medium || null;
-      utm.campaign = urlParams.get('utm_campaign') || utm.campaign || null;
-      utm.content = urlParams.get('utm_content') || utm.content || null;
-      utm.term = urlParams.get('utm_term') || utm.term || null;
+      utm.source = utm.source || urlParams.get('utm_source') || null;
+      utm.medium = utm.medium || urlParams.get('utm_medium') || null;
+      utm.campaign = utm.campaign || urlParams.get('utm_campaign') || null;
+      utm.content = utm.content || urlParams.get('utm_content') || null;
+      utm.term = utm.term || urlParams.get('utm_term') || null;
     });
     return utm;
   }

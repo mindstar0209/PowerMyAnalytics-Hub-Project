@@ -72,7 +72,7 @@ function fixDateFormat(f: string) {
 }
 
 function getFuncAndArgs(name: string, formula: string): [string, string[]] | null {
-  const fIndex = formula.indexOf(name);
+  const fIndex = formula.indexOf(name + '(');
   if (fIndex === -1) {
     return null;
   }
@@ -87,8 +87,19 @@ function getFuncAndArgs(name: string, formula: string): [string, string[]] | nul
   return [fullFunc, getArgs(parenMatch)];
 }
 
+function yearWeek(arg: string | null) {
+  const week = Number(moment(arg, 'YYYYMMDD').format('W'));
+  const dayOfYear = moment(arg, 'YYYYMMDD').dayOfYear();
+  const year = Number(moment(arg, 'YYYYMMDD').format('Y'));
+
+  // when date is from the new year but week is still belong to the last year
+  const yearOfWeek = week === 53 && dayOfYear < 8 ? year - 1 : year;
+
+  return String(yearOfWeek) + String(week);
+}
+
 const formulaRegex: Dictionary<RegExp> = {
-  TODATE: /TODATE\((.*?), ["|'](.*?)["|'], ["|'](.*?)["|']\)/g,
+  TODATE: /TODATE\((.*?), ["|'](.*?)["|']\)/g,
   REGEXP_EXTRACT: /REGEXP_EXTRACT\((.*?), ["|'](.*?)["|']\)/g,
   CASE: /CASE (.*) ELSE (.*) END/g,
   CAST: /CAST\((.*) AS (.*)\)/g,
@@ -115,6 +126,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
     LENGTH: (arg: string | null) => arg ? String(arg).length : 0,
     QUARTER: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('Q') : null,
+    YEARWEEK: (arg: string | null) => arg ? yearWeek(arg) : null,
     WEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('W') : null,
     WEEKDAY: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').day() : null,
   };
@@ -181,7 +193,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   formulaRegex.TODATE.lastIndex = 0; // Reset Regex
   if (match) {
     const dim = calcFormula(dimensions, data, sum, match[1]);
-    return f.replace(match[0], moment(dim, fixDateFormat(match[2])).format(fixDateFormat(match[3])));
+    return f.replace(match[0], moment(dim, 'YYYYMMDDHH').format(fixDateFormat(match[2])));
   }
 
   // Check CAST

@@ -118,7 +118,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
       const allAccounts: AdRollSubAccount[] = (req as any).accountSnapshot.get('advertisables') || [];
       const accounts = allAccounts.filter(({eid}: any) => relevantAccountIds.has(eid));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these adroll accounts');
+        throw new BadRequestError('Can not access one or more of these adroll accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));

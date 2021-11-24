@@ -5,7 +5,8 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "CTR",
     "description": "The average CTR (Click Through Rate)",
@@ -23,137 +24,12 @@
       "performance",
       "performance_geo",
       "performance_platforms",
-      "performance_publishers"
+      "performance_publishers",
+      "performance_content"
     ],
     "label": "ECPC",
     "description": "The effective (calculated) average CPC (Cost Per Click)",
     "formula": "SUM(spend)/SUM(clicks)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
-    "name": "conversionRate",
-    "tables": [
-      "performance",
-      "performance_geo",
-      "performance_platforms",
-      "performance_publishers"
-    ],
-    "label": "Conversion Rate",
-    "description": "The average rate of conversions from clicks per click",
-    "formula": "SUM(conversions)/SUM(clicks)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
-  },
-  {
-    "name": "viewConversionRate",
-    "tables": [
-      "performance",
-      "performance_geo",
-      "performance_platforms",
-      "performance_publishers"
-    ],
-    "label": "View Conversion Rate",
-    "description": "The average rate of view-through conversions per viewable impression",
-    "formula": "SUM(viewConversions)/SUM(clicks)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
-  },
-  {
-    "name": "cpa",
-    "tables": [
-      "performance",
-      "performance_geo",
-      "performance_platforms",
-      "performance_publishers"
-    ],
-    "label": "CPA",
-    "description": "The average CPA (Cost Per Acquisition) calculated for conversions from clicks",
-    "formula": "SUM(spend)/SUM(conversions)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
-    "name": "totalCpa",
-    "tables": [
-      "performance",
-      "performance_geo",
-      "performance_platforms",
-      "performance_publishers"
-    ],
-    "label": "Total CPA",
-    "description": "The average CPA (Cost Per Acquisition) calculated for all conversions",
-    "formula": "SUM(spend)/SUM(totalConversions)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
-    "name": "totalAverageValue",
-    "tables": [
-      "performance",
-      "performance_geo",
-      "performance_platforms",
-      "performance_publishers"
-    ],
-    "label": "Total Average Value",
-    "description": "The average amount of money reported for all conversions",
-    "formula": "SUM(totalSumValue)/SUM(totalConversions)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
-    "name": "averageValue",
-    "tables": [
-      "performance",
-      "performance_geo",
-      "performance_platforms",
-      "performance_publishers"
-    ],
-    "label": "Average Value",
-    "description": "The average amount of money reported for conversions from clicks",
-    "formula": "SUM(sumValue)/SUM(conversions)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
-    "name": "viewAverageValue",
-    "tables": [
-      "performance",
-      "performance_geo",
-      "performance_platforms",
-      "performance_publishers"
-    ],
-    "label": "CPA",
-    "description": "The average amount of money reported for view-through conversions",
-    "formula": "SUM(viewSumValue)/SUM(viewConversions)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

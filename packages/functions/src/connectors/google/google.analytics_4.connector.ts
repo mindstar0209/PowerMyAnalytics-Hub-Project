@@ -94,19 +94,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     }];
   }
 
-  // YYYYMMDD --> YYYY-MM-DD
-  // YYYYMMDDHH --> YYYY-MM-DD-HH
-  dateFormatting(date: string) {
-    let strDate = date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8); // date
-    if (date.length > 8) {
-      strDate += ` ${date.slice(8, 10)}:00:00`; // datetime
-    }
-    return strDate;
-  }
-
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GA4ReportDataConfig): Promise<DataResponse> {
     if (!account.GA4Accounts) {
-      throw new BadRequestError('Account has no Google Analytics 4 accounts');
+      throw new BadRequestError('Account has no Google Analytics 4 accounts. Please reconnect. | ');
     }
 
     const GA4Account = account.GA4Accounts[config.property_id];
@@ -143,7 +133,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           responseMetrics.forEach((m: any, i: any) => fixed[m] = datum.metricValues[i].value);
 
           datesDimensions.map(d => {
-            fixed[d] = this.dateFormatting(fixed[d]);
+            fixed[d] = client.dateFormatting(fixed[d]);
           });
           fixed.date = fixed.date ? fixed.date : start;
 

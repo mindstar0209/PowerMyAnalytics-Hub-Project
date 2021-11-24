@@ -138,7 +138,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       const allAccounts: TikTokSubAccount[] = (req as any).accountSnapshot.get('advertisers') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these tiktok advertisers');
+        throw new BadRequestError('Can not access one or more of these tiktok advertisers');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));

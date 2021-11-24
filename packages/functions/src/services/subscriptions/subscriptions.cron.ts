@@ -167,4 +167,8 @@ async function updateAddonsZoho(updates: [FirebaseFirestore.QueryDocumentSnapsho
   }
 }
 
-export const cronBilling = functions.pubsub.schedule('0 0 * * *').onRun(() => billingCron());
+const opts: functions.RuntimeOptions = {
+  memory: '1GB'
+};
+
+export const cronBilling = functions.runWith(opts).pubsub.schedule('0 0 * * *').onRun(() => billingCron());

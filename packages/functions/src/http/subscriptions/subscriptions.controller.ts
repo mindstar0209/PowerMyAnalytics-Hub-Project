@@ -9,7 +9,7 @@ import * as cors from 'cors';
 import {pageViewMiddleware} from '../middlewares/pageview.middleware';
 import {TransactionType, ZohoPayment, ZohoSubscription, ZohoSubscriptionEvent} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
-import {emailsService, organizationsService, subscriptionService} from '../../services';
+import {emailsService, organizationsService, subscriptionService, notificationsService} from '../../services';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {Analytics} from '../../utils/ga/ga';
@@ -53,6 +53,24 @@ export class SubscriptionsController {
           subscriptionId = invoice.subscription_ids[0];
           const organization = await organizationsService.getBySubscriptionId(subscriptionId);
           organizationId = organization.id;
+
+          // Send notification to hub owners for event 'payment_declined' with understandable message
+          if (event.event_type === 'payment_declined') {
+            const org = organization.data() as OrganizationDocument;
+            const emails = organizationsService.getOwnerEmails(org);
+
+            const emailSubstitutions = {
+              'ORG-ID': organizationId,
+              'ORG-NAME': org.name,
+              'PAYMENT-DATE': toShortISO(new Date()),
+              'PAYMENT-MESSAGE': subscriptionService.getMessagePaymentDeclined(payment.autotransaction.gateway_error_code)
+            };
+
+            const hubNotification = await emailsService.sendEmails('hub', 'paymentDeclined', emails, emailSubstitutions);
+            if (hubNotification !== '') {
+              await notificationsService.notifyGeneric(organizationsService.organizationRef(organizationId), hubNotification);
+            }
+          }
         }
       }
     } else {
@@ -238,8 +256,16 @@ export class SubscriptionsController {
       // Subscription was cancelled when 'live', so reactivate as 'live'
       statusNew = 'live';
 
+      // If the subscription was 'cancelled_from_dunning' then the payment method is not valid and reactivation will fail, so reactivate in offline mode (autoCollect = false)
+      // When the customer updates the payment information, the subscription will automatically be put back to online mode.
+      let autoCollect = true;
+      if (billing.status === 'cancelled_from_dunning') {
+        autoCollect = false;
+      }
+
       updateBody = {
         end_of_term: false,
+        auto_collect: autoCollect,
         plan: {
           plan_code: billing.planCode,
           trial_days: 0
@@ -248,8 +274,24 @@ export class SubscriptionsController {
     }
 
     console.log('Subscription reactivate request:', billing.subscriptionId, updateBody, statusNew);
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: req.organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho-reactivate',
+      payload: JSON.stringify(updateBody)
+    });
+
     const {subscription} = await subscriptionService.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
+
     console.log('Subscription reactivate response:', subscription);
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: req.organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'from-zoho-reactivate',
+      payload: JSON.stringify(subscription)
+    });
 
     await organizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
     res.status(201).send('');

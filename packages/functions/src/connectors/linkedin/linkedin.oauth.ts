@@ -33,6 +33,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       case 'seniorities':
       case 'industries':
       case 'functions':
+      case 'titles':
         entities = await this.requestSync(`/v2/${map}`, token, map);
         entities.forEach((p: any) => dictionary[p['$URN']] = p.name.localized.en_US);
         break;

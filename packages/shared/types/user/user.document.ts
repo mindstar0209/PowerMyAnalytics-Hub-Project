@@ -9,6 +9,7 @@ export interface UserDocument extends BaseDocument {
   isAdmin?: boolean;
   organizations: Array<AdminDocumentReference>;
   settings?: {
-    email: any
+    email: any,
+    defaultOrganization: string;
   };
 }

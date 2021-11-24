@@ -72,6 +72,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
         label: readableName(breakdown),
         description: `Statistics breakdown - ${breakdown}.`,
         dataType: 'STRING',
+        live: true,
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'TEXT'

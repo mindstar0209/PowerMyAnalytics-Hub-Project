@@ -1,37 +1,44 @@
 import {Injectable} from '@angular/core';
 import {PMAService} from './pma.service.interface';
-import {DateRange, ReportOptions, ReportFilter} from './report.types';
+import {DateRange, ReportFilter, ReportOptions} from './report.types';
+
+declare global {
+  interface Window {
+    google: any;
+  } // TODO, find the type for Google Appsscript runner :)
+}
 
 // Bridge to Google app script for Google Sheets add-in
 
 function scriptRunPromise(): any {
-  let gs = {};
-  let ks = Object.keys(window['google'].script.run);
+  const gs = {};
+  const ks = Object.keys(window.google.script.run);
 
-  for (let i = 0; i < ks.length; i++) {
-    gs[ks[i]] = (function (k) {
-      return function () {
-        var args = arguments;
+  for (const scriptKey of ks) {
+    gs[scriptKey] = ((k) => { // tslint:disable
+      return function() { // tslint:disable
+        const args = arguments;
 
-        return new Promise(function (resolve, reject) {
-          window['google'].script.run
+        return new Promise((resolve, reject) => {
+          window.google.script.run
             .withSuccessHandler((...args) => {
               console.log('Success', k, args);
-              resolve(...args)
+              // @ts-ignore
+              resolve(...args);
             })
             .withFailureHandler((...args) => {
               console.error('Failed', k, args);
               alert(args[0].message);
-              reject(...args)
+              reject(...args);
             })
-            [k].apply(window['google'].script.run, args);
+            [k].apply(window.google.script.run, args);
 
           // Log server-side function execution
-          
+
           console.log('Running', k, args);
         });
-      }
-    })(ks[i])
+      };
+    })(scriptKey);
   }
   return gs;
 }
@@ -44,7 +51,7 @@ function scriptRunPromise(): any {
 export class PMAServiceGoogleSheets extends PMAService {
   constructor() {
     super();
-    //console.log("window['google']", window['google']);
+    // console.log("window['google']", window['google']);
 
     // The user has already authenticated
 
@@ -72,7 +79,7 @@ export class PMAServiceGoogleSheets extends PMAService {
   }
 
   async getSchema(connector: string, connectorApiType: string, organizationId: string, accountId: string, config: any) {
-    return this.scriptRunner.getSchema(connector, connectorApiType, organizationId, accountId, config, this.tokenOverride)
+    return this.scriptRunner.getSchema(connector, connectorApiType, organizationId, accountId, config, this.tokenOverride);
   }
 
   async getData(
@@ -133,7 +140,7 @@ export class PMAServiceGoogleSheets extends PMAService {
 
   async isAdminUser(): Promise<boolean> {
     return this.scriptRunner.isAdminUser();
-  } 
+  }
 
   async getUserEmail(): Promise<string> {
     return this.scriptRunner.getUserEmail();
@@ -159,5 +166,5 @@ export class PMAServiceGoogleSheets extends PMAService {
 
   async bugReport(endpoint: string, token: string, ticketData: any): Promise<any> {
     return this.scriptRunner.bugReport(endpoint, token, ticketData);
-  } 
+  }
 }

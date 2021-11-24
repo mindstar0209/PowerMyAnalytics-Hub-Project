@@ -7,21 +7,21 @@ import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {SetFieldsAction} from '../../store/report/report.actions';
 
 function intersection(setA, setB) {
-  let _intersection = new Set()
-  for (let elem of setB) {
+  const intersectionSet = new Set();
+  for (const elem of setB) {
     if (setA.has(elem)) {
-        _intersection.add(elem)
+      intersectionSet.add(elem);
     }
   }
-  return _intersection;
+  return intersectionSet;
 }
 
 function union(setA, setB) {
-  let _union = new Set(setA)
-  for (let elem of setB) {
-      _union.add(elem);
+  const unionSet = new Set(setA);
+  for (const elem of setB) {
+    unionSet.add(elem);
   }
-  return _union;
+  return unionSet;
 }
 
 @Component({
@@ -45,22 +45,22 @@ export class FieldsComponent {
 
   // Fields selection
 
-  fieldsType: string = 'all';
+  fieldsType = 'all';
   fieldCtrl = new FormControl();
   fieldLengthMax = 35;
 
   fieldsSelectedDimension: string[] = [];
   fieldsSelectedMetric: string[] = [];
-  
+
   // Fields help link
 
-  //urlFieldsHelpTemplate = 'https://www.powermyanalytics.com/connectors/CONNECTOR/fields/';
+  // urlFieldsHelpTemplate = 'https://www.powermyanalytics.com/connectors/CONNECTOR/fields/';
   urlFieldsHelpTemplate = 'https://hub.powermyanalytics.com/resources/schema/CONNECTOR';
   urlFieldsHelp = '';
 
   constructor(private store: Store) {
     this.schema$.subscribe(schema => {
-      //console.log('Schema changed:', schema);
+      // console.log('Schema changed:', schema);
 
       if (schema && Array.isArray(schema)) { // When there is an error retrieving the schema it is not an array
         this.schema = {};
@@ -69,14 +69,14 @@ export class FieldsComponent {
           // Clean up fields (remove tables)
 
           this.schema[field.name] = {
-              ...field,
-              labelNoTables: this.cleanFieldName(field, false),
-              labelNoTablesShort: this.cleanFieldName(field, true)
-            };
+            ...field,
+            labelNoTables: this.cleanFieldName(field, false),
+            labelNoTablesShort: this.cleanFieldName(field, true)
+          };
 
           // Check if all fields are either dimensions or metrics
           /*
-          if (!this.schema[field.name].semantics || !this.schema[field.name].semantics.conceptType || 
+          if (!this.schema[field.name].semantics || !this.schema[field.name].semantics.conceptType ||
               (this.schema[field.name].semantics.conceptType !== 'DIMENSION' && this.schema[field.name].semantics.conceptType !== 'METRIC')) {
             console.log('Field is not a dimension or metric:', field);
           }
@@ -98,15 +98,17 @@ export class FieldsComponent {
         let connectorHelp = connector;
 
         switch (connector) {
-          case 'facebook_pages': connectorHelp = 'facebook_insights'; break;
+          case 'facebook_pages':
+            connectorHelp = 'facebook_insights';
+            break;
         }
 
-        this.urlFieldsHelp = this.urlFieldsHelpTemplate.replace('CONNECTOR', connectorHelp); //.replace(/_/g, '-');
+        this.urlFieldsHelp = this.urlFieldsHelpTemplate.replace('CONNECTOR', connectorHelp); // .replace(/_/g, '-');
       });
     });
 
     this.fieldsValue$.subscribe((fieldsValue: string[]) => {
-      //console.log('Fields changed:', fieldsValue, this.schema ? 'Have schema' : 'Dont have schema');
+      // console.log('Fields changed:', fieldsValue, this.schema ? 'Have schema' : 'Dont have schema');
 
       this.fieldsSelectedDimension = [];
       this.fieldsSelectedMetric = [];
@@ -116,7 +118,7 @@ export class FieldsComponent {
 
         this.fieldsSelectedDimension = Array.from(fieldsValue).filter(f => this.schema[f].semantics && this.schema[f].semantics.conceptType === 'DIMENSION') as string[];
         this.fieldsSelectedMetric = Array.from(fieldsValue).filter(f => !this.schema[f].semantics || this.schema[f].semantics.conceptType === 'METRIC') as string[];
-        //console.log('Dimensions, metrics:', this.fieldsSelectedDimension, this.fieldsSelectedMetric);
+        // console.log('Dimensions, metrics:', this.fieldsSelectedDimension, this.fieldsSelectedMetric);
       }
 
       this.updateAvailableFields();
@@ -125,8 +127,8 @@ export class FieldsComponent {
 
   cleanFieldName(field: any, isShortened: boolean) {
     let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
-      .replace(' [collection]', '')
-      
+      .replace(' [collection]', '');
+
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
 
     if (isShortened) {
@@ -144,7 +146,7 @@ export class FieldsComponent {
   }
 
   onChangeFieldsType(fieldType: string) {
-    //console.log(fieldType);
+    // console.log(fieldType);
   }
 
   selectedFieldObjects(type: string) {
@@ -162,7 +164,7 @@ export class FieldsComponent {
       fieldObjects = this.fieldsSelectedMetric.map(f => this.schema[f]);
     }
 
-    //console.log('Get selected fields:', type, fieldObjects);
+    // console.log('Get selected fields:', type, fieldObjects);
     return fieldObjects;
   }
 
@@ -184,9 +186,15 @@ export class FieldsComponent {
     }
 
     switch (this.fieldsType) {
-      case 'all': return this.availableSchemaNoTables.filter(f => search == '' || f.labelNoTables.toLowerCase().indexOf(search) > -1); break;
-      case 'metrics': return this.availableSchemaNoTables.filter(f => f.semantics.conceptType == 'METRIC' && (search == '' || f.labelNoTables.toLowerCase().indexOf(search) > -1)); break;
-      case 'dimensions': return this.availableSchemaNoTables.filter(f => f.semantics.conceptType == 'DIMENSION' && (search == '' || f.labelNoTables.toLowerCase().indexOf(search) > -1)); break;
+      case 'all':
+        return this.availableSchemaNoTables.filter(f => search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1);
+        break;
+      case 'metrics':
+        return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'METRIC' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1));
+        break;
+      case 'dimensions':
+        return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'DIMENSION' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1));
+        break;
     }
   }
 
@@ -210,7 +218,7 @@ export class FieldsComponent {
     }
 
     // Return other fields which share tables/joins with the fields already selected, and enforce rules for "collections"
-    
+
     const fields = this.selectedFieldObjects('all');
     let tables = new Set();
     let isCollection = false;
@@ -226,18 +234,20 @@ export class FieldsComponent {
 
       tables = new Set(fields[0].tables);
       if (fields[0].join) {
-        tables = union(tables, new Set(fields[0].join))
+        tables = union(tables, new Set(fields[0].join));
       }
 
-      if (isDebug) { console.log('Tables/joins for first field selected:', tables, fields[0]); }
-      
+      if (isDebug) {
+        console.log('Tables/joins for first field selected:', tables, fields[0]);
+      }
+
       // Get intersection of tables/joins for all fields selected
 
       fields.forEach((field) => {
         if (field.tables) {
           let tablesJoins = new Set(field.tables);
           if (field.join) {
-            tablesJoins = union(tablesJoins, field.join)
+            tablesJoins = union(tablesJoins, field.join);
           }
 
           tables = intersection(tables, tablesJoins);
@@ -255,7 +265,9 @@ export class FieldsComponent {
       }
     }
 
-    if (isDebug) { console.log('Tables intersection for all fields selected', tables); }
+    if (isDebug) {
+      console.log('Tables intersection for all fields selected', tables);
+    }
 
     const fieldNames = new Set(fields.map(f => f.name));
 
@@ -268,17 +280,19 @@ export class FieldsComponent {
 
       if (!fieldNames.has(f.name) && isCollection) {
         let isExclude = false;
-        
-        if (f.semantics.conceptType == 'METRIC' && f.name.indexOf(isCollectionPrefix) == -1) {
+
+        if (f.semantics.conceptType === 'METRIC' && f.name.indexOf(isCollectionPrefix) === -1) {
           isExclude = true;
         }
 
-        if (f.semantics.conceptType == 'DIMENSION' && f.collection && f.name.indexOf(isCollectionPrefix) == -1) {
+        if (f.semantics.conceptType === 'DIMENSION' && f.collection && f.name.indexOf(isCollectionPrefix) === -1) {
           isExclude = true;
         }
 
         if (isExclude) {
-          if (isDebug) { console.log('Field excluded, it did not match collection prefix:', isCollectionPrefix, f); }
+          if (isDebug) {
+            console.log('Field excluded, it did not match collection prefix:', isCollectionPrefix, f);
+          }
           return false;
         }
       }
@@ -290,20 +304,22 @@ export class FieldsComponent {
 
         let tablesJoins = new Set(f.tables);
         if (f.join) {
-          tablesJoins = union(tablesJoins, f.join)
+          tablesJoins = union(tablesJoins, f.join);
         }
 
         // Include field if it has at least ONE of the tables/joins from other selected fields
 
-        for (let t of tablesJoins) {
+        for (const t of tablesJoins) {
           if (tables.has(t)) {
-            //if (isDebug) { console.log('Field included:', f.name, f, tablesJoins); }
+            // if (isDebug) { console.log('Field included:', f.name, f, tablesJoins); }
             return true;
           }
         }
       }
 
-      if (isDebug) { console.log('Field excluded, it was already selected or it did not share tables/joins:', f, tables); }
+      if (isDebug) {
+        console.log('Field excluded, it was already selected or it did not share tables/joins:', f, tables);
+      }
       return false;
     });
 

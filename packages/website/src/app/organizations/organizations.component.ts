@@ -4,7 +4,6 @@ import {Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {filter, first, takeUntil, tap} from 'rxjs/operators';
-import {getFirstKey} from '@pma/shared/utils';
 
 @Component({
   selector: 'app-organizations',
@@ -33,7 +32,7 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
       first(),
       tap(selectedId => {
         // console.log('Navigate to organization:', selectedId);
-        this.router.navigate([`organizations/${selectedId}${this.organizationRoute}`], { queryParamsHandling: 'merge'});
+        this.router.navigate([`organizations/${selectedId}${this.organizationRoute}`], {queryParamsHandling: 'merge'});
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

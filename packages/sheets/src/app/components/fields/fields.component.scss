@@ -19,7 +19,7 @@ mat-chip {
   margin-bottom: 8px !important;
 }
 
-/* Fix auto-complete panel not being completely visible 
+/* Fix auto-complete panel not being completely visible
 
 ::ng-deep .cdk-overlay-pane {
   max-height: 70% !important;
@@ -33,7 +33,7 @@ mat-chip {
 }
 
 ::ng-deep .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-inner-circle {
-  background-color:  #d3742c !important;
+  background-color: #d3742c !important;
 }
 
 /* Allow multiple lines in tooltip */

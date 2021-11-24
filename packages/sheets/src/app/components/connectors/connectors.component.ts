@@ -4,14 +4,14 @@ import {Observable} from 'rxjs';
 import {SetConnectorAction} from '../../store/report/report.actions';
 import {TemplateStateModel} from '../../store/template/template.state';
 import {SetTemplateConnectorsAction} from '../../store/template/template.actions';
-import {ReportsService} from 'src/app/services/reports.service.interface';
+import {ReportsService} from '../../services/reports.service.interface';
 
 @Component({
   selector: 'app-connectors',
   templateUrl: './connectors.component.html',
   styleUrls: ['./connectors.component.scss']
 })
-export class ConnectorsComponent {
+export class ConnectorsComponent implements OnInit {
   @Select(state => state.data.connectors) connectors$: Observable<any[]>;
   @Select(state => state.template) template$: Observable<any>;
 
@@ -33,7 +33,7 @@ export class ConnectorsComponent {
 
       if (this.template) {
         let connectorsTemplateTypes = [];
-        const templateInfoSelected = this.template.templateInfo.find(t => t.id == this.template.templateId);
+        const templateInfoSelected = this.template.templateInfo.find(t => t.id === this.template.templateId);
 
         if (templateInfoSelected) {
           if (templateInfoSelected.version === 1) {
@@ -57,10 +57,10 @@ export class ConnectorsComponent {
   }
 
   ngOnInit() {
-     // For single-connector template immediatley select the connector
-    
-     if (this.template && this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add')) {
-      const templateInfoSelected = this.template.templateInfo.find(t => t.id == this.template.templateId);
+    // For single-connector template immediatley select the connector
+
+    if (this.template && this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add')) {
+      const templateInfoSelected = this.template.templateInfo.find(t => t.id === this.template.templateId);
 
       if (templateInfoSelected) {
         if (templateInfoSelected.version === 1) {
@@ -71,7 +71,7 @@ export class ConnectorsComponent {
       }
 
       this.setConnectors();
-     }
+    }
   }
 
   selectConnector(connector) {
@@ -81,8 +81,8 @@ export class ConnectorsComponent {
   setConnectors() {
     // Multi-connector template
 
-    const connectorObjects = this.templateConnectorsSelected.map( (connectorType) => {
-      return this.connectors.find(c => c.type == connectorType);
+    const connectorObjects = this.templateConnectorsSelected.map((connectorType) => {
+      return this.connectors.find(c => c.type === connectorType);
     });
 
     this.store.dispatch(new SetTemplateConnectorsAction(connectorObjects));
@@ -94,8 +94,8 @@ export class ConnectorsComponent {
     }
   }
 
-  onNgModelChange(event){
-    //console.log('onNgModelChange', event, this.templateConnectorsSelected);
+  onNgModelChange(event) {
+    // console.log('onNgModelChange', event, this.templateConnectorsSelected);
   }
 
   isValidConnectorSelection(): boolean {
@@ -103,6 +103,6 @@ export class ConnectorsComponent {
   }
 
   connectorImage(logoName: string) {
-    return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.png`
+    return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.png`;
   }
 }

@@ -1,4 +1,3 @@
-
 <mat-form-field>
   <mat-label>Choose date range</mat-label>
   <mat-select #selectDefaults [(ngModel)]="predefinedRange" (selectionChange)="selectRange($event.value)">
@@ -13,24 +12,24 @@
   <input matInput [(ngModel)]="lastXPeriods" id="last-days-input">
 
   <div class="layout_spacer_small"></div>
-  <button mat-raised-button (click)="setLastXPeriods(lastXPeriodsName, predefinedRangeName == 'Last X weeks (Sun-Sat)' ? true : false)" [disabled]="!isValidLastXPeriods()" class="width-60 last-days-button">Set</button>
+  <button mat-raised-button (click)="setLastXPeriods(lastXPeriodsName, predefinedRangeName === 'Last X weeks (Sun-Sat)' ? true : false)" [disabled]="!isValidLastXPeriods()" class="width-60 last-days-button">Set</button>
 </div>
-<div *ngIf="predefinedRangeName == 'Last X days' && !isValidLastXPeriods()" class="last-days-error">
+<div *ngIf="predefinedRangeName === 'Last X days' && !isValidLastXPeriods()" class="last-days-error">
   Days must be between 1 and 730
 </div>
-<div *ngIf="(predefinedRangeName == 'Last X weeks (Sun-Sat)' || predefinedRangeName == 'Last X weeks (Mon-Sun)') && !isValidLastXPeriods()" class="last-days-error">
+<div *ngIf="(predefinedRangeName === 'Last X weeks (Sun-Sat)' || predefinedRangeName === 'Last X weeks (Mon-Sun)') && !isValidLastXPeriods()" class="last-days-error">
   Weeks must be between 1 and 104
 </div>
-<div *ngIf="predefinedRangeName == 'Last X months' && !isValidLastXPeriods()" class="last-days-error">
+<div *ngIf="predefinedRangeName === 'Last X months' && !isValidLastXPeriods()" class="last-days-error">
   Months must be between 1 and 24
 </div>
 
 <br *ngIf="isIncludeTodayVisible"/>
 <div *ngIf="isIncludeTodayVisible">
-  <mat-checkbox 
+  <mat-checkbox
     [checked]="isIncludeToday"
     (change)="setIsIncludeToday($event.checked)">
-      Include Today
+    Include Today
   </mat-checkbox>
 </div>
 

@@ -12,12 +12,12 @@ export class AdminGuard implements CanActivate {
   canActivate(
     next: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): boolean {
-      const user = this.store.snapshot().auth.user;
+    const user = this.store.snapshot().auth.user;
 
-      if (user && user.isAdmin) {
-        return true;
-      }
+    if (user && user.isAdmin) {
+      return true;
+    }
 
-      return false;
+    return false;
   }
 }

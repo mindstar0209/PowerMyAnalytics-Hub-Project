@@ -4,15 +4,15 @@ import {Select, Store} from '@ngxs/store';
 import {SetConfigAction} from '../../store/report/report.actions';
 import {TemplateStateModel} from '../../store/template/template.state';
 import {SetTemplateApiDataConfigAction} from '../../store/template/template.actions';
-import { FormControl } from '@angular/forms';
-import { map, startWith } from 'rxjs/operators';
+import {FormControl} from '@angular/forms';
+import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-config',
   templateUrl: './config.component.html',
   styleUrls: ['./config.component.scss']
 })
-export class ConfigComponent {
+export class ConfigComponent implements OnInit {
   @Select(state => state.data.config) config$: Observable<any[]>;
   @Select(state => state.report.connector) connector$: Observable<string>;
   @Select(state => state.report.config) configValue$: Observable<any>;
@@ -30,37 +30,36 @@ export class ConfigComponent {
   selectMultipleControl = new FormControl();
   selectMultipleControlSearch = new FormControl();
   @ViewChild('search') selectMultipleSearchElement: ElementRef;
-  
+
   constructor(private store: Store) {
   }
 
   ngOnInit() {
     // Set existing configuration value
     this.configValue$.subscribe((configValue: any) => {
-      //console.log('Config value existing:', configValue);
+      // console.log('Config value existing:', configValue);
 
-      if (configValue != null) {
+      if (configValue !== null) {
         this.value = Object.assign({}, configValue); // Copy the read-only state object
 
-        //console.log('selectMultipleConfigName:', this.selectMultipleConfigName);
+        // console.log('selectMultipleConfigName:', this.selectMultipleConfigName);
         if (this.selectMultipleConfigName in this.value) {
           this.selectMultipleSelectedValues = this.value[this.selectMultipleConfigName];
           this.selectMultipleControl.patchValue(this.selectMultipleSelectedValues);
-          //console.log('Set selected values on load:', this.selectMultipleSelectedValues);
+          // console.log('Set selected values on load:', this.selectMultipleSelectedValues);
         }
-      }
-      else {
+      } else {
         this.value = {};
         this.selectMultipleSelectedValues = [];
         this.selectMultipleControl.patchValue(this.selectMultipleSelectedValues);
       }
     });
-    
+
     // Get configuration options for the connector
     this.config$.subscribe((config: any) => {
       this.config = config; // Added for template to allow null
-      //console.log('Config:', this.config);
-      
+      // console.log('Config:', this.config);
+
       if (config) {
         this.config = Array.from(config); // Copy the read-only state object
 
@@ -86,7 +85,7 @@ export class ConfigComponent {
 
         if (this.template && this.template.templateReportIndex > -1) {
           this.store.dispatch(new SetTemplateApiDataConfigAction(this.config));
-          //console.log('Template set apiData config:', this.template.templateReportIndex);
+          // console.log('Template set apiData config:', this.template.templateReportIndex);
         }
       }
     });
@@ -95,7 +94,7 @@ export class ConfigComponent {
     this.template$.subscribe(template => {
       this.template = template;
     });
-    
+
     // Handle searching for values in the single primary multi-select control
     this.selectMultipleOptionsFiltered = this.selectMultipleControlSearch.valueChanges
       .pipe(
@@ -104,11 +103,11 @@ export class ConfigComponent {
       );
   }
 
-  getFilteredOptions(name: string): String[] {
+  getFilteredOptions(name: string): string[] {
     // Get filtered options for the single multi-select control
     const filterValue = name.toLowerCase();
-    let filteredList = this.selectMultipleOptionsAll.filter(option => option.label.toLowerCase().indexOf(filterValue) > -1);
-    //console.log('Filter:', filterValue, this.selectMultipleOptionsAll, filteredList);
+    const filteredList = this.selectMultipleOptionsAll.filter(option => option.label.toLowerCase().indexOf(filterValue) > -1);
+    // console.log('Filter:', filterValue, this.selectMultipleOptionsAll, filteredList);
 
     // Each time the search value changes and the 'selectMultipleOptionsFiltered' observable emits a new set of options, the
     // select control rebuilds itself with the new set of options. In order to retain the selection state of the control, it is
@@ -134,7 +133,7 @@ export class ConfigComponent {
       if (event.source.selected) {
         this.selectMultipleSelectedValues.push(event.source.value);
       } else {
-        let index = this.selectMultipleSelectedValues.indexOf(event.source.value);
+        const index = this.selectMultipleSelectedValues.indexOf(event.source.value);
         this.selectMultipleSelectedValues.splice(index, 1);
       }
 
@@ -144,22 +143,22 @@ export class ConfigComponent {
         delete this.value[this.selectMultipleConfigName];
       } else {
         this.value[this.selectMultipleConfigName] = this.selectMultipleSelectedValues;
-        //console.log('Update selected values:', this.selectMultipleSelectedValues);
+        // console.log('Update selected values:', this.selectMultipleSelectedValues);
       }
     }
   }
 
   toggleAllSelectionPrimary() {
-    // Select/unselect all for the primary multi-select control 
+    // Select/unselect all for the primary multi-select control
     const selectedBefore = (this.selectMultipleControl.value).filter(o => o !== ''); // Ignore blank value used for 'Select/Unselect All' option
 
-    if (selectedBefore.length == 0) {
+    if (selectedBefore.length === 0) {
       this.selectMultipleSelectedValues = this.selectMultipleOptionsAll.map(o => o.value);
     } else {
       this.selectMultipleSelectedValues = [];
     }
 
-    //console.log('toggleAllSelection:', this.selectMultipleControl.value, selectedBefore, this.selectMultipleSelectedValues);
+    // console.log('toggleAllSelection:', this.selectMultipleControl.value, selectedBefore, this.selectMultipleSelectedValues);
     this.selectMultipleControl.patchValue(this.selectMultipleSelectedValues);
 
     // Handle optional configuration item, excluding the item when no values are selected
@@ -172,7 +171,7 @@ export class ConfigComponent {
   }
 
   toggleAllSelection(row: any) {
-    // Select/unselect all for secondary multi-select control 
+    // Select/unselect all for secondary multi-select control
     if (this.value[row.name] && this.value[row.name].filter(o => o !== '').length > 0) { // Ignore blank value used for 'Select/Unselect All' option
       // Handle optional configuration item, excluding the item when no values are selected
       if (row.displayName.toLowerCase().indexOf('optional') !== -1) {
@@ -190,7 +189,7 @@ export class ConfigComponent {
     this.selectMultipleControlSearch.patchValue('');
 
     // Focus on search textbox
-    if (e == true) {
+    if (e === true) {
       this.selectMultipleSearchElement.nativeElement.focus();
     }
   }
@@ -199,7 +198,7 @@ export class ConfigComponent {
     event.stopPropagation();
     this.selectMultipleControlSearch.patchValue('');
   }
-  
+
   getOptionLabel(options: any[], optionValue: string) {
     const option = options.find(o => o.value === optionValue);
     if (option) {
@@ -207,7 +206,7 @@ export class ConfigComponent {
     } else {
       return '';
     }
-  } 
+  }
 
   isValid() {
     if (!this.config) {
@@ -223,7 +222,7 @@ export class ConfigComponent {
             valid = false;
           }
         } else if (row.type === 'SELECT_MULTIPLE') {
-          if (!(row.name in this.value) || this.value[row.name].length == 0) {
+          if (!(row.name in this.value) || this.value[row.name].length === 0) {
             valid = false;
           }
         }
@@ -234,11 +233,11 @@ export class ConfigComponent {
   }
 
   setConfig() {
-    //console.log('setConfig', this.value);
+    // console.log('setConfig', this.value);
     this.store.dispatch(new SetConfigAction(this.value));
   }
 
   connectorImage(logoName: string) {
-    return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.png`
+    return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.png`;
   }
 }

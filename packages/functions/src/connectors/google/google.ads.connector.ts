@@ -221,6 +221,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       if (JSON.stringify(json).indexOf('NOT_ADS_USER') !== -1) {
         throw new UnrecoverableError('NOT ADS USER');
       } else if (json.error.details) {
+        if (json.error.details[0].errors[0].message.indexOf('Cannot select the following segments because at least one unsupported metric is found') !== -1) {
+          throw new BadRequestError('Invalid combination of metrics and dimensions\n' +
+            'Report configuration issue - please select a valid combination of dimensions and/or metrics in the property panel.');
+        }
         throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
       } else {
         console.error(json.error);

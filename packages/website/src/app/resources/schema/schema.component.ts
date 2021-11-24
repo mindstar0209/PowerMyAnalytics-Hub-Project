@@ -498,10 +498,18 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     // console.log('Admin edit:', field, value);
 
     switch (field) {
-      case 'label': item.label = value; break;
-      case 'description': item.description = value; break;
-      case 'isHidden': item.isHidden = value; break;
-      case 'isAdvanced': item.isAdvanced = value; break;
+      case 'label':
+        item.label = value;
+        break;
+      case 'description':
+        item.description = value;
+        break;
+      case 'isHidden':
+        item.isHidden = value;
+        break;
+      case 'isAdvanced':
+        item.isAdvanced = value;
+        break;
     }
 
     this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, item.name, field, value));

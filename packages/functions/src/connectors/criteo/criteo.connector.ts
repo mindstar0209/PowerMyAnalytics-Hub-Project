@@ -68,6 +68,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     criteoLiveBreakdowns.forEach(breakdown => {
       schema.push({
         name: breakdown,
+        requestColumn: breakdown,
         tables: ['campaigns'],
         label: readableName(breakdown),
         description: `Statistics breakdown - ${breakdown}.`,

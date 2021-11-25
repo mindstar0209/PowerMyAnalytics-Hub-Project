@@ -4,13 +4,14 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {CriteoAccount, CriteoOAuthProvider} from './criteo.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {criteoDimensions, criteoFieldsLegacyToAPI, criteoMetrics, criteoRequiredDimensions, criteoRequiredMetrics} from './criteo.config';
+import {criteoDimensions, criteoFieldsLegacyToAPI, criteoLiveBreakdowns, criteoMetrics, criteoRequiredDimensions, criteoRequiredMetrics} from './criteo.config';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {Request} from 'express';
 import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 export type CriteoType = 'campaigns';
 
@@ -63,11 +64,28 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
       this.accountSchemaCurrency(schema, [currency]);
     }
 
+    // add Live Breakdowns to schema
+    criteoLiveBreakdowns.forEach(breakdown => {
+      schema.push({
+        name: breakdown,
+        requestColumn: breakdown,
+        tables: ['campaigns'],
+        label: readableName(breakdown),
+        description: `Statistics breakdown - ${breakdown}.`,
+        dataType: 'STRING',
+        live: true,
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'TEXT'
+        }
+      });
+    });
+
     return schema;
   }
 
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = (await this.provider.request('2021-07/advertisers/me', token, 'advertisers')).data;
+    const advertisers: any[] = (await this.provider.request('2021-10/advertisers/me', token, 'advertisers')).data;
     return advertisers.map(a => ({
       id: a.id,
       name: a.attributes.advertiserName
@@ -113,10 +131,15 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     switch (config.type) {
       case 'campaigns':
         // TODO make formulas for new fields
-        const dimensions = subsetFields(criteoDimensions, this.fieldsMapper.translate(config.fields || []), criteoRequiredDimensions);
+        let availableDimensions = Array.from(criteoDimensions);
+        if (config.fields) { // live requests
+          availableDimensions = availableDimensions.concat(criteoLiveBreakdowns);
+        }
+
+        const dimensions = subsetFields(availableDimensions, this.fieldsMapper.translate(config.fields || []), criteoRequiredDimensions);
         const metrics = subsetFields(criteoMetrics, this.fieldsMapper.translate(config.fields || []), criteoRequiredMetrics);
 
-        const res = await this.provider.request('2021-04/statistics/report', account.token, 'report', 'POST', {
+        const res = await this.provider.request('2021-10/statistics/report', account.token, 'report', 'POST', {
           advertiserIds: String(config.account_id),
           currency: account.currency,
           startDate: toShortISO(start),

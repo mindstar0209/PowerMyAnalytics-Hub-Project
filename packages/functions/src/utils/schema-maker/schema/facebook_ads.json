@@ -132,6 +132,21 @@
     }
   },
   {
+    "name": "purchase_roas",
+    "tables": [
+      "insights"
+    ],
+    "label": "Purchase ROAS (Return on Ad Spend)",
+    "description": "The total return on ad spend from purchases. This is based on the value of all conversions recorded by the Facebook pixel and attributed to your ads.",
+    "dataType": "NUMBER",
+    "formula": "SUM(action_values_omni_purchase)/SUM(spend)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
     "name": "outbound_clicks_ctr_outbound_click",
     "tables": [
       "insights"

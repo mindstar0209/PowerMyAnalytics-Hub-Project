@@ -30,7 +30,7 @@ export const HubspotPropertiesIdPref: TypedDictionary<HubSpotType, string> = {
   contacts: '',
   deals: 'deal_',
   tickets: 'ticket_',
-  line_items: 'line_items_'
+  line_items: 'line_item_'
 };
 
 export const HubspotPropertiesSearchLastModifiedDate: TypedDictionary<HubSpotType, string> = {

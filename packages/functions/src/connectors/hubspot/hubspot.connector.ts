@@ -57,10 +57,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     companies: ['createdate', ['company_hs_object_id']],
     deals: ['createdate', ['deal_hs_object_id']],
     tickets: ['createdate', ['ticket_hs_object_id']],
-    line_items: ['createdate', ['line_items_hs_object_id']]
+    line_items: ['createdate', ['line_item_hs_object_id']]
   };
 
-  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities. // TODO create unique key
+  noOverride = new Set(['deals', 'tickets', 'line_items']); // do not delete by date range, replace by key. for updated entities.
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'forms_daily', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
@@ -198,7 +198,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return schema;
   }
 
-  // get all contact/deal/ticket/line items properties, include custom hubspot properties (account uniques)
+  // get all contact/deal/ticket properties, include custom hubspot properties (account uniques)
   async properties(token: Token, type: string, version: string): Promise<{ default: any[], custom: any[] }> {
     const req = await this.provider.request(`properties/${version}/${type}/properties`, token, type);
     const properties = req.data;
@@ -269,7 +269,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     const dealStages = await this.pipelineStages(account.token, 'deals');
     const ticketStages = await this.pipelineStages(account.token, 'tickets');
 
-    // retrieve "contact", "companies", "deal", "ticket", "line items" custom properties
+    // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
     await Promise.all(Object.entries(HubspotPropertiesTypes).map(async([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
@@ -328,10 +328,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   }
 
   creatBody(config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
-    let filter1 = {};
+    let filter = {};
     switch (config.filter) {
       case 'created':
-        filter1 = {
+        filter = {
           filters: [
             {
               propertyName: 'createdate',
@@ -347,7 +347,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         };
         break;
       case 'modified':
-        filter1 = {
+        filter = {
           filters: [
             {
               propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
@@ -370,7 +370,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     }
     return {
       filterGroups: [
-        filter1
+        filter
       ],
       properties: properties,
       limit: 100,
@@ -775,7 +775,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         res = req.data.results;
 
-        const indexId = 'line_items_hs_object_id';
+        const indexId = 'line_item_hs_object_id';
         report = res.map((entity: any) => entity.properties);
         report.forEach((datum: any) => {
           datum[indexId] = datum.hs_object_id; // unique name for object id
@@ -785,19 +785,19 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return datum;
         });
 
-        // figure out line item associated deals
-        const associationsReq: DataResponse = await this.provider.request('crm/v3/associations/line_items/deals/batch/read', account.token, '', {}, {
+        // figure out line item associated deal
+        const associationsReq: DataResponse = await this.provider.request('crm/v3/associations/line_items/deals/batch/read', account.token, 'associations', {}, {
           inputs: report.map((datum: any) => ({id: datum[indexId]}))
         }, 'POST');
-        res = associationsReq.data.results;
+        const associationsRes  = associationsReq.data.results;
 
         const associations: Dictionary = {};
-        res.forEach((datum: any) => {
+        associationsRes .forEach((datum: any) => {
           associations[datum.from.id] = datum.to[0].id;
         });
 
         report.forEach((datum: any) => {
-          datum.deal_hs_object_id = associations[datum.line_items_hs_object_id];
+          datum.deal_hs_object_id = associations[datum.line_item_hs_object_id];
         });
 
         return new DataResponse(report, req.extras, account.timezone);

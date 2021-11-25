@@ -41,6 +41,7 @@ export const adsetsFields = ['created_time', 'campaign', 'account_id', 'adlabels
 export const adsetsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget', 'bid_amount'];
 export const campaignsFields = ['created_time', 'adlabels', 'bid_strategy', 'buying_type', 'effective_status', 'name', 'id', 'objective', 'start_time', 'status', 'stop_time', 'updated_time'];
 export const campaignsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget'];
+export const imagesFields = ['hash', 'permalink_url'];
 
 export const attributionFields = {
   'actions': [

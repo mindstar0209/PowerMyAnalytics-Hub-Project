@@ -1,0 +1,12 @@
+[
+  {
+    "name": "configName",
+    "label": "Entity Name",
+    "description": "Individual page, profile, ads account or account for the data source.",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  }
+]

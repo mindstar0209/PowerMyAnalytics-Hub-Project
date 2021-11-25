@@ -9,7 +9,7 @@ import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import * as uuid from 'uuid/v4';
+import {v4 as uuid} from 'uuid';
 import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface WalmartAccount extends ProviderAccountDocument {

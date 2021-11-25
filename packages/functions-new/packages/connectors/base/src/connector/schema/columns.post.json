@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Subscription",
+    "label": "PMA Subscription ID",
+    "description": "Used by Power My Analytics for billing and user-identification with our support staff.",
+    "dataType": "STRING"
+  },
+  {
+    "name": "Trial",
+    "label": "PMA Trial Status",
+    "description": "Used by Power My Analytics to show trial as Active, Expired or number of days remaining.",
+    "dataType": "STRING"
+  },
+  {
+    "name": "Payment",
+    "label": "PMA Payment URL",
+    "description": "Used by Power My Analytics to provide URL to activate your account, or to see the billing information.",
+    "dataType": "STRING"
+  },
+  {
+    "name": "MinDate",
+    "label": "PMA Minimum Cached Data Date",
+    "description": "Used by Power My Analytics to indicate minimum cached data date.",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "YEAR_MONTH_DAY",
+      "semanticGroup": "DATETIME"
+    }
+  },
+  {
+    "name": "MaxDate",
+    "label": "PMA Maximum Cached Data Date",
+    "description": "Used by Power My Analytics to indicate maximum cached data date.",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "YEAR_MONTH_DAY",
+      "semanticGroup": "DATETIME"
+    }
+  },
+  {
+    "name": "isInterpolated",
+    "label": "PMA Is Interpolated?",
+    "description": "Used by Power My Analytics to indicate whether lifetime data might be interpolated",
+    "dataType": "BOOLEAN"
+  },
+  {
+    "name": "dataSource",
+    "label": "Data Source",
+    "description": "Data source title.",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  }
+]

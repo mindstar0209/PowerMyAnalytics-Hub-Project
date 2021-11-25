@@ -16,6 +16,10 @@ export class AccountsService {
     this.organizationsService = organizationsService;
   }
 
+  id(account: ProviderAccount) {
+    return account.type + '-' + String(account.id);
+  }
+
   /**
    * Get account reference by id
    */

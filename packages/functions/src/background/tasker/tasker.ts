@@ -61,9 +61,9 @@ export interface InitialTask<D = Date> {
   refId?: string;
   collection?: string;
   type: string;
-  subType?: string;
-  dates: DateRange<D>;
-  priority: boolean;
+  subType?: string; // TODO remove
+  dates?: DateRange<D>;
+  priority?: boolean;
   jobId?: number;
   query?: any;
   tracker?: string;
@@ -83,8 +83,10 @@ export interface Task extends InitialTask<string> {
   tries?: number;
   time: number;
   errors?: string[];
-  taskId?: string;
-  startedRunning: boolean;
+  taskId: string;
+  startedRunning: boolean; // TODO remove
+  state?: 'running' | 'failed' | 'done';
+  lastError?: string;
 }
 
 export interface TaskManager {

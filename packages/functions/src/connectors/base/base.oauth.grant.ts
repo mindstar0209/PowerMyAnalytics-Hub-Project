@@ -14,7 +14,7 @@ import {BadRequestError, NotFoundError, ServerError} from '../../utils/errors/er
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {functionsURL} from '../../firebase';
-import * as uuid from 'uuid/v4';
+import {v4 as uuid} from 'uuid';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {organizationsService} from '../../services';
 import {TempService} from '../../services/temp.service';

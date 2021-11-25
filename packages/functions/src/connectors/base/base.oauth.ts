@@ -56,7 +56,6 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   // Some connectors need a delay between getting access token and profile
   protected tokenProfileDelay = 0;
 
-  protected readonly authenticationInterfaceUrl = 'TODO'; // TODO
 
   protected constructor(public type: string, public config: R) {
     this.oAuthScope = this.config.authScope || null;

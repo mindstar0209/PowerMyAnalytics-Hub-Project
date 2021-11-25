@@ -50,13 +50,7 @@ export class TaskerSQLDatabase implements TaskManager {
     management[key]++;
   }
 
-  /**
-   * What should happen before a task is executed, to lock other tasks from getting in
-   */
-  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
-    // const key = task.query.type + '_' + task.query.subType;
-    // await managerRef.child(key).transaction(c => (c || 0) + 1);
-  }
+1
 
   /**
    * What should happen after a task is executed, to free the tasks lock, or insert to database
@@ -67,7 +61,7 @@ export class TaskerSQLDatabase implements TaskManager {
       const trackerFiles = await this.getTrackerFiles(task.query.tracker);
       await Promise.all(trackerFiles.map(f => f.delete().catch()));
 
-      // Update the jobs log for finished job
+      // Update the jobs log for a finished job
       const jobLogEntry = new SystemLogEntry(sql, 'jobs');
       jobLogEntry.insertId = task.jobId;
       await jobLogEntry.update({finishDate: mysqlDate(new Date())});

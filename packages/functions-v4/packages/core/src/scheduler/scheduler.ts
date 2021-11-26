@@ -2,7 +2,6 @@ import {InitialTask, Task} from '../../../../../functions/src/background/tasker/
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {admin, functions} from '../firebase';
 import {UnrecoverableError} from '../../../../../functions/src/utils/errors/errors';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {currentTotalMemory} from '../../../../../functions/src/utils/inspect/memory';
 import {mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
 import {sql} from '../../../../../functions/src/services';
@@ -11,8 +10,10 @@ import {retry} from '../../../../../functions/src/utils/retry/retry';
 import {SystemLogEntry, SystemLogsService} from '../../../../../functions/src/services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {v4 as uuid} from 'uuid';
-import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {Change, EventContext} from 'firebase-functions';
+import firebase from 'firebase/compat';
+import DataSnapshot = firebase.database.DataSnapshot;
+import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
 
 export interface Job {
@@ -35,7 +36,7 @@ export abstract class Scheduler {
   protected constructor(public path: string) {
   }
 
-  protected dbRef() {
+  dbRef(): firebase.database.Reference {
     return admin.database().ref().child('scheduler').child(this.path);
   }
 
@@ -59,7 +60,7 @@ export abstract class Scheduler {
     return [];
   }
 
-  async periodicTasks(): Promise<Job[]> {
+  async periodicJobs(): Promise<Job[]> {
     return [];
   }
 
@@ -68,7 +69,7 @@ export abstract class Scheduler {
   }
 
   async getTaskEntity(task: Task): Promise<DocumentSnapshot> {
-    const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get()
+    const snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get() as unknown as DocumentSnapshot;
     if (!snapshot.exists) {
       throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
@@ -76,7 +77,7 @@ export abstract class Scheduler {
   }
 
   async wrapRun(task: Task, taskRef: admin.database.Reference) {
-    const snapshot: DocumentSnapshot = await this.getTaskEntity(task);
+    const snapshot = await this.getTaskEntity(task);
 
     const startTime = Date.now();
     const log = await SystemLogsService.log('jobs_tasks', {
@@ -167,7 +168,7 @@ export abstract class Scheduler {
     }
 
     const taskRef = this.queueRef.child(context.params.taskId);
-    const taskSnapshot = await taskRef.get()
+    const taskSnapshot = await taskRef.get();
     if (!taskSnapshot.exists) {
       throw new UnrecoverableError('Task doesn\'t exist');
     }
@@ -181,18 +182,14 @@ export abstract class Scheduler {
       case 'done':
         return this.wrapPostRun(task);
       default:
-        throw new Error('unknown state')
+        throw new Error('unknown state');
     }
   }
 
   /** Base implementation **/
 
-  async addPeriodicTasks() {
-    // const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
-
-    // const activateOrganizations = new Set(await organizationsService.listActiveIds());
-
-    const tasks = await this.periodicTasks();
+  async addPeriodicJobs() {
+    const tasks = await this.periodicJobs();
 
     return this.createTasks(tasks.filter(this.isValidTask.bind(this), true));
   }
@@ -208,7 +205,6 @@ export abstract class Scheduler {
 
   async trackTasks(tasks: InitialTask<any>[], isNewTasks: boolean) {
     if (isNewTasks) {
-      console.log('Updating tracker for new tasks');
       const trackers: Dictionary<number> = {};
       tasks.forEach(t => {
         if (t.tracker) {
@@ -224,14 +220,13 @@ export abstract class Scheduler {
         return this.trackerRef.update(chunkTrackers);
       }));
     } else {
-      console.log('Running individual tracker transactions');
-
       const toUpdate: Dictionary<number> = {};
       tasks.forEach(task => {
         if (task.tracker) {
           toUpdate[task.tracker] = (toUpdate[task.tracker] || 0) + 1;
         }
       });
+
       await Promise.all(Object.entries(toUpdate).map(async ([k, v]) => {
         const trackerRef = this.trackerRef.child(k);
         const update = () => trackerRef.transaction(value => (value || 0) + v);
@@ -263,7 +258,6 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
-    console.log('Creating chunks');
     await this.chunkUpdate(this.queueRef, tasks);
 
     return tasks.length;
@@ -365,7 +359,7 @@ export abstract class Scheduler {
         continue;
       }
 
-      const canRun = await this.canRun(task, management);
+      const canRun = this.canRun(task, management);
       if (canRun) {
         runningTasksCount++;
         this.localPreRun(task, management);
@@ -402,10 +396,10 @@ export abstract class Scheduler {
     };
 
     return {
-      periodicTasks: functions.runWith(opts).pubsub.schedule('0 * * * *').onRun(() => this.addPeriodicTasks()),
+      periodicJobs: functions.runWith(opts).pubsub.schedule('0 * * * *').onRun(() => this.addPeriodicJobs()),
       manageQueue: functions.pubsub.schedule('* * * * *').onRun(() => this.manageQueue()),
       stateUpdate: functions.runWith(opts).database.ref(this.queueRef.ref + '/{taskId}/state').onUpdate(this.stateUpdate.bind(this)),
-    }
+    };
   }
 }
 

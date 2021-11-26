@@ -10,11 +10,11 @@ import {flatArrayList, isIterable} from '../../../../../../functions/src/utils/f
 import {chunkArrayIterator} from '../../../../../../functions/src/utils/chunk-array/chunk-array';
 import {tasksBucket} from '../../../../../../functions/src/firebase';
 import {ProviderAccountDocument} from '../account.document';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {ConnectorReport} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '../../../../../../functions/src/connectors/base/base.connector';
+import { DocumentSnapshot } from '@google-cloud/firestore';
 
 export class ConnectorScheduler extends Scheduler {
   protected readonly accountParallelCounter: number | null = null;

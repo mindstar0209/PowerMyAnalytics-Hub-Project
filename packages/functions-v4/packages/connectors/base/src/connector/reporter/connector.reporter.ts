@@ -201,7 +201,7 @@ export class ConnectorReporter {
   sharedTables(tables: string[][]) {
     const possible: string[] | null = tables.reduce(intersect, null);
     if (!possible || possible.length === 0) {
-      throw new BadRequestError('Can\'t mix and match fields from different tables');
+      throw new BadRequestError('Can\'t mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause');
     }
     const reportTypes = this.reports.map(r => r.type); // Defines the priority of reports
     console.log('Possible tables', possible);

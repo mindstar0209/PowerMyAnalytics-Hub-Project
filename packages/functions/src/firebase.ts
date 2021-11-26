@@ -23,11 +23,11 @@ export enum Environment {production, staging}
 
 export const environment: Environment = projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
 
-// admin.initializeApp({
-//   projectId,
-//   databaseURL: `https://${projectId}.firebaseio.com`,
-//   storageBucket: `${projectId}.appspot.com`
-// });
+admin.initializeApp({
+  projectId,
+  databaseURL: `https://${projectId}.firebaseio.com`,
+  storageBucket: `${projectId}.appspot.com`
+});
 
 
 const config = functions.config();

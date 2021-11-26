@@ -14,12 +14,12 @@ describe('Mailchimp API', () => {
     const dcSpy = jest.spyOn(client, 'setDC');
 
     const metadata = await client.metadata();
-
+    const metadataLogin = metadata.login as any;
     expect(metadata.dc).toEqual(account.dc);
     expect(metadata.user_id).toEqual(33369841);
-    expect(metadata.login.email).toEqual('amitmoryossef@gmail.com');
+    expect(metadataLogin.email).toEqual('amitmoryossef@gmail.com');
     expect(metadata.accountname).toEqual('Power My Analytics');
-    expect(metadata.login.avatar).toEqual(null);
+    expect(metadataLogin).toEqual(null);
 
     expect(dcSpy).toHaveBeenCalledWith(account.dc);
   });

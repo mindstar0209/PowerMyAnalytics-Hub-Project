@@ -4,7 +4,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, insightsFields, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -38,9 +38,10 @@ type FacebookAdsType =
   | 'creatives'
   | 'ads'
   | 'adsets'
-  | 'campaigns';
+  | 'campaigns'
+  | 'images';
 const attributionReportTypes: FacebookAdsType[] = ['insights', 'campaign_insights', 'account_insights'];
-const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets', 'campaigns'];
+const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets', 'campaigns', 'images'];
 
 export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   type: FacebookAdsType;
@@ -61,7 +62,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   isCurrencySupported = true;
 
-  dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns']);
+  dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns', 'images']);
   tablesPriority = ['campaign_insights', 'insights', 'account_insights', 'campaigns', 'adsets']; // making account_insights unreachable because data is not summing up across IOS14 and non IOS14 campaigns
   dateRangeSensitive = {
     account_insights: Infinity, // Async report. If it fails, don't change to 60, instead perform a date range split
@@ -69,6 +70,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     insights: Infinity
   };
 
+  // TODO join creatives and images
   tablesJoin = {
     campaign_insights: {
       campaigns: {
@@ -745,6 +747,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         });
 
         return new DataResponse(campaignsData, campaigns.extras);
+      case 'images':
+        fields = subsetFields(imagesFields, config.fields);
+        const images = await this.provider.request(config.account + '/adimages', account.token, fields, {limit}, false, after);
+        const imagesData = images.data.map((d: any) => ({
+          image_hash: d.hash,
+          image_url: d.permalink_url
+        }));
+
+        return new DataResponse(imagesData, images.extras);
       case 'pixels_list':
         fields = subsetFields(pixelsFields, config.fields, ['creation_time']);
         pixels = await this.getPixels(config.account, account.token, fields);

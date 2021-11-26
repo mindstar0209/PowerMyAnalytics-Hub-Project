@@ -1,27 +1,17 @@
-import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
-import {RulesTestEnvironment} from '@firebase/rules-unit-testing/dist/src/public_types';
 import {Scheduler} from './scheduler';
 import {InitialTask, Task} from '../../../../../functions/src/background/tasker/tasker';
 import firebase from 'firebase/compat';
+import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
 
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 
 describe('Scheduler', () => {
-  let env: RulesTestEnvironment;
+  const testEnvironment = setupFirebaseTestEnvironment();
   let db: firebase.database.Database;
   beforeAll(async () => {
-    env = await initializeTestEnvironment({projectId: 'test', database: {host: 'localhost', port: 9000}});
-    db = env.unauthenticatedContext().database();
-  });
-
-  beforeEach(async () => {
-    await env.clearDatabase();
-  });
-
-  afterAll(async () => {
-    await env.cleanup()
+    db = testEnvironment.database;
   });
 
   class MockSchedulerBase extends Scheduler {

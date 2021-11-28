@@ -93,7 +93,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         keys: ['ad_id'],
         extra: {
           creatives: {
-            keys: ['creative_id']
+            keys: ['creative_id'],
+            extra: {
+              images: {
+                keys: ['image_hash']
+              },
+            }
           },
           adsets: {
             keys: ['adset_id'],
@@ -113,7 +118,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     },
     ads: {
       creatives: {
-        keys: ['creative_id']
+        keys: ['creative_id'],
+        extra: {
+          images: {
+            keys: ['image_hash']
+          },
+        }
       },
       adsets: {
         keys: ['adset_id'],
@@ -125,6 +135,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
     },
     creatives: {
+      images: {
+        keys: ['image_hash']
+      },
       ads: {
         keys: ['creative_id'],
         extra: {
@@ -647,6 +660,23 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           if (d.asset_feed_spec) { // #2182
             d.title = d.title ? d.title : d.asset_feed_spec.titles ? d.asset_feed_spec.titles[0] ? d.asset_feed_spec.titles[0].text : undefined : undefined;
             d.body = d.body ? d.body : d.asset_feed_spec.bodies ? d.asset_feed_spec.bodies[0] ? d.asset_feed_spec.bodies[0].text : undefined : undefined;
+          }
+
+          // figure out creative image hash
+          if (!d.image_hash) { // #2347 and #2323
+            if (d.object_story_spec) {
+              if (d.object_story_spec.video_data) {
+                d.image_hash = d.object_story_spec.video_data.image_hash;
+              } else if (d.object_story_spec.link_data && d.object_story_spec.link_data.child_attachments) {
+                d.image_hash = d.object_story_spec.link_data.child_attachments[0].image_hash;
+              }
+            }
+
+            if (d.asset_feed_spec) {
+              if (d.asset_feed_spec.images) {
+                d.image_hash = d.asset_feed_spec.images[0].hash;
+              }
+            }
           }
 
           this.creativeUTMParams(d);

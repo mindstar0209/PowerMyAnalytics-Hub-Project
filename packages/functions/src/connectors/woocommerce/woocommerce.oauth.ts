@@ -4,7 +4,7 @@ import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
-import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as https from 'https';
 
@@ -117,6 +117,11 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       }
       console.error(text);
       throw new Error(error);
+    }
+
+    if (json.length === 0 && Number(res.headers.get('x-wp-total'))) {
+      throw new UnrecoverableError('It look like that your site uses an IP blocker, and because of it we cannot fetch your data.\n' +
+        'Please check for IP blockers in your site and remove them.');
     }
 
     if (!res.ok) {

@@ -3,13 +3,13 @@ import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeNa
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
-import {ConfigItem} from '../../../../shared/types/connector';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {ConfigItem} from '@pma/shared/lib/types/connector';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';

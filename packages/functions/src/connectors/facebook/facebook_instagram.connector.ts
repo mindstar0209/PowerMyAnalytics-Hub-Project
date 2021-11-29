@@ -1,12 +1,12 @@
 import {ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {ConfigItem} from '@pma/shared/lib/types/connector';
 import {FacebookAccount} from './facebook.oauth';
 import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {instagramFields, instagramMetrics} from './facebook.config';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {dayTime, toShortISO} from '@pma/shared/lib/utils/date/date';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {cacheImage, Environment, environment} from '../../firebase';

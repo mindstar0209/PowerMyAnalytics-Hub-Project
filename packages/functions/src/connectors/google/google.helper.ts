@@ -1,7 +1,7 @@
 import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
 import {CodedError} from '../../utils/errors/errors';
-import {wait} from '../../../../shared/utils/wait/wait';
+import {wait} from '@pma/shared/lib/utils/wait/wait';
 
 export class GoogleAPIClient {
   constructor(private apiUrl: string) {

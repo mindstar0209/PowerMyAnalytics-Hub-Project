@@ -1,6 +1,7 @@
 import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {overrideConsoleWithLogger} from './firebase-utils/logger/logger';
+import { Bucket } from '@google-cloud/storage';
 
 const PROJECT_ID = 'power-my-analytics';
 
@@ -19,11 +20,11 @@ admin.initializeApp({
 
 console.log('THIS SHOULDN\'T RUN DURING TESTING');
 
-export const defaultBucket = admin.storage().bucket();
+export const defaultBucket: Bucket = admin.storage().bucket();
 
 export {admin, functions};
 
 // TODO move to tasker package
 const TASKS_BUCKET_NAME = 'tasks-data-production';
-export const tasksBucket = admin.storage().bucket(TASKS_BUCKET_NAME);
+export const tasksBucket: Bucket = admin.storage().bucket(TASKS_BUCKET_NAME);
 

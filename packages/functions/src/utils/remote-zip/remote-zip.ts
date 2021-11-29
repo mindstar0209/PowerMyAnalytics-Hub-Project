@@ -6,8 +6,8 @@ import * as zlib from 'zlib';
 import * as promisify from 'util.promisify';
 import {Readable} from 'stream';
 import {ServerError} from '../errors/errors';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {wait} from '../../../../shared/utils/wait/wait';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {wait} from '@pma/shared/lib/utils/wait/wait';
 
 export class RemoteUnZipper {
   path: string;

@@ -1,6 +1,6 @@
 const moment = require('moment-timezone');
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {dayTime} from '@pma/shared/lib/utils/date/date';
 
 export function splitDateRange(dateRange: DateRange, dateSensitive?: any, type?: string): DateRange[] {
   const daysGap = !dateSensitive ? 60 : (isNaN(dateSensitive) ? dateSensitive[type || ''] || 60 : dateSensitive);

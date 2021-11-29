@@ -1,6 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 import {HubSpotType} from './hubspot.connector';
-import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 
 export interface HubSpotAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;

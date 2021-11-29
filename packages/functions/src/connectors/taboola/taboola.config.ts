@@ -1,5 +1,5 @@
 import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
-import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {TypedDictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {TaboolaType} from './taboola.connector';
 
 export interface TaboolaAuthenticationConfig extends CredentialsAuthenticationConfig {

@@ -1,17 +1,17 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
 import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
 import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimensions, tiktokInAppEventMetrics, tiktokInAppEventTotalValueMetrics, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
-import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
+import {readableName} from '@pma/shared/lib/utils/snake-to-camel/readable-name';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
 

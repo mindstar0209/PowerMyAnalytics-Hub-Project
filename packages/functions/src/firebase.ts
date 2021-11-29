@@ -2,6 +2,7 @@ import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {ServerError} from './utils/errors/errors';
 import fetch from 'node-fetch';
+import { Bucket } from '@google-cloud/storage';
 
 // Setup new log
 if (process.env.NODE_ENV === 'production') {
@@ -51,9 +52,9 @@ function getConfigParameter(path: string): string {
 
 const tasksBucketName = getConfigParameter('storage.tasks_bucket');
 
-export const tasksBucket = admin.storage().bucket(tasksBucketName);
-export const assetsCacheBucket = admin.storage().bucket('power-my-analytics-cache');
-export const defaultBucket = admin.storage().bucket();
+export const tasksBucket: Bucket = admin.storage().bucket(tasksBucketName);
+export const assetsCacheBucket: Bucket = admin.storage().bucket('power-my-analytics-cache');
+export const defaultBucket:Bucket = admin.storage().bucket();
 
 export const functionsURL = process.env.NODE_ENV === 'production' ?
   `https://us-central1-${projectId}.cloudfunctions.net/` :

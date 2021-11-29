@@ -1,4 +1,24 @@
 {
-  "extends": "../functions/tsconfig.json",
-  "include": ["utils/**/*"]
+  "compilerOptions": {
+    "module": "commonjs",
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "outDir": "lib",
+    "sourceMap": true,
+    "strict": true,
+    "target": "es2017",
+    "resolveJsonModule": true,
+    "useUnknownInCatchVariables": false,
+    "composite": true
+  },
+  "compileOnSave": true,
+  "include": [
+    "utils/**/*",
+    "types/**/*",
+    "interfaces/**/*"
+  ],
+  "exclude": [
+    "**/*.spec.ts"
+  ]
 }

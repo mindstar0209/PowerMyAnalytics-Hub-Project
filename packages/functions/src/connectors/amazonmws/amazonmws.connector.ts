@@ -1,10 +1,10 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {dayTime, toShortISO} from '@pma/shared/lib/utils/date/date';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnReason, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
@@ -151,7 +151,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       ],
       semantics: {
         conceptType: 'DIMENSION',
-        semanticGroup: 'TEXT'
+        semanticGroup: 'TEXT' as any
       }
     });
 

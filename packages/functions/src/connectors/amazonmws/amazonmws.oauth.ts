@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {amazonmwsAuthenticationConfig, AmazonMWSAuthenticationConfig, amazonMWSMarketplaces} from './amazonmws.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -9,7 +9,7 @@ import {AuthorizationError, BadRequestError, ServerError, TryAgainSoonError} fro
 import * as MwsApi from 'amazon-mws';
 import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
   marketplaces?: string[]; // all client marketplaces

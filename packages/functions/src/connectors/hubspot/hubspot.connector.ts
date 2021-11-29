@@ -1,12 +1,12 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
 import {Request} from 'express';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {HubSpotDefaultProperties, HubSpotForecastCategory, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
@@ -149,7 +149,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           const colNameType = type === 'contacts' ? '' : type; // preserve "contacts" custom fields names
           const colName = 'custom_property_' + colNameType + '_' + property.name;
 
-          let dataType, semantics;
+          let dataType, semantics: any;
           switch (property.type) {
             case 'date':
             case 'datetime':

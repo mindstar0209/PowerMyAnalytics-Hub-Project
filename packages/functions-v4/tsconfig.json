@@ -13,15 +13,27 @@
   },
   "compileOnSave": true,
   "include": [
-    "packages/**/*",
-    "packages/**/*.json",
-    "../shared/**/*.ts",
+    "src/**/*",
+    "src/**/*.json"
   ],
   "exclude": [
     "**/package.json",
     "**/*.spec.ts",
-    "../shared/**/*.spec.ts",
-    "packages/connectors/**/*"
+    "**/node_modules"
+  ],
+  "references": [
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/templates"
+    },
+    {
+      "path": "../shared"
+    },
+    {
+      "path": "../functions"
+    }
   ],
   "files": [
     "packages/core/src/http.type.d.ts"

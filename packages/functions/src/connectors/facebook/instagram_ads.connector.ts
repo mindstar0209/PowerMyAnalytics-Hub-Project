@@ -1,7 +1,7 @@
 import {FacebookAdsConnector} from './facebook_ads.connector';
 import {FacebookAccount} from './facebook.oauth';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {InitialTask} from '../../background/tasker/tasker';
 import {ServerError} from '../../utils/errors/errors';
 

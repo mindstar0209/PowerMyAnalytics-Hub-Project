@@ -1,17 +1,17 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {CriteoAccount, CriteoOAuthProvider} from './criteo.oauth';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
 import {criteoDimensions, criteoFieldsLegacyToAPI, criteoLiveBreakdowns, criteoMetrics, criteoRequiredDimensions, criteoRequiredMetrics} from './criteo.config';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
 import {DataResponse} from '../base/data-response/data-response';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {Request} from 'express';
 import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
-import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
+import {readableName} from '@pma/shared/lib/utils/snake-to-camel/readable-name';
 
 export type CriteoType = 'campaigns';
 

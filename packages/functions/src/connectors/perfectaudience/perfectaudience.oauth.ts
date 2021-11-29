@@ -2,7 +2,7 @@ import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
 import {perfectAudienceAuthenticationConfig, PerfectAudienceAuthenticationConfig} from './perfectaudience.config';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -41,6 +41,10 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
 
   constructor() {
     super('perfectaudience', perfectAudienceAuthenticationConfig);
+  }
+
+  get authenticationInterfaceUrl(): string {
+    return 'https://hub.powermyanalytics.com/organizations?provider=' + this.type;
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {

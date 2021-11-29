@@ -1,17 +1,17 @@
 import {admin, functions} from '../firebase';
-import {UnrecoverableError} from '@pma/functions/src/utils/errors/errors';
-import {currentTotalMemory} from '@pma/functions/src/utils/inspect/memory';
-import {mysqlDate} from '../../../../../shared/utils/date/date';
-import {sql} from '@pma/functions/src/services';
-import {chunkArray} from '@pma/functions/src/utils/chunk-array/chunk-array';
-import {retry} from '@pma/functions/src/utils/retry/retry';
-import {SystemLogEntry, SystemLogsService} from '@pma/functions/src/services/system-logs/system-logs.service';
+import {UnrecoverableError} from '../errors';
+import {currentTotalMemory} from '@pma/functions/lib/src/utils/inspect/memory';
+import {mysqlDate} from '@pma/shared/lib/utils/date/date';
+import {sql} from '@pma/functions/lib/src/services';
+import {chunkArray} from '@pma/functions/lib/src/utils/chunk-array/chunk-array';
+import {retry} from '@pma/functions/lib/src/utils/retry/retry';
+import {SystemLogEntry, SystemLogsService} from '@pma/functions/lib/src/services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {v4 as uuid} from 'uuid';
 import {Change, EventContext} from 'firebase-functions';
 import firebase from 'firebase/compat';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {DateRange} from '@pma/shared/interfaces/date-range';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import DataSnapshot = firebase.database.DataSnapshot;
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 

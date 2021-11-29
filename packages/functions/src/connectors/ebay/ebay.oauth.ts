@@ -2,12 +2,12 @@ import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {ebayAuthenticationConfig, EbayAuthenticationConfig} from './ebay.config';
-import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
 import {base64encode} from '../../utils/base64/base64';
 import fetch from 'node-fetch';
 import * as convert from 'xml-js';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 
 export interface EbayAccount extends ProviderAccountDocument {
   site: string;

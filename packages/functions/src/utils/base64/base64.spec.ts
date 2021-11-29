@@ -1,6 +1,6 @@
 import * as expect from 'expect';
 import {base64encode} from './base64';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 
 describe('Base64', () => {
   const mapping: Dictionary<string> = {

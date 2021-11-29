@@ -5,6 +5,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@google-cloud/storage": "^5.16.0",
     "@pma/functions": "workspace:*",
     "@pma/shared": "workspace:*",
     "firebase": "^9.4.1",

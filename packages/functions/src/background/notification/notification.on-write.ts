@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import {OnWriteDocument} from '../on-write.documennt';
-import {NotificationAction, NotificationType} from '../../../../shared/types/notification';
-import {UserRole} from '../../../../shared/types/user';
+import {NotificationAction, NotificationType} from '@pma/shared/lib/types/notification';
+import {UserRole} from '@pma/shared/lib/types/user';
 import {notificationsService, organizationsService} from '../../services';
 
 class OnWriteNotification extends OnWriteDocument {

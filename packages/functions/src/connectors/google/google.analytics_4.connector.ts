@@ -1,16 +1,16 @@
 import {GoogleAPIClient} from './google.helper';
 import {GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem} from '@pma/shared/lib/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
 
 export type GA4Type = 'insights';
 

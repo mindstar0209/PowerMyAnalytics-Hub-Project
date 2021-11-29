@@ -1,5 +1,5 @@
 import {ProviderAccountDocument} from './account.document';
-import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
+import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/lib/interfaces/oauth';
 import * as express from 'express';
 import * as oauth2 from 'simple-oauth2';
 import * as cors from 'cors';

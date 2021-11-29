@@ -1,5 +1,5 @@
 import {defaultBucket} from '../../firebase';
-import {OrganizationDocument, OrganizationDocumentBilling} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentBilling} from '@pma/shared/lib/types/organization';
 import {errorMiddleware} from '../middlewares/error.middleware';
 import * as functions from 'firebase-functions';
 import * as express from 'express';
@@ -7,11 +7,11 @@ import {anyAuthMiddleware} from '../middlewares/auth.middleware';
 import {organizationMiddlewareNoSubscriptionCheck} from '../middlewares/organization.middleware';
 import * as cors from 'cors';
 import {pageViewMiddleware} from '../middlewares/pageview.middleware';
-import {TransactionType, ZohoPayment, ZohoSubscription, ZohoSubscriptionEvent} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {TransactionType, ZohoPayment, ZohoSubscription, ZohoSubscriptionEvent} from '@pma/shared/lib/interfaces/zoho-subscriptions.interface';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {emailsService, organizationsService, subscriptionService, notificationsService} from '../../services';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
-import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {mysqlDate, toShortISO} from '@pma/shared/lib/utils/date/date';
 import {Analytics} from '../../utils/ga/ga';
 
 export class SubscriptionsController {

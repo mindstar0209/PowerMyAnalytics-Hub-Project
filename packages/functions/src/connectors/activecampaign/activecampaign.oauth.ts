@@ -5,7 +5,7 @@ import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/b
 import {activecampaignAuthenticationConfig, ActiveCampaignAuthenticationConfig} from './activecampaign.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
 
 export type ActiveCampaignAccount = ProviderAccountDocument;
 

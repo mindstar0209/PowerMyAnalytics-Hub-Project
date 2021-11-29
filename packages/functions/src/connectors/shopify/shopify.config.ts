@@ -1,4 +1,4 @@
-import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {TypedDictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {ShopifyType} from './shopify.connector';
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 

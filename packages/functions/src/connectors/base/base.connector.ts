@@ -1,9 +1,9 @@
 import {InitialTask, Task, Tasker, TaskManager} from '../../background/tasker/tasker';
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {wait} from '../../../../shared/utils/wait/wait';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {wait} from '@pma/shared/lib/utils/wait/wait';
 import {ConnectorOAuthProvider} from './base.oauth';
 import {ProviderAccountDocument} from './account.document';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
 import * as express from 'express';
 import * as compression from 'compression';
 import * as cors from 'cors';
@@ -14,11 +14,11 @@ import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
-import {dayOffset, dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayOffset, dayTime, hourTime, toShortISO} from '@pma/shared/lib/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
-import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportFilters, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, ComplexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
@@ -27,16 +27,22 @@ import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
-import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
+import {ConnectorColor} from '@pma/shared/lib/interfaces/connector-color';
 import {chunkArrayIterator} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
-import {currencies} from '../../../../shared/utils/currencies/currencies';
+import {currencies} from '@pma/shared/lib/utils/currencies/currencies';
 const md5 = require('js-md5');
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
 const moment = require('moment-timezone');
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
+
+class InvalidConfigRequestError extends BadRequestError {
+  constructor(message: string) {
+    super(`You must select a valid config when connecting to the data-source - ${message}`);
+  }
+}
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -376,8 +382,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     schema.forEach(f => {
       if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-        f.semantics.semanticGroup = semanticGroup;
-        f.semantics.semanticType = semanticType;
+        f.semantics.semanticGroup = semanticGroup as any;
+        f.semantics.semanticType = semanticType as any;
       }
     });
   }
@@ -400,7 +406,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (config.currency) {
         schema.forEach(f => {
           if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-            f.semantics.semanticType = `CURRENCY_${config.currency}`;
+            f.semantics.semanticType = `CURRENCY_${config.currency}` as any;
           }
         });
       }

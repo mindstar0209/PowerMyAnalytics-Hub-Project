@@ -1,12 +1,12 @@
 import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfigModel} from '../../config/sql-database';
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {decrypt} from '../../utils/encryption/encryption';
-import {OrganizationDocumentSQLDatabase} from '../../../../shared/types/organization';
+import {OrganizationDocumentSQLDatabase} from '@pma/shared/lib/types/organization';
 import {LogsService} from '../logs/logs.service';
-import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {mysqlDate, toShortISO} from '@pma/shared/lib/utils/date/date';
 import {OrganizationsService} from '../organizations/organizations.service';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);

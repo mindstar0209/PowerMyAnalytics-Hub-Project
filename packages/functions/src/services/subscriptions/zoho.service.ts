@@ -1,12 +1,12 @@
 import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../firebase';
 import {SubscriptionsServiceConfig} from '../../config/zoho';
-import {PricingInterface, TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {PricingInterface, TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionResponse} from '@pma/shared/lib/interfaces/zoho-subscriptions.interface';
+import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocumentBilling, OrganizationModelBilling} from '@pma/shared/lib/types/organization';
 import {CodedError, ServerError} from '../../utils/errors/errors';
 import {ItemParams, TransactionParams} from 'universal-analytics';
-import {wait} from '../../../../shared/utils/wait/wait';
-import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {wait} from '@pma/shared/lib/utils/wait/wait';
+import {mysqlDate, toShortISO} from '@pma/shared/lib/utils/date/date';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {File} from '@google-cloud/storage/build/src/file';

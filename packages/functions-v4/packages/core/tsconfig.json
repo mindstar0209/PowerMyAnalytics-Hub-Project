@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "lib"
+  },
+  "references": [
+  ],
+  "include": [
+    "src/**/*",
+    "src/**/*.json"
+  ],
+  "files": [
+    "src/http.type.d.ts"
+  ],
+  "types": [
+    "src/http.type.d.ts"
+  ]
+}

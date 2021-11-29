@@ -1,8 +1,8 @@
-import {BadRequestError} from '@pma-functions/core/src/errors';
-import {ConfigItem, ConfigItemOptions} from '@pma/shared/types/connector';
-import {currencies} from '@pma/shared/utils/currencies/currencies';
+import {BadRequestError} from '@pma-functions/core/lib/src/errors';
+import {ConfigItem, ConfigItemOptions} from '@pma/shared/lib/types/connector';
+import {currencies} from '@pma/shared/lib/utils/currencies/currencies';
 import {ProviderAccountDocument} from '../../account.document';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 
 const currencyConfigItem: ConfigItem = {
   type: 'SELECT_SINGLE',

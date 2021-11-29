@@ -1,13 +1,13 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem} from '@pma/shared/lib/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {pageMetrics, postFields, postInsightsReactions, postMetrics, postMetricsReactions, postReactions, videoFields} from './facebook.config';
-import {toShortISO} from '../../../../shared/utils/date/date';
-import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {Dictionary, TypedDictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import * as url from 'url';
 import {DataResponse} from '../base/data-response/data-response';
 import {FacebookInstagramType} from './facebook_instagram.connector';

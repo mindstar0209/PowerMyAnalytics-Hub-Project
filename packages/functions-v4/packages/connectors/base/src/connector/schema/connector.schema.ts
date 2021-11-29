@@ -1,12 +1,12 @@
-import {sql} from '@pma/functions/src/services';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {SchemaItem} from '@pma/shared/types/connector';
-import {ServerError} from '@pma-functions/core/src/errors';
+import {sql} from '@pma/functions/lib/src/services';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {SchemaItem} from '@pma/shared/lib/types/connector';
+import {ServerError} from '@pma-functions/core/lib/src/errors';
 import * as path from 'path';
 import * as fs from 'fs';
-import {admin} from '@pma-functions/core/src/firebase';
+import {admin} from '@pma-functions/core/lib/src/firebase';
 import {isEqual} from 'lodash';
-import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+import {readableName} from '@pma/shared/lib/utils/snake-to-camel/readable-name';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);

@@ -6,7 +6,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {TwitterAuthenticationConfig, twitterAuthenticationConfig} from './twitter.config';
 import {OAuth} from 'oauth';
 import * as express from 'express';
-import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
 // @ts-ignore
 import * as TwitterRequest from 'twitter-lite/dist/twitter';
 

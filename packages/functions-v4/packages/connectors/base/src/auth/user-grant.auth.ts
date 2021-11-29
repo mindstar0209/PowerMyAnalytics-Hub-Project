@@ -1,25 +1,25 @@
 import {Auth, oAuth2Config} from './base.auth';
-import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/lib/interfaces/oauth';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
-import {functions, functionsURL} from '@pma-functions/core/src/firebase';
+import {functions, functionsURL} from '@pma-functions/core/lib/src/firebase';
 // @ts-ignore
 import {v4 as uuid} from 'uuid';
 import * as express from 'express';
 import * as cors from 'cors';
-import {BadRequestError} from '@pma-functions/core/src/errors';
-import {decrypt, encrypt} from '@pma/functions/src/utils/encryption/encryption';
-import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
-import {organizationsService} from '@pma/functions/src/services';
-import {NotFoundError, ServerError} from '@pma/functions/src/utils/errors/errors';
-import {TempService} from '@pma/functions/src/services/temp.service';
-import {pageViewMiddleware} from '@pma/functions/src/http/middlewares/pageview.middleware';
-import {errorMiddleware} from '@pma/functions/src/http/middlewares/error.middleware';
+import {BadRequestError} from '@pma-functions/core/lib/src/errors';
+import {decrypt, encrypt} from '@pma/functions/lib/src/utils/encryption/encryption';
+import {ProviderAccountDocument} from '@pma/functions/lib/src/connectors/base/account.document';
+import {organizationsService} from '@pma/functions/lib/src/services';
+import {NotFoundError, ServerError} from '@pma/functions/lib/src/utils/errors/errors';
+import {TempService} from '@pma/functions/lib/src/services/temp.service';
+import {pageViewMiddleware} from '@pma/functions/lib/src/http/middlewares/pageview.middleware';
+import {errorMiddleware} from '@pma/functions/lib/src/http/middlewares/error.middleware';
 import * as cookieParser from 'cookie-parser';
-import {authMiddleware} from '@pma/functions/src/http/middlewares/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
-import {RoleAction} from '@pma/functions/src/utils/permission/role';
+import {authMiddleware} from '@pma/functions/lib/src/http/middlewares/auth.middleware';
+import {organizationMiddleware, permissionMiddleware} from '@pma/functions/lib/src/http/middlewares/organization.middleware';
+import {RoleAction} from '@pma/functions/lib/src/utils/permission/role';
 import * as core from 'express-serve-static-core';
 
 

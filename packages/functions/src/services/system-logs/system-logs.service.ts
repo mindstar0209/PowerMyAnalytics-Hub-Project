@@ -1,4 +1,4 @@
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {SQLDatabaseService} from '../sql-database/sql-database.service';
 
 export class SystemLogEntry {

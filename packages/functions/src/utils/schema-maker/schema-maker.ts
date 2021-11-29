@@ -1,13 +1,15 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
+import {readableName} from '@pma/shared/lib/utils/snake-to-camel/readable-name';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {admin} from '../../firebase';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {SchemaItem} from '../../../../shared/types/connector';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {SchemaItem} from '@pma/shared/lib/types/connector';
 import {cachedMethod} from '../cached-method/cached-method';
 import {isEqual} from 'lodash';
 import {sql} from '../../services';
+import {database} from 'firebase-admin';
+import Reference = database.Reference;
 
 export const DEFAULT_LANG = 'en';
 
@@ -87,7 +89,7 @@ interface DBColumn {
 }
 
 export class ConnectorSchema {
-  metadataRef = admin.database().ref().child('schema').child(this.connector.type);
+  metadataRef: Reference = admin.database().ref().child('schema').child(this.connector.type);
   customSchema = this.loadCustomSchema();
   customSchemaNames: Set<string> = new Set(this.customSchema.map((c: SchemaItem) => c.name));
 

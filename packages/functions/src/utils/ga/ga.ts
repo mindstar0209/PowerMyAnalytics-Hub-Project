@@ -1,6 +1,6 @@
 import * as ua from 'universal-analytics';
 import {GoogleAnalyticsConfig} from './ga.config';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 
 export class Analytics {
   static visitor(clientId: string | null, organizationId: string | null): ua.Visitor {

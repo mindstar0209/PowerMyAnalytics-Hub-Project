@@ -4,7 +4,7 @@ import {CriteoAuthenticationConfig, criteoAuthenticationConfig, criteoSupportedC
 import fetch from 'node-fetch';
 import {AuthorizationError, ServerError, TryAgainSoonError} from '../../utils/errors/errors';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem} from '@pma/shared/lib/types/connector';
 import {CriteoSubAccount} from './criteo.connector';
 
 export interface CriteoAccount extends ProviderAccountDocument {

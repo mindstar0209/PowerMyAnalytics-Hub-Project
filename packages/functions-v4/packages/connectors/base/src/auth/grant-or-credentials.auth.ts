@@ -1,6 +1,6 @@
 import * as express from 'express';
 import * as oauth2 from 'simple-oauth2';
-import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import {OAUTH_TYPES} from '@pma/shared/lib/interfaces/oauth';
 import {ProviderAccountDocument} from '../account.document';
 import {TwoStepAuth} from './two-step.auth';
 

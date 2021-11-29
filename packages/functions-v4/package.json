@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "lint": "eslint packages --fix",
+    "build": "tsc --build tsconfig.json",
+    "build:watch": "tsc -b --watch",
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore",
     "deploy": "firebase --project=power-my-analytics deploy --only=functions:templates"
@@ -11,6 +13,7 @@
     "node": "16",
     "npm": "8"
   },
+  "main": "lib/index.js",
   "workspaces": {
     "packages": [
       "packages/**"

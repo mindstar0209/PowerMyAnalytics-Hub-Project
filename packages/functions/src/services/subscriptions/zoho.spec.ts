@@ -2,7 +2,7 @@
 
 import {SubscriptionsService} from './zoho.service';
 import * as expect from 'expect';
-import {SubscriptionPlan} from '../../../../shared/types/organization';
+import {SubscriptionPlan} from '@pma/shared/lib/types/organization';
 import {subscriptionService} from '../index';
 
 

@@ -3,7 +3,7 @@ import {CommonModule} from '@angular/common';
 import {ApiComponent} from './api.component';
 import {RouterModule} from '@angular/router';
 import {TranslocoModule} from '@ngneat/transloco';
-import {SharedModule} from '../../../../shared/shared.module';
+import {SharedModule} from '@pma/shared/shared.module';
 
 @NgModule({
   declarations: [ApiComponent],

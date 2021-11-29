@@ -1,16 +1,16 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {OutbrainAccount, OutbrainOAuthProvider} from './outbrain.oauth';
 import * as url from 'url';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
 const moment = require('moment-timezone');
 import {accountsService} from '../../services';
-import {readableName, validDBName} from '../../../../shared/utils/snake-to-camel/readable-name';
+import {readableName, validDBName} from '@pma/shared/lib/utils/snake-to-camel/readable-name';
 import {outbrainCustomMetrics, outbrainFormulas} from './outbrain.config';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
@@ -97,7 +97,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       semanticGroup: 'CURRENCY',
       semanticType: 'CURRENCY_USD'
     };
-    const percentSemantics = {
+    const percentSemantics: any = {
       conceptType: 'METRIC',
       semanticGroup: 'NUMERIC',
       semanticType: 'PERCENT'

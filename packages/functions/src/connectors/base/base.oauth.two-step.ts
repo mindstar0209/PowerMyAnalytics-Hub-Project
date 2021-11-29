@@ -1,5 +1,5 @@
 import {ProviderAccountDocument} from './account.document';
-import {OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
+import {OAUTH_TYPES} from '@pma/shared/lib/interfaces/oauth';
 import {defaultCredentialsFields, OAuthDetailsProvider} from './base.oauth.credentials';
 import {ConnectorGrantOAuthProvider, GrantAuthenticationConfig} from './base.oauth.grant';
 import * as express from 'express';

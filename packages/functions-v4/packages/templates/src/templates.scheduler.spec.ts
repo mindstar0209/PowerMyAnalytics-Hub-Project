@@ -1,6 +1,6 @@
 import firebase from 'firebase/compat';
 import {TemplatesScheduler} from './templates.scheduler';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/lib/src/firebase.extend-spec';
 
 
 describe('TemplatesScheduler', () => {

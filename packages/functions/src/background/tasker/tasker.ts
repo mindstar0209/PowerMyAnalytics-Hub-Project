@@ -1,12 +1,12 @@
 import {admin} from '../../firebase';
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '@pma/shared/lib/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
 const md5 = require('js-md5');
 import * as express from 'express';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';

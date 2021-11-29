@@ -8,7 +8,7 @@ import {AccountDialogComponent} from './components/account-dialog/account-dialog
 import {OrganizationsState} from '../../../../core/store/organizations/organizations.state';
 import {SqlState} from '../../../../core/store/sql/sql.state';
 import {RouterModule} from '@angular/router';
-import {SharedModule} from '../../../../shared/shared.module';
+import {SharedModule} from '@pma/shared/shared.module';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';

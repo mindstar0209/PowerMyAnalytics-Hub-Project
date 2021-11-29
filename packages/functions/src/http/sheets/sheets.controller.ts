@@ -1,7 +1,7 @@
 import {Request, Response} from 'express';
 import {SheetsService} from '../../services/sheets.service';
 import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
-import {OrganizationDocument} from '../../../../shared/types/organization';
+import {OrganizationDocument} from '@pma/shared/lib/types/organization';
 
 export class SheetsController {
 

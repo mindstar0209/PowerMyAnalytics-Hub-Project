@@ -1,8 +1,8 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {EbayAccount, EbayOAuthProvider} from './ebay.oauth';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/lib/utils/date/date';
 import * as express from 'express';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';

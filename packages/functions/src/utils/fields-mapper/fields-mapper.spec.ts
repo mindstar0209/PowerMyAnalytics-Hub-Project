@@ -1,5 +1,5 @@
 import * as expect from 'expect';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {FieldsMapper} from './fields-mapper';
 
 describe('Fields Mapper', () => {

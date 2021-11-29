@@ -2,12 +2,12 @@ import * as functions from 'firebase-functions';
 import {OnWriteDocument} from '../on-write.documennt';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
-import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
+import {Organization, OrganizationDocument} from '@pma/shared/lib/types/organization';
 import {isEqual} from 'lodash';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {MailchimpListService} from '../../services/mailchimp.service';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
-import {calculateBilling} from '../../../../shared/utils/billing/billing';
+import {calculateBilling} from '@pma/shared/lib/utils/billing/billing';
 import {accountsService, organizationsService, subscriptionService} from '../../services';
 
 export class OnWriteOrganization extends OnWriteDocument {

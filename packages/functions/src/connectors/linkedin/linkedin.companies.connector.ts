@@ -1,9 +1,9 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {ConfigItem} from '../../../../shared/types/connector';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {dayTime, toShortISO} from '@pma/shared/lib/utils/date/date';
+import {ConfigItem} from '@pma/shared/lib/types/connector';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import {LinkedInAdsCompanySizeMap, LinkedInCompaniesFollower, LinkedInCompaniesPage, LinkedInCompaniesVideoMetrics} from './linkedin.config';
@@ -11,7 +11,7 @@ import {cachedMethod} from '../../utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
-import {flatten} from '../../../../shared/utils/flatten/flatten';
+import {flatten} from '@pma/shared/lib/utils/flatten/flatten';
 import {accountsService} from '../../services';
 
 type LinkedInCompaniesType =

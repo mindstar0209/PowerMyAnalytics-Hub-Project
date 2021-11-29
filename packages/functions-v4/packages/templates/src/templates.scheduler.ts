@@ -1,10 +1,10 @@
-import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
-import {admin} from '../../core/src/firebase';
+import {Job, Scheduler, Task} from '@pma-functions/core/lib/src/scheduler/scheduler';
+import {admin} from '@pma-functions/core/lib/src/firebase';
 import {v4 as uuid} from 'uuid';
 import {TemplateTester} from './testers/base.tester';
 import {DataStudioTemplateTester} from './testers/data-studio.tester';
 import firebase from 'firebase/compat';
-import {Template} from '../../../../shared/types/template/template.interface';
+import {Template} from '@pma/shared/lib/types/template/template.interface';
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
 export class TemplatesScheduler extends Scheduler {

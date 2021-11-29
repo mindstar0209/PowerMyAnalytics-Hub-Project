@@ -1,10 +1,10 @@
 import * as functions from 'firebase-functions';
-import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
-import {calculateBilling} from '../../../../shared/utils/billing/billing';
-import {dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {Organization, OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {calculateBilling} from '@pma/shared/lib/utils/billing/billing';
+import {dayTime, mysqlDate, toShortISO} from '@pma/shared/lib/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
-import {wait} from '../../../../shared/utils/wait/wait';
+import {wait} from '@pma/shared/lib/utils/wait/wait';
 import {emailsService, notificationsService, organizationsService, subscriptionService} from '../index';
 
 export async function billingCron() {

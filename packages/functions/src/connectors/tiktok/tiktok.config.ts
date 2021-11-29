@@ -1,5 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {TikTokType} from './tiktok.connector';
 
 export interface TikTokAuthenticationConfig extends GrantAuthenticationConfig {

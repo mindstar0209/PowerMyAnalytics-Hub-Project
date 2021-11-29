@@ -1,4 +1,4 @@
-import {UserRole} from '../../../../shared/types/user';
+import {UserRole} from '@pma/shared/lib/types/user';
 
 // eslint-disable-next-line no-shadow
 export enum RoleAction {

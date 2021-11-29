@@ -6,8 +6,8 @@ import fetch from 'node-fetch';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {HubSpotCustomProperty} from './hubspot.connector';
 import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {canSplitDateRange, canSplitTime, equallySplitDateRange, equallySplitTime} from '../../utils/split-date-range/split-date-range';
 
 export interface HubSpotAccount extends ProviderAccountDocument {

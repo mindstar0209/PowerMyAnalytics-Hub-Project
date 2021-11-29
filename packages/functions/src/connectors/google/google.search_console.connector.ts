@@ -1,17 +1,17 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem} from '@pma/shared/lib/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {BadRequestError, CodedError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {accountsService} from '../../services';
 import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleDimensions, GoogleSearchConsoleSearchTypes} from './google.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
 
 const iso = require('iso-3166-1');
 

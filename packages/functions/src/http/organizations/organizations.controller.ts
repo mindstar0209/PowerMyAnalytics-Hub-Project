@@ -1,13 +1,13 @@
 import {Request, Response} from 'express';
 import {UsersService} from '../../services/users.service';
-import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationDocumentSQLDatabase, OrganizationLookup, OrganizationModel} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationDocumentSQLDatabase, OrganizationLookup, OrganizationModel} from '@pma/shared/lib/types/organization';
 import {admin} from '../../firebase';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
 import {encrypt} from '../../utils/encryption/encryption';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {BadRequestError} from '../../utils/errors/errors';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
 import {accountsService, organizationsService, subscriptionService} from '../../services';
 import {tasker} from '../../connectors';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';

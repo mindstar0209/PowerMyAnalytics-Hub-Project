@@ -11,7 +11,7 @@
   "parserOptions": {
     "ecmaVersion": 2020,
     "sourceType": "module",
-    "project": "tsconfig.json"
+    "project": "tsconfig.eslint.json"
   },
   "plugins": [
     "@typescript-eslint"
@@ -20,6 +20,7 @@
     "src/playground.ts",
     "**/*.spec.ts",
     "**/*.js",
+    "**/lib/*",
     "packages/connectors/**/*"
   ],
   "rules": {

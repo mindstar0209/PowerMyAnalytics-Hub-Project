@@ -1,4 +1,4 @@
-import {OAUTH_REDIRECT_URI} from '@pma/functions/src/config/config';
+import {OAUTH_REDIRECT_URI} from './config';
 
 
 export class TemporaryError extends Error {

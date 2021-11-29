@@ -1,7 +1,7 @@
 import {RequestHandler} from 'express';
 import {Role, RoleAction} from '../../utils/permission/role';
-import {UserRole} from '../../../../shared/types/user';
-import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
+import {UserRole} from '@pma/shared/lib/types/user';
+import {OrganizationDocumentBilling} from '@pma/shared/lib/types/organization';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {EntityNotFoundError, MissingParamError, ServerError, SubscriptionExpiredError} from '../../utils/errors/errors';
 import {organizationsService} from '../../services';

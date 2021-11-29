@@ -1,4 +1,4 @@
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
 export interface AmazonMWSAuthenticationConfig extends GrantAuthenticationConfig {

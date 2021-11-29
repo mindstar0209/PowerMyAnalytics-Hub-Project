@@ -1,14 +1,14 @@
 import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OnWriteDocument} from '../on-write.documennt';
-import {OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentConnection} from '@pma/shared/lib/types/organization';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {admin} from '../../firebase';
 import {ServerError} from '../../utils/errors/errors';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {dayTime, toShortISO} from '@pma/shared/lib/utils/date/date';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {emailsService, organizationsService} from '../../services';

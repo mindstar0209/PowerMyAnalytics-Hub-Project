@@ -1,4 +1,4 @@
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import moment = require('moment-timezone');
 
 function balancedParenthesis(str: string) {

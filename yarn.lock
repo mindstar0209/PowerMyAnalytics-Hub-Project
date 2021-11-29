@@ -3384,7 +3384,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@google-cloud/storage@npm:^5.3.0":
+"@google-cloud/storage@npm:^5.16.0, @google-cloud/storage@npm:^5.3.0":
   version: 5.16.0
   resolution: "@google-cloud/storage@npm:5.16.0"
   dependencies:
@@ -4210,6 +4210,7 @@ __metadata:
   resolution: "@pma-functions/core@workspace:packages/functions-v4/packages/core"
   dependencies:
     "@firebase/rules-unit-testing": ^2.0.1
+    "@google-cloud/storage": ^5.16.0
     "@pma/functions": "workspace:*"
     "@pma/shared": "workspace:*"
     "@types/jest": ^27.0.2
@@ -4252,6 +4253,7 @@ __metadata:
     "@firebase/rules-unit-testing": ^2.0.1
     "@pma-functions/core": "workspace:*"
     "@pma/functions": "workspace:*"
+    "@pma/shared": "workspace:*"
     "@types/jest": ^27.0.2
     "@types/jest-image-snapshot": ^4.3.1
     "@types/uuid": ^8.3.1
@@ -4275,7 +4277,8 @@ __metadata:
     "@firebase/remote-config": ^0.1.29
     "@google-cloud/firestore": ^4.15.1
     "@google-cloud/logging": ^8.0.8
-    "@google-cloud/storage": ^5.3.0
+    "@google-cloud/storage": ^5.16.0
+    "@pma/shared": "workspace:*"
     "@types/compression": ^1.7.0
     "@types/cookie-parser": ^1.4.2
     "@types/cors": ^2.8.8

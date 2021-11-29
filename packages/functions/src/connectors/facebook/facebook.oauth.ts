@@ -7,11 +7,11 @@ import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonResetAu
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as crypto from 'crypto';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/lib/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 

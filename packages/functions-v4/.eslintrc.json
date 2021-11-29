@@ -17,7 +17,10 @@
     "@typescript-eslint"
   ],
   "ignorePatterns": [
-    "src/playground.ts"
+    "src/playground.ts",
+    "**/*.spec.ts",
+    "**/*.js",
+    "packages/connectors/**/*"
   ],
   "rules": {
     "indent": [

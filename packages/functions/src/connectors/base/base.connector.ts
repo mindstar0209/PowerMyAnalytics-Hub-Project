@@ -31,11 +31,11 @@ import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArrayIterator} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../../../shared/utils/currencies/currencies';
-import * as md5 from 'js-md5';
+const md5 = require('js-md5');
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 
 export interface GoogleAnalyticsConnectorConfig {

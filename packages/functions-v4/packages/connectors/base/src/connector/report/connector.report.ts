@@ -1,15 +1,15 @@
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ProviderAccount} from '@pma/shared/types/account';
-import {accountsService} from '../../../../../../../functions/src/services';
+import {accountsService} from '@pma/functions/src/services';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../../data-response/data-response';
 import {ProviderAccountDocument} from '../../account.document';
-import {ReportDataConfig} from '../../../../../../../functions/src/connectors/base/base.connector';
+import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
 import {NotImplementedError} from '@pma-functions/core/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
-import * as md5 from 'js-md5';
-import {ReportFilters} from '../../../../../../../functions/src/connectors/base/report/base.report';
+const md5 = require('js-md5');
+import {ReportFilters} from '@pma/functions/src/connectors/base/report/base.report';
 import {ReportParams} from '../reporter/connector.reporter';
 
 export interface ConnectorReportJoin {

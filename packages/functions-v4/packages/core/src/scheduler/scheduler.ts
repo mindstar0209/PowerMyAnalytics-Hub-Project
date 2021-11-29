@@ -1,17 +1,17 @@
-import {InitialTask, Task} from '../../../../../functions/src/background/tasker/tasker';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {admin, functions} from '../firebase';
-import {UnrecoverableError} from '../../../../../functions/src/utils/errors/errors';
-import {currentTotalMemory} from '../../../../../functions/src/utils/inspect/memory';
-import {mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
-import {sql} from '../../../../../functions/src/services';
-import {chunkArray} from '../../../../../functions/src/utils/chunk-array/chunk-array';
-import {retry} from '../../../../../functions/src/utils/retry/retry';
-import {SystemLogEntry, SystemLogsService} from '../../../../../functions/src/services/system-logs/system-logs.service';
+import {UnrecoverableError} from '@pma/functions/src/utils/errors/errors';
+import {currentTotalMemory} from '@pma/functions/src/utils/inspect/memory';
+import {mysqlDate} from '../../../../../shared/utils/date/date';
+import {sql} from '@pma/functions/src/services';
+import {chunkArray} from '@pma/functions/src/utils/chunk-array/chunk-array';
+import {retry} from '@pma/functions/src/utils/retry/retry';
+import {SystemLogEntry, SystemLogsService} from '@pma/functions/src/services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {v4 as uuid} from 'uuid';
 import {Change, EventContext} from 'firebase-functions';
 import firebase from 'firebase/compat';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import DataSnapshot = firebase.database.DataSnapshot;
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
@@ -21,6 +21,24 @@ export interface Job {
   refId?: string;
   type: string;
   tracker?: string;
+
+  query?: Dictionary;
+  dates?: DateRange<string>;
+}
+
+export interface Task extends Job {
+  jobId: string;
+  time: number;
+
+  state?: 'running' | 'failed' | 'done';
+
+  async?: any;
+  page?: any;
+
+
+  failed?: number;
+  errors?: string[];
+  lastError?: string;
 }
 
 type TaskLike = Job | Task;
@@ -46,13 +64,15 @@ export abstract class Scheduler {
   }
 
   localPreRun(task: Task, management: Dictionary, isRunning = false): void {
+    return;
   }
 
   // What should happen before a task is executed, to lock other tasks from getting in
   async preRun(task: Task): Promise<void> {
+    return;
   }
 
-  abstract run(task: Task, snapshot: DocumentSnapshot): Promise<Task[]>;
+  abstract run(task: Task, snapshot?: DocumentSnapshot): Promise<Task[]>;
 
   // What should happen after a task is executed, to free other tasks from getting in
   async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
@@ -68,7 +88,10 @@ export abstract class Scheduler {
     console.log('[Memory]', name, currentTotalMemory());
   }
 
-  async getTaskEntity(task: Task): Promise<DocumentSnapshot> {
+  async getTaskEntity(task: Task): Promise<DocumentSnapshot | undefined> {
+    if (!task.collection || !task.refId) {
+      return undefined;
+    }
     const snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get() as unknown as DocumentSnapshot;
     if (!snapshot.exists) {
       throw new UnrecoverableError('Reference for task doesn\'t exist');
@@ -79,17 +102,21 @@ export abstract class Scheduler {
   async wrapRun(task: Task, taskRef: admin.database.Reference) {
     const snapshot = await this.getTaskEntity(task);
 
+    const dates = task.dates ?? {start: null, end: null};
+
     const startTime = Date.now();
+
     const log = await SystemLogsService.log('jobs_tasks', {
       jobId: task.jobId || null,
       date: mysqlDate(new Date(startTime)),
       type: task.type,
-      start: toShortISO(task.dates.start),
-      end: toShortISO(task.dates.end),
-      auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null
+      start: dates.start,
+      end: dates.end,
+      page: JSON.stringify(task.page),
+      async: JSON.stringify(task.async)
     });
 
-    let updatePayload: Dictionary = {};
+    const updatePayload: Dictionary = {};
 
     this.memoryLog('Before "run"');
     try {
@@ -194,8 +221,9 @@ export abstract class Scheduler {
     return this.createTasks(tasks.filter(this.isValidTask.bind(this), true));
   }
 
-  isValidTask(task: InitialTask<any>) {
+  isValidTask(task: TaskLike) {
     // If a task object, by any chance have ANY `undefined` property, no tasks will be created for everyone.
+    // TODO different implementation
     const isValid = Object.values(task.query || {}).every(v => v !== undefined);
     if (!isValid) {
       console.error('Invalid Task', task);
@@ -203,7 +231,7 @@ export abstract class Scheduler {
     return isValid;
   }
 
-  async trackTasks(tasks: InitialTask<any>[], isNewTasks: boolean) {
+  async trackTasks(tasks: TaskLike[], isNewTasks: boolean) {
     if (isNewTasks) {
       const trackers: Dictionary<number> = {};
       tasks.forEach(t => {
@@ -265,8 +293,8 @@ export abstract class Scheduler {
 
   async logNewJobs(jobs: Job[]) {
     // Make all jobs with the same tracker the same jobId
-    const newTrackers: Dictionary<InitialTask[]> = {};
-    const noTrackers: InitialTask[] = [];
+    const newTrackers: Dictionary<Job[]> = {};
+    const noTrackers: Job[] = [];
     for (const task of jobs) {
       const tracker = task.tracker;
       if (tracker) {
@@ -280,8 +308,8 @@ export abstract class Scheduler {
     }
 
     // Make tasks ready for insert
-    const jobsToCreate: InitialTask[] = Array.from(noTrackers);
-    const trackerTasks: InitialTask[][] = Object.values(newTrackers) as any;
+    const jobsToCreate: Job[] = Array.from(noTrackers);
+    const trackerTasks: Job[][] = Object.values(newTrackers) as any;
     for (const tasks of trackerTasks) {
       const task = cloneDeep(tasks[0]);
       if ('dates' in task) {
@@ -302,22 +330,22 @@ export abstract class Scheduler {
         refId: t.refId,
         start: 'dates' in t ? t.dates?.start : null,
         end: 'dates' in t ? t.dates?.end : null,
-        type: t.type,
-        subType: t.subType || null,
-        query: t.query ? JSON.stringify(t.query) : null,
+        type: this.path,
+        subType: t.type,
+        query: 'query' in t ? JSON.stringify(t.query) : null,
         tracker: t.tracker
       }));
       const log = await SystemLogsService.log('jobs', jobs);
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {
-        task.jobId = insertId++;
+        (task as any).jobId = insertId++;
       }
       // First add jobId to noTrackers tasks
       for (const tasks of trackerTasks) {
         const jobId = insertId++;
         for (const task of tasks) {
-          task.jobId = jobId;
+          (task as any).jobId = jobId;
         }
       }
     }
@@ -359,6 +387,7 @@ export abstract class Scheduler {
         continue;
       }
 
+
       const canRun = this.canRun(task, management);
       if (canRun) {
         runningTasksCount++;
@@ -396,7 +425,7 @@ export abstract class Scheduler {
     };
 
     return {
-      periodicJobs: functions.runWith(opts).pubsub.schedule('0 * * * *').onRun(() => this.addPeriodicJobs()),
+      periodicJobs: functions.runWith(opts).pubsub.schedule(this.schedule).onRun(() => this.addPeriodicJobs()),
       manageQueue: functions.pubsub.schedule('* * * * *').onRun(() => this.manageQueue()),
       stateUpdate: functions.runWith(opts).database.ref(this.queueRef.ref + '/{taskId}/state').onUpdate(this.stateUpdate.bind(this)),
     };

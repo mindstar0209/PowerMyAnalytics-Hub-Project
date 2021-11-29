@@ -5,13 +5,13 @@ import {Auth, oAuth2Config} from './base.auth';
 import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {ProviderAccountDocument} from '../account.document';
 import * as core from 'express-serve-static-core';
-import {pageViewMiddleware} from '../../../../../../functions/src/http/middlewares/pageview.middleware';
+import {pageViewMiddleware} from '@pma/functions/src/http/middlewares/pageview.middleware';
 import * as cors from 'cors';
-import {authMiddleware} from '../../../../../../functions/src/http/middlewares/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '../../../../../../functions/src/http/middlewares/organization.middleware';
-import {RoleAction} from '../../../../../../functions/src/utils/permission/role';
+import {authMiddleware} from '@pma/functions/src/http/middlewares/auth.middleware';
+import {organizationMiddleware, permissionMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
+import {RoleAction} from '@pma/functions/src/utils/permission/role';
 import * as cookieParser from 'cookie-parser';
-import {errorMiddleware} from '../../../../../../functions/src/http/middlewares/error.middleware';
+import {errorMiddleware} from '@pma/functions/src/http/middlewares/error.middleware';
 import {functions} from '@pma-functions/core/src/firebase';
 
 

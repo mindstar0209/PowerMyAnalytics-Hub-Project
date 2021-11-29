@@ -6,7 +6,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {attributionWindows, breakdownLevel, conversionTypeOptions, snapchatAccountReportTypes, snapchatAdditionalMetrics, snapchatAttributionReportTypes, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';

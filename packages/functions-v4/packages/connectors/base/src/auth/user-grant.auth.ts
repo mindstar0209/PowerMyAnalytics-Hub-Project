@@ -9,17 +9,17 @@ import {v4 as uuid} from 'uuid';
 import * as express from 'express';
 import * as cors from 'cors';
 import {BadRequestError} from '@pma-functions/core/src/errors';
-import {decrypt, encrypt} from '../../../../../../functions/src/utils/encryption/encryption';
-import {ProviderAccountDocument} from '../../../../../../functions/src/connectors/base/account.document';
-import {organizationsService} from '../../../../../../functions/src/services';
-import {NotFoundError, ServerError} from '../../../../../../functions/src/utils/errors/errors';
-import {TempService} from '../../../../../../functions/src/services/temp.service';
-import {pageViewMiddleware} from '../../../../../../functions/src/http/middlewares/pageview.middleware';
-import {errorMiddleware} from '../../../../../../functions/src/http/middlewares/error.middleware';
+import {decrypt, encrypt} from '@pma/functions/src/utils/encryption/encryption';
+import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
+import {organizationsService} from '@pma/functions/src/services';
+import {NotFoundError, ServerError} from '@pma/functions/src/utils/errors/errors';
+import {TempService} from '@pma/functions/src/services/temp.service';
+import {pageViewMiddleware} from '@pma/functions/src/http/middlewares/pageview.middleware';
+import {errorMiddleware} from '@pma/functions/src/http/middlewares/error.middleware';
 import * as cookieParser from 'cookie-parser';
-import {authMiddleware} from '../../../../../../functions/src/http/middlewares/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '../../../../../../functions/src/http/middlewares/organization.middleware';
-import {RoleAction} from '../../../../../../functions/src/utils/permission/role';
+import {authMiddleware} from '@pma/functions/src/http/middlewares/auth.middleware';
+import {organizationMiddleware, permissionMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
+import {RoleAction} from '@pma/functions/src/utils/permission/role';
 import * as core from 'express-serve-static-core';
 
 

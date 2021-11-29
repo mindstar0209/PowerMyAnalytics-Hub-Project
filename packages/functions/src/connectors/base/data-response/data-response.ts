@@ -1,4 +1,4 @@
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 import {dayTime} from '../../../../../shared/utils/date/date';
 import {isIterable, mapGenerator} from '../../../utils/flat-array/flat-array';
 
@@ -24,10 +24,10 @@ export class DataResponse<T = any> {
           data.forEach(datum => this.tz(timezone, datum));
         } else { // generator function
           this.data = mapGenerator(data, (datum: any) => {
-            this.tz(timezone, datum)
+            this.tz(timezone, datum);
             return datum;
-          });
-          return
+          }) as any;
+          return;
         }
       } else {
         Object.keys(data).forEach(key => {

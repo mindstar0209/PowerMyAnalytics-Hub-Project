@@ -1,12 +1,11 @@
-import {Job, Scheduler} from '@pma-functions/core/src/scheduler/scheduler';
-import {Task} from '@pma/functions/src/background/tasker/tasker';
+import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {admin} from '../../core/src/firebase';
 import {v4 as uuid} from 'uuid';
 import {TemplateTester} from './testers/base.tester';
 import {DataStudioTemplateTester} from './testers/data-studio.tester';
 import firebase from 'firebase/compat';
-import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 import {Template} from '../../../../shared/types/template/template.interface';
+import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
@@ -19,9 +18,13 @@ export class TemplatesScheduler extends Scheduler {
     super('templates');
   }
 
-  async run(task: Task, snapshot: DocumentSnapshot<Template>): Promise<Task[]> {
+  async run(task: Task, snapshot?: DocumentSnapshot<Template>): Promise<Task[]> {
+    if (!snapshot) {
+      throw new Error('Missing template snapshot');
+    }
+
     const tester = TemplatesScheduler.testers.find(t => t.type == task.type);
-    if(!tester) {
+    if (!tester) {
       throw new Error(`Missing tester for type '${task.type}'`);
     }
 

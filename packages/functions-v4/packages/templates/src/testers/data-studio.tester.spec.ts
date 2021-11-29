@@ -1,7 +1,7 @@
 import {DataStudioTemplateTester} from './data-studio.tester';
 import {Template} from '../../../../../shared/types/template/template.interface';
-import {Task} from '@pma/functions/src/background/tasker/tasker';
 import {toMatchImageSnapshot} from 'jest-image-snapshot';
+import {Task} from '../../../core/src/scheduler/scheduler';
 
 expect.extend({toMatchImageSnapshot});
 
@@ -30,10 +30,7 @@ describe('DataStudioTemplateTester', () => {
   it('should return tasks for each page in the report', async () => {
     const task = {} as Task;
     const tasks = await templateTester.test(template, task);
-    expect(tasks).toEqual([
-      {'auxiliary': {'page': 0}},
-      {'auxiliary': {'page': 1}}
-    ]);
+    expect(tasks).toEqual([{page: 0}, {page: 1}]);
 
     await expectNoPages();
   }, 60000);
@@ -41,7 +38,7 @@ describe('DataStudioTemplateTester', () => {
   it('should take a screenshot of a working page', async () => {
     const uploadSpy = jest.spyOn(templateTester, 'upload').mockReturnValue(Promise.resolve());
 
-    const task = {'auxiliary': {'page': 0}} as Task;
+    const task = {page: 0} as Task;
     const tasks = await templateTester.test(template, task);
     expect(tasks).toEqual([]);
 
@@ -56,7 +53,7 @@ describe('DataStudioTemplateTester', () => {
   it('should extract error from an erroneous page', async () => {
     const uploadSpy = jest.spyOn(templateTester, 'upload').mockReturnValue(Promise.resolve());
 
-    const task = {'auxiliary': {'page': 1}} as Task;
+    const task = {page: 1} as Task;
 
     await templateTester.test(template, task)
       .then(() => {

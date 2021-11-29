@@ -4166,6 +4166,7 @@ __metadata:
   resolution: "@pma-functions/connectors-base@workspace:packages/functions-v4/packages/connectors/base"
   dependencies:
     "@pma-functions/core": "workspace:*"
+    "@pma/functions": "workspace:*"
     "@pma/shared": "workspace:*"
     "@types/compression": ^1.7.1
     "@types/cookie-parser": ^1.4.2
@@ -4209,6 +4210,8 @@ __metadata:
   resolution: "@pma-functions/core@workspace:packages/functions-v4/packages/core"
   dependencies:
     "@firebase/rules-unit-testing": ^2.0.1
+    "@pma/functions": "workspace:*"
+    "@pma/shared": "workspace:*"
     "@types/jest": ^27.0.2
     "@types/lodash": ^4.14.175
     "@types/node-fetch": ^2.5.11
@@ -4227,7 +4230,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@pma-functions/root@workspace:packages/functions-v4"
   dependencies:
-    "@pma/shared": "workspace:*"
+    "@pma-functions/templates": "workspace:*"
     "@types/jest": ^27.0.2
     "@typescript-eslint/eslint-plugin": ^4.33.0
     "@typescript-eslint/parser": ^4.33.0
@@ -4242,7 +4245,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@pma-functions/templates@workspace:packages/functions-v4/packages/templates":
+"@pma-functions/templates@workspace:*, @pma-functions/templates@workspace:packages/functions-v4/packages/templates":
   version: 0.0.0-use.local
   resolution: "@pma-functions/templates@workspace:packages/functions-v4/packages/templates"
   dependencies:
@@ -4254,10 +4257,12 @@ __metadata:
     "@types/uuid": ^8.3.1
     firebase: ^9.4.1
     firebase-functions: ^3.16.0
+    firebase-tools: ^9.23.0
     jest: ^27.3.1
     jest-image-snapshot: ^4.5.1
     jest-puppeteer: ^6.0.2
     puppeteer: ^11.0.0
+    typescript: ^4.5.2
     uuid: ^8.3.2
   languageName: unknown
   linkType: soft
@@ -26480,7 +26485,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@npm:^4.4.3":
+"typescript@npm:^4.4.3, typescript@npm:^4.5.2":
   version: 4.5.2
   resolution: "typescript@npm:4.5.2"
   bin:
@@ -26550,7 +26555,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@patch:typescript@^4.4.3#~builtin<compat/typescript>":
+"typescript@patch:typescript@^4.4.3#~builtin<compat/typescript>, typescript@patch:typescript@^4.5.2#~builtin<compat/typescript>":
   version: 4.5.2
   resolution: "typescript@patch:typescript@npm%3A4.5.2#~builtin<compat/typescript>::version=4.5.2&hash=ddd1e8"
   bin:

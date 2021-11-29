@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {ReportDataConfig} from '../../../../../../../../functions/src/connectors/base/base.connector';
+import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
 import {MailchimpAccount} from '../../../mailchimp.account';
 
 interface MailchimpListGrowthReportConfig extends ReportDataConfig {

@@ -1,4 +1,4 @@
-import {accountsService} from '../../../../../../functions/src/services';
+import {accountsService} from '@pma/functions/src/services';
 import {ProviderAccountDocument} from '../account.document';
 import {Auth} from './base.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';

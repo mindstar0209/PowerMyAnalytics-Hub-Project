@@ -5,13 +5,13 @@ import {functions} from '@pma-functions/core/src/firebase';
 import {AuthorizationError, CodedError, ServerError} from '@pma-functions/core/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {wait} from '@pma/shared/utils/wait/wait';
-import {accountsService, notificationsService, organizationsService} from '../../../../../../functions/src/services';
+import {accountsService, notificationsService, organizationsService} from '@pma/functions/src/services';
 import {ProviderAccountDocument} from '../account.document';
 import {ProviderAccount} from '@pma/shared/types/account';
-import {Analytics} from '../../../../../../functions/src/utils/ga/ga';
-import * as md5 from 'js-md5';
+import {Analytics} from '@pma/functions/src/utils/ga/ga';
+const md5 = require('js-md5');
 import * as express from 'express';
-import {LogsService} from '../../../../../../functions/src/services/logs/logs.service';
+import {LogsService} from '@pma/functions/src/services/logs/logs.service';
 
 export interface AuthenticationConfig {
   tokenHost: string;

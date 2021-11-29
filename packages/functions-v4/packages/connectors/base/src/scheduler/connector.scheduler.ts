@@ -1,19 +1,18 @@
-import {Task} from '../../../../../../functions/src/background/tasker/tasker';
-import {Scheduler} from '@pma-functions/core/src/scheduler/scheduler';
+import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {Connector} from '../connector/connector';
 import {admin} from '@pma-functions/core/src/firebase';
 import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/core/src/errors';
-import {accountsService} from '../../../../../../functions/src/services';
+import {accountsService} from '@pma/functions/src/services';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {flatArrayList, isIterable} from '../../../../../../functions/src/utils/flat-array/flat-array';
-import {chunkArrayIterator} from '../../../../../../functions/src/utils/chunk-array/chunk-array';
-import {tasksBucket} from '../../../../../../functions/src/firebase';
+import {flatArrayList, isIterable} from '@pma/functions/src/utils/flat-array/flat-array';
+import {chunkArrayIterator} from '@pma/functions/src/utils/chunk-array/chunk-array';
+import {tasksBucket} from '@pma/functions/src/firebase';
 import {ProviderAccountDocument} from '../account.document';
 import {ConnectorReport} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {ReportDataConfig} from '../../../../../../functions/src/connectors/base/base.connector';
+import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
 import { DocumentSnapshot } from '@google-cloud/firestore';
 
 export class ConnectorScheduler extends Scheduler {

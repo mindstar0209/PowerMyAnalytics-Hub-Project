@@ -12,7 +12,7 @@ import {authMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware, permissionMiddleware} from '../../http/middlewares/organization.middleware';
 import {RoleAction} from '../../utils/permission/role';
 import {ProviderAccountDocument} from './account.document';
-import * as md5 from 'js-md5';
+const md5 = require('js-md5');
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -144,7 +144,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   async lostAccountCredentials(account: T, message = '') {
     const accountId = this.id(account);
     await accountsService.update(accountId, {'token.invalid': true, 'token.message': message});
-    await notificationsService.notifyAccountTokenExpired(accountsService.accountRef(accountId), this, account.name, account.organizations || []);
+    await notificationsService.notifyAccountTokenExpired(accountsService.accountRef(accountId), this.type, account.name, account.organizations || []);
   }
 
   async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
@@ -209,7 +209,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
         if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await notificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name, account.organizations || []);
+          await notificationsService.notifyAccountTokenExpired(newAccountRef, this.type, account.name, account.organizations || []);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }

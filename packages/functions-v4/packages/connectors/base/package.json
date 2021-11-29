@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@pma-functions/core": "workspace:*",
+    "@pma/functions": "workspace:*",
     "@pma/shared": "workspace:*",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.5",

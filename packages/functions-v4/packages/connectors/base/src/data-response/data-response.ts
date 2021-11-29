@@ -1,7 +1,8 @@
-import * as moment from 'moment-timezone';
-import {isIterable, mapGenerator} from '../../../../../../functions/src/utils/flat-array/flat-array';
+import {Task} from '../../../../core/src/scheduler/scheduler';
+
+const moment = require('moment-timezone');
+import {isIterable, mapGenerator} from '@pma/functions/src/utils/flat-array/flat-array';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
-import {Task} from '../../../../../../functions/src/background/tasker/tasker';
 import {cloneDeep} from 'lodash';
 
 export type ComplexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
@@ -67,9 +68,7 @@ export class AsyncComplexResponse {
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
-    newTask.auxiliary = newTask.auxiliary || {};
-
-    newTask.auxiliary.async = this.data;
+    newTask.async = this.data;
     return newTask;
   }
 }
@@ -80,9 +79,7 @@ export class PaginationComplexResponse {
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
-    newTask.auxiliary = newTask.auxiliary || {};
-
-    newTask.auxiliary.page = this.page;
+    newTask.page = this.page;
     delete newTask.failed; // reset failed counter for the next page
     return newTask;
   }
@@ -102,7 +99,8 @@ export class DateSplitComplexResponse {
     };
 
     if (this.resetAsync) {
-      delete newTask.auxiliary;
+      delete newTask.async;
+      delete newTask.page;
     }
 
     return newTask;

@@ -9,18 +9,22 @@
     "strict": true,
     "target": "es2017",
     "resolveJsonModule": true,
-    "useUnknownInCatchVariables": false,
-    "esModuleInterop": true
+    "useUnknownInCatchVariables": false
   },
   "compileOnSave": true,
   "include": [
     "packages/**/*",
     "packages/**/*.json",
     "../shared/**/*.ts",
-    "node_modules/@pma*/**/*.ts"
+  ],
+  "exclude": [
+    "**/package.json",
+    "**/*.spec.ts",
+    "../shared/**/*.spec.ts",
+    "packages/connectors/**/*"
   ],
   "files": [
-    "packages/core/src/src/http/type.d.ts"
+    "packages/core/src/http.type.d.ts"
   ],
   "types": [
     "packages/core/src/http.type.d.ts"

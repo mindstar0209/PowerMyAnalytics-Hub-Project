@@ -9,7 +9,7 @@ import {OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {ConnectorGrantOrCredentialsOAuthProvider} from '../base/base.oauth.grant-or-credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {base64encode} from '../../utils/base64/base64';
-import * as md5 from 'js-md5';
+const md5 = require('js-md5');
 
 export interface CampaignMonitorAccount extends ProviderAccountDocument {
   clients?: CampaignMonitorSubAccount[];

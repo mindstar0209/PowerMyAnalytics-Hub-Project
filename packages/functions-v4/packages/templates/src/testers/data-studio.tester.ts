@@ -1,8 +1,8 @@
 import {ScreenshotError, TemplateTester} from './base.tester';
 import {Template} from '../../../../../shared/types/template/template.interface';
-import {Task} from '@pma/functions/src/background/tasker/tasker';
 import {wait} from '../../../../../shared/utils/wait/wait';
 import {BoundingBox, ElementHandle, Page, Viewport} from 'puppeteer';
+import {Task} from '../../../core/src/scheduler/scheduler';
 
 const DATA_STUDIO_REPORT = 'https://datastudio.google.com/u/0/reporting/';
 
@@ -29,19 +29,19 @@ export class DataStudioTemplateTester extends TemplateTester {
     const navPages = await page.$$('.xap-nav-item-label');
 
     // If not requesting to screenshot a specific page, create separate tasks for each page in the report
-    if (!task.auxiliary || !('page' in task.auxiliary)) {
+    if (!('page' in task)) {
       await page.close();
 
       return navPages.map((_, i) => {
         const taskClone: Task = {...task};
-        taskClone.auxiliary = {page: i};
+        taskClone.page = i;
         return taskClone;
       });
     }
 
     // When requesting a specific page, navigate to it, and take a screenshot
-    const pageName = await this.getInnerText(navPages[task.auxiliary.page]);
-    const pageIndex = task.auxiliary.page + 1;
+    const pageName = await this.getInnerText(navPages[task.page]);
+    const pageIndex = task.page + 1;
 
     await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${pageIndex})`, nav => (nav.children[0].children[0] as any).click());
 
@@ -80,7 +80,7 @@ export class DataStudioTemplateTester extends TemplateTester {
   }
 
   async getReportBBOX(page: Page) {
-    let mainEl = await page.$('lego-report') as ElementHandle;
+    const mainEl = await page.$('lego-report') as ElementHandle;
     const bbox = await mainEl.boundingBox() as BoundingBox;
     const viewport = page.viewport() as Viewport;
 

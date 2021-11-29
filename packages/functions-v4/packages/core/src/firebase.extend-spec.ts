@@ -1,6 +1,7 @@
 import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {RulesTestContext, RulesTestEnvironment} from '@firebase/rules-unit-testing/dist/src/public_types';
 import firebase from 'firebase/compat';
+import {SystemLogEntry, SystemLogsService} from '@pma/functions/src/services/system-logs/system-logs.service';
 
 const rules = `
 service cloud.firestore {
@@ -31,6 +32,10 @@ export function setupFirebaseTestEnvironment() {
     const context = testEnvironmentContext.env.unauthenticatedContext();
     testEnvironmentContext.database = context.database();
     testEnvironmentContext.firestore = context.firestore();
+
+    // Disable logs during testing
+    const logEntry = {insert: () => null, update: () => null} as unknown as SystemLogEntry;
+    jest.spyOn(SystemLogsService, 'log').mockReturnValue(Promise.resolve(logEntry));
   });
 
   beforeEach(async () => {

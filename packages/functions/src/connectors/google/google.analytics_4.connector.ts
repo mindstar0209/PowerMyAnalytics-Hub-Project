@@ -96,7 +96,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GA4ReportDataConfig): Promise<DataResponse> {
     if (!account.GA4Accounts) {
-      throw new BadRequestError('Account has no Google Analytics 4 accounts');
+      throw new BadRequestError('Account has no Google Analytics 4 accounts. Please reconnect. | ');
     }
 
     const GA4Account = account.GA4Accounts[config.property_id];

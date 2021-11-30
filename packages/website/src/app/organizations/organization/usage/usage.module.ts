@@ -1,7 +1,6 @@
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {UsageComponent} from './usage.component';
-import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslocoModule} from '@ngneat/transloco';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
@@ -18,7 +17,6 @@ import {MatButtonModule} from '@angular/material/button';
   declarations: [UsageComponent],
   imports: [
     CommonModule,
-    FontAwesomeModule,
     MatTooltipModule,
     TranslocoModule,
     MatProgressBarModule,

@@ -35,12 +35,13 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
 // For facebook ads
 export const insightsFields = ['campaign_id', 'adset_id', 'date_start', 'impressions', 'spend', 'reach', 'frequency', 'objective', 'actions', 'action_values', 'conversions', 'conversion_values', 'account_currency', 'account_id', 'account_name', 'ad_id', 'ad_name', 'buying_type', 'canvas_avg_view_percent', 'canvas_avg_view_time', 'clicks', 'cost_per_estimated_ad_recallers', 'cost_per_inline_link_click', 'cost_per_inline_post_engagement', 'cost_per_outbound_click', 'cost_per_thruplay', 'cost_per_unique_click', 'cost_per_unique_inline_link_click', 'cost_per_unique_outbound_click', 'cpc', 'cpm', 'cpp', 'ctr', 'date_stop', 'estimated_ad_recall_rate', 'estimated_ad_recallers', 'inline_link_click_ctr', 'inline_link_clicks', 'inline_post_engagement', 'mobile_app_purchase_roas', 'outbound_clicks', 'outbound_clicks_ctr', 'social_spend', 'unique_actions', 'unique_clicks', 'unique_ctr', 'unique_inline_link_click_ctr', 'unique_inline_link_clicks', 'unique_link_clicks_ctr', 'unique_outbound_clicks', 'unique_outbound_clicks_ctr', 'video_30_sec_watched_actions', 'video_avg_time_watched_actions', 'video_p100_watched_actions', 'video_p25_watched_actions', 'video_p50_watched_actions', 'video_p75_watched_actions', 'video_p95_watched_actions', 'video_play_actions', 'video_thruplay_watched_actions', 'website_ctr', 'website_purchase_roas', 'quality_ranking'];
 export const pixelsFields = ['name', 'creation_time', 'creator', 'enable_automatic_matching', 'id', 'last_fired_time', 'can_proxy'];
-export const creativesFields = ['name', 'title', 'body', 'object_type', 'object_url', 'status', 'object_id', 'object_story_id', 'url_tags', 'link_url', 'call_to_action_type', 'image_url', 'template_url', 'applink_treatment', 'instagram_story_id', 'instagram_actor_id', 'thumbnail_url', 'adlabels', 'asset_feed_spec', 'object_story_spec', 'actor_id'];
+export const creativesFields = ['name', 'title', 'body', 'object_type', 'object_url', 'status', 'object_id', 'object_story_id', 'url_tags', 'link_url', 'call_to_action_type', 'image_hash', 'template_url', 'applink_treatment', 'instagram_story_id', 'instagram_actor_id', 'thumbnail_url', 'adlabels', 'asset_feed_spec', 'object_story_spec', 'actor_id'];
 export const adsFields = ['status', 'creative', 'adset_id', 'preview_shareable_link', 'bid_amount', 'created_time', 'name'];
 export const adsetsFields = ['created_time', 'campaign', 'account_id', 'adlabels', 'adset_schedule', 'bid_adjustments', 'bid_strategy', 'campaign_id', 'configured_status', 'creative_sequence', 'daily_min_spend_target', 'daily_spend_cap', 'destination_type', 'effective_status', 'end_time', 'frequency_control_specs', 'id', 'instagram_actor_id', 'is_dynamic_creative', 'learning_stage_info', 'lifetime_imps', 'lifetime_min_spend_target', 'lifetime_spend_cap', 'multi_optimization_goal_weight', 'name', 'pacing_type', 'recurring_budget_semantics', 'source_adset', 'start_time', 'status', 'time_based_ad_rotation_id_blocks', 'time_based_ad_rotation_intervals', 'updated_time', 'use_new_app_click', 'attribution_spec'];
 export const adsetsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget', 'bid_amount'];
 export const campaignsFields = ['created_time', 'adlabels', 'bid_strategy', 'buying_type', 'effective_status', 'name', 'id', 'objective', 'start_time', 'status', 'stop_time', 'updated_time'];
 export const campaignsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget'];
+export const imagesFields = ['hash', 'permalink_url'];
 
 export const attributionFields = {
   'actions': [
@@ -84,7 +85,7 @@ export const attributionFields = {
     {'key': 'offsite_conversion.fb_pixel_purchase', 'label': 'Website Purchases'},
     {'key': 'offsite_conversion.fb_pixel_search', 'label': 'Website Searches'},
     {'key': 'offsite_conversion.fb_pixel_view_content', 'label': 'Website Content Views'},
-    {'key': 'omni_app_install', 'label': 'App Installs'},
+    {'key': 'omni_app_install', 'label': 'Omni App Installs'},
     {'key': 'onsite_conversion.add_to_cart', 'label': 'On-Facebook Add to Cart'},
     {'key': 'onsite_conversion.add_to_wishlist', 'label': 'On-Facebook Adds to Wishlist'},
     {'key': 'onsite_conversion.find_location', 'label': 'Location Searches'},
@@ -107,13 +108,13 @@ export const attributionFields = {
     {'key': 'search', 'label': 'Searches'},
     {'key': 'video_view', 'label': '3-Second Video Plays'},
     {'key': 'view_content', 'label': 'Content Views'},
-    {'key': 'omni_view_content', 'label': 'DEPRECATED - Content Views'},
-    {'key': 'omni_add_to_cart', 'label': 'DEPRECATED - Adds to Cart'},
-    {'key': 'omni_initiated_checkout', 'label': 'DEPRECATED - Checkouts Initiated'},
-    {'key': 'omni_purchase', 'label': 'DEPRECATED - Purchases'},
-    {'key': 'omni_complete_registration', 'label': 'DEPRECATED - Registrations Completed'},
+    {'key': 'omni_view_content', 'label': 'Omni Content Views'},
+    {'key': 'omni_add_to_cart', 'label': 'Omni Adds to Cart'},
+    {'key': 'omni_initiated_checkout', 'label': 'Omni Checkouts Initiated'},
+    {'key': 'omni_purchase', 'label': 'Omni Purchases'},
+    {'key': 'omni_complete_registration', 'label': 'Omni Registrations Completed'},
     {'key': 'leadgen_grouped', 'label': 'DEPRECATED - Lead Gen Grouped'},
-    {'key': 'omni_search', 'label': 'DEPRECATED - Searches'},
+    {'key': 'omni_search', 'label': 'Omni Searches'},
     {'key': 'interactive_component_tap', 'label': 'DEPRECATED - Interactive Component Taps'},
     {'key': 'onsite_conversion.messaging_first_reply', 'label': 'DEPRECATED - On-Facebook Messaging First Reply'},
     {'key': 'onsite_conversion.lead', 'label': 'DEPRECATED - On-Facebook Leads'},
@@ -167,14 +168,14 @@ export const attributionFields = {
     {'key': 'onsite_conversion.view_content', 'label': 'On-Facebook View Content Conversion Value'},
     {'key': 'purchase', 'label': 'Purchases Conversion Value'},
     {'key': 'search', 'label': 'Searches Conversion Value'},
-    {'key': 'omni_add_to_cart', 'label': 'DEPRECATED - Adds to Cart Conversion Value'},
-    {'key': 'omni_purchase', 'label': 'DEPRECATED - Purchases Conversion Value'},
-    {'key': 'omni_initiated_checkout', 'label': 'DEPRECATED - Checkouts Initiated Conversion Value'},
-    {'key': 'omni_complete_registration', 'label': 'DEPRECATED - Registrations Completed Conversion Value'},
-    {'key': 'onsite_conversion.lead_grouped', 'label': 'DEPRECATED - On-Facebook Lead Grouped Conversion Value'},
-    {'key': 'onsite_conversion.click_to_call', 'label': 'DEPRECATED - On-Facebook Click to Call Conversion Value'},
-    {'key': 'omni_search', 'label': 'DEPRECATED - Searches Conversion Value'},
-    {'key': 'omni_custom', 'label': 'DEPRECATED - Custom Conversion Value'},
+    {'key': 'omni_add_to_cart', 'label': 'Omni Adds to Cart Conversion Value'},
+    {'key': 'omni_purchase', 'label': 'Omni Purchases Conversion Value'},
+    {'key': 'omni_initiated_checkout', 'label': 'Omni Checkouts Initiated Conversion Value'},
+    {'key': 'omni_complete_registration', 'label': 'Omni Registrations Completed Conversion Value'},
+    {'key': 'onsite_conversion.lead_grouped', 'label': 'Omni On-Facebook Lead Grouped Conversion Value'},
+    {'key': 'onsite_conversion.click_to_call', 'label': 'Omni On-Facebook Click to Call Conversion Value'},
+    {'key': 'omni_search', 'label': 'Omni Searches Conversion Value'},
+    {'key': 'omni_custom', 'label': 'Omni Custom Conversion Value'},
   ],
   'unique_actions': [
     {'key': 'add_payment_info', 'label': 'Unique Adds of Payment Info'},
@@ -214,7 +215,7 @@ export const attributionFields = {
     {'key': 'offsite_conversion.fb_pixel_purchase', 'label': 'Unique Website Purchases'},
     {'key': 'offsite_conversion.fb_pixel_search', 'label': 'Unique Website Searches'},
     {'key': 'offsite_conversion.fb_pixel_view_content', 'label': 'Unique Website Content Views'},
-    {'key': 'omni_purchase', 'label': 'Unique Purchases Omni'},
+    {'key': 'omni_purchase', 'label': 'Unique Omni Purchases'},
     {'key': 'onsite_conversion.add_to_cart', 'label': 'Unique On-Facebook Adds to Cart'},
     {'key': 'onsite_conversion.add_to_wishlist', 'label': 'Unique On-Facebook Adds to Wishlist'},
     {'key': 'onsite_conversion.find_location', 'label': 'Unique Location Searches'},
@@ -233,9 +234,9 @@ export const attributionFields = {
     {'key': 'view_content', 'label': 'Unique Content Views'},
     {'key': 'onsite_conversion.post_save', 'label': 'DEPRECATED - Unique On-Facebook Post Saves'},
     {'key': 'post', 'label': 'DEPRECATED - Unique Posts'},
-    {'key': 'omni_add_to_cart', 'label': 'DEPRECATED - Unique Adds to Cart'},
-    {'key': 'omni_view_content', 'label': 'DEPRECATED - Unique Content Views'},
-    {'key': 'omni_initiated_checkout', 'label': 'DEPRECATED - Unique Checkouts Initiated'},
+    {'key': 'omni_add_to_cart', 'label': 'Omni Unique Adds to Cart'},
+    {'key': 'omni_view_content', 'label': 'Omni Unique Content Views'},
+    {'key': 'omni_initiated_checkout', 'label': 'Omni Unique Checkouts Initiated'},
     {'key': 'offsite_conversion.fb_pixel_custom', 'label': 'DEPRECATED - Unique Website Products Customized'},
     {
       'key': 'onsite_conversion.messaging_conversation_started_7d',
@@ -243,8 +244,8 @@ export const attributionFields = {
     },
     {'key': 'onsite_conversion.lead_grouped', 'label': 'DEPRECATED - Unique On-Facebook Leads Grouped'},
     {'key': 'leadgen_grouped', 'label': 'DEPRECATED - Unique Lead Gen Grouped'},
-    {'key': 'omni_search', 'label': 'DEPRECATED - Unique Searches'},
-    {'key': 'omni_complete_registration', 'label': 'DEPRECATED - Unique Registrations Completed'},
+    {'key': 'omni_search', 'label': 'Omni Unique Searches'},
+    {'key': 'omni_complete_registration', 'label': 'Omni Unique Registrations Completed'},
     {'key': 'interactive_component_tap', 'label': 'DEPRECATED - Unique Interactive Component Taps'},
     {
       'key': 'onsite_conversion.messaging_first_reply',
@@ -258,10 +259,10 @@ export const attributionFields = {
       'description': 'The estimated number of people who clicked the call button on a call confirmation dialogue after an ad with a call destination is clicked.'
     },
     {'key': 'app_custom_event.other', 'label': 'DEPRECATED - Unique Mobile App Custom Events'},
-    {'key': 'omni_custom', 'label': 'DEPRECATED - Unique Actions Omni Custom'},
+    {'key': 'omni_custom', 'label': 'Unique Actions Omni Custom'},
     {'key': 'app_custom_event', 'label': 'DEPRECATED - Unique Mobile App Custom Events'},
-    {'key': 'omni_activate_app', 'label': 'DEPRECATED - Unique App Activations'},
-    {'key': 'omni_app_install', 'label': 'DEPRECATED - Unique App Installs'},
+    {'key': 'omni_activate_app', 'label': 'Unique Omni App Activations'},
+    {'key': 'omni_app_install', 'label': 'Unique Omni App Installs'},
   ],
   'conversions': [
     {'key': 'ad_click_mobile_app', 'label': 'In-App Ad Clicks'},
@@ -365,6 +366,14 @@ export const noneCustomInsights = new Set(['offsite_conversion.fb_pixel_custom',
 
 export const availableBreakdowns = new Set(['age', 'country', 'gender', 'impression_device', 'product_id', 'region', 'dma', 'frequency_value', 'hourly_stats_aggregated_by_advertiser_time_zone', 'hourly_stats_aggregated_by_audience_time_zone', 'place_page_id', 'publisher_platform', 'platform_position', 'device_platform']);
 export const availableActionBreakdowns = new Set(['action_device', 'action_canvas_component_name', 'action_carousel_card_id', 'action_carousel_card_name', 'action_destination', 'action_reaction', 'action_target_id', 'action_type', 'action_video_sound', 'action_video_type']);
+
+export const liveBreakdowns = ['ad_format_asset', 'body_asset', 'call_to_action_asset', 'description_asset', 'image_asset', 'link_url_asset', 'title_asset', 'video_asset']; // TODO move here all live availableBreakdowns (remove from table insights, add via schema)
+export const liveBreakdownsFields = ['ad_format_asset', 'body_asset_id', 'body_asset_text', 'call_to_action_asset_id', 'call_to_action_asset_name', 'description_asset_id', 'description_asset_text', 'image_asset_id', 'image_asset_hash', 'image_asset_name', 'image_asset_url', 'link_url_asset_id', 'link_url_asset_website_url', 'title_asset_id', 'title_asset_text', 'video_asset_id', 'video_asset_video_id', 'video_asset_thumbnail_url', 'video_asset_thumbnail_hash', 'video_asset_video_name', 'video_asset_video_url'];
+export const liveBreakdownsFieldsSemanticType: Dictionary<string> = {
+  image_asset_url: 'IMAGE',
+  link_url_asset_website_url: 'URL',
+  video_asset_thumbnail_url: 'IMAGE'
+};
 
 export const siteSourceName: Dictionary<string> = {
   facebook: 'fb',

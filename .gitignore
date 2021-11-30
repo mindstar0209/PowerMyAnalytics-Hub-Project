@@ -2,3 +2,4 @@ node_modules
 .idea/
 *.csv
 .firebase/
+.yarn/cache

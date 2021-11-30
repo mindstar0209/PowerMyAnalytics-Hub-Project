@@ -77,7 +77,8 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     }
 
     // Must trim before parsing for `type=='report'`
-    const json = JSON.parse(((await res.text()).trim()));
+    const text = await res.text();
+    const json = JSON.parse((text.trim()));
 
     if ('message' in json) {
       if (json.message === 'You do not have access to this resource.') {

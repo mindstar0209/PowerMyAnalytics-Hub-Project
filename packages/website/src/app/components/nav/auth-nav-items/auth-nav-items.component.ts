@@ -70,7 +70,7 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
         this.isAdmin = isAdmin;
 
         if (isAdmin) {
-         this.menuItems.push({
+          this.menuItems.push({
             titleKey: 'hub.admin',
             route: 'admin',
             icon: 'admin_panel_settings'

@@ -4,7 +4,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, insightsFields, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -38,9 +38,10 @@ type FacebookAdsType =
   | 'creatives'
   | 'ads'
   | 'adsets'
-  | 'campaigns';
+  | 'campaigns'
+  | 'images';
 const attributionReportTypes: FacebookAdsType[] = ['insights', 'campaign_insights', 'account_insights'];
-const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets', 'campaigns'];
+const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets', 'campaigns', 'images'];
 
 export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   type: FacebookAdsType;
@@ -61,8 +62,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   isCurrencySupported = true;
 
-  dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns']);
-  tablesPriority = ['account_insights', 'campaign_insights', 'insights', 'campaigns', 'adsets'];
+  dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns', 'images']);
+  tablesPriority = ['campaign_insights', 'insights', 'account_insights', 'campaigns', 'adsets']; // making account_insights unreachable because data is not summing up across IOS14 and non IOS14 campaigns
   dateRangeSensitive = {
     account_insights: Infinity, // Async report. If it fails, don't change to 60, instead perform a date range split
     campaign_insights: Infinity,
@@ -91,7 +92,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         keys: ['ad_id'],
         extra: {
           creatives: {
-            keys: ['creative_id']
+            keys: ['creative_id'],
+            extra: {
+              images: {
+                keys: ['image_hash']
+              },
+            }
           },
           adsets: {
             keys: ['adset_id'],
@@ -111,7 +117,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     },
     ads: {
       creatives: {
-        keys: ['creative_id']
+        keys: ['creative_id'],
+        extra: {
+          images: {
+            keys: ['image_hash']
+          },
+        }
       },
       adsets: {
         keys: ['adset_id'],
@@ -123,6 +134,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
     },
     creatives: {
+      images: {
+        keys: ['image_hash']
+      },
       ads: {
         keys: ['creative_id'],
         extra: {
@@ -281,7 +295,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       const allFbAccounts = (req as any).accountSnapshot.get('accounts') || [];
       const fbAccounts = allFbAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (fbAccounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these facebook accounts');
+        throw new BadRequestError('Can not access one or more of these facebook accounts. Please reconnect. | ');
       }
 
       const customTypes: Dictionary = {
@@ -332,6 +346,23 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         }
       });
     }
+
+    // add Live Breakdowns to schema
+    liveBreakdownsFields.forEach(breakdown => {
+      schema.push({
+        name: breakdown,
+        requestColumn: breakdown,
+        tables: attributionTables,
+        label: readableName(breakdown),
+        description: `Breakdown by ${readableName(breakdown)}.`,
+        dataType: 'STRING',
+        live: true,
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: liveBreakdownsFieldsSemanticType[breakdown] || 'TEXT'
+        }
+      });
+    });
 
     // Add extraction formulas
     for (const extract of extractFormulas) {
@@ -586,7 +617,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
         fields = subsetFields(insightsFields, config.fields);
 
-        const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)) : [];
+        const fieldsLiveBreakdowns = subsetFields(liveBreakdowns, config.fields);
+        const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)).concat(fieldsLiveBreakdowns) : [];
         // Breakdown constraint.
         if (breakdowns.indexOf('platform_position') > -1 && breakdowns.indexOf('publisher_platform') === -1) {
           breakdowns.push('publisher_platform');
@@ -645,6 +677,23 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           if (d.asset_feed_spec) { // #2182
             d.title = d.title ? d.title : d.asset_feed_spec.titles ? d.asset_feed_spec.titles[0] ? d.asset_feed_spec.titles[0].text : undefined : undefined;
             d.body = d.body ? d.body : d.asset_feed_spec.bodies ? d.asset_feed_spec.bodies[0] ? d.asset_feed_spec.bodies[0].text : undefined : undefined;
+          }
+
+          // figure out creative image hash
+          if (!d.image_hash) { // #2347 and #2323
+            if (d.object_story_spec) {
+              if (d.object_story_spec.video_data) {
+                d.image_hash = d.object_story_spec.video_data.image_hash;
+              } else if (d.object_story_spec.link_data && d.object_story_spec.link_data.child_attachments) {
+                d.image_hash = d.object_story_spec.link_data.child_attachments[0].image_hash;
+              }
+            }
+
+            if (d.asset_feed_spec) {
+              if (d.asset_feed_spec.images) {
+                d.image_hash = d.asset_feed_spec.images[0].hash;
+              }
+            }
           }
 
           this.creativeUTMParams(d);
@@ -745,6 +794,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         });
 
         return new DataResponse(campaignsData, campaigns.extras);
+      case 'images':
+        fields = subsetFields(imagesFields, config.fields);
+        const images = await this.provider.request(config.account + '/adimages', account.token, fields, {limit}, false, after);
+        const imagesData = images.data.map((d: any) => ({
+          image_hash: d.hash,
+          image_url: d.permalink_url
+        }));
+
+        return new DataResponse(imagesData, images.extras);
       case 'pixels_list':
         fields = subsetFields(pixelsFields, config.fields, ['creation_time']);
         pixels = await this.getPixels(config.account, account.token, fields);

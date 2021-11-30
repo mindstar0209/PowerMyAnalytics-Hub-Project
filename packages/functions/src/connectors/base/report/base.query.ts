@@ -219,11 +219,11 @@ export class ReportQuery {
       } else {
         console.error('Live data error!', e);
 
-        let msg = 'We were unable to get live data for this component. Please try again in a few minutes.';
+        let msg = 'Unable to get live data for this component. Please try again in a few minutes.';
         if (!this.report.forcedLive) {
-          msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.report.organization.id}/usage`;
+          msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.report.organization.id}/usage (https://support.powermyanalytics.com/portal/en/kb/articles/how-to-backfill-data-into-data-studio)`;
         }
-        msg += ` (trace: ${this.report.executionId})`;
+        msg += ` (Execution ID: ${this.report.executionId})`;
         throw new ServerError(msg);
       }
     }

@@ -65,7 +65,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
       const allAccounts: QuoraSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these quora accounts');
+        throw new BadRequestError('Can not access one or more of these quora accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));

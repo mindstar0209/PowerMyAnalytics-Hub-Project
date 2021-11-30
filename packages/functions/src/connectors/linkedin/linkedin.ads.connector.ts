@@ -264,7 +264,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       const allAccounts: LinkedInAdsSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(this.buildURN('account', id)));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these linkedin ads accounts');
+        throw new BadRequestError('Can not access one or more of these linkedin ads accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));

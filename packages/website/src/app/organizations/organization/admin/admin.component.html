@@ -6,7 +6,7 @@
     <!-- Organization lookup -->
     <div class="flex-row-between flex-row-align-center list-header">
       <div class="flex-row-start flex-row-align-center">
-      <span class="list-title color-info">{{ t('titleLookup') }}</span> 
+        <span class="list-title color-info">{{ t('titleLookup') }}</span>
       </div>
 
       <div class="flex-row-start flex-row-align-center filter-input-font">
@@ -33,7 +33,7 @@
 
     <!-- Organization lookup no results -->
     <div *ngIf="isEntitiesLoaded && search !== '' && searchResults.length == 0" class="lookup-results">
-      {{ t('resultsNone') }} 
+      {{ t('resultsNone') }}
     </div>
 
     <!-- Organization lookup results -->
@@ -48,10 +48,18 @@
           <th scope="col" class="column-header">{{ t('lookupColumns.emails') }}</th>
         </tr>
         <tr *ngFor="let result of searchResults" class="lookup-result">
-          <td><div class="lookup-info lookup-organization">{{ result.name }}</div></td>
-          <td><div class="lookup-info lookup-ids">{{ result.id }}</div></td>
-          <td><div class="lookup-info lookup-ids">{{ result.subscriptionId }}</div></td>
-          <td><div class="lookup-info">{{ result.emails.join(', ') }}</div></td>
+          <td>
+            <div class="lookup-info lookup-organization">{{ result.name }}</div>
+          </td>
+          <td>
+            <div class="lookup-info lookup-ids">{{ result.id }}</div>
+          </td>
+          <td>
+            <div class="lookup-info lookup-ids">{{ result.subscriptionId }}</div>
+          </td>
+          <td>
+            <div class="lookup-info">{{ result.emails.join(', ') }}</div>
+          </td>
           <td>
             <button mat-flat-button class="button-standard button-large" (click)="useOrganization(result.id)">
               <mat-icon class="button-icon">fingerprint</mat-icon>

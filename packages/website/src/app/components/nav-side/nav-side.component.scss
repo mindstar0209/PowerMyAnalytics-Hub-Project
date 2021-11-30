@@ -61,8 +61,9 @@ mat-divider {
   box-sizing: border-box;
   background-color: white;
   border-radius: 100%;
-  line-height: 44px;
-  width: 44px;
+  width: 42px;
+  height: 42px;
+  margin-left: 8px;
   text-align: center;
   font-size: 18px;
   transition: all 50ms ease;
@@ -93,4 +94,11 @@ mat-divider {
     border-radius: 100%;
     border: 1px solid #3B5998;
   }
+}
+
+.social-icon {
+  width: 32px;
+  height: 32px;
+  position: relative;
+  top: 3px;
 }

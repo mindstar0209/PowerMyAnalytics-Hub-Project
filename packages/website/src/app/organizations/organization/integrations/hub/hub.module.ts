@@ -10,6 +10,8 @@ import {MatButtonModule} from '@angular/material/button';
 import {HubSheetsComponent} from './hub.component';
 import {AgGridModule} from 'ag-grid-angular';
 
+// import {DataExplorerModule} from '@pma/sheets/src/app/data-explorer.module';
+
 @NgModule({
   declarations: [
     HubSheetsComponent
@@ -27,6 +29,8 @@ import {AgGridModule} from 'ag-grid-angular';
       path: '',
       component: HubSheetsComponent
     }]),
+
+    // DataExplorerModule,
 
     AgGridModule.withComponents([])
   ]

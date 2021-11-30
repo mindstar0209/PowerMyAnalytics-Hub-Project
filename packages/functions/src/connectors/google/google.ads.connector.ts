@@ -221,6 +221,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       if (JSON.stringify(json).indexOf('NOT_ADS_USER') !== -1) {
         throw new UnrecoverableError('NOT ADS USER');
       } else if (json.error.details) {
+        if (json.error.details[0].errors[0].message.indexOf('Cannot select the following segments because at least one unsupported metric is found') !== -1) {
+          throw new BadRequestError('Invalid combination of metrics and dimensions\n' +
+            'Report configuration issue - please select a valid combination of dimensions and/or metrics in the property panel.');
+        }
         throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
       } else {
         console.error(json.error);
@@ -278,7 +282,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       const allAccounts: GoogleAdsSubAccount[] = (req as any).accountSnapshot.get('adsAccounts') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('You seem to not have access to one or more of these google ads accounts');
+        throw new BadRequestError('Can not access one or more of these google ads accounts. Please reconnect. | ');
       }
 
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
@@ -349,7 +353,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         throw new BadRequestError(e);
       }
 
-      await accountsService.update(this.provider.id(account), {adsAccounts: accounts});
+      const timezone = accounts ? accounts[0].timezone : null;
+      await accountsService.update(this.provider.id(account), {
+        adsAccounts: accounts,
+        timezone: timezone // The nightly cron tasks do not currently run according to the sub-account timezone. when they will run so, remove this line.
+      });
     }
 
     return [{
@@ -413,7 +421,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
     if (!account.adsAccounts) {
-      throw new BadRequestError('Account has no Google Ads accounts');
+      throw new BadRequestError('Account has no Google Ads accounts. Please reconnect. | ');
     }
 
     const adsAccount = account.adsAccounts.find(a => a.id === config.account_id);

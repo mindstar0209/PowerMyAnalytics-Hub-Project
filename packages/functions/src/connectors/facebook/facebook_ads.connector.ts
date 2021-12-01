@@ -359,7 +359,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         live: true,
         semantics: {
           conceptType: 'DIMENSION',
-          semanticType: liveBreakdownsFieldsSemanticType[breakdown] || 'TEXT'
+          semanticType: (liveBreakdownsFieldsSemanticType[breakdown] || 'TEXT') as any
         }
       });
     });

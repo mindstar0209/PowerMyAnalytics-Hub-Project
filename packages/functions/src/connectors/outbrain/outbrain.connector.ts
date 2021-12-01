@@ -92,7 +92,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   }
 
   formulas(prefix: string): SchemaItem[] {
-    const currencySemantics = {
+    const currencySemantics: any = {
       conceptType: 'METRIC',
       semanticGroup: 'CURRENCY',
       semanticType: 'CURRENCY_USD'

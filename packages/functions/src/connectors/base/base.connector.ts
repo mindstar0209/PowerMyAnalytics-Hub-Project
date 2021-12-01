@@ -376,8 +376,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     schema.forEach(f => {
       if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-        f.semantics.semanticGroup = semanticGroup;
-        f.semantics.semanticType = semanticType;
+        (f.semantics as any).semanticGroup = semanticGroup;
+        (f.semantics as any).semanticType = semanticType;
       }
     });
   }
@@ -400,7 +400,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (config.currency) {
         schema.forEach(f => {
           if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-            f.semantics.semanticType = `CURRENCY_${config.currency}`;
+            f.semantics.semanticType = `CURRENCY_${config.currency}` as any;
           }
         });
       }

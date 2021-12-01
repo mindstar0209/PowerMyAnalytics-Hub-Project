@@ -8,8 +8,8 @@
   },
   "functions": {
     "predeploy": [
-      "yarn --prefix \"$RESOURCE_DIR\" run lint!",
-      "yarn --prefix \"$RESOURCE_DIR\" run build"
+      "cd packages/functions && yarn run lint",
+      "cd packages/functions && yarn run build"
     ],
     "source": "packages/functions"
   },

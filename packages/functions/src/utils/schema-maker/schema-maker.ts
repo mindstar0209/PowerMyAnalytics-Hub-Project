@@ -236,9 +236,9 @@ export class ConnectorSchema {
           if (c.comments.has('region_code')) {
             column.semantics.semanticType = 'REGION_CODE';
           }
-          if (c.comments.has('metro')) {
-            column.semantics.semanticType = 'METRO';
-          }
+          // if (c.comments.has('metro')) {
+          //   column.semantics.semanticType = 'METRO';
+          // }
 
           if (c.comments.has('metro_code')) {
             // Create another field for the code

@@ -91,6 +91,11 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       companies: {
         keys: ['company_hs_object_id']
       }
+    },
+    line_items: {
+      deals: {
+        keys: ['deal_hs_object_id']
+      }
     }
   };
 

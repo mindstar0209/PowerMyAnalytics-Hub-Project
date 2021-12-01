@@ -8,7 +8,7 @@ import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import {accountsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {pinterestAdsAnalyticsFields, pinterestAdsDateFields, pinterestAdsDimensions, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
+import {pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
 import * as url from 'url';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
 import fetch from 'node-fetch';
@@ -38,7 +38,51 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
   dateRangeInvariant = new Set<PinterestAdsType>(['campaigns', 'ad_groups', 'ads']);
 
-  // TODO join analytics
+  tablesJoin = {
+    analytics: {
+      ads: {
+        keys: ['PIN_PROMOTION_ID'],
+        extra: {
+          ad_groups: {
+            keys: ['AD_GROUP_ID'],
+            extra: {
+              campaigns: {
+                keys: ['CAMPAIGN_ID']
+              }
+            }
+          }
+        }
+      }
+    },
+    ads: {
+      ad_groups: {
+        keys: ['AD_GROUP_ID'],
+        extra: {
+          campaigns: {
+            keys: ['CAMPAIGN_ID']
+          }
+        }
+      }
+    },
+    ad_groups: {
+      campaigns: {
+        keys: ['CAMPAIGN_ID']
+      }
+    }
+  };
+
+  googleAnalyticsConfig = {
+    date: [this.dateColumn],
+    source: ['utm_source'],
+    medium: ['utm_medium'],
+    campaign: ['utm_campaign', 'campaign_name'],
+    adContent: ['utm_content', 'ad_group_name'],
+    keyword: ['utm_term'],
+    adDestinationUrl: ['ad_destination_url'],
+    adCost: ['SPEND_IN_MICRO_DOLLAR'],
+    adClicks: ['CLICKTHROUGH_1'],
+    impressions: ['IMPRESSION_1']
+  };
 
   dataStudioConfig = {
     appsScriptId: '1aKJ39L9SobAI-TTURbnfX7mj5_eSBUC3HJMRCaeJTUMw65rQ-rfoSdsi',
@@ -117,7 +161,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
   // Level priority by order in this dictionary
   requestLevel(fields: string[]): string {
-    const level: Dictionary<string[]> = pinterestAdsDimensions;
+    const level: Dictionary<string[]> = pinterestAdsAnalyticsDimensions;
     const subsetTypes: Dictionary<string[]> = {};
 
     Object.entries(level).forEach(([level, f]) => subsetTypes[level] = subsetFields(f, fields));
@@ -145,23 +189,32 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
   async asyncReportData(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsReportDataConfig, reportInfo: any, reportStatus: any) {
     const res = await fetch(reportStatus.url);
-    const content = await res.json();
+    const text = await res.text();
+    const content = JSON.parse(text.replace(/_ID": ?(\d+)/g, '_ID":"$1"'))
     console.info('done downloading', content);
-
 
     if (Object.keys(content).length === 0) {  // done no data
       return new DataResponse([]);
     }
 
-    const report = Object.values(content).reduce((a: any[], b) => a.concat(b), []);
+    const currencyFields = subsetFields(pinterestAdsAnalyticsCurrencyFields, config.fields);
+    const report = this.buildData(Object.values(content).reduce((a: any[], b) => a.concat(b), []), currencyFields);
 
-    // TODO fix currencies
-    // TODO fix keys for join
-    // TODO join
     // TODO formulas
     // TODO add configurations
 
     return new DataResponse(report, []);
+  }
+
+  buildData(data: any[], currencyFields: string[]): any[] {
+    return data.map(datum => {
+      // fix micro currency
+      currencyFields.forEach(f => {
+        datum[f] = datum[f] ? datum[f] / 1000000 : null;
+      });
+
+      return datum;
+    });
   }
 
   async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsReportDataConfig) {
@@ -190,15 +243,22 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
             delete datum[f];
           });
 
-          return datum;
+          // fix keys for join
+          const fixedKeys: any = {};
+          Object.keys(pinterestAdsAnalyticsKeys).forEach(key => {
+            fixedKeys[pinterestAdsAnalyticsKeys[key]] = datum[key] ? datum[key] : null;
+            delete datum[key];
+          });
+
+          return {... fixedKeys, [config.type.slice(0,-1)]: datum};
         });
 
         // UTMs
         if (config.type === 'ads') {
           res.forEach((datum: any) => {
             const utm: any = {};
-            if (datum.destination_url.indexOf('utm_source') > -1) {
-              const params = new url.URLSearchParams(url.parse(datum.destination_url).query || undefined);
+            if (datum.ad.destination_url.indexOf('utm_source') > -1) {
+              const params = new url.URLSearchParams(url.parse(datum.ad.destination_url).query || undefined);
               utm.source = params.get('utm_source');
               utm.medium = params.get('utm_medium');
               utm.campaign = params.get('utm_campaign');
@@ -211,7 +271,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
         return new DataResponse(res, req.extras);
       case 'analytics':
-        const fields = subsetFields(pinterestAdsAnalyticsFields, config.fields);
+        const fields = subsetFields(pinterestAdsAnalyticsFields.concat(pinterestAdsAnalyticsCurrencyFields), config.fields);
 
         let granularity = 'DAY', level = 'PIN_PROMOTION';
         if (config.fields) {

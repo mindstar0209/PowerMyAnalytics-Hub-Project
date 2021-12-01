@@ -19,6 +19,30 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
     super('pinterest', pinterestAuthenticationConfig);
   }
 
+  async asyncRequest(path: string, token: Token, body: any = {}): Promise<string> {
+    const url = this.config.apiUrl + path;
+
+    console.info('Requesting Pinterest Ads Async', url, token.access_token, body);
+
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: {
+        'Authorization': 'Bearer ' + token.access_token,
+        'Content-Type': 'application/json'
+      }
+    });
+    const json = await res.json();
+    console.info('Async response', json);
+
+    if (!res.ok) {
+      console.error(json);
+      throw new Error(json.message);
+    }
+
+    return json.data.token;
+  }
+
   async request(path: string, token: Token, other_params: any = {}): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 

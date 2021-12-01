@@ -1,17 +1,22 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {Request} from 'express';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import {BadRequestError} from '../../utils/errors/errors';
+import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import {accountsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
+import {pinterestAdsAnalyticsFields, pinterestAdsDateFields, pinterestAdsDimensions, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
 import * as url from 'url';
+import {ShopifyAccount} from '../shopify/shopify.oauth';
+import fetch from 'node-fetch';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
-export type PinterestAdsType = 'campaigns' | 'ad_groups' | 'ads';
+export type PinterestAdsType = 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
 
 export interface PinterestAdsReportDataConfig extends ReportDataConfig {
   type: PinterestAdsType;
@@ -29,16 +34,19 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
   title = 'Pinterest Ads';
 
   configMainKey = 'advertiser_id';
+  dateColumn = 'DATE';
 
   dateRangeInvariant = new Set<PinterestAdsType>(['campaigns', 'ad_groups', 'ads']);
 
+  // TODO join analytics
+
   dataStudioConfig = {
-    appsScriptId: '1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS', // TODO
+    appsScriptId: '1aKJ39L9SobAI-TTURbnfX7mj5_eSBUC3HJMRCaeJTUMw65rQ-rfoSdsi',
     deploymentId: 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k', // TODO
     templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf' // TODO
   };
 
-  reportTypes: PinterestAdsType[] = ['campaigns', 'ad_groups', 'ads'];
+  reportTypes: PinterestAdsType[] = ['analytics', 'campaigns', 'ad_groups', 'ads'];
 
   constructor() {
     super('pinterest_ads', new PinterestOAuthProvider());
@@ -107,6 +115,55 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     ];
   }
 
+  // Level priority by order in this dictionary
+  requestLevel(fields: string[]): string {
+    const level: Dictionary<string[]> = pinterestAdsDimensions;
+    const subsetTypes: Dictionary<string[]> = {};
+
+    Object.entries(level).forEach(([level, f]) => subsetTypes[level] = subsetFields(f, fields));
+    const allFields: Set<string> = new Set(flatArrayList(Object.values(subsetTypes)));
+    return Object.keys(level).filter(l => subsetTypes[l].length === allFields.size)[0];
+  }
+
+  async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
+    const req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, {
+      token: reportInfo
+    });
+    const reportStatus = req.data;
+
+    console.log('reportStatus', reportStatus);
+
+    if (reportStatus.report_status === 'FINISHED') {
+      return reportStatus;
+    }
+    if (reportStatus.report_status === 'IN_PROGRESS') {
+      return false;
+    }
+
+    throw new ServerError(`Explore report status - ${reportStatus.report_status}`);
+  }
+
+  async asyncReportData(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsReportDataConfig, reportInfo: any, reportStatus: any) {
+    const res = await fetch(reportStatus.url);
+    const content = await res.json();
+    console.info('done downloading', content);
+
+
+    if (Object.keys(content).length === 0) {  // done no data
+      return new DataResponse([]);
+    }
+
+    const report = Object.values(content).reduce((a: any[], b) => a.concat(b), []);
+
+    // TODO fix currencies
+    // TODO fix keys for join
+    // TODO join
+    // TODO formulas
+    // TODO add configurations
+
+    return new DataResponse(report, []);
+  }
+
   async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsReportDataConfig) {
     let req: DataResponse, res: any[] | any;
 
@@ -153,6 +210,26 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
         }
 
         return new DataResponse(res, req.extras);
+      case 'analytics':
+        const fields = subsetFields(pinterestAdsAnalyticsFields, config.fields);
+
+        let granularity = 'DAY', level = 'PIN_PROMOTION';
+        if (config.fields) {
+          granularity = !(config.fields.includes(this.dateColumn)) ? 'TOTAL' : 'DAY';
+          level = this.requestLevel(config.fields);
+        }
+
+        const body: Dictionary = {
+          granularity,
+          level,
+          start_date: toShortISO(dateRange.start),
+          end_date: toShortISO(dateRange.end),
+          columns: fields
+        };
+
+        const asyncReq = await this.provider.asyncRequest(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, body);
+
+        return new AsyncDataResponse(asyncReq);
       default:
         throw new Error('Must supply type');
     }

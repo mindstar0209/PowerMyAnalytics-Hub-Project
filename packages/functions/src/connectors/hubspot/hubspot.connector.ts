@@ -844,7 +844,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   queries(account: HubSpotAccount) {
     const tasks = super.queries(account);
-    ['deals', 'tickets'].forEach(type => {
+    ['deals', 'tickets', 'line_items'].forEach(type => {
       tasks[type] = [
         {[this.mainKey]: account.id, filter: 'created'},
         {[this.mainKey]: account.id, filter: 'modified'}

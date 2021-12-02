@@ -190,8 +190,8 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
   async asyncReportData(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsReportDataConfig, reportInfo: any, reportStatus: any) {
     const res = await fetch(reportStatus.url);
     const text = await res.text();
-    const content = JSON.parse(text.replace(/_ID": ?(\d+)/g, '_ID":"$1"'))
-    console.info('done downloading', content);
+    const content = JSON.parse(text.replace(/_ID": ?(\d+)/g, '_ID":"$1"'));
+    console.info('done downloading');
 
     if (Object.keys(content).length === 0) {  // done no data
       return new DataResponse([]);
@@ -200,7 +200,6 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     const currencyFields = subsetFields(pinterestAdsAnalyticsCurrencyFields, config.fields);
     const report = this.buildData(Object.values(content).reduce((a: any[], b) => a.concat(b), []), currencyFields);
 
-    // TODO formulas
     // TODO add configurations
 
     return new DataResponse(report, []);
@@ -210,7 +209,9 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     return data.map(datum => {
       // fix micro currency
       currencyFields.forEach(f => {
-        datum[f] = datum[f] ? datum[f] / 1000000 : null;
+        if(datum[f]) {
+          datum[f] = datum[f] / 1000000;
+        }
       });
 
       return datum;

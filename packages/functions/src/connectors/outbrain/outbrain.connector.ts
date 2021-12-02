@@ -8,7 +8,7 @@ import {OutbrainAccount, OutbrainOAuthProvider} from './outbrain.oauth';
 import * as url from 'url';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 import {accountsService} from '../../services';
 import {readableName, validDBName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {outbrainCustomMetrics, outbrainFormulas} from './outbrain.config';
@@ -92,7 +92,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   }
 
   formulas(prefix: string): SchemaItem[] {
-    const currencySemantics = {
+    const currencySemantics: any = {
       conceptType: 'METRIC',
       semanticGroup: 'CURRENCY',
       semanticType: 'CURRENCY_USD'

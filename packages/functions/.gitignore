@@ -15,3 +15,5 @@ lib/
 
 src/playground.ts
 firebase-debug.log
+
+.nyc_output/

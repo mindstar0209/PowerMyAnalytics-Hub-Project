@@ -4,7 +4,7 @@ import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../..
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
-import * as md5 from 'js-md5';
+const md5 = require('js-md5');
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
@@ -17,7 +17,7 @@ import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 
 
 export class TaskerLock {
@@ -61,9 +61,9 @@ export interface InitialTask<D = Date> {
   refId?: string;
   collection?: string;
   type: string;
-  subType?: string;
+  subType?: string; // TODO remove
   dates: DateRange<D>;
-  priority: boolean;
+  priority?: boolean;
   jobId?: number;
   query?: any;
   tracker?: string;
@@ -84,7 +84,8 @@ export interface Task extends InitialTask<string> {
   time: number;
   errors?: string[];
   taskId?: string;
-  startedRunning: boolean;
+  startedRunning: boolean; // TODO remove
+  lastError?: string;
 }
 
 export interface TaskManager {

@@ -2,7 +2,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SQLDatabaseService} from '../sql-database/sql-database.service';
 
 export class SystemLogEntry {
-  insertId?: number;
+  insertId?: number|string;
 
   constructor(private sql: SQLDatabaseService, private _table: string) {
   }

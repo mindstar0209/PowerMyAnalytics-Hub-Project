@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "outDir": "lib",
+    "sourceMap": true,
+    "strict": true,
+    "target": "es2017",
+    "resolveJsonModule": true,
+    "useUnknownInCatchVariables": false
+  },
+  "compileOnSave": true,
+  "include": [
+    "packages/**/*",
+    "packages/**/*.json",
+    "../shared/**/*.ts",
+  ],
+  "exclude": [
+    "**/package.json",
+    "**/*.spec.ts",
+    "../shared/**/*.spec.ts",
+    "packages/connectors/**/*"
+  ],
+  "files": [
+    "packages/core/src/http.type.d.ts"
+  ],
+  "types": [
+    "packages/core/src/http.type.d.ts"
+  ]
+}

@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {DataResponse} from '../base/data-response/data-response';
 import {ShareASaleAccount, ShareASaleOAuthProvider} from './shareasale.oauth';
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 
 type ShareASaleType = 'transactions' | 'balance' | 'progress';
 

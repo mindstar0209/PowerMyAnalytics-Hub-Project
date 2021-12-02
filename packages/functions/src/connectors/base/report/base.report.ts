@@ -451,6 +451,11 @@ export class DataConnectorReport {
       console.error('Schema does not contain the exact requested fields!');
     }
 
+    // Send data as array of values
+    if(this.req && 'compress' in this.req.params) {
+      data = data.map(d => schema.map(({name}) => d[name]));
+    }
+
     return {
       data,
       schema,

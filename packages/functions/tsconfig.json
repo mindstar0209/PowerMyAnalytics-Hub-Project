@@ -18,6 +18,7 @@
     "../shared/**/*.ts"
   ],
   "exclude": [
+    "src/connectors-new/**/*.ts",
     "**/*.spec.ts",
     "../shared/**/*.spec.ts"
   ],

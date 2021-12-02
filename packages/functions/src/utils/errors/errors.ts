@@ -1,6 +1,7 @@
 import {OAUTH_REDIRECT_URI} from '../../config/config';
 
 
+
 export class TemporaryError extends Error {
   temporary = true;
 }
@@ -35,13 +36,6 @@ export class CodedError extends Error {
   }
 }
 
-export class InvalidConfigRequestError extends Error {
-  code = 400;
-
-  constructor(message?: string) {
-    super('You must select a valid config when connecting to the data-source' + message ? ' - ' + message : '');
-  }
-}
 
 export class AuthorizationError extends UnrecoverableError {
   code = 401;
@@ -88,6 +82,12 @@ export class NoAccountError extends UnrecoverableError {
 
   constructor(service: string) {
     super(`Please re-authenticate to ${service} at ${OAUTH_REDIRECT_URI}${service}`);
+  }
+}
+
+export class InvalidConfigRequestError extends BadRequestError {
+  constructor(message: string) {
+    super(`You must select a valid config when connecting to the data-source - ${message}`);
   }
 }
 

@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import fetch from 'node-fetch';
-import * as uuid from 'uuid/v4';
+import {v4 as uuid} from 'uuid';
 import * as yauzl from 'yauzl';
 import * as zlib from 'zlib';
 import * as promisify from 'util.promisify';

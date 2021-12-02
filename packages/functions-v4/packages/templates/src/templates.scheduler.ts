@@ -1,0 +1,80 @@
+import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {admin} from '../../core/src/firebase';
+import {v4 as uuid} from 'uuid';
+import {TemplateTester} from './testers/base.tester';
+import {DataStudioTemplateTester} from './testers/data-studio.tester';
+import firebase from 'firebase/compat';
+import {Template} from '../../../../shared/types/template/template.interface';
+import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
+
+export class TemplatesScheduler extends Scheduler {
+  schedule = '* * * * *'; // Run every minute
+
+  static testers: TemplateTester[] = [
+    new DataStudioTemplateTester()
+  ];
+
+  constructor() {
+    super('templates');
+  }
+
+  async run(task: Task, snapshot?: DocumentSnapshot<Template>): Promise<Task[]> {
+    if (!snapshot) {
+      throw new Error('Missing template snapshot');
+    }
+
+    const tester = TemplatesScheduler.testers.find(t => t.type == task.type);
+    if (!tester) {
+      throw new Error(`Missing tester for type '${task.type}'`);
+    }
+
+    const template = snapshot.data() as Template;
+    return tester.test(template, task);
+
+    // Update current status in RTDB for DataStudio templates
+    // if (!this.templateModel) {
+    //   await admin.database().ref().child('templateStatus').child(templateConnectorType).set(errorPages.length === 0 ? Date.now() : false);
+    //   // Update Log with error
+    //   if (errorPages.length > 0) {
+    //     const reference = admin.firestore().collection('connectors').doc(templateConnectorType);
+    //     await LogsService.log(reference, 'templateError', {
+    //       connector: templateConnectorType,
+    //       pages: errorPages,
+    //       messages: errorMessages
+    //     });
+    //   }
+    // }
+
+
+    return [];
+  }
+
+  currentMinute() {
+    return new Date().getMinutes();
+  }
+
+  getTemplatesCollection() {
+    return admin.firestore().collection('templates');
+  }
+
+  async periodicJobs(): Promise<Job[]> {
+    // Every minute create a task for the templates for that minute
+    const minute = this.currentMinute();
+
+    const collection = this.getTemplatesCollection();
+    const templatesSnapshot = await collection.get();
+    const templates = templatesSnapshot.docs;
+    const minuteTemplates = templates.filter((doc, i) => i % 60 === minute);
+
+    return minuteTemplates.map(doc => {
+      const platform = doc.data().platform;
+
+      return {
+        collection: collection.path,
+        refId: doc.id,
+        type: platform,
+        tracker: `${platform}/${uuid()}`
+      };
+    });
+  }
+}

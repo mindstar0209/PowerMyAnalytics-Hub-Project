@@ -1,6 +1,6 @@
 import {pick} from 'lodash';
 import {PublicUserData} from '../../../shared/types/user';
-import * as uuid from 'uuid/v4';
+import {v4 as uuid} from 'uuid';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {admin} from '../firebase';
 

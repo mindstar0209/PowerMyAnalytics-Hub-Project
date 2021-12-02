@@ -95,7 +95,9 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
 
     return this.simpleOAuth2Client.accessToken.create(token);
   }
-
+  get authenticationInterfaceUrl(): string {
+    return 'https://hub.powermyanalytics.com/organizations?provider=' + this.type;
+  }
   async request(path: string, token: oauth2.Token, other_params: any = {}): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 

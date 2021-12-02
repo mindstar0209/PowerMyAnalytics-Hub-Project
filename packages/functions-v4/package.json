@@ -1,0 +1,35 @@
+{
+  "name": "@pma-functions/root",
+  "version": "0.0.0",
+  "scripts": {
+    "lint": "eslint packages --fix",
+    "test:circular": "madge --circular lib",
+    "firebase:emulator": "firebase emulators:start --only database,firestore",
+    "deploy": "firebase --project=power-my-analytics deploy --only=functions:templates"
+  },
+  "engines": {
+    "node": "16",
+    "npm": "8"
+  },
+  "workspaces": {
+    "packages": [
+      "packages/**"
+    ]
+  },
+  "dependencies": {
+    "@pma-functions/templates": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/jest": "^27.0.2",
+    "@typescript-eslint/eslint-plugin": "^4.33.0",
+    "@typescript-eslint/parser": "^4.33.0",
+    "eslint": "^7.32.0",
+    "eslint-plugin-import": "^2.24.2",
+    "firebase-tools": "^9.23.0",
+    "jest": "^27.3.1",
+    "madge": "^5.0.1",
+    "ts-jest": "^27.0.7",
+    "ts-loader": "^9.2.6",
+    "typescript": "^4.4.3"
+  }
+}

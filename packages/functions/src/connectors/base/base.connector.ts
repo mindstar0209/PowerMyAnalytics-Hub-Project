@@ -21,8 +21,8 @@ import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-mak
 import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportFilters, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
-import * as uuid from 'uuid/v4';
+import {AsyncComplexResponse, ComplexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
+import {v4 as uuid} from 'uuid';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
@@ -31,11 +31,11 @@ import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArrayIterator} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../../../shared/utils/currencies/currencies';
-import * as md5 from 'js-md5';
+const md5 = require('js-md5');
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 
 export interface GoogleAnalyticsConnectorConfig {
@@ -376,8 +376,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     schema.forEach(f => {
       if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-        f.semantics.semanticGroup = semanticGroup;
-        f.semantics.semanticType = semanticType;
+        (f.semantics as any).semanticGroup = semanticGroup;
+        (f.semantics as any).semanticType = semanticType;
       }
     });
   }
@@ -400,7 +400,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (config.currency) {
         schema.forEach(f => {
           if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-            f.semantics.semanticType = `CURRENCY_${config.currency}`;
+            f.semantics.semanticType = `CURRENCY_${config.currency}` as any;
           }
         });
       }
@@ -580,7 +580,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return this.reportData(account, dates, dataConfig);
   }
 
-  mutateTask(task: Task, extra: complexDataResponse): Task {
+  mutateTask(task: Task, extra: ComplexDataResponse): Task {
     const newTask = cloneDeep(task);
     newTask.auxiliary = newTask.auxiliary || {};
     if (extra instanceof AsyncComplexResponse) {

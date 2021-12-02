@@ -1,6 +1,6 @@
 import {admin} from '../firebase';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
-import * as md5 from 'js-md5';
+const md5 = require('js-md5');
 
 export class TempService {
   static collection = admin.firestore().collection('temp');

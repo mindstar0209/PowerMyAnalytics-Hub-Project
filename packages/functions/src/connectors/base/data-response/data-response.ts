@@ -1,38 +1,53 @@
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 import {dayTime} from '../../../../../shared/utils/date/date';
 import {isIterable, mapGenerator} from '../../../utils/flat-array/flat-array';
 
-export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
+export type ComplexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
 export class DataResponse<T = any> {
-  constructor(public data: T, public extras: complexDataResponse[] = [], timezone?: string) {
+  constructor(public data: T, public extras: ComplexDataResponse[] = [], timezone?: string) {
     console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
 
     if (timezone) {
-      this.data = this.fixDateData(data, timezone);
+      this.tz(timezone);
     }
   }
 
-  fixDateData(data: any, timezone: string) {
-    if (isIterable(data)) {
-      if (Array.isArray(data)) {
-        data.forEach(datum => this.fixDateData(datum, timezone));
-        return data;
-      } else { // generator function
-        return mapGenerator(data, (datum: any) => this.fixDateData(datum, timezone));
+  tz(timezone: string, data?: any) {
+    if (timezone) {
+      if (!data) {
+        data = this.data;
       }
-    } else {
-      Object.keys(data).forEach(key => {
-        const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
-        const isDateString = typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
-        if (isDateTime || isDateString) {
-          data[key] = moment.tz(data[key], timezone).format().substr(0, 19); // convert + trim the timezone info
-        } else if (data[key] && typeof data[key] === 'object') {
-          this.fixDateData(data[key], timezone);
+
+      if (isIterable(data)) {
+        if (Array.isArray(data)) {
+          data.forEach(datum => this.tz(timezone, datum));
+        } else { // generator function
+          this.data = mapGenerator(data, (datum: any) => {
+            this.tz(timezone, datum);
+            return datum;
+          }) as any;
+          return;
         }
-      });
-      return data;
+      } else {
+        Object.keys(data).forEach(key => {
+          const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
+          const isDateString = typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
+          if (isDateTime || isDateString) {
+            data[key] = moment.tz(data[key], timezone).format().substr(0, 19); // convert + trim the timezone info
+          } else if (data[key] && typeof data[key] === 'object') {
+            this.tz(timezone, data[key]);
+          }
+        });
+      }
     }
+
+    return this;
+  }
+
+  map(callback: any) {
+    this.data = (this.data as unknown as any[]).map(callback) as any;
+    return this;
   }
 }
 

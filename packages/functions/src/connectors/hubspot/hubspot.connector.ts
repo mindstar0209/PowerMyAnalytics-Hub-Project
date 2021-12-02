@@ -191,7 +191,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             dataType,
             requestColumn: colName,
             customSql: `TRIM('"' FROM JSON_EXTRACT(\`${this.type}_${type}\`.\`custom\`, '$.${property.name}')) AS ${colName}`,
-            semantics
+            semantics: semantics as any
           });
         });
       });

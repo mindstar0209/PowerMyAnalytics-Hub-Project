@@ -1,9 +1,9 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {QuickBooksAccount, QuickBooksOAuthProvider} from './quickbooks.oauth';
-import * as md5 from 'js-md5';
+const md5 = require('js-md5');
 import {toShortISO} from '../../../../shared/utils/date/date';
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {quickbooksDictionary, quickbooksInvoiceType} from './quickbooks.config';

@@ -1,4 +1,4 @@
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dayTime} from '../../../../shared/utils/date/date';
 

@@ -87,6 +87,7 @@ import {GoogleYouTubeConnector} from './google/google.youtube.connector';
 import {GA4Connector} from './google/google.analytics_4.connector';
 import {ConstantContactV3OAuthProvider} from './constantcontactV3/constantcontactV3.oauth';
 import {PinterestLifetimeConnector} from './pinterest/pinterest_lifetime.connector';
+import {PinterestAdsConnector} from './pinterest/pinterest_ads.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -142,6 +143,7 @@ export const ConnectorsList: DataConnector[] = [
   new HubSpotConnector(),
   new CriteoConnector(),
   new PinterestLifetimeConnector(),
+  new PinterestAdsConnector(),
   new YahooGeminiConnector(),
   new EbayConnector(),
   new SnapchatConnector(),

@@ -6,21 +6,25 @@ import {Request} from 'express';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
-import {accountsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
+import {pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsAttributionWindows, pinterestAdsConversionTimeOptions, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
 import * as url from 'url';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
 import fetch from 'node-fetch';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {accountsService} from '../../services';
 
 export type PinterestAdsType = 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
+export const pinterestAdsAccountReportTypes: PinterestAdsType[] = ['campaigns', 'ad_groups', 'ads'];
+export const pinterestAdsAttributionReportTypes: PinterestAdsType[] = ['analytics'];
 
 export interface PinterestAdsReportDataConfig extends ReportDataConfig {
   type: PinterestAdsType;
   advertiser_id: string;
+  attributions?: string;
+  conversion_report_time?: string;
   page?: any;
 }
 
@@ -90,7 +94,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf' // TODO
   };
 
-  reportTypes: PinterestAdsType[] = ['analytics', 'campaigns', 'ad_groups', 'ads'];
+  reportTypes: PinterestAdsType[] = pinterestAdsAccountReportTypes.concat(pinterestAdsAttributionReportTypes);
 
   constructor() {
     super('pinterest_ads', new PinterestOAuthProvider());
@@ -145,6 +149,8 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     const adAccounts = await this.accounts(account.token);
 
     await accountsService.update(this.provider.id(account), {advertisers: adAccounts});
+
+    const windows = this.buildAttributionWindows();
     return [
       {
         type: 'SELECT_MULTIPLE',
@@ -155,8 +161,45 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
           label: this.adAccountName(a),
           value: a.id
         }))
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'attributions',
+        displayName: 'Conversion window (days after click / days after engage / days after view)',
+        helpText: 'Select the conversion window to report on',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'conversion_report_time',
+        displayName: 'Conversion date for daily reporting',
+        helpText: 'Select report conversion report time by',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(pinterestAdsConversionTimeOptions).map(([value, label]) => ({label: label, value}))
       }
     ];
+  }
+
+  buildAttributionWindows() {
+    const windows: Dictionary<string> = {};
+    pinterestAdsAttributionWindows.forEach(att =>
+      pinterestAdsAttributionWindows.forEach(att1 =>
+        pinterestAdsAttributionWindows.forEach(att2 => {
+          if (Number(att) >= Number(att1) && Number(att1) >= Number(att2)) {
+            const attribution = [att, att1, att2].join('/');
+            windows[attribution] = attribution;
+          }
+        })));
+
+    return {
+      '': 'Default (30/30/30)',
+      ...windows
+    };
   }
 
   // Level priority by order in this dictionary
@@ -200,8 +243,6 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     const currencyFields = subsetFields(pinterestAdsAnalyticsCurrencyFields, config.fields);
     const report = this.buildData(Object.values(content).reduce((a: any[], b) => a.concat(b), []), currencyFields);
 
-    // TODO add configurations
-
     return new DataResponse(report, []);
   }
 
@@ -209,7 +250,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     return data.map(datum => {
       // fix micro currency
       currencyFields.forEach(f => {
-        if(datum[f]) {
+        if (datum[f]) {
           datum[f] = datum[f] / 1000000;
         }
       });
@@ -251,7 +292,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
             delete datum[key];
           });
 
-          return {... fixedKeys, [config.type.slice(0,-1)]: datum};
+          return {...fixedKeys, [config.type.slice(0, -1)]: datum};
         });
 
         // UTMs
@@ -280,9 +321,16 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
           level = this.requestLevel(config.fields);
         }
 
+        // extract windows
+        const [click, engage, view] = config.attributions ? config.attributions.split('/') : ['30', '30', '30'];
+
         const body: Dictionary = {
           granularity,
           level,
+          click_window_days: `DAYS_${click}`,
+          engagement_window_days: `DAYS_${engage}`,
+          view_window_days: `DAYS_${view}`,
+          conversion_report_time: config.conversion_report_time ? config.conversion_report_time : 'TIME_OF_AD_ACTION',
           start_date: toShortISO(dateRange.start),
           end_date: toShortISO(dateRange.end),
           columns: fields
@@ -300,9 +348,15 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     const adAccounts = account.advertisers || [];
 
     const configs = adAccounts.map(a => ({advertiser_id: a.id}));
+    const attributionsConfigs = adAccounts.map(a => ({
+      advertiser_id: a.id,
+      attributions: '',
+      conversion_report_time: ''
+    }));
 
     const tasks: Dictionary<Omit<PinterestAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    pinterestAdsAccountReportTypes.forEach(t => tasks[t] = configs);
+    pinterestAdsAttributionReportTypes.forEach(t => tasks[t] = attributionsConfigs);
 
     return tasks;
   }

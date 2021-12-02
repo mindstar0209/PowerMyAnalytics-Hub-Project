@@ -22,6 +22,13 @@ export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
 };
 
 // Pinterest Ads
+export const pinterestAdsAttributionWindows: string[] = ['1', '7', '30', '60'];
+
+export const pinterestAdsConversionTimeOptions: Dictionary<string> = {
+  '': 'Date of ad event (impression, click, engagement)',
+  'TIME_OF_CONVERSION': 'Date of conversion event'
+};
+
 export const pinterestAdsKeys: TypedDictionary<PinterestAdsType, string> = {
   campaigns: 'campaign_id',
   ad_groups: 'ad_group_id',

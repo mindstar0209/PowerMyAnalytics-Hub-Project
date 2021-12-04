@@ -51,10 +51,10 @@ export const pinterestAdsToDeleteFields: TypedDictionary<PinterestAdsType, strin
 };
 
 export const pinterestAdsAnalyticsDimensions: Dictionary = {
-  'ADVERTISER': ['ADVERTISER_ID'],
-  'CAMPAIGN': ['ADVERTISER_ID', 'CAMPAIGN_ID'],
-  'AD_GROUP': ['ADVERTISER_ID', 'CAMPAIGN_ID', 'AD_GROUP_ID'],
-  'PIN_PROMOTION': ['ADVERTISER_ID', 'CAMPAIGN_ID', 'AD_GROUP_ID', 'PIN_ID', 'PIN_PROMOTION_ID']
+  'ADVERTISER': [],
+  'CAMPAIGN': ['CAMPAIGN_ID'],
+  'AD_GROUP': ['CAMPAIGN_ID', 'AD_GROUP_ID'],
+  'PIN_PROMOTION': ['CAMPAIGN_ID', 'AD_GROUP_ID', 'PIN_ID', 'PIN_PROMOTION_ID']
 };
 
 export const pinterestAdsAnalyticsKeys: Dictionary = {
@@ -202,7 +202,6 @@ export const pinterestAdsAnalyticsFields = [
   // 'ECPM_IN_MICRO_DOLLAR',
   // 'CTR_2',
   'CAMPAIGN_ID',
-  'ADVERTISER_ID',
   'PIN_PROMOTION_ID',
   'AD_GROUP_ID',
   // 'CPM_IN_MICRO_DOLLAR',

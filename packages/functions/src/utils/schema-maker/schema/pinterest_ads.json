@@ -1,0 +1,107 @@
+[
+  {
+    "name": "CPC",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPC",
+    "description": "CPC = Spend / Clicks",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(CLICKTHROUGH_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "ECPC",
+    "tables": [
+      "analytics"
+    ],
+    "label": "ECPC",
+    "description": "ECPC = Spend / Total Engagement",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_ENGAGEMENT)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPM",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPM",
+    "description": "CPM = 1000 * Spend / Impressions",
+    "dataType": "NUMBER",
+    "formula": "1000 * SUM(SPEND_IN_MICRO_DOLLAR)/SUM(IMPRESSION_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "ECPM",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPM",
+    "description": "ECPM = 1000 * Spend / Total Engagement",
+    "dataType": "NUMBER",
+    "formula": "1000 * SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_ENGAGEMENT)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CTR",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CTR",
+    "description": "CTR = Clicks / Impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(CLICKTHROUGH_1)/SUM(IMPRESSION_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CTR_2",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CTR 2",
+    "description": "CTR 2 = Clicks 2 / Impressions 2",
+    "dataType": "NUMBER",
+    "formula": "SUM(CLICKTHROUGH_2)/SUM(IMPRESSION_2)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ECTR",
+    "tables": [
+      "analytics"
+    ],
+    "label": "ECTR",
+    "description": "CTR = Total Engagement / Impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(TOTAL_ENGAGEMENT)/SUM(IMPRESSION_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

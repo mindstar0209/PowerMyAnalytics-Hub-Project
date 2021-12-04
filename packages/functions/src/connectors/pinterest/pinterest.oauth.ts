@@ -5,8 +5,11 @@ import {pinterestAuthenticationConfig, PinterestAuthenticationConfig} from './pi
 import fetch from 'node-fetch';
 import {AuthorizationError, TooManyRequestsError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {PinterestAdsSubAccount} from './pinterest_ads.connector';
 
-export type PinterestAccount = ProviderAccountDocument;
+export interface PinterestAccount extends ProviderAccountDocument {
+  advertisers?: PinterestAdsSubAccount[];
+}
 
 export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<PinterestAccount, PinterestAuthenticationConfig> {
   title = 'Pinterest';
@@ -14,6 +17,30 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
 
   constructor() {
     super('pinterest', pinterestAuthenticationConfig);
+  }
+
+  async asyncRequest(path: string, token: Token, body: any = {}): Promise<string> {
+    const url = this.config.apiUrl + path;
+
+    console.info('Requesting Pinterest Ads Async', url, token.access_token, body);
+
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: {
+        'Authorization': 'Bearer ' + token.access_token,
+        'Content-Type': 'application/json'
+      }
+    });
+    const json = await res.json();
+    console.info('Async response', json);
+
+    if (!res.ok) {
+      console.error(json);
+      throw new Error(json.message);
+    }
+
+    return json.data.token;
   }
 
   async request(path: string, token: Token, other_params: any = {}): Promise<DataResponse> {
@@ -51,7 +78,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
   }
 
   async account(token: Token) {
-    const accountReq = await this.request('users/me/', token);
+    const accountReq = await this.request('v3/users/me/', token);
     const account = accountReq.data;
     return {
       id: account.id,

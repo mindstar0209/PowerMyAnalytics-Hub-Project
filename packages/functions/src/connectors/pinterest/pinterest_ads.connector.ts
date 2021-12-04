@@ -56,6 +56,17 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
             }
           }
         }
+      },
+      ad_groups: {
+        keys: ['AD_GROUP_ID'],
+        extra: {
+          campaigns: {
+            keys: ['CAMPAIGN_ID']
+          }
+        }
+      },
+      campaigns: {
+        keys: ['CAMPAIGN_ID']
       }
     },
     ads: {
@@ -66,6 +77,9 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
             keys: ['CAMPAIGN_ID']
           }
         }
+      },
+      campaigns: {
+        keys: ['CAMPAIGN_ID']
       }
     },
     ad_groups: {
@@ -90,7 +104,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
   dataStudioConfig = {
     appsScriptId: '1aKJ39L9SobAI-TTURbnfX7mj5_eSBUC3HJMRCaeJTUMw65rQ-rfoSdsi',
-    deploymentId: 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k', // TODO
+    deploymentId: '',
     templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf' // TODO
   };
 

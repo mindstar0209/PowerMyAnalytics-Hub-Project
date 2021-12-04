@@ -49,7 +49,7 @@
     "tables": [
       "analytics"
     ],
-    "label": "CPM",
+    "label": "ECPM",
     "description": "ECPM = 1000 * Spend / Total Engagement",
     "dataType": "NUMBER",
     "formula": "1000 * SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_ENGAGEMENT)",

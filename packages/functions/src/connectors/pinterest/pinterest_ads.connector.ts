@@ -136,7 +136,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
   }
 
   async accounts(token: Token): Promise<PinterestAdsSubAccount[]> {
-    const adAccountsReq = await this.provider.request(`ads/v4/advertisers`, token);
+    const adAccountsReq = await this.provider.request('ads/v4/advertisers', token);
 
     const adAccounts = adAccountsReq.data;
 

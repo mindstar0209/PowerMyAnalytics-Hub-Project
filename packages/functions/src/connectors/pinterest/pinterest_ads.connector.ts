@@ -104,7 +104,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
   dataStudioConfig = {
     appsScriptId: '1aKJ39L9SobAI-TTURbnfX7mj5_eSBUC3HJMRCaeJTUMw65rQ-rfoSdsi',
-    deploymentId: '',
+    deploymentId: 'AKfycbyXwkZCuW8YOjNrOJaPs1kQ6Xx8j3Baur08VbumE7pcHxt92AkaZZGvAu56z04K2uSi',
     templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf' // TODO
   };
 

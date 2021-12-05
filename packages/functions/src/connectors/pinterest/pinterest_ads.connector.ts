@@ -7,7 +7,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsAttributionWindows, pinterestAdsConversionTimeOptions, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
+import {pinterestAdsAnalyticsActions, pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsAttributionWindows, pinterestAdsConversionTimeOptions, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
 import * as url from 'url';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
 import fetch from 'node-fetch';
@@ -15,6 +15,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {accountsService} from '../../services';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 export type PinterestAdsType = 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
 export const pinterestAdsAccountReportTypes: PinterestAdsType[] = ['campaigns', 'ad_groups', 'ads'];
@@ -117,6 +118,43 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
+
+    // add "cost per action" formulas
+    pinterestAdsAnalyticsActions.forEach(f => {
+      schema.push(
+        {
+          name: `${f}_COST_PER_ACTION`,
+          tables: ['analytics'],
+          label: 'Cost per ' + readableName(f),
+          description: 'Cost per ' + readableName(f),
+          dataType: 'NUMBER',
+          formula: `SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAl_${f})`,
+          semantics: {
+            conceptType: 'METRIC',
+            semanticGroup: 'CURRENCY',
+          }
+        }
+      );
+    });
+
+    // add "ROAS" formulas
+    pinterestAdsAnalyticsActions.forEach(f => {
+      schema.push(
+        {
+          name: `${f}_ROAS`,
+          tables: ['analytics'],
+          label: `${readableName(f)} ROAS`,
+          description: `The Total ${readableName(f)} ROAS, determined by Total ${readableName(f)} Value divided by Spend.`,
+          dataType: 'NUMBER',
+          formula: `SUM(TOTAl_${f}_VALUE_IN_MICRO_DOLLAR)/SUM(SPEND_IN_MICRO_DOLLAR)`,
+          semantics: {
+            conceptType: 'METRIC',
+            semanticGroup: 'NUMERIC',
+            semanticType: 'PERCENT',
+          }
+        }
+      );
+    });
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);

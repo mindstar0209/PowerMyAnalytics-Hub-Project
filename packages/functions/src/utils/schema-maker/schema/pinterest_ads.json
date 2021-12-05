@@ -60,6 +60,51 @@
     }
   },
   {
+    "name": "CPV",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPV",
+    "description": "CPV = Spend / Video Views",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_MRC_VIEWS_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPCV_P95",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPCV P95",
+    "description": "CPCV P95 = Spend / Completed Video Views 95%",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P95_COMBINED_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPCV",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPCV",
+    "description": "CPCV = Spend / Completed Video Views",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P100_COMPLETE_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
     "name": "CTR",
     "tables": [
       "analytics"

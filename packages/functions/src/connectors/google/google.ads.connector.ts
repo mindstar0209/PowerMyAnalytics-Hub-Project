@@ -419,6 +419,14 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
   }
 
+  getLabels(labelsArr: [], labelsResources: Dictionary<string>) {
+    const labels: Dictionary = {};
+    labelsArr.forEach((l: string, i) => {
+      labels[i] = labelsResources[(l.split('/')[3])];
+    });
+    return labels;
+  }
+
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
     if (!account.adsAccounts) {
       throw new BadRequestError('Account has no Google Ads accounts. Please reconnect. | ');
@@ -432,6 +440,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     let req: any, report: any[], res: any, query;
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
+    const labelsResources: Dictionary = {};
 
     const reportQuery = (query: string) => {
       return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {
@@ -439,6 +448,14 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         pageSize: 10000
       }, 'POST', {'login-customer-id': adsAccount.loginCustomerId});
     };
+
+    if (!config.page) { // perform only once
+      const labelQuery = 'SELECT label.id, label.name FROM label';
+      const labelsRes = (await reportQuery(labelQuery)).data.results || [];
+      labelsRes.forEach((l: any) => {
+        labelsResources[l.label.id] = l.label.name;
+      });
+    }
 
     switch (config.type) {
       case 'insights':
@@ -510,7 +527,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           optimizationScore: datum.campaign.optimizationScore,
           budget: datum.campaignBudget ? (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000 : null,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
-          targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null
+          targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null,
+          label: datum.campaign.labels ? this.getLabels(datum.campaign.labels, labelsResources) : null
         }));
         return new DataResponse(report, req.extras);
 
@@ -525,6 +543,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           adRotationMode: datum.adGroup.adRotationMode,
           adgroup_status: datum.adGroup.status,
           adgroup_type: datum.adGroup.type,
+          label: datum.adGroup.labels ? this.getLabels(datum.adGroup.labels, labelsResources) : null
         }));
 
         return new DataResponse(report, req.extras);
@@ -554,7 +573,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             approvalStatus: datum.adGroupAd.policySummary.approvalStatus,
             adStrength: datum.adGroupAd.adStrength,
             finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
-            displayUrl: datum.adGroupAd.ad.displayUrl
+            displayUrl: datum.adGroupAd.ad.displayUrl,
+            label: datum.adGroupAd.labels ? this.getLabels(datum.adGroupAd.labels, labelsResources) : null
           };
 
           this.utmUpdate(adData, adData.finalUrl);

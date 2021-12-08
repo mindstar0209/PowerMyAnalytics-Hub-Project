@@ -419,10 +419,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
   }
 
-  getLabels(labelsArr: [], labelsResources: Dictionary<string>) {
+  getLabels(labelsLevel: [], labelsResources: Dictionary<string>) {
     const labels: Dictionary = {};
-    labelsArr.forEach((l: string, i) => {
-      labels[i] = labelsResources[(l.split('/')[3])];
+    labelsLevel.forEach((label: string, i) => {
+      labels[i] = labelsResources[(label.split('/')[3])];
     });
     return labels;
   }
@@ -449,7 +449,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       }, 'POST', {'login-customer-id': adsAccount.loginCustomerId});
     };
 
-    if (!config.page) { // perform only once
+    if (!config.page) { // will retrieve all of the account labels only once
       const labelQuery = 'SELECT label.id, label.name FROM label';
       const labelsRes = (await reportQuery(labelQuery)).data.results || [];
       labelsRes.forEach((l: any) => {

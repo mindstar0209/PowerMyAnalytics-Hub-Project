@@ -707,7 +707,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             servingStatus: datum.adGroupCriterion.systemServingStatus,
             adGroupCriterionStatus: datum.adGroupCriterion.status,
             firstPageCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPageCpcMicros / 1000000 : null : null,
-            firstPositionCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros / 1000000 : null : null
+            firstPositionCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros / 1000000 : null : null,
+            label: datum.adGroupCriterion.labels ? this.buildLabels(datum.adGroupCriterion.labels, labelsResources) : null
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });

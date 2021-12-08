@@ -10,6 +10,12 @@
   ],
   "references": [
     {
+      "path": "../../../shared"
+    },
+    {
+      "path": "../../../functions"
+    },
+    {
       "path": "../core"
     }
   ]

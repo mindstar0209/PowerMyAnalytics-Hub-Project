@@ -2,7 +2,8 @@
   "name": "@pma-functions/templates",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "build": "tsc --build tsconfig.json"
   },
   "main": "lib/src/index.js",
   "functions": {
@@ -19,6 +20,7 @@
     "@firebase/rules-unit-testing": "^2.0.1",
     "@types/jest": "^27.0.2",
     "@types/jest-image-snapshot": "^4.3.1",
+    "@types/node": "^16.11.12",
     "@types/uuid": "^8.3.1",
     "firebase": "^9.4.1",
     "firebase-functions": "^3.16.0",

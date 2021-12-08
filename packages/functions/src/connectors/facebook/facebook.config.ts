@@ -367,6 +367,14 @@ export const noneCustomInsights = new Set(['offsite_conversion.fb_pixel_custom',
 export const availableBreakdowns = new Set(['age', 'country', 'gender', 'impression_device', 'product_id', 'region', 'dma', 'frequency_value', 'hourly_stats_aggregated_by_advertiser_time_zone', 'hourly_stats_aggregated_by_audience_time_zone', 'place_page_id', 'publisher_platform', 'platform_position', 'device_platform']);
 export const availableActionBreakdowns = new Set(['action_device', 'action_canvas_component_name', 'action_carousel_card_id', 'action_carousel_card_name', 'action_destination', 'action_reaction', 'action_target_id', 'action_type', 'action_video_sound', 'action_video_type']);
 
+export const liveBreakdowns = ['ad_format_asset', 'body_asset', 'call_to_action_asset', 'description_asset', 'image_asset', 'link_url_asset', 'title_asset', 'video_asset']; // TODO move here all live availableBreakdowns (remove from table insights, add via schema)
+export const liveBreakdownsFields = ['ad_format_asset', 'body_asset_id', 'body_asset_text', 'call_to_action_asset_id', 'call_to_action_asset_name', 'description_asset_id', 'description_asset_text', 'image_asset_id', 'image_asset_hash', 'image_asset_name', 'image_asset_url', 'link_url_asset_id', 'link_url_asset_website_url', 'title_asset_id', 'title_asset_text', 'video_asset_id', 'video_asset_video_id', 'video_asset_thumbnail_url', 'video_asset_thumbnail_hash', 'video_asset_video_name', 'video_asset_video_url'];
+export const liveBreakdownsFieldsSemanticType: Dictionary<string> = {
+  image_asset_url: 'IMAGE',
+  link_url_asset_website_url: 'URL',
+  video_asset_thumbnail_url: 'IMAGE'
+};
+
 export const siteSourceName: Dictionary<string> = {
   facebook: 'fb',
   instagram: 'ig',

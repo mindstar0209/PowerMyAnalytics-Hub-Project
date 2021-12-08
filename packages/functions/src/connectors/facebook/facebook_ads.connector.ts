@@ -4,7 +4,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '@pma/shared/lib/utils/date/date';
 import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -70,7 +70,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     insights: Infinity
   };
 
-  // TODO join creatives and images
   tablesJoin = {
     campaign_insights: {
       campaigns: {
@@ -348,6 +347,23 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       });
     }
 
+    // add Live Breakdowns to schema
+    liveBreakdownsFields.forEach(breakdown => {
+      schema.push({
+        name: breakdown,
+        requestColumn: breakdown,
+        tables: attributionTables,
+        label: readableName(breakdown),
+        description: `Breakdown by ${readableName(breakdown)}.`,
+        dataType: 'STRING',
+        live: true,
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: (liveBreakdownsFieldsSemanticType[breakdown] || 'TEXT') as any
+        }
+      });
+    });
+
     // Add extraction formulas
     for (const extract of extractFormulas) {
       // Super complex formula:
@@ -601,7 +617,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
         fields = subsetFields(insightsFields, config.fields);
 
-        const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)) : [];
+        const fieldsLiveBreakdowns = subsetFields(liveBreakdowns, config.fields);
+        const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)).concat(fieldsLiveBreakdowns) : [];
         // Breakdown constraint.
         if (breakdowns.indexOf('platform_position') > -1 && breakdowns.indexOf('publisher_platform') === -1) {
           breakdowns.push('publisher_platform');

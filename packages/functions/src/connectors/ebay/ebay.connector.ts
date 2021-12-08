@@ -128,7 +128,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         });
         report.forEach(item => delete item.lineItems);
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, 'America/Los_Angeles');
       case 'profiles':
         req = await this.provider.request('sell/analytics/v1/seller_standards_profile', account.token, config.type);
         res = req.data;

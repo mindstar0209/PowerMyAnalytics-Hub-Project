@@ -419,7 +419,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
   }
 
-  getLabels(labelsLevel: [], labelsResources: Dictionary<string>) {
+  buildLabels(labelsLevel: [], labelsResources: Dictionary<string>) {
     const labels: Dictionary = {};
     labelsLevel.forEach((label: string, i) => {
       labels[i] = labelsResources[(label.split('/')[3])];
@@ -528,7 +528,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           budget: datum.campaignBudget ? (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000 : null,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
           targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null,
-          label: datum.campaign.labels ? this.getLabels(datum.campaign.labels, labelsResources) : null
+          label: datum.campaign.labels ? this.buildLabels(datum.campaign.labels, labelsResources) : null
         }));
         return new DataResponse(report, req.extras);
 
@@ -543,7 +543,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           adRotationMode: datum.adGroup.adRotationMode,
           adgroup_status: datum.adGroup.status,
           adgroup_type: datum.adGroup.type,
-          label: datum.adGroup.labels ? this.getLabels(datum.adGroup.labels, labelsResources) : null
+          label: datum.adGroup.labels ? this.buildLabels(datum.adGroup.labels, labelsResources) : null
         }));
 
         return new DataResponse(report, req.extras);
@@ -574,7 +574,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             adStrength: datum.adGroupAd.adStrength,
             finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
             displayUrl: datum.adGroupAd.ad.displayUrl,
-            label: datum.adGroupAd.labels ? this.getLabels(datum.adGroupAd.labels, labelsResources) : null
+            label: datum.adGroupAd.labels ? this.buildLabels(datum.adGroupAd.labels, labelsResources) : null
           };
 
           this.utmUpdate(adData, adData.finalUrl);

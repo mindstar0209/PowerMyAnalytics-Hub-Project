@@ -3,3 +3,5 @@ node_modules
 *.csv
 .firebase/
 .yarn/cache
+.pnp.loader.mjs
+.pnp.cjs

@@ -4232,6 +4232,7 @@ __metadata:
   resolution: "@pma-functions/root@workspace:packages/functions-v4"
   dependencies:
     "@pma-functions/templates": "workspace:*"
+    "@rxdi/firelink": ^0.7.58
     "@types/jest": ^27.0.2
     "@typescript-eslint/eslint-plugin": ^4.33.0
     "@typescript-eslint/parser": ^4.33.0
@@ -4575,6 +4576,15 @@ __metadata:
   version: 1.1.0
   resolution: "@protobufjs/utf8@npm:1.1.0"
   checksum: f9bf3163d13aaa3b6f5e6fbf37a116e094ea021c0e1f2a7ccd0e12a29e2ce08dafba4e8b36e13f8ed7397e1591610ce880ed1289af4d66cf4ace8a36a9557278
+  languageName: node
+  linkType: hard
+
+"@rxdi/firelink@npm:^0.7.58":
+  version: 0.7.58
+  resolution: "@rxdi/firelink@npm:0.7.58"
+  bin:
+    firelink: dist/main.js
+  checksum: 073e5ade69ca3ba9085205128b5780e5bfa0c5b243f6a3ddc4e7943987f4e3cf1301190caed85301e276ea10fd4141374e253e39c8597b312e974ea9d4c0e1a5
   languageName: node
   linkType: hard
 

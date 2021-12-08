@@ -7,7 +7,7 @@
     "build:watch": "tsc -b --watch",
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore",
-    "deploy": "firebase --project=power-my-analytics deploy --only=functions:templates"
+    "deploy": "firelink --project=power-my-analytics deploy --only=functions:templates"
   },
   "engines": {
     "node": "16",
@@ -23,6 +23,7 @@
     "@pma-functions/templates": "workspace:*"
   },
   "devDependencies": {
+    "@rxdi/firelink": "^0.7.58",
     "@types/jest": "^27.0.2",
     "@typescript-eslint/eslint-plugin": "^4.33.0",
     "@typescript-eslint/parser": "^4.33.0",

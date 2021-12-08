@@ -6,7 +6,7 @@
   },
   "workspaces": {
     "packages": [
-      "packages/*",
+      "packages/**/*",
       "packages/functions-v4/packages/**"
     ]
   },
@@ -14,8 +14,8 @@
     "node": "16",
     "npm": "8"
   },
-  "packageManager": "yarn@3.1.0",
   "devDependencies": {
     "typescript": "4.5.2"
-  }
+  },
+  "version": "0.0.0"
 }

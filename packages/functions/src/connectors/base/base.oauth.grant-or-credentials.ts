@@ -1,5 +1,5 @@
 import {ProviderAccountDocument} from './account.document';
-import {OAUTH_TYPES} from '@pma/shared/lib/interfaces/oauth';
+import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {GrantAuthenticationConfig} from './base.oauth.grant';
 import {ConnectorTwoStepOAuthProvider} from './base.oauth.two-step';
 import * as express from 'express';

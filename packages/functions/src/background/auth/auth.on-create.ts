@@ -3,7 +3,7 @@ import {UserRecord} from 'firebase-functions/lib/providers/auth';
 import {admin} from '../../firebase';
 import {UsersService} from '../../services/users.service';
 import fetch from 'node-fetch';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {events} from '../../services/events/events';
 import {InvitationsService} from '../../services/invitations.service';
 import {organizationsService} from '../../services';

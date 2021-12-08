@@ -1,13 +1,13 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {DataResponse} from '../base/data-response/data-response';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Request} from 'express';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {CampaignMonitorAccount, CampaignMonitorOAuthProvider} from './campaignmonitor.oauth';
-import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {CampaignMonitorDimensionsReports} from './campaignmonitor.config';
 import {accountsService} from '../../services';
 

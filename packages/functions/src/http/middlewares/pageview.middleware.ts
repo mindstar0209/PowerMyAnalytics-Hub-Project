@@ -1,6 +1,6 @@
 import {RequestHandler} from 'express';
 import {Analytics} from '../../utils/ga/ga';
-import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {OrganizationDocument} from '@pma/shared/types/organization';
 
 /**
  * Track virtual Pageviews

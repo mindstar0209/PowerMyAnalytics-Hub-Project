@@ -2,7 +2,7 @@ import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig} from './shopify.config';
 import {GraphQLClient} from 'graphql-request';
 import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';

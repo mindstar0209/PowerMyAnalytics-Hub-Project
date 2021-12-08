@@ -1,12 +1,12 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth';
 import {pick} from 'lodash';
-import {ConfigItem} from '@pma/shared/lib/types/connector';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {ReportFilters} from '../base/report/base.report';
 import {wooCommerceOrderStatuses} from './woocommerce.config';
-import {readableName} from '@pma/shared/lib/utils/snake-to-camel/readable-name';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 
 type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'customers' | 'inventory';
 

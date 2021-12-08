@@ -1,7 +1,7 @@
 import {admin} from '../../firebase';
 import {OrganizationsService} from '../organizations/organizations.service';
-import {UserRole} from '@pma/shared/lib/types/user';
-import {InvitationNotificationDocument, NotificationType} from '@pma/shared/lib/types/notification';
+import {UserRole} from '@pma/shared/types/user';
+import {InvitationNotificationDocument, NotificationType} from '@pma/shared/types/notification';
 import {UsersService} from '../users.service';
 
 export class NotificationsService {

@@ -1,5 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {PinterestAdsType} from './pinterest_ads.connector';
 
 export interface PinterestAuthenticationConfig extends GrantAuthenticationConfig {

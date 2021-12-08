@@ -1,6 +1,6 @@
 import {admin} from '../firebase';
 import {LogsService} from './logs/logs.service';
-import {UserRole} from '../../../shared/types/user';
+import {UserRole} from '@pma/shared/types/user';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
 import {emailsService, notificationsService} from './index';
 

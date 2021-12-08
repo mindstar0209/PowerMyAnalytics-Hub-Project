@@ -2,7 +2,7 @@ import {admin} from '../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {LogsService} from './logs/logs.service';
 import {organizationsService} from './index';
-import {OrganizationDocument} from '../../../shared/types/organization';
+import {OrganizationDocument} from '@pma/shared/types/organization';
 
 export class SheetsService {
   /**

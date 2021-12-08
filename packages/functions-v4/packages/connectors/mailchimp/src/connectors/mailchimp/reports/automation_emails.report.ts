@@ -1,8 +1,8 @@
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {MailchimpAuth} from '../../../auth/mailchimp.auth';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {ReportDataConfig} from '@pma/functions/lib/src/connectors/base/base.connector';
+import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
 import {MailchimpAccount} from '../../../mailchimp.account';
 
 interface MailchimpAutomationEmailsReportConfig extends ReportDataConfig {

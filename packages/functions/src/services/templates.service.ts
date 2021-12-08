@@ -1,6 +1,6 @@
 import {admin} from '../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
-import {TemplateModel} from '../../../shared/types/template';
+import {TemplateModel} from '@pma/shared/types/template';
 
 export class TemplatesService {
   /**

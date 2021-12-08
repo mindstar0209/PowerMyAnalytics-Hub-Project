@@ -1,7 +1,7 @@
 import {Token} from 'simple-oauth2';
-import {admin} from '@pma-functions/core/lib/src/firebase';
-import {ProviderAccount} from '@pma/shared/lib/types/account';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {admin} from '@pma-functions/core/src/firebase';
+import {ProviderAccount} from '@pma/shared/types/account';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export {Token};
 

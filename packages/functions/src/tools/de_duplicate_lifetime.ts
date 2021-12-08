@@ -1,5 +1,5 @@
 import {ConnectorsList} from '../connectors';
-import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {sql} from '../services';
 
 

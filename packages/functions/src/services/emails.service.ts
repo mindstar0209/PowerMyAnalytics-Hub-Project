@@ -4,8 +4,8 @@ import {cloneDeep} from 'lodash';
 import {AccountsService} from './accounts.service';
 import {OrganizationsService} from './organizations/organizations.service';
 import {UsersService} from './users.service';
-import {wait} from '@pma/shared/lib/utils/wait/wait';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {wait} from '@pma/shared/utils/wait/wait';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {NotificationsService} from './notifications/notifications.service';
 
 const mandrill = require('mandrill-api/mandrill');

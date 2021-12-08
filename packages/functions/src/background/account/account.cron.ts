@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
-import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {OrganizationDocument} from '@pma/shared/types/organization';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService, organizationsService} from '../../services';
 

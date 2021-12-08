@@ -1,8 +1,8 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 type PinterestLifetimeType = 'users' | 'pins' | 'boards';
 

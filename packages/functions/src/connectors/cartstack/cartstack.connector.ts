@@ -1,6 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
-import {toShortISO, yearTime} from '@pma/shared/lib/utils/date/date';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {toShortISO, yearTime} from '@pma/shared/utils/date/date';
 import {DataResponse} from '../base/data-response/data-response';
 import {CartStackAccount, CartStackOAuthProvider} from './cartstack.oauth';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';

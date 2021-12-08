@@ -2,8 +2,8 @@ import {mailchimpApiConfig} from '../config/mailchimp';
 const md5 = require('js-md5');
 import {retry} from '../utils/retry/retry';
 import {SystemLogsService} from './system-logs/system-logs.service';
-import {mysqlDate} from '../../../shared/utils/date/date';
-import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {mysqlDate} from '@pma/shared/utils/date/date';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 const Mailchimp = require('mailchimp-api-v3');
 

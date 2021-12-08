@@ -1,4 +1,4 @@
-import {wait} from '@pma/shared/lib/utils/wait/wait';
+import {wait} from '@pma/shared/utils/wait/wait';
 
 export async function retry(callable: CallableFunction, maxTries = 5, delay = 100) {
   let tries = 0;

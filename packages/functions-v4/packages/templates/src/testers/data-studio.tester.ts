@@ -1,8 +1,8 @@
 import {ScreenshotError, TemplateTester} from './base.tester';
-import {Template} from '@pma/shared/lib/types/template/template.interface';
-import {wait} from '@pma/shared/lib/utils/wait/wait';
+import {Template} from '@pma/shared/types/template/template.interface';
+import {wait} from '@pma/shared/utils/wait/wait';
 import {BoundingBox, ElementHandle, Page, Viewport} from 'puppeteer';
-import {Task} from '@pma-functions/core/lib/src/scheduler/scheduler';
+import {Task} from '@pma-functions/core/src/scheduler/scheduler';
 
 const DATA_STUDIO_REPORT = 'https://datastudio.google.com/u/0/reporting/';
 

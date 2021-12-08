@@ -8,7 +8,7 @@ import {LinkedInCompaniesSubAccount} from './linkedin.companies.connector';
 import {LinkedInAdsSubAccount} from './linkedin.ads.connector';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {cacheImage} from '../../firebase';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface LinkedInAccount extends ProviderAccountDocument {
   accounts?: LinkedInAdsSubAccount[];

@@ -1,11 +1,11 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {QuoraAccount, QuoraOAuthProvider} from './quora.oauth';
-import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {quoraConversionTypes, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';

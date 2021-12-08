@@ -1,18 +1,18 @@
 import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
-import {toShortISO, weekTime} from '@pma/shared/lib/utils/date/date';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {toShortISO, weekTime} from '@pma/shared/utils/date/date';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {accountsService} from '../../services';
-import {readableName} from '@pma/shared/lib/utils/snake-to-camel/readable-name';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ProviderAccountDocument} from '../base/account.document';
 
 export interface FacebookAdAccount {

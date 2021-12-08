@@ -2,7 +2,7 @@ import {check} from 'express-validator';
 import {organizationMiddleware, organizationMiddlewareNoSubscriptionCheck, permissionMiddleware} from '../middlewares/organization.middleware';
 import {accountMiddleware} from '../middlewares/account.middleware';
 import {adminMiddleware} from '../middlewares/admin.middleware';
-import {UserRole} from '@pma/shared/lib/types/user';
+import {UserRole} from '@pma/shared/types/user';
 import {RoleAction} from '../../utils/permission/role';
 
 export class OrganizationsHandlers {

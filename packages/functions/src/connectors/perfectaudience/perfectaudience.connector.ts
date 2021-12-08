@@ -1,13 +1,13 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {PerfectAudienceAccount, PerfectAudienceOAuthProvider} from './perfectaudience.oauth';
 import {Token} from 'simple-oauth2';
 import {CriteoAccount} from '../criteo/criteo.oauth';
-import {ConfigItem} from '@pma/shared/lib/types/connector';
+import {ConfigItem} from '@pma/shared/types/connector';
 import * as url from 'url';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {accountsService} from '../../services';
 
 type PerfectAudienceType = 'campaigns' | 'ads' | 'ad_data';

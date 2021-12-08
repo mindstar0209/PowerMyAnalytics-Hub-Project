@@ -1,8 +1,8 @@
 import {admin} from './firebase';
-import {GoogleAnalyticsImportDocument} from '../../shared/types/import';
+import {GoogleAnalyticsImportDocument} from '@pma/shared/types/import';
 import {GoogleAccount} from './connectors/google/google.oauth';
-import {toShortISO} from '../../shared/utils/date/date';
-import {wait} from '../../shared/utils/wait/wait';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {wait} from '@pma/shared/utils/wait/wait';
 import {GaImportsService} from './services/ga-imports.service';
 import {ConnectorsList, importer} from './connectors';
 import {accountsService} from './services';

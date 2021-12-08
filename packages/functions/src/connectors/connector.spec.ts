@@ -1,11 +1,11 @@
 import {DataConnector} from './base/base.connector';
 import {ProviderAccountDocument} from './base/account.document';
 import * as expect from 'expect';
-import {ConfigItem, SchemaItem} from '../../../shared/types/connector';
-import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {calcFormula} from '../utils/sum-objects/sum-objects';
-import {DateRange} from '../../../shared/interfaces/date-range';
-import {toShortISO} from '../../../shared/utils/date/date';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {accountsService, sql} from '../services';
 import {flatArrayList} from '../utils/flat-array/flat-array';
 

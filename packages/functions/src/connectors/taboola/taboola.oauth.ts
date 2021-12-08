@@ -2,11 +2,11 @@ import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {TaboolaAuthenticationConfig, taboolaAuthenticationConfig} from './taboola.config';
 import {UnrecoverableError} from '../../utils/errors/errors';
-import {ConfigItem} from '@pma/shared/lib/types/connector';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {ConfigItem} from '@pma/shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface TaboolaAccount extends ProviderAccountDocument {
   accounts?: Dictionary<string>;

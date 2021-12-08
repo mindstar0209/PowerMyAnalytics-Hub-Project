@@ -1,7 +1,7 @@
 import {BoundingBox, Browser, ElementHandle, JSHandle, launch, Page} from 'puppeteer';
-import {defaultBucket} from '@pma-functions/core/lib/src/firebase';
-import {Template} from '@pma/shared/lib/types/template/template.interface';
-import {Task} from '@pma-functions/core/lib/src/scheduler/scheduler';
+import {defaultBucket} from '@pma-functions/core/src/firebase';
+import {Template} from '@pma/shared/types/template/template.interface';
+import {Task} from '@pma-functions/core/src/scheduler/scheduler';
 
 export class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {

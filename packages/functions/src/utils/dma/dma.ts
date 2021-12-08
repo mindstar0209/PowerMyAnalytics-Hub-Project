@@ -1,5 +1,5 @@
 import * as DMA_CODES from './codes.json';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 
 export function dmaName2Code(name: string): number {

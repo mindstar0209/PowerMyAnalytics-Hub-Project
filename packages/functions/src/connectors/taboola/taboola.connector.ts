@@ -1,11 +1,11 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TaboolaAccount, TaboolaOAuthProvider} from './taboola.oauth';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {taboolaBreakdowns} from './taboola.config';
 import * as url from 'url';
 import {Request} from 'express';

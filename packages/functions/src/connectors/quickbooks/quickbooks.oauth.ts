@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {QuickBooksAuthenticationConfig, quickbooksAuthenticationConfig} from './quickbooks.config';
 import fetch from 'node-fetch';
 // @ts-ignore

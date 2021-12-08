@@ -1,12 +1,12 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {Request} from 'express';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubSpotDefaultProperties, HubSpotForecastCategory, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';

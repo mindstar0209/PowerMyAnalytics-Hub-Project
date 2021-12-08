@@ -1,5 +1,5 @@
 import {admin} from '../firebase';
-import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 const md5 = require('js-md5');
 
 export class TempService {

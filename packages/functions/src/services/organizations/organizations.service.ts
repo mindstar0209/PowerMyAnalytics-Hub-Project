@@ -1,6 +1,6 @@
 import {pick} from 'lodash';
-import {OrganizationBilling, OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection} from '@pma/shared/lib/types/organization';
-import {PublicUserData, UserDocument, UserRole} from '@pma/shared/lib/types/user';
+import {OrganizationBilling, OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection} from '@pma/shared/types/organization';
+import {PublicUserData, UserDocument, UserRole} from '@pma/shared/types/user';
 import {admin} from '../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';
 import {SubscriptionsService} from '../subscriptions/zoho.service';
@@ -8,10 +8,10 @@ import {UsersService} from '../users.service';
 import {generateOrganizationByUser} from './oragnizations.service.utils';
 import {LogsService} from '../logs/logs.service';
 import {NotFoundError} from '../../utils/errors/errors';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SubscriptionsServiceConfig} from '../../config/zoho';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 const periodCodes: ('monthlyCode' | 'yearlyCode')[] = ['monthlyCode', 'yearlyCode'];
 

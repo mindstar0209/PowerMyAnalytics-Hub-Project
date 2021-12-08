@@ -9,7 +9,7 @@ import {BadRequestError, EntityNotFoundError} from '../../utils/errors/errors';
 import {ConnectorsList, tasker} from '../../connectors';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {InitialTask} from '../../background/tasker/tasker';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 const app = express();
 

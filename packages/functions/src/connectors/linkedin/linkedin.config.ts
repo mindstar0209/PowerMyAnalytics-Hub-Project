@@ -1,5 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary, TypedDictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {LinkedInAdsType} from './linkedin.ads.connector';
 
 export interface LinkedInAuthenticationConfig extends GrantAuthenticationConfig {

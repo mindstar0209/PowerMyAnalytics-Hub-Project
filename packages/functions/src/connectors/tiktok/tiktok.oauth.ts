@@ -4,7 +4,7 @@ import {tiktokAuthenticationConfig, TikTokAuthenticationConfig} from './tiktok.c
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as oauth2 from 'simple-oauth2';
-import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {TikTokSubAccount} from './tiktok.connector';
 
 export interface TikTokAccount extends ProviderAccountDocument {

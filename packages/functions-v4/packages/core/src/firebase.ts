@@ -1,7 +1,7 @@
 import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {overrideConsoleWithLogger} from './firebase-utils/logger/logger';
-import { Bucket } from '@google-cloud/storage';
+import {Bucket} from '@google-cloud/storage';
 
 const PROJECT_ID = 'power-my-analytics';
 
@@ -12,11 +12,13 @@ if (process.env.NODE_ENV === 'production') {
   overrideConsoleWithLogger();
 }
 
-admin.initializeApp({
-  projectId: PROJECT_ID,
-  databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
-  storageBucket: `${PROJECT_ID}.appspot.com`
-});
+if (admin.apps.length === 0) {
+  admin.initializeApp({
+    projectId: PROJECT_ID,
+    databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
+    storageBucket: `${PROJECT_ID}.appspot.com`
+  });
+}
 
 console.log('THIS SHOULDN\'T RUN DURING TESTING');
 

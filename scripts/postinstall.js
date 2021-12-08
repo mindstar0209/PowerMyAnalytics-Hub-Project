@@ -12,7 +12,7 @@ fs.readFile(f, 'utf8', function (err, data) {
     return console.log(err);
   }
 
-  var result = data.replace('export default function stringify', 'export function stringify');
+  const result = data.replace('export default function stringify', 'export function stringify');
 
   fs.writeFile(f, result, 'utf8', function (err) {
     if (err) {

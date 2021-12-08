@@ -1,6 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {DataResponse} from '../base/data-response/data-response';
 import {ShareASaleAccount, ShareASaleOAuthProvider} from './shareasale.oauth';
 const moment = require('moment-timezone');

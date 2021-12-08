@@ -2,8 +2,8 @@ import {admin} from '../firebase';
 import {OrganizationsService} from './organizations/organizations.service';
 import {Token} from 'simple-oauth2';
 import {LogsService} from './logs/logs.service';
-import {ProviderAccount} from '../../../shared/types/account';
-import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {ProviderAccount} from '@pma/shared/types/account';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ProviderAccountDocument} from '../connectors/base/account.document';
 
 export class AccountsService {

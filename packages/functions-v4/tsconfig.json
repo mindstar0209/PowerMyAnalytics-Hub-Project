@@ -1,44 +1,52 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "module": "commonjs",
-    "noImplicitReturns": true,
-    "noUnusedLocals": true,
-    "skipLibCheck": true,
-    "outDir": "lib",
-    "sourceMap": true,
-    "strict": true,
-    "target": "es2017",
-    "resolveJsonModule": true,
-    "useUnknownInCatchVariables": false
+    "paths": {
+      "@pma/functions": [
+        "../functions/src/index.ts"
+      ],
+      "@pma/functions/*": [
+        "../functions/*"
+      ],
+      "@pma-functions/core": [
+        "./packages/core/src/index.ts"
+      ],
+      "@pma-functions/core/*": [
+        "./packages/core/*"
+      ],
+      "@pma-functions/templates": [
+        "./packages/templates/src/index.ts"
+      ],
+      "@pma-functions/templates/*": [
+        "./packages/templates/*"
+      ],
+      "@pma/shared": [
+        "../shared/src/index.ts"
+      ],
+      "@pma/shared/*": [
+        "../shared/*"
+      ]
+    }
   },
-  "compileOnSave": true,
   "include": [
     "src/**/*",
-    "src/**/*.json"
+    "src/**/*.json",
+    "../functions/**/*",
+    "../functions/**/*.json",
+    "./packages/core/**/*",
+    "./packages/core/**/*.json",
+    "./packages/templates/**/*",
+    "./packages/templates/**/*.json",
+    "../shared/**/*",
+    "../shared/**/*.json"
   ],
   "exclude": [
     "**/package.json",
     "**/*.spec.ts",
-    "**/node_modules"
-  ],
-  "references": [
-    {
-      "path": "packages/core"
-    },
-    {
-      "path": "packages/templates"
-    },
-    {
-      "path": "../shared"
-    },
-    {
-      "path": "../functions"
-    }
-  ],
-  "files": [
-    "packages/core/src/http.type.d.ts"
-  ],
-  "types": [
-    "packages/core/src/http.type.d.ts"
+    "**/node_modules",
+    "../functions/**/*.spec.ts",
+    "./packages/core/**/*.spec.ts",
+    "./packages/templates/**/*.spec.ts",
+    "../shared/**/*.spec.ts"
   ]
 }

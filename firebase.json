@@ -8,10 +8,11 @@
   },
   "functions": {
     "predeploy": [
-      "cd packages/functions && yarn run lint",
-      "cd packages/functions && yarn run build"
+      "cd packages/functions-v4 && yarn run unlink",
+      "cd packages/functions-v4 && yarn run lint",
+      "cd packages/functions-v4 && yarn run build"
     ],
-    "source": "packages/functions"
+    "source": "packages/functions-v4"
   },
   "hosting": {
     "public": "packages/website/dist",

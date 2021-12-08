@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {credentialsInputAuthenticationConfig, CredentialsInputAuthenticationConfig} from './credentials.config';
 
 export type CredentialsInputAccount = ProviderAccountDocument;

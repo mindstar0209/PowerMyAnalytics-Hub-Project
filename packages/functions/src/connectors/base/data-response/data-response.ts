@@ -1,5 +1,5 @@
 const moment = require('moment-timezone');
-import {dayTime} from '../../../../../shared/utils/date/date';
+import {dayTime} from '@pma/shared/utils/date/date';
 import {isIterable, mapGenerator} from '../../../utils/flat-array/flat-array';
 
 export type ComplexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;

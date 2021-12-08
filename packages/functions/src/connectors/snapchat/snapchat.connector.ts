@@ -1,9 +1,9 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 const moment = require('moment-timezone');
@@ -11,7 +11,7 @@ import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {attributionWindows, breakdownLevel, conversionTypeOptions, snapchatAccountReportTypes, snapchatAdditionalMetrics, snapchatAttributionReportTypes, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {accountsService} from '../../services';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 

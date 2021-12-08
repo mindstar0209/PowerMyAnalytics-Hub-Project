@@ -1,5 +1,5 @@
 import {admin} from '../firebase';
-import {GoogleAnalyticsImportDocument} from '../../../shared/types/import';
+import {GoogleAnalyticsImportDocument} from '@pma/shared/types/import';
 import {LogsService} from './logs/logs.service';
 
 export class GaImportsService {

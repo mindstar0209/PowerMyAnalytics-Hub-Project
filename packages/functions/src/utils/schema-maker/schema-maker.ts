@@ -1,10 +1,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import {readableName} from '@pma/shared/lib/utils/snake-to-camel/readable-name';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {admin} from '../../firebase';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
-import {SchemaItem} from '@pma/shared/lib/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {SchemaItem} from '@pma/shared/types/connector';
 import {cachedMethod} from '../cached-method/cached-method';
 import {isEqual} from 'lodash';
 import {sql} from '../../services';

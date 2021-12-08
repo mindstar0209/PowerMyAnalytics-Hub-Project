@@ -3,12 +3,12 @@ import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {outbrainAuthenticationConfig, OutbrainAuthenticationConfig} from './outbrain.config';
-import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {base64encode} from '../../utils/base64/base64';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {OutbrainSubAccount} from './outbrain.connector';
-import {dayTime} from '@pma/shared/lib/utils/date/date';
+import {dayTime} from '@pma/shared/utils/date/date';
 import {AuthorizationError, TooManyRequestsError} from '../../utils/errors/errors';
 
 export interface OutbrainAccount extends ProviderAccountDocument {

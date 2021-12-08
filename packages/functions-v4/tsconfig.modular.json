@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.modular.json",
+  "compilerOptions": {
+    "composite": true
+  },
+  "references": [
+    {
+      "path": "./packages/templates"
+    }
+  ]
+}

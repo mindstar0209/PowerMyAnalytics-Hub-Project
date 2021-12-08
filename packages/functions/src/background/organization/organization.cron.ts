@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
-import {OrganizationDocument, SubscriptionPlan} from '@pma/shared/lib/types/organization';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {OrganizationDocument, SubscriptionPlan} from '@pma/shared/types/organization';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {emailsService, notificationsService, organizationsService, subscriptionService} from '../../services';
 
 export async function organizationCron() {

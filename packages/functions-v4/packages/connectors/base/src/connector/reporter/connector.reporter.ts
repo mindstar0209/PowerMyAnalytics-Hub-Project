@@ -1,17 +1,17 @@
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorReport} from '../report/connector.report';
-import {SchemaItem} from '@pma/shared/lib/types/connector';
-import {SystemLogEntry, SystemLogsService} from '@pma/functions/lib/src/services/system-logs/system-logs.service';
-import {dayTime, mysqlDate, toShortISO} from '@pma/shared/lib/utils/date/date';
+import {SchemaItem} from '@pma/shared/types/connector';
+import {SystemLogEntry, SystemLogsService} from '@pma/functions/src/services/system-logs/system-logs.service';
+import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
-import {accountsService, organizationsService, sql} from '@pma/functions/lib/src/services';
-import {SQLDatabaseService} from '@pma/functions/lib/src/services/sql-database/sql-database.service';
-import {BadRequestError} from '@pma/functions/lib/src/utils/errors/errors';
-import {intersect} from '@pma/functions/lib/src/utils/intersect/intersect';
-import {ReportDataConfig} from '@pma/functions/lib/src/connectors/base/base.connector';
+import {accountsService, organizationsService, sql} from '@pma/functions/src/services';
+import {SQLDatabaseService} from '@pma/functions/src/services/sql-database/sql-database.service';
+import {BadRequestError} from '@pma/functions/src/utils/errors/errors';
+import {intersect} from '@pma/functions/src/utils/intersect/intersect';
+import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
 import {ReportQuery} from './connector.reporter.query';
-import {ServerError} from '@pma-functions/core/lib/src/errors';
+import {ServerError} from '@pma-functions/core/src/errors';
 import {cloneDeep} from 'lodash';
 import express = require('express');
 

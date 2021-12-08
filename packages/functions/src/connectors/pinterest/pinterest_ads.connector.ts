@@ -1,21 +1,21 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {Request} from 'express';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {pinterestAdsAnalyticsActions, pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsAttributionWindows, pinterestAdsConversionTimeOptions, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
 import * as url from 'url';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
 import fetch from 'node-fetch';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {accountsService} from '../../services';
-import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 
 export type PinterestAdsType = 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
 export const pinterestAdsAccountReportTypes: PinterestAdsType[] = ['campaigns', 'ad_groups', 'ads'];

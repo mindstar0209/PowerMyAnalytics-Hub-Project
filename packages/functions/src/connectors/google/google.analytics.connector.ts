@@ -1,14 +1,14 @@
 import {GoogleAPIClient} from './google.helper';
 import {GoogleAnalyticsFields, GoogleAnalyticsMCFFields, GoogleAnalyticsRateMetrics, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '@pma/shared/lib/types/connector';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {accountsService} from '../../services';
 

@@ -5,9 +5,9 @@ import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetail
 import {walmartAuthenticationConfig, WalmartAuthenticationConfig, walmartScopes} from './walmart.config';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {base64encode} from '../../utils/base64/base64';
-import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
-import {ConfigItem} from '@pma/shared/lib/types/connector';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {v4 as uuid} from 'uuid';
 import {AuthorizationError} from '../../utils/errors/errors';

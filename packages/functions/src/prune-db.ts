@@ -1,4 +1,4 @@
-import {monthTime, toShortISO} from '../../shared/utils/date/date';
+import {monthTime, toShortISO} from '@pma/shared/utils/date/date';
 import {ConnectorsList} from './connectors';
 import {sql} from './services';
 

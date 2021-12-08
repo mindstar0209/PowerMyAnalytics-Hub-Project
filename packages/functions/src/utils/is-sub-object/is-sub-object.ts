@@ -1,4 +1,4 @@
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export function isSubObject(sub: Dictionary, obj: Dictionary) {
   let is = true;

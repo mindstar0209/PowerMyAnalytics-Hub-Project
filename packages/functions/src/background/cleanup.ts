@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import {dayTime} from '../../../shared/utils/date/date';
+import {dayTime} from '@pma/shared/utils/date/date';
 import {admin, tasksBucket} from '../firebase';
 
 

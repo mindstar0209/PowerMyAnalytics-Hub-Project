@@ -1,8 +1,8 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {QuickBooksAccount, QuickBooksOAuthProvider} from './quickbooks.oauth';
 const md5 = require('js-md5');
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 const moment = require('moment-timezone');
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {DataResponse} from '../base/data-response/data-response';

@@ -7,7 +7,7 @@ import {CampaignMonitorSubAccount} from './campaignmonitor.connector';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {ConnectorGrantOrCredentialsOAuthProvider} from '../base/base.oauth.grant-or-credentials';
-import {GRANT_TYPE} from '@pma/shared/lib/interfaces/oauth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {base64encode} from '../../utils/base64/base64';
 const md5 = require('js-md5');
 

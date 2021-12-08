@@ -1,13 +1,13 @@
 import {DataConnector} from './base.connector';
 import {BoundingBox, Browser, ElementHandle, JSHandle, launch, Page, Viewport} from 'puppeteer';
-import {wait} from '@pma/shared/lib/utils/wait/wait';
+import {wait} from '@pma/shared/utils/wait/wait';
 import {admin, defaultBucket, environment, Environment} from '../../firebase';
 import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {LogsService} from '../../services/logs/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
 import {notificationsService} from '../../services';
-import {TemplateModel} from '@pma/shared/lib/types/template';
+import {TemplateModel} from '@pma/shared/types/template';
 
 class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {

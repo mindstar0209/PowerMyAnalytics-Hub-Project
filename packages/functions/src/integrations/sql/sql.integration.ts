@@ -2,9 +2,9 @@ import {InitialTask, Task, TaskManager} from '../../background/tasker/tasker';
 import {admin} from '../../firebase';
 import mysqldump from 'mysqldump';
 import {DatabaseServiceConfig} from '../../config/sql-database';
-import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {OrganizationDocument} from '@pma/shared/types/organization';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {organizationsService, sql} from '../../services';
 
 export class SQLIntegration implements TaskManager {

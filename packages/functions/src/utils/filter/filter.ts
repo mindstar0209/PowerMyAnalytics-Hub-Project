@@ -1,4 +1,4 @@
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 export function applyFilters(data: any[], filters: any, isDimensions: boolean): any[] {
   // Filter data on dimensions or metrics

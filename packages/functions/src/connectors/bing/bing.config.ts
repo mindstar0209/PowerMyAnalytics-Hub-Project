@@ -1,5 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary, TypedDictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {BingType} from './bing.connector';
 
 export interface BingAuthenticationConfig extends GrantAuthenticationConfig {

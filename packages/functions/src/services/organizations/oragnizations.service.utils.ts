@@ -1,6 +1,6 @@
 import {UserRecord} from 'firebase-functions/lib/providers/auth';
-import {OrganizationModel, OrganizationModelConnection} from '@pma/shared/lib/types/organization';
-import {UserRole} from '@pma/shared/lib/types/user';
+import {OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
+import {UserRole} from '@pma/shared/types/user';
 
 export function generateOrganizationByUser(user: UserRecord): Partial<OrganizationModel> {
   return {

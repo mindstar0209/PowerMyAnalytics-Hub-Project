@@ -1,11 +1,11 @@
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
-import {toShortISO, yearTime} from '@pma/shared/lib/utils/date/date';
-import {ConfigItem} from '@pma/shared/lib/types/connector';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {toShortISO, yearTime} from '@pma/shared/utils/date/date';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {mailchimpListRates} from './mailchimp.config';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 
 interface MailchimpEntity {

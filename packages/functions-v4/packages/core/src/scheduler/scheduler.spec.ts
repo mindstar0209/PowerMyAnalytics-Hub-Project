@@ -1,7 +1,7 @@
 import {Job, Scheduler, Task} from './scheduler';
 import firebase from 'firebase/compat';
 import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
-import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
 

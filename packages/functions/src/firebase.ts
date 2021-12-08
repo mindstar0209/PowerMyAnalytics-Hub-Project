@@ -2,7 +2,7 @@ import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {ServerError} from './utils/errors/errors';
 import fetch from 'node-fetch';
-import { Bucket } from '@google-cloud/storage';
+import {Bucket} from '@google-cloud/storage';
 
 // Setup new log
 if (process.env.NODE_ENV === 'production') {
@@ -24,11 +24,13 @@ export enum Environment {production, staging}
 
 export const environment: Environment = projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
 
-admin.initializeApp({
-  projectId,
-  databaseURL: `https://${projectId}.firebaseio.com`,
-  storageBucket: `${projectId}.appspot.com`
-});
+if (admin.apps.length === 0) {
+  admin.initializeApp({
+    projectId,
+    databaseURL: `https://${projectId}.firebaseio.com`,
+    storageBucket: `${projectId}.appspot.com`
+  });
+}
 
 
 const config = functions.config();
@@ -54,7 +56,7 @@ const tasksBucketName = getConfigParameter('storage.tasks_bucket');
 
 export const tasksBucket: Bucket = admin.storage().bucket(tasksBucketName);
 export const assetsCacheBucket: Bucket = admin.storage().bucket('power-my-analytics-cache');
-export const defaultBucket:Bucket = admin.storage().bucket();
+export const defaultBucket: Bucket = admin.storage().bucket();
 
 export const functionsURL = process.env.NODE_ENV === 'production' ?
   `https://us-central1-${projectId}.cloudfunctions.net/` :

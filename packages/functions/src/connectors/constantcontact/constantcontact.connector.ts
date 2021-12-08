@@ -1,11 +1,11 @@
 import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
-import {ConfigItem} from '@pma/shared/lib/types/connector';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
 import {Token} from 'simple-oauth2';
 import {Task} from '../../background/tasker/tasker';
-import {toShortISO, yearTime} from '@pma/shared/lib/utils/date/date';
+import {toShortISO, yearTime} from '@pma/shared/utils/date/date';
 import {accountsService} from '../../services';
 
 type ConstantContactType = 'campaigns' | 'lists';

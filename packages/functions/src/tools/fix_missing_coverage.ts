@@ -1,9 +1,9 @@
 import {sql} from '../services';
 import {DataConnector} from '../connectors/base/base.connector';
 import {ProviderAccountDocument} from '../connectors/base/account.document';
-import {dayTime, toShortISO} from '../../../shared/utils/date/date';
-import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
-import {DateRange} from '../../../shared/interfaces/date-range';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 
 // Get all dates between two dates

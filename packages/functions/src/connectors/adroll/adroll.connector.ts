@@ -1,9 +1,9 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
-import {ConfigItem, SchemaItem} from '@pma/shared/lib/types/connector';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {AdRollAccount, AdRollOAuthProvider} from './adroll.oauth';
 import * as url from 'url';

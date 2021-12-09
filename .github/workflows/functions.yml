@@ -48,6 +48,10 @@ jobs:
           name: build-lib
           path: packages/functions/lib
 
+      - name: Install madge
+        working-directory: packages/functions
+        run: yarn add madge
+
       - name: Run madge
         working-directory: packages/functions
         run: yarn run test:circular

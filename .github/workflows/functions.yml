@@ -70,28 +70,28 @@ jobs:
         env:
           GCLOUD_PROJECT: power-my-analytics
 
-#  functions-tests-connectors:
-#    name: Connectors Tests
-#    runs-on: ubuntu-latest
-#    needs: functions-build
-#    steps:
-#      - uses: actions/checkout@v2
-#
-#      - name: Install Dependencies
-#        run: npx lerna bootstrap
-#
-#      - name: Save service account to file
-#        run: 'echo "$firebaseServiceAccount" > /tmp/service-account.json'
-#        shell: bash
-#        env:
-#          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_POWER_MY_ANALYTICS }}'
-#
-#      - name: Run static tests
-#        working-directory: packages/functions
-#        run: yarn run test:connectors
-#        env:
-#          GCLOUD_PROJECT: power-my-analytics
-#          GOOGLE_APPLICATION_CREDENTIALS: /tmp/service-account.json
+  #  functions-tests-connectors:
+  #    name: Connectors Tests
+  #    runs-on: ubuntu-latest
+  #    needs: functions-build
+  #    steps:
+  #      - uses: actions/checkout@v2
+  #
+  #      - name: Install Dependencies
+  #        run: npx lerna bootstrap
+  #
+  #      - name: Save service account to file
+  #        run: 'echo "$firebaseServiceAccount" > /tmp/service-account.json'
+  #        shell: bash
+  #        env:
+  #          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_POWER_MY_ANALYTICS }}'
+  #
+  #      - name: Run static tests
+  #        working-directory: packages/functions
+  #        run: yarn run test:connectors
+  #        env:
+  #          GCLOUD_PROJECT: power-my-analytics
+  #          GOOGLE_APPLICATION_CREDENTIALS: /tmp/service-account.json
 
   functions-lint:
     name: Code Style Analysis

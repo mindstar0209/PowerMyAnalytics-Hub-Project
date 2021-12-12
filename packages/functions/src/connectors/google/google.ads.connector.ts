@@ -420,11 +420,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   buildLabels(labelsLevel: [], labelsResources: Dictionary<string>) {
-    const labels: Dictionary = {};
-    labelsLevel.forEach((label: string, i) => {
-      labels[i] = labelsResources[(label.split('/')[3])];
+    const labels: string[] = [];
+    labelsLevel.forEach((label: string) => {
+      labels.push(labelsResources[(label.split('/')[3])]);
     });
-    return labels;
+    return labels.join(', ');
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
@@ -528,7 +528,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           budget: datum.campaignBudget ? (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000 : null,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
           targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null,
-          label: datum.campaign.labels ? this.buildLabels(datum.campaign.labels, labelsResources) : null
+          labels: datum.campaign.labels ? this.buildLabels(datum.campaign.labels, labelsResources) : null
         }));
         return new DataResponse(report, req.extras);
 
@@ -543,7 +543,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           adRotationMode: datum.adGroup.adRotationMode,
           adgroup_status: datum.adGroup.status,
           adgroup_type: datum.adGroup.type,
-          label: datum.adGroup.labels ? this.buildLabels(datum.adGroup.labels, labelsResources) : null
+          labels: datum.adGroup.labels ? this.buildLabels(datum.adGroup.labels, labelsResources) : null
         }));
 
         return new DataResponse(report, req.extras);
@@ -574,7 +574,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             adStrength: datum.adGroupAd.adStrength,
             finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
             displayUrl: datum.adGroupAd.ad.displayUrl,
-            label: datum.adGroupAd.labels ? this.buildLabels(datum.adGroupAd.labels, labelsResources) : null
+            labels: datum.adGroupAd.labels ? this.buildLabels(datum.adGroupAd.labels, labelsResources) : null
           };
 
           this.utmUpdate(adData, adData.finalUrl);
@@ -708,7 +708,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             adGroupCriterionStatus: datum.adGroupCriterion.status,
             firstPageCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPageCpcMicros / 1000000 : null : null,
             firstPositionCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros / 1000000 : null : null,
-            label: datum.adGroupCriterion.labels ? this.buildLabels(datum.adGroupCriterion.labels, labelsResources) : null
+            labels: datum.adGroupCriterion.labels ? this.buildLabels(datum.adGroupCriterion.labels, labelsResources) : null
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });

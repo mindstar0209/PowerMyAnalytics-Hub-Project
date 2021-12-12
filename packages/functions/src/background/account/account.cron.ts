@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {OrganizationDocument} from '@pma/shared/types/organization';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {accountsService, organizationsService} from '../../services';
 
 export async function accountUsageCron() {

@@ -1,4 +1,4 @@
-import {Dictionary} from 'express-serve-static-core';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 const columnPattern = /^[a-zA-Z0-9_.]*$/;
 

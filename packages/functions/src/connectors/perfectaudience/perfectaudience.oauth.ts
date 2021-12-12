@@ -4,7 +4,7 @@ import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import {perfectAudienceAuthenticationConfig, PerfectAudienceAuthenticationConfig} from './perfectaudience.config';
-import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {decrypt, encrypt} from '../../../../functions-v4/packages/encryption/src/encryption';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DataResponse} from '../base/data-response/data-response';
 import {PerfectAudienceSubAccount} from './perfectaudience.connector';

@@ -2,16 +2,16 @@
   "name": "@pma-functions/root",
   "version": "0.0.0",
   "scripts": {
-    "link": "node link-dependencies.js link",
-    "unlink": "node link-dependencies.js unlink",
-    "----": "",
     "lint": "eslint packages --fix",
     "build": "tsc --build tsconfig.json && tsc-alias -p tsconfig.json",
     "build:watch": "tsc -b --watch & tsc-alias -w",
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore",
     "serve:functions": "firebase --project=power-my-analytics serve --only functions --debug",
-    "deploy": "firebase --project=power-my-analytics deploy --only=functions:templates.stateUpdate"
+    "deploy": "firebase deploy --only=functions:templates.stateUpdate",
+    "----": "",
+    "link": "node link-dependencies.js link",
+    "unlink": "node link-dependencies.js unlink"
   },
   "engines": {
     "node": "16",
@@ -19,7 +19,10 @@
   },
   "main": "lib/functions-v4/src/index.js",
   "dependencies": {
-    "@pma-functions/templates": "workspace:*"
+    "@pma-functions/core": "file:./packages/core",
+    "@pma-functions/database": "file:./packages/database",
+    "@pma-functions/templates": "file:./packages/templates",
+    "@pma/shared": "file:../shared"
   },
   "devDependencies": {
     "@types/jest": "^27.0.2",

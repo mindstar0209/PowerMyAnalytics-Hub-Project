@@ -19,7 +19,7 @@ import {GoogleAnalyticsImportDocument} from '@pma/shared/types/import';
 import {DataImporter} from '../base/base.importer';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as admin from 'firebase-admin';
-import {LogsService} from '../../services/logs/logs.service';
+import {LogsService} from '../../../../functions-v4/packages/core/src/services/logs/logs.service';
 import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';

@@ -1,0 +1,29 @@
+// import {NotificationsService} from './notifications/notifications.service';
+// import {OrganizationsService} from './organizations/organizations.service';
+// import {EmailsService} from './emails.service';
+// import {AccountsService} from './accounts.service';
+// import {SubscriptionsServiceConfig} from '../config/zoho';
+// import {SubscriptionsService} from './subscriptions/zoho.service';
+// import {DatabaseServiceConfig} from '../../../functions-v4/packages/core/src/services/sql-database.config/sql-database';
+//
+// export const subscriptionService = new SubscriptionsService(SubscriptionsServiceConfig);
+// export const notificationsService = new NotificationsService();
+// export const organizationsService = new OrganizationsService();
+// export const emailsService = new EmailsService();
+// export const accountsService = new AccountsService();
+
+
+import {SystemLogsService} from './system-logs/system-logs.service';
+import {DatabaseService} from '@pma-functions/database/src/database.service';
+import {DatabaseServiceConfig} from '@pma-functions/database/src/database.config';
+
+// SQLDatabaseService.init(organizationsService);
+
+export const sql = new DatabaseService(DatabaseServiceConfig);
+SystemLogsService.init(sql);
+
+// subscriptionService.init(organizationsService);
+// notificationsService.init(organizationsService);
+// organizationsService.init(notificationsService, subscriptionService);
+// emailsService.init(notificationsService, organizationsService, accountsService);
+// accountsService.init(organizationsService);

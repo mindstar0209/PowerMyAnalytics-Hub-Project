@@ -14,8 +14,8 @@ import {SubscriptionsService} from '../../../services/subscriptions/zoho.service
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
-import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
+import {DatabaseService} from '../../../../../functions-v4/packages/database/src/sql-database.service';
+import {SystemLogEntry, SystemLogsService} from '../../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {organizationsService, sql} from '../../../services';
 import {applyFilters} from '../../../utils/filter/filter';
 
@@ -65,7 +65,7 @@ export class DataConnectorReport {
   type = '';
   table = '';
   dateColumn!: string;
-  sql!: SQLDatabaseService;
+  sql!: DatabaseService;
 
   account: ProviderAccountDocument = {} as ProviderAccountDocument;
   queries: ReportQuery[] = [];
@@ -163,7 +163,7 @@ export class DataConnectorReport {
 
     // Init SQL database
     const orgSql = this.organization.get('sqlDatabase');
-    this.sql = orgSql ? await SQLDatabaseService.fromOrganizationSQL(orgSql, this.organization.id) : sql;
+    this.sql = orgSql ? await DatabaseService.fromOrganizationSQL(orgSql, this.organization.id) : sql;
 
 
     if (this.type) { // If this report is not just predefined schema fields like subscription ID

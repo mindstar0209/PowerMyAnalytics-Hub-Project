@@ -6,7 +6,7 @@ import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {BadRequestError} from '../../utils/errors/errors';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';

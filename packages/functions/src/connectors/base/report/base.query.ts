@@ -1,4 +1,4 @@
-import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
+import {DatabaseService} from '../../../../../functions-v4/packages/database/src/sql-database.service';
 import {timeSplits} from '../../../utils/cache-live-range/cache-live-range';
 import {DataConnectorReport} from './base.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
@@ -121,7 +121,7 @@ export class ReportQuery {
   }
 
   getMainDataQuery(columns: string[]): CachedDataQuery {
-    const where = SQLDatabaseService.buildWhere(this.query, 'a');
+    const where = DatabaseService.buildWhere(this.query, 'a');
 
     const schemaMap: Dictionary<SchemaItem> = {};
     this.report.fullSchema.forEach(f => schemaMap[String(f.requestColumn)] = f);
@@ -345,8 +345,8 @@ export class ReportQuery {
         const tablesJoin: ExtraTablesJoinContent = this.tablesJoin[t] as ExtraTablesJoinContent;
 
         let where = tablesJoin.canUseQuery ?
-          SQLDatabaseService.buildWhereFromKeys([this.query], table) + additionalDateWhere :
-          SQLDatabaseService.buildWhereFromKeys(joinObjs);
+          DatabaseService.buildWhereFromKeys([this.query], table) + additionalDateWhere :
+          DatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
         if (tablesJoin.filters) {

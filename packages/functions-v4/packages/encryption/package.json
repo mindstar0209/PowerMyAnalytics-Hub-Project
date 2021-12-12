@@ -1,0 +1,19 @@
+{
+  "name": "@pma-functions/encryption",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "lib/src/index.js",
+  "dependencies": {
+    "node-rsa": "^1.1.1"
+  },
+  "peerDependencies": {
+    "@pma-functions/core": "file:../core"
+  },
+  "devDependencies": {
+    "@types/node-rsa": "^1.0.0",
+    "typescript": "^4.5.2"
+  }
+}

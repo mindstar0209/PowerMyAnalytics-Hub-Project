@@ -6,13 +6,9 @@
     "build": "tsc --build tsconfig.json"
   },
   "main": "lib/src/index.js",
-  "functions": {
-    "source": "src"
-  },
   "dependencies": {
-    "@pma-functions/core": "workspace:*",
-    "@pma/functions": "workspace:*",
-    "@pma/shared": "workspace:*",
+    "@pma-functions/core": "file:../core",
+    "@pma/shared": "file:../../../shared",
     "puppeteer": "^11.0.0",
     "uuid": "^8.3.2"
   },

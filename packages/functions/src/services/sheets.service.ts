@@ -1,6 +1,6 @@
 import {admin} from '../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
-import {LogsService} from './logs/logs.service';
+import {LogsService} from '../../../functions-v4/packages/core/src/services/logs/logs.service';
 import {organizationsService} from './index';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 

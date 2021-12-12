@@ -1,5 +1,5 @@
-import {EncryptionKey} from '../../config/encryption';
-import {ServerError} from '../errors/errors';
+import {ServerError} from '@pma-functions/core/src/errors';
+import {EncryptionKey} from './encryption.config';
 
 const NodeRSA = require('node-rsa');
 const rsa = new NodeRSA(EncryptionKey);

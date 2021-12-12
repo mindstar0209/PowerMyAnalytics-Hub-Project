@@ -5,11 +5,11 @@ import {CodedError, TryAgainSoonError, UnrecoverableError} from '../../utils/err
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
-import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
+import {DatabaseService} from '../../../../functions-v4/packages/database/src/sql-database.service';
 import {File} from '@google-cloud/storage/build/src/file';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {mysqlDate} from '@pma/shared/utils/date/date';
-import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
+import {SystemLogEntry} from '../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
 
@@ -92,12 +92,12 @@ export class TaskerSQLDatabase implements TaskManager {
     }
 
     // Connect to custom database if refId is defined
-    let db: SQLDatabaseService = sql;
+    let db: DatabaseService = sql;
     if (task.refId) {
       const organization = await organizationsService.organizationRef(task.refId).get();
       const sqlDatabase = organization.get('sqlDatabase');
       if (sqlDatabase) {
-        db = await SQLDatabaseService.fromOrganizationSQL(sqlDatabase, task.refId);
+        db = await DatabaseService.fromOrganizationSQL(sqlDatabase, task.refId);
       }
     }
 

@@ -2,17 +2,23 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@pma/functions": [
-        "../functions/src/index.ts"
-      ],
-      "@pma/functions/*": [
-        "../functions/*"
-      ],
       "@pma-functions/core": [
         "./packages/core/src/index.ts"
       ],
       "@pma-functions/core/*": [
         "./packages/core/*"
+      ],
+      "@pma-functions/database": [
+        "./packages/database/src/index.ts"
+      ],
+      "@pma-functions/database/*": [
+        "./packages/database/*"
+      ],
+      "@pma-functions/encryption": [
+        "./packages/encryption/src/index.ts"
+      ],
+      "@pma-functions/encryption/*": [
+        "./packages/encryption/*"
       ],
       "@pma-functions/templates": [
         "./packages/templates/src/index.ts"
@@ -31,10 +37,12 @@
   "include": [
     "src/**/*",
     "src/**/*.json",
-    "../functions/**/*",
-    "../functions/**/*.json",
     "./packages/core/**/*",
     "./packages/core/**/*.json",
+    "./packages/database/**/*",
+    "./packages/database/**/*.json",
+    "./packages/encryption/**/*",
+    "./packages/encryption/**/*.json",
     "./packages/templates/**/*",
     "./packages/templates/**/*.json",
     "../shared/**/*",
@@ -44,9 +52,20 @@
     "**/package.json",
     "**/*.spec.ts",
     "**/node_modules",
-    "../functions/**/*.spec.ts",
+    "./packages/core/package.json",
     "./packages/core/**/*.spec.ts",
+    "./packages/core/**/*.extend-spec.ts",
+    "./packages/database/package.json",
+    "./packages/database/**/*.spec.ts",
+    "./packages/database/**/*.extend-spec.ts",
+    "./packages/encryption/package.json",
+    "./packages/encryption/**/*.spec.ts",
+    "./packages/encryption/**/*.extend-spec.ts",
+    "./packages/templates/package.json",
     "./packages/templates/**/*.spec.ts",
-    "../shared/**/*.spec.ts"
+    "./packages/templates/**/*.extend-spec.ts",
+    "../shared/package.json",
+    "../shared/**/*.spec.ts",
+    "../shared/**/*.extend-spec.ts"
   ]
 }

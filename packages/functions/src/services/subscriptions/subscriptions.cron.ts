@@ -2,8 +2,8 @@ import * as functions from 'firebase-functions';
 import {Organization, OrganizationDocument} from '@pma/shared/types/organization';
 import {calculateBilling} from '@pma/shared/utils/billing/billing';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
-import {SystemLogsService} from '../system-logs/system-logs.service';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
+import {SystemLogsService} from '../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {emailsService, notificationsService, organizationsService, subscriptionService} from '../index';
 

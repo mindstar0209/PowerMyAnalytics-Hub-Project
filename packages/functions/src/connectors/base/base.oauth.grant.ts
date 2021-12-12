@@ -15,7 +15,7 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {functionsURL} from '../../firebase';
 import {v4 as uuid} from 'uuid';
-import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {decrypt, encrypt} from '../../../../functions-v4/packages/encryption/src/encryption';
 import {organizationsService} from '../../services';
 import {TempService} from '../../services/temp.service';
 

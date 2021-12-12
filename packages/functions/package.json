@@ -20,7 +20,7 @@
     "deploy": "firebase deploy --except=functions"
   },
   "engines": {
-    "node": "14",
+    "node": "16",
     "npm": "8"
   },
   "main": "lib/functions/src/index.js",
@@ -30,7 +30,7 @@
     "@google-cloud/firestore": "^4.15.1",
     "@google-cloud/logging": "^8.0.8",
     "@google-cloud/storage": "^5.16.0",
-    "@pma/shared": "workspace:*",
+    "@pma/shared": "file:../shared",
     "@types/util.promisify": "^1.0.4",
     "amazon-mws": "0.0.26",
     "amazon-sp-api": "^0.4.0",

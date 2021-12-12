@@ -9,8 +9,7 @@
     "strict": true,
     "target": "es2017",
     "resolveJsonModule": true,
-    "useUnknownInCatchVariables": false,
-    "composite": true
+    "useUnknownInCatchVariables": false
   },
   "compileOnSave": true,
   "include": [
@@ -26,10 +25,5 @@
   ],
   "types": [
     "src/http/type.d.ts"
-  ],
-  "references": [
-    {
-      "path": "../shared"
-    }
   ]
 }

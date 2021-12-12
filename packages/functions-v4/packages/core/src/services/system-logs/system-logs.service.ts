@@ -1,10 +1,10 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {SQLDatabaseService} from '../sql-database/sql-database.service';
+import {DatabaseService} from '@pma-functions/database/src/database.service';
 
 export class SystemLogEntry {
   insertId?: number|string;
 
-  constructor(private sql: SQLDatabaseService, private _table: string) {
+  constructor(private sql: DatabaseService, private _table: string) {
   }
 
   private get table() {
@@ -27,9 +27,9 @@ export class SystemLogEntry {
 }
 
 export class SystemLogsService {
-  private static sql: SQLDatabaseService;
+  private static sql: DatabaseService;
 
-  static init(sql: SQLDatabaseService) {
+  static init(sql: DatabaseService) {
     SystemLogsService.sql = sql;
   }
 

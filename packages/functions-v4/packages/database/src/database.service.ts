@@ -1,26 +1,28 @@
 import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
-import {SQLGenerator} from './sql-database.service.utils';
-import {DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {decrypt} from '../../utils/encryption/encryption';
 import {OrganizationDocumentSQLDatabase} from '@pma/shared/types/organization';
-import {LogsService} from '../logs/logs.service';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {OrganizationsService} from '../organizations/organizations.service';
+import {LogsService} from '@pma-functions/core/src/services/logs/logs.service';
+
+import {OrganizationsService} from '@pma/functions/src/services/organizations/organizations.service';
+import {DatabaseServiceConfigModel} from './database.config';
+import {SQLGenerator} from './database.service.utils';
+import {decrypt} from '@pma-functions/encryption/src/encryption';
+
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
 const SCIENTIFIC_NUMBER = /^-?[1-9](?:\.\d+)?[Ee][-+]?\d+$/g;
 
-export class SQLDatabaseService {
+export class DatabaseService {
   db: Pool;
   database: string;
 
   private static organizationsService: OrganizationsService;
 
   static init(organizationsService: OrganizationsService) {
-    SQLDatabaseService.organizationsService = organizationsService;
+    DatabaseService.organizationsService = organizationsService;
   }
 
   constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
@@ -52,7 +54,7 @@ export class SQLDatabaseService {
         }
       }
 
-      return SQLDatabaseService.organizationsService.update(organizationId, {
+      return DatabaseService.organizationsService.update(organizationId, {
         'sqlDatabase.status': {
           isValid: isConnected,
           lastCheck: now
@@ -65,7 +67,7 @@ export class SQLDatabaseService {
       delete config.status;
     }
 
-    const db = new SQLDatabaseService({
+    const db = new DatabaseService({
       ...config,
       password: decrypt(config.password),
       connectionLimit: 1
@@ -108,7 +110,7 @@ export class SQLDatabaseService {
   }
 
   static buildWhereFromKeys(keys: any[], table?: string) {
-    return '(' + Array.from(new Set(keys.map((k) => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
+    return '(' + Array.from(new Set(keys.map((k) => DatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
   }
 
   query(rawSql: string, values: any[][] = [], log = true): Promise<any[]> {
@@ -159,7 +161,7 @@ export class SQLDatabaseService {
   }
 
   update(table: string, obj: Dictionary, where: Dictionary) {
-    const whereStr = SQLDatabaseService.buildWhere(where);
+    const whereStr = DatabaseService.buildWhere(where);
 
 
     const values = Object.values(obj);
@@ -169,7 +171,7 @@ export class SQLDatabaseService {
   }
 
   remove(table: string, obj: Dictionary, additionalWhere?: string) {
-    let where = SQLDatabaseService.buildWhere(obj);
+    let where = DatabaseService.buildWhere(obj);
 
     if (additionalWhere) {
       if (where !== '') {
@@ -195,7 +197,7 @@ export class SQLDatabaseService {
   }
 
   async getCoverage(table: string, dateColumn: string, keys: any[]): Promise<DateRange> {
-    const where = SQLDatabaseService.buildWhereFromKeys(keys);
+    const where = DatabaseService.buildWhereFromKeys(keys);
     const query = `SELECT MAX(${dateColumn}) end, MIN(${dateColumn}) start FROM ${table} WHERE ${where}`;
     const coverage = (await this.query(query))[0];
     return {

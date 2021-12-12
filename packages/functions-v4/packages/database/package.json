@@ -1,0 +1,21 @@
+{
+  "name": "@pma-functions/database",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "lib/src/index.js",
+  "dependencies": {
+    "@pma-functions/encryption": "file:../encryption",
+    "@pma/shared": "file:../../../shared",
+    "mysql": "^2.18.1"
+  },
+  "peerDependencies": {
+    "@pma-functions/core": "file:../core"
+  },
+  "devDependencies": {
+    "@types/mysql": "^2.15.15",
+    "typescript": "^4.5.2"
+  }
+}

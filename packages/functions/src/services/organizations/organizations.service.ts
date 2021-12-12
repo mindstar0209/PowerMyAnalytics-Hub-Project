@@ -6,7 +6,7 @@ import {NotificationsService} from '../notifications/notifications.service';
 import {SubscriptionsService} from '../subscriptions/zoho.service';
 import {UsersService} from '../users.service';
 import {generateOrganizationByUser} from './oragnizations.service.utils';
-import {LogsService} from '../logs/logs.service';
+import {LogsService} from '../../../../functions-v4/packages/core/src/services/logs/logs.service';
 import {NotFoundError} from '../../utils/errors/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SubscriptionsServiceConfig} from '../../config/zoho';

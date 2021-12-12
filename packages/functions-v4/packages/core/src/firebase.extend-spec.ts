@@ -1,7 +1,7 @@
 import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {RulesTestContext, RulesTestEnvironment} from '@firebase/rules-unit-testing/dist/src/public_types';
 import firebase from 'firebase/compat';
-import {SystemLogEntry, SystemLogsService} from '@pma/functions/src/services/system-logs/system-logs.service';
+import {SystemLogEntry, SystemLogsService} from './services/system-logs/system-logs.service';
 
 const rules = `
 service cloud.firestore {

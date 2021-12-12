@@ -12,7 +12,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as crypto from 'crypto';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 
 
 export interface FacebookAccount extends ProviderAccountDocument {

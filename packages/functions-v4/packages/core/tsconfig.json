@@ -1,8 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "outDir": "lib",
-    "composite": true
+    "outDir": "lib"
   },
   "include": [
     "src/**/*",
@@ -13,13 +12,5 @@
   ],
   "types": [
     "src/http.type.d.ts"
-  ],
-  "references": [
-    {
-      "path": "../../../functions"
-    },
-    {
-      "path": "../../../shared"
-    }
   ]
 }

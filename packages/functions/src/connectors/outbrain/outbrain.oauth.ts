@@ -4,7 +4,7 @@ import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {outbrainAuthenticationConfig, OutbrainAuthenticationConfig} from './outbrain.config';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
-import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {decrypt, encrypt} from '../../../../functions-v4/packages/encryption/src/encryption';
 import {base64encode} from '../../utils/base64/base64';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {OutbrainSubAccount} from './outbrain.connector';

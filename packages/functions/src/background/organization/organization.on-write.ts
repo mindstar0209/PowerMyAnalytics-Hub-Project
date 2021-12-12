@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 import {OnWriteDocument} from '../on-write.documennt';
-import {LogsService} from '../../services/logs/logs.service';
+import {LogsService} from '../../../../functions-v4/packages/core/src/services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
 import {Organization, OrganizationDocument} from '@pma/shared/types/organization';
 import {isEqual} from 'lodash';

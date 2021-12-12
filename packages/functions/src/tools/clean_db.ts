@@ -1,5 +1,5 @@
 import {flatArrayList} from '../utils/flat-array/flat-array';
-import {SQLDatabaseService} from '../services/sql-database/sql-database.service';
+import {DatabaseService} from '../../../functions-v4/packages/database/src/sql-database.service';
 import {ConnectorsList} from '../connectors';
 import {accountsService, organizationsService, sql} from '../services';
 
@@ -16,7 +16,7 @@ async function main() {
       const qs = flatArrayList(queries.map((q: any) => q[key] || []));
       const table = connector.type + '_' + key;
 
-      const where = SQLDatabaseService.buildWhereFromKeys(qs, 'a');
+      const where = DatabaseService.buildWhereFromKeys(qs, 'a');
 
       const query = `DELETE \`a\` FROM \`${table}\` a WHERE NOT (${where})`;
       const res = await sql.query(query);

@@ -10,7 +10,7 @@ import {pageViewMiddleware} from '../middlewares/pageview.middleware';
 import {TransactionType, ZohoPayment, ZohoSubscription, ZohoSubscriptionEvent} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {emailsService, organizationsService, subscriptionService, notificationsService} from '../../services';
-import {SystemLogsService} from '../../services/system-logs/system-logs.service';
+import {SystemLogsService} from '../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {Analytics} from '../../utils/ga/ga';
 

@@ -4,8 +4,8 @@ import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentC
 import {admin} from '../../firebase';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
-import {encrypt} from '../../utils/encryption/encryption';
-import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
+import {encrypt} from '../../../../functions-v4/packages/encryption/src/encryption';
+import {DatabaseService} from '../../../../functions-v4/packages/database/src/sql-database.service';
 import {BadRequestError} from '../../utils/errors/errors';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {accountsService, organizationsService, subscriptionService} from '../../services';
@@ -147,9 +147,9 @@ export class OrganizationsController {
     const sqlDatabase: OrganizationDocumentSQLDatabase = {host, user, password: encrypt(password)} as any;
 
     const orgId = req.organizationSnapshot.ref.id;
-    let orgSql: SQLDatabaseService;
+    let orgSql: DatabaseService;
     try {
-      orgSql = await SQLDatabaseService.fromOrganizationSQL(sqlDatabase, orgId, true);
+      orgSql = await DatabaseService.fromOrganizationSQL(sqlDatabase, orgId, true);
     } catch (e) {
       console.log(e);
       if (e.code === 'ENOTFOUND') {

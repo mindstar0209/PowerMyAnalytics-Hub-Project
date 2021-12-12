@@ -1,7 +1,7 @@
 import {mailchimpApiConfig} from '../config/mailchimp';
 const md5 = require('js-md5');
-import {retry} from '../utils/retry/retry';
-import {SystemLogsService} from './system-logs/system-logs.service';
+import {retry} from '../../../shared/utils/retry/retry';
+import {SystemLogsService} from '../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {mysqlDate} from '@pma/shared/utils/date/date';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 

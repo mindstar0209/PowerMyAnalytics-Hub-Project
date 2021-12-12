@@ -1,9 +1,9 @@
 import {InitialTask, Task, TaskManager} from '../../background/tasker/tasker';
 import {admin} from '../../firebase';
 import mysqldump from 'mysqldump';
-import {DatabaseServiceConfig} from '../../config/sql-database';
+import {DatabaseServiceConfig} from '../../../../functions-v4/packages/core/src/services/sql-database.config/sql-database';
 import {OrganizationDocument} from '@pma/shared/types/organization';
-import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
+import {DatabaseService} from '../../../../functions-v4/packages/database/src/sql-database.service';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {organizationsService, sql} from '../../services';
 
@@ -30,7 +30,7 @@ export class SQLIntegration implements TaskManager {
       throw new Error('Organization does not have an SQL database connection');
     }
 
-    const orgSql = await SQLDatabaseService.fromOrganizationSQL(organization.sqlDatabase, task.refId);
+    const orgSql = await DatabaseService.fromOrganizationSQL(organization.sqlDatabase, task.refId);
 
     switch (task.subType) {
       case 'sync_schema':

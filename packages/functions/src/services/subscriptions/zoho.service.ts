@@ -7,7 +7,7 @@ import {CodedError, ServerError} from '../../utils/errors/errors';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {SystemLogsService} from '../system-logs/system-logs.service';
+import {SystemLogsService} from '../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {File} from '@google-cloud/storage/build/src/file';
 

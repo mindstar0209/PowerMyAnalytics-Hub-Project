@@ -353,7 +353,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         throw new BadRequestError(e);
       }
 
-      const timezone = accounts ? accounts[0].timezone : null;
+      const timezone = account.dontOverrideTZ ? account.timezone : accounts ? accounts[0].timezone : null;
       await accountsService.update(this.provider.id(account), {
         adsAccounts: accounts,
         timezone: timezone // The nightly cron tasks do not currently run according to the sub-account timezone. when they will run so, remove this line.

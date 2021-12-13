@@ -8,10 +8,11 @@
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore",
     "serve:functions": "firebase --project=power-my-analytics serve --only functions --debug",
-    "deploy": "firebase deploy --only=functions:templates.stateUpdate",
+    "deploy": "firebase deploy --only=functions:templates",
     "----": "",
     "link": "node link-dependencies.js link",
-    "unlink": "node link-dependencies.js unlink"
+    "unlink": "node link-dependencies.js unlink",
+    "preinstall": "yarn run link"
   },
   "engines": {
     "node": "16",

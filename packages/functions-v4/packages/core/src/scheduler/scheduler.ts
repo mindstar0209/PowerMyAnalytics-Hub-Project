@@ -8,12 +8,12 @@ import {Change, EventContext} from 'firebase-functions';
 import firebase from 'firebase/compat';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import DataSnapshot = firebase.database.DataSnapshot;
-import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 import {SystemLogEntry, SystemLogsService} from '../services/system-logs/system-logs.service';
 import {retry} from '@pma/shared/utils/retry/retry';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {sql} from '../services';
+import DataSnapshot = firebase.database.DataSnapshot;
+import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
 
 export interface Job {
@@ -424,10 +424,12 @@ export abstract class Scheduler {
       maxInstances: 150
     };
 
+    const queuePath = this.queueRef.ref.toString().split('.com')[1];
+
     return {
       periodicJobs: functions.runWith(opts).pubsub.schedule(this.schedule).onRun(() => this.addPeriodicJobs()),
-      manageQueue: functions.pubsub.schedule('* * * * *').onRun(() => this.manageQueue()),
-      stateUpdate: functions.runWith(opts).database.ref(this.queueRef.ref + '/{taskId}/state').onUpdate(this.stateUpdate.bind(this)),
+      manageQueue: functions.runWith({maxInstances: 1}).pubsub.schedule('* * * * *').onRun(() => this.manageQueue()),
+      stateUpdate: functions.runWith(opts).database.ref(queuePath + '/{taskId}/state').onUpdate(this.stateUpdate.bind(this)),
     };
   }
 }

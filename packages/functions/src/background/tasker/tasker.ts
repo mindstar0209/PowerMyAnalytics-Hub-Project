@@ -4,7 +4,6 @@ import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../..
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
-const md5 = require('js-md5');
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
@@ -17,6 +16,8 @@ import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
+
+const md5 = require('js-md5');
 const moment = require('moment-timezone');
 
 
@@ -485,10 +486,14 @@ export class Tasker {
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
       const update = () => trackerRef.transaction(value => {
-        tracker = (!value || value === 0) ? null : value;
-        return tracker;
+        tracker = value;
+        return (!value || value === 0) ? null : value;
       });
       await retry(update);
+
+      if (tracker === null || tracker === undefined) { // prevent parallel postRuns
+        return;
+      }
     }
 
     const runner: TaskManager = this.getRunner(task.type);

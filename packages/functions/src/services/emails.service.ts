@@ -302,6 +302,23 @@ export class EmailsService {
           await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
         }
         break;
+
+      case 'billingOverage':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'ORG-ID': 'ORG-ID'.toLowerCase(),
+          'ORG-NAME': 'ORG-NAME'.toLowerCase(),
+          'PLAN-NAME': 'Business',
+          'OVERAGE-ACCOUNT': '7',
+          'OVERAGE-LOCATION': '20',
+          'OVERAGE-MEMBER': '0'
+        };
+
+        hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
     }
   }
 }

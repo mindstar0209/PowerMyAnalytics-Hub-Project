@@ -224,7 +224,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           fields.forEach((f: any, i: any) => fixed[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
 
           if (fixed.conversionDate) {
-            fixed.conversionDate = client.dateFormatting(fixed.conversionDate);
+            fixed.conversionDate = clientMCF.dateFormatting(fixed.conversionDate);
           }
 
           fixed.date = start;

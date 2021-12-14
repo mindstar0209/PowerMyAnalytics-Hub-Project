@@ -494,6 +494,7 @@ export class Tasker {
       if (tracker === null || tracker === undefined) { // prevent parallel postRuns
         return;
       }
+      tracker = tracker || null;
     }
 
     const runner: TaskManager = this.getRunner(task.type);

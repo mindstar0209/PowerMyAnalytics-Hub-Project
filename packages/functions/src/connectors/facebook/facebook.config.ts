@@ -39,7 +39,7 @@ export const creativesFields = ['name', 'title', 'body', 'object_type', 'object_
 export const adsFields = ['status', 'creative', 'adset_id', 'preview_shareable_link', 'bid_amount', 'created_time', 'name'];
 export const adsetsFields = ['created_time', 'campaign', 'account_id', 'adlabels', 'adset_schedule', 'bid_adjustments', 'bid_strategy', 'campaign_id', 'configured_status', 'creative_sequence', 'daily_min_spend_target', 'daily_spend_cap', 'destination_type', 'effective_status', 'end_time', 'frequency_control_specs', 'id', 'instagram_actor_id', 'is_dynamic_creative', 'learning_stage_info', 'lifetime_imps', 'lifetime_min_spend_target', 'lifetime_spend_cap', 'multi_optimization_goal_weight', 'name', 'pacing_type', 'recurring_budget_semantics', 'source_adset', 'start_time', 'status', 'time_based_ad_rotation_id_blocks', 'time_based_ad_rotation_intervals', 'updated_time', 'use_new_app_click', 'attribution_spec'];
 export const adsetsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget', 'bid_amount'];
-export const campaignsFields = ['created_time', 'adlabels', 'bid_strategy', 'buying_type', 'effective_status', 'name', 'id', 'objective', 'start_time', 'status', 'stop_time', 'updated_time'];
+export const campaignsFields = ['created_time', 'adlabels', 'bid_strategy', 'buying_type', 'effective_status', 'name', 'id', 'objective', 'start_time', 'status', 'stop_time', 'updated_time', 'is_skadnetwork_attribution'];
 export const campaignsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget'];
 export const imagesFields = ['hash', 'permalink_url'];
 

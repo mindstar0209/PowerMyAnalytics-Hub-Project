@@ -749,9 +749,10 @@ export class DataConnectorReport {
         if (f.dataType === 'STRING' && newD[f.name] === null) {
           newD[f.name] = '';
         }
-        if (f.dataType === 'NUMBER' && newD[f.name] === null) {
-          newD[f.name] = 0;
-        }
+        // Missing numbers should stay NULL
+        // if (f.dataType === 'NUMBER' && newD[f.name] === null) {
+        //   newD[f.name] = 0;
+        // }
         if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH') {
           newD[f.name] = newD[f.name] && newD[f.name] !== 'null' ?
             // is date or string of a timestamp

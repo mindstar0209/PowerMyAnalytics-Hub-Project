@@ -9,7 +9,7 @@ service cloud.firestore {
 
     // Document is in organizations, and user has access
 		function canReadOrganization(doc) {
-    	return request.auth.uid in doc.data.users;
+    	return request.auth.uid in doc.data.users || isAdmin();
     }
 
     // Document is GA Import, check organization
@@ -27,7 +27,6 @@ service cloud.firestore {
     	return canReadOrganizations(doc.data.organizations);
     }
 
-
 		function canRead(ref) {
     	let doc = get(ref);
 
@@ -37,7 +36,17 @@ service cloud.firestore {
               ('organizations' in doc.data && canReadAccount(doc));
     }
 
-    // User can only read their document, or write settings
+		function canReadReport(doc) {
+        let user = get(/databases/$(database)/documents/users/$(request.auth.uid));
+				return doc.data.organization in user.data.organizations;
+    }
+
+		function isAdmin() {
+        let user = get(/databases/$(database)/documents/users/$(request.auth.uid));
+				return user.data.isAdmin || false;
+    }
+    
+		// User can only read their document
 		match /users/{userId} {
       allow read: if request.auth.uid == userId;
       
@@ -65,7 +74,9 @@ service cloud.firestore {
 
  		// Allow anyone to read the logs
 		match /logs/{logId} {
-      allow read: if resource.data.type == 'templateError' || canRead(resource.data.ref);
+      allow read: if resource.data.type == 'templateError' ||
+      	canRead(resource.data.ref) ||
+        isAdmin();
     }
 
  		// User can only read imports of an organization they are a member of
@@ -80,15 +91,31 @@ service cloud.firestore {
     	allow read: if 	resource.data.type == "google" &&
 	    								canReadAccount(resource);
     }
-     
+
  		// TODO make sheets only visible to their users
 		match /sheets/{sheetId} {
     	allow read: if request.auth.uid in resource.data.users ||
-      	canReadOrganizations(resource.data.organizations);
+      	canReadOrganizations(resource.data.organizations) ||
+        isAdmin();
     }
-
+    
     match /templates/{templateId} {
     	allow read: if true;
+    }
+    
+    match /reports/{reportId} {
+    	allow read: if canReadReport(resource);
+      allow write: if true;
+    }
+    
+    match /reportGroups/{reportGroupId} {
+    	allow read: if canReadReport(resource);
+      allow write: if true;
+    }
+    
+    match /exports/{exportId} {
+    	allow read: if true;
+      allow write: if true;
     }
   }
 }

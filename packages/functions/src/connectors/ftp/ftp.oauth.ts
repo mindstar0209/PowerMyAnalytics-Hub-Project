@@ -1,0 +1,80 @@
+import * as oauth2 from 'simple-oauth2';
+import {ProviderAccountDocument} from '../base/account.document';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+const ftp = require("basic-ftp")
+import {decrypt, encrypt} from '../../utils/encryption/encryption';
+
+const md5 = require('js-md5');
+
+
+export type FTPAccount = ProviderAccountDocument;
+
+export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccount> {
+  title = 'FTP';
+  color = {base: '#ff0000', contrast: 'white'};
+
+  providerDetails = new OAuthDetailsProvider(this, [
+    {
+      type: 'TEXTINPUT',
+      name: 'name',
+      displayName: 'Server Name',
+      helpText: 'Name Your Server'
+    },
+    {
+      type: 'TEXTINPUT',
+      name: 'host',
+      displayName: 'Host',
+      helpText: 'IP address or URL'
+    },
+    {
+      type: 'TEXTINPUT',
+      name: 'user',
+      displayName: 'Username',
+      helpText: 'Your FTP Login username'
+    },
+    {
+      type: 'TEXTINPUT',
+      name: 'password',
+      displayName: 'Password',
+      helpText: 'Your FTP Login password'
+    }
+  ]);
+
+  constructor() {
+    super('ftp', {} as any);
+  }
+
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    const password = encrypt(code.password);
+    const token = {host: code.host, user: code.user, password: password, name: code.name};
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  async connect(token: oauth2.Token) {
+    const client = new ftp.Client()
+    // client.ftp.verbose = true
+    await client.access({
+      host: token.host,
+      user: token.user,
+      password: decrypt(token.password),
+      "secure": true,
+      "secureOptions": {"rejectUnauthorized":false},
+    })
+
+  }
+
+  async account(token: oauth2.Token) {
+    // connect to validate keys
+    await this.connect(token);
+
+    const id = md5(token.host + token.user);
+
+    return {
+      id,
+      name: `${token.name} (${token.host})`,
+      email: null,
+      photoURL: null
+    };
+  }
+}

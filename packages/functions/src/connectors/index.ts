@@ -88,6 +88,7 @@ import {GA4Connector} from './google/google.analytics_4.connector';
 import {ConstantContactV3OAuthProvider} from './constantcontactV3/constantcontactV3.oauth';
 import {PinterestLifetimeConnector} from './pinterest/pinterest_lifetime.connector';
 import {PinterestAdsConnector} from './pinterest/pinterest_ads.connector';
+import {FTPOAuthProvider} from './ftp/ftp.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -120,6 +121,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new QuoraOAuthProvider(),
   new PerfectAudienceOAuthProvider(),
   new CartStackOAuthProvider(),
+  new FTPOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

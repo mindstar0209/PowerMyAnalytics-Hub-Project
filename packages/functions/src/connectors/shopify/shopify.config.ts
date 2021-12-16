@@ -254,6 +254,9 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                   price
                   title
                   inventoryQuantity
+                  image {
+                    originalSrc
+                  }
                   inventoryItem {
                     unitCost {
                       amount

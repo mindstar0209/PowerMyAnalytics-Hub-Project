@@ -41,7 +41,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   // Spreadsheet addon is billable when the lastUsed date is within the current billing period and when the integration status is 'live'
   const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
 
-  if (!planIncludesSpreadsheet && organization.integrations && organization.integrations.sheets) {
+  if (!planIncludesSpreadsheet && organization.integrations && organization.integrations.sheets && organization.integrations.sheets.usedLast) {
     const integrationStatus = organization.integrations.sheets.status;
     let integrationUsedLast = organization.integrations.sheets.usedLast;
 

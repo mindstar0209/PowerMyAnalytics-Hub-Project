@@ -2,8 +2,9 @@ import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-const ftp = require("basic-ftp")
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
+
+const ftp = require('basic-ftp');
 
 const md5 = require('js-md5');
 
@@ -52,15 +53,15 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
   }
 
   async connect(token: oauth2.Token) {
-    const client = new ftp.Client()
+    const client = new ftp.Client();
     // client.ftp.verbose = true
     await client.access({
       host: token.host,
       user: token.user,
       password: decrypt(token.password),
-      "secure": true,
-      "secureOptions": {"rejectUnauthorized":false},
-    })
+      secure: true,
+      secureOptions: {rejectUnauthorized: false},
+    });
 
   }
 

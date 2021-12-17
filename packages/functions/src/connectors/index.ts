@@ -89,6 +89,8 @@ import {ConstantContactV3OAuthProvider} from './constantcontactV3/constantcontac
 import {PinterestLifetimeConnector} from './pinterest/pinterest_lifetime.connector';
 import {PinterestAdsConnector} from './pinterest/pinterest_ads.connector';
 import {FTPOAuthProvider} from './ftp/ftp.oauth';
+import {DataImporter} from './base/base.importer';
+import {FtpDestination} from './ftp/ftp.destination';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -181,6 +183,11 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleSearchAds360Connector()
 ];
 
+
+export const DestinationsList: DataImporter[] = [
+  new FtpDestination()
+];
+
 // for staging
 if (environment === Environment.staging) {
   ProvidersList.push(new CredentialsInputOAuthProvider());
@@ -207,6 +214,11 @@ ConnectorsList.forEach(connector => {
     const prev = connectorsFunctions[connector.provider.type][remainingType] || {};
     connectorsFunctions[connector.provider.type][remainingType] = {...prev, ...functions};
   }
+});
+
+export const destinationsFunctions: any = {};
+DestinationsList.forEach(destination => {
+  destinationsFunctions[destination.type.replace('_', '-')] = destination.exports();
 });
 
 export const importer = new GoogleAnalyticsImporter(ConnectorsList);

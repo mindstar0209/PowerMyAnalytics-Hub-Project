@@ -278,7 +278,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       return null;
     }
 
-    // TODO verify if this is boolean or number?
     return {
       behaviorIncludeExclude: 'include',
       behaviorAndOr: 'and',

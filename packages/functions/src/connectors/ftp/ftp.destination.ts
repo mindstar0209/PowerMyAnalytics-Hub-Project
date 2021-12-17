@@ -3,7 +3,7 @@ import {DataImporter} from '../base/base.importer';
 import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 
 
-export class FtpExporter extends DataImporter<FTPAccount, FTPOAuthProvider> {
+export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
 
   constructor() {

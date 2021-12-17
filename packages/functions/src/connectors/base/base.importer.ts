@@ -34,4 +34,10 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
       imports: [{}]
     };
   }
+
+  exports(): { [key: string]: any } {
+    return {
+      config: this.exportConfig()
+    };
+  }
 }

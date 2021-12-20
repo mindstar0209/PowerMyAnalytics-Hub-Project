@@ -107,7 +107,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/webmasters.readonly') === -1) {
-      throw new BadRequestError('This Google account is missing Google Search Console permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
+      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
     }
 
     const accounts = await this.accounts(account.token);

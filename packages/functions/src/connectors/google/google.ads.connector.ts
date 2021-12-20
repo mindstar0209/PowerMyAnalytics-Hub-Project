@@ -338,7 +338,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/adwords') === -1) {
-      throw new BadRequestError('This Google account is missing Google Ads permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
+      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
     }
 
     let accounts = account.adsAccounts || [];

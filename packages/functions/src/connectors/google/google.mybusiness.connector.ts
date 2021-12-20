@@ -116,7 +116,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/business.manage') === -1) {
-      throw new BadRequestError('Missing Business Management scope');
+      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
     }
 
     let reducedAccounts;

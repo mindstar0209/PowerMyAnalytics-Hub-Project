@@ -4,7 +4,7 @@ import {onWriteOrganization} from './background/organization/organization.on-wri
 import {organizationsHttp} from './http/organizations';
 import {connectorsHttp} from './http/connectors';
 import {providersHttp} from './http/providers';
-import {connectorsFunctions, importerFunctions, taskerFunctions} from './connectors';
+import {connectorsFunctions, destinationsFunctions, importerFunctions, taskerFunctions} from './connectors';
 import {onWriteAccount} from './background/account/account.on-write';
 import {thirdPartyHTTP} from './http/3rd-party/auth';
 import {accountsHttp} from './http/accounts';
@@ -19,6 +19,7 @@ import {cronBilling} from './services/subscriptions/subscriptions.cron';
 import {emailsHttp} from './http/emails';
 import {subscriptionsController} from './http/subscriptions/subscriptions.controller';
 import {cronUpdateGoogleAdsGeotargets} from './background/scheduled/update-google-ads-geotargets';
+import {destinationsHttp} from './http/destinations';
 
 module.exports = {
   auth: {
@@ -39,6 +40,7 @@ module.exports = {
     organizations: organizationsHttp,
     accounts: accountsHttp,
     connectors: connectorsHttp,
+    destinations: destinationsHttp,
     providers: providersHttp,
     thirdParty: thirdPartyHTTP,
     feedback: feedbackHttp,
@@ -47,6 +49,7 @@ module.exports = {
     emails: emailsHttp
   },
   connectors: connectorsFunctions,
+  destinations: destinationsFunctions,
   importer: importerFunctions,
   subscriptions: subscriptionsController.exports(),
   tasker: taskerFunctions,

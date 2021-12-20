@@ -249,7 +249,7 @@ export class SubscriptionsController {
         end_of_term: false,
         plan: {
           plan_code: billing.planCode,
-          trial_days: 3
+          trial_days: 1
         }
       };
     } else {

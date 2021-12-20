@@ -118,6 +118,7 @@ export interface Organization<Time = Date> {
   trackers: OrganizationTrackers;
   sqlDatabase?: OrganizationSQLDatabase<Time>;
   integrations?: { [key: string]: OrganizationIntegration<Time> };
+  settings?: any;
 }
 
 export interface OrganizationLookup {

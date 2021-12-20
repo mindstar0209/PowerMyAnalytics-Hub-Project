@@ -1,5 +1,6 @@
 import {Component, Input, OnInit} from '@angular/core';
 import {OrganizationModelBilling} from '@pma/shared/types/organization';
+import {BillingService} from '@core/services/billing/billing.service';
 
 @Component({
   selector: 'app-billing-status',
@@ -11,21 +12,9 @@ export class BillingStatusComponent implements OnInit {
   @Input() isBillingRoute: boolean;
   @Input() billing: OrganizationModelBilling;
 
-  constructor() {
+  constructor(public billingService: BillingService) {
   }
 
   ngOnInit(): void {
-  }
-
-  isBillingExpired(billing: OrganizationModelBilling) {
-    return ['expired', 'trial_expired'].indexOf(billing.status) > -1;
-  }
-
-  isBillingUnpaid(billing: OrganizationModelBilling) {
-    return ['dunning', 'unpaid'].indexOf(billing.status) > -1;
-  }
-
-  isBillingCancelled(billing: OrganizationModelBilling) {
-    return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
   }
 }

@@ -14,6 +14,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
+import {BillingService} from '@core/services/billing/billing.service';
 
 @Component({
   selector: 'app-billing-details',
@@ -37,7 +38,8 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
               private sanitizer: DomSanitizer,
               private snackBar: MatSnackBar,
               private dialog: MatDialog,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              public billingService: BillingService) {
     super();
 
     // Billing address form
@@ -107,18 +109,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     this.store.dispatch(new UpdateOrganizationBillingDetails(this.form.value as OrganizationBillingDetails));
   }
 
-  isBillingExpired(billing: OrganizationModelBilling) {
-    return ['expired', 'trial_expired'].indexOf(billing.status) > -1;
-  }
-
-  isBillingUnpaid(billing: OrganizationModelBilling) {
-    return ['dunning', 'unpaid'].indexOf(billing.status) > -1;
-  }
-
-  isBillingCancelled(billing: OrganizationModelBilling) {
-    return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
-  }
-
   removePaymentMethod(title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
@@ -171,5 +161,9 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     });
 
     return of(e);
+  }
+
+  navigateToSettings(organizationId: string) {
+    this.router.navigate(['organizations', organizationId, 'settings']);
   }
 }

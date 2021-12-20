@@ -17,6 +17,8 @@ import {TranslocoService} from '@ngneat/transloco';
 import {ActivatedRoute, Router} from '@angular/router';
 import {calculateBillingEstimate} from '@pma/shared/utils/billing/billing';
 import {MatTableDataSource} from '@angular/material/table';
+import {UserModel} from '@pma/shared/types/user';
+import {BillingService} from '@core/services/billing/billing.service';
 
 interface PlanInfo {
   plan: SubscriptionPlan;
@@ -37,6 +39,7 @@ interface SubscriptionPlanExtended extends SubscriptionPlan {
   styleUrls: ['./plans.component.scss']
 })
 export class PlansComponent extends BaseComponent implements OnInit {
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.app.isIframe) isIframe$: Observable<boolean>;
   @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
@@ -44,6 +47,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
   translationPathRoot = 'organizations.organization.billing.';
   translationPath = 'organizations.organization.billing.explain.';
 
+  user: UserModel;
   organization: OrganizationModel;
   accountEmail = '';
 
@@ -101,7 +105,8 @@ export class PlansComponent extends BaseComponent implements OnInit {
               private transloco: TranslocoService,
               private dialog: MatDialog,
               private router: Router,
-              private activatedRoute: ActivatedRoute) {
+              private activatedRoute: ActivatedRoute,
+              public billingService: BillingService) {
     super();
   }
 
@@ -337,6 +342,16 @@ export class PlansComponent extends BaseComponent implements OnInit {
             this.setAddonPricing();
           }
         }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Current user
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.user = user;
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

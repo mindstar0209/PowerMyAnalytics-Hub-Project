@@ -1,144 +1,182 @@
 <div class="container-vertical">
   <ng-container *transloco="let t; read: 'organizations.organization.billing.details'">
-    <ng-container *ngIf="organization$ | async as organization">
-      <ng-container *ngIf="organization?.billing as billing">
+    <ng-container *ngIf="user$ | async as user">
+      <ng-container *ngIf="organization$ | async as organization">
+        <ng-container *ngIf="organization?.billing as billing">
 
-        <div class="flex-row-start flex-row-align-start">
-          <div id="billing-details">
-            <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
+          <div class="flex-row-start flex-row-align-start">
+            <div id="billing-details">
+              <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
 
-            <ng-container *ngIf="isBillingUnpaid(billing) && billing.paymentMethod">
-              <mat-card class="billing-card">
+              <ng-container *ngIf="billingService.canPayNow(organization, user)">
+                <mat-card class="billing-card">
+                  <mat-card-content>
+                    <div class="billing-title-container flex-row-start flex-row-align-center">
+                      <mat-icon fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
+                      <span class="billing-title">{{t('collectInvoicesWarning')}}</span>
+                    </div>
+                    <span class="color-info">{{ t('collectInvoicesNote') }}</span>
+
+                    <br/><br/>
+                    <button mat-flat-button class="button-standard"
+                            [disabled]="!billingService.canChangeBilling(organization, user)"
+                            (click)="collectInvoices(t('collectInvoicesConfirm'))">{{t('collectInvoices')}}</button>
+                  </mat-card-content>
+                </mat-card>
+                <br/>
+              </ng-container>
+
+              <!-- Billing status -->
+
+              <mat-card class="billing-card billing-highlight">
                 <mat-card-content>
-                  <div class="billing-title-container flex-row-start flex-row-align-center">
-                    <mat-icon fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
-                    <span class="billing-title">{{t('collectInvoicesWarning')}}</span>
+                  <app-billing-status [organizationId]="organization.id" [billing]="billing"
+                                      [isBillingRoute]="true"></app-billing-status>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Billing address -->
+
+              <br/>
+              <mat-card>
+                <mat-card-content [formGroup]="form">
+                  <h2>{{t('titleAddress')}}</h2>
+
+                  <mat-form-field class="billing-address-form-large">
+                    <mat-label>{{t('fields.companyName')}}</mat-label>
+                    <input formControlName="companyName" matInput/>
+                  </mat-form-field>
+
+                  <mat-form-field class="billing-address-form-large">
+                    <mat-label>{{t('fields.streetAddress')}}</mat-label>
+                    <input formControlName="streetAddress" matInput/>
+                  </mat-form-field>
+
+                  <div class="flex-row-start">
+                    <mat-form-field class="billing-address-form-medium">
+                      <mat-label>{{t('fields.city')}}</mat-label>
+                      <input formControlName="city" matInput/>
+                    </mat-form-field>
+                    <div class="spacer"></div>
+
+                    <mat-form-field class="billing-address-form-small">
+                      <mat-label>{{t('fields.state')}}</mat-label>
+                      <input formControlName="state" matInput/>
+                    </mat-form-field>
+                    <div class="spacer"></div>
+
+                    <mat-form-field class="billing-address-form-small">
+                      <mat-label>{{t('fields.zip')}}</mat-label>
+                      <input formControlName="zip" matInput/>
+                    </mat-form-field>
                   </div>
-                  <span class="color-info">{{ t('collectInvoicesNote') }}</span>
+
+                  <div class="flex-row-start">
+                    <mat-form-field class="billing-address-form-medium">
+                      <mat-label>{{t('fields.country')}}</mat-label>
+                      <input formControlName="country" matInput/>
+                    </mat-form-field>
+                    <div class="spacer"></div>
+
+                    <mat-form-field class="billing-address-form-medium">
+                      <mat-label>{{t('fields.VAT')}}</mat-label>
+                      <mat-icon fontSet="material-icons-outlined" id="billing-icon-vat" matSuffix
+                                [matTooltipClass]="'explanation-tooltip'"
+                                [matTooltipPosition]="'right'"
+                                [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco">
+                        info
+                      </mat-icon>
+                      <input formControlName="VAT" matInput/>
+                    </mat-form-field>
+                  </div>
+
+                  <mat-form-field class="billing-address-form-large">
+                    <mat-label>{{t('fields.phoneNumber')}}</mat-label>
+                    <input formControlName="phoneNumber" matInput/>
+                  </mat-form-field>
+
+                  <mat-form-field class="billing-address-form-large">
+                    <mat-label>{{t('fields.customerDisplayName')}}</mat-label>
+                    <input formControlName="customerDisplayName" matInput/>
+                  </mat-form-field>
 
                   <br/><br/>
                   <button mat-flat-button class="button-standard"
-                          (click)="collectInvoices(t('collectInvoicesConfirm'))">{{t('collectInvoices')}}</button>
+                          (click)="save()"
+                          [disabled]="isDisabled(form.value, organization.details) || !billingService.canChangeBilling(organization, user)">{{ t('save') }}</button>
                 </mat-card-content>
               </mat-card>
-              <br/>
-            </ng-container>
 
-            <!-- Billing details and payment -->
+              <!-- Remove payment method -->
 
-            <mat-card class="billing-card" id="card-details">
-              <mat-card-content>
-                <app-billing-status [organizationId]="organization.id" [billing]="billing"
-                                    [isBillingRoute]="true"></app-billing-status>
-              </mat-card-content>
-            </mat-card>
+              <ng-container *ngIf="billingService.canRemovePayment(organization, user)">
+                <br/>
+                <mat-card class="billing-card">
+                  <mat-card-content>
+                    <div class="billing-title-container flex-row-start flex-row-align-center">
+                      <mat-icon fontSet="material-icons" class="color-success">check_circle</mat-icon>
+                      <span
+                        class="billing-title">{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</span>
+                    </div>
+                    <button mat-flat-button class="button-standard"
+                            [disabled]="!billingService.canChangeBilling(organization, user)"
+                            (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))">{{t('paymentMethodChange')}}</button>
+                  </mat-card-content>
+                </mat-card>
+              </ng-container>
+            </div>
 
-            <!-- Billing address -->
+            <!-- Billing payment -->
+            <div id="billing-iframe-container"
+                [class.billing-iframe-height-trial]="billing.status === 'trial'"
+                [class.billing-iframe-height-expired]="billingService.isBillingExpired(billing) || billingService.isBillingUnpaid(billing)">
 
-            <br/>
-            <mat-card>
-              <mat-card-content [formGroup]="form">
-                <h2>{{t('titleAddress')}}</h2>
-
-                <mat-form-field class="billing-address-form-large">
-                  <mat-label>{{t('fields.companyName')}}</mat-label>
-                  <input formControlName="companyName" matInput/>
-                </mat-form-field>
-
-                <mat-form-field class="billing-address-form-large">
-                  <mat-label>{{t('fields.streetAddress')}}</mat-label>
-                  <input formControlName="streetAddress" matInput/>
-                </mat-form-field>
-
-                <div class="flex-row-start">
-                  <mat-form-field class="billing-address-form-medium">
-                    <mat-label>{{t('fields.city')}}</mat-label>
-                    <input formControlName="city" matInput/>
-                  </mat-form-field>
-                  <div class="spacer"></div>
-
-                  <mat-form-field class="billing-address-form-small">
-                    <mat-label>{{t('fields.state')}}</mat-label>
-                    <input formControlName="state" matInput/>
-                  </mat-form-field>
-                  <div class="spacer"></div>
-
-                  <mat-form-field class="billing-address-form-small">
-                    <mat-label>{{t('fields.zip')}}</mat-label>
-                    <input formControlName="zip" matInput/>
-                  </mat-form-field>
-                </div>
-
-                <div class="flex-row-start">
-                  <mat-form-field class="billing-address-form-medium">
-                    <mat-label>{{t('fields.country')}}</mat-label>
-                    <input formControlName="country" matInput/>
-                  </mat-form-field>
-                  <div class="spacer"></div>
-
-                  <mat-form-field class="billing-address-form-medium">
-                    <mat-label>{{t('fields.VAT')}}</mat-label>
-                    <mat-icon fontSet="material-icons-outlined" id="billing-icon-vat" matSuffix
-                              [matTooltipClass]="'explanation-tooltip'"
-                              [matTooltipPosition]="'right'"
-                              [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco">
-                      info
-                    </mat-icon>
-                    <input formControlName="VAT" matInput/>
-                  </mat-form-field>
-                </div>
-
-                <mat-form-field class="billing-address-form-large">
-                  <mat-label>{{t('fields.phoneNumber')}}</mat-label>
-                  <input formControlName="phoneNumber" matInput/>
-                </mat-form-field>
-
-                <mat-form-field class="billing-address-form-large">
-                  <mat-label>{{t('fields.customerDisplayName')}}</mat-label>
-                  <input formControlName="customerDisplayName" matInput/>
-                </mat-form-field>
-
-                <br/><br/>
-                <button mat-flat-button class="button-standard"
-                        (click)="save()"
-                        [disabled]="isDisabled(form.value, organization.details)">{{ t('save') }}</button>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- Remove payment method -->
-
-            <ng-container
-              *ngIf="(billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing.paymentMethod">
-              <br/>
-              <mat-card class="billing-card">
+              <!-- The subscription cannot be paused -->
+              <mat-card class="billing-card billing-highlight" *ngIf="billingService.isBillingPaused(billing)">
                 <mat-card-content>
-                  <div class="billing-title-container flex-row-start flex-row-align-center">
-                    <mat-icon fontSet="material-icons" class="color-success">check_circle</mat-icon>
-                    <span
-                      class="billing-title">{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</span>
+                  <div class="flex-row-start flex-row-align-center billing-note">
+                    <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+                    <span>{{t('paymentMethodHelpResume')}}&nbsp;</span>
+                    <a class="color-blue billing-link" (click)="navigateToSettings(organization.id)">Settings</a>
                   </div>
-                  <button mat-flat-button class="button-standard"
-                          (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))">{{t('paymentMethodChange')}}</button>
                 </mat-card-content>
               </mat-card>
-            </ng-container>
+
+              <!-- I believe there is still a case where Zoho allows update of payment on a Cancelled subscription, so comment this code until this is proven incorrect
+              <mat-card class="billing-card billing-highlight" *ngIf="billingService.isBillingCancelled(billing)">
+                <mat-card-content>
+                  <div class="flex-row-start flex-row-align-center billing-note">
+                    <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+                    <span class="payment-note">{{t('paymentMethodHelpReactivate')}}e&nbsp;</span>
+                    <a class="color-blue billing-link" (click)="navigateToSettings(organization.id)">Settings</a>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+              -->
+
+              <!-- The user does not have permission to update billing -->
+              <mat-card class="billing-card billing-highlight" *ngIf="!billingService.isBillingPaused(billing) && !billingService.canChangeBilling(organization, user)">
+                <mat-card-content>
+                  <div class="flex-row-start flex-row-align-center billing-note">
+                    <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+                    <span class="payment-note">{{t('paymentMethodHelpPermission')}}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Update payment via Zoho-hosted page -->
+              <ng-container *ngIf="!billingService.isBillingPaused(billing) && billingService.canChangeBilling(organization, user)">
+                <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
+                  <iframe [src]="url"></iframe>
+                </ng-container>
+
+                <ng-template #loadingUrl>
+                  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+                </ng-template>
+              </ng-container>
+            </div>
           </div>
-
-          <!-- Billing payment, show even for cancelled (but not paused) subscriptions to allow update of payment -->
-
-          <div id="billing-iframe-container"
-               *ngIf="billing.status !== 'paused'"
-               [class.billing-iframe-height-trial]="billing.status === 'trial'"
-               [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
-            <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
-              <iframe [src]="url"></iframe>
-            </ng-container>
-
-            <ng-template #loadingUrl>
-              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-            </ng-template>
-          </div>
-        </div>
+        </ng-container>
       </ng-container>
     </ng-container>
   </ng-container>

@@ -218,7 +218,7 @@ ConnectorsList.forEach(connector => {
 
 export const destinationsFunctions: any = {};
 DestinationsList.forEach(destination => {
-  destinationsFunctions[destination.type.replace('_', '-')] = destination.exports();
+  destinationsFunctions[destination.type] = destination.exports();
 });
 
 export const importer = new GoogleAnalyticsImporter(ConnectorsList);

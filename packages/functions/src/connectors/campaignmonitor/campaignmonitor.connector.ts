@@ -141,7 +141,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
       const lists = (await this.getLists(client.ClientID, token)).map((l: any) => l.ListID);
       const journeys = (await this.getJourneys(client.ClientID, token)).map((a: any) => a.JourneyID);
-      const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
+      // const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
 
       const campaigns: Dictionary = {};
       (await this.getCampaigns(client.ClientID, token)).forEach((c: any) => campaigns[c.CampaignID] = c.SentDate);
@@ -152,7 +152,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         lists,
         campaigns,
         journeys,
-        segments,
+        segments: [], // remove unused segments because firebase doc size issue
         currency: details.BillingDetails ? details.BillingDetails.Currency : 'USD',
       };
     }));

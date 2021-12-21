@@ -274,22 +274,27 @@
               <td *ngFor="let plan of plansFiltered" class="td-align-center">
                 <ng-container *ngIf="canChangePlan()">
                   <button mat-flat-button class="button-standard"
+                          [disabled]="!billingService.canChangeBilling(organization, user)"
                           (click)="changePlan(plan, t('changePlanConfirm'))"
                           *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.monthlyCode && isYearly">{{t('switchToYearly')}}</button>
 
                   <button mat-flat-button class="button-standard"
+                          [disabled]="!billingService.canChangeBilling(organization, user)"
                           (click)="changePlan(plan, t('changePlanConfirm'))"
                           *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.yearlyCode && !isYearly">{{t('switchToMonthly')}}</button>
 
                   <button mat-stroked-button class="button-standard-stroked"
+                          [disabled]="!billingService.canChangeBilling(organization, user)"
                           (click)="changePlan(plan, t('changePlanConfirm'))"
                           *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level > plan.level">{{t('downgrade')}}</button>
 
                   <button mat-flat-button class="button-standard"
+                          [disabled]="!billingService.canChangeBilling(organization, user)"
                           (click)="changePlan(plan, t('changePlanConfirm'))"
                           *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level < 4">{{t('upgrade')}}</button>
 
                   <button mat-flat-button class="button-standard"
+                          [disabled]="!billingService.canChangeBilling(organization, user)"
                           (click)="getQuote(t('getQuote'), t('telephoneFormatted'))"
                           *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level == 4">{{t('quote')}}</button>
                 </ng-container>

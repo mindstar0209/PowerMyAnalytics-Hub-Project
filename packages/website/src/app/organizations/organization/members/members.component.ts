@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {PublicUserData} from '@pma/shared/types/user';
+import {PublicUserData, UserModel} from '@pma/shared/types/user';
 import {Select, Store} from '@ngxs/store';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable} from 'rxjs';
@@ -12,6 +12,7 @@ import {InviteMemberDialogComponent} from './invite-member-dialog/invite-member-
 import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
+import { BillingService } from '@core/services/billing/billing.service';
 
 @Component({
   selector: 'app-members',
@@ -19,11 +20,15 @@ import {OrganizationsService} from '@core/services/organizations/organizations.s
   styleUrls: ['./members.component.scss']
 })
 export class MembersComponent extends BaseComponent implements AfterViewInit {
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
 
-  displayedColumns: string[] = ['displayName', 'role', 'billing', 'actions'];
+  displayedColumns: string[] = [];
+  displayedColumnsOwner: string[] = ['displayName', 'role', 'billing', 'actions'];
+  displayedColumnsEditor: string[] = ['displayName', 'role', 'billing'];
   dataSource: MatTableDataSource<PublicUserData>;
   filterSearch = '';
 
+  userCurrent: UserModel;
   organization: OrganizationModel;
   usersBilling: any = {};
 
@@ -31,7 +36,10 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  constructor(private store: Store, private dialog: MatDialog, private organizationService: OrganizationsService) {
+  constructor(private store: Store,
+              private dialog: MatDialog,
+              private organizationService: OrganizationsService,
+              public billingService: BillingService) {
     super();
   }
 
@@ -65,6 +73,15 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   }
 
   private updateDataOnChange() {
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.userCurrent = user;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged(),
@@ -85,6 +102,12 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
           organization.usersData.forEach(user => {
             this.usersBilling[user.uid] = this.organization.billing.users.indexOf(user.uid) > -1;
           });
+        }
+
+        // Show table columns appropriate to the user's role
+        this.displayedColumns = this.displayedColumnsEditor;
+        if (this.userCurrent && this.billingService.isOwner(organization, this.userCurrent)) {
+          this.displayedColumns = this.displayedColumnsOwner;
         }
       }),
       takeUntil(this.ngUnsubscribe)

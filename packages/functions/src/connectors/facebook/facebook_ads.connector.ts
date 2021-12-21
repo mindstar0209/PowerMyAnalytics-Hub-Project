@@ -933,10 +933,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     })));
 
     // On the account level, also cache account attribution setting
-    tasks.account_insights = tasks.account_insights.concat(accounts.map(a => ({
-      account: a.id,
-      action_attribution_setting: 'account'
-    })));
+    // tasks.account_insights = tasks.account_insights.concat(accounts.map(a => ({
+    //   account: a.id,
+    //   action_attribution_setting: 'account'
+    // })));
 
     return tasks;
   }

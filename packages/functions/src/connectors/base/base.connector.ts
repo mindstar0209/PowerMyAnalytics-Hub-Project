@@ -31,12 +31,13 @@ import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArrayIterator} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../../../shared/utils/currencies/currencies';
-const md5 = require('js-md5');
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
-const moment = require('moment-timezone');
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
+
+const md5 = require('js-md5');
+const moment = require('moment-timezone');
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -1000,7 +1001,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (timeOffset === null || (offset as number) in this.taskTimes) {
         reportAccounts.push(account);
       }
-      if (offset == configOffset) {
+      if (offset == configOffset || (timeOffset === null && subType === 'config')) {
         configAccounts.push(account);
       }
       if (offset == coverageOffset) {

@@ -7,8 +7,5 @@ export interface UserModel extends BaseModel {
   photoURL: string | null;
   isAdmin: boolean;
   apiToken: string | null;
-  settings?: {
-    email: any,
-    defaultOrganization: string;
-  };
+  settings: any;
 }

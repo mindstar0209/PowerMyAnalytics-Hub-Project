@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; read: 'organizations.organization.billing.details'">
   <!-- Status: Cancelled -->
 
-  <ng-container *ngIf="isBillingCancelled(billing)">
+  <ng-container *ngIf="billingService.isBillingCancelled(billing)">
     <div [class.widget-margin]="!isBillingRoute">
       <div class="title">{{ t('cancelledTitle') }}</div>
     </div>
@@ -34,7 +34,7 @@
   <!-- Status: Live, Paused, Expired, Unpaid, Dunning -->
 
   <ng-container
-    *ngIf="(billing.status == 'live' || billing.status == 'paused' || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
+    *ngIf="(billing.status == 'live' || billing.status == 'paused' || billingService.isBillingExpired(billing) || billingService.isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
     <div class="flex-row-between" [class.widget-margin]="!isBillingRoute">
       <!-- Left side -->
       <div>
@@ -47,13 +47,13 @@
         </ng-container>
 
         <!-- Status: Expired -->
-        <ng-container *ngIf="isBillingExpired(billing)">
+        <ng-container *ngIf="billingService.isBillingExpired(billing)">
           <div class="title">{{ t('expiredTitle') }}</div>
           <p id="expired-message">{{ t('trialText2') }} {{ t('trialExpired') }}</p>
         </ng-container>
 
         <!-- Status: Unpaid, Dunning -->
-        <ng-container *ngIf="isBillingUnpaid(billing)">
+        <ng-container *ngIf="billingService.isBillingUnpaid(billing)">
           <div class="title">{{ t('unpaidTitle') }}</div>
         </ng-container>
 

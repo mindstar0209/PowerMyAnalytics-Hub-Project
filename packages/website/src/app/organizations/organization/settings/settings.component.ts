@@ -12,23 +12,24 @@ import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {CancelPlan, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemoveSQLDatabase, SetOrganizationName} from '@store/organizations/organizations.actions';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
-import {toShortISO} from '@pma/shared/utils/date/date';
 import {Router} from '@angular/router';
-import {uniq} from 'lodash';
 import {SettingsService} from '@core/services/settings/settings.service';
+import {BillingService} from '@core/services/billing/billing.service';
 
 interface SettingItem {
   itemKey: string;
   itemType: 'radio' | 'slider';
-  itemIsSubtitle: boolean;
-  itemIsHubOwner: boolean;
+  itemIsSubtitle: boolean; // Whether to show a subtitle
+  itemIsDescription: boolean; // Whether to show a description
+  itemIsHubOwner: boolean; // Only the hub owner can modify this item
   itemOptions: { optionKey: string, optionValue: string }[];
   itemOptionValue: string | boolean;
 }
 
 interface SettingGroup {
+  groupTarget: 'user' | 'organization' | 'other';
   groupKey: string;
-  groupIsHubOwner: boolean;
+  groupIsHubOwner: boolean; // Only the hub owner can modify this group
   groupItems: SettingItem[];
 }
 
@@ -58,6 +59,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   // Other settings
   settingGroups: SettingGroup[] = [
     {
+      groupTarget: 'other',
       groupKey: 'sql', // SQL warehouse
       groupIsHubOwner: true,
       groupItems: [
@@ -65,6 +67,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemKey: 'hosting',
           itemType: 'radio',
           itemIsSubtitle: true,
+          itemIsDescription: true,
           itemIsHubOwner: true,
           itemOptions: [
             {optionKey: 'pma', optionValue: 'pma'},
@@ -75,6 +78,32 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       ]
     },
     {
+      groupTarget: 'organization',
+      groupKey: 'security', // Security
+      groupIsHubOwner: true,
+      groupItems: [
+        {
+          itemKey: 'subscriptionAndBilling',
+          itemType: 'slider',
+          itemIsSubtitle: false,
+          itemIsDescription: false,
+          itemIsHubOwner: true,
+          itemOptions: [{optionKey: 'subscriptionOnlyOwner', optionValue: ''}],
+          itemOptionValue: false
+        },
+        {
+          itemKey: 'subscriptionAndBilling',
+          itemType: 'slider',
+          itemIsSubtitle: false,
+          itemIsDescription: false,
+          itemIsHubOwner: true,
+          itemOptions: [{optionKey: 'billingOnlyOwnerAndContacts', optionValue: ''}],
+          itemOptionValue: false
+        }
+      ]
+    },
+    {
+      groupTarget: 'user',
       groupKey: 'notifications', // Email notifications
       groupIsHubOwner: false,
       groupItems: [
@@ -82,6 +111,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemKey: 'email',
           itemType: 'slider',
           itemIsSubtitle: false,
+          itemIsDescription: true,
           itemIsHubOwner: true,
           itemOptions: [{optionKey: 'hub', optionValue: ''}],
           itemOptionValue: false
@@ -90,6 +120,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemKey: 'email',
           itemType: 'slider',
           itemIsSubtitle: false,
+          itemIsDescription: true,
           itemIsHubOwner: false,
           itemOptions: [{optionKey: 'product', optionValue: ''}],
           itemOptionValue: false
@@ -107,7 +138,8 @@ export class SettingsComponent extends BaseComponent implements OnInit {
               private transloco: TranslocoService,
               private router: Router,
               private dialog: MatDialog,
-              private settingsService: SettingsService) {
+              private settingsService: SettingsService,
+              public billingService: BillingService) {
     super();
   }
 
@@ -131,12 +163,15 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         // SQL warehouse requires Enterprise plan
         this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
 
-        // SQL warehouse configuration state
+        // SQL warehouse settings
         this.isSqlConfigured = false;
         if (organization.sqlDatabase && organization.sqlDatabase.status && organization.sqlDatabase.status.isValid) {
           this.isSqlConfigured = true;
           this.setSettingValue('sql', 'hosting', 'self');
         }
+
+        // General organization settings
+        this.settingInitialize('organization');
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -147,7 +182,9 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       distinctUntilChanged(),
       tap((user: UserModel) => {
         this.user = user;
-        this.settingInitializeUser();
+
+        // User settings
+        this.settingInitialize('user');
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -166,7 +203,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   setDefaultOrganization(organizationId: string) {
     this.defaultOrganizationId = organizationId;
-    this.settingsService.updateSetting(this.user.uid, 'defaultOrganization', this.defaultOrganizationId);
+    this.settingsService.updateSettingUser(this.user.uid, 'defaultOrganization', this.defaultOrganizationId);
 
     const messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultOrganizationUpdated');
     this.snackBar.open(messageNotify, null, {
@@ -190,64 +227,6 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   setOrganizationName() {
     const name = this.form.get('organizationName').value;
     this.store.dispatch(new SetOrganizationName(name));
-  }
-
-  statusColor(status: string) {
-    if (status === 'live') {
-      return 'primary';
-    }
-    if (status === 'cancelled' || status === 'trial_expired') {
-      return 'warn';
-    }
-    return 'accent';
-  }
-
-  isOwner(organization: OrganizationModel, user: UserModel): boolean {
-    if (organization.users[user.uid] && organization.users[user.uid] === 'owner') {
-      return true;
-    }
-
-    return false;
-  }
-
-  canRemoveSelf(organization: OrganizationModel, user: UserModel): boolean {
-    if (organization.users[user.uid] && organization.users[user.uid] !== 'owner') {
-      return true;
-    }
-
-    return false;
-  }
-
-  canCancel(organization: OrganizationModel, user: UserModel): boolean {
-    if (this.isOwner(organization, user) &&
-      organization.billing.status !== 'cancelled' &&
-      organization.billing.status !== 'trial_expired') {
-      return true;
-    }
-
-    return false;
-  }
-
-  canReactivate(organization: OrganizationModel, user: UserModel): boolean {
-    if (!this.isOwner(organization, user)) {
-      return false;
-    }
-
-    if (!this.isBillingCancelled(organization)) {
-      return false;
-    }
-
-    // A cancelled subscription can be reactivated when it was cancelled while 'live' and a payment method exists
-    if (organization.billing.paymentMethod) {
-      return true;
-    }
-
-    // A cancelled subscription can be reactivated when it was cancelled during 'trial'
-    if (organization.billing.lastBilling.date && toShortISO(organization.billing.lastBilling.date) === toShortISO(organization.createdAt)) {
-      return true;
-    }
-
-    return false;
   }
 
   cancelSubscription(organizationId: string, title: string, message: string = '') {
@@ -290,13 +269,16 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         });
       }),
       catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
+      tap(() => {
+        dialogRef.close();
+
+        // Navigate to billing page so user can update payment
+        if (this.organization.billing.status === 'cancelled_from_dunning') {
+          this.router.navigate(['organizations', this.organizationId, 'billing']);
+        }
+      }),
       takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
-  }
-
-  isBillingCancelled(organization: OrganizationModel) {
-    return ['cancelled', 'cancelled_from_dunning'].indexOf(organization.billing.status) > -1;
   }
 
   pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
@@ -411,8 +393,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     if (index > 0) {
       const group = this.settingGroups.find(g => g.groupKey === settingGroupKey);
       if (group) {
-        const groupItemKeys = uniq(group.groupItems.map(i => i.itemKey));
-        if (groupItemKeys.length === 1 && index === group.groupItems.length - 1) {
+        if (index === group.groupItems.length - 1) {
           isActionable = true;
         }
       }
@@ -459,24 +440,28 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         this.router.navigate(['organizations', this.organizationId, 'integrations', 'sql']);
       }
     } else {
-      // Setting (generic) are saved in 'users' Firestore collection
+      // Settings (generic) are saved in 'users' or 'organizations' Firestore collection
 
       const settingsGroup = this.settingGroups.find(g => g.groupKey === settingGroupKey);
       if (settingsGroup) {
-        // Update the user settings
+        // Update the settings
         try {
           settingsGroup.groupItems.map(item => {
-            const updateKey = item.itemKey + '.' + item.itemOptions[0].optionKey;
+            const updateKey = settingsGroup.groupKey + '.' + item.itemKey + '.' + item.itemOptions[0].optionKey;
             const updateValue = item.itemOptionValue;
 
-            // console.log('Settings update:', updateKey, updateValue);
-            this.settingsService.updateSetting(this.user.uid, updateKey, updateValue);
+            // console.log('Settings update:', settingsGroup.groupTarget, updateKey, updateValue);
+            if (settingsGroup.groupTarget === 'organization') {
+              this.settingsService.updateSettingOrganization(this.organization.id, updateKey, updateValue);
+            } else if (settingsGroup.groupTarget === 'user') {
+              this.settingsService.updateSettingUser(this.user.uid, updateKey, updateValue);
+            }
+          });
 
-            // Notify user of change
-            const messageNotify = this.transloco.translate(this.translationPathRoot + 'settingUpdated');
-            this.snackBar.open(messageNotify, null, {
-              duration: 3000
-            });
+          // Notify user of change
+          const messageNotify = this.transloco.translate(this.translationPathRoot + 'settingUpdated');
+          this.snackBar.open(messageNotify, null, {
+            duration: 3000
           });
         } catch (e) {
           console.log('Settings update exception:', e);
@@ -485,26 +470,38 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     }
   }
 
-  settingInitializeUser() {
-    // console.log('Initilize user settings:', this.user.settings);
+  settingInitialize(target: string) {
+    // Special user settings
+    if (target === 'user') {
+      this.settingInitializeUser();
+    }
 
+    // General settings for user or organization
+    this.settingGroups
+      .filter(g => g.groupTarget === target)
+      .forEach(group => {
+        group.groupItems.forEach(item => {
+          if (target === 'user') {
+            if (this.user.settings && this.user.settings[group.groupKey] && this.user.settings[group.groupKey][item.itemKey]) {
+              if (item.itemOptions.length > 0 && this.user.settings[group.groupKey][item.itemKey][item.itemOptions[0].optionKey] !== undefined) {
+                item.itemOptionValue = this.user.settings[group.groupKey][item.itemKey][item.itemOptions[0].optionKey];
+              }
+            }
+          } else if (target === 'organization') {
+            if (this.organization.settings && this.organization.settings[group.groupKey] && this.organization.settings[group.groupKey][item.itemKey]) {
+              if (item.itemOptions.length > 0 && this.organization.settings[group.groupKey][item.itemKey][item.itemOptions[0].optionKey] !== undefined) {
+                item.itemOptionValue = this.organization.settings[group.groupKey][item.itemKey][item.itemOptions[0].optionKey];
+              }
+            }
+          }
+        });
+      });
+  }
+
+  settingInitializeUser() {
     // Default hub
     if (this.user && this.user.settings && this.user.settings.defaultOrganization) {
       this.defaultOrganizationId = this.user.settings.defaultOrganization;
-    }
-
-    // Other settings
-    const group = this.settingGroups.find(g => g.groupKey === 'notifications');
-    if (group) {
-      const itemNotificationHub = group.groupItems.find(item => item.itemOptions.length > 0 && item.itemOptions[0].optionKey === 'email.hub');
-      if (itemNotificationHub && this.user.settings && this.user.settings.email && this.user.settings.email.hub) {
-        itemNotificationHub.itemOptionValue = this.user.settings.email.hub;
-      }
-
-      const itemNotificationProduct = group.groupItems.find(item => item.itemOptions.length > 0 && item.itemOptions[0].optionKey === 'email.product');
-      if (itemNotificationProduct && this.user.settings && this.user.settings.email && this.user.settings.email.product) {
-        itemNotificationProduct.itemOptionValue = this.user.settings.email.product;
-      }
     }
   }
 

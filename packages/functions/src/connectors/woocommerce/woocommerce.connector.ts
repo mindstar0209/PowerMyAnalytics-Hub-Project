@@ -178,6 +178,9 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
             itemData.line_item_id = line_item.id;
             itemData.line_item_name = line_item.name;
 
+            itemData.line_item_total = line_item.total;
+            itemData.line_item_total_tax = line_item.total_tax;
+
             return itemData;
           });
         }).reduce((a: any[], b: any[]) => a.concat(b), []);

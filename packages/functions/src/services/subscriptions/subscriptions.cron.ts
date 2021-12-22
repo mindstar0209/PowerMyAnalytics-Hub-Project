@@ -160,7 +160,6 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
             const emailsBillingContacts = organizationsService.getBillingContactEmails(organization);
             const emails = uniq(emailsOwners.concat(emailsBillingContacts));
             emails.push('brian.diloreto@powermyanalytics.com');
-            const emailsTest = ['brian.diloreto@powermyanalytics.com'];
             
             // Warn about overages
             if (isOverage) {
@@ -176,7 +175,7 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
                 'OVERAGE-MEMBER': overageCounts.member.toString()
               };
 
-              const hubNotification = await emailsService.sendEmails('hub', 'billingOverage', emailsTest, emailSubstitutions);
+              const hubNotification = await emailsService.sendEmails('hub', 'billingOverage', emails, emailSubstitutions);
               if (hubNotification !== '') {
                 // await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
               }

@@ -38,7 +38,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
     if (!res.ok) {
       console.error(json);
       if(json.message_detail && json.message_detail === 'The time range specified is too large, it must be less than 186 days') {
-        throw new BadRequestError(`The time range specified is too large, if using unique metrics, it must be less than 186 days, if not, please backfill the date range.`);
+        throw new BadRequestError('The time range specified is too large, if using unique metrics, it must be less than 186 days, if not, please backfill the date range.');
       }
       throw new Error(json.message);
     }

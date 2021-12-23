@@ -213,6 +213,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           if (datum.product) {
             datum.product.id = this.extractId(datum.product.id);
+            if (datum.product.tags) {
+              datum.product.tags = datum.product.tags.join(',');
+            }
           } else { // fallback for deleted products - get only title and vendor #1426
             datum.product = {title: datum.title, vendor: datum.vendor};
           }

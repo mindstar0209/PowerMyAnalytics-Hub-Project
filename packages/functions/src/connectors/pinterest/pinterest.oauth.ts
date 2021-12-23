@@ -37,7 +37,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
 
     if (!res.ok) {
       console.error(json);
-      throw new Error(json.message);
+      throw new Error(json.message + ' ' + json.message_detail);
     }
 
     return json.data.token;

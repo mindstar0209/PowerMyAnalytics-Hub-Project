@@ -162,5 +162,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "DURATION"
     }
+  },
+  {
+    "name": "page_video_view_time_day_in_sec",
+    "tables": [
+      "pages"
+    ],
+    "label": "Videos Total Time Viewed In Seconds",
+    "formula": "SUM(page_video_view_time_day)/1000",
+    "description": "Videos Total Time Viewed In Seconds",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "DURATION"
+    }
   }
 ]

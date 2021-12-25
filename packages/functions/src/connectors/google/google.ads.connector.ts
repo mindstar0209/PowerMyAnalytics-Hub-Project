@@ -442,19 +442,23 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     const end = toShortISO(dateRange.end);
     const labelsResources: Dictionary = {};
 
-    const reportQuery = (query: string) => {
+    const reportQuery = (query: string, page = config.page) => {
       return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {
-        query, ...config.page,
+        query, ...page,
         pageSize: 10000
       }, 'POST', {'login-customer-id': adsAccount.loginCustomerId});
     };
 
-    if (!config.page) { // will retrieve all of the account labels only once
-      const labelQuery = 'SELECT label.id, label.name FROM label';
-      const labelsRes = (await reportQuery(labelQuery)).data.results || [];
-      labelsRes.forEach((l: any) => {
-        labelsResources[l.label.id] = l.label.name;
-      });
+    switch (config.type) {
+      case 'campaigns_dimensions':
+      case 'ad_groups_dimensions':
+      case 'ads_dimensions':
+      case 'keywords':
+        const labelQuery = 'SELECT label.id, label.name FROM label';
+        const labelsRes = (await reportQuery(labelQuery, {} as any)).data.results || [];
+        labelsRes.forEach((l: any) => {
+          labelsResources[l.label.id] = l.label.name;
+        });
     }
 
     switch (config.type) {

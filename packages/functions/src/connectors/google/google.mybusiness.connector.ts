@@ -10,9 +10,10 @@ import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
-const moment = require('moment-timezone');
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {accountsService} from '../../services';
+
+const moment = require('moment-timezone');
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 
@@ -130,7 +131,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         const locationsMap: Dictionary = {};
         locations.forEach(l => {
           const locationId = this.extractLocationId(l.name);
-          locationsMap[locationId] = l.locationName;
+          locationsMap[locationId] = l.storeCode ? `${l.locationName} (${l.storeCode})` : l.locationName; // append storeCode if defined #2492
         });
 
         return {id: a.name, name: a.accountName || 'Unknown', locations: locationsMap};
@@ -411,6 +412,6 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   private locationName(adAccount: GoogleMyBusinessSubAccount, locationName: string) {
-    return `${locationName} (${adAccount.name})`;
+    return locationName;
   }
 }

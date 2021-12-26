@@ -3,3 +3,4 @@ node_modules
 *.csv
 .firebase/
 .yarn/cache
+.yarn/install-state.gz

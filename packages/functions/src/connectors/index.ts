@@ -228,7 +228,13 @@ export const sqlIntegration = new SQLIntegration();
 const connectorRunners: DataConnector[] = [...ConnectorsList, importer];
 export const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
 
-const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase, sqlIntegration];
+const taskRunners: TaskManager[] = [
+  ...ConnectorsList,
+  ...DestinationsList,
+  importer,
+  taskerSQLDatabase,
+  sqlIntegration
+];
 export const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();
 

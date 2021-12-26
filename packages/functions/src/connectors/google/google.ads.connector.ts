@@ -94,6 +94,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code']);
 
+  dateRangeSensitive = {
+    insights: Infinity,
+    campaigns_insights: Infinity
+  };
+
   dontFetch = new Set<GoogleAdsType>(['geo', 'age', 'gender']);
 
   tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
@@ -493,11 +498,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             delete datum.metrics.costMicros;
           }
 
-          const d = (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start);
+          const d = datum.segments ? datum.segments.date ? datum.segments.date : datum.segments.month ? datum.segments.month : start : start;
           const fixed: any = {
             ...datum.segments,
             date: d,
-            month: toShortISO(d, 'month').replace('-', ''),
+            month: toYearMonth(d),
             ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,

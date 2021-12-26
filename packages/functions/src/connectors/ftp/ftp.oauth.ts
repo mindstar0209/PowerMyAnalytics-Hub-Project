@@ -60,9 +60,10 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
       user: token.user,
       password: decrypt(token.password),
       secure: true,
-      secureOptions: {rejectUnauthorized: false},
+      secureOptions: {rejectUnauthorized: false}
     });
 
+    return client;
   }
 
   async account(token: oauth2.Token) {

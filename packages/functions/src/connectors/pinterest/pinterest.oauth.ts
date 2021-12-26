@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {pinterestAuthenticationConfig, PinterestAuthenticationConfig} from './pinterest.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, TooManyRequestsError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, TooManyRequestsError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {PinterestAdsSubAccount} from './pinterest_ads.connector';
 
@@ -37,6 +37,9 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
 
     if (!res.ok) {
       console.error(json);
+      if(json.message_detail && json.message_detail === 'The time range specified is too large, it must be less than 186 days') {
+        throw new BadRequestError('The time range specified is too large, if using unique metrics, it must be less than 186 days, if not, please backfill the date range.');
+      }
       throw new Error(json.message);
     }
 

@@ -4,22 +4,23 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {accountStatus, adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {accountsService} from '../../services';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ReportFilters} from '../base/report/base.report';
+import {accountsService} from '../../services';
 
 export interface FacebookAdAccount {
   id: string;
   name: string;
 
+  account_status: number;
   customconversions?: {
     data: { id: string, name: string }[]
   };
@@ -179,13 +180,16 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
 
   async getAdAccounts(token: Token, businessFields = true): Promise<FacebookAdAccount[]> {
-    const accountsFields = ['name', 'account_id', 'customconversions.fields(id,name).limit(1000)'];
+    const accountsFields = ['name', 'account_id', 'account_status', 'customconversions.fields(id,name).limit(1000)'];
     if (businessFields) {
       accountsFields.push('business');
       accountsFields.push('business_name');
     }
     try {
-      const adAccounts: FacebookAdAccount[] = await this.provider.requestSync('me/adaccounts', token, accountsFields, {limit: 1000});
+      let adAccounts: FacebookAdAccount[] = await this.provider.requestSync('me/adaccounts', token, accountsFields, {limit: 1000});
+
+      // filter out deactivated sub-accounts #2490
+      adAccounts = adAccounts.filter(d => !(accountStatus[String(d.account_status)] === 'CLOSED'));
 
       // Build custom conversions for account
       adAccounts.forEach(d => {

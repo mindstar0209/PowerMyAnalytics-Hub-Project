@@ -155,7 +155,7 @@
               </mat-icon>
             </ng-container>
 
-            <mat-form-field *ngIf="isEditing" [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip'">
+            <mat-form-field *ngIf="isEditing" [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip-no-break'">
               <input (change)="change(imp, 'label', $event.target['value'])" [value]="imp.label" matInput/>
             </mat-form-field>
           </td>
@@ -176,7 +176,7 @@
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.description') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
             <ng-container *ngIf="!isEditing">{{imp.description}}</ng-container>
-            <mat-form-field *ngIf="isEditing">
+            <mat-form-field *ngIf="isEditing" [matTooltip]="imp.description" [matTooltipClass]="'explanation-tooltip'">
               <input (change)="change(imp, 'description', $event.target['value'])" [value]="imp.description" matInput/>
             </mat-form-field>
           </td>

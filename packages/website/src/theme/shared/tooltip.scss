@@ -7,3 +7,10 @@
 .explanation-tooltip {
   font-size: 13px;
 }
+
+.explanation-tooltip-no-break {
+  font-size: 13px;
+  max-width: 600px !important;
+  word-break: break-all;
+  white-space: normal;
+}

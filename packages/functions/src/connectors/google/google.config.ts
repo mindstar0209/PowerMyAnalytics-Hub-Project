@@ -65,6 +65,7 @@ export const googleAdsDimensions: Dictionary = {
   'ad_group_id': 'ad_group.id',
   'ad_id': 'ad_group_ad.ad.id',
   'date': 'segments.date',
+  'month': 'segments.month',
   'device': 'segments.device',
   'adNetworkType': 'segments.ad_network_type',
   'cost': 'metrics.cost_micros',

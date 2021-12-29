@@ -131,10 +131,11 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
           label: 'Cost per ' + readableName(f),
           description: 'Cost per ' + readableName(f),
           dataType: 'NUMBER',
-          formula: `SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAl_${f})`,
+          formula: `SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_${f})`,
           semantics: {
             conceptType: 'METRIC',
             semanticGroup: 'CURRENCY',
+            semanticType: 'CURRENCY_USD'
           }
         }
       );
@@ -149,7 +150,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
           label: `${readableName(f)} ROAS`,
           description: `The Total ${readableName(f)} ROAS, determined by Total ${readableName(f)} Value divided by Spend.`,
           dataType: 'NUMBER',
-          formula: `SUM(TOTAl_${f}_VALUE_IN_MICRO_DOLLAR)/SUM(SPEND_IN_MICRO_DOLLAR)`,
+          formula: `SUM(TOTAL_${f}_VALUE_IN_MICRO_DOLLAR)/SUM(SPEND_IN_MICRO_DOLLAR)`,
           semantics: {
             conceptType: 'METRIC',
             semanticGroup: 'NUMERIC',

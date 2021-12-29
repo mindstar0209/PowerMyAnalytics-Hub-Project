@@ -7,7 +7,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimensions, tiktokInAppEventMetrics, tiktokInAppEventTotalValueMetrics, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
+import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimensions, tiktokInAppEventMetrics, tiktokInAppEventTotalValueMetrics, tiktokOnOffStatus, tiktokSKANMetrics, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
@@ -25,7 +25,8 @@ export type TikTokType =
   | 'campaigns_dimensions'
   | 'adsgroups_dimensions'
   | 'ads_dimensions'
-  | 'balance';
+  | 'balance'
+  | 'skan';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
   type: TikTokType;
@@ -56,9 +57,35 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   };
   dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 
-  tablesPriority = ['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'ads'];
+  tablesPriority = ['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'ads', 'skan'];
   tablesJoin = {
     ads: {
+      ads_dimensions: {
+        keys: ['ad_id'],
+        extra: {
+          adsgroups_dimensions: {
+            keys: ['adgroup_id'],
+            extra: {
+              campaigns_dimensions: {
+                keys: ['campaign_id']
+              }
+            }
+          }
+        }
+      },
+      adsgroups_dimensions: {
+        keys: ['adgroup_id'],
+        extra: {
+          campaigns_dimensions: {
+            keys: ['campaign_id']
+          }
+        }
+      },
+      campaigns_dimensions: {
+        keys: ['campaign_id']
+      }
+    },
+    skan: {
       ads_dimensions: {
         keys: ['ad_id'],
         extra: {
@@ -120,7 +147,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559'
   };
 
-  reportTypes: TikTokType[] = ['ads', 'ads_age_gender', 'ads_country_code', 'ads_platform', 'ads_placement', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'balance'];
+  reportTypes: TikTokType[] = ['ads', 'ads_age_gender', 'ads_country_code', 'ads_platform', 'ads_placement', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'balance', 'skan'];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
@@ -270,6 +297,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_country_code':
       case 'ads_platform':
       case 'ads_placement':
+      case 'skan':
         if (config.fields && !config.live) {
           return new DataResponse([]);
         }
@@ -280,10 +308,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
         reportType = 'AUDIENCE';
         level = 'AUCTION_ADVERTISER';
-        if (config.type === 'ads') {
+        if (config.type === 'ads' || config.type === 'skan') {
           reportType = 'BASIC';
           level = 'AUCTION_AD';
-          metrics = tiktokAdsMetrics;
+          metrics = config.type === 'ads' ? tiktokAdsMetrics : tiktokSKANMetrics;
 
         } else { // Audience breakdowns
           metrics = tiktokAudienceMetrics;

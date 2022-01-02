@@ -265,7 +265,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
             result.month = result.month.split('-').join('');
           }
 
-          if (config.fields?.indexOf('insightTrafficSourceType') !== -1) {
+          if (config.fields && config.fields.indexOf('insightTrafficSourceType') !== -1) {
             result['insightTrafficSourceType'] = YouTubeTrafficSourceType[result['insightTrafficSourceType']];
           }
 

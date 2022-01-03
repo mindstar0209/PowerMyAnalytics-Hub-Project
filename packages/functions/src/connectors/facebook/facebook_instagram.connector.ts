@@ -250,14 +250,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
       case 'account_daily':
       case 'account_followers_daily':
-        let dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
-
-        // make data not datetime because of join
-        dailyData = dailyData.map(d => {
-          d.date = toShortISO(d.date);
-          return d;
-        });
-
+        const dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
         return new DataResponse(dailyData, insights.extras);
     }
   }

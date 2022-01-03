@@ -97,7 +97,8 @@ export class SQLDatabaseService {
           return col + ' IN ("' + obj[k].join('","') + '")';
         }
 
-        const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '"' + obj[k] + '"' : obj[k]);
+        const val =  obj[k] instanceof Date ? obj[k].toISOString() : obj[k];
+        const mainWhere = col + '=' + (typeof val === 'string' ? '"' + val + '"' : val);
 
         if (!obj[k]) {
           return `(${mainWhere} OR ${col} IS NULL)`;

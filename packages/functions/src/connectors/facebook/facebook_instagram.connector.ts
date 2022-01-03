@@ -30,7 +30,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     account_lifetime: [this.dateColumn, [this.configMainKey]],
     stories: [this.dateColumn, ['media_id']] // Only show a story once
   };
-  tablesPriority = ['account', 'account_lifetime', 'media', 'stories', 'hashtags'];
+  tablesPriority = ['account_daily', 'account_lifetime', 'media', 'stories', 'hashtags'];
 
   dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily']);
   dateRangeSensitive = {media: Infinity, account_daily: 30};
@@ -138,9 +138,9 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
       case 'account_daily':
         endPoint = 'insights';
-        metrics = subsetFields(instagramMetrics.account, config.fields);
+        metrics = subsetFields(instagramMetrics.account_daily, config.fields);
         if (metrics.length === 0) {
-          metrics = [instagramMetrics.account[0]]; // (#100) For field 'insights': The parameter metric is required
+          metrics = [instagramMetrics.account_daily[0]]; // (#100) For field 'insights': The parameter metric is required
         }
 
         if (metrics.includes('follower_count')) { // (#100) (follower_count) metric only supports querying data for the last 30 days excluding the current day

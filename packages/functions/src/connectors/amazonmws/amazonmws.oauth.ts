@@ -197,7 +197,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
       }
       console.error(e);
       if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') {
-        throw new AuthorizationError(e.Message);
+        throw new AuthorizationError('PMA Error - Please ensure you have minimum required access to the Amazon Account to get data. See this article: https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws'); // readable authorization error #2499
       }
       throw new Error(e.Message);
     }

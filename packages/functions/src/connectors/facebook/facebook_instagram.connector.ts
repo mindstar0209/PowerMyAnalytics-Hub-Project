@@ -6,12 +6,12 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {instagramFields, instagramMetrics} from './facebook.config';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {cacheImage, Environment, environment} from '../../firebase';
 
-export type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
+export type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'account_followers_daily' | 'hashtags';
 
 export interface FacebookInstagramReportDataConfig extends Omit<FacebookPagesReportDataConfig, 'type'> {
   type: FacebookInstagramType;
@@ -30,11 +30,19 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     account_lifetime: [this.dateColumn, [this.configMainKey]],
     stories: [this.dateColumn, ['media_id']] // Only show a story once
   };
-  tablesPriority = ['account_daily', 'account_lifetime', 'media', 'stories', 'hashtags'];
+  tablesPriority = ['account_daily', 'account_followers_daily', 'account_lifetime', 'media', 'stories', 'hashtags'];
 
-  dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily']);
-  dateRangeSensitive = {media: Infinity, account_daily: 30};
+  dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily', 'account_followers_daily']);
+  dateRangeSensitive = {media: Infinity, account_daily: 30, account_followers_daily: 30};
   overrideQueryDays = {media: 365};
+
+  tablesJoin = {
+    account_daily: {
+      account_followers_daily: {
+        keys: ['page_id', 'date']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
@@ -42,7 +50,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     templateId: 'b4e42d8e-83d4-40c1-b3d4-5c742e35c2a9'
   };
 
-  reportTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'hashtags'];
+  reportTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'account_followers_daily', 'hashtags'];
 
   constructor() {
     super('facebook_instagram');
@@ -137,13 +145,14 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         break;
 
       case 'account_daily':
+      case 'account_followers_daily':
         endPoint = 'insights';
-        metrics = subsetFields(instagramMetrics.account_daily, config.fields);
+        metrics = subsetFields(instagramMetrics[config.type], config.fields);
         if (metrics.length === 0) {
-          metrics = [instagramMetrics.account_daily[0]]; // (#100) For field 'insights': The parameter metric is required
+          metrics = [instagramMetrics[config.type][0]]; // (#100) For field 'insights': The parameter metric is required
         }
 
-        if (metrics.includes('follower_count')) { // (#100) (follower_count) metric only supports querying data for the last 30 days excluding the current day
+        if (config.type === 'account_followers_daily') { // (#100) (follower_count) metric only supports querying data for the last 30 days excluding the current day
           // can fetch daily only 30 days back from today
           const earliest = new Date(Date.now() - 30 * dayTime);
           if (start < earliest) {
@@ -234,9 +243,17 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         }]);
 
       case 'account_daily':
+      case 'account_followers_daily':
         const dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
         return new DataResponse(dailyData, insights.extras);
     }
+  }
+
+  async reportQueries(account: FacebookAccount, dateRange?: DateRange<Date>): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
+    const tasks: any = await super.reportQueries(account, dateRange);
+    delete tasks.page;
+
+    return tasks;
   }
 
   queries(account: FacebookAccount): Dictionary<any[]> {

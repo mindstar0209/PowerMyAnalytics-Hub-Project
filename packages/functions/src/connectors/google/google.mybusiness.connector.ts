@@ -36,7 +36,8 @@ export interface GoogleMyBusinessSubAccount {
 
 export interface GoogleMyBusinessAccountsLocations {
   name: string;
-  locationName: string;
+  title: string;
+  categories: any;
   storeCode: string;
   primaryCategory: any;
   websiteUrl: string;
@@ -46,7 +47,7 @@ export interface GoogleMyBusinessAccountsLocations {
   locationState: {
     isDisabled: boolean;
   },
-  address: any;
+  storefrontAddress: any;
   profile?: {
     description: string;
   }
@@ -83,7 +84,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
   reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
 
-  client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness);
+  client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.main);
 
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
@@ -91,12 +92,16 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {
-    const res = await this.client.request('accounts', token);
+    const client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.accounts);
+    const res = await client.request('accounts', token);
+
     return res.accounts;
   }
 
-  async accountLocations(accountName: string, token: Token): Promise<GoogleMyBusinessAccountsLocations[]> {
-    const res = await this.client.request(accountName + '/locations', token);
+  async accountLocations(accountName: string, token: Token, fields: string[]): Promise<GoogleMyBusinessAccountsLocations[]> {
+    const client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.locations);
+    const res = await client.request(`${accountName}/locations?read_mask=${fields.join(',')}`, token);
+
     return res.locations || [];
   }
 
@@ -112,7 +117,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       return super.getConfigName(account, config);
     }
 
-    return this.locationName(adAccount, locationName);
+    return locationName;
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
@@ -126,12 +131,12 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
       // update database with accounts relevant data
       reducedAccounts = await Promise.all(accounts.map(async a => {
-        const locations = await this.accountLocations(a.name, account.token);
+        const locations = await this.accountLocations(a.name, account.token, ['name', 'storeCode', 'title']);
 
         const locationsMap: Dictionary = {};
         locations.forEach(l => {
           const locationId = this.extractLocationId(l.name);
-          locationsMap[locationId] = l.storeCode ? `${l.locationName} (${l.storeCode})` : l.locationName; // append storeCode if defined #2492
+          locationsMap[locationId] = l.storeCode ? `${l.title} (${l.storeCode})` : l.title; // append storeCode to location name if defined #2492
         });
 
         return {id: a.name, name: a.accountName || 'Unknown', locations: locationsMap};
@@ -171,7 +176,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         helpText: 'Select the locations you want to report on',
         options: reducedAccounts.map(a => {
           return Object.keys(a.locations).map(l => ({
-            label: this.locationName(a, a.locations[l]),
+            label: a.locations[l],
             value: l
           }));
         }).reduce((a, b) => a.concat(b), [])
@@ -215,7 +220,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   extractLocationId(locationPath: string) {
-    return locationPath.split('/')[3];
+    return locationPath.split('/')[1];
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {
@@ -242,18 +247,18 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     switch (config.type) {
       case 'locations':
-        report = await this.accountLocations(config.account_id, account.token);
+        report = await this.accountLocations(config.account_id, account.token, ['name', 'storeCode', 'title', 'categories', 'storefrontAddress', 'websiteUri', 'openInfo', 'openInfo', 'metadata', 'profile']);
 
         const reportsData = report.map(datum => {
           // build address data #1834
           const address: Dictionary = {}, fullAddressArray = [];
           const addressFields = ['sublocality', 'locality', 'administrativeArea', 'postalCode', 'regionCode']; // the order is important for building the fullAddress
-          if (datum.address) {
-            address.addressLines = datum.address.addressLines ? datum.address.addressLines.join(', ') : null;
+          if (datum.storefrontAddress) {
+            address.addressLines = datum.storefrontAddress.addressLines ? datum.storefrontAddress.addressLines.join(', ') : null;
             fullAddressArray.push(address.addressLines);
 
             for (const field of addressFields) {
-              const value = datum.address[field];
+              const value = datum.storefrontAddress[field];
               if (value) {
                 address[field] = value;
                 fullAddressArray.push(value);
@@ -267,13 +272,13 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           return {
             account_name: myBusinessAccount.name,
             location_id: this.extractLocationId(datum.name),
-            location_name: datum.locationName,
+            location_name: datum.title,
             storeCode: datum.storeCode || null,
-            isDisabled: datum.locationState.isDisabled || null,
-            primaryCategory: datum.primaryCategory ? datum.primaryCategory.displayName : null,
+            isDisabled: datum.locationState.isDisabled || null, // TODO
+            primaryCategory: datum.categories ? datum.primaryCategory ? datum.primaryCategory.displayName : null : null,
             websiteUrl: datum.websiteUrl,
             urls: datum.metadata,
-            locationState: datum.locationState,
+            locationState: datum.locationState, // TODO missing from new API
             openInfoStatus: datum.openInfo ? datum.openInfo.status : null,
             description: datum.profile ? datum.profile.description : null,
             address
@@ -409,9 +414,5 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
-  }
-
-  private locationName(adAccount: GoogleMyBusinessSubAccount, locationName: string) {
-    return locationName;
   }
 }

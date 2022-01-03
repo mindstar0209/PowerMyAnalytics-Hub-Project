@@ -274,7 +274,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
             location_id: this.extractLocationId(datum.name),
             location_name: datum.title,
             storeCode: datum.storeCode || null,
-            isDisabled: datum.locationState.isDisabled || null, // TODO
+            isDisabled: datum.locationState.isDisabled || null, // TODO missing from new API, required by clients issue #140
             primaryCategory: datum.categories ? datum.primaryCategory ? datum.primaryCategory.displayName : null : null,
             websiteUrl: datum.websiteUrl,
             urls: datum.metadata,

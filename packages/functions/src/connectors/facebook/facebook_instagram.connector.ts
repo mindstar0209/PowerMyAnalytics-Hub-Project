@@ -11,7 +11,13 @@ import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_
 import {DataResponse} from '../base/data-response/data-response';
 import {cacheImage, Environment, environment} from '../../firebase';
 
-export type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'account_followers_daily' | 'hashtags';
+export type FacebookInstagramType =
+  'media'
+  | 'stories'
+  | 'account_lifetime'
+  | 'account_daily'
+  | 'account_followers_daily'
+  | 'hashtags';
 
 export interface FacebookInstagramReportDataConfig extends Omit<FacebookPagesReportDataConfig, 'type'> {
   type: FacebookInstagramType;
@@ -244,7 +250,14 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
       case 'account_daily':
       case 'account_followers_daily':
-        const dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
+        let dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
+
+        // make data not datetime because of join
+        dailyData = dailyData.map(d => {
+          d.date = toShortISO(d.date);
+          return d;
+        });
+
         return new DataResponse(dailyData, insights.extras);
     }
   }

@@ -95,7 +95,9 @@ function yearWeek(arg: string | null) {
   // when date is from the new year but week is still belong to the last year
   const yearOfWeek = week === 53 && dayOfYear < 8 ? year - 1 : year;
 
-  return String(yearOfWeek) + String(week);
+  const weekStr = week > 9 ? String(week) : '0' + String(week);
+
+  return String(yearOfWeek) + weekStr;
 }
 
 const formulaRegex: Dictionary<RegExp> = {

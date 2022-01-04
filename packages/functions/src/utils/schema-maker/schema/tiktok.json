@@ -337,5 +337,63 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "skan_result_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "Result Rate (%) (SKAN)",
+    "description": "The percentage of results you achieved out of all of the views/clicks on your ads.",
+    "formula": "SUM(skan_result)/SUM(impressions) / 100",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "skan_cost_per_result",
+    "tables": [
+      "ads"
+    ],
+    "label": "Cost Per Result (SKAN)",
+    "description": "The average cost for each result from your ads.",
+    "formula": "SUM(spend)/SUM(skan_result)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "skan_conversion_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "CVR (%) (SKAN)",
+    "description": "The percentage of results you received out of all the clicks of your ads.",
+    "formula": "SUM(skan_conversion)/SUM(clicks) / 100",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "skan_cost_per_conversion",
+    "tables": [
+      "ads"
+    ],
+    "label": "CPA (SKAN)",
+    "description": "The average amount of money you've spent on a conversion.",
+    "formula": "SUM(spend)/SUM(skan_conversion)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
   }
 ]

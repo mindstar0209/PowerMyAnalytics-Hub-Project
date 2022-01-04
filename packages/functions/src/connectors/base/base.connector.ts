@@ -242,6 +242,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   // Get parameters for interface config for an account
   async accountConfig(account: T, isTasker = false): Promise<ConfigItem[]> {
+    if (isTasker) { // check account keys
+      await this.provider.account(account.token);
+    }
+
     // By default, there is no config per account
     return [];
   }

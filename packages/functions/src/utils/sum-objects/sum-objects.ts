@@ -87,19 +87,6 @@ function getFuncAndArgs(name: string, formula: string): [string, string[]] | nul
   return [fullFunc, getArgs(parenMatch)];
 }
 
-function yearWeek(arg: string | null) {
-  const week = Number(moment(arg, 'YYYYMMDD').format('W'));
-  const dayOfYear = moment(arg, 'YYYYMMDD').dayOfYear();
-  const year = Number(moment(arg, 'YYYYMMDD').format('Y'));
-
-  // when date is from the new year but week is still belong to the last year
-  const yearOfWeek = week === 53 && dayOfYear < 8 ? year - 1 : year;
-
-  const weekStr = week > 9 ? String(week) : '0' + String(week);
-
-  return String(yearOfWeek) + weekStr;
-}
-
 const formulaRegex: Dictionary<RegExp> = {
   TODATE: /TODATE\((.*?), ["|'](.*?)["|']\)/g,
   REGEXP_EXTRACT: /REGEXP_EXTRACT\((.*?), ["|'](.*?)["|']\)/g,
@@ -128,8 +115,8 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
     LENGTH: (arg: string | null) => arg ? String(arg).length : 0,
     QUARTER: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('Q') : null,
-    YEARWEEK: (arg: string | null) => arg ? yearWeek(arg) : null,
-    WEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('W') : null,
+    YEARWEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('GGGGWW') : null,
+    WEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('WW') : null,
     WEEKDAY: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').day() : null,
   };
 

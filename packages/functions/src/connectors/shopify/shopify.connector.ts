@@ -9,8 +9,7 @@ import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
-import {equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
@@ -272,9 +271,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
       }
 
+      const dRange = {...dateRange, exclusive: this.dateRangeExclusive.has(config.type)};
+
       // Split date range, reset async
-      if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
-        const dRange = {...dateRange, exclusive: this.dateRangeExclusive.has(config.type)};
+      if (canSplitDateRange(dRange)) {
         const dateRanges = equallySplitDateRange(dRange);
         console.info('Data limit reached. Splitting request by date', dateRanges);
         return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)));

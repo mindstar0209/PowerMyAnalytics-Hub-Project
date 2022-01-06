@@ -39,7 +39,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   api: {
     authentication: 'https://www.googleapis.com/',
     myBusiness: 'https://mybusiness.googleapis.com/v4/',
-    ads: 'https://googleads.googleapis.com/v8/',
+    ads: 'https://googleads.googleapis.com/v9/',
     analytics: {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',

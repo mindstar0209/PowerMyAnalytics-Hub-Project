@@ -1,4 +1,4 @@
-import {YouTubeFields, YouTubeVideoCategories} from './google.config';
+import {YouTubeFields, YouTubeTrafficSourceType, YouTubeVideoCategories} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
@@ -263,6 +263,10 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
 
           if (result.month) {
             result.month = result.month.split('-').join('');
+          }
+
+          if (result.insightTrafficSourceType) {
+            result['insightTrafficSourceType'] = YouTubeTrafficSourceType[result['insightTrafficSourceType']];
           }
 
           return result;

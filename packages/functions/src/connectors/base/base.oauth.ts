@@ -12,7 +12,6 @@ import {authMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware, permissionMiddleware} from '../../http/middlewares/organization.middleware';
 import {RoleAction} from '../../utils/permission/role';
 import {ProviderAccountDocument} from './account.document';
-const md5 = require('js-md5');
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -22,6 +21,8 @@ import {ProviderAccount} from '../../../../shared/types/account';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {accountsService, notificationsService, organizationsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+
+const md5 = require('js-md5');
 
 export interface oAuth2Config {
   clientId: string;
@@ -186,6 +187,11 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
           token = await this.getAccessToken(token.token.credentials, 'client_credentials', account);
         } else {
           token = await this.getAccessToken(token.token.refresh_token, 'refresh_token', account);
+
+          if (!token.token.access_token) { // https://github.com/Power-My-Analytics/issues/issues/2482#issuecomment-1005910744
+            console.error(token);
+            throw new AuthorizationError('missing access token');
+          }
         }
 
         // await gaEvent(userKey, {category: this.serviceName, action: `Refreshed access token`}); TODO
@@ -194,6 +200,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         console.info('Expires At', token.token.expires_at);
 
         console.info('Setting token', token.token);
+        token.token.recievedAt = new Date();
         await accountsService.setToken(this.id(account), token.token);
       } catch (e) {
         console.warn('Failed to refresh token', e);

@@ -269,17 +269,19 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
             address.fullAddress = datum.serviceArea ? datum.serviceArea.places ? datum.serviceArea.places.placeInfos[0].name : null : null;
           }
 
+          const openInfoStatus = datum.openInfo ? datum.openInfo.status : null;
+          const isDisabled = openInfoStatus === 'CLOSED_PERMANENTLY'; // boolean, deprecated - update with estimate value https://github.com/Power-My-Analytics/issues/issues/2457#issuecomment-1004772659
+
           return {
             account_name: myBusinessAccount.name,
             location_id: this.extractLocationId(datum.name),
             location_name: datum.title,
             storeCode: datum.storeCode || null,
-            isDisabled: datum.locationState.isDisabled || null, // TODO missing from new API, required by clients issue #140
+            isDisabled,
             primaryCategory: datum.categories ? datum.primaryCategory ? datum.primaryCategory.displayName : null : null,
             websiteUrl: datum.websiteUrl,
             urls: datum.metadata,
-            locationState: datum.locationState, // TODO missing from new API
-            openInfoStatus: datum.openInfo ? datum.openInfo.status : null,
+            openInfoStatus,
             description: datum.profile ? datum.profile.description : null,
             address
           };

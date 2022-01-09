@@ -428,7 +428,8 @@ export const postInsightsReactions: Dictionary = {
 export const instagramMetrics = {
   'media': ['engagement', 'impressions', 'reach', 'saved'],
   'stories': ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
-  'account_daily': ['impressions', 'reach', 'follower_count', 'website_clicks', 'profile_views', 'email_contacts', 'get_directions_clicks', 'phone_call_clicks', 'text_message_clicks'],
+  'account_daily': ['impressions', 'reach', 'website_clicks', 'profile_views', 'email_contacts', 'get_directions_clicks', 'phone_call_clicks', 'text_message_clicks'],
+  'account_followers_daily': ['follower_count'],
   'account_lifetime': ['audience_city', 'audience_country', 'audience_gender_age', 'audience_locale'],
 };
 export const instagramFields = {

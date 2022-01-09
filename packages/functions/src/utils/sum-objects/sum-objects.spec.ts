@@ -402,20 +402,20 @@ describe('Calculated Formulas', () => {
     expect(calc).toEqual('20212');
   });
 
-  it('Should calculate year week from a date zero pad', () => {
-    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)`;
-    const dimensions: any = {year: '2021', week: '2'};
+  it('Should calculate year week from a date', () => {
+    const formula = `YEARWEEK(date)`;
+    const dimensions: any = {date: '20210325'};
 
-    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
-    expect(calc).toEqual('202102');
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, false);
+    expect(calc).toEqual(202112);
   });
 
-  it('Should calculate year week from a date', () => {
-    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)`;
-    const dimensions: any = {year: '2021', week: '20'};
+  it('Should calculate year week from a date zero pad', () => {
+    const formula = `YEARWEEK(date)`;
+    const dimensions: any = {date: '20210109'};
 
-    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
-    expect(calc).toEqual('202120');
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, false);
+    expect(calc).toEqual(202101);
   });
 
   it('Should calculate date types from a date - regression 1818', () => {

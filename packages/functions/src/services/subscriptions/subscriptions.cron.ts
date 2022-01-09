@@ -161,8 +161,8 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
             const emails = uniq(emailsOwners.concat(emailsBillingContacts));
             emails.push('brian.diloreto@powermyanalytics.com');
             
-            // Warn about overages
-            if (isOverage) {
+            // Warn about overages, except for Agency and À La Carte plans
+            if (isOverage && organization.billing.planCode.indexOf('CART') === -1 && organization.billing.planCode.indexOf('AGEN') === -1) {
               const planName = organizationsService.getBillingPlanName(organization.billing.planCode);
 
               const emailSubstitutions = {
@@ -177,7 +177,7 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
 
               const hubNotification = await emailsService.sendEmails('hub', 'billingOverage', emails, emailSubstitutions);
               if (hubNotification !== '') {
-                // await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
+                await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
               }
             }
 

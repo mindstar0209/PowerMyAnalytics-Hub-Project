@@ -163,7 +163,7 @@ export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country'
 
 // Google YouTube
 export const YouTubeFields: Dictionary = {
-  'dimensions': ['video', 'country', 'gender', 'ageGroup', 'day', 'month', 'sharingService', 'subscribedStatus', 'deviceType', 'operatingSystem', 'liveOrOnDemand'],
+  'dimensions': ['video', 'country', 'gender', 'ageGroup', 'day', 'month', 'sharingService', 'subscribedStatus', 'deviceType', 'operatingSystem', 'liveOrOnDemand', 'insightTrafficSourceType'],
   'metrics': ['views', 'subscribersGained', 'averageViewDuration', 'likes', 'shares', 'subscribersLost', 'comments', 'dislikes', 'estimatedMinutesWatched', 'annotationClosableImpressions', 'annotationCloses', 'annotationImpressions', 'annotationClicks', 'annotationClickableImpressions', 'estimatedRedMinutesWatched', 'redViews', 'videosAddedToPlaylists', 'videosRemovedFromPlaylists', 'cardImpressions', 'cardClicks', 'cardTeaserImpressions', 'cardTeaserClicks'],
   'percentage': ['viewerPercentage', 'averageViewPercentage', 'cardClickRate', 'annotationClickThroughRate', 'annotationCloseRate', 'cardTeaserClickRate']
 };
@@ -201,4 +201,24 @@ export const YouTubeVideoCategories: Dictionary<string> = {
   '42': 'Shorts',
   '43': 'Shows',
   '44': 'Trailers'
+};
+
+export const YouTubeTrafficSourceType: Dictionary<string> = {
+  'ADVERTISING': 'YouTube advertising',
+  'ANNOTATION': 'Video cards and annotations',
+  'CAMPAIGN_CARD': 'Programming from claimed content',
+  'END_SCREEN': 'Interactive video endscreen',
+  'EXT_URL': 'External',
+  'NO_LINK_EMBEDDED': 'No link embedded',
+  'NO_LINK_OTHER': 'Direct or unknown',
+  'NOTIFICATION': 'Notifications',
+  'PLAYLIST': 'Playlists',
+  'PROMOTED': 'Promoted',
+  'RELATED_VIDEO': 'Suggested video',
+  'SHORTS': 'Shorts',
+  'SUBSCRIBER': 'Browse features',
+  'YT_CHANNEL': 'YouTube channels',
+  'YT_OTHER_PAGE': 'Other YouTube features',
+  'YT_PLAYLIST_PAGE': 'Playlist pages',
+  'YT_SEARCH': 'YouTube search'
 };

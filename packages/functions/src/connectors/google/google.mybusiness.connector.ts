@@ -40,7 +40,7 @@ export interface GoogleMyBusinessAccountsLocations {
   categories: any;
   storeCode: string;
   primaryCategory: any;
-  websiteUrl: string;
+  websiteUri: string;
   openInfo: any;
   metadata: string;
   serviceArea: any;
@@ -279,7 +279,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
             storeCode: datum.storeCode || null,
             isDisabled,
             primaryCategory: datum.categories ? datum.primaryCategory ? datum.primaryCategory.displayName : null : null,
-            websiteUrl: datum.websiteUrl,
+            websiteUrl: datum.websiteUri,
             urls: datum.metadata,
             openInfoStatus,
             description: datum.profile ? datum.profile.description : null,

@@ -85,6 +85,8 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
 
   client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.main);
+  accountsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.accounts);
+  locationsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.locations);
 
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
@@ -92,15 +94,13 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {
-    const client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.accounts);
-    const res = await client.request('accounts', token);
+    const res = await this.accountsClient.request('accounts', token);
 
     return res.accounts;
   }
 
   async accountLocations(accountName: string, token: Token, fields: string[]): Promise<GoogleMyBusinessAccountsLocations[]> {
-    const client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.locations);
-    const res = await client.request(`${accountName}/locations?read_mask=${fields.join(',')}`, token);
+    const res = await this.locationsClient.request(`${accountName}/locations?read_mask=${fields.join(',')}`, token);
 
     return res.locations || [];
   }

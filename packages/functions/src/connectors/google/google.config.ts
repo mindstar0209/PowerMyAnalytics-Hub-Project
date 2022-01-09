@@ -230,3 +230,16 @@ export const YouTubeTrafficSourceType: Dictionary<string> = {
   'YT_PLAYLIST_PAGE': 'Playlist pages',
   'YT_SEARCH': 'YouTube search'
 };
+
+// Google My Business
+export const locationStateResolver: Dictionary<string> = {
+  'isGoogleUpdated': 'hasGoogleUpdated',
+  'canDelete': 'canDelete',
+  'isLocalPostApiDisabled': 'canOperateLocalPost',
+  'canModifyServiceList': 'canModifyServiceList',
+  'canHaveFoodMenus': 'canHaveFoodMenus',
+  'canHaveBusinessCalls': 'canHaveBusinessCalls',
+  'hasPendingEdits': 'hasPendingEdits',
+  'canOperateHealthData': 'canOperateHealthData',
+  'canOperateLodgingData': 'canOperateLodgingData',
+};

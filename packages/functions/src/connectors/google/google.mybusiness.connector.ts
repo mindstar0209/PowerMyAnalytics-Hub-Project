@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {GoogleAPIClient} from './google.helper';
-import {googleAuthenticationConfig} from './google.config';
+import {googleAuthenticationConfig, locationStateResolver} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {BadRequestError} from '../../utils/errors/errors';
@@ -42,11 +42,8 @@ export interface GoogleMyBusinessAccountsLocations {
   primaryCategory: any;
   websiteUri: string;
   openInfo: any;
-  metadata: string;
+  metadata: any;
   serviceArea: any;
-  locationState: {
-    isDisabled: boolean;
-  },
   storefrontAddress: any;
   profile?: {
     description: string;
@@ -271,6 +268,25 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
           const openInfoStatus = datum.openInfo ? datum.openInfo.status : null;
           const isDisabled = openInfoStatus === 'CLOSED_PERMANENTLY'; // boolean, deprecated - update with estimate value https://github.com/Power-My-Analytics/issues/issues/2457#issuecomment-1004772659
+          const locationState : any = {};
+          const urls : any = {};
+          if (datum.metadata) { // preserve field names for v4.9 API locationState fields that moved to metadata and urls fields
+            Object.keys(locationStateResolver).forEach(k => {
+              locationState[k] = datum.metadata[locationStateResolver[k]];
+            });
+
+            const isDuplicate = Boolean(datum.metadata.duplicateLocation);
+            if(isDuplicate) {
+              locationState.isDuplicate = isDuplicate;
+
+              urls.duplicate_locationName = datum.metadata.duplicateLocation;
+              urls.duplicate_placeId = datum.metadata.placeId;
+            }
+
+            urls.placeId = datum.metadata.placeId;
+            urls.mapsUrl = datum.metadata.mapsUri;
+            urls.newReviewUrl = datum.metadata.newReviewUri;
+          }
 
           return {
             account_name: myBusinessAccount.name,
@@ -280,7 +296,8 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
             isDisabled,
             primaryCategory: datum.categories ? datum.primaryCategory ? datum.primaryCategory.displayName : null : null,
             websiteUrl: datum.websiteUri,
-            urls: datum.metadata,
+            urls,
+            locationState,
             openInfoStatus,
             description: datum.profile ? datum.profile.description : null,
             address

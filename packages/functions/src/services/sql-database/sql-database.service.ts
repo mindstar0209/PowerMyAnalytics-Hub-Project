@@ -1,4 +1,4 @@
-import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
+import {createPool as mysqlCreatePool, MysqlError, Pool, QueryOptions} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -112,12 +112,12 @@ export class SQLDatabaseService {
     return '(' + Array.from(new Set(keys.map((k) => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
   }
 
-  query(rawSql: string, values: any[][] = [], log = true): Promise<any[]> {
+  query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}): Promise<any[]> {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
-      this.db.query({sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+      this.db.query({...options, sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
@@ -143,7 +143,7 @@ export class SQLDatabaseService {
     });
   }
 
-  insert(table: string, arr: any[] | any) {
+  insert(table: string, arr: any[] | any, options: Partial<QueryOptions> = {}) {
     const list = Array.isArray(arr) ? arr : [arr];
     if (list.length === 0) {
       return Promise.resolve({});
@@ -156,7 +156,7 @@ export class SQLDatabaseService {
     const keys = '`' + allKeys.join('`, `') + '`';
     const values = list.map(o => allKeys.map(k => k in o ? o[k] : null));
 
-    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
+    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, options);
   }
 
   update(table: string, obj: Dictionary, where: Dictionary) {

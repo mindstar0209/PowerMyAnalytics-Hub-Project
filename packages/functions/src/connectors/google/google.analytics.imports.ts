@@ -70,10 +70,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   title = 'Google Analytics Importer';
 
   noOverride = new Set(['imports']); // Don't delete jobs from the database
-  dateRangeSensitive = {imports: 32}; // Create tasks 32 days max at a time
-  reportTypes: GoogleAnalyticsType[] = ['imports'];
-  tasksIncludeQuery = false;
-  minTaskDays = 7;
 
   tasksCollection = 'gaImports';
 
@@ -511,5 +507,9 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const mainData = (await report.get() as any).data.filter((d: any) => Object.keys(d).length > 0);
 
     return connector.augmentReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
+  }
+
+  async exportReports(account: GoogleAccount, exportData: any, reports: Dictionary<Promise<Response>>): Promise<void> {
+    return;
   }
 }

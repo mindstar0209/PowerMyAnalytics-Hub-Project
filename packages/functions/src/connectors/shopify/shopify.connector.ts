@@ -213,6 +213,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           if (datum.product) {
             datum.product.id = this.extractId(datum.product.id);
+            if (datum.product.tags) {
+              datum.product.tags = datum.product.tags.join(',');
+            }
           } else { // fallback for deleted products - get only title and vendor #1426
             datum.product = {title: datum.title, vendor: datum.vendor};
           }
@@ -269,9 +272,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
       }
 
+      const dRange = {...dateRange, exclusive: this.dateRangeExclusive.has(config.type)};
+
       // Split date range, reset async
-      if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
-        const dRange = {...dateRange, exclusive: this.dateRangeExclusive.has(config.type)};
+      if (canSplitDateRange(dRange)) {
         const dateRanges = equallySplitDateRange(dRange);
         console.info('Data limit reached. Splitting request by date', dateRanges);
         return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)));
@@ -313,7 +317,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders':
       case 'line_items':
         query = `
-     orders(query:"(created_at:>'${start}' created_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}')")
+     orders(query:"(created_at:>'${start}' created_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}') OR (processed_at:>'${start}' processed_at:<'${end}')")
       {
         edges
         {

@@ -136,15 +136,17 @@ export class DataConnectorTest {
       expect(Array.isArray(this.schema)).toBeTruthy();
     });
 
-    it('Should expect currency ILS', () => {
-      expect(this.schema).toBeDefined();
+    if (this.connector.isCurrencySupported) {
+      it('Should expect currency ILS', () => {
+        expect(this.schema).toBeDefined();
 
-      for (let item of this.schema) {
-        if (item.dataType === 'NUMBER' && item.semantics && item.semantics.semanticGroup === 'CURRENCY') {
-          expect(item.semantics.semanticType).toEqual('CURRENCY_ILS');
+        for (let item of this.schema) {
+          if (item.dataType === 'NUMBER' && item.semantics && item.semantics.semanticGroup === 'CURRENCY') {
+            expect(item.semantics.semanticType).toEqual('CURRENCY_ILS');
+          }
         }
-      }
-    });
+      });
+    }
 
     it('Should log if there are any fields that should be currency', () => {
       expect(this.schema).toBeDefined();

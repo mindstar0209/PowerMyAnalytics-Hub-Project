@@ -17,7 +17,7 @@ describe('Account OnWrite', () => {
       after: {data: () => newAccount, exists: true, id: accountId}
     } as Change<DocumentSnapshot>;
 
-    const tasksCreateSpy = jest.spyOn(tasker, 'create').mockImplementation((tasks, ...args) => Promise.resolve(tasks.length));
+    const tasksCreateSpy = spyOn(tasker, 'create').mockImplementation((tasks, ...args) => Promise.resolve(tasks.length));
     await onWrite.determineChange(onWrite.snapshot, null as unknown as EventContext);
 
     expect(tasksCreateSpy).toHaveBeenCalledWith(1);

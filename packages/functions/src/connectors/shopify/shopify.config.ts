@@ -89,6 +89,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             currencyCode
             confirmed
             closedAt
+            processedAt
             customerAcceptsMarketing
             closed
             clientIp
@@ -198,6 +199,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                     title
                     vendor
                     productType
+                    tags
                   }
                   unfulfilledQuantity
                   sku
@@ -254,6 +256,9 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                   price
                   title
                   inventoryQuantity
+                  image {
+                    originalSrc
+                  }
                   inventoryItem {
                     unitCost {
                       amount

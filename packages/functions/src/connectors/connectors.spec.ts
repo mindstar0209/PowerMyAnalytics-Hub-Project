@@ -39,7 +39,7 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 const productionConnectors: [string, DataConnector][] = [
   // ['facebook-1501325739971199', connectorInstances.facebook_ads],
   // ['facebook-1788733877929724', connectorInstances.facebook_pages],
-  // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
@@ -50,7 +50,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['hubspot-6242788', connectorInstances.hubspot],
   // ['criteo-8c9b9dfa35c24103a572d24591ae72f2_EUR', connectorInstances.criteo],
   // ['pinterest-652107358452877733', connectorInstances.pinterest_lifetime],
-  ['pinterest-161285367813638914', connectorInstances.pinterest_ads],
+  // ['pinterest-161285367813638914', connectorInstances.pinterest_ads],
   // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
   // ['ebay-greekinternetmarket', connectorInstances.ebay],
   // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],

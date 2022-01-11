@@ -31,6 +31,11 @@ export class DataResponse<T = any> {
         }
       } else {
         Object.keys(data).forEach(key => {
+          if (Array.isArray(data[key])) {
+            // `Data contains an array at key '${key}': ${JSON.stringify(data[key])}`
+            return;
+          }
+
           const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
           const isDateString = typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
           if (isDateTime || isDateString) {

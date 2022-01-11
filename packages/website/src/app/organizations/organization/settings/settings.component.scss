@@ -26,6 +26,11 @@
   font-weight: bold;
 }
 
+.setting-value-status {
+  font-size: 16px;
+  font-weight: bold;
+}
+
 ::ng-deep mat-form-field#org-title {
   .mat-form-field-wrapper {
     padding-bottom: 0;
@@ -77,6 +82,9 @@ button {
 
 .item-option {
   font-size: 16px;
+}
+
+.item-option-with-description {
   width: 220px;
 }
 
@@ -86,7 +94,7 @@ button {
 }
 
 .item-control {
-  margin-bottom: 12px;
+  margin: 0 0 12px 24px;
 }
 
 .mat-radio-button {

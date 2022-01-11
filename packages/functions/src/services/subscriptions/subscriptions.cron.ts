@@ -6,17 +6,21 @@ import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {emailsService, notificationsService, organizationsService, subscriptionService} from '../index';
+import {uniq} from 'lodash';
 
 export async function billingCron() {
   const organizations = await organizationsService.listActive();
 
   // Handle prorating for yearly 'live' subscriptions with monthly updates
+  console.log('handleProrating ...');
   await handleProrating(organizations);
 
   // Handle billing cost mismatches
+  console.log('handleBillingMismatch ...');
   await handleBillingMismatch(organizations);
 
   // Handle billing cost warnings
+  console.log('handleBillingWarning ...');
   await handleBillingWarning(organizations);
 }
 
@@ -116,45 +120,97 @@ export async function handleProrating(organizations: FirebaseFirestore.QueryDocu
 }
 
 export async function handleBillingWarning(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
-  // Handle warnings for significant cost increases from the current billing period to the next period
+  // Handle warnings for overages and significant cost increases from the current billing period to the next period
   const today = new Date();
   const warnDaysAheadOfBillingDate = 3;
 
   await Promise.all(organizations.map(async orgSnapshot => {
     const organization = orgSnapshot.data() as OrganizationDocument;
 
-    if (organization.billing.warning && organization.billing.warning.isWarn && organization.billing.nextBilling.date) {
-      // Warn organization once before the next billing date
-      const warnDate = organization.billing.nextBilling.date.toDate();
-      warnDate.setDate(warnDate.getDate() - warnDaysAheadOfBillingDate);
-      const timeSinceWarnDate = today.getTime() - warnDate.getTime();
+    try {
+      if (organization.billing.nextBilling.date) {
+        // Warn organization one time before the next billing date
+        const warnDate = organization.billing.nextBilling.date.toDate();
+        warnDate.setDate(warnDate.getDate() - warnDaysAheadOfBillingDate);
+        const timeSinceWarnDate = today.getTime() - warnDate.getTime();
 
-      if (timeSinceWarnDate > 0 && timeSinceWarnDate <= 1000 * 60 * 60 * 24) {
-        const emails = organizationsService.getOwnerEmails(organization);
+        if (timeSinceWarnDate > 0 && timeSinceWarnDate <= 1000 * 60 * 60 * 24) {
+          // Check overages
+          const overageCounts = {
+            account: 0,
+            location: 0,
+            member: 0
+          };
 
-        const emailSubstitutions = {
-          'ORG-ID': orgSnapshot.id,
-          'ORG-NAME': organization.name || 'Unnamed',
-          'BILLING-DATE': toShortISO(organization.billing.nextBilling.date.toDate()),
-          'AMOUNT-CURRENT': organization.billing.currentBilling.amount,
-          'AMOUNT-NEXT': organization.billing.nextBilling.amount
-        };
+          Object.keys(organization.billing.addons).forEach(addonKey => {
+            if (addonKey === 'location' && organization.billing.addons[addonKey] > 0) {
+              overageCounts.location = organization.billing.addons[addonKey];
+            } else if (addonKey === 'member' && organization.billing.addons[addonKey] > 0) {
+              overageCounts.member = organization.billing.addons[addonKey];
+            } else if (addonKey.indexOf('account') > -1 && organization.billing.addons[addonKey] > 0) {
+              overageCounts.account = organization.billing.addons[addonKey];
+            }
+          });
 
-        const hubNotification = await emailsService.sendEmails('hub', 'billingIncrease', emails, emailSubstitutions);
-        if (hubNotification !== '') {
-          await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
-        }
+          const isOverage = Object.values(overageCounts).find(v => v > 0) !== undefined;
 
-        // Log when the warning was sent
-        const body = {
-          'billing.warning': {
-            isWarn: false,
-            lastWarned: new Date()
+          if (isOverage || (organization.billing.warning && organization.billing.warning.isWarn)) {
+            // Get emails for hub owners and billing contacts
+            const emailsOwners = organizationsService.getOwnerEmails(organization);
+            const emailsBillingContacts = organizationsService.getBillingContactEmails(organization);
+            const emails = uniq(emailsOwners.concat(emailsBillingContacts));
+            emails.push('brian.diloreto@powermyanalytics.com');
+            
+            // Warn about overages, except for Agency and À La Carte plans
+            if (isOverage && organization.billing.planCode.indexOf('CART') === -1 && organization.billing.planCode.indexOf('AGEN') === -1) {
+              const planName = organizationsService.getBillingPlanName(organization.billing.planCode);
+
+              const emailSubstitutions = {
+                'ORG-ID': orgSnapshot.id,
+                'ORG-NAME': organization.name || 'Unnamed',
+                'BILLING-DATE': toShortISO(organization.billing.nextBilling.date.toDate()),
+                'PLAN-NAME': planName,
+                'OVERAGE-ACCOUNT': overageCounts.account.toString(),
+                'OVERAGE-LOCATION': overageCounts.location.toString(),
+                'OVERAGE-MEMBER': overageCounts.member.toString()
+              };
+
+              const hubNotification = await emailsService.sendEmails('hub', 'billingOverage', emails, emailSubstitutions);
+              if (hubNotification !== '') {
+                await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
+              }
+            }
+
+            // Warn about cost increase
+            if (organization.billing.warning && organization.billing.warning.isWarn) {
+              const emailSubstitutions = {
+                'ORG-ID': orgSnapshot.id,
+                'ORG-NAME': organization.name || 'Unnamed',
+                'BILLING-DATE': toShortISO(organization.billing.nextBilling.date.toDate()),
+                'AMOUNT-CURRENT': '$' + organization.billing.currentBilling.amount.toFixed(2),
+                'AMOUNT-NEXT': '$' + organization.billing.nextBilling.amount.toFixed(2)
+              };
+
+              const hubNotification = await emailsService.sendEmails('hub', 'billingIncrease', emails, emailSubstitutions);
+              if (hubNotification !== '') {
+                await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
+              }
+
+              // Log when the warning was sent
+              const body = {
+                'billing.warning': {
+                  isWarn: false,
+                  lastWarned: new Date()
+                }
+              };
+
+              await organizationsService.update(orgSnapshot.id, body);
+            }
           }
-        };
-
-        await organizationsService.update(orgSnapshot.id, body);
+        }
       }
+    } catch(e) {
+      console.log('Exception in handleBillingWarning():', e);
     }
   }));
 }

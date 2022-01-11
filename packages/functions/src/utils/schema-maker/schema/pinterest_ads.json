@@ -5,9 +5,39 @@
       "analytics"
     ],
     "label": "CPC",
-    "description": "CPC = Spend / Clicks",
+    "description": "Average cost per Pin click",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(CLICKTHROUGHS)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPC_1",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Paid CPC",
+    "description": "Average cost per Paid Pin click",
     "dataType": "NUMBER",
     "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(CLICKTHROUGH_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPC_2",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Earned CPC",
+    "description": "Average cost per Earned Pin click",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(CLICKTHROUGH_2)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
@@ -35,7 +65,7 @@
       "analytics"
     ],
     "label": "CPM",
-    "description": "CPM = 1000 * Spend / Impressions",
+    "description": "Average cost per 1k paid impressions",
     "dataType": "NUMBER",
     "formula": "1000 * SUM(SPEND_IN_MICRO_DOLLAR)/SUM(IMPRESSION_1)",
     "semantics": {
@@ -50,7 +80,7 @@
       "analytics"
     ],
     "label": "ECPM",
-    "description": "ECPM = 1000 * Spend / Total Engagement",
+    "description": "Average cost per 1k total engagements",
     "dataType": "NUMBER",
     "formula": "1000 * SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_ENGAGEMENT)",
     "semantics": {
@@ -65,7 +95,7 @@
       "analytics"
     ],
     "label": "CPV",
-    "description": "CPV = Spend / Video Views",
+    "description": "Average cost per video view",
     "dataType": "NUMBER",
     "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_MRC_VIEWS_1)",
     "semantics": {
@@ -80,7 +110,7 @@
       "analytics"
     ],
     "label": "CPCV P95",
-    "description": "CPCV P95 = Spend / Completed Video Views 95%",
+    "description": "Average cost per video that was played until 95% of its length",
     "dataType": "NUMBER",
     "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P95_COMBINED_1)",
     "semantics": {
@@ -95,7 +125,7 @@
       "analytics"
     ],
     "label": "CPCV",
-    "description": "CPCV = Spend / Completed Video Views",
+    "description": "Average cost per video view that was played to completion",
     "dataType": "NUMBER",
     "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P100_COMPLETE_1)",
     "semantics": {
@@ -110,7 +140,22 @@
       "analytics"
     ],
     "label": "CTR",
-    "description": "CTR = Clicks / Impressions",
+    "description": "Total Pin clicks divided by total impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(CLICKTHROUGHS)/SUM(IMPRESSIONS)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CTR_1",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Paid CTR",
+    "description": "Paid Pin clicks divided by paid impressions",
     "dataType": "NUMBER",
     "formula": "SUM(CLICKTHROUGH_1)/SUM(IMPRESSION_1)",
     "semantics": {
@@ -124,8 +169,8 @@
     "tables": [
       "analytics"
     ],
-    "label": "CTR 2",
-    "description": "CTR 2 = Clicks 2 / Impressions 2",
+    "label": "Earned CTR",
+    "description": "Earned Pin clicks divided by earned impressions",
     "dataType": "NUMBER",
     "formula": "SUM(CLICKTHROUGH_2)/SUM(IMPRESSION_2)",
     "semantics": {
@@ -135,18 +180,168 @@
     }
   },
   {
-    "name": "ECTR",
+    "name": "save_rate_1",
     "tables": [
       "analytics"
     ],
-    "label": "ECTR",
-    "description": "CTR = Total Engagement / Impressions",
+    "label": "Paid save rate",
+    "description": "Paid saves divided by paid impressions",
     "dataType": "NUMBER",
-    "formula": "SUM(TOTAL_ENGAGEMENT)/SUM(IMPRESSION_1)",
+    "formula": "SUM(REPIN_1)/SUM(IMPRESSION_1)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "save_rate_2",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Earned save rate",
+    "description": "Percentage of times your ad was viewed and saved after being saved to another person's board",
+    "dataType": "NUMBER",
+    "formula": "SUM(REPIN_2)/SUM(IMPRESSION_2)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "save_rate",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Saves rate",
+    "description": "Total saves divided by total impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(SAVES)/SUM(IMPRESSIONS)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "engagement_rate_1",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Paid engagement rate",
+    "description": "Paid engagements divided by paid impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(ENGAGEMENT_1)/SUM(IMPRESSION_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "engagement_rate_2",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Earned engagement rate",
+    "description": "Earned engagements divided by Earned impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(ENGAGEMENT_2)/SUM(IMPRESSION_2)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "engagement_rate",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Engagement rate",
+    "description": "Total engagements divided by total impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(TOTAL_ENGAGEMENT)/SUM(IMPRESSIONS)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CPE",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPE",
+    "description": "Cost per engagement",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_ENGAGEMENT)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "IMPRESSIONS",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Impressions",
+    "description": "Number of times your ad was on screen (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "IMPRESSION_1 + IMPRESSION_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "CLICKTHROUGHS",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Pin clicks",
+    "description": "Number of Pin clicks on your ad (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "CLICKTHROUGH_1 + CLICKTHROUGH_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "SAVES",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Saves",
+    "description": "Total number of times your ad was saved (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "REPIN_1 + REPIN_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "OUTBOUND_CLICKS",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Outbound Clicks",
+    "description": "The total number of clicks to the destination URL associated with your ad (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "OUTBOUND_CLICK_1 + OUTBOUND_CLICK_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
     }
   }
 ]

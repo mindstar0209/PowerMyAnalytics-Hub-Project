@@ -5,3 +5,4 @@ node_modules
 .yarn/cache
 .pnp.loader.mjs
 .pnp.cjs
+.yarn/install-state.gz

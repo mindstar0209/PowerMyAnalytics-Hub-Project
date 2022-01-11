@@ -99,7 +99,8 @@ export class DatabaseService {
           return col + ' IN ("' + obj[k].join('","') + '")';
         }
 
-        const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '"' + obj[k] + '"' : obj[k]);
+        const val =  obj[k] instanceof Date ? obj[k].toISOString() : obj[k];
+        const mainWhere = col + '=' + (typeof val === 'string' ? '"' + val + '"' : val);
 
         if (!obj[k]) {
           return `(${mainWhere} OR ${col} IS NULL)`;
@@ -113,12 +114,12 @@ export class DatabaseService {
     return '(' + Array.from(new Set(keys.map((k) => DatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
   }
 
-  query(rawSql: string, values: any[][] = [], log = true): Promise<any[]> {
+  query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}): Promise<any[]> {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
-      this.db.query({sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+      this.db.query({...options, sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
@@ -144,7 +145,7 @@ export class DatabaseService {
     });
   }
 
-  insert(table: string, arr: any[] | any) {
+  insert(table: string, arr: any[] | any, options: Partial<QueryOptions> = {}) {
     const list = Array.isArray(arr) ? arr : [arr];
     if (list.length === 0) {
       return Promise.resolve({});
@@ -157,7 +158,7 @@ export class DatabaseService {
     const keys = '`' + allKeys.join('`, `') + '`';
     const values = list.map(o => allKeys.map(k => k in o ? o[k] : null));
 
-    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
+    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, options);
   }
 
   update(table: string, obj: Dictionary, where: Dictionary) {

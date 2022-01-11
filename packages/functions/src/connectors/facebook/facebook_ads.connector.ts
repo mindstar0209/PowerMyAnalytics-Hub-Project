@@ -14,11 +14,14 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {accountsService} from '../../services';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ProviderAccountDocument} from '../base/account.document';
+import {ReportFilters} from '../base/report/base.report';
+import {accountsService} from '../../services';
 
 export interface FacebookAdAccount {
   id: string;
   name: string;
 
+  account_status: number;
   customconversions?: {
     data: { id: string, name: string }[]
   };
@@ -48,6 +51,7 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   account: string;
   action_attribution_windows?: string;
   action_attribution_setting?: string | null;
+  is_skadnetwork_attribution?: string | null;
   page?: {
     limit?: number;
     after?: string;
@@ -63,7 +67,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   isCurrencySupported = true;
 
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns', 'images']);
-  tablesPriority = ['campaign_insights', 'insights', 'account_insights', 'campaigns', 'adsets']; // making account_insights unreachable because data is not summing up across IOS14 and non IOS14 campaigns
+  tablesPriority = ['account_insights', 'campaign_insights', 'insights', 'campaigns', 'adsets']; // making account_insights unreachable because data is not summing up across IOS14 and non IOS14 campaigns
   dateRangeSensitive = {
     account_insights: Infinity, // Async report. If it fails, don't change to 60, instead perform a date range split
     campaign_insights: Infinity,
@@ -177,13 +181,16 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
 
   async getAdAccounts(token: Token, businessFields = true): Promise<FacebookAdAccount[]> {
-    const accountsFields = ['name', 'account_id', 'customconversions.fields(id,name).limit(1000)'];
+    const accountsFields = ['name', 'account_id', 'account_status', 'customconversions.fields(id,name).limit(1000)'];
     if (businessFields) {
       accountsFields.push('business');
       accountsFields.push('business_name');
     }
     try {
-      const adAccounts: FacebookAdAccount[] = await this.provider.requestSync('me/adaccounts', token, accountsFields, {limit: 1000});
+      let adAccounts: FacebookAdAccount[] = await this.provider.requestSync('me/adaccounts', token, accountsFields, {limit: 1000});
+
+      // filter out deactivated sub-accounts #2490
+      adAccounts = adAccounts.filter(d => !(accountStatus[String(d.account_status)] === 'CLOSED'));
 
       // Build custom conversions for account
       adAccounts.forEach(d => {
@@ -255,8 +262,36 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           {label: 'Default (Adset Attribution Setting)', value: ''},
           {label: 'Account Attribution Setting', value: 'account'}
         ]
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'is_skadnetwork_attribution',
+        displayName: 'Is Campaign using SKAdNetwork?',
+        helpText: 'Flag to indicate that the campaign will be using SKAdNetwork, which also means that it will only be targeting iOS 14.x and above',
+        integrations: {ga: false},
+        options: [
+          {label: 'Default (Get all campaigns)', value: ''},
+          {label: 'Yes (only iOS14.x and above)', value: 'true'},
+          {label: 'No (before iOS14.x)', value: 'false'},
+        ]
       }
     ];
+  }
+
+  reportTypeFilter(type: FacebookAdsType, config: FacebookAdsReportDataConfig): ReportFilters | null {
+    if (!config.is_skadnetwork_attribution) {
+      return null;
+    }
+
+    return {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [{
+        field: 'is_skadnetwork_attribution',
+        operator: '=',
+        value: config.is_skadnetwork_attribution === 'true'
+      }]
+    };
   }
 
   getConfigName(account: FacebookAccount, config: any) {
@@ -901,6 +936,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       account: a.id,
       action_attribution_setting: null
     })));
+
+    // On the account level, also cache account attribution setting
+    // tasks.account_insights = tasks.account_insights.concat(accounts.map(a => ({
+    //   account: a.id,
+    //   action_attribution_setting: 'account'
+    // })));
 
     return tasks;
   }

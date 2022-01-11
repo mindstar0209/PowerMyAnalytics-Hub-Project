@@ -31,4 +31,8 @@ app.post('/:organizationId/remove-usage', OrganizationsHandlers.removeUsage, Org
 app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:
-export const organizationsHttp = functions.https.onRequest(app);
+const opts: functions.RuntimeOptions = {
+  timeoutSeconds: 60,
+  memory: '512MB'
+};
+export const organizationsHttp = functions.runWith(opts).https.onRequest(app);

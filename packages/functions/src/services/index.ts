@@ -4,15 +4,17 @@ import {EmailsService} from './emails.service';
 import {AccountsService} from './accounts.service';
 import {SubscriptionsServiceConfig} from '../config/zoho';
 import {SubscriptionsService} from './subscriptions/zoho.service';
-import {DatabaseServiceConfig} from '../../../functions-v4/packages/database/src/database.config';
-import {DatabaseService} from '../../../functions-v4/packages/database/src/database.service';
-import {SystemLogsService} from '../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
+import {DatabaseServiceConfig} from '../config/sql-database';
+import {SQLDatabaseService} from './sql-database/sql-database.service';
+import {SystemLogsService} from './system-logs/system-logs.service';
+import {ExportsService} from './exports.service';
 
 export const subscriptionService = new SubscriptionsService(SubscriptionsServiceConfig);
 export const notificationsService = new NotificationsService();
 export const organizationsService = new OrganizationsService();
 export const emailsService = new EmailsService();
 export const accountsService = new AccountsService();
+export const exportsService = new ExportsService();
 
 DatabaseService.init(organizationsService);
 export const sql = new DatabaseService(DatabaseServiceConfig);

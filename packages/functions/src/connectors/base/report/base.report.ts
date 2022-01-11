@@ -20,7 +20,7 @@ import {organizationsService, sql} from '../../../services';
 import {applyFilters} from '../../../utils/filter/filter';
 
 export interface ReportRequestParams {
-  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'google_analytics',
+  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'google_analytics' | 'exports_ftp' | 'exports_google_bigquery',
   dateRange: DateRange,
   fields: Set<string>,
   config: any,
@@ -452,7 +452,7 @@ export class DataConnectorReport {
     }
 
     // Send data as array of values
-    if(this.req && 'compress' in this.req.params) {
+    if(this.req && 'compress' in this.req.query) {
       data = data.map(d => schema.map(({name}) => d[name]));
     }
 
@@ -749,9 +749,10 @@ export class DataConnectorReport {
         if (f.dataType === 'STRING' && newD[f.name] === null) {
           newD[f.name] = '';
         }
-        if (f.dataType === 'NUMBER' && newD[f.name] === null) {
-          newD[f.name] = 0;
-        }
+        // Missing numbers should stay NULL
+        // if (f.dataType === 'NUMBER' && newD[f.name] === null) {
+        //   newD[f.name] = 0;
+        // }
         if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH') {
           newD[f.name] = newD[f.name] && newD[f.name] !== 'null' ?
             // is date or string of a timestamp

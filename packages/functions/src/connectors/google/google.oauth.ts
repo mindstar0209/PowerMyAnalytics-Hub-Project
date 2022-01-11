@@ -18,6 +18,8 @@ export interface GoogleAccount extends ProviderAccountDocument {
   GA4Accounts?: Dictionary<string>;
   searchConsoleSites?: string[];
   youTubeAccounts?: YouTubeChannel[];
+
+  dontOverrideTZ: boolean;
 }
 
 export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccount, GoogleAuthenticationConfig> {
@@ -44,7 +46,8 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
       name: account.name,
       email: account.email,
       photoURL: account.picture,
-      metadata: account
+      metadata: account,
+      dontOverrideTZ: false
     };
   }
 }

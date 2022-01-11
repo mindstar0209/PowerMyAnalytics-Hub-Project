@@ -31,12 +31,13 @@ import {ConnectorColor} from '@pma/shared/interfaces/connector-color';
 import {chunkArrayIterator} from '../../../../shared/utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
-const md5 = require('js-md5');
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
-const moment = require('moment-timezone');
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
+
+const md5 = require('js-md5');
+const moment = require('moment-timezone');
 
 class InvalidConfigRequestError extends BadRequestError {
   constructor(message: string) {
@@ -247,6 +248,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   // Get parameters for interface config for an account
   async accountConfig(account: T, isTasker = false): Promise<ConfigItem[]> {
+    if (isTasker) { // check account keys
+      await this.provider.account(account.token);
+    }
+
     // By default, there is no config per account
     return [];
   }
@@ -444,6 +449,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     const fields: Set<string> = new Set((req.query.fields as string).split(','));
+
     const options = 'options' in req.query ? JSON.parse(req.query.options as string) : {};
     const filters = this.getReqFilters(req);
     const source = 'source' in req.query ? req.query.source as any : null;
@@ -1006,7 +1012,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (timeOffset === null || (offset as number) in this.taskTimes) {
         reportAccounts.push(account);
       }
-      if (offset == configOffset) {
+      if (offset == configOffset || (timeOffset === null && subType === 'config')) {
         configAccounts.push(account);
       }
       if (offset == coverageOffset) {

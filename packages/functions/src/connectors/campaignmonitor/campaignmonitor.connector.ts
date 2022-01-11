@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {DataResponse} from '../base/data-response/data-response';
-import {BadRequestError} from '../../utils/errors/errors';
+import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {CampaignMonitorAccount, CampaignMonitorOAuthProvider} from './campaignmonitor.oauth';
@@ -35,7 +35,7 @@ export interface CampaignMonitorSubAccount {
   name: string;
   lists?: string[];
   segments?: string[];
-  campaigns?: string[];
+  campaigns?: Dictionary;
   journeys?: string[];
   currency: string;
   // timezone: string; not in normal form, investigate if needed
@@ -47,7 +47,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   lifetimeReporting: any = {
     lists: ['date', ['list_id']],
     segments: ['date', ['segment_id']],
-    campaigns: ['date', ['campaign_id']],
+    campaigns: ['sent_date', ['campaign_id']],
     automations: ['date', ['automation_email_id']],
   };
 
@@ -140,9 +140,11 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       const details = await this.provider.request(`clients/${client.ClientID}.json`, token, 'client');
 
       const lists = (await this.getLists(client.ClientID, token)).map((l: any) => l.ListID);
-      const campaigns = (await this.getCampaigns(client.ClientID, token)).map((c: any) => c.CampaignID);
       const journeys = (await this.getJourneys(client.ClientID, token)).map((a: any) => a.JourneyID);
-      const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
+      // const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
+
+      const campaigns: Dictionary = {};
+      (await this.getCampaigns(client.ClientID, token)).forEach((c: any) => campaigns[c.CampaignID] = c.SentDate);
 
       return {
         id: client.ClientID,
@@ -150,7 +152,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         lists,
         campaigns,
         journeys,
-        segments,
+        segments: [], // remove unused segments because firebase doc size issue
         currency: details.BillingDetails ? details.BillingDetails.Currency : 'USD',
       };
     }));
@@ -182,6 +184,11 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   }
 
   async reportData(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorReportDataConfig): Promise<DataResponse> {
+    const client = (account.clients || []).find(a => a.id === config.client_id);
+    if (!client) {
+      throw new UnrecoverableError('Client not found');
+    }
+
     const today = toShortISO(new Date());
 
     let res: any, report: any[];
@@ -211,6 +218,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         // https://www.campaignmonitor.com/api/campaigns/#campaign-summary
         res = await this.provider.request(`campaigns/${config.campaign_id}/summary.json`, account.token, 'campaigns');
         res.date = today;
+        res.sent_date = (client.campaigns || {})[config.campaign_id as string];
 
         delete res.WebVersionURL;
         delete res.WebVersionTextURL;
@@ -288,7 +296,10 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       .reduce((a: any[], b: any[]) => a.concat(b), []);
     // tasks.segments = clients.map(client => (client.segments || []).map(s => ({segment_id: s, client_id: client.id})))
     //   .reduce((a: any[], b: any[]) => a.concat(b), []);
-    tasks.campaigns = clients.map(client => (client.campaigns || []).map(c => ({campaign_id: c, client_id: client.id})))
+    tasks.campaigns = clients.map(client => Object.keys(client.campaigns || {}).map(c => ({
+      campaign_id: c,
+      client_id: client.id
+    })))
       .reduce((a: any[], b: any[]) => a.concat(b), []);
     tasks.automations = clients.map(client => (client.journeys || []).map(j => ({journey_id: j, client_id: client.id})))
       .reduce((a: any[], b: any[]) => a.concat(b), []);

@@ -88,6 +88,9 @@ import {GA4Connector} from './google/google.analytics_4.connector';
 import {ConstantContactV3OAuthProvider} from './constantcontactV3/constantcontactV3.oauth';
 import {PinterestLifetimeConnector} from './pinterest/pinterest_lifetime.connector';
 import {PinterestAdsConnector} from './pinterest/pinterest_ads.connector';
+import {FTPOAuthProvider} from './ftp/ftp.oauth';
+import {DataImporter} from './base/base.importer';
+import {FtpDestination} from './ftp/ftp.destination';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -120,6 +123,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new QuoraOAuthProvider(),
   new PerfectAudienceOAuthProvider(),
   new CartStackOAuthProvider(),
+  new FTPOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -179,6 +183,11 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleSearchAds360Connector()
 ];
 
+
+export const DestinationsList: DataImporter[] = [
+  new FtpDestination()
+];
+
 // for staging
 if (environment === Environment.staging) {
   ProvidersList.push(new CredentialsInputOAuthProvider());
@@ -207,6 +216,11 @@ ConnectorsList.forEach(connector => {
   }
 });
 
+export const destinationsFunctions: any = {};
+DestinationsList.forEach(destination => {
+  destinationsFunctions[destination.type] = destination.exports();
+});
+
 export const importer = new GoogleAnalyticsImporter(ConnectorsList);
 
 export const sqlIntegration = new SQLIntegration();
@@ -214,7 +228,13 @@ export const sqlIntegration = new SQLIntegration();
 const connectorRunners: DataConnector[] = [...ConnectorsList, importer];
 export const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
 
-const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase, sqlIntegration];
+const taskRunners: TaskManager[] = [
+  ...ConnectorsList,
+  ...DestinationsList,
+  importer,
+  taskerSQLDatabase,
+  sqlIntegration
+];
 export const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();
 

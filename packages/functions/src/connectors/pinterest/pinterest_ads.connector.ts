@@ -42,6 +42,9 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
   dateColumn = 'DATE';
 
   dateRangeInvariant = new Set<PinterestAdsType>(['campaigns', 'ad_groups', 'ads']);
+  dateRangeSensitive = {
+    analytics: 185 // date range must be less than 186 days
+  };
 
   tablesJoin = {
     analytics: {
@@ -128,10 +131,11 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
           label: 'Cost per ' + readableName(f),
           description: 'Cost per ' + readableName(f),
           dataType: 'NUMBER',
-          formula: `SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAl_${f})`,
+          formula: `SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_${f})`,
           semantics: {
             conceptType: 'METRIC',
             semanticGroup: 'CURRENCY',
+            semanticType: 'CURRENCY_USD'
           }
         }
       );
@@ -146,7 +150,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
           label: `${readableName(f)} ROAS`,
           description: `The Total ${readableName(f)} ROAS, determined by Total ${readableName(f)} Value divided by Spend.`,
           dataType: 'NUMBER',
-          formula: `SUM(TOTAl_${f}_VALUE_IN_MICRO_DOLLAR)/SUM(SPEND_IN_MICRO_DOLLAR)`,
+          formula: `SUM(TOTAL_${f}_VALUE_IN_MICRO_DOLLAR)/SUM(SPEND_IN_MICRO_DOLLAR)`,
           semantics: {
             conceptType: 'METRIC',
             semanticGroup: 'NUMERIC',
@@ -288,12 +292,14 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     const content = JSON.parse(text.replace(/_ID": ?(\d+)/g, '_ID":"$1"'));
     console.info('done downloading');
 
+    let report = [{DATE: toShortISO(dateRange.start)}, {DATE: toShortISO(dateRange.end)}]; // padding, because of live requests limit of 186 days
+
     if (Object.keys(content).length === 0) {  // done no data
-      return new DataResponse([]);
+      return new DataResponse(report);
     }
 
     const currencyFields = subsetFields(pinterestAdsAnalyticsCurrencyFields, config.fields);
-    const report = this.buildData(Object.values(content).reduce((a: any[], b) => a.concat(b), []), currencyFields);
+    report = report.concat(this.buildData(Object.values(content).reduce((a: any[], b) => a.concat(b), []), currencyFields));
 
     return new DataResponse(report, []);
   }

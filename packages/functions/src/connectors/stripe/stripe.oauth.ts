@@ -64,6 +64,13 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
 
     if (!res.ok) {
       console.error(json);
+      if ('error' in json) {
+        const message = json.error.code + ': ' + json.error.message;
+        if (json.error.code === 'platform_api_key_expired') {
+          throw new AuthorizationError(message);
+        }
+        throw new Error(message);
+      }
       throw new Error(json.code + ': ' + json.message);
     }
 

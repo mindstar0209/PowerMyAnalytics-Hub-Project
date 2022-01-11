@@ -102,7 +102,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/analytics.edit') === -1) {
-      throw new BadRequestError('This Google account is missing Google Analytics permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
+      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
     }
 
     const accounts = await this.accounts(account.token);
@@ -224,7 +224,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           fields.forEach((f: any, i: any) => fixed[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
 
           if (fixed.conversionDate) {
-            fixed.conversionDate = client.dateFormatting(fixed.conversionDate);
+            fixed.conversionDate = clientMCF.dateFormatting(fixed.conversionDate);
           }
 
           fixed.date = start;

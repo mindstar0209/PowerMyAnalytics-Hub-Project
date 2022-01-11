@@ -92,6 +92,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   configMainKey = 'account_id';
 
+  dateRangeSensitive = {
+    insights: Infinity,
+    campaigns_insights: Infinity
+  };
+
   dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city', 'geotargets_postal_code']);
 
   dontFetch = new Set<GoogleAdsType>(['geo', 'age', 'gender']);
@@ -338,7 +343,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/adwords') === -1) {
-      throw new BadRequestError('This Google account is missing Google Ads permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
+      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
     }
 
     let accounts = account.adsAccounts || [];
@@ -353,7 +358,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         throw new BadRequestError(e);
       }
 
-      const timezone = accounts ? accounts[0].timezone : null;
+      const timezone = account.dontOverrideTZ ? account.timezone : accounts ? accounts[0].timezone : null;
       await accountsService.update(this.provider.id(account), {
         adsAccounts: accounts,
         timezone: timezone // The nightly cron tasks do not currently run according to the sub-account timezone. when they will run so, remove this line.
@@ -419,6 +424,14 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
   }
 
+  buildLabels(labelsLevel: [], labelsResources: Dictionary<string>) {
+    const labels: string[] = [];
+    labelsLevel.forEach((label: string) => {
+      labels.push(labelsResources[(label.split('/')[3])]);
+    });
+    return labels.join(', ');
+  }
+
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
     if (!account.adsAccounts) {
       throw new BadRequestError('Account has no Google Ads accounts. Please reconnect. | ');
@@ -432,13 +445,26 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     let req: any, report: any[], res: any, query;
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
+    const labelsResources: Dictionary = {};
 
-    const reportQuery = (query: string) => {
+    const reportQuery = (query: string, page = config.page) => {
       return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {
-        query, ...config.page,
+        query, ...page,
         pageSize: 10000
       }, 'POST', {'login-customer-id': adsAccount.loginCustomerId});
     };
+
+    switch (config.type) {
+      case 'campaigns_dimensions':
+      case 'ad_groups_dimensions':
+      case 'ads_dimensions':
+      case 'keywords':
+        const labelQuery = 'SELECT label.id, label.name FROM label';
+        const labelsRes = (await reportQuery(labelQuery, {} as any)).data.results || [];
+        labelsRes.forEach((l: any) => {
+          labelsResources[l.label.id] = l.label.name;
+        });
+    }
 
     switch (config.type) {
       case 'insights':
@@ -472,11 +498,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             delete datum.metrics.costMicros;
           }
 
-          const d = (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start);
+          const d = datum.segments ? datum.segments.date ? datum.segments.date : datum.segments.month ? datum.segments.month : start : start; // month granularity handling #2485
           const fixed: any = {
             ...datum.segments,
             date: d,
-            month: toShortISO(d, 'month').replace('-', ''),
+            month: toYearMonth(d),
             ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,
@@ -510,7 +536,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           optimizationScore: datum.campaign.optimizationScore,
           budget: datum.campaignBudget ? (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000 : null,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
-          targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null
+          targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null,
+          labels: datum.campaign.labels ? this.buildLabels(datum.campaign.labels, labelsResources) : null
         }));
         return new DataResponse(report, req.extras);
 
@@ -525,6 +552,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           adRotationMode: datum.adGroup.adRotationMode,
           adgroup_status: datum.adGroup.status,
           adgroup_type: datum.adGroup.type,
+          labels: datum.adGroup.labels ? this.buildLabels(datum.adGroup.labels, labelsResources) : null
         }));
 
         return new DataResponse(report, req.extras);
@@ -554,7 +582,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             approvalStatus: datum.adGroupAd.policySummary.approvalStatus,
             adStrength: datum.adGroupAd.adStrength,
             finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
-            displayUrl: datum.adGroupAd.ad.displayUrl
+            displayUrl: datum.adGroupAd.ad.displayUrl,
+            labels: datum.adGroupAd.labels ? this.buildLabels(datum.adGroupAd.labels, labelsResources) : null
           };
 
           this.utmUpdate(adData, adData.finalUrl);
@@ -687,7 +716,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             servingStatus: datum.adGroupCriterion.systemServingStatus,
             adGroupCriterionStatus: datum.adGroupCriterion.status,
             firstPageCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPageCpcMicros / 1000000 : null : null,
-            firstPositionCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros / 1000000 : null : null
+            firstPositionCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros / 1000000 : null : null,
+            labels: datum.adGroupCriterion.labels ? this.buildLabels(datum.adGroupCriterion.labels, labelsResources) : null
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });

@@ -409,4 +409,37 @@ export class OrganizationsService {
 
     return emails;
   }
+
+  getBillingContactEmails(organization: OrganizationDocument): string[] {
+    const emails: string[] = [];
+
+    if (organization.billing.users && organization.billing.users.length > 0) {
+      if (organization.usersData) {
+        for (const userId of organization.billing.users) {
+          const user = organization.usersData.find(u => u.uid === userId);
+          if (user) {
+            emails.push(user.email as string);
+          }
+        }
+      }
+    }
+
+    return emails;
+  }
+
+  getBillingPlanName(planCode: string): string {
+    switch (planCode) {
+      case 'CART':
+      case 'CART-YRLY': return 'À La Carte';
+      case 'BIZ':
+      case 'BIZ-YRLY': return 'Business';
+      case 'PRO':
+      case 'PRO-YRLY2': return 'Pro';
+      case 'AGEN':
+      case 'AGEN-YRLY': return 'Agency';
+      case 'ENT':
+      case 'ENT-YRLY': return 'Enterprise';
+      default: return 'Unknown';
+    }
+  }
 }

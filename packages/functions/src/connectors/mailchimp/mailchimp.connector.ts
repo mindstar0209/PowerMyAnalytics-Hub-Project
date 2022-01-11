@@ -39,7 +39,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   dateColumn = 'day';
 
   reportTypes: MailChimpType[] = ['campaigns', 'campaigns_dimensions', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails', 'landing_pages'];
-  tablesPriority = ['campaigns', 'lists'];
+  tablesPriority = ['campaigns', 'lists', 'automations'];
   noQueriesCustomErrors = {
     unsubscribes: 'Only "admin" or "owner" mailchimp accounts can view unsubscribes.'
   };

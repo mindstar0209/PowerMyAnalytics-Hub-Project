@@ -68,7 +68,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       console.error(json);
       if (json.message.indexOf('does not have proper permissions!') > -1 ||
         json.message.indexOf('Insufficient scopes') > -1) {
-        throw new AuthorizationError('Your account\'s hubspot plan don\'t have access to this report');
+        throw new AuthorizationError('Your account\'s hubspot plan doesn\'t have access to this report');
       }
       throw new Error(json.message);
     }

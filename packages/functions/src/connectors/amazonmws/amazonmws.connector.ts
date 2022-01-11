@@ -476,6 +476,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         });
 
       case '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_': // inventory_FBA
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.date = today;
+          fixed.marketplace_name = marketplaceName === 'Germany' ? 'EU' : marketplaceName; // #2459 - All European marketplaces share inventory (except UK - due to the brexit)
+
+          return fixed;
+        });
+
       case '_GET_REFERRAL_FEE_PREVIEW_REPORT_': // estimated_fee
         return res.data.map((datum: any) => {
           const fixed = fixKeysName(datum);

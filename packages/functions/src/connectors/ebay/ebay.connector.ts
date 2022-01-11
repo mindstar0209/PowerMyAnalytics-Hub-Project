@@ -55,6 +55,8 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     this.init();
   }
 
+  PDTTimezone = 'America/Los_Angeles'; // issue #2361 - all dates must be converted to PDT timezone.
+
   // convert date: YYYYMMDD to YYYY-MM-DD
   trafficToDate(date: string): string {
     return date.substr(0, 4) + '-' + date.substr(4, 2) + '-' + date.substr(6, 2);
@@ -69,7 +71,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     }
 
     const today = new Date();
-    const latest = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Los_Angeles'})); // 'today' in eBay timezone
+    const latest = new Date(new Date().toLocaleString('en-US', {timeZone: this.PDTTimezone})); // 'today' in eBay timezone
 
     let req: DataResponse, res: any, data: any, report: any[], earliest, start, end;
 
@@ -128,7 +130,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         });
         report.forEach(item => delete item.lineItems);
 
-        return new DataResponse(report, req.extras, 'America/Los_Angeles');
+        return new DataResponse(report, req.extras, this.PDTTimezone);
       case 'profiles':
         req = await this.provider.request('sell/analytics/v1/seller_standards_profile', account.token, config.type);
         res = req.data;

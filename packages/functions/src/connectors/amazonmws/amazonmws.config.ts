@@ -97,7 +97,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.fr',
-    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
+    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA', 'inventory_FBA'])
   },
   'A1RKKUPIHCS9HS': {
     id: 'A1RKKUPIHCS9HS',
@@ -106,7 +106,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.es',
-    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
+    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA', 'inventory_FBA'])
   },
   'APJ6JRA9NG5V4': {
     id: 'APJ6JRA9NG5V4',
@@ -115,7 +115,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.it',
-    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
+    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA', 'inventory_FBA'])
   },
   // 'AAHKV2X7AFYLW': { // China - no pma developers id -> no support
   // name: 'China',
@@ -214,7 +214,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.nl',
-    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
+    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA', 'inventory_FBA'])
   }
 };
 

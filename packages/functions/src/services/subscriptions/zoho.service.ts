@@ -345,7 +345,8 @@ export class SubscriptionsService {
       subscription = subscriptionResponse.subscription;
     } catch (e) {
       await log.update({error: e.message});
-      throw e;
+      // throw e;
+      return;
     }
 
     // Check if there are scheduled changes

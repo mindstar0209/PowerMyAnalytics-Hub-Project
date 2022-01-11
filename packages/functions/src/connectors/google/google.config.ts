@@ -5,7 +5,11 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
   developerToken: string;
   api: {
     authentication: string;
-    myBusiness: string;
+    myBusiness: {
+      main: string;
+      accounts: string;
+      locations: string;
+    };
     ads: string;
     analytics: {
       main: string;
@@ -38,7 +42,11 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',
-    myBusiness: 'https://mybusiness.googleapis.com/v4/',
+    myBusiness: {
+      main: 'https://mybusiness.googleapis.com/v4/',
+      accounts: 'https://mybusinessaccountmanagement.googleapis.com/v1/',
+      locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/'
+    },
     ads: 'https://googleads.googleapis.com/v9/',
     analytics: {
       main: 'https://www.googleapis.com/analytics/v3/',
@@ -221,4 +229,17 @@ export const YouTubeTrafficSourceType: Dictionary<string> = {
   'YT_OTHER_PAGE': 'Other YouTube features',
   'YT_PLAYLIST_PAGE': 'Playlist pages',
   'YT_SEARCH': 'YouTube search'
+};
+
+// Google My Business
+export const locationStateResolver: Dictionary<string> = {
+  'isGoogleUpdated': 'hasGoogleUpdated',
+  'canDelete': 'canDelete',
+  'isLocalPostApiDisabled': 'canOperateLocalPost',
+  'canModifyServiceList': 'canModifyServiceList',
+  'canHaveFoodMenus': 'canHaveFoodMenus',
+  'canHaveBusinessCalls': 'canHaveBusinessCalls',
+  'hasPendingEdits': 'hasPendingEdits',
+  'canOperateHealthData': 'canOperateHealthData',
+  'canOperateLodgingData': 'canOperateLodgingData',
 };

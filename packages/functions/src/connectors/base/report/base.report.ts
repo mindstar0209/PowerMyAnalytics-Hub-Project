@@ -452,7 +452,7 @@ export class DataConnectorReport {
     }
 
     // Send data as array of values
-    if(this.req && 'compress' in this.req.params) {
+    if(this.req && 'compress' in this.req.query) {
       data = data.map(d => schema.map(({name}) => d[name]));
     }
 

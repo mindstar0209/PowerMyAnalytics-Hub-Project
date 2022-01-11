@@ -4,10 +4,10 @@ import {EmailsService} from './emails.service';
 import {AccountsService} from './accounts.service';
 import {SubscriptionsServiceConfig} from '../config/zoho';
 import {SubscriptionsService} from './subscriptions/zoho.service';
-import {DatabaseServiceConfig} from '../config/sql-database';
-import {SQLDatabaseService} from './sql-database/sql-database.service';
-import {SystemLogsService} from './system-logs/system-logs.service';
 import {ExportsService} from './exports.service';
+import {DatabaseServiceConfig} from '@pma-functions/database/src/database.config';
+import {DatabaseService} from '@pma-functions/database/src/database.service';
+import {SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 
 export const subscriptionService = new SubscriptionsService(SubscriptionsServiceConfig);
 export const notificationsService = new NotificationsService();

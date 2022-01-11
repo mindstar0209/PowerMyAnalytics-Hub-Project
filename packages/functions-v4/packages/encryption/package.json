@@ -10,7 +10,7 @@
     "node-rsa": "^1.1.1"
   },
   "peerDependencies": {
-    "@pma-functions/core": "file:../core"
+    "@pma-functions/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node-rsa": "^1.0.0",

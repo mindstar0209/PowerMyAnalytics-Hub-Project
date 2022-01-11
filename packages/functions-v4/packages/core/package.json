@@ -5,11 +5,11 @@
     "test": "jest"
   },
   "dependencies": {
-    "@google-cloud/storage": "^5.16.0",
-    "@pma-functions/database": "file:../database",
-    "@pma/shared": "file:../../../shared",
-    "firebase": "^9.4.1",
-    "firebase-admin": "^10.0.0",
+    "@google-cloud/storage": "^5.17.0",
+    "@pma-functions/database": "workspace:*",
+    "@pma/shared": "workspace:*",
+    "firebase": "^9.6.2",
+    "firebase-admin": "^10.0.1",
     "firebase-functions": "^3.16.0",
     "lodash": "^4.17.21",
     "node-fetch": "^2.6.1",
@@ -17,10 +17,10 @@
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^2.0.1",
-    "@types/jest": "^27.0.2",
+    "@types/jest": "^27.4.0",
     "@types/lodash": "^4.14.175",
     "@types/node-fetch": "^2.5.11",
     "@types/uuid": "^8.3.3",
-    "jest": "^27.4.3"
+    "jest": "^27.4.7"
   }
 }

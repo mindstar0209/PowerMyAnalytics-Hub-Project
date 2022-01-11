@@ -22,11 +22,11 @@ if (admin.apps.length === 0) {
 
 console.log('THIS SHOULDN\'T RUN DURING TESTING');
 
-export const defaultBucket: Bucket = admin.storage().bucket();
+export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 
 export {admin, functions};
 
-// TODO move to tasker package
+// TODO move to tasker packages
 const TASKS_BUCKET_NAME = 'tasks-data-production';
-export const tasksBucket: Bucket = admin.storage().bucket(TASKS_BUCKET_NAME);
+export const tasksBucket = admin.storage().bucket(TASKS_BUCKET_NAME) as unknown as Bucket;
 

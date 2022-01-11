@@ -54,9 +54,9 @@ function getConfigParameter(path: string): string {
 
 const tasksBucketName = getConfigParameter('storage.tasks_bucket');
 
-export const tasksBucket: Bucket = admin.storage().bucket(tasksBucketName);
-export const assetsCacheBucket: Bucket = admin.storage().bucket('power-my-analytics-cache');
-export const defaultBucket: Bucket = admin.storage().bucket();
+export const tasksBucket = admin.storage().bucket(tasksBucketName) as unknown as Bucket;
+export const assetsCacheBucket = admin.storage().bucket('power-my-analytics-cache') as unknown as Bucket;
+export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 
 export const functionsURL = process.env.NODE_ENV === 'production' ?
   `https://us-central1-${projectId}.cloudfunctions.net/` :

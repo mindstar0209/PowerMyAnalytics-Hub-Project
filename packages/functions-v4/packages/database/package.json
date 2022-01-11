@@ -7,12 +7,12 @@
   },
   "main": "lib/src/index.js",
   "dependencies": {
-    "@pma-functions/encryption": "file:../encryption",
-    "@pma/shared": "file:../../../shared",
+    "@pma-functions/encryption": "workspace:*",
+    "@pma/shared": "workspace:*",
     "mysql": "^2.18.1"
   },
   "peerDependencies": {
-    "@pma-functions/core": "file:../core"
+    "@pma-functions/core": "workspace:*"
   },
   "devDependencies": {
     "@types/mysql": "^2.15.15",

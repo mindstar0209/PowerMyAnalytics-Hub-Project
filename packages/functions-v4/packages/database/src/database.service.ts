@@ -1,4 +1,4 @@
-import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
+import {createPool as mysqlCreatePool, MysqlError, Pool, QueryOptions} from 'mysql';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {OrganizationDocumentSQLDatabase} from '@pma/shared/types/organization';

@@ -2,6 +2,7 @@ import {DataStudioTemplateTester} from './data-studio.tester';
 import {Template} from '../../../../../shared/types/template/template.interface';
 import {toMatchImageSnapshot} from 'jest-image-snapshot';
 import {Task} from '../../../core/src/scheduler/scheduler';
+import {expect} from '@jest/globals';
 
 expect.extend({toMatchImageSnapshot});
 
@@ -45,7 +46,7 @@ describe('DataStudioTemplateTester', () => {
     expect(uploadSpy).toHaveBeenCalledTimes(1);
     const [path, buffer]: [string, Buffer] = uploadSpy.mock.calls[0];
     expect(path).toEqual(`screenshots/${template.templateId}/1.Working.png`);
-    expect(buffer).toMatchImageSnapshot();
+    (expect(buffer) as any).toMatchImageSnapshot();
 
     await expectNoPages();
   }, 60000);
@@ -62,8 +63,7 @@ describe('DataStudioTemplateTester', () => {
       .catch((e: any) => {
         expect(e.errors).toEqual(1);
         expect(e.page).toEqual(2);
-        expect(e.text.includes('There was an error caused by the community connector.')).toBeTruthy();
-        expect(e.text.includes('Can\'t mix and match fields from different tables')).toBeTruthy();
+        expect(e.text).toContain('Can\'t mix and match fields from different tables');
       });
 
     expect(uploadSpy).not.toHaveBeenCalled();

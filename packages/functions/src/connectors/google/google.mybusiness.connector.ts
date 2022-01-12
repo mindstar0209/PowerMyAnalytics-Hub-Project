@@ -97,7 +97,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accountLocations(accountName: string, token: Token, fields: string[]): Promise<GoogleMyBusinessAccountsLocations[]> {
-    const res = await this.locationsClient.request(`${accountName}/locations?read_mask=${fields.join(',')}`, token);
+    const res = await this.locationsClient.request(`${accountName}/locations?read_mask=${fields.join(',')}&pageSize=100`, token);
 
     return res.locations || [];
   }
@@ -382,7 +382,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         const reviewsReports = (await Promise.all(locations.map(async location => {
           try {
             // request and add the location info to the response
-            const locationReviews = await this.client.request(this.buildLocationPath(config.account_id, location) + '/reviews', account.token);
+            const locationReviews = await this.client.request(this.buildLocationPath(config.account_id, location) + '/reviews?pageSize=50', account.token);
             return {...locationReviews, location};
           } catch (e) { // deal with removed locations when config is not up to date - error "Requested entity was not found"
             console.error(e);

@@ -561,9 +561,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         req = await reportQuery(googleAdsSqlQueries[config.type]);
         res = req.data.results || [];
 
-        report = res.map((datum: any) => ({
-          asset_id: datum.asset.id,
-          assetImageUrl: datum.asset ? datum.asset.imageAsset ? datum.asset.imageAsset.fullSize.url : null : null
+        report = res.filter((datum: any) => datum.asset.imageAsset).map((a: any) => ({
+          asset_id: a.asset.id,
+          assetImageUrl: a.asset.imageAsset.fullSize.url
         }));
 
         return new DataResponse(report, req.extras);

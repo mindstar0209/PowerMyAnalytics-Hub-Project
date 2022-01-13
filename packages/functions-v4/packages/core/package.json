@@ -2,7 +2,7 @@
   "name": "@pma-functions/core",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest"
+    "test": "jest --collect-coverage"
   },
   "dependencies": {
     "@google-cloud/storage": "^5.17.0",

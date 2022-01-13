@@ -12,21 +12,11 @@ describe('Scheduler', () => {
   let db: firebase.database.Database;
   beforeAll(async () => {
     db = testEnvironment.database;
-
-
   });
 
   class MockSchedulerBase extends Scheduler {
     constructor() {
       super('test');
-    }
-
-    async logNewJobs(tasks: Job[]) {
-      return;
-    }
-
-    async updateTaskJob(task: Task, update: Dictionary) {
-      return null as any;
     }
 
     dbRef() {

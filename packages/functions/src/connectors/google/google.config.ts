@@ -77,7 +77,8 @@ export const googleAdsDimensions: Dictionary = {
   'device': 'segments.device',
   'adNetworkType': 'segments.ad_network_type',
   'cost': 'metrics.cost_micros',
-  'conversionActionCategory': 'segments.conversion_action_category'
+  'conversionActionCategory': 'segments.conversion_action_category',
+  'conversionActionName': 'segments.conversion_action_name'
 };
 
 export const googleAdsFields: Dictionary = {

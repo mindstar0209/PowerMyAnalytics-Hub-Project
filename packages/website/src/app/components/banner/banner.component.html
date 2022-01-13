@@ -5,9 +5,8 @@
       <div class="flex-row-start flex-row-align-center">
         <!-- Notification title -->
         <mat-icon fontSet="material-icons-outlined" class="banner-icon">warning</mat-icon>
-        <div>{{ t(bannerNotification.type + '.title') }}</div>
-        <div class="banner-separator-right">:</div>
-
+        <div class="banner-separator-right">{{ t(bannerNotification.type + '.title') }}:</div>
+        
         <!-- Notification content-->
         <div>{{ t(bannerNotification.type + '.contents', flatten(bannerNotification)) }}</div>
 

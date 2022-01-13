@@ -60,7 +60,8 @@
   border: 0px;
   background-color: white;
   box-shadow: 3px 3px 6px lightgray;
-
+  cursor: pointer;
+  
   &:hover {
     background-color: $color-orange-light;
   }

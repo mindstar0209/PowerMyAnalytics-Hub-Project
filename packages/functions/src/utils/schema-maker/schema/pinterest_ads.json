@@ -90,51 +90,6 @@
     }
   },
   {
-    "name": "CPV",
-    "tables": [
-      "analytics"
-    ],
-    "label": "CPV",
-    "description": "Average cost per video view",
-    "dataType": "NUMBER",
-    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_MRC_VIEWS_1)",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
-    "name": "CPCV_P95",
-    "tables": [
-      "analytics"
-    ],
-    "label": "CPCV P95",
-    "description": "Average cost per video that was played until 95% of its length",
-    "dataType": "NUMBER",
-    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P95_COMBINED_1)",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
-    "name": "CPCV",
-    "tables": [
-      "analytics"
-    ],
-    "label": "CPCV",
-    "description": "Average cost per video view that was played to completion",
-    "dataType": "NUMBER",
-    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P100_COMPLETE_1)",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
     "name": "CTR",
     "tables": [
       "analytics"
@@ -338,6 +293,242 @@
     "description": "The total number of clicks to the destination URL associated with your ad (paid and earned)",
     "dataType": "NUMBER",
     "formula": "OUTBOUND_CLICK_1 + OUTBOUND_CLICK_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "VIDEO_MRC_VIEWS",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Video Views",
+    "description": "The number of times your video ad played continuously for 2 seconds while 50% in view (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "VIDEO_MRC_VIEWS_1 + VIDEO_MRC_VIEWS_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "CPV",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPV",
+    "description": "Average cost per video view",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_MRC_VIEWS)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },  {
+    "name": "CPV_1",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Earned CPV",
+    "description": "Average cost per earned video view",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_MRC_VIEWS_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },  {
+    "name": "CPV_2",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Paid CPV",
+    "description": "Average cost per paid video view",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_MRC_VIEWS_2)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "VIDEO_P95_COMBINED",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Total video played at 95%",
+    "description": "Total number of times your video ad played 95% of its length, including views that skipped ahead to this point (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "VIDEO_P95_COMBINED_1 + VIDEO_P95_COMBINED_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "CPCV_P95",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPCV (95%)",
+    "description": "Average cost per video that was played until 95% of its length (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P95_COMBINED)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },  {
+    "name": "CPCV_P95_1",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Earned CPCV (95%)",
+    "description": "Average cost per paid video that was played until 95% of its length",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P95_COMBINED_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },  {
+    "name": "CPCV_P95_2",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Paid CPCV (95%)",
+    "description": "Average cost per earned video that was played until 95% of its length",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P95_COMBINED_2)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "VIDEO_P100_COMPLETE",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Total video played at 100%",
+    "description": "Total number of times your video ad played 100% of its length, including views that skipped ahead to this point (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "VIDEO_P100_COMPLETE_1 + VIDEO_P100_COMPLETE_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "CPCV",
+    "tables": [
+      "analytics"
+    ],
+    "label": "CPCV (100%)",
+    "description": "Average cost per video view that was played to completion",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P100_COMPLETE)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPCV_1",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Paid CPCV (100%)",
+    "description": "Average cost per paid video view that was played to completion",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P100_COMPLETE_1)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPCV_2",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Earned CPCV (100%)",
+    "description": "Average cost per earned video view that was played to completion",
+    "dataType": "NUMBER",
+    "formula": "SUM(SPEND_IN_MICRO_DOLLAR)/SUM(VIDEO_P100_COMPLETE_2)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "VIDEO_P0_COMBINED",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Total video starts",
+    "description": "Total number of times your video ad started playing (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "VIDEO_P0_COMBINED_1 + VIDEO_P0_COMBINED_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "VIDEO_P25_COMBINED",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Total video played at 25%",
+    "description": "Total number of times your video ad played 25% of its length, including views that skipped ahead to this point (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "VIDEO_P25_COMBINED_1 + VIDEO_P25_COMBINED_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "VIDEO_P50_COMBINED",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Total video played at 50%",
+    "description": "Total number of times your video ad played 50% of its length, including views that skipped ahead to this point (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "VIDEO_P50_COMBINED_1 + VIDEO_P50_COMBINED_2",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "VIDEO_P75_COMBINED",
+    "tables": [
+      "analytics"
+    ],
+    "label": "Total video played at 75%",
+    "description": "Total number of times your video ad played 75% of its length, including views that skipped ahead to this point (paid and earned)",
+    "dataType": "NUMBER",
+    "formula": "VIDEO_P75_COMBINED_1 + VIDEO_P75_COMBINED_2",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",

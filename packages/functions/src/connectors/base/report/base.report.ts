@@ -213,7 +213,7 @@ export class DataConnectorReport {
 
     const qType: Dictionary[] = queries[this.type] as Dictionary[];
     if (qType.length === 0) {
-      throw new ServerError(`No queries for report type ${this.type}`);
+      throw new ServerError(`You have no "${this.type}" to report on. Please check your ${this.connector.title} account to make sure you still have access.`);
     }
 
     const config = this.params.config;
@@ -236,7 +236,8 @@ export class DataConnectorReport {
           });
         }
       }
-      throw new ServerError(`No queries for report type ${this.type} with config-main-key ${this.connector.configMainKey}`);
+      const mainKeyStr = [...config[this.connector.configMainKey as string]].join(',');
+      throw new ServerError(`Can not find "${this.connector.configMainKey}=${mainKeyStr}" in "${this.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`);
     }
 
     return this.groupQueries(qType).map(q => new ReportQuery(this, q));
@@ -452,7 +453,7 @@ export class DataConnectorReport {
     }
 
     // Send data as array of values
-    if(this.req && 'compress' in this.req.query) {
+    if (this.req && 'compress' in this.req.query) {
       data = data.map(d => schema.map(({name}) => d[name]));
     }
 

@@ -234,7 +234,7 @@ export class ConnectorReporter {
       if (this.report.isQueriesOptional) {
         return [];
       } else {
-        throw new ServerError(`No queries for report type "${this.report.type}"`);
+        throw new ServerError(`You have no "${this.report.type}" to report on. Please check your ${this.connector} account to make sure you still have access.`);
       }
     }
 
@@ -262,7 +262,9 @@ export class ConnectorReporter {
       }
     }
 
-    throw new ServerError(`No queries for report type "${this.report.type}" with config keys "${this.configKeys.join('", "')}"`);
+    const configMainKey = this.configKeys[0];
+    const mainKeyStr = [...config[configMainKey]].join(',');
+    throw new ServerError(`Can not find "${configMainKey}=${mainKeyStr}" in "${this.report.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`);
   }
 
 
@@ -638,7 +640,7 @@ export class DataConnectorReport {
 
     const connections = this.organization.get('connections');
     if (!connections) {
-      throw new ServerError('Organization has no connections');
+      throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
     }
     const accountConnection = connections[accountId];
     if (!accountConnection) {

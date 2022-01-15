@@ -595,12 +595,12 @@ export class DataConnectorReport {
     if (isCollectionMode) {
       const collectionUniqueColumns: string[] = [...new Set(collectionSchema.map(s => String(s.requestColumn)))];
       if (collectionUniqueColumns.length > 1) {
-        throw new BadRequestError('Can only have one unique collection per request.');
+        throw new BadRequestError('Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
       }
       const collectionColumn = collectionUniqueColumns[0];
 
       if (this.reqSchema.some(s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC')) {
-        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics.');
+        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
       }
 
       return collectionColumn;

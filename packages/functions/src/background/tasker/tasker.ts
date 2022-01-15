@@ -608,11 +608,11 @@ export class Tasker {
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {
-        task.jobId = insertId++;
+        task.jobId = insertId ? insertId++ : 0;
       }
       // First add jobId to noTrackers tasks
       for (const tasks of trackerTasks) {
-        const jobId = insertId++;
+        const jobId = insertId ? insertId++ : 0;
         for (const task of tasks) {
           task.jobId = jobId;
         }

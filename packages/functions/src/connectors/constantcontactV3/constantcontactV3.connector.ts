@@ -112,4 +112,12 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
     }
     management.all++;
   }
+
+  queries(account: ConstantContactV3Account) {
+    if (!account.migrated) { // for V2 accounts
+      return {};
+    }
+
+    return super.queries(account);
+  }
 }

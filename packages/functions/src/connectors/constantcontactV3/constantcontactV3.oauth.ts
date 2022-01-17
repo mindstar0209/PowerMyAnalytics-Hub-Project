@@ -9,6 +9,7 @@ import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 
 export interface ConstantContactV3Account extends ProviderAccountDocument {
   timezone: string;
+  migrated?: boolean; // indicates that the account is using v3 access token.
   campaigns?: any[];
 }
 
@@ -66,6 +67,14 @@ export class ConstantContactV3OAuthProvider extends ConnectorGrantOAuthProvider<
     return new DataResponse(json, extras);
   }
 
+  async getAccountByData(account: ConstantContactV3Account): Promise<ConstantContactV3Account> {
+    if (!account.migrated) {
+      throw new AuthorizationError('Access Token is invalid. Please re-authenticate via hub.'); // TODO update with Heather's error message and article link
+    }
+
+    return await super.getAccountByData(account);
+  }
+
   async account(token: oauth2.Token) {
     const accountReq = await this.request('account/summary', token, 'account');
     const account = accountReq.data;
@@ -75,7 +84,8 @@ export class ConstantContactV3OAuthProvider extends ConnectorGrantOAuthProvider<
       name: `${account.organization_name} (${account.first_name} ${account.last_name})`,
       email: account.contact_email,
       photoURL: null,
-      timezone: account.time_zone_id
+      timezone: account.time_zone_id,
+      migrated: true
     };
   }
 }

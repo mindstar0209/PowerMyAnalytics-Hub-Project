@@ -5,6 +5,7 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {constantcontactV3AuthenticationConfig, ConstantContactV3AuthenticationConfig} from './constantcontactV3.config';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 
 export interface ConstantContactV3Account extends ProviderAccountDocument {
   timezone: string;
@@ -25,6 +26,16 @@ export class ConstantContactV3OAuthProvider extends ConnectorGrantOAuthProvider<
     super('constantcontactV3', constantcontactV3AuthenticationConfig);
   }
 
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
+    const token = (await super.getAccessToken(code, grantType, extra)).token;
+
+    // add token parameters
+    token.expires_in = 7200;
+    token.expires_at = new Date(Date.now() + token.expires_in * 1000);
+
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
   async request(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
@@ -39,10 +50,10 @@ export class ConstantContactV3OAuthProvider extends ConnectorGrantOAuthProvider<
     const json = await res.json();
 
     if (!res.ok) {
+      console.error(JSON.stringify(json));
       if (json[0].error_message === 'http.user.account.deactivated') {
         throw new AuthorizationError('User account deactivated');
       }
-      console.error(json);
       throw new Error(json[0].error_message);
     }
 
@@ -56,7 +67,7 @@ export class ConstantContactV3OAuthProvider extends ConnectorGrantOAuthProvider<
     return {
       id: account.encoded_account_id,
       name: `${account.organization_name} (${account.first_name} ${account.last_name})`,
-      email: account.email,
+      email: account.contact_email,
       photoURL: null,
       timezone: account.time_zone_id
     };

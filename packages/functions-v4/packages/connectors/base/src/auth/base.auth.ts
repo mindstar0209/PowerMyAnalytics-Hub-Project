@@ -230,7 +230,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
         if (Auth.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
           await notificationsService.notifyAccountTokenExpired(newAccountRef, this.type, account.name, account.organizations || []);
-          throw new AuthorizationError('Access Token Expired, could not refresh');
+          throw new AuthorizationError('Access Token Expired, please disconnect and reconnect | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
         }
       }
     }

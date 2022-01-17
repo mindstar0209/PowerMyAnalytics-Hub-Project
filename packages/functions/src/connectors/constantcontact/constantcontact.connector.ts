@@ -1,27 +1,31 @@
 import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {ConfigItem} from '../../../../shared/types/connector';
-import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
-import {Token} from 'simple-oauth2';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {Task} from '../../background/tasker/tasker';
-import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
-import {accountsService} from '../../services';
+import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
 
-type ConstantContactType = 'campaigns' | 'lists';
+type ConstantContactType = 'campaigns' | 'campaigns_dimensions' | 'lists';
 
 export interface ConstantContactReportDataConfig extends ReportDataConfig {
   type: ConstantContactType;
-  campaign_id?: string;
+  page?: any;
 }
 
 export class ConstantContactConnector extends DataConnector<ConstantContactAccount, ConstantContactOAuthProvider> {
   lifetimeReporting: any = {
-    campaigns: ['campaign_last_run_date', ['campaign_id']],
     lists: ['date', ['list_id'], true],
   };
 
-  dontFetch = new Set<ConstantContactType>(['campaigns']);
+  dateRangeInvariant = new Set<ConstantContactType>(['campaigns', 'campaigns_dimensions']);
+
+  tablesJoin = {
+    campaigns: {
+      campaigns_dimensions: {
+        keys: ['campaign_id']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
@@ -29,91 +33,99 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6'
   };
 
-  reportTypes: ConstantContactType[] = ['campaigns', 'lists'];
+  reportTypes: ConstantContactType[] = ['campaigns', 'campaigns_dimensions', 'lists'];
 
   constructor() {
     super('constantcontact', new ConstantContactOAuthProvider());
     this.init();
   }
 
-  async campaigns(token: Token) {
-    const yearAgo = (new Date(Date.now() - yearTime)).toISOString();
-
-    const res = await this.provider.requestSync('emailmarketing/campaigns', token, 'campaigns_list', {
-      modified_since: yearAgo,
-      status: 'SENT'
-    });
-
-    return res.map((c: any) => c.id);
-  }
-
-  async accountConfig(account: ConstantContactAccount): Promise<ConfigItem[]> {
-    const config = super.accountConfig(account);
-
-    const campaigns = await this.campaigns(account.token);
-
-    await accountsService.update(this.provider.id(account), {campaigns});
-
-    return config;
-  }
-
-
   async reportData(account: ConstantContactAccount, dateRange: DateRange, config: ConstantContactReportDataConfig) {
-    // For lifetime reports, this is "Today"
     const today: string = toShortISO(new Date());
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'campaigns':
-        req = await this.provider.request(`emailmarketing/campaigns/${config.campaign_id}`, account.token, 'campaigns');
-        res = req.data;
+        // retrieves top 500 campaigns
+        // https://v3.developer.constantcontact.com/api_reference/index.html#!/Email_Reporting/getAllBulkEmailCampaignSummaries
+        req = await this.provider.request(`reports/summary_reports/email_campaign_summaries`, account.token, 'campaigns', {
+          limit: 500,
+          ...config.page
+        });
 
-        // unique clicks by link collection
-        const clicksData: any = {};
-        if (res.click_through_details) {
-          res.click_through_details.forEach((link: any) => {
-            clicksData[link.url] = link.click_count;
-          });
-        }
+        res = req.data.bulk_email_campaign_summaries;
 
-        report = [{
-          date: today,
-          campaign: {
-            name: res.name,
-            subject: res.subject,
-            status: res.status,
+        report = res.map((datum: any) => {
+          delete datum.unique_counts.not_opened; // preserve "unopened" formula from v2
 
-            created_date: res.created_date,
-            modified_date: res.modified_date,
-            last_run_date: res.last_run_date,
+          return {
+            campaign: {
+              id: datum.campaign_id,
+              last_run_date: datum.last_sent_date,
+            },
+            ...datum.unique_counts
+          };
+        });
 
-            url: res.permalink_url,
-          },
-          unique_clicks_by_link: JSON.stringify(clicksData),
-          ...res.tracking_summary
-        }];
+        return new DataResponse(report, req.extras);
+      case 'campaigns_dimensions':
+        // https://v3.developer.constantcontact.com/api_reference/index.html#!/Email_Campaigns/retrieveEmailCampaignsUsingGET
+        req = await this.provider.request(`emails`, account.token, 'campaigns_dimensions', {
+          limit: 500,
+          ...config.page
+        });
 
-        return new DataResponse(report);
+        res = req.data.campaigns;
+
+        report = res.map((datum: any) => {
+          return {
+            campaign: {
+              id: datum.campaign_id,
+              name: datum.name,
+              status: datum.current_status,
+              created_date: datum.created_at,
+              modified_date: datum.updated_at,
+              type: datum.type,
+            },
+          };
+        });
+
+        return new DataResponse(report, req.extras);
       case 'lists':
-        req = await this.provider.request('lists', account.token, 'lists');
-        res = req.data;
+        // https://v3.developer.constantcontact.com/api_reference/index.html#!/Contact_Lists/getLists
+        req = await this.provider.request('contact_lists', account.token, 'lists', {
+          limit: 1000,
+          include_count: true,
+          // include_membership_count: 'all', // valid values are 'all' or 'active', not sure which one we need, using default for now
+          ...config.page
+        });
+        res = req.data.lists;
 
         report = res.map((datum: any) => {
           return {
             date: today,
-            list: datum
+            list: { // preserve v2 fields names
+              id: datum.list_id,
+              name: datum.name,
+              created_date: datum.created_at,
+              modified_date: datum.updated_at,
+              contact_count: datum.membership_count,
+              description: datum.description,
+              favorite: datum.favorite,
+            }
           };
         });
 
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply valid report type');
     }
   }
 
+  // https://v3.developer.constantcontact.com/api_guide/rate_limits.html
   canRun(task: Task, management: any): boolean {
     const counter = management.all || 0;
-    return counter < 10; // 20 requests per second, 250,000 requests per day (all limits are per app)
+    return counter < 4; // 4 requests per second, 10,000 requests per day (all limits are per API Key)
   }
 
   localPreRun(task: Task, management: any, exists = false): void {
@@ -124,13 +136,10 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   }
 
   queries(account: ConstantContactAccount) {
-    const campaigns = account.campaigns ? account.campaigns : [];
+    if (!account.migrated) { // for V2 accounts
+      return {};
+    }
 
-    const configs = [{[this.mainKey]: account.id}];
-
-    return {
-      campaigns: campaigns.map(c => ({campaign_id: c})),
-      lists: configs
-    };
+    return super.queries(account);
   }
 }

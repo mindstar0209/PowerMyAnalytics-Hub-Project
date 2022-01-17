@@ -3,11 +3,13 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {ConstantContactV3Account, ConstantContactV3OAuthProvider} from './constantcontactV3.oauth';
+import {Task} from '../../background/tasker/tasker';
 
 type ConstantContactType = 'campaigns' | 'lists';
 
 export interface ConstantContactV3ReportDataConfig extends ReportDataConfig {
   type: ConstantContactType;
+  page?: any;
 }
 
 export class ConstantContactV3Connector extends DataConnector<ConstantContactV3Account, ConstantContactV3OAuthProvider> {
@@ -36,41 +38,40 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'campaigns':
-        req = await this.provider.request(`emailmarketing/campaigns/`, account.token, 'campaigns');
-        res = req.data;
+        req = await this.provider.request(`reports/summary_reports/email_campaign_summaries`, account.token, 'campaigns', {
+          limit: 500,
+          ...config.page
+        });
 
-        // unique clicks by link collection
-        const clicksData: any = {};
-        if (res.click_through_details) {
-          res.click_through_details.forEach((link: any) => {
-            clicksData[link.url] = link.click_count;
-          });
-        }
+        res = req.data.bulk_email_campaign_summaries;
 
-        report = [{
-          date: today,
-          campaign: {
-            name: res.name,
-            subject: res.subject,
-            status: res.status,
+        report = res.map((datum: any) => {
+          return {
+            date: today,
+            campaign: {
+              id: datum.campaign_id,
+              // name: res.name,
+              // subject: res.subject,
+              // status: res.status,
+              //
+              // created_date: res.created_date,
+              // modified_date: res.modified_date,
+              last_run_date: res.last_sent_date,
 
-            created_date: res.created_date,
-            modified_date: res.modified_date,
-            last_run_date: res.last_run_date,
+              // url: res.permalink_url,
+            },
+            ...res.tracking_summary
+          };
+        });
 
-            url: res.permalink_url,
-          },
-          unique_clicks_by_link: JSON.stringify(clicksData),
-          ...res.tracking_summary
-        }];
-
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
       case 'lists':
         // https://v3.developer.constantcontact.com/api_reference/index.html#!/Contact_Lists/getLists
         req = await this.provider.request('contact_lists', account.token, 'lists', {
-          limit: 1000, // Users can have a maximum of 1,000 lists in their account -> no pagination, may need pagination in the future
+          limit: 1000,
           include_count: true,
           // include_membership_count: 'all', // valid values are 'all' or 'active', not sure which one we need, using default for now
+          ...config.page
         });
         res = req.data.lists;
 
@@ -89,9 +90,22 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
           };
         });
 
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply valid report type');
     }
+  }
+
+  // https://v3.developer.constantcontact.com/api_guide/rate_limits.html
+  canRun(task: Task, management: any): boolean {
+    const counter = management.all || 0;
+    return counter < 4; // 4 requests per second, 10,000 requests per day (all limits are per API Key)
+  }
+
+  localPreRun(task: Task, management: any, exists = false): void {
+    if (!management.all) {
+      management.all = 0;
+    }
+    management.all++;
   }
 }

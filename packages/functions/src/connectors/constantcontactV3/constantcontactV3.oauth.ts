@@ -2,7 +2,7 @@ import * as oauth2 from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {DataResponse} from '../base/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {constantcontactV3AuthenticationConfig, ConstantContactV3AuthenticationConfig} from './constantcontactV3.config';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
@@ -57,7 +57,13 @@ export class ConstantContactV3OAuthProvider extends ConnectorGrantOAuthProvider<
       throw new Error(json[0].error_message);
     }
 
-    return new DataResponse(json);
+    const extras = [];
+    if (json._links) {
+      const next = type === 'lists' ? 'cursor' : 'next';
+      extras.push(new PaginationComplexResponse({[next]: json._links.next.href.split(`${next}=`)[1]}));
+    }
+
+    return new DataResponse(json, extras);
   }
 
   async account(token: oauth2.Token) {

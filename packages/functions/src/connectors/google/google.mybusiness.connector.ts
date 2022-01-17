@@ -199,7 +199,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           // add new date if not exist
           if (!(date in dates)) {
             dates[date] = {
-              location_id: this.extractLocationId(locationMetrics.locationName),
+              location_id: locationMetrics.locationName.split('/')[3],
               date
             };
           }

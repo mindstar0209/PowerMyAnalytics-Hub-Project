@@ -17,7 +17,7 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
     lists: ['date', ['list_id'], true],
   };
 
-  dateRangeInvariant = new Set<ConstantContactType>(['campaigns']); // retrieves top 500 campaigns
+  dateRangeInvariant = new Set<ConstantContactType>(['campaigns']);
 
   dataStudioConfig = {
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
@@ -38,6 +38,8 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'campaigns':
+        // retrieves top 500 campaigns
+        // https://v3.developer.constantcontact.com/api_reference/index.html#!/Email_Reporting/getAllBulkEmailCampaignSummaries
         req = await this.provider.request(`reports/summary_reports/email_campaign_summaries`, account.token, 'campaigns', {
           limit: 500,
           ...config.page
@@ -46,6 +48,8 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
         res = req.data.bulk_email_campaign_summaries;
 
         report = res.map((datum: any) => {
+          delete datum.unique_counts.not_opened; // preserve "unopened" formula from v2
+
           return {
             date: today,
             campaign: {
@@ -56,11 +60,11 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
               //
               // created_date: res.created_date,
               // modified_date: res.modified_date,
-              last_run_date: res.last_sent_date,
+              last_run_date: datum.last_sent_date,
 
               // url: res.permalink_url,
             },
-            ...res.tracking_summary
+            ...datum.unique_counts
           };
         });
 

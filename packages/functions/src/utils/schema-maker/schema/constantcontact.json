@@ -88,35 +88,5 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
-  },
-  {
-    "name": "unsubscribes_rate",
-    "tables": [
-      "campaigns"
-    ],
-    "label": "Unsubscribes Rate",
-    "description": "The unsubscribes rate, determined by email unsubscribes divided by email sent.",
-    "formula": "SUM(unsubscribes)/SUM(sends)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
-  },
-  {
-    "name": "spam_rate",
-    "tables": [
-      "campaigns"
-    ],
-    "label": "Spam Rate",
-    "description": "The spam rate, determined by email spam divided by email sent.",
-    "formula": "SUM(spam_count)/SUM(sends)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
   }
 ]

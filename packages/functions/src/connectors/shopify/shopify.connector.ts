@@ -32,7 +32,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
   noOverride = new Set<ShopifyType>(['orders', 'line_items']); // do not delete by date range, replace by key. for updated entities.
 
-  tablesPriority = ['orders', 'line_items', 'inventory', 'inventory_variations'];
+  tablesPriority = ['orders', 'inventory', 'inventory_variations', 'line_items'];
   tablesJoin = {
     line_items: {
       orders: {

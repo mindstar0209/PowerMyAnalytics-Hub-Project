@@ -8,6 +8,7 @@
 
 ::ng-deep .auth-menu .mat-menu-content {
   padding-top: 0px !important;
+  padding-bottom: 0px !important;
 }
 
 ::ng-deep .auth-menu.mat-menu-panel {
@@ -120,9 +121,11 @@
   }
 }
 
+hr {
+  margin-bottom: 0px;
+}
+
 .nav-item-sign-out {
-  height: 22px;
-  line-height: 23px;
   font-size: 14px;
   text-align: center;
 }

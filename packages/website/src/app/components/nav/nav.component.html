@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; read: 'app.nav'">
+<ng-container>
   <mat-toolbar>
     <mat-toolbar-row>
       <div class="toolbar-container">
@@ -15,7 +15,7 @@
           <img [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-orange.png"/>
         </div>
 
-        <div class="toolbar-right">
+        <div class="toolbar-right" *transloco="let t; read: 'app.nav'">
           <!-- Support -->
           <a mat-icon-button href="https://support.powermyanalytics.com/portal/en/home" target="_blank" class="nav-button">
             <mat-icon class="nav-button-offset" fontSet="material-icons"

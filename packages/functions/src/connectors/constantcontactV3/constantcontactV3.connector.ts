@@ -5,7 +5,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {ConstantContactV3Account, ConstantContactV3OAuthProvider} from './constantcontactV3.oauth';
 import {Task} from '../../background/tasker/tasker';
 
-type ConstantContactType = 'campaigns' | 'lists';
+type ConstantContactType = 'campaigns' | 'campaigns_dimensions' | 'lists';
 
 export interface ConstantContactV3ReportDataConfig extends ReportDataConfig {
   type: ConstantContactType;
@@ -17,7 +17,15 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
     lists: ['date', ['list_id'], true],
   };
 
-  dateRangeInvariant = new Set<ConstantContactType>(['campaigns']);
+  dateRangeInvariant = new Set<ConstantContactType>(['campaigns', 'campaigns_dimensions']);
+
+  tablesJoin = {
+    campaigns: {
+      campaigns_dimensions: {
+        keys: ['campaign_id']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
@@ -25,7 +33,7 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
     templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6'
   };
 
-  reportTypes: ConstantContactType[] = ['campaigns', 'lists'];
+  reportTypes: ConstantContactType[] = ['campaigns', 'campaigns_dimensions', 'lists'];
 
   constructor() {
     super('constantcontactV3', new ConstantContactV3OAuthProvider());
@@ -51,20 +59,34 @@ export class ConstantContactV3Connector extends DataConnector<ConstantContactV3A
           delete datum.unique_counts.not_opened; // preserve "unopened" formula from v2
 
           return {
-            date: today,
             campaign: {
               id: datum.campaign_id,
-              // name: res.name,
-              // subject: res.subject,
-              // status: res.status,
-              //
-              // created_date: res.created_date,
-              // modified_date: res.modified_date,
               last_run_date: datum.last_sent_date,
-
-              // url: res.permalink_url,
             },
             ...datum.unique_counts
+          };
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'campaigns_dimensions':
+        // https://v3.developer.constantcontact.com/api_reference/index.html#!/Email_Campaigns/retrieveEmailCampaignsUsingGET
+        req = await this.provider.request(`emails`, account.token, 'campaigns_dimensions', {
+          limit: 500,
+          ...config.page
+        });
+
+        res = req.data.campaigns;
+
+        report = res.map((datum: any) => {
+          return {
+            campaign: {
+              id: datum.campaign_id,
+              name: datum.name,
+              status: datum.current_status,
+              created_date: datum.created_at,
+              modified_date: datum.updated_at,
+              type: datum.type,
+            },
           };
         });
 

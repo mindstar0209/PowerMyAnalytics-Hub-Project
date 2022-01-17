@@ -48,7 +48,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
       case 'campaigns':
         // retrieves top 500 campaigns
         // https://v3.developer.constantcontact.com/api_reference/index.html#!/Email_Reporting/getAllBulkEmailCampaignSummaries
-        req = await this.provider.request(`reports/summary_reports/email_campaign_summaries`, account.token, 'campaigns', {
+        req = await this.provider.request('reports/summary_reports/email_campaign_summaries', account.token, 'campaigns', {
           limit: 500,
           ...config.page
         });
@@ -70,7 +70,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
         // https://v3.developer.constantcontact.com/api_reference/index.html#!/Email_Campaigns/retrieveEmailCampaignsUsingGET
-        req = await this.provider.request(`emails`, account.token, 'campaigns_dimensions', {
+        req = await this.provider.request('emails', account.token, 'campaigns_dimensions', {
           limit: 500,
           ...config.page
         });

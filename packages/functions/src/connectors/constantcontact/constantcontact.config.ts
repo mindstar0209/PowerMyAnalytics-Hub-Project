@@ -4,12 +4,15 @@ export interface ConstantContactAuthenticationConfig extends GrantAuthentication
   apiUrl: string;
 }
 
-// https://constantcontact.mashery.com/apps/myapps
+// https://app.constantcontact.com/pages/dma/portal/
+// under morgan.jones@powermyanalytics.com login
 export const constantcontactAuthenticationConfig: ConstantContactAuthenticationConfig = {
-  clientId: '4cbswbsjtmke7865vnxx7af9',
-  clientSecret: 'd7F4PP66uUa84CSx7V2awGYn',
-  tokenHost: 'https://oauth2.constantcontact.com/oauth2/oauth/',
-  tokenPath: 'token',
-  authorizationPath: 'siteowner/authorize',
-  apiUrl: 'https://api.constantcontact.com/v2/'
+  clientId: '5ff0de65-940a-4473-a18d-a92b29364bbd',
+  clientSecret: 'liBgctti5yLuJZznxf_WFA',
+  tokenHost: 'https://idfed.constantcontact.com/as/',
+  tokenPath: 'token.oauth2',
+  authorizationHost: 'https://api.cc.email/v3/',
+  authorizationPath: 'idfed',
+  authScope: 'account_read+contact_data+campaign_data',
+  apiUrl: 'https://api.cc.email/v3/'
 };

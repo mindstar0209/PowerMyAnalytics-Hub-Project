@@ -125,6 +125,16 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   // All demographics tables are live because of the data is approximate
   dontFetch = new Set<LinkedInAdsType>(['member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company', 'member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_county_campaigns', 'member_company_campaigns', 'geo_resolver_country', 'geo_resolver_county', 'geo_resolver_region']);
   dateRangeSensitive = {
+    // for Reach accurate data, if errored with "too much data requested" (not always request for ALL granularity) - think on other solution
+    company: Infinity,
+    account: Infinity,
+    campaign: Infinity,
+    creative: Infinity,
+    campaign_group: Infinity,
+    conversion: Infinity,
+    serving_location: Infinity,
+    card_index: Infinity,
+
     // breakdowns and breakdowns by campaign reports always query totals (ALL) because of the data is approximate
     member_company_size: Infinity,
     member_industry: Infinity,

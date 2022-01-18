@@ -85,7 +85,6 @@ import {GoogleAnalyticsConnector} from './google/google.analytics.connector';
 import {GoogleSearchConsoleConnector} from './google/google.search_console.connector';
 import {GoogleYouTubeConnector} from './google/google.youtube.connector';
 import {GA4Connector} from './google/google.analytics_4.connector';
-import {ConstantContactV3OAuthProvider} from './constantcontactV3/constantcontactV3.oauth';
 import {PinterestLifetimeConnector} from './pinterest/pinterest_lifetime.connector';
 import {PinterestAdsConnector} from './pinterest/pinterest_ads.connector';
 import {FTPOAuthProvider} from './ftp/ftp.oauth';
@@ -110,7 +109,6 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new EbayOAuthProvider(),
   new TikTokOAuthProvider(),
   new ConstantContactOAuthProvider(),
-  new ConstantContactV3OAuthProvider(),
   new CriteoOAuthProvider(),
   new SnapchatOAuthProvider(),
   new OutbrainOAuthProvider(),

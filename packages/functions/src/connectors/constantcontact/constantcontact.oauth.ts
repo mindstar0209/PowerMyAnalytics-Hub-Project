@@ -2,12 +2,14 @@ import * as oauth2 from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {constantcontactAuthenticationConfig, ConstantContactAuthenticationConfig} from './constantcontact.config';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {constantcontactAuthenticationConfig, ConstantContactAuthenticationConfig} from './constantcontact.config';
 
 export interface ConstantContactAccount extends ProviderAccountDocument {
   timezone: string;
+  migrated?: boolean; // indicates that the account is using v3 access token.
   campaigns?: any[];
 }
 
@@ -16,30 +18,26 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
   title = 'Constant Contact';
   color = {base: '#1856ed', contrast: 'white'};
 
+  additionalRedirectAuthFields = {
+    approval_prompt: 'force',
+    auth_type: 'reauthenticate'
+  };
+
   constructor() {
     super('constantcontact', constantcontactAuthenticationConfig);
   }
 
-  // support regular pagination for non-report entities
-  async requestSync(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<any[]> {
-    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse({});
-    let data: any[] = [];
-    let actualOtherParams: any = otherParams;
-    while (pagination) {
-      const req: DataResponse = await this.request(path, token, type, {...actualOtherParams, ...pagination.page});
-      const response = req.data;
-      data = data.concat(response.results);
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
+    const token = (await super.getAccessToken(code, grantType, extra)).token;
 
-      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
-      actualOtherParams = {};
-    }
+    // add token parameters
+    token.expires_in = 7200;
+    token.expires_at = new Date(Date.now() + token.expires_in * 1000);
 
-    return data;
+    return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-
   async request(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<DataResponse> {
-    otherParams.api_key = this.config.clientId;
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting ConstantContact', url, token, type, otherParams);
@@ -53,32 +51,41 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
     const json = await res.json();
 
     if (!res.ok) {
+      console.error(JSON.stringify(json));
       if (json[0].error_message === 'http.user.account.deactivated') {
         throw new AuthorizationError('User account deactivated');
       }
-      console.error(json);
       throw new Error(json[0].error_message);
     }
 
     const extras = [];
-    if (json.meta && json.meta.pagination && json.meta.pagination.next_link) {
-      const next = json.meta.pagination.next_link.split('=')[1];
-      extras.push(new PaginationComplexResponse({next}));
+    if (json._links) {
+      const next = type === 'lists' ? 'cursor' : 'next';
+      extras.push(new PaginationComplexResponse({[next]: json._links.next.href.split(`${next}=`)[1]}));
     }
 
     return new DataResponse(json, extras);
   }
 
+  async getAccountByData(account: ConstantContactAccount): Promise<ConstantContactAccount> {
+    if (!account.migrated) {
+      throw new AuthorizationError('Access Token is invalid. Please re-authenticate via hub.'); // TODO update with Heather's error message and article link
+    }
+
+    return await super.getAccountByData(account);
+  }
+
   async account(token: oauth2.Token) {
-    const accountReq = await this.request('account/info', token, 'account');
+    const accountReq = await this.request('account/summary', token, 'account');
     const account = accountReq.data;
 
     return {
-      id: account.email,
-      name: `${account.organization_name} (${account.first_name} ${account.last_name})`,
-      email: account.email,
+      id: account.encoded_account_id,
+      name: `${account.organization_name} (${account.first_name} ${account.last_name}) - New`,
+      email: account.contact_email,
       photoURL: null,
-      timezone: account.time_zone
+      timezone: account.time_zone_id,
+      migrated: true
     };
   }
 }

@@ -331,6 +331,11 @@ export class OrganizationsService {
     return (await this.listActive()).map(d => d.id);
   }
 
+  async listAllIds(): Promise<string[]> {
+    const all = await this.collection.get();
+    return all.docs.map(d => d.id);
+  }
+
   async listActiveWithSQLDatabases(): Promise<string[]> {
     const query = await this.collection
       .where('billing.status', 'in', ['live', 'trial'])

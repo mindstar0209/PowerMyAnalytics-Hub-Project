@@ -29,11 +29,7 @@
 
         <div class="centered">
           <div class="home-section">
-            <button mat-stroked-button class="flex-row-start-nowrap flex-row-align-center sign-in-button"
-                    (click)="signInWithGoogle()">
-              <img src="assets/images/logo-google.png" class="sign-in-logo"/>
-              <span class="sign-in-text">{{ t('signIn') }}&nbsp;&nbsp;</span>
-            </button>
+            <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
           </div>
 
           <div class="home-section-lg policy color-info">

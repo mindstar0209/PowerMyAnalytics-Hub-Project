@@ -154,9 +154,11 @@ export class OrganizationsState implements NgxsOnInit {
           console.log('User does not belong to any hub');
         }
 
-        // If no organization is selected then select an organization immediately
+        // If an organization was selected (via the URL) but the user does not belong to that organization, or if no organization is selected, then select
+        // the first organization the user belongs to or the user's default organization
         const {selectedId} = getState();
-        if (!selectedId && entities && Object.keys(entities).length > 0) {
+
+        if ((selectedId && Object.keys(entities).indexOf(selectedId) === -1) || (!selectedId && entities && Object.keys(entities).length > 0)) {
           let organizationId = getFirstKey(entities);
 
           const user = this.store.snapshot().auth.user;
@@ -216,10 +218,11 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(SelectOrganization)
   select({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {selectedId}: SelectOrganization) {
     const {entities, entityDirect} = getState();
-    console.log('SelectOrganization:', selectedId, entityDirect ? entityDirect.id : null);
+    // console.log('SelectOrganization:', selectedId, entities, entityDirect ? entityDirect.id : null);
 
-    if (entities && Object.keys(entities).indexOf(selectedId) > -1) {
-      // Selected one of the user's organization
+    // The user's organizations may not have been streamed yet
+    // If they organizations have not streamed yet, then set the the selectedId now and handle the case where user does not belong to that organization during streaming
+    if (!entities || (entities && Object.keys(entities).indexOf(selectedId) > -1)) {
       OrganizationsState.organizationSelectedChanged.next();
 
       return patchState({

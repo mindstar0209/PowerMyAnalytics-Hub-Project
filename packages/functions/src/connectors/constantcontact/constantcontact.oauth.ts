@@ -81,7 +81,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
 
     return {
       id: account.contact_email, // preserve V2 account ids (instead of using encoded_account_id)
-      name: `${account.organization_name} (${account.first_name} ${account.last_name}) - New`,
+      name: `${account.organization_name} (${account.first_name} ${account.last_name})`,
       email: account.contact_email,
       photoURL: null,
       timezone: account.time_zone_id,

@@ -146,7 +146,7 @@ export class CleanupCron {
       }
     }
 
-    console.log('Delete', organizationsDeleteCounter, '/', organizationsCounter)
+    console.log('Delete', organizationsDeleteCounter, '/', organizationsCounter);
   }
 
   exports() {

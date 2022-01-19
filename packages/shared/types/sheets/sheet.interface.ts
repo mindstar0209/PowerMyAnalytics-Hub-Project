@@ -1,12 +1,8 @@
 export type SheetStatus = 'active' | 'deleted' | 'hidden';
 
-export interface SheetTemplate {
-  templateId: string;
-  updatedAt: Date;
-}
-
 export interface Sheet {
   status: SheetStatus;
+  statusCheck: Date;
   platform: string;
   spreadsheetId: string;
   spreadsheetName: string;
@@ -19,5 +15,5 @@ export interface Sheet {
   refreshTimezone?: string;
   refreshApiKey?: string;
   email?: any;
-  template: SheetTemplate;
+  templateId: string;
 }

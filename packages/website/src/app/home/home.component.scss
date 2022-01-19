@@ -54,31 +54,6 @@
   text-align: center;
 }
 
-.sign-in-button {
-  height: 60px;
-  border-radius: 6px;
-  border: 0px;
-  background-color: white;
-  box-shadow: 3px 3px 6px lightgray;
-  cursor: pointer;
-  
-  &:hover {
-    background-color: $color-orange-light;
-  }
-}
-
-.sign-in-logo {
-  width: 32px;
-  margin: 6px;
-}
-
-.sign-in-text {
-  font-size: 22px;
-  font-weight: bold;
-  color: $color-blue-nav;
-  margin-left: 16px;
-}
-
 .policy {
   font-size: 14px;
 }

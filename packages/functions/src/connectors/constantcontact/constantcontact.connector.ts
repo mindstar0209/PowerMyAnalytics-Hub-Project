@@ -56,7 +56,14 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         res = req.data.bulk_email_campaign_summaries;
 
         report = res.map((datum: any) => {
-          delete datum.unique_counts.not_opened; // preserve "unopened" formula from v2
+          if (datum.unique_counts) { // preserve metrics from v2
+            datum.unique_counts.unsubscribes = datum.unique_counts.optouts;
+            datum.unique_counts.spam_count = datum.unique_counts.abuse;
+
+            delete datum.unique_counts.optouts;
+            delete datum.unique_counts.abuse;
+            delete datum.unique_counts.not_opened; // V2 formula
+          }
 
           return {
             campaign: {

@@ -7,13 +7,14 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimensions, tiktokInAppEventMetrics, tiktokInAppEventTotalValueMetrics, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
+import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimensions, tiktokInAppEventMetrics, tiktokInAppEventTotalValueMetrics, tiktokLevels, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 
 export type TikTokType =
@@ -270,13 +271,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_country_code':
       case 'ads_platform':
       case 'ads_placement':
-        if (config.fields && !config.live) {
-          return new DataResponse([]);
-        }
 
-        let dimensions: string[] = ['stat_time_day'];
         let metrics: string[] = [];
         let reportType, level;
+        let dimensions: string[];
 
         reportType = 'AUDIENCE';
         level = 'AUCTION_ADVERTISER';
@@ -284,13 +282,17 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           reportType = 'BASIC';
           level = 'AUCTION_AD';
           metrics = tiktokAdsMetrics;
-
+          dimensions = ['ad_id', 'stat_time_day'];
+          if (config.fields && config.fields.includes('reach')) {
+            const dimensionsLevels = subsetFields(tiktokDimensions['ads'], config.fields);
+            dimensions = dimensionsLevels.slice(0,1);
+            level = tiktokLevels[dimensions[0]];
+            metrics = (dimensionsLevels.slice(dimensionsLevels.indexOf(dimensions[0]) + 1)).concat(['reach']);
+          }
         } else { // Audience breakdowns
           metrics = tiktokAudienceMetrics;
-          dimensions.push('advertiser_id');
+          dimensions = (tiktokDimensions[config.type]).concat(['advertiser_id']);
         }
-
-        dimensions = dimensions.concat(tiktokDimensions[config.type]);
 
         otherParams = {
           advertiser_id: config.account_id,
@@ -308,10 +310,15 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         res = req.data.list;
 
         report = res.map((datum: any) => {
-          datum.dimensions.date = datum.dimensions.stat_time_day;
-          delete datum.dimensions.stat_time_day;
+          if (datum.dimensions.stat_time_day) {
+            datum.dimensions.date = datum.dimensions.stat_time_day;
+            delete datum.dimensions.stat_time_day;
+          }
+          else {
+            datum.dimensions.date = start;
+          }
 
-          datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
+          datum.metrics.real_time_result = (!datum.metrics.real_time_result || datum.metrics.real_time_result === '-') ? null : datum.metrics.real_time_result;
 
           const allFields = {...datum.metrics, ...datum.dimensions};
           const array = ['gender', 'age', 'country_code', 'platform', 'placement'];

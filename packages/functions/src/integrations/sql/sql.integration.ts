@@ -39,8 +39,12 @@ export class SQLIntegration implements TaskManager {
           dump: {schema: {}, data: false, trigger: {}}
         });
 
-        const allSchema = (ourSchema.dump.schema || '');
-        const rollingSQL: string[] = [allSchema]; // Create table if not exists for all of our tables
+
+        const rollingSQL: string[] = []; // Create table if not exists for all of our tables
+
+        if (ourSchema.dump.schema) {
+          rollingSQL.push(ourSchema.dump.schema);
+        }
 
         // Add and remove indexes
         const indexSql = 'SELECT TABLE_SCHEMA, TABLE_NAME, INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY COLUMN_NAME ASC) COLUMNS, INDEX_TYPE, NON_UNIQUE FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = \'CONNECTION_SCHEMA\' AND INDEX_NAME != \'PRIMARY\' GROUP BY TABLE_NAME, INDEX_NAME';
@@ -58,7 +62,7 @@ export class SQLIntegration implements TaskManager {
           if (!(row.TABLE_NAME in theirColumnsDict)) {
             theirColumnsDict[row.TABLE_NAME] = [];
           }
-          theirColumnsDict[row.TABLE_NAME].push(row.COLUMN_NAME);
+          theirColumnsDict[row.TABLE_NAME].push(row.COLUMN_NAME.toLowerCase());
         });
 
         // What indexes they have and we don't
@@ -66,7 +70,8 @@ export class SQLIntegration implements TaskManager {
 
         // ALTER TABLE for all columns
         const regexp = new RegExp('CREATE TABLE IF NOT EXISTS([\\s\\S]*?)PRIMARY KEY', 'gmi');
-        ourSchema.tables.forEach(({name, schema}) => {
+        const tables = ourSchema.tables.sort((a, b) => a.name > b.name ? 1 : -1);
+        for (const {name, schema} of tables) {
           if (schema) {
             const match = regexp.exec(schema);
             regexp.lastIndex = 0;
@@ -76,21 +81,26 @@ export class SQLIntegration implements TaskManager {
               // Modify existing columns
               if (name in theirColumnsDict) {
                 theirColumnsDict[name].forEach(c => {
-                  const regex = new RegExp('ADD COLUMN\\s*`' + c + '`', 'g');
+                  const regex = new RegExp('ADD COLUMN\\s*`' + c + '`', 'gi');
                   alterSQL = alterSQL.replace(regex, `MODIFY COLUMN \`${c}\``);
                 });
+                // If for some reason `id` is missing, it has to be a primary key.
+                if (!theirColumnsDict[name].includes('id')) {
+                  alterSQL += ',\n ADD PRIMARY KEY (`id`)';
+                }
               }
               const tableIndexes = addIndexes.filter(row => row.TABLE_NAME === name);
               if (tableIndexes.length > 0) {
                 alterSQL += ',\n';
                 alterSQL += tableIndexes.map(row => `ADD ${row.NON_UNIQUE === 0 ? 'UNIQUE' : ''} INDEX \`${row.INDEX_NAME}\` (${row.COLUMNS})`).join(',\n');
               }
+
               rollingSQL.push(alterSQL + ';');
             } else {
               console.error('NO MATCH', name);
             }
           }
-        });
+        }
 
         await orgSql.query(rollingSQL.join('\n\n'));
         break;
@@ -127,7 +137,7 @@ export class SQLIntegration implements TaskManager {
   }
 
   private indexDiff(existingIndexes: any[], otherIndexes: any[]) {
-    const indexKey = (row: any) => [row.TABLE_NAME, row.INDEX_NAME, row.COLUMNS, row.NON_UNIQUE].join('-');
+    const indexKey = (row: any) => [row.TABLE_NAME, row.INDEX_NAME, row.COLUMNS, row.NON_UNIQUE].join('-').toLowerCase();
     const existing: Set<string> = new Set<string>(existingIndexes.map(r => indexKey(r))); // What indexes exist
     return otherIndexes.filter(row => !existing.has(indexKey(row)));
   }

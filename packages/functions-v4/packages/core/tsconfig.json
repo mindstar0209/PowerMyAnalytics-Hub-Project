@@ -19,6 +19,12 @@
       "path": "../database"
     },
     {
+      "path": "../logs"
+    },
+    {
+      "path": "../shared"
+    },
+    {
       "path": "../../../shared"
     }
   ]

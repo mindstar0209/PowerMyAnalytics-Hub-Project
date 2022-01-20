@@ -1,7 +1,6 @@
-const tsPreset = require('ts-jest/jest-preset');
-const puppeteerPreset = require('jest-puppeteer/jest-preset');
-
 module.exports = {
-  ...tsPreset,
-  ...puppeteerPreset
+    preset: 'ts-jest',
+    testEnvironment: 'node',
+    globalSetup: '<rootDIr>/../../../../node_modules/@databases/mysql-test/lib/jest/globalSetup.js',
+    globalTeardown: '<rootDIr>/../../../../node_modules/@databases/mysql-test/lib/jest/globalTeardown.js',
 };

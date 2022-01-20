@@ -6,7 +6,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../../data-response/data-response';
 import {ProviderAccountDocument} from '../../account.document';
 import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
-import {NotImplementedError} from '@pma-functions/core/src/errors';
+import {NotImplementedError} from '@pma-functions/shared/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
 const md5 = require('js-md5');
 import {ReportFilters} from '@pma/functions/src/connectors/base/report/base.report';

@@ -20,6 +20,18 @@
       "@pma-functions/encryption/*": [
         "./packages/encryption/*"
       ],
+      "@pma-functions/logs": [
+        "./packages/logs/src/index.ts"
+      ],
+      "@pma-functions/logs/*": [
+        "./packages/logs/*"
+      ],
+      "@pma-functions/shared": [
+        "./packages/shared/src/index.ts"
+      ],
+      "@pma-functions/shared/*": [
+        "./packages/shared/*"
+      ],
       "@pma-functions/templates": [
         "./packages/templates/src/index.ts"
       ],
@@ -43,6 +55,10 @@
     "./packages/database/**/*.json",
     "./packages/encryption/**/*",
     "./packages/encryption/**/*.json",
+    "./packages/logs/**/*",
+    "./packages/logs/**/*.json",
+    "./packages/shared/**/*",
+    "./packages/shared/**/*.json",
     "./packages/templates/**/*",
     "./packages/templates/**/*.json",
     "../shared/**/*",
@@ -61,6 +77,12 @@
     "./packages/encryption/package.json",
     "./packages/encryption/**/*.spec.ts",
     "./packages/encryption/**/*.extend-spec.ts",
+    "./packages/logs/package.json",
+    "./packages/logs/**/*.spec.ts",
+    "./packages/logs/**/*.extend-spec.ts",
+    "./packages/shared/package.json",
+    "./packages/shared/**/*.spec.ts",
+    "./packages/shared/**/*.extend-spec.ts",
     "./packages/templates/package.json",
     "./packages/templates/**/*.spec.ts",
     "./packages/templates/**/*.extend-spec.ts",

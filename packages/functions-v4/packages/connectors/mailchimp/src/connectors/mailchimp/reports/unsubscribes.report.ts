@@ -1,6 +1,6 @@
 import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {BadRequestError} from '@pma-functions/core/src/errors';
+import {BadRequestError} from '@pma-functions/shared/src/errors';
 import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
 import {MailchimpAccount} from '../../../mailchimp.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';

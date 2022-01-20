@@ -2,7 +2,7 @@ import * as oauth2 from 'simple-oauth2';
 import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {OAuth2} from 'oauth';
 import {functions} from '@pma-functions/core/src/firebase';
-import {AuthorizationError, CodedError, ServerError} from '@pma-functions/core/src/errors';
+import {AuthorizationError, CodedError, ServerError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {accountsService, notificationsService, organizationsService} from '@pma/functions/src/services';

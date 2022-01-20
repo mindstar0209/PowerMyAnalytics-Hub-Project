@@ -2519,6 +2519,45 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@databases/mysql-config@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "@databases/mysql-config@npm:3.0.0"
+  dependencies:
+    cosmiconfig: ^5.0.7
+    funtypes: ^4.1.0
+  checksum: 579bcd0bb519a336cb8708a5be321e5161bf7b2575039b10a4a9768ac653d2a6301e42360fbe901cf8f86fcd99fc998cb4538f8cf651ee2ff474a920c4c4f653
+  languageName: node
+  linkType: hard
+
+"@databases/mysql-test@npm:^4.0.1":
+  version: 4.0.1
+  resolution: "@databases/mysql-test@npm:4.0.1"
+  dependencies:
+    "@databases/mysql-config": ^3.0.0
+    "@databases/with-container": ^2.1.0
+    modern-spawn: ^1.0.0
+    ms: ^2.1.2
+    mysql2: ^2.2.5
+    parameter-reducers: ^2.0.0
+    type-assertions: ^1.1.0
+  bin:
+    mysql-test: lib/cli.js
+  checksum: fe8f9bbfb74be76b3a6ed9d0c634b99fbd40cafd445e8b22ee959ee0eb64a2e37afb29b66d0e8e60b705ef6a22d4daf91203e09331cec0f94fb28d56e45ee011
+  languageName: node
+  linkType: hard
+
+"@databases/with-container@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "@databases/with-container@npm:2.1.0"
+  dependencies:
+    "@types/cross-spawn": ^6.0.0
+    cross-spawn: ^6.0.5
+    detect-port: ^1.3.0
+    modern-spawn: ^1.0.0
+  checksum: 1d0cf18ac2aef6ca1458734e256ac88a693d025ceaa54339c4eae05f83c1ba8b1500078a2eff5cd1ca31859d8878b50c924df7faf943cf995a58047b229ff2e2
+  languageName: node
+  linkType: hard
+
 "@discoveryjs/json-ext@npm:0.5.2":
   version: 0.5.2
   resolution: "@discoveryjs/json-ext@npm:0.5.2"
@@ -2938,7 +2977,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@firebase/database-types@npm:0.9.4":
+"@firebase/database-types@npm:0.9.4, @firebase/database-types@npm:^0.9.4":
   version: 0.9.4
   resolution: "@firebase/database-types@npm:0.9.4"
   dependencies:
@@ -4468,9 +4507,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@pma-functions/core@workspace:packages/functions-v4/packages/core"
   dependencies:
+    "@firebase/database-types": ^0.9.4
     "@firebase/rules-unit-testing": ^2.0.1
     "@google-cloud/storage": ^5.17.0
     "@pma-functions/database": "workspace:*"
+    "@pma-functions/logs": "workspace:*"
+    "@pma-functions/shared": "workspace:*"
     "@pma/shared": "workspace:*"
     "@types/jest": ^27.4.0
     "@types/lodash": ^4.14.175
@@ -4490,13 +4532,13 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@pma-functions/database@workspace:packages/functions-v4/packages/database"
   dependencies:
+    "@databases/mysql-test": ^4.0.1
     "@pma-functions/encryption": "workspace:*"
+    "@pma-functions/logs": "workspace:*"
     "@pma/shared": "workspace:*"
     "@types/mysql": ^2.15.15
     mysql: ^2.18.1
     typescript: ^4.5.2
-  peerDependencies:
-    "@pma-functions/core": "workspace:*"
   languageName: unknown
   linkType: soft
 
@@ -4504,11 +4546,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@pma-functions/encryption@workspace:packages/functions-v4/packages/encryption"
   dependencies:
+    "@pma-functions/shared": "workspace:*"
     "@types/node-rsa": ^1.0.0
     node-rsa: ^1.1.1
     typescript: ^4.5.2
-  peerDependencies:
-    "@pma-functions/core": "workspace:*"
+  languageName: unknown
+  linkType: soft
+
+"@pma-functions/logs@workspace:*, @pma-functions/logs@workspace:packages/functions-v4/packages/logs":
+  version: 0.0.0-use.local
+  resolution: "@pma-functions/logs@workspace:packages/functions-v4/packages/logs"
+  dependencies:
+    "@google-cloud/firestore": ^5.0.2
+    typescript: ^4.5.2
   languageName: unknown
   linkType: soft
 
@@ -4533,6 +4583,14 @@ __metadata:
     ts-jest: ^27.1.1
     ts-loader: ^9.2.6
     tsc-alias: ^1.4.2
+    typescript: ^4.5.2
+  languageName: unknown
+  linkType: soft
+
+"@pma-functions/shared@workspace:*, @pma-functions/shared@workspace:packages/functions-v4/packages/shared":
+  version: 0.0.0-use.local
+  resolution: "@pma-functions/shared@workspace:packages/functions-v4/packages/shared"
+  dependencies:
     typescript: ^4.5.2
   languageName: unknown
   linkType: soft
@@ -5115,6 +5173,15 @@ __metadata:
   version: 2.8.12
   resolution: "@types/cors@npm:2.8.12"
   checksum: 8c45f112c7d1d2d831b4b266f2e6ed33a1887a35dcbfe2a18b28370751fababb7cd045e745ef84a523c33a25932678097bf79afaa367c6cb3fa0daa7a6438257
+  languageName: node
+  linkType: hard
+
+"@types/cross-spawn@npm:^6.0.0":
+  version: 6.0.2
+  resolution: "@types/cross-spawn@npm:6.0.2"
+  dependencies:
+    "@types/node": "*"
+  checksum: fa9edd32178878cab3ea8d6d0260639e0fe4860ddb3887b8de53d6e8036e154fc5f313c653f690975aa25025aea8beb83fb0870b931bf8d9202c3ac530a24c9d
   languageName: node
   linkType: hard
 
@@ -6214,6 +6281,13 @@ __metadata:
   bin:
     acorn: bin/acorn
   checksum: e0f79409d68923fbf1aa6d4166f3eedc47955320d25c89a20cc822e6ba7c48c5963d5bc657bc242d68f7a4ac9faf96eef033e8f73656da6c640d4219935fdfd0
+  languageName: node
+  linkType: hard
+
+"address@npm:^1.0.1":
+  version: 1.1.2
+  resolution: "address@npm:1.1.2"
+  checksum: d966deee6ab9a0f96ed1d25dc73e91a248f64479c91f9daeb15237b8e3c39a02faac4e6afe8987ef9e5aea60a1593cef5882b7456ab2e6196fc0229a93ec39c2
   languageName: node
   linkType: hard
 
@@ -9355,7 +9429,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cosmiconfig@npm:^5.0.0":
+"cosmiconfig@npm:^5.0.0, cosmiconfig@npm:^5.0.7":
   version: 5.2.1
   resolution: "cosmiconfig@npm:5.2.1"
   dependencies:
@@ -10068,7 +10142,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"debug@npm:2.6.9, debug@npm:^2.2.0, debug@npm:^2.3.3, debug@npm:^2.6.9":
+"debug@npm:2.6.9, debug@npm:^2.2.0, debug@npm:^2.3.3, debug@npm:^2.6.0, debug@npm:^2.6.9":
   version: 2.6.9
   resolution: "debug@npm:2.6.9"
   dependencies:
@@ -10492,6 +10566,19 @@ __metadata:
   version: 2.1.0
   resolution: "detect-node@npm:2.1.0"
   checksum: 832184ec458353e41533ac9c622f16c19f7c02d8b10c303dfd3a756f56be93e903616c0bb2d4226183c9351c15fc0b3dba41a17a2308262afabcfa3776e6ae6e
+  languageName: node
+  linkType: hard
+
+"detect-port@npm:^1.3.0":
+  version: 1.3.0
+  resolution: "detect-port@npm:1.3.0"
+  dependencies:
+    address: ^1.0.1
+    debug: ^2.6.0
+  bin:
+    detect: ./bin/detect-port
+    detect-port: ./bin/detect-port
+  checksum: 93c40febe714f56711d1fedc2b7a9cc4cbaa0fcddec0509876c46b9dd6099ed6bfd6662a4f35e5fa0301660f48ed516829253ab0fc90b9e79b823dd77786b379
   languageName: node
   linkType: hard
 
@@ -13220,6 +13307,13 @@ __metadata:
   version: 1.0.1
   resolution: "functional-red-black-tree@npm:1.0.1"
   checksum: ca6c170f37640e2d94297da8bb4bf27a1d12bea3e00e6a3e007fd7aa32e37e000f5772acf941b4e4f3cf1c95c3752033d0c509af157ad8f526e7f00723b9eb9f
+  languageName: node
+  linkType: hard
+
+"funtypes@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "funtypes@npm:4.1.0"
+  checksum: e63b79883ca727b086bfd0229d4ac760d40c74f935c85ff9f6979404fbf9d77527af1f62b8418a0da446b36b7135d27c39e88d0116672bbc5d1e3910ed172261
   languageName: node
   linkType: hard
 
@@ -19015,6 +19109,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"modern-spawn@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "modern-spawn@npm:1.0.0"
+  dependencies:
+    cross-spawn: ^7.0.2
+  checksum: 6e1dac3a10497b59b07c2c2c6dabd02f0d8a54bd675fc745223ab0c7a5b7ddb664565883e0e47b32b2253be1f861902a98436c978f4ff08a11aad3afc89189c1
+  languageName: node
+  linkType: hard
+
 "module-definition@npm:^3.3.1":
   version: 3.3.1
   resolution: "module-definition@npm:3.3.1"
@@ -19106,7 +19209,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ms@npm:2.1.3, ms@npm:^2.0.0, ms@npm:^2.1.1":
+"ms@npm:2.1.3, ms@npm:^2.0.0, ms@npm:^2.1.1, ms@npm:^2.1.2":
   version: 2.1.3
   resolution: "ms@npm:2.1.3"
   checksum: aa92de608021b242401676e35cfa5aa42dd70cbdc082b916da7fb925c542173e36bce97ea3e804923fe92c0ad991434e4a38327e15a1b5b5f945d66df615ae6d
@@ -19153,7 +19256,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mysql2@npm:^2.1.0":
+"mysql2@npm:^2.1.0, mysql2@npm:^2.2.5":
   version: 2.3.3
   resolution: "mysql2@npm:2.3.3"
   dependencies:
@@ -20788,6 +20891,13 @@ __metadata:
     inherits: ^2.0.3
     readable-stream: ^2.1.5
   checksum: ab6ddc1a662cefcfb3d8d546a111763d3b223f484f2e9194e33aefd8f6760c319d0821fd22a00a3adfbd45929b50d2c84cc121389732f013c2ae01c226269c27
+  languageName: node
+  linkType: hard
+
+"parameter-reducers@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "parameter-reducers@npm:2.0.0"
+  checksum: 6a0592a33a039537d0dd708d8bc4eeb6eba98f140f4e0bfc381da262d900fb06457e1ec0a2129a7e224022c0f8f2317a223e866f3af2ff09df4ff87fb12f10c9
   languageName: node
   linkType: hard
 
@@ -26600,6 +26710,13 @@ __metadata:
     cross-fetch: ^3.0.0
     oauth-1.0a: ^2.2.4
   checksum: 768ac97146aa17c0b55436479d46825d36443926edbfce8eb9e3f50abe2de264daaf941fc4c09b535d077422e6e9b6b63e8e6f93d28c31b7e621918e17e12cad
+  languageName: node
+  linkType: hard
+
+"type-assertions@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "type-assertions@npm:1.1.0"
+  checksum: 4d2b189e73b55423737bd681f377088b723efdce86e8711a57181d2fe281e27c1aa06fef488acf65f47aa8e1d1deff6cba712243663bad8a1072269bf55a2602
   languageName: node
   linkType: hard
 

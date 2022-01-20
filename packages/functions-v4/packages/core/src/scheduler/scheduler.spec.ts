@@ -1,7 +1,6 @@
-import {Job, Scheduler, Task} from './scheduler';
+import {QueueEmptyError, Scheduler, Task} from './scheduler';
 import firebase from 'firebase/compat';
 import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
 
@@ -16,12 +15,9 @@ describe('Scheduler', () => {
 
   class MockSchedulerBase extends Scheduler {
     constructor() {
-      super('test');
+      super(db, 'test');
     }
 
-    dbRef() {
-      return db.ref().child('scheduler').child(this.path) as any;
-    }
 
     async run(task: Task, snapshot: DocumentSnapshot): Promise<Task[]> {
       return [];
@@ -33,7 +29,7 @@ describe('Scheduler', () => {
 
     const snapshot: any = await scheduler.queueRef.get();
     const change = scheduler.queueChanged(snapshot);
-    await (expect(change) as any).rejects.toEqual(new Error('Queue is empty'));
+    await (expect(change) as any).rejects.toEqual(new QueueEmptyError());
   });
 
   it('preRun should update database management', async () => {

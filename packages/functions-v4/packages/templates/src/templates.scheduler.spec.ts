@@ -13,15 +13,9 @@ describe('TemplatesScheduler', () => {
     ref = testEnvironment.database.ref().child('scheduler').child('templates');
   });
 
-  class MockTemplateScheduler extends TemplatesScheduler {
-    dbRef(): any {
-      return ref;
-    }
-  }
-
   let scheduler: TemplatesScheduler;
   beforeEach(async () => {
-    scheduler = new MockTemplateScheduler();
+    scheduler = new TemplatesScheduler(testEnvironment.database);
 
     // Override remote database with local test database
     jest.spyOn(scheduler, 'getTemplatesCollection').mockReturnValue(collection as any);

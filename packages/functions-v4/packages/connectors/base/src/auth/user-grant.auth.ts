@@ -8,7 +8,7 @@ import {functions, functionsURL} from '@pma-functions/core/src/firebase';
 import {v4 as uuid} from 'uuid';
 import * as express from 'express';
 import * as cors from 'cors';
-import {BadRequestError} from '@pma-functions/core/src/errors';
+import {BadRequestError} from '@pma-functions/shared/src/errors';
 import {decrypt, encrypt} from '@pma/functions/src/utils/encryption/encryption';
 import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
 import {organizationsService} from '@pma/functions/src/services';

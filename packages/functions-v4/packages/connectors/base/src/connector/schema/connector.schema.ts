@@ -1,7 +1,7 @@
 import {sql} from '@pma/functions/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {ServerError} from '@pma-functions/core/src/errors';
+import {ServerError} from '@pma-functions/shared/src/errors';
 import * as path from 'path';
 import * as fs from 'fs';
 import {admin} from '@pma-functions/core/src/firebase';

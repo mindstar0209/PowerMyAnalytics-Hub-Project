@@ -45,7 +45,7 @@ function link(path, packages) {
         delete _tsconfig.references;
     }
 
-    for (const type of ['dependencies', 'devDependencies', 'peerDependencies']) {
+    for (const type of ['dependencies', 'devDependencies']) {
         for (const d of Object.keys(_package[type] || {})) {
             if (d in packages) {
                 console.log('--' + d);

@@ -11,7 +11,7 @@ import {BadRequestError} from '@pma/functions/src/utils/errors/errors';
 import {intersect} from '@pma/functions/src/utils/intersect/intersect';
 import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
 import {ReportQuery} from './connector.reporter.query';
-import {ServerError} from '@pma-functions/core/src/errors';
+import {ServerError} from '@pma-functions/shared/src/errors';
 import {cloneDeep} from 'lodash';
 import express = require('express');
 

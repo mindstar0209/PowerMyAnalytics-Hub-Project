@@ -4,7 +4,7 @@ import {wait} from '@pma/shared/utils/wait/wait';
 import {admin, defaultBucket, environment, Environment} from '../../firebase';
 import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
-import {LogsService} from '../../../../functions-v4/packages/core/src/services/logs/logs.service';
+import {LogsService} from '../../../../functions-v4/packages/logs/src/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
 import {notificationsService} from '../../services';
 import {TemplateModel} from '@pma/shared/types/template';

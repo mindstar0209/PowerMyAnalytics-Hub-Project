@@ -7,10 +7,8 @@
   },
   "main": "lib/src/index.js",
   "dependencies": {
+    "@pma-functions/shared": "workspace:*",
     "node-rsa": "^1.1.1"
-  },
-  "peerDependencies": {
-    "@pma-functions/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node-rsa": "^1.0.0",

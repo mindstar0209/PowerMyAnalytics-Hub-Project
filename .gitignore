@@ -6,3 +6,4 @@ node_modules
 .pnp.loader.mjs
 .pnp.cjs
 .yarn/install-state.gz
+**/firebase-debug.log

@@ -1,5 +1,5 @@
 import {MailchimpAPIClient} from './mailchimp.api';
-import {NotFoundError} from '@pma-functions/core/src/errors';
+import {NotFoundError} from '@pma-functions/shared/src/errors';
 
 
 describe('Mailchimp API', () => {

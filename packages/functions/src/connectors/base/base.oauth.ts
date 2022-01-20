@@ -16,7 +16,7 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from './data-response/data-response';
-import {LogsService} from '../../../../functions-v4/packages/core/src/services/logs/logs.service';
+import {LogsService} from '../../../../functions-v4/packages/logs/src/logs.service';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {ConnectorColor} from '@pma/shared/interfaces/connector-color';
 import {accountsService, notificationsService, organizationsService} from '../../services';

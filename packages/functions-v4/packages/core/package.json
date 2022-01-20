@@ -2,11 +2,13 @@
   "name": "@pma-functions/core",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest --collect-coverage"
+    "test": "jest --collect-coverage --watch"
   },
   "dependencies": {
     "@google-cloud/storage": "^5.17.0",
     "@pma-functions/database": "workspace:*",
+    "@pma-functions/logs": "workspace:*",
+    "@pma-functions/shared": "workspace:*",
     "@pma/shared": "workspace:*",
     "firebase": "^9.6.2",
     "firebase-admin": "^10.0.1",
@@ -16,6 +18,7 @@
     "uuid": "^8.3.2"
   },
   "devDependencies": {
+    "@firebase/database-types": "^0.9.4",
     "@firebase/rules-unit-testing": "^2.0.1",
     "@types/jest": "^27.4.0",
     "@types/lodash": "^4.14.175",

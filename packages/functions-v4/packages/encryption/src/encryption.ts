@@ -1,4 +1,4 @@
-import {ServerError} from '@pma-functions/core/src/errors';
+import {ServerError} from '@pma-functions/shared/src/errors';
 import {EncryptionKey} from './encryption.config';
 
 const NodeRSA = require('node-rsa');

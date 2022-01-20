@@ -16,8 +16,13 @@
 import {SystemLogsService} from './system-logs/system-logs.service';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {DatabaseServiceConfig} from '@pma-functions/database/src/database.config';
+import {LogsService} from '@pma-functions/logs/src/logs.service';
+import {admin} from '../firebase';
 
-// SQLDatabaseService.init(organizationsService);
+export const logsService = new LogsService();
+LogsService.init(admin.firestore());
+
+// DatabaseService.init(organizationsService, logsService);
 
 export const sql = new DatabaseService(DatabaseServiceConfig);
 SystemLogsService.init(sql);

@@ -9,7 +9,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
-import {LogsService} from '../../../../functions-v4/packages/core/src/services/logs/logs.service';
+import {LogsService} from '../../../../functions-v4/packages/logs/src/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../../../shared/utils/retry/retry';
 import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';

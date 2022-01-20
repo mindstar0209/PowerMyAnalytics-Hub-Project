@@ -13,10 +13,10 @@
       "path": "../encryption"
     },
     {
-      "path": "../../../shared"
+      "path": "../logs"
     },
     {
-      "path": "../core"
+      "path": "../../../shared"
     }
   ]
 }

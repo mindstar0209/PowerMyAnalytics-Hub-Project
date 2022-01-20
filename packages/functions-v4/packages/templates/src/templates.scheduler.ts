@@ -6,6 +6,7 @@ import {DataStudioTemplateTester} from './testers/data-studio.tester';
 import firebase from 'firebase/compat';
 import {Template} from '@pma/shared/types/template/template.interface';
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
+import {FirebaseDatabase} from '@firebase/database-types';
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
@@ -14,8 +15,8 @@ export class TemplatesScheduler extends Scheduler {
     new DataStudioTemplateTester()
   ];
 
-  constructor() {
-    super('templates');
+  constructor(rtdb: FirebaseDatabase) {
+    super(rtdb, 'templates');
   }
 
   async run(task: Task, snapshot?: DocumentSnapshot<Template>): Promise<Task[]> {

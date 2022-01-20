@@ -3,7 +3,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {OrganizationDocumentSQLDatabase} from '@pma/shared/types/organization';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {LogsService} from '@pma-functions/core/src/services/logs/logs.service';
+import {LogsService} from '@pma-functions/logs/src/logs.service';
 
 import {OrganizationsService} from '@pma/functions/src/services/organizations/organizations.service';
 import {DatabaseServiceConfigModel} from './database.config';
@@ -99,7 +99,7 @@ export class DatabaseService {
           return col + ' IN ("' + obj[k].join('","') + '")';
         }
 
-        const val =  obj[k] instanceof Date ? obj[k].toISOString() : obj[k];
+        const val = obj[k] instanceof Date ? obj[k].toISOString() : obj[k];
         const mainWhere = col + '=' + (typeof val === 'string' ? '"' + val + '"' : val);
 
         if (!obj[k]) {

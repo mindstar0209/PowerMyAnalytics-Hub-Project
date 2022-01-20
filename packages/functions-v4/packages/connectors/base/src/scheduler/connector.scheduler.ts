@@ -1,7 +1,7 @@
 import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {Connector} from '../connector/connector';
 import {admin} from '@pma-functions/core/src/firebase';
-import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/core/src/errors';
+import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {accountsService} from '@pma/functions/src/services';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';

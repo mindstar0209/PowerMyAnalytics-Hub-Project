@@ -1,5 +1,5 @@
 import {admin, functions} from '../firebase';
-import {UnrecoverableError} from '../errors';
+import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
@@ -12,6 +12,7 @@ import {SystemLogEntry, SystemLogsService} from '../services/system-logs/system-
 import {retry} from '@pma/shared/utils/retry/retry';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {sql} from '../services';
+import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import DataSnapshot = firebase.database.DataSnapshot;
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
@@ -43,19 +44,21 @@ export interface Task extends Job {
 
 type TaskLike = Job | Task;
 
+export class QueueEmptyError extends Error {
+  constructor() {
+    super('Queue is empty');
+  }
+}
+
 export abstract class Scheduler {
   schedule = '0 * * * *'; // Run every hour
 
-  readonly ref: admin.database.Reference = this.dbRef();
-  readonly queueRef: admin.database.Reference = this.ref.child('queue');
-  readonly trackerRef: admin.database.Reference = this.ref.child('tracker');
-  readonly manageRef: admin.database.Reference = this.ref.child('management');
+  readonly ref: Reference = this.rtdb.ref().child('scheduler').child(this.path);
+  readonly queueRef: Reference = this.ref.child('queue');
+  readonly trackerRef: Reference = this.ref.child('tracker');
+  readonly manageRef: Reference = this.ref.child('management');
 
-  protected constructor(public path: string) {
-  }
-
-  dbRef(): firebase.database.Reference {
-    return admin.database().ref().child('scheduler').child(this.path);
+  protected constructor(private rtdb: FirebaseDatabase, public path: string) {
   }
 
   // Can we currently run a given task?
@@ -99,7 +102,7 @@ export abstract class Scheduler {
     return snapshot;
   }
 
-  async wrapRun(task: Task, taskRef: admin.database.Reference) {
+  async wrapRun(task: Task, taskRef: Reference) {
     const snapshot = await this.getTaskEntity(task);
 
     const dates = task.dates ?? {start: null, end: null};
@@ -135,7 +138,7 @@ export abstract class Scheduler {
     await log.update(updatePayload);
   }
 
-  async wrapFailed(task: Task, taskRef: admin.database.Reference) {
+  async wrapFailed(task: Task, taskRef: Reference) {
     const counter = (task.failed || 0) + 1;
     if (counter >= 3) {
       await this.updateTaskJob(task, {
@@ -158,6 +161,9 @@ export abstract class Scheduler {
   }
 
   updateTaskJob(task: Task, update: Dictionary) {
+    if (!task.jobId) {
+      return;
+    }
     const jobLogEntry = new SystemLogEntry(sql, 'jobs');
     jobLogEntry.insertId = task.jobId;
     return jobLogEntry.update(update);
@@ -263,7 +269,7 @@ export abstract class Scheduler {
     }
   }
 
-  async chunkUpdate(ref: admin.database.Reference, tasks: TaskLike[]) {
+  async chunkUpdate(ref: Reference, tasks: TaskLike[]) {
     for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
       chunk.forEach(task => tasksChunk[uuid()] = Object.assign({time: Date.now()}, task));
@@ -339,11 +345,10 @@ export abstract class Scheduler {
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {
-        (task as any).jobId = insertId++;
+        (task as any).jobId = insertId ? insertId++ : 0;
       }
-      // First add jobId to noTrackers tasks
       for (const tasks of trackerTasks) {
-        const jobId = insertId++;
+        const jobId = insertId ? insertId++ : 0;
         for (const task of tasks) {
           (task as any).jobId = jobId;
         }
@@ -353,8 +358,7 @@ export abstract class Scheduler {
 
   async queueChanged(snapshot: DataSnapshot) {
     if (!snapshot.exists()) {
-      // TODO make sure this kills the function
-      throw new Error('Queue is empty');
+      throw new QueueEmptyError();
     }
     const tasks = Object.entries<Task>(snapshot.val());
 
@@ -387,7 +391,6 @@ export abstract class Scheduler {
         continue;
       }
 
-
       const canRun = this.canRun(task, management);
       if (canRun) {
         runningTasksCount++;
@@ -407,14 +410,20 @@ export abstract class Scheduler {
 
   async manageQueue() {
     let lock = false; // Lock to prevent simultaneous updates when queue changes
-    this.queueRef.on('value', async (snapshot) => {
-      if (lock) {
-        return;
+    try {
+      this.queueRef.on('value', async (snapshot) => {
+        if (lock) {
+          return;
+        }
+        lock = true;
+        await this.queueChanged(snapshot as any);
+        lock = false;
+      });
+    } catch (e) {
+      if (!(e instanceof QueueEmptyError)) {
+        throw e;
       }
-      lock = true;
-      await this.queueChanged(snapshot as any);
-      lock = false;
-    });
+    }
   }
 
   exports() {

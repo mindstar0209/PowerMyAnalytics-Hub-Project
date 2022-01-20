@@ -19,7 +19,7 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
 };
 
 export const tiktokDimensions: Dictionary<string[]> = {
-  'ads': ['ad_id', 'adgroup_id', 'campaign_id'],
+  'ads': ['ad_id', 'adgroup_id', 'campaign_id'], // This order (ad,adgroup,campaign) is critical for obtaining the desirable request level.
   'ads_age_gender': ['gender', 'age'],
   'ads_country_code': ['country_code'],
   'ads_platform': ['platform'],

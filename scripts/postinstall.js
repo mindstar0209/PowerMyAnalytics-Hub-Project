@@ -3,6 +3,8 @@
 const fs = require('fs');
 const glob = require('glob');
 
+console.log('Post install ...');
+
 glob('**/node_modules/@microsoft/office-js-helpers/dist/office.helpers.d.ts', (err, matches) => {
   console.log(matches);
 

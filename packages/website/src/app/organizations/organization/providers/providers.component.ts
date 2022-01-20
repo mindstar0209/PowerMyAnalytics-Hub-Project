@@ -230,6 +230,9 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       default:
         throw new Error('Unknown oAuthType');
     }
+
+    // Remove route query params so that the oath dialog will open again
+    this.router.navigate([]);
   }
 
   manageAccountAdded() {

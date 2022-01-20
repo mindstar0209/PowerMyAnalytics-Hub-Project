@@ -39,7 +39,7 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 const productionConnectors: [string, DataConnector][] = [
   // ['facebook-1501325739971199', connectorInstances.facebook_ads],
   // ['facebook-1788733877929724', connectorInstances.facebook_pages],
-  // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
@@ -66,7 +66,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['campaignmonitor-software@ginmon-de', connectorInstances.campaignmonitor],
   // ['quora-521408208b16406ebd7552bd6665ac1a', connectorInstances.quora],
   // ['stripe-acct_1DA3eKGBf6bzWHeN', connectorInstances.stripe],
-  ['constantcontact-morgan-jones@powermyanalytics-com', connectorInstances.constantcontact],
+  // ['constantcontact-morgan-jones@powermyanalytics-com', connectorInstances.constantcontact],
   // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   // ['tiktok-6818763178366714885', connectorInstances.tiktok],
   // ['woocommerce-floridahillnursery-com', connectorInstances.woocommerce],

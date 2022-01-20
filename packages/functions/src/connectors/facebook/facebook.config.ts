@@ -426,7 +426,8 @@ export const postInsightsReactions: Dictionary = {
 
 // For facebook instagram
 export const instagramMetrics = {
-  'media': ['engagement', 'impressions', 'reach', 'saved'],
+  'media': [],
+  'media_insights': ['engagement', 'impressions', 'reach', 'saved'],
   'stories': ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
   'account_daily': ['impressions', 'reach', 'website_clicks', 'profile_views', 'email_contacts', 'get_directions_clicks', 'phone_call_clicks', 'text_message_clicks'],
   'account_followers_daily': ['follower_count'],
@@ -434,6 +435,7 @@ export const instagramMetrics = {
 };
 export const instagramFields = {
   'media': ['media_url', 'comments_count', 'ig_id', 'id', 'is_comment_enabled', 'like_count', 'media_type', 'owner', 'permalink', 'shortcode', 'thumbnail_url', 'timestamp', 'username', 'caption'],
+  'media_insights': ['id', 'media_type', 'timestamp'],
   'stories': ['id', 'ig_id', 'media_type', 'media_url', 'owner', 'permalink', 'shortcode', 'thumbnail_url', 'timestamp', 'username', 'caption'],
   'account': ['name', 'followers_count', 'follows_count', 'media_count', 'profile_picture_url', 'website'],
 };

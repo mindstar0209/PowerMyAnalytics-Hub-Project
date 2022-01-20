@@ -19,7 +19,7 @@ export class SystemLogEntry {
 
     try {
       // Short timeout for insert. We do not want to hog the DB if it is failing us (metadata lock etc...)
-      const okPacket: any = await this.sql.insert(this.table, entry, {timeout: 1000});
+      const okPacket: any = await this.sql.insert(this.table, entry, {timeout: 5000});
 
       this.insertId = okPacket.insertId;
       console.log('Log ID', this.insertId);

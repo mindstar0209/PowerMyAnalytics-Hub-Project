@@ -66,7 +66,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['campaignmonitor-software@ginmon-de', connectorInstances.campaignmonitor],
   // ['quora-521408208b16406ebd7552bd6665ac1a', connectorInstances.quora],
   // ['stripe-acct_1DA3eKGBf6bzWHeN', connectorInstances.stripe],
-  // ['constantcontact-info@idfa-org', connectorInstances.constantcontact],
+  // ['constantcontact-morgan-jones@powermyanalytics-com', connectorInstances.constantcontact],
   // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   // ['tiktok-6818763178366714885', connectorInstances.tiktok],
   // ['woocommerce-floridahillnursery-com', connectorInstances.woocommerce],

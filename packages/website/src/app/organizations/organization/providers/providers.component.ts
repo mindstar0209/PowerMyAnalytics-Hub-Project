@@ -33,6 +33,8 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
   accountsCounter = {};
   providersSorted: ConnectorProviderModel[] = [];
   providersFiltered: ConnectorProviderModel[] = [];
+  providersFilteredOmitGoogle: ConnectorProviderModel[] = [];
+
   filterSearch = '';
   accountsIdsAdded: string[] = [];
 
@@ -102,6 +104,9 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       const filterSearchClean = this.filterSearch.toLowerCase();
       this.providersFiltered = this.providersSorted.filter(p => p.title.toLowerCase().indexOf(filterSearchClean) > -1);
     }
+
+    // Omit Google temporarily during Oauth scopes review
+    this.providersFilteredOmitGoogle = this.providersFiltered.filter(p => p.type !== 'google');
 
     // A connector is currently unavailable
     const provider = this.providersFiltered.find(p => p.type === 'unavailableConnectorType');
@@ -225,6 +230,9 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       default:
         throw new Error('Unknown oAuthType');
     }
+
+    // Remove route query params so that the oath dialog will open again
+    this.router.navigate([]);
   }
 
   manageAccountAdded() {

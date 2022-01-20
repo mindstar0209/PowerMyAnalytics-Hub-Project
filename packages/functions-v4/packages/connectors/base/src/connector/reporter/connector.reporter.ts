@@ -112,12 +112,12 @@ export class ConnectorReporter {
     if (isCollectionMode) {
       const collectionUniqueColumns: string[] = [...new Set(collectionSchema.map(s => String(s.requestColumn)))];
       if (collectionUniqueColumns.length > 1) {
-        throw new BadRequestError('Can only have one unique collection per request.');
+        throw new BadRequestError('Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
       }
       const collectionColumn = collectionUniqueColumns[0];
 
       if (this.reportSchema.some(s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC')) {
-        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics.');
+        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
       }
 
       return collectionColumn;
@@ -234,7 +234,7 @@ export class ConnectorReporter {
       if (this.report.isQueriesOptional) {
         return [];
       } else {
-        throw new ServerError(`No queries for report type "${this.report.type}"`);
+        throw new ServerError(`You have no "${this.report.type}" to report on. Please check your ${this.connector} account to make sure you still have access.`);
       }
     }
 
@@ -262,7 +262,9 @@ export class ConnectorReporter {
       }
     }
 
-    throw new ServerError(`No queries for report type "${this.report.type}" with config keys "${this.configKeys.join('", "')}"`);
+    const configMainKey = this.configKeys[0];
+    const mainKeyStr = [...config[configMainKey]].join(',');
+    throw new ServerError(`Can not find "${configMainKey}=${mainKeyStr}" in "${this.report.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`);
   }
 
 
@@ -638,7 +640,7 @@ export class DataConnectorReport {
 
     const connections = this.organization.get('connections');
     if (!connections) {
-      throw new ServerError('Organization has no connections');
+      throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
     }
     const accountConnection = connections[accountId];
     if (!accountConnection) {

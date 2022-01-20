@@ -101,7 +101,7 @@ export const attributionFields = {
     {'key': 'omni_app_install', 'label': 'Omni App Installs'},
     {'key': 'onsite_conversion.add_to_cart', 'label': 'On-Facebook Add to Cart'},
     {'key': 'onsite_conversion.add_to_wishlist', 'label': 'On-Facebook Adds to Wishlist'},
-    {'key': 'onsite_conversion.find_location', 'label': 'Location Searches'},
+    {'key': 'onsite_conversion.find_location', 'label': 'On-Facebook Location Searches'},
     {'key': 'onsite_conversion.flow_complete', 'label': 'On-Facebook Workflow Completions'},
     {'key': 'onsite_conversion.initiate_checkout', 'label': 'On-Facebook Checkouts Initiated'},
     {'key': 'onsite_conversion.lead_grouped', 'label': 'On-Facebook Leads'},
@@ -271,9 +271,9 @@ export const attributionFields = {
       'label': 'Unique Estimated Call Confirmation Clicks',
       'description': 'The estimated number of people who clicked the call button on a call confirmation dialogue after an ad with a call destination is clicked.'
     },
-    {'key': 'app_custom_event.other', 'label': 'DEPRECATED - Unique Mobile App Custom Events'},
+    {'key': 'app_custom_event.other', 'label': 'Unique Mobile App Custom Events (other)'},
     {'key': 'omni_custom', 'label': 'Unique Actions Omni Custom'},
-    {'key': 'app_custom_event', 'label': 'DEPRECATED - Unique Mobile App Custom Events'},
+    {'key': 'app_custom_event', 'label': 'Unique Mobile App Custom Events'},
     {'key': 'omni_activate_app', 'label': 'Unique Omni App Activations'},
     {'key': 'omni_app_install', 'label': 'Unique Omni App Installs'},
   ],
@@ -300,8 +300,8 @@ export const attributionFields = {
     {'key': 'subscribe_mobile_app', 'label': 'Mobile App Subscriptions'},
     {'key': 'subscribe_total', 'label': 'Subscriptions'},
     {'key': 'subscribe_website', 'label': 'Website Subscriptions'},
-    {'key': 'submit_application_on_facebook', 'label': 'DEPRECATED - On-Facebook Applications Submitted'},
-    {'key': 'submit_application_facebook_page', 'label': 'DEPRECATED - On-Facebook Applications Submitted'},
+    {'key': 'submit_application_on_facebook', 'label': 'On-Facebook Applications Submitted'},
+    {'key': 'submit_application_facebook_page', 'label': 'Applications Submitted (Facebook Page)'},
     {'key': 'find_location_other', 'label': 'DEPRECATED - Find Location Other'},
     {'key': 'customize_product_total', 'label': 'customize_product_total'},
     {'key': 'customize_product_website', 'label': 'customize_product_website'},
@@ -426,7 +426,8 @@ export const postInsightsReactions: Dictionary = {
 
 // For facebook instagram
 export const instagramMetrics = {
-  'media': ['engagement', 'impressions', 'reach', 'saved'],
+  'media': [],
+  'media_insights': ['engagement', 'impressions', 'reach', 'saved'],
   'stories': ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
   'account_daily': ['impressions', 'reach', 'website_clicks', 'profile_views', 'email_contacts', 'get_directions_clicks', 'phone_call_clicks', 'text_message_clicks'],
   'account_followers_daily': ['follower_count'],
@@ -434,6 +435,7 @@ export const instagramMetrics = {
 };
 export const instagramFields = {
   'media': ['media_url', 'comments_count', 'ig_id', 'id', 'is_comment_enabled', 'like_count', 'media_type', 'owner', 'permalink', 'shortcode', 'thumbnail_url', 'timestamp', 'username', 'caption'],
+  'media_insights': ['id', 'media_type', 'timestamp'],
   'stories': ['id', 'ig_id', 'media_type', 'media_url', 'owner', 'permalink', 'shortcode', 'thumbnail_url', 'timestamp', 'username', 'caption'],
   'account': ['name', 'followers_count', 'follows_count', 'media_count', 'profile_picture_url', 'website'],
 };

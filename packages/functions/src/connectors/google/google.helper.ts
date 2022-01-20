@@ -75,7 +75,12 @@ export class GoogleAPIClient {
     if ('nextPageToken' in json) {
       console.log('in pagination nextPageToken');
       const contentType = Object.keys(json)[0];
-      const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
+
+      const delimiter = url.indexOf('?') > -1 ? '&' : '?';
+      url = url + delimiter + 'pageToken=' + json.nextPageToken;
+
+      const next = await this.request(url, token);
+      // const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
       json[contentType] = json[contentType].concat(next[contentType]);
     }
 

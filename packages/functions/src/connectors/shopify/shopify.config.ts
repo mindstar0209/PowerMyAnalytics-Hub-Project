@@ -89,7 +89,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             currencyCode
             confirmed
             closedAt
-            processedAt
+            createdAt
             customerAcceptsMarketing
             closed
             clientIp

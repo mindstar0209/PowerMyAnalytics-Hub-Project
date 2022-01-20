@@ -116,7 +116,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     LENGTH: (arg: string | null) => arg ? String(arg).length : 0,
     QUARTER: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('Q') : null,
     YEARWEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('GGGGWW') : null,
-    WEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('WW') : null,
+    WEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('W') : null,
     WEEKDAY: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').day() : null,
   };
 

@@ -15,7 +15,7 @@ export const hubspotAuthenticationConfig: HubSpotAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://app.hubspot.com/oauth/',
   authorizationPath: 'authorize',
-  authScope: 'contacts content business-intelligence forms',
+  authScope: 'crm.schemas.deals.read crm.objects.owners.read crm.objects.companies.read crm.lists.read crm.objects.deals.read crm.schemas.contacts.read crm.objects.contacts.read crm.schemas.companies.read content business-intelligence forms',
   apiUrl: 'https://api.hubapi.com/'
 };
 

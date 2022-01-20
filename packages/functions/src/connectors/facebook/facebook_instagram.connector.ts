@@ -13,6 +13,7 @@ import {cacheImage, Environment, environment} from '../../firebase';
 
 export type FacebookInstagramType =
   'media'
+  | 'media_insights'
   | 'stories'
   | 'account_lifetime'
   | 'account_daily'
@@ -36,16 +37,23 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     account_lifetime: [this.dateColumn, [this.configMainKey]],
     stories: [this.dateColumn, ['media_id']] // Only show a story once
   };
-  tablesPriority = ['account_daily', 'account_followers_daily', 'account_lifetime', 'media', 'stories', 'hashtags'];
 
+  dateRangeSensitive = {media: Infinity, media_insights: Infinity, account_daily: 30, account_followers_daily: 30};
+  dateRangeInvariant = new Set<FacebookInstagramType>(['media_insights']);
   dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily', 'account_followers_daily']);
-  dateRangeSensitive = {media: Infinity, account_daily: 30, account_followers_daily: 30};
-  overrideQueryDays = {media: 365};
+  overrideQueryDays = {media: 365, media_insights: 365};
+
+  tablesPriority = ['account_daily', 'account_followers_daily', 'account_lifetime', 'media', 'media_insights', 'stories', 'hashtags'];
 
   tablesJoin = {
     account_daily: {
       account_followers_daily: {
         keys: ['page_id', 'date']
+      }
+    },
+    media: {
+      media_insights: {
+        keys: ['media_id']
       }
     }
   };
@@ -56,7 +64,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     templateId: 'b4e42d8e-83d4-40c1-b3d4-5c742e35c2a9'
   };
 
-  reportTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'account_followers_daily', 'hashtags'];
+  reportTypes: FacebookInstagramType[] = ['media','media_insights', 'stories', 'account_lifetime', 'account_daily', 'account_followers_daily', 'hashtags'];
 
   constructor() {
     super('facebook_instagram');
@@ -128,6 +136,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
     switch (config.type) {
       case 'media':
+      case 'media_insights':
       case'stories':
         metrics = subsetFields(instagramMetrics[config.type], config.fields);
         fields = subsetFields(instagramFields[config.type], config.fields, ['timestamp']);
@@ -139,7 +148,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
         }
 
-        endPoint = config.type;
+        endPoint = config.type === 'media_insights' ? 'media' : config.type;
         break;
 
       case 'account_lifetime':
@@ -186,12 +195,13 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     otherParams.until = toShortISO(end);
 
     const exclusive = this.dateRangeExclusive.has(config.type);
-    const afterDate = config.type === 'media' ? 'timestamp' : undefined;
+    const afterDate = config.type === 'media' || 'media_insights' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
     const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, after, afterDate);
 
     switch (config.type) {
       case 'media':
+      case 'media_insights':
       case 'stories':
         const insightsData = insights.data.map((d: any) => {
           let obj = {
@@ -210,7 +220,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         });
 
         switch (config.type) {
-          case 'media':
+          case 'media_insights':
             // Get Video media type metric video_views #538
             await Promise.all(insightsData.filter(d => d.media_type === 'VIDEO').map(async d => {
               const videoInsights = await this.provider.request(d.media_id + '/insights', token, [], {metric: 'video_views'});

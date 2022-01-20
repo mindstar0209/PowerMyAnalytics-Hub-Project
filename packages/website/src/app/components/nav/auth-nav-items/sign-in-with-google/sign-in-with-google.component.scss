@@ -1,3 +1,12 @@
+
 .sign-in-google {
   cursor: pointer;
+  width: 392px;
+  height: 92px;
+  background: url("../../../../../assets/images/sign-in-with-google-light-lg.png") no-repeat;
+  display: inline-block;
+
+  &:hover {
+    background: url("../../../../../assets/images/sign-in-with-google-light-lg-focus.png") no-repeat;
+  }
 }

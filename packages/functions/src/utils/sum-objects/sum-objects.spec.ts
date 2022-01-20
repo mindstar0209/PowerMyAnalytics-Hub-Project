@@ -394,6 +394,22 @@ describe('Calculated Formulas', () => {
     expect(calc).toEqual(202053);
   });
 
+  it('Should calculate year week from a date (#2513)', () => {
+    const formula = `YEARWEEK(date)`;
+    const dimensions: any = {date: '20211227'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(202152);
+  });
+
+  it('Should calculate a single digit week from a date', () => {
+    const formula = `WEEK(date)`;
+    const dimensions: any = {date: '20210108'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(1);
+  });
+
   it('Should calculate year quarter from a date', () => {
     const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)`;
     const dimensions: any = {year: '2021', quarter: '2'};

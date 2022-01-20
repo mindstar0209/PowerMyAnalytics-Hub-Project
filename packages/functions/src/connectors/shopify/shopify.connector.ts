@@ -33,7 +33,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
   noOverride = new Set<ShopifyType>(['orders', 'line_items']); // do not delete by date range, replace by key. for updated entities.
 
-  tablesPriority = ['orders', 'line_items', 'inventory', 'inventory_variations'];
+  tablesPriority = ['orders', 'inventory', 'inventory_variations', 'line_items'];
   tablesJoin = {
     line_items: {
       orders: {
@@ -142,7 +142,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         });
       case 'orders':
         return mapGenerator(res, (o: any) => {
-          o.date = o.createdAt;
+          o.date = o.processedAt;
           o.order_id = this.extractId(o.id);
           delete o.id;
 
@@ -200,7 +200,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         const data = Array.from(res);
 
         data.filter((line: any) => !line.__parentId).forEach((o: any) => {
-          orderDate[this.extractId(o.id)] = o.createdAt;
+          orderDate[this.extractId(o.id)] = o.processedAt;
         });
 
         // filter only LineItems from JSONL
@@ -317,14 +317,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders':
       case 'line_items':
         query = `
-     orders(query:"(created_at:>'${start}' created_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}') OR (processed_at:>'${start}' processed_at:<'${end}')")
+     orders(query:"(processed_at:>'${start}' processed_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}')")
       {
         edges
         {
           node
           {
             id
-            createdAt
+            processedAt
             ${innerQuery[config.type]}
           }
         }

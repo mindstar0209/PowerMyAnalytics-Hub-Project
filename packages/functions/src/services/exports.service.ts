@@ -1,5 +1,6 @@
 import {admin} from '../firebase';
 import {ProviderAccount} from '../../../shared/types/account';
+import {AdminDocumentReference} from '../../../shared/types/document-reference';
 
 export class ExportsService {
 
@@ -17,5 +18,17 @@ export class ExportsService {
     }
 
     return snapshot.docs.map(doc => ({id: doc.id, ...doc.data()})) as ProviderAccount[];
+  }
+
+  async getReportGroup(groupId: string): Promise<AdminDocumentReference[]> {
+    const reportsSnapshot = await admin.firestore().collection('reports')
+      .where('groupId', '==', groupId)
+      .get();
+   
+    if (reportsSnapshot.empty) {
+      return [];
+    }
+
+    return reportsSnapshot.docs.map(d => d.ref);
   }
 }

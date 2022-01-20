@@ -8,7 +8,7 @@ import {Component, ComponentFactoryResolver, ComponentRef, Input, OnInit, Type, 
 export class DynamicComponent implements OnInit {
 
   @ViewChild('host', {static: true, read: ViewContainerRef}) host: ViewContainerRef;
-  @Input() component: Type<Component>;
+  @Input() component: any;
 
   ref: ComponentRef<any>;
 
@@ -16,7 +16,7 @@ export class DynamicComponent implements OnInit {
   }
 
   ngOnInit() {
-    const componentFactory = this.componentFactoryResolver.resolveComponentFactory(this.component);
+    const componentFactory = this.componentFactoryResolver.resolveComponentFactory(this.component as Type<Component>);
 
     this.host.clear();
     this.ref = this.host.createComponent(componentFactory);

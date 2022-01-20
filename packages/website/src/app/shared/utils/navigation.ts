@@ -96,15 +96,20 @@ export const menuGroups: NavItemGroup[] = [
         image: 'export-sql.svg',
         textKey: 'sql'
       },
-      /*
       {
         titleKey: 'exports.bigQuery',
-        route: 'big-query',
+        route: 'exports',
         iconImage: 'bigquery.png',
         image: 'export-bigquery.svg',
         textKey: 'bigQuery'
       },
-      */
+      {
+        titleKey: 'exports.ftp',
+        route: 'exports',
+        iconImage: 'ftp.png',
+        image: 'export-bigquery.svg',
+        textKey: 'ftp'
+      },
       {
         titleKey: 'exports.api',
         route: 'api',

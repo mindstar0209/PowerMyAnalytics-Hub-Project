@@ -16,7 +16,7 @@
   <div *ngFor="let row of config" [ngSwitch]="row.type">
     <mat-form-field *ngSwitchCase="'SELECT_SINGLE'">
       <mat-label>{{row.displayName}}</mat-label>
-      <mat-select [(ngModel)]="value[row.name]" style="font-size: 12px !important;">
+      <mat-select [(ngModel)]="value[row.name]" class="select-font-sm">
         <mat-option *ngFor="let option of row.options" [value]="option.value">{{option.label}}</mat-option>
       </mat-select>
     </mat-form-field>
@@ -26,7 +26,7 @@
       <mat-form-field *ngIf="row.name != selectMultipleConfigName">
         <mat-label>{{row.displayName}}</mat-label>
 
-        <mat-select [(ngModel)]="value[row.name]" multiple style="font-size: 12px !important;">
+        <mat-select [(ngModel)]="value[row.name]" multiple class="select-font-sm">
           <!-- Improve trigger label for multiselect -->
           <mat-select-trigger>
             {{value[row.name] ? getOptionLabel(row.options, value[row.name][0]) : ''}}

@@ -1,0 +1,18 @@
+import {NgModule} from '@angular/core';
+import {RouterModule, Routes} from '@angular/router';
+import {ExportsComponent} from './exports.component';
+import {ExportConfigurationsComponent} from './export-configurations/export-configurations.component';
+
+const routes: Routes = [
+  {
+    path: '',
+    component: ExportConfigurationsComponent
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class ExportRoutingModule {
+}

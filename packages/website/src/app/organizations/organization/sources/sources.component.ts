@@ -92,7 +92,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   ngAfterViewInit(): void {
-    // Initialize the datasource until the data is actually available, connecting sort and paginator
+    // Initialize the datasource when the data is actually available, connecting sort and paginator
     if (!this.isSourcesLoaded) {
       this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>([]);
     }

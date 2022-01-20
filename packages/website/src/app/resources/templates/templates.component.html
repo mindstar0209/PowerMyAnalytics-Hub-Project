@@ -38,7 +38,7 @@
           <mat-label>{{ t('filterConnector') }}</mat-label>
           <mat-select [(ngModel)]="filterConnectorType"
                       (selectionChange)="filterConnectorType = $event.value; updateTemplatesList()">
-            <mat-option [value]="''">ALL</mat-option>
+            <mat-option [value]="''">-- ALL --</mat-option>
             <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
               {{ connector.title }}
             </mat-option>

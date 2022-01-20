@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {DateRange, ReportFilter, ReportOptions} from './report.types';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import {MatSnackBar, MatSnackBarConfig} from '@angular/material/snack-bar';
+import {Authenticator} from '@microsoft/office-js-helpers';
 
 declare var dataLayer; // GA
 
@@ -26,9 +27,13 @@ export abstract class PMAService {
   // Excel authentication, using API key explicitly (for desktop platforms) or using OfficeHelpers for Google auth
 
   authType = 'GoogleAuth'; // 'GoogleAuth' or 'ApiKey'
-  authenticator: OfficeHelpers.Authenticator;
+  authenticator: Authenticator;
   authProvider = 'pma3'; // Change this to clear cache
   authState = '';
+
+  // Track platform and organization, for use in hub
+  platform = '';
+  organizationId: string;
 
   // API
 
@@ -55,7 +60,8 @@ export abstract class PMAService {
   abstract addReportData(
     reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions): Promise<any>;
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
+    isReturnData: boolean): Promise<any>;
 
   // Helpers
 
@@ -90,6 +96,34 @@ export abstract class PMAService {
   }
 
   // Helper methods
+
+  test(): void {
+  }
+  
+  async showAlert(message: string, snackbarCloseButton: boolean, snackbarPosition: string, snackbarDuration: number, snackbarClass: string = '', linkLabel: string = '') {
+    // Show alert using snackbar
+    let snackbarOptions = { verticalPosition: snackbarPosition } as MatSnackBarConfig<any>;
+
+    if (snackbarCloseButton) {
+      // Use close button
+      if (snackbarClass !== '') {
+        snackbarOptions = { verticalPosition: snackbarPosition, panelClass: snackbarClass } as MatSnackBarConfig<any>;
+      } else {
+        snackbarOptions = { verticalPosition: snackbarPosition } as MatSnackBarConfig<any>;
+      }
+
+      this.snackbar.open(message, 'Close', snackbarOptions);
+    } else {
+      // Use duration before closing automatically
+      if (snackbarClass !== '') {
+        snackbarOptions = { duration: snackbarDuration, verticalPosition: snackbarPosition, panelClass: snackbarClass } as MatSnackBarConfig<any>;
+      } else {
+        snackbarOptions = { duration: snackbarDuration, verticalPosition: snackbarPosition } as MatSnackBarConfig<any>;
+      }
+
+      this.snackbar.open(message, null, snackbarOptions);
+    }
+  }
 
   async getApiKeyLocalStorage() {
     // Get API key from local storage
@@ -127,13 +161,6 @@ export abstract class PMAService {
     };
 
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, guidReplace);
-
-    /*
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-      const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
-      return v.toString(16);
-    });
-    */
   }
 
   getGuidReportId(): string {
@@ -214,11 +241,15 @@ export abstract class PMAService {
           break;
 
         case 'Last X weeks (Sun-Sat)':
+          start = new Date(prevMonday.getTime());
+          end = new Date(prevMonday.getTime());
           start.setDate(prevMonday.getDate() - (8 + 7 * (periods - 1)));
           end.setDate(prevMonday.getDate() - 2);
           break;
 
         case 'Last X weeks (Mon-Sun)':
+          start = new Date(prevMonday.getTime());
+          end = new Date(prevMonday.getTime());
           start.setDate(prevMonday.getDate() - (7 + 7 * (periods - 1)));
           end.setDate(prevMonday.getDate() - 1);
           break;
@@ -263,21 +294,29 @@ export abstract class PMAService {
           break;
 
         case 'This week (Sun-Sat)':
+          start = new Date(prevMonday.getTime());
+          end = new Date(prevMonday.getTime());
           start.setDate(prevMonday.getDate() - 1);
           end.setDate(prevMonday.getDate() + 5);
           break;
 
         case 'This week (Mon-Sun)':
+          start = new Date(prevMonday.getTime());
+          end = new Date(prevMonday.getTime());
           start.setDate(prevMonday.getDate() - 0);
           end.setDate(prevMonday.getDate() + 6);
           break;
 
         case 'Last week (Sun-Sat)':
+          start = new Date(prevMonday.getTime());
+          end = new Date(prevMonday.getTime());
           start.setDate(prevMonday.getDate() - 8);
           end.setDate(prevMonday.getDate() - 2);
           break;
 
         case 'Last week (Mon-Sun)':
+          start = new Date(prevMonday.getTime());
+          end = new Date(prevMonday.getTime());
           start.setDate(prevMonday.getDate() - 7);
           end.setDate(prevMonday.getDate() - 1);
           break;

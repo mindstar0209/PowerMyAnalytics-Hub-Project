@@ -311,9 +311,14 @@
         <mat-icon [matMenuTriggerFor]="menuCommands" class="color-blue cursor-pointer">add</mat-icon>
 
         <mat-menu #menuCommands="matMenu">
-          <button mat-menu-item (click)="reportCreate()">
+          <button mat-menu-item (click)="reportCreate(false)">
             <mat-icon>add_box</mat-icon>
             <span>Add Report</span>
+          </button>
+
+          <button mat-menu-item *ngIf="isTemplate()" (click)="reportCreate(true)">
+            <mat-icon>add_box</mat-icon>
+            <span>Add Report to Template</span>
           </button>
 
           <!-- Templates are available in Sheets only -->

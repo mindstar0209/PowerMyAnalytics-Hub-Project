@@ -29,7 +29,7 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
     api: 'export-api.svg',
     googleAnalytics: 'export-ga.svg',
     sql: 'export-sql.svg',
-    bigquery: 'export-bigquery.svg',
+    exports: 'export-bigquery.svg',
     // Tools
     dataExplorer: 'tools-explorer.svg',
     schema: 'tools-schema.svg',

@@ -13,6 +13,7 @@ export class ConfigFormComponent implements OnInit {
   @Input() fields: ConfigItem[];
   @Input() form: FormGroup;
   @Input() integration: string = null;
+  @Input() isStyleFill = false;
 
   accounts: string[] = []; // Selected accounts
 

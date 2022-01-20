@@ -16,7 +16,7 @@ import {cloneDeep} from 'lodash';
 import express = require('express');
 
 export interface RequestParams {
-  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'google_analytics',
+  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics',
   uid?: string;
   executionId?: string;
 }

@@ -64,7 +64,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
 
     this.notificationTypes.unshift({
       id: 'all',
-      label: 'ALL'
+      label: '-- ALL --'
     });
   }
 

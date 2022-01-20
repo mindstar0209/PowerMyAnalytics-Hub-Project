@@ -3,7 +3,7 @@ import {PMAService} from '../../services/pma.service.interface';
 import {ClearDataAction, GetConfigAction, GetConnectorsAction, GetOrganizationAccountsAction, GetOrganizationsAction, GetSchemaAction, Login, Logout} from './api-data.actions';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {ReportModel} from '../reports/reports.state';
+import {ReportModel} from '../report/report.state';
 
 export interface APIDataModel {
   connectors: any[];
@@ -34,7 +34,8 @@ const connectorSort = [
   'woocommerce',
   'amazonmws',
   'bing',
-  'pinterest',
+  'pinterest_ads',
+  'pinterest_lifetime',
   'quickbooks',
   'campaignmonitor',
   'stripe',
@@ -84,7 +85,6 @@ export class APIDataState {
     const connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube', 'google_analytics4'];
     const connectors = connectorsAll
       .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
-      // .filter(c => c.type !== 'pinterest') // Pinterest is down for maintenance
       .sort((a, b) => connectorSort.indexOf(a.type) < connectorSort.indexOf(b.type) ? -1 : 1);
 
     // console.log('Connectors all:', connectorsAll);

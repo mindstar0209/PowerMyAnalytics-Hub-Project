@@ -22,7 +22,7 @@
         <span *ngIf="integrationMessage !== ''">{{integrationMessage}}</span>
         <ng-container *ngIf="integrationMessagePricing">
           <span>&nbsp;See pricing on my&nbsp;</span>
-          <a [routerLink]="['/organizations', organizationId, 'billing', 'plans']">Billing Page</a>
+          <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']">Billing Page</a>
         </ng-container>
 
         <ng-container *ngIf="isTrialPeriod && integrationStatus == 'trial'">

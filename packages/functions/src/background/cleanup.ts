@@ -90,7 +90,7 @@ export class CleanupCron {
         if (existingOrganizations.length === 0) {
           // Delete the account
           console.log('Deleting', account.id);
-          // await account.ref.delete();
+          await account.ref.delete();
         } else if (existingOrganizations.length !== organizations.length) {
           // Update the account's organizations
           console.log('Updating', account.id, existingOrganizations.map((o: any) => o.id));

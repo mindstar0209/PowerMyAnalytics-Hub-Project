@@ -115,7 +115,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     // Get export
     const exportData = snapshot.data() as ExportDocument;
     exportData.id = snapshot.id;
-    // console.log('Export:', exportData);
+    console.log('Export:', exportData.id, exportData.destination, exportData.organization.id, exportData.destinationAccount.id, exportData.report.id);
 
     const accountSnapshot = await exportData.destinationAccount.get();
     if (!accountSnapshot.exists) {
@@ -123,6 +123,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     }
     const account = await this.provider.getAccount(accountSnapshot);
     const accessToken = await this.organizationAccessToken(exportData.organization);
+    console.log('Export account:', account.id, account.name);
 
     // Get reports to export
     let reports: AdminDocumentReference[] = [];
@@ -167,7 +168,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     const almostNow = new Date();
     almostNow.setMinutes(-1); // Last hour at 59 minutes
 
-    let exports = await exportsService.listByDestination(this.type) as any[];  // TODO replace any with export document
+    let exports = await exportsService.listByDestination(this.type) as ExportDocument[];
     console.log('Got all exports', currentTotalMemory(), exports.length);
 
     // Filter exports to active organizations

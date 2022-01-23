@@ -272,7 +272,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_platform':
       case 'ads_placement':
 
-        let dimensions: string[] = ['stat_time_day'];
+        let dimensions: string[] = [];
+        let granularity: string | null = 'stat_time_day';
         let metrics: string[] = [];
         let reportType, level;
 
@@ -281,21 +282,25 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         if (config.type === 'ads') {
           reportType = 'BASIC';
           level = 'AUCTION_AD';
-          metrics = tiktokAdsMetrics;
+          metrics = tiktokAdsMetrics.concat(['campaign_id', 'adgroup_id']);
           dimensions.push('ad_id');
           if (config.fields && config.fields.includes('reach')) {
             const dimensionsLevels = subsetFields(tiktokDimensions['ads'], config.fields);
-            const granularity = config.fields.includes('stat_time_day') ? ['stat_time_day'] : [];
-            dimensions = dimensionsLevels.concat(granularity);
+            granularity = config.fields.includes('date') ? 'stat_time_day' : null;
+            dimensions = dimensionsLevels.slice(0,1);
             level = tiktokLevels[dimensionsLevels[0]];
             const metricsLevels = dimensionsLevels.slice(1);
-            const metricsFields = subsetFields(tiktokAdsMetrics.slice(2), config.fields);
+            const metricsFields = subsetFields(tiktokAdsMetrics, config.fields);
             metrics = metricsLevels.concat(metricsFields);
           }
         } else { // Audience breakdowns
           metrics = tiktokAudienceMetrics;
           dimensions.push('advertiser_id');
           dimensions = dimensions.concat(tiktokDimensions[config.type]);
+        }
+
+        if (granularity) {
+          dimensions.push(granularity);
         }
 
         otherParams = {

@@ -285,13 +285,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           metrics = tiktokAdsMetrics.concat(['campaign_id', 'adgroup_id']);
           dimensions.push('ad_id');
           if (config.fields && config.fields.includes('reach')) {
-            const dimensionsLevels = subsetFields(tiktokDimensions['ads'], config.fields);
             granularity = config.fields.includes('date') ? 'stat_time_day' : null;
-            dimensions = dimensionsLevels.slice(0,1);
-            level = tiktokLevels[dimensionsLevels[0]];
-            const metricsLevels = dimensionsLevels.slice(1);
+            const possibleLevels = subsetFields(tiktokDimensions['ads'], config.fields);
+            level = tiktokLevels[possibleLevels[0]];
+            dimensions = possibleLevels.slice(0,1);
+
+            const metricsDimensions = possibleLevels.slice(1); // dimensions which can only be requested as metrics
             const metricsFields = subsetFields(tiktokAdsMetrics, config.fields);
-            metrics = metricsLevels.concat(metricsFields);
+            metrics = metricsDimensions.concat(metricsFields);
           }
         } else { // Audience breakdowns
           metrics = tiktokAudienceMetrics;

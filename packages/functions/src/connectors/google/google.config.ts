@@ -1,5 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
   developerToken: string;
@@ -29,6 +30,18 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
   };
 }
 
+// TODO When adding new scope for a connector - all old clients will stop reporting for this connector? (ask Amit)
+export const CONNECTOR_AUTH_SCOPES: Dictionary<string[]> = {
+  'basic': ['profile', 'openid', 'email'],
+  'google_ads': ['https://www.googleapis.com/auth/adwords'],
+  'google_mybusiness': ['https://www.googleapis.com/auth/business.manage'],
+  'google_analytics': ['https://www.googleapis.com/auth/analytics'],
+  'google_analytics4': ['https://www.googleapis.com/auth/analytics'],
+  'google_ga_importer': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
+  'google_searchconsole': ['https://www.googleapis.com/auth/webmasters.readonly'],
+  'google_youtube': ['https://www.googleapis.com/auth/youtube']
+};
+
 // https://console.developers.google.com/apis/credentials/consent/edit?project=offline-transactions&duration=P1D
 // https://console.developers.google.com/apis/credentials/oauthclient/606653648723-k566fvtsbo079dgdtctekhuih0eiccnn.apps.googleusercontent.com?project=offline-transactions
 export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
@@ -38,7 +51,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
   authorizationPath: 'auth',
-  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube',
+  authScope: [...new Set(flatArrayList(Object.values(CONNECTOR_AUTH_SCOPES)))].join(' '),
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',

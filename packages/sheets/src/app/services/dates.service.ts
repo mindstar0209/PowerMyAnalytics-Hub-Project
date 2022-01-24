@@ -63,27 +63,27 @@ export class DatesService {
     const prevMonday = new Date();
     prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
 
-    this.thisWeekSunSat = {title: 'This week (Sun-Sat)', startDate: new Date(), endDate: new Date()};
+    this.thisWeekSunSat = {title: 'This week (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
     this.thisWeekSunSat.startDate.setDate(prevMonday.getDate() - 1);
     this.thisWeekSunSat.endDate.setDate(prevMonday.getDate() + 5);
 
-    this.thisWeekMonSun = {title: 'This week (Mon-Sun)', startDate: new Date(), endDate: new Date()};
+    this.thisWeekMonSun = {title: 'This week (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
     this.thisWeekMonSun.startDate.setDate(prevMonday.getDate() - 0);
     this.thisWeekMonSun.endDate.setDate(prevMonday.getDate() + 6);
 
-    this.lastWeekSunSat = {title: 'Last week (Sun-Sat)', startDate: new Date(), endDate: new Date()};
+    this.lastWeekSunSat = {title: 'Last week (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
     this.lastWeekSunSat.startDate.setDate(prevMonday.getDate() - 8);
     this.lastWeekSunSat.endDate.setDate(prevMonday.getDate() - 2);
 
-    this.lastWeekMonSun = {title: 'Last week (Mon-Sun)', startDate: new Date(), endDate: new Date()};
+    this.lastWeekMonSun = {title: 'Last week (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
     this.lastWeekMonSun.startDate.setDate(prevMonday.getDate() - 7);
     this.lastWeekMonSun.endDate.setDate(prevMonday.getDate() - 1);
 
-    this.lastXWeeksSunSat = {title: 'Last X weeks (Sun-Sat)', startDate: new Date(), endDate: new Date()};
+    this.lastXWeeksSunSat = {title: 'Last X weeks (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
     this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * 1));
     this.lastXWeeksSunSat.endDate.setDate(prevMonday.getDate() - 2);
 
-    this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(), endDate: new Date()};
+    this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
     this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * 1));
     this.lastXWeeksMonSun.endDate.setDate(prevMonday.getDate() - 1);
 
@@ -135,12 +135,12 @@ export class DatesService {
     prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
 
     if (isSunSat) {
-      this.lastXWeeksSunSat = {title: 'Last X weeks (Sun-Sat)', startDate: new Date(), endDate: new Date()};
+      this.lastXWeeksSunSat = {title: 'Last X weeks (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
       this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks - 1)));
       this.lastXWeeksSunSat.endDate.setDate(prevMonday.getDate() - 2);
       return this.lastXWeeksSunSat;
     } else {
-      this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(), endDate: new Date()};
+      this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
       this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks - 1)));
       this.lastXWeeksMonSun.endDate.setDate(prevMonday.getDate() - 1);
       return this.lastXWeeksMonSun;

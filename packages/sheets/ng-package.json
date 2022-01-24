@@ -1,0 +1,11 @@
+{
+  "$schema": "../website/node_modules/ng-packagr/ng-package.schema.json",
+  "allowedNonPeerDependencies": ["."],
+  "dest": "../website/sheets",
+  "lib": {
+    "entryFile": "src/public-api.ts"
+  },
+  "assets": [
+      "src/styles.scss"
+    ]
+}

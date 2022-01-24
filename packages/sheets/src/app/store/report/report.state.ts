@@ -11,7 +11,6 @@ import {TrackingService} from '../../services/tracking.service';
 import {ClearDataAction, GetConfigAction, GetOrganizationAccountsAction, GetSchemaAction} from '../api-data/api-data.actions';
 import {APIDataModel} from '../api-data/api-data.state';
 
-import {ReportModel} from '../reports/reports.state';
 import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldNames, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SetReportEditMessage, SetReportSkipped, TestReportAction, UpdateReportAction} from './report.actions';
 
 import {TemplateStateModel} from '../../store/template/template.state';
@@ -20,6 +19,34 @@ import {SetTemplateEditing, SetTemplateNextConnector} from '../../store/template
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatSpinner} from '@angular/material/progress-spinner';
+
+export type ReportTab = 'connectors' | 'account' | 'dateRange' | 'config' | 'fields' | 'filters' | 'options';
+
+export interface ReportModel {
+  activeTab: ReportTab;
+  connector: any;
+  connectorApiType: string;
+  organizationId: string;
+  accountId: string;
+  dateRange: { start: Date, end: Date, isIncludeToday: boolean, predefinedRangeName: string };
+  config: any;
+  fields: any[];
+  fieldNames: string[];
+  filters: any;
+  options: {
+    limit: number,
+    orderBy: string,
+    descending: boolean,
+    showHeader: boolean,
+    showHeaderColumns: boolean,
+    showAllTimeValues: boolean,
+    showNoData: boolean,
+    showGridLines: boolean
+  };
+  reportAddedOrUpdated: boolean;
+  reportAddedOrUpdatedMessage: string;
+  reportEditedMessage: string;
+}
 
 @Injectable()
 @State<ReportModel>({
@@ -71,7 +98,9 @@ export class ReportState {
   }
 
   @Action(SetConnectorAction)
-  setConnector({patchState}: StateContext<ReportModel>, {connector}: SetConnectorAction) {
+  setConnector({patchState, getState, dispatch}: StateContext<ReportModel>, {connector}: SetConnectorAction) {
+    const {organizationId} = getState();
+
     patchState({
       activeTab: 'account',
       connector: connector.type,
@@ -83,6 +112,11 @@ export class ReportState {
       fieldNames: null,
       filters: null
     });
+
+    // Set the organization immediately when the platform is 'hub'
+    if (this.pmaService.platform === 'hub' && this.pmaService.organizationId) {
+      dispatch(new SetOrganizationAction(this.pmaService.organizationId));
+    }
   }
 
   @Action(SetOrganizationAction)
@@ -281,7 +315,9 @@ export class ReportState {
     // Ensure order-by uses one of the selected fields
 
     if (options && fields.indexOf(options.orderBy) === -1) {
-      return dispatch(new SetOptionsAction(options.limit, fields[0], options.descending, options.showHeader, options.showHeaderColumns, options.showAllTimeValues));
+      return dispatch(new SetOptionsAction(
+        options.limit, fields[0], options.descending,
+        options.showHeader, options.showHeaderColumns, options.showAllTimeValues, options.showNoData, options.showGridLines));
     }
   }
 
@@ -301,8 +337,8 @@ export class ReportState {
   }
 
   @Action(SetOptionsAction)
-  setOptions({getState, patchState}: StateContext<ReportModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues}: SetOptionsAction) {
-    patchState({options: {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues}});
+  setOptions({getState, patchState}: StateContext<ReportModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines}: SetOptionsAction) {
+    patchState({options: {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines}});
 
     const {connector} = getState();
     this.trackingService.log('options', connector);
@@ -316,7 +352,7 @@ export class ReportState {
 
     // Validate report
 
-    // console.log('Validating new report with fields count:', fields.length);
+    console.log('Validating new report with fields count:', fields.length);
 
     const messageValidation = await this.reportsService.validateReportCreate(fields.length);
     if (messageValidation !== '') {
@@ -339,7 +375,7 @@ export class ReportState {
         // console.log('Adding report data:', sheetName, cellName, reportId);
         const result = await this.pmaService.addReportData(
           reportId, sheetName, cellName, options.showHeader,
-          connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options);
+          connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options, false);
 
         // Add report to config sheet even if there was an error
         const friendly = this.reportsService.getReportFriendly(
@@ -371,7 +407,7 @@ export class ReportState {
         dialogRef.close();
 
         setTimeout(() => {
-          this.snackbar.open(e.message, 'Close', {verticalPosition: 'top'});
+          this.pmaService.showAlert(e.message, true, 'top', 0);
         }, 500);
       } finally {
         dialogRef.close();
@@ -406,10 +442,11 @@ export class ReportState {
       try {
         // Get report data and add it to the sheet
         const templateId = this.template.action === 'edit' ? this.template.templateId : ' ';
-        // console.log('Updating report:', id, templateId, sheet, cell, options, dateRange, filters);
+        // console.log('Updating report:', id, templateId, sheet, cell, options, dateRange, filters, this.template.action, this.template.templateId);
+
         const result = await this.pmaService.addReportData(
           id, sheet, cell, options.showHeader,
-          connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options);
+          connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options, false);
 
         // Update report in config sheet even if there was an error
         const friendly = this.reportsService.getReportFriendly(
@@ -439,7 +476,7 @@ export class ReportState {
         // Stop editing the template report
 
         if (this.template.action === 'edit') {
-          dispatch(new SetTemplateEditing(false));
+          dispatch(new SetTemplateEditing(false, ''));
 
           // Update the date range for all template reports
           await this.reportsService.updateReportTemplateDateRange(dateRange);
@@ -448,10 +485,8 @@ export class ReportState {
         console.log(e);
         dialogRef.close();
 
-        const message = e.message.split('__').join(' '); // Handle error containing very long identifier containing '__'
-
         setTimeout(() => {
-          this.snackbar.open(message, 'Close', {verticalPosition: 'top'});
+          this.pmaService.showAlert(e.message, true, 'top', 0);
         }, 500);
       } finally {
         dialogRef.close();
@@ -527,7 +562,9 @@ export class ReportState {
         descending: false,
         showHeader: true,
         showHeaderColumns: true,
-        showAllTimeValues: false
+        showAllTimeValues: false,
+        showNoData: true,
+        showGridLines: true
       },
       reportAddedOrUpdated: false,
       reportAddedOrUpdatedMessage: ''
@@ -694,7 +731,7 @@ export class SubTitlesState {
 
   // @ts-ignore
   @Action(SetOptionsAction)
-  setOptions({getState, patchState}: StateContext<SubTitlesModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues}: SetOptionsAction) {
+  setOptions({getState, patchState}: StateContext<SubTitlesModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines}: SetOptionsAction) {
     this.store.select(state => state.data.schema).pipe(filter(Boolean), take(1)).subscribe(schema => {
       let field;
 

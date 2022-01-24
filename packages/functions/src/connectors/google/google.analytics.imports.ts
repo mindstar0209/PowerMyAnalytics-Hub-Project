@@ -509,7 +509,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return connector.augmentReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
   }
 
-  async exportReports(account: GoogleAccount, exportData: any, reports: Dictionary<Promise<Response>>): Promise<void> {
+  async exportReports(account: GoogleAccount, exportData: any, reportsData: Dictionary<{report: any, request: Promise<Response>}>): Promise<void> {
     return;
   }
 }

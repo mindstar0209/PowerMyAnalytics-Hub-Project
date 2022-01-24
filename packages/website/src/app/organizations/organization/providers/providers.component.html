@@ -1,6 +1,8 @@
 <ng-container *transloco="let t; read: 'organizations.organization.providers'">
-  <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'layers'"></app-page-title>
-  <app-page-header [page]="'sourcesAdd'"></app-page-header>
+  <ng-container>
+    <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'layers'"></app-page-title>
+    <app-page-header [page]="'sourcesAdd'"></app-page-header>
+  </ng-container>
 
   <div class="container-vertical">
     <div *ngIf="providersState$ | async as providers">

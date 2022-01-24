@@ -20,7 +20,7 @@ import {organizationsService, sql} from '../../../services';
 import {applyFilters} from '../../../utils/filter/filter';
 
 export interface ReportRequestParams {
-  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'google_analytics' | 'exports_ftp' | 'exports_google_bigquery',
+  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics' | 'exports_ftp' | 'exports_google_bigquery',
   dateRange: DateRange,
   fields: Set<string>,
   config: any,

@@ -256,6 +256,16 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
               isUpdateColumnsRequired = 'Show All Time';
             }
 
+            if (obj['Show No Data'] === undefined) {
+              obj['Show No Data'] = 'TRUE';
+              isUpdateColumnsRequired = 'Show No Data';
+            }
+
+            if (obj['Show Grid Lines'] === undefined) {
+                obj['Show Grid Lines'] = 'TRUE';
+                isUpdateColumnsRequired = 'Show Grid Lines';
+            }
+
             if (obj.Friendly === undefined) {
               obj.Friendly = '{}';
               isUpdateColumnsRequired = 'Friendly';
@@ -328,6 +338,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
               obj['Show Header'] = obj['Show Header'] === 'TRUE' || obj['Show Header'] === true;
               obj['Show Header Columns'] = obj['Show Header Columns'] === 'TRUE' || obj['Show Header Columns'] === true;
               obj['Show All Time'] = obj['Show All Time'] === 'TRUE' || obj['Show All Time'] === true;
+              obj['Show No Data'] = obj['Show No Data'] === 'TRUE' || obj['Show No Data'] === true;
+              obj['Show Grid Lines'] = obj['Show Grid Lines'] === 'TRUE' || obj['Show Grid Lines'] === true;
             } catch (e) {
               console.log('PMA config invalid (other fields):', e, obj);
             }
@@ -631,7 +643,9 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
             descending: report.Descending,
             showHeader: report['Show Header'],
             showHeaderColumns: report['Show Header Columns'],
-            showAllTimeValues: report['Show All Time']
+            showAllTimeValues: report['Show All Time'],
+            showNoData: report['Show No Data'],
+            showGridLines: report['Show Grid Lines'],
           },
           report.Friendly,
           report['Template ID']);
@@ -678,8 +692,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           descending: report.Descending,
           showHeader: report['Show Header'],
           showHeaderColumns: report['Show Header Columns'],
-          showAllTimeValues: report['Show All Time']
-        });
+          showAllTimeValues: report['Show All Time'],
+          showNoData: report['Show No Data'],
+          showGridLines: report['Show Grid Lines']
+        },
+        false);
     }));
 
     // Update latest executionId and error for each report
@@ -736,6 +753,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       'Show Header': options.showHeader,
       'Show Header Columns': options.showHeaderColumns,
       'Show All Time': options.showAllTimeValues,
+      'Show No Data': options.showNoData,
+      'Show Grid Lines': options.showGridLines,
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',
@@ -778,6 +797,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       'Show Header': options.showHeader,
       'Show Header Columns': options.showHeaderColumns,
       'Show All Time': options.showAllTimeValues,
+      'Show No Data': options.showNoData,
+      'Show Grid Lines': options.showGridLines,
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',
@@ -882,8 +903,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           descending: report.Descending,
           showHeader: report['Show Header'],
           showHeaderColumns: report['Show Header Columns'],
-          showAllTimeValues: report['Show All Time']
-        });
+          showAllTimeValues: report['Show All Time'],
+          showNoData: report['Show No Data'],
+          showGridLines: report['Show Grid Lines']
+        },
+        false);
 
       // Add the report to the config sheet
 
@@ -911,7 +935,9 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           descending: report.Descending,
           showHeader: report['Show Header'],
           showHeaderColumns: report['Show Header Columns'],
-          showAllTimeValues: report['Show All Time']
+          showAllTimeValues: report['Show All Time'],
+          showNoData: report['Show No Data'],
+          showGridLines: report['Show Grid Lines']
         },
         report.Friendly);
 
@@ -1160,6 +1186,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     r['Show Header'] = r['Show Header'] ? 'TRUE' : 'FALSE';
     r['Show Header Columns'] = r['Show Header Columns'] ? 'TRUE' : 'FALSE';
     r['Show All Time'] = r['Show All Time'] ? 'TRUE' : 'FALSE';
+    r['Show No Data'] = r['Show No Data'] ? 'TRUE' : 'FALSE';
+    r['Show Grid Lines'] = r['Show Grid Lines'] ? 'TRUE' : 'FALSE';
 
     return CONFIG_TITLES.map(t => r[t]);
   }
@@ -1360,7 +1388,9 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
         descending: true,
         showHeader: true,
         showHeaderColumns: true,
-        showAllTimeValues: false
+        showAllTimeValues: false,
+        showNoData: true,
+        showGridLines: true
       },
       '{}');
   }

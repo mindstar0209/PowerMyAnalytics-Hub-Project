@@ -60,7 +60,7 @@ export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 
 export const functionsURL = process.env.NODE_ENV === 'production' ?
   `https://us-central1-${projectId}.cloudfunctions.net/` :
-  `http://localhost:5000/${projectId}/us-central1/`;
+  `http://127.0.0.1:5000/${projectId}/us-central1/`; // Changed from localhost to IP because of Google redirect
 
 
 export {admin};

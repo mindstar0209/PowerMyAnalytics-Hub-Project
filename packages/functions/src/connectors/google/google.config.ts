@@ -26,6 +26,9 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       data: string;
       analytics: string;
     }
+    bigQuery: {
+      main: string;
+    }
   };
 }
 
@@ -38,7 +41,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
   authorizationPath: 'auth',
-  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube',
+  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/bigquery https://www.googleapis.com/auth/bigquery.insertdata',
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',
@@ -62,6 +65,9 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
     youtube: {
       data: 'https://www.googleapis.com/youtube/v3/',
       analytics: 'https://youtubeanalytics.googleapis.com/v2/'
+    },
+    bigQuery: {
+      main: 'https://bigquery.googleapis.com/bigquery/v2/'
     }
   }
 };
@@ -130,7 +136,7 @@ export const googleAdsDemographicsFormat: Dictionary = {
 
 // Google Analytics
 export const GoogleAnalyticsFields: Dictionary = {
-  'dimensions': ['dateHour', 'socialNetwork', 'hostname', 'currencyCode', 'searchUsed', 'searchKeywordRefinement', 'searchCategory', 'searchStartPage', 'searchDestinationPage', 'searchAfterDestinationPage', 'interestOtherCategory', 'interestAffinityCategory', 'interestInMarketCategory', 'searchKeyword', 'adDestinationUrl', 'adMatchedQuery', 'adContent', 'date', 'city', 'country', 'region', 'language', 'browser', 'userGender', 'userAgeBracket', 'operatingSystem', 'networkLocation', 'screenResolution', 'sourceMedium', 'medium', 'source', 'referralPath', 'keyword', 'pagePath', 'pageTitle', 'campaign', 'internalPromotionCreative', 'orderCouponCode', 'affiliation', 'transactionId', 'userType', 'clientID', 'productCategory', 'productName', 'productBrand', 'productSku', 'productListName', 'productListPosition', 'productVariant', 'productCouponCode', 'checkoutOptions', 'sessionsToTransaction', 'shoppingStage', 'goalCompletionLocation', 'eventCategory', 'eventAction', 'eventLabel', 'channelGrouping', 'deviceCategory', 'landingPagePath'],
+  'dimensions': ['dateHour', 'socialNetwork', 'hostname', 'currencyCode', 'searchUsed', 'searchKeywordRefinement', 'searchCategory', 'searchStartPage', 'searchDestinationPage', 'searchAfterDestinationPage', 'interestOtherCategory', 'interestAffinityCategory', 'interestInMarketCategory', 'searchKeyword', 'adDestinationUrl', 'adMatchedQuery', 'adContent', 'date', 'city', 'country', 'region', 'language', 'browser', 'userGender', 'userAgeBracket', 'operatingSystem', 'networkLocation', 'screenResolution', 'sourceMedium', 'medium', 'source', 'referralPath', 'keyword', 'pagePath', 'pageTitle', 'campaign', 'internalPromotionCreative', 'orderCouponCode', 'affiliation', 'transactionId', 'userType', 'clientID', 'productCategory', 'productName', 'productBrand', 'productSku', 'productListName', 'productListPosition', 'productVariant', 'productCouponCode', 'checkoutOptions', 'sessionsToTransaction', 'shoppingStage', 'goalCompletionLocation', 'eventCategory', 'eventAction', 'eventLabel', 'channelGrouping', 'deviceCategory', 'landingPagePath', 'landingContentGroup1', 'landingContentGroup2', 'landingContentGroup3', 'landingContentGroup4', 'landingContentGroup5', 'previousContentGroup1', 'previousContentGroup2', 'previousContentGroup3', 'previousContentGroup4', 'previousContentGroup5', 'contentGroup1', 'contentGroup2', 'contentGroup3', 'contentGroup4', 'contentGroup5'],
   'metrics': ['searchResultViews', 'searchUniques', 'searchSessions', 'searchDepth', 'avgSearchDepth', 'searchRefinements', 'searchDuration', 'avgSearchDuration', 'searchExits', 'goalValueAllPerSearch', 'impressions', 'adClicks', 'adCost', 'users', 'sessions', 'sessionDuration', 'newUsers', 'pageviews', 'transactionRevenue', 'transactions', 'uniquePageviews', 'entrances', 'exits', 'pageValue', 'itemRevenue', 'uniquePurchases', 'itemQuantity', 'transactionShipping', 'transactionTax', 'productCheckouts', 'productRefunds', 'productRefundAmount', 'totalRefunds', 'refundAmount', 'goalCompletionsAll', 'goalValueAll', 'goal1Completions', 'goal2Completions', 'goal3Completions', 'goal4Completions', 'goal5Completions', 'goal6Completions', 'goal7Completions', 'goal8Completions', 'goal9Completions', 'goal10Completions', 'goal11Completions', 'goal12Completions', 'goal13Completions', 'goal14Completions', 'goal15Completions', 'goal16Completions', 'goal17Completions', 'goal18Completions', 'goal19Completions', 'goal20Completions', 'goal1Value', 'goal2Value', 'goal3Value', 'goal4Value', 'goal5Value', 'goal6Value', 'goal7Value', 'goal8Value', 'goal9Value', 'goal10Value', 'goal11Value', 'goal12Value', 'goal13Value', 'goal14Value', 'goal15Value', 'goal16Value', 'goal17Value', 'goal18Value', 'goal19Value', 'goal20Value', 'eventValue', 'uniqueEvents', 'totalEvents', 'sessionsWithEvent', 'productDetailViews', 'productAddsToCart', 'avgPageLoadTime'],
   'datesDimensions': ['date', 'dateHour']
 };

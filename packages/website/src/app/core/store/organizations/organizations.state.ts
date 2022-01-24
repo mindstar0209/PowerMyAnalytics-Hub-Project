@@ -120,7 +120,11 @@ export class OrganizationsState implements NgxsOnInit {
       distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => prev && prev.id === curr.id),
       tap((organization: OrganizationModel) => {
         // @ts-ignore
-        const currentClientId = window.ga.getAll()[0].get('clientId');
+        const [ga] = window.ga.getAll();
+        if (!ga) {
+          return;
+        }
+        const currentClientId = ga.get('clientId');
         if (!organization.trackers || !organization.trackers.ga) {
           dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
         } else {

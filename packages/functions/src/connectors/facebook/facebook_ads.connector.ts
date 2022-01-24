@@ -293,7 +293,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }]
     };
   }
-
+ 
   getConfigName(account: FacebookAccount, config: any) {
     const adAccounts = account.accounts || [];
     const adAccount = adAccounts.find(a => a.id === config[this.configMainKey]);

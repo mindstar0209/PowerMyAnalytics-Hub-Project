@@ -1,16 +1,59 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
-import {Select} from '@ngxs/store';
-import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
+import {Component, OnInit, ViewChild, ElementRef, AfterViewInit} from '@angular/core';
+import {Select, Store} from '@ngxs/store';
+import {combineLatest, Observable, of} from 'rxjs';
+import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
+import {TranslocoService} from '@ngneat/transloco';
+import {currencies} from '@pma/shared/utils/currencies/currencies';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {AgGridAngular} from 'ag-grid-angular';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort} from '@angular/material/sort';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {UserModel} from '@pma/shared/types/user';
-import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
-import {currencies} from '@pma/shared/utils/currencies/currencies';
-import {AgGridAngular} from 'ag-grid-angular';
+import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
+import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
+import {Report, ReportGroupModel, ReportDefinitionModel, ReportPreview} from '@pma/shared/types/reports';
+import {ReportsStateModel} from '@core/store/reports/reports.state';
+import {AssignReportGroup,  AssignReportGroupMultiple,  CreateReportGroup, DeleteReportGroup, RenameReportGroup} from '@core/store/reports/reports.actions';
+import {AddReport, UpdateReport, RemoveReport, UpdateReportDateRange, LogReportExecution} from '@core/store/reports/reports.actions';
+import {ConnectorsComponent, AccountComponent, ConfigComponent, DatesComponent, FieldsComponent, FiltersComponent, OptionsComponent, PMAServiceHub} from '@sheets';
+import {ReportsService, PMAService} from '@sheets';
+import {APIDataModel, ReportModel, SubTitlesModel} from '@sheets';
+import {GetConnectorsAction, GetOrganizationsAction} from '@sheets';
+import {ClearReportAction, ClearSubTitlesAction, ClearDataAction} from '@sheets';
+import {SetActiveTab, SetConnectorAction, SetOrganizationAction, SetAccountAction, SetDateRangeAction, SetConfigAction, SetFieldsAction, SetFiltersAction, SetOptionsAction} from '@sheets';
+import { ExportsStateModel } from '@core/store/exports/exports.state';
+import { ExportModel } from '@pma/shared/types/exports';
+import { UpdateExportReportsDeleted, UpdateExportStatus } from '@core/store/exports/exports.actions';
+import { omit } from 'lodash';
 
-type RequestState = 'requestInitial' | 'requestStarted' | 'requestError' | 'requestData';
+type PageState = 'reportList' | 'reportGroups' | 'reportPreview' | 'reportEdit' | 'reportRefresh';
+type RequestState = 'requestNone' | 'requestStarted' | 'requestError' | 'requestData';
+
+interface ReportData {
+  status: string;
+  header: string;
+  schema: any;
+  data: any;
+}
+
+interface ReportDataResponse {
+  isError: boolean;
+  message: string;
+  reportId: string;
+  reportName: string;
+  executionId?: string;
+  reportData?: ReportData;
+}
+
 
 @Component({
   selector: 'app-hub-sheets',
@@ -20,16 +63,124 @@ type RequestState = 'requestInitial' | 'requestStarted' | 'requestError' | 'requ
 export class HubSheetsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
+  @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
+  @Select(state => state.reports) reportsData$: Observable<ReportsStateModel>;
+  @Select(state => state.exports) exportsData$: Observable<ExportsStateModel>;
 
-  // Sheets iFrame
-  // iframeUrlOrigin = 'https://localhost:3000'; // Test
-  iframeUrlOrigin = 'https://pma-sheets.web.app';
-  sanitizedIframeUrl$: Observable<SafeUrl>;
+  // Report editing
+  @Select(state => state.data) apiData$: Observable<APIDataModel>;
+  @Select(state => state.report) report$: Observable<ReportModel>;
+  @Select(state => state.subTitles) subTitles$: Observable<SubTitlesModel>;
 
-  // User connections
+  @ViewChild('inputGroupName', {static: false}) input: ElementRef;
+
+  loaderDialog: MatDialogRef<MatProgressSpinner>;
+  translationPathRoot = 'organizations.organization.integrations.hub.';
+
+  // Page state
+  pageState: PageState = 'reportList';
+  isReportLoadingEdit = false;
+
+  // Report request state
+  requestState: RequestState = 'requestNone';
+  requestErrorMessage = '';
+  reportCsvName = 'export';
+
+  // Current organization and user
+  organizationId;
   connectionsCount = 0;
+  user: UserModel;
+  userIsOwner = false;
 
-  // AG Grid
+  // Reports and report groups
+  reports: ReportDefinitionModel[] = [];
+  reportsFiltered: ReportDefinitionModel[] = [];
+  groups: ReportGroupModel[] = [];
+  groupMainName = 'Main';
+  groupMainId: string;
+
+  // Reports table
+  @ViewChild(MatSort, {static: false}) sort;
+  @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
+  dataSource: MatTableDataSource<ReportDefinitionModel>;
+  displayedColumns: string[] = ['group', 'name', 'connector', 'owner', 'createdAt', 'updatedAt', 'actions'];
+
+  // Reports table filters
+  filterSearch = '';
+  filterGroupId = '';
+
+  filterConnectorType = '';
+  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
+  connectorsFiltered: ConnectorModel[] = [];
+
+  filterUser = 'organization';
+  filterUserOptions: any[] = [
+    {name: 'Owned by anyone', value: 'organization'},
+    {name: 'Owned by me', value: 'owner'},
+    {name: 'Not owned by me', value: 'ownerNot'}
+  ];
+
+  // Report group management
+  editGroupName = '';
+
+  // Report preview
+  reportPreview: ReportPreview;
+
+  // Report editing
+  reportEditState: string;
+  reportEditId: string;
+  reportName = 'Unnamed';
+  report: ReportModel;
+  apiData: APIDataModel = null;
+  subTitles: any;
+
+  // Report editing panels
+  panels = [
+    {
+      id: 'connectors',
+      title: 'Connector',
+      component: ConnectorsComponent,
+      panelIsDisabled: () => !this.report
+    },
+    {
+      id: 'account',
+      title: 'Data Account',
+      component: AccountComponent,
+      panelIsDisabled: () => !this.report.connector
+    },
+    {
+      id: 'config',
+      title: 'Configure',
+      component: ConfigComponent,
+      panelIsDisabled: () => !this.report.organizationId || !this.report.accountId
+    },
+    {
+      id: 'dateRange',
+      title: 'Date Range',
+      component: DatesComponent,
+      panelIsDisabled: () => !this.report || !this.report.config
+    },
+    {
+      id: 'fields',
+      title: 'Fields',
+      component: FieldsComponent,
+      panelIsDisabled: () => !this.report || !this.report.dateRange
+    },
+    {
+      id: 'filters',
+      title: 'Filter',
+      component: FiltersComponent,
+      panelIsDisabled: () => !this.report || !this.report.fields
+    },
+    {
+      id: 'options',
+      title: 'Options',
+      component: OptionsComponent,
+      panelIsDisabled: () => !this.report || !this.report.fields
+    },
+  ];
+
+  // Report data AG Grid
   @ViewChild('agGrid') agGrid: AgGridAngular;
 
   private gridApi;
@@ -44,34 +195,41 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   agGridColumnDefs = [];
   agGridRowData = [];
 
-  // Report request
-  requestState: RequestState = 'requestInitial';
-  requestErrorMessage = '';
-
   // Report data
   reportHeaderText = '';
-  reportData: any;
-  reportDataTest = {};
+  reportHeaderTextDateRange = '';
+  reportData: ReportData;
 
   fieldsDecimal: string[] = [];
   currencySymbol = '$';
 
+  // Sheets iFrame TODO Remove
+  // iframeUrlOrigin = 'https://localhost:3000'; // Test
+  iframeUrlOrigin = 'https://pma-sheets.web.app';
+  sanitizedIframeUrl$: Observable<SafeUrl>;
 
-  constructor(private sanitizer: DomSanitizer) {
+  // Exports
+  exports: ExportModel[] = [];
+  isDeleteExportsForReport = true; // Wwhether to delete the exports that depend on a deleted report
+
+  constructor(private sanitizer: DomSanitizer,
+              private store: Store,
+              private transloco: TranslocoService,
+              private snackBar: MatSnackBar,
+              private dialog: MatDialog,
+              public reportsService: ReportsService,
+              public pmaService: PMAService) {
     super();
   }
 
   ngOnInit() {
-    // Check for existence of connections for the current user
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        this.connectionsCount = organization.connections.size;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.initSubscribeReports();
+    this.initSubscribeReportEdit();
+    // this.initSubscribeReportEditIframe();
+    this.initSubscibeExports();
+  }
 
+  initSubscribeReportEditIframe() {
     // Observable of sanitized iframe URL
     this.sanitizedIframeUrl$ = this.user$.pipe(
       filter(Boolean),
@@ -118,24 +276,157 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
             (event.source as WindowProxy).postMessage('I received the report data. Thanks.', event.origin);
 
             // Prepare report data
-            this.reportData = JSON.parse(event.data);
-            this.prepareData();
+            this.reportData = JSON.parse(event.data) as ReportData;
+            this.prepareData({} as ReportDefinitionModel);
             this.requestState = 'requestData';
             break;
         }
       }
     }, false);
-
-    // Test data
-    /*
-    this.reportData = this.reportDataTest;
-    this.prepareData();
-    */
   }
 
-  prepareData() {
+  initSubscribeReports() {
+    // Get current user
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.user = user;
+
+        // Set API token
+        this.pmaService.apiKey = this.user.apiToken;
+        // console.log('Set API token:', this.pmaService.apiKey);
+
+        // Get core report data
+        this.store.dispatch([GetConnectorsAction, GetOrganizationsAction]);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Get user role
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+        this.connectionsCount = organization.connections.size;
+
+        if (this.user && this.user.uid in organization.users) {
+          if (organization.users[this.user.uid] === 'owner') {
+            this.userIsOwner = true;
+          }
+        }
+
+        // Track platform and organization in PMA service
+        this.pmaService.platform = 'hub';
+        this.pmaService.organizationId = this.organizationId;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Get active connectors sorted alphabetically
+    this.connectors$.pipe(
+      filter(state => state && state.isInitialized),
+      map(state => state.collection),
+      tap((connectors: ConnectorModel[]) => {
+        this.connectorsFiltered = connectors
+          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Get reports and report groups
+    this.reportsData$.pipe(
+      filter((state: ReportsStateModel) => state && state.isInitialized && state.isInitializedGroups),
+      tap((state: ReportsStateModel) => {
+        // console.log('Reports state:', state);
+
+        this.groups = [];
+        state.reportGroups.map(group => this.groups.push(Object.assign({}, group)));
+        this.groups.sort((a, b) => a.groupName.toLowerCase() > b.groupName.toLowerCase() ? 1 : -1);
+
+        this.reports = [];
+        state.reports.map(report => this.reports.push(Object.assign({}, report)));
+
+        // Create 'Main' report group if it doesn't exist
+        const groupMain = this.groups.find(g => g.groupName === this.groupMainName);
+        if (!groupMain) {
+          this.store.dispatch(new CreateReportGroup(this.organizationId, this.groupMainName));
+        } else {
+          this.groupMainId = groupMain.id;
+          this.assignGroup();
+
+          if (this.pageState === 'reportList') {
+            this.filterReports();
+          }
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  initSubscribeReportEdit() {
+    // Subscribe to api data changes
+    this.apiData$.subscribe(apiData => {
+      this.apiData = apiData;
+      // console.log('API state:', this.apiData);
+    });
+
+    // Subscribe to report model changes
+    this.report$.subscribe(report => {
+      this.report = report;
+      // console.log('Report state:', this.report);
+    });
+
+    // Subscribe to report sub-title changes
+    this.subTitles$.subscribe(subTitles => {
+      // Show first field plus a count of remaining fields, handle case of field label "Clicks (All) (insights)"
+      let fieldsCleaned = subTitles.fields.indexOf('(') > 0 ? subTitles.fields.substr(0, subTitles.fields.indexOf('(') - 1) : subTitles.fields;
+      const fieldsCount = subTitles.fields.replace('(All)', '').split('(').length - 2;
+
+      if (fieldsCount > 0) {
+        fieldsCleaned = fieldsCleaned + '  + ' + fieldsCount + ' fields';
+      }
+
+      // Clean up options
+      let optionsCleaned = '';
+
+      if (subTitles.options !== '') {
+        const optionsCleaning = subTitles.options.split('|');
+
+        const sort = optionsCleaning[0].indexOf('(') > 0 ? optionsCleaning[0].substr(0, optionsCleaning[0].indexOf('(') - 1) : optionsCleaning[0];
+        const limit = optionsCleaning[1];
+        optionsCleaned = sort + ' | ' + limit;
+      }
+
+      this.subTitles = {
+        ...subTitles,
+        fields: fieldsCleaned,
+        options: optionsCleaned
+      };
+    });
+  }
+
+  initSubscibeExports() {
+    // Get exports
+    this.exportsData$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((exportState: ExportsStateModel) => {
+        this.exports = [];
+        exportState.exports.map(e => {
+          const ex = Object.assign({}, e);
+          this.exports.push(ex);
+        });
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  prepareData(report: ReportDefinitionModel) {
     // Prepare data
-    console.log('Report data to use:', this.reportData);
+    // console.log('Report data:', this.reportData);
 
     // Distinguish decimal versus integer metrics by looking at values in first few values
     this.fieldsDecimal = [];
@@ -190,7 +481,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     });
 
     this.agGridRowData = this.reportData.data;
-    this.reportHeaderText = this.reportData.header;
+    this.reportHeaderText = report.name;
+    this.reportHeaderTextDateRange = ' (' + this.reportData.header.replace('Report between ', '').replace('and', 'to') + ')';
   }
 
   formatterMetric(params) {
@@ -244,13 +536,578 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   onGridReady(params) {
-    console.log('onGridReady', params);
-
+    // console.log('onGridReady', params);
     this.gridApi = params.api;
     this.gridColumnApi = params.columnApi;
   }
 
   onExportCSV() {
-    this.gridApi.exportDataAsCsv();
+    const params = {
+      fileName: this.reportCsvName + '.csv',
+      suppressQuotes: false
+    };
+
+    // console.log('Export CSV params:', params);
+    this.gridApi.exportDataAsCsv(params);
+  }
+
+  // Report list
+
+  filterReports() {
+    // Filter reports by user, search string, connector, and group
+    this.reportsFiltered = this.reports;
+
+    // Filter on search string
+    if (this.filterSearch !== '') {
+      const filterSearchClean = this.filterSearch.toLowerCase();
+      this.reportsFiltered = this.reports.filter(r => [r.name, r.connector].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1));
+    }
+
+    // Filter on user
+    if (this.filterUser !== 'organization') {
+      switch (this.filterUser) {
+        case 'owner':
+          if (this.user) {
+            this.reportsFiltered = this.reportsFiltered.filter(r => r.ownerEmail === this.user.email);
+          }
+          break;
+
+        case 'ownerNot':
+          if (this.user) {
+            this.reportsFiltered = this.reportsFiltered.filter(r => r.ownerEmail !== this.user.email);
+          }
+          break;
+      }
+    }
+
+    // Filter on connector
+    if (this.filterConnectorType !== '') {
+      this.reportsFiltered = this.reportsFiltered.filter(r => r.connector === this.filterConnectorType);
+    }
+
+    // Filter on group
+    if (this.filterGroupId !== '') {
+      this.reportsFiltered = this.reportsFiltered.filter(r => r.groupId === this.filterGroupId);
+    }
+
+    // Build table datasource
+    this.dataSource = new MatTableDataSource(this.reportsFiltered);
+    this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();
+    // console.log('Datasource:', this.dataSource, this.dataSource.sort);
+
+    // Sort, assigning the sort control after a delay and the DOM is rendered
+    this.sortBy('group');
+  }
+
+  sortBy(column: string) {
+    // Assign the sort control after a delay and the DOM is rendered
+    setTimeout(() => {
+      this.dataSource.sort = this.sort;
+
+      this.sort.active = column;
+      this.sort.direction = 'asc';
+      this.sort.sortChange.emit();
+    }, 100);
+  }
+
+  private getSortingDataAccessor() {
+    return (data: ReportDefinitionModel, sortHeaderId: string) => {
+      switch (sortHeaderId) {
+        case 'id':
+          return data.id;
+        case 'group':
+            return data.groupName;
+        case 'name':
+          return data.name;
+        case 'connector':
+          return data.connector;
+        case 'owner':
+          return data.ownerDisplayName;
+        case 'createdAt':
+          return data.createdAt;
+        case 'updatedAt':
+          return data.updatedAt;
+        default:
+          return data[sortHeaderId];
+      }
+    };
+  }
+
+  // Report group management
+
+  manageGroupsToggle() {
+    // Toggle group management
+    if (this.pageState === 'reportGroups') {
+      this.pageState = 'reportList';
+    } else {
+      this.pageState = 'reportGroups';
+    }
+
+    if (this.pageState === 'reportGroups') {
+      // Begin management
+      if (this.filterGroupId === '') {
+        // Select a group other than 'ALL'
+        this.filterGroupId = this.groupMainId;
+      }
+
+      // Set selected group name for editing after delay
+      setTimeout(() => { this.changeGroup(); }, 100);
+    } else if (this.pageState === 'reportList') {
+      // End management, so select group 'ALL'
+      this.filterGroupId = '';
+      this.filterReports();
+    }
+  }
+
+  assignGroup() {
+    this.reports.forEach(r => {
+      const group = this.groups.find(g => g.id === r.groupId);
+      r.groupName = group ? group.groupName : 'Unknown';
+    });
+  }
+
+  changeGroup() {
+    if (this.pageState === 'reportGroups') {
+      if (this.filterGroupId === this.groupMainId) {
+        this.input.nativeElement.value = '';
+      } else {
+        const groupSelectedName = this.groups.find(g => g.id === this.filterGroupId).groupName;
+        this.input.nativeElement.value = groupSelectedName;
+        this.input.nativeElement.focus();
+      }
+    } else {
+      this.filterReports();
+    }
+  }
+
+  assignReportGroup(report: ReportDefinitionModel, groupId: string) {
+    return this.store.dispatch(new AssignReportGroup(report.id, groupId));
+  }
+
+  isValidGroupName(): boolean {
+    // Ensure group name is unique and not blank
+    const groupSameName = this.groups.find(g => g.groupName === this.editGroupName);
+
+    // console.log('isValidGroupName:', this.editGroupName, groupSameName);
+    if (groupSameName || this.editGroupName.replace(/\s/g, '') === '') {
+      return false;
+    }
+
+    return true;
+  }
+
+  createGroup() {
+    if (!this.isValidGroupName()) {
+      const message = this.transloco.translate(this.translationPathRoot + 'groupNameUnique');
+      this.snackBar.open(message, null, { duration: 3000 });
+      return;
+    }
+
+    if (this.editGroupName.replace(/\s/g, '') !== '') {
+      this.store.dispatch(new CreateReportGroup(this.organizationId, this.editGroupName));
+      this.input.nativeElement.value = '';
+
+      const message = this.transloco.translate(this.translationPathRoot + 'groupCreated');
+      this.snackBar.open(message, null, { duration: 3000 });
+    }
+  }
+
+  groupRename() {
+    let message;
+
+    if (!this.isValidGroupName()) {
+      message = this.transloco.translate(this.translationPathRoot + 'groupNameUnique');
+      this.snackBar.open(message, null, { duration: 3000 });
+      return;
+    }
+
+    this.store.dispatch(new RenameReportGroup(this.filterGroupId, this.editGroupName));
+    this.input.nativeElement.value = '';
+
+    message = this.transloco.translate(this.translationPathRoot + 'groupRenamed');
+    this.snackBar.open(message, null, { duration: 3000 });
+  }
+
+  groupDelete() {
+    // Get group
+    const group = this.groups.find(g => g.id === this.filterGroupId);
+
+    // Get reports that must be moved out of the group
+    const reportsToMove = this.reports.filter(r => r.groupId === this.filterGroupId);
+
+    // Confirm delete, possibly warning about exports which are using the group
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupConfirm', { name: group.groupName });
+
+    let message = '';
+    const exportsUsingReport = this.exports.filter(e => e.reportOrGroup === 'group' && e.report === this.filterGroupId);
+    if (exportsUsingReport.length > 0) {
+      const translation = this.isDeleteExportsForReport ? 'reportDeleteGroupConfirmExportsDelete' : 'reportDeleteGroupConfirmExports';
+      message = this.transloco.translate(this.translationPathRoot + translation, { exportsCount: exportsUsingReport.length });
+    }
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new DeleteReportGroup(this.filterGroupId))),
+      switchMap(() => {
+        // Mark affected exports with error status
+        if (exportsUsingReport.length === 0) {
+          return of({});
+        } else {
+          return this.store.dispatch(new UpdateExportReportsDeleted(exportsUsingReport.map(e => e.id), this.isDeleteExportsForReport, 'group', group.groupName));
+        }
+      }),
+      switchMap(() => {
+        // Move all reports in the deleted group to the 'Main' group
+        if (reportsToMove.length === 0) {
+          return of({});
+        } else {
+          return this.store.dispatch(new AssignReportGroupMultiple(reportsToMove.map(r => r.id), this.groupMainId));
+        }
+      }),
+      tap(() => {
+        dialogRef.close();
+
+        // Show message
+        message = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupDone');
+        if (reportsToMove.length > 0) {
+          message = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupDoneWithMove', {count: reportsToMove.length});
+        }
+
+        this.snackBar.open(message, null, { duration: 3000 });
+
+        // Reset group editing
+        this.filterGroupId = this.groupMainId;
+        this.input.nativeElement.value = '';
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  // Reports create/edit
+
+  panelOpened(id) {
+    // When panel is opened manually, make sure that state.report.activeTab matches
+
+    // console.log("Panel opened: " + id);
+    this.store.dispatch(new SetActiveTab(id));
+  }
+
+  panelIsDisabled(panel) {
+    for (const prevPanel of this.panels) {
+      if (prevPanel.panelIsDisabled()) {
+        return true;
+      }
+
+      if (prevPanel === panel) {
+        break;
+      }
+    }
+    return false;
+  }
+
+  reportCreate() {
+    // Begin report creation by resetting the report/api states
+    this.store.dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
+    this.store.dispatch(new SetActiveTab('connectors'));
+
+    this.reportName = 'Unnamed';
+    this.pageState = 'reportEdit';
+    this.reportEditState = 'create';
+  }
+
+  reportEdit(report: ReportDefinitionModel) {
+    // Set name
+    this.reportName = report.name;
+
+    // Set connector
+    const connector = this.apiData.connectors.find(c => c.type === report.connector);
+
+    // Set date range
+    let start = this.pmaService.getDateFromString(report.dateRange.dateStart);
+    let end = this.pmaService.getDateFromString(report.dateRange.dateEnd);
+
+    if (report.dateRange.dateRangeName !== 'Custom') {
+      const dateRange = this.pmaService.getDateRange(report.dateRange.dateRangeName, start, report.dateRange.isIncludeToday);
+      start = dateRange.start;
+      end = dateRange.end;
+    }
+
+    // Begin report editing by clearing the report/api states
+    this.store.dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
+
+    // Load report
+    this.pageState = 'reportEdit';
+    this.isReportLoadingEdit = true;
+    this.reportEditState = 'edit';
+    this.reportEditId = report.id;
+    this.loaderDialog = this.dialog.open(MatSpinner, {disableClose: true});
+
+    this.store.dispatch(new SetConnectorAction(connector)).pipe(
+      switchMap(() => this.store.dispatch(new SetOrganizationAction(report.organizationId))),
+      switchMap(() => this.store.dispatch(new SetAccountAction(report.accountId))),
+      switchMap(() => this.store.dispatch(new SetDateRangeAction(
+        start,
+        end,
+        report.dateRange.isIncludeToday,
+        report.dateRange.dateRangeName))),
+      switchMap(() => this.store.dispatch(new SetConfigAction(report.config))),
+      switchMap(() => this.store.dispatch(new SetFieldsAction(report.fields))),
+      switchMap(() => this.store.dispatch(new SetFiltersAction(report.filters))),
+      switchMap(() => this.store.dispatch(new SetOptionsAction(
+        report.options.limit,
+        report.options.orderBy,
+        report.options.descending,
+        report.options.showHeader,
+        report.options.showHeaderColumns,
+        report.options.showAllTimeValues,
+        report.options.showNoData,
+        report.options.showGridLines)))
+    ).subscribe({
+      next: event => {
+        // console.log('Loading event: ', event);
+      },
+      error: error => {
+        // console.log('Loading error: ', error),
+        this.loaderDialog.close();
+
+        this.isReportLoadingEdit = false;
+        this.snackBar.open(error.message, 'Close', {verticalPosition: 'top'});
+      },
+      complete: () => {
+        // console.log('Loading complete');
+        this.loaderDialog.close();
+
+        this.isReportLoadingEdit = false;
+        this.store.dispatch(new SetActiveTab('fields'));
+      }
+    });
+  }
+
+  async reportCancel() {
+    this.pageState = 'reportList';
+  }
+
+  reportDelete(report: ReportDefinitionModel) {
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteConfirm', { name: report.name });
+
+    // Check for exports which are using the report
+    let message = '';
+    const exportsUsingReport = this.exports.filter(e => e.reportOrGroup === 'report' && e.report === report.id);
+    if (exportsUsingReport.length > 0) {
+      const translation = this.isDeleteExportsForReport ? 'reportDeleteConfirmExportsDelete' : 'reportDeleteConfirmExports';
+      message = this.transloco.translate(this.translationPathRoot + translation, { exportsCount: exportsUsingReport.length });
+    }
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveReport(report.id))),
+      switchMap(() => {
+        if (exportsUsingReport.length === 0) {
+          return of({});
+        } else {
+          return this.store.dispatch(new UpdateExportReportsDeleted(exportsUsingReport.map(e => e.id), this.isDeleteExportsForReport, 'report', report.name));
+        }
+      }),
+      tap(() => {
+        dialogRef.close();
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDeleteDone');
+        this.snackBar.open(messageNotify, null, { duration: 3000 });
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  async reportAddOrUpdate() {
+    // Get friendly report summary
+    const friendly = this.reportsService.getReportFriendly(
+      false, this.apiData, null, null,
+      this.report.connector,
+      this.report.organizationId,
+      this.report.accountId,
+      this.report.config,
+      this.report.fields,
+      this.report.options.orderBy,
+      this.report.filters);
+
+    // Get report
+    const report = {
+      groupId: this.groupMainId,
+      organizationId: this.organizationId,
+      userId: this.user.uid,
+      name: this.reportName,
+      connector: this.report.connector,
+      accountId: this.report.accountId,
+      dateRange: {
+        dateRangeName: this.report.dateRange.predefinedRangeName,
+        dateStart: toShortISO(this.report.dateRange.start),
+        dateEnd: toShortISO(this.report.dateRange.end),
+        isIncludeToday: this.report.dateRange.isIncludeToday
+      },
+      config: this.report.config,
+      fields: this.report.fields,
+      filters: this.report.filters,
+      options: this.report.options,
+      friendly: JSON.stringify(friendly),
+      logs: [],
+      status: 'active'
+    } as Report;
+
+    // Add or update the report
+    // console.log('Add or update report:', report);
+    let message;
+
+    if (this.reportEditState === 'create') {
+      this.store.dispatch(new AddReport(this.organizationId, report));
+      message = this.transloco.translate(this.translationPathRoot + 'reportAdded');
+    } else {
+      this.store.dispatch(new UpdateReport(this.reportEditId, report));
+      message = this.transloco.translate(this.translationPathRoot + 'reportUpdated');
+    }
+
+    this.snackBar.open(message, null, { duration: 3000 });
+    this.pageState = 'reportList';
+  }
+
+  reportDuplicate(report: ReportDefinitionModel) {
+    const reportCopy = omit(Object.assign({}, report), ['organizationId', 'groupName', 'ownerEmail', 'ownerDisplayName', 'ownerPhotoURL']);
+    reportCopy.name = 'Copy of ' + reportCopy.name;
+
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDuplicateConfirm', { name: report.name });
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new AddReport(this.organizationId, reportCopy))),
+      tap(() => {
+        dialogRef.close();
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDuplicateDone');
+        this.snackBar.open(messageNotify, null, { duration: 3000 });
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  async reportRefresh(report: ReportDefinitionModel) {
+    // Refresh the report, first updating the report date range
+    if (report.dateRange.dateRangeName !== 'Custom') {
+      const start = this.pmaService.getDateFromString(report.dateRange.dateStart);
+      const dateRange = this.pmaService.getDateRange(report.dateRange.dateRangeName, start, report.dateRange.isIncludeToday);
+      report.dateRange = Object.assign({}, report.dateRange);
+      report.dateRange.dateStart = toShortISO(dateRange.start);
+      report.dateRange.dateEnd = toShortISO(dateRange.end);
+
+      this.store.dispatch(new UpdateReportDateRange(report.id, report.dateRange));
+    }
+
+    this.pageState = 'reportRefresh';
+    this.requestState = 'requestStarted';
+    this.reportCsvName = report.name;
+
+    // Get report data
+    const result = await this.pmaService.addReportData(
+      report.id,
+      '', // sheet
+      '', // cell
+      report.options.showHeader,
+      report.connector,
+      report.connector === 'facebook_instagram_ads' ? 'facebook_ads' : report.connector, // connectorApiType is not in PMA config sheet
+      report.organizationId,
+      report.accountId,
+      report.config,
+      report.fields,
+      [], // field names used with templates
+      report.filters,
+      {
+        start: report.dateRange.dateStart,
+        end: report.dateRange.dateEnd,
+        predefinedRangeName: report.dateRange.dateRangeName,
+        isIncludeToday: report.dateRange.isIncludeToday
+      },
+      {
+        limit: report.options.limit,
+        orderBy: report.options.orderBy,
+        descending: report.options.descending,
+        showHeader: report.options.showHeader,
+        showHeaderColumns: report.options.showHeaderColumns,
+        showAllTimeValues: report.options.showAllTimeValues,
+        showGridLines: report.options.showGridLines,
+        showNoData: report.options.showNoData
+      },
+      true);
+
+    // Log exeuction
+    this.store.dispatch(new LogReportExecution(
+      result.reportId,
+      'dataExplorer',
+      null, // exportId
+      result.executionId ? result.executionId : '',
+      result.isError ? result.message : '',
+      result.isError));
+
+    const reportDataResponse = result as ReportDataResponse;
+
+    if (reportDataResponse.isError) {
+      this.requestState = 'requestError';
+      this.requestErrorMessage = reportDataResponse.message;
+    } else {
+      this.requestState = 'requestData';
+      if (reportDataResponse.reportData) {
+        this.reportData = reportDataResponse.reportData;
+        this.prepareData(report);
+      }
+    }
+  }
+
+  reportRefreshClose() {
+    this.pageState = 'reportList';
+  }
+
+  private handleError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
+  }
+
+  reportPreviewShow(report: ReportDefinitionModel) {
+    // Prepare report preview
+    this.reportPreview = report as ReportPreview;
+
+    try {
+      report.friendly = report.friendly.replace(/\\"/g, '"').replace(/"{/g, '{').replace(/}"/g, '}');
+      const friendly = JSON.parse(report.friendly);
+      // console.log('Report friendly:', friendly);
+
+      this.reportPreview.connectorPreview = friendly.connector;
+      this.reportPreview.accountPreview = friendly.account;
+      this.reportPreview.accountConfigPreview = friendly.accountConfig;
+      this.reportPreview.fieldsPreviewMetric = friendly.fieldsMetric;
+      this.reportPreview.fieldsPreviewDimension = friendly.fieldsDimension;
+      this.reportPreview.fieldOrderBy = friendly.fieldOrderBy;
+      this.reportPreview.filtersPreview = friendly.filters;
+      // console.log('Report preivew:', this.reportPreview);
+    }
+    catch (e) {
+      console.log('Report preview error:', e);
+    }
+
+    this.pageState = 'reportPreview';
+  }
+
+  reportPreviewClose() {
+    this.pageState = 'reportList';
   }
 }

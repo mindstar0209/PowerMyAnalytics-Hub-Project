@@ -8,7 +8,7 @@ import {DateRange, ReportFilter, ReportOptions} from './report.types';
   providedIn: 'root'
 })
 export class PMAServiceHub extends PMAServiceMicrsoftExcel {
-  requestSource = 'google_sheets';
+  requestSource = 'hub';
   // iframeParentUrl = 'http://localhost:4200'; // TESTING
   iframeParentUrl = 'https://hub.powermyanalytics.com'; // PRODUCTION: Uncomment this
 
@@ -29,10 +29,13 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
   async addReportData(
     reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions) {
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
+    isReturnData: boolean) {
     // Post report data to parent window, letting parent know the request started
-    const requestInfo = {status: 'requestStart'};
-    window.parent.postMessage(JSON.stringify(requestInfo), this.iframeParentUrl);
+    if (!isReturnData) {
+      const requestInfo = {status: 'requestStart'};
+      window.parent.postMessage(JSON.stringify(requestInfo), this.iframeParentUrl);
+    }
 
     // Get report data
     const stringDateRange = {
@@ -56,9 +59,13 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
         reportName
       };
 
-      // Let parent window know the request failed
-      window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
       console.log('Response with error:', errorInfo);
+
+      // Let parent window know the request failed
+      if (!isReturnData) {
+        window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
+      }
+
       return errorInfo;
     } else if (response.isError) {
       const errorInfo = {
@@ -68,9 +75,13 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
         reportName
       };
 
-      // Let parent window know the request failed
-      window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
       console.log('Response with error:', errorInfo);
+
+      // Let parent window know the request failed
+      if (!isReturnData) {
+        window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
+      }
+
       return errorInfo;
     }
 
@@ -117,7 +128,12 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     // Fill in gaps in the data (if possible)
 
     if (options.showAllTimeValues) {
-      message = this.addReportDataGaps(schema, data, options, stringDateRange);
+      const results = this.addReportDataGaps(schema, data, options, stringDateRange);
+      message = results.message;
+
+      if (message === '') {
+        data = results.dataAmended;
+      }
     }
 
     // Format dates
@@ -146,6 +162,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
                   }
                   break;
                 case 'YEAR_WEEK':
+                  dateFormatted = dateFormatted.toString();
                   if (dateFormatted.length === 6) {
                     dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
                   }
@@ -207,7 +224,6 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     const endText = dateRange.end instanceof Date ? this.getStringFromDate(dateRange.end) : dateRange.end;
     const header = 'Report between ' + startText + ' and ' + endText;
 
-    // Post report data to parent window
     const reportData = {
       status: 'requestData',
       header, // isAddHeader ? header : '',
@@ -215,17 +231,21 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
       data
     };
 
-    const postData = JSON.stringify(reportData);
-    // console.log("Send report data to parent:", postData);
-    window.parent.postMessage(postData, this.iframeParentUrl);
+    // Post report data to parent window
+    if (!isReturnData) {
+      const postData = JSON.stringify(reportData);
+      // console.log("Send report data to parent:", postData);
+      window.parent.postMessage(postData, this.iframeParentUrl);
+    }
 
-    // Return response for success
+    // Return response for success (optionally with the report data)
     const responseInfo = {
       isError: false,
       message,
       reportId,
       reportName,
-      executionId: response.executionId ? response.executionId : ''
+      executionId: response.executionId ? response.executionId : '',
+      reportData: isReturnData ? reportData : {}
     };
 
     return responseInfo;

@@ -1,0 +1,90 @@
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Name:</span>
+  <span class="preview-attribute-value-bold">{{ preview.name }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Connector:</span>
+  <span class="preview-attribute-value">{{ preview.connectorPreview }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Account:</span>
+  <span class="preview-attribute-value">{{ preview.accountPreview }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Account Configuration:</span>
+  <span class="preview-attribute-value">{{ preview.accountConfigPreview }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Date Range Name:</span>
+  <span class="preview-attribute-value">{{ preview.dateRange.dateRangeName }}</span>
+</div>
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Date Range:</span>
+  <div>
+    <div><span class="preview-attribute-value">{{ preview.dateRange.dateStart }}&nbsp;to</span></div>
+    <div><span class="preview-attribute-value">{{ preview.dateRange.dateEnd }}</span></div>
+    <br/>
+  </div>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Date Range Includes Today:</span>
+  <span class="preview-attribute-value">{{ getBooleanFriendly(preview.dateRange.isIncludeToday) }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Fields (dimensions):</span>
+  <div>
+    <div *ngFor="let field of preview.fieldsPreviewDimension; index as i; last as isLast">
+      <span class="preview-attribute-value preview-block">{{ field }}</span>
+      <br *ngIf="isLast"/>
+    </div>
+  </div>
+</div>
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Fields (metrics):</span>
+  <div>
+    <div *ngFor="let field of preview.fieldsPreviewMetric; index as i; last as isLast">
+      <span class="preview-attribute-value preview-block">{{ field }}</span>
+      <br *ngIf="isLast"/>
+    </div>
+  </div>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+<span class="preview-attribute-name">Filters:</span>
+<div>
+  <span class="preview-attribute-value preview-block">{{ preview.filtersPreview }}</span>
+  <br/>
+</div>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Order By:</span>
+  <span class="preview-attribute-value">{{ preview.fieldOrderBy }}&nbsp;{{ preview.fieldOrderBy }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Limit:</span>
+  <span class="preview-attribute-value">{{ preview.options.limit }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Show Report Header:</span>
+  <span class="preview-attribute-value">{{ getBooleanFriendly(preview.options.showHeader) }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+<span class="preview-attribute-name">Show Column Headers:</span>
+<span class="preview-attribute-value">{{ getBooleanFriendly(preview.options.showHeaderColumns) }}</span>
+</div>
+
+<div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
+  <span class="preview-attribute-name">Show All Time:</span>
+  <span class="preview-attribute-value">{{ getBooleanFriendly(preview.options.showAllTimeValues) }}</span>
+</div>

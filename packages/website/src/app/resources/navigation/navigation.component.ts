@@ -50,4 +50,21 @@ export class NavigationComponent extends BaseComponent implements OnInit {
     // Show navigation for specific menu group
     this.navGroup = menuGroups.find(g => g.groupTitleKey === this.navGroupKey);
   }
+
+  getRoute(navGroup: any, groupItem: any): string[] {
+    if (navGroup.groupRouteIsOrganization) {
+      if (groupItem.route === 'exports') {
+        // Handle exports routes explicitly because they include an extra level in the route
+        if (groupItem.textKey === 'bigQuery') {
+          return ['/organizations', this.organizationId, navGroup.groupRoute, groupItem.route, 'google_bigquery'];
+        } else if (groupItem.textKey === 'ftp') {
+          return ['/organizations', this.organizationId, navGroup.groupRoute, groupItem.route, 'ftp'];
+        }
+      } else {
+        return ['/organizations', this.organizationId, navGroup.groupRoute, groupItem.route];
+      }
+    } else {
+      return ['/' + navGroup.groupRoute, groupItem.route];
+    }
+  }
 }

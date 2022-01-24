@@ -13,9 +13,10 @@
   </div>
   <br/>
 
-  <mat-form-field>
+  <!-- No need to show show organization selector in hub platform -->
+  <mat-form-field [class.hidden]="isSkipOrganizationSelect">
     <mat-label>Power My Analytics Hub</mat-label>
-    <mat-select [(ngModel)]="organizationId" (selectionChange)="setOrganization($event.value)">
+    <mat-select [(ngModel)]="organizationId" (selectionChange)="setOrganization($event.value)" class="select-font-md">
       <mat-option *ngFor="let org of organizations" [value]="org.id">{{org.name}}</mat-option>
     </mat-select>
   </mat-form-field>
@@ -23,9 +24,7 @@
   <ng-container *ngIf="accounts$ | async as accounts; else fakeSelect">
     <mat-form-field>
       <mat-label>Account</mat-label>
-      <mat-select [(ngModel)]="accountId" (selectionChange)="setAccount($event.value)" [disabled]="!organizationId"
-                  style="font-size: 12px !important;">
-
+      <mat-select [(ngModel)]="accountId" (selectionChange)="setAccount($event.value)" [disabled]="!organizationId" class="select-font-sm">
         <mat-option *ngFor="let account of accountsSorted"
                     [value]="account.id"
                     matTooltip="{{accountLabel(account)}}">{{accountLabel(account)}}</mat-option>

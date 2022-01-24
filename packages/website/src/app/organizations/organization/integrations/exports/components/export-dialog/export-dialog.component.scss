@@ -1,0 +1,60 @@
+@import "variables";
+
+:host {
+  width: auto !important;
+}
+
+#header {
+  width: 100%;
+  margin: 0px 20px 20px 20px;
+}
+
+#footer {
+  width: 100%;
+  margin: 10px 20px 0px 20px;
+}
+
+#form {
+  width: 100%;
+}
+
+.submit-button:not(.mat-button-disabled) {
+  color: rgb(0, 0, 0, .5) !important;
+  background-color: mat-color($app-primary, 500);
+}
+
+mat-form-field {
+  display: block;
+  width: 100%;
+}
+
+.option-bold {
+  font-weight: bold;
+}
+
+.field-smaller {
+  width: 80% !important;
+}
+
+.form-margin-top {
+  margin-top: 16px;
+}
+
+.stepper-button {
+  margin-right: 24px;
+}
+
+.timezone-label {
+  font-weight: bold;
+}
+
+.connector-logo {
+  display: block;
+  height: 30px;
+  background-color: white;
+}
+
+.provider-title {
+  height: 30px;
+  margin: 0 8px 18px 16px;
+}

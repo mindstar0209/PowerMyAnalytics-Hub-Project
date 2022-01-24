@@ -6,7 +6,7 @@
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "strict": false,
-    "noImplicitReturns": true,
+    "noImplicitReturns": false,
     "noFallthroughCasesInSwitch": true,
     "sourceMap": true,
     "declaration": false,
@@ -20,10 +20,23 @@
       "es2018",
       "dom"
     ],
+    "types": [
+      "office-js"
+    ],
     "paths": {
-      "@shared/*": ["src/app/shared/*"],
-      "@core/*": ["src/app/core/*"],
-      "@store/*": ["src/app/core/store/*"]
+      "@shared/*": [
+        "src/app/shared/*"
+      ],
+      "@core/*": [
+        "src/app/core/*"
+      ],
+      "@store/*": [
+        "src/app/core/store/*"
+      ],
+      "@sheets": [
+        "sheets/sheets",
+        "sheets"
+      ]
     }
   },
   "angularCompilerOptions": {

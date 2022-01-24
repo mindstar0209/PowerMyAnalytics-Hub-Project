@@ -1,24 +1,24 @@
 <!-- Filters behavior -->
 
-<div class="layout_flex_row layout_flex_align_items_top">
-  <mat-form-field style="width: 110px">
+<div class="layout_flex_row_start layout_flex_align_items_top">
+  <mat-form-field class="fiilter-include">
     <mat-label>Method</mat-label>
     <mat-select [(ngModel)]="behaviorIncludeExclude" (selectionChange)="setIncludeExclude($event.value)">
       <mat-option *ngFor="let filterInclude of filtersInclude" [value]="filterInclude.value">{{filterInclude.name}}</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-icon class="color-gray font-16"
+  <mat-icon class="color-gray help-icon"
             matTooltip="Choose whether to include or exclude data that matches the filter conditions." matTooltipPosition="right">help
   </mat-icon>
 
   <div class="layout_spacer"></div>
-  <mat-form-field style="width: 60px">
+  <mat-form-field class="fiilter-andor">
     <mat-label>And / Or</mat-label>
     <mat-select [(ngModel)]="behaviorAndOr" (selectionChange)="setAndOr($event.value)">
       <mat-option *ngFor="let filterAndOr of filtersAndOr" [value]="filterAndOr.value">{{filterAndOr.name}}</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-icon class="color-gray font-16"
+  <mat-icon class="color-gray help-icon"
             matTooltip="Choose whether all filter conditions must be met (AND), or whether any condition must be met (OR)." matTooltipPosition="right">help
   </mat-icon>
 </div>
@@ -73,7 +73,7 @@
     <!-- Condition field -->
     <mat-form-field>
       <mat-chip-list #chipList aria-label="Field Selection">
-        <mat-chip style="font-size: 11px;"
+        <mat-chip class="select-font-xs"
                   *ngFor="let field of filtersFieldSelected"
                   [removable]="true"
                   (removed)="removeFieldSelected(field)" selected
@@ -91,7 +91,7 @@
       </mat-chip-list>
 
       <mat-autocomplete #auto="matAutocomplete" (optionSelected)="addField($event)">
-        <mat-option style="font-size: 12px; height: 30px"
+        <mat-option class="select-font-sm"
                     *ngFor="let fieldOption of getFieldsMatchingSearch()"
                     matTooltip="{{fieldOption.label}} &#13;&#13; {{fieldOption.description}}"
                     [value]="fieldOption.name">{{fieldOption.label}}</mat-option>

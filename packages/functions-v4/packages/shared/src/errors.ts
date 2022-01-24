@@ -89,3 +89,14 @@ export class NotImplementedError extends UnrecoverableError {
     super('Function is not implemented!');
   }
 }
+
+export class ExportError extends Error {
+  messages: string[]; // Multiple messages for multiple exported reports
+
+  constructor(errors: string[]) {
+    const message = 'The export had ' + errors.length.toString() + ' errors';
+    super(message);
+
+    this.messages = errors;
+  }
+}

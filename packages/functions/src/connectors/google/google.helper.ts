@@ -36,6 +36,15 @@ export class GoogleAPIClient {
           method
         });
         break;
+      case 'DELETE':
+        res = await fetch(url, {
+          headers: {
+            'authorization': 'Bearer ' + token.access_token,
+            'content-type': 'application/json'
+          },
+          method
+        });
+        break;
       default:
         throw new Error('Must supply type');
     }

@@ -45,7 +45,7 @@ describe('DataStudioTemplateTester', () => {
 
     expect(uploadSpy).toHaveBeenCalledTimes(1);
     const [path, buffer]: [string, Buffer] = uploadSpy.mock.calls[0];
-    expect(path).toEqual(`screenshots/${template.templateId}/1.Working.png`);
+    expect(path).toEqual(`screenshots/${template.templateId}/1. Working.png`);
     (expect(buffer) as any).toMatchImageSnapshot({failureThreshold: 1, failureThresholdType: 'percent'});
 
     await expectNoPages();

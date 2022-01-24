@@ -2,7 +2,7 @@
   "name": "@pma-functions/templates",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest",
+    "test": "jest --coverage --watchAll",
     "build": "tsc --build tsconfig.json"
   },
   "main": "lib/src/index.js",

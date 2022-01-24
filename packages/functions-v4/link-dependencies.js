@@ -61,7 +61,7 @@ function link(path, packages) {
     }
 
     fs.writeFileSync(path + '/tsconfig.json', JSON.stringify(_tsconfig, null, 2));
-    fs.writeFileSync(path + '/package.json', JSON.stringify(_package, null, 2));
+    fs.writeFileSync(path + '/package.json', JSON.stringify(_package, null, 2) + '\n');
 }
 
 console.log(command === 'link' ? 'Linking Dependencies' : 'Unlinking Dependencies');

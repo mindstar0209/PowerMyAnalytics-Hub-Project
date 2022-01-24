@@ -5,6 +5,7 @@
     "lint": "eslint packages --fix",
     "build": "tsc --build tsconfig.json && tsc-alias -p tsconfig.json",
     "build:watch": "tsc -b --watch & tsc-alias -w",
+    "playground": "node lib/functions-v4/src/playground.js",
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore",
     "serve:functions": "firebase --project=power-my-analytics serve --only functions --debug",

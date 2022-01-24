@@ -103,6 +103,8 @@ export abstract class Scheduler {
   }
 
   async wrapRun(task: Task, taskRef: Reference) {
+    console.log('Running', task);
+
     const snapshot = await this.getTaskEntity(task);
 
     const dates = task.dates ?? {start: null, end: null};
@@ -126,6 +128,7 @@ export abstract class Scheduler {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks);
+      // TODO update tracker 1 down
       await taskRef.update({state: 'done'});
     } catch (e) {
       console.error(e);
@@ -139,6 +142,8 @@ export abstract class Scheduler {
   }
 
   async wrapFailed(task: Task, taskRef: Reference) {
+    console.log('Failed', task);
+
     const counter = (task.failed || 0) + 1;
     if (counter >= 3) {
       await this.updateTaskJob(task, {
@@ -155,6 +160,7 @@ export abstract class Scheduler {
     return taskRef.update({
       state: null,
       lastError: null,
+      time: null,
       errors,
       failed: counter
     });
@@ -169,12 +175,15 @@ export abstract class Scheduler {
     return jobLogEntry.update(update);
   }
 
-  async wrapPostRun(task: Task) {
+  async wrapPostRun(task: Task, taskRef: Reference) {
+    console.log('Done', task);
+
     let tracker;
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
       const update = () => trackerRef.transaction(value => {
-        tracker = (!value || value === 0) ? null : value;
+        value--;
+        tracker = (!value || value <= 0) ? null : value;
         return tracker;
       });
       await retry(update);
@@ -189,9 +198,8 @@ export abstract class Scheduler {
     if (!tracker && tasks.length === 0) {
       await this.updateTaskJob(task, {finishDate: mysqlDate(new Date())});
     }
-
+    await taskRef.remove();
     return this.createTasks(tasks);
-
   }
 
   async stateUpdate(change: Change<DataSnapshot>, context: EventContext) {
@@ -213,7 +221,7 @@ export abstract class Scheduler {
       case 'failed':
         return this.wrapFailed(task, taskRef);
       case 'done':
-        return this.wrapPostRun(task);
+        return this.wrapPostRun(task, taskRef);
       default:
         throw new Error('unknown state');
     }
@@ -373,6 +381,7 @@ export abstract class Scheduler {
     // Handle running tasks and timeouts
     for (const [k, task] of runningTasks) {
       if (Date.now() - task.time > 10 * 60 * 1000) {
+        console.log('Task', k, 'Timed out');
         update[`${k}/state`] = 'failed';
         update[`${k}/lastError`] = 'Timeout';
 
@@ -438,7 +447,7 @@ export abstract class Scheduler {
     return {
       periodicJobs: functions.runWith(opts).pubsub.schedule(this.schedule).onRun(() => this.addPeriodicJobs()),
       manageQueue: functions.runWith({maxInstances: 1}).pubsub.schedule('* * * * *').onRun(() => this.manageQueue()),
-      stateUpdate: functions.runWith(opts).database.ref(queuePath + '/{taskId}/state').onUpdate(this.stateUpdate.bind(this)),
+      stateUpdate: functions.runWith(opts).database.ref(queuePath + '/{taskId}/state').onWrite(this.stateUpdate.bind(this)),
     };
   }
 }

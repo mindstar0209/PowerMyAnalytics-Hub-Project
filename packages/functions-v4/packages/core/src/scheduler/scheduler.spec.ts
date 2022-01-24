@@ -1,6 +1,7 @@
 import {QueueEmptyError, Scheduler, Task} from './scheduler';
 import firebase from 'firebase/compat';
 import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
+import {v4 as uuid} from 'uuid';
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 
 
@@ -79,7 +80,7 @@ describe('Scheduler', () => {
   });
 
   const createTask = async (scheduler: Scheduler, props = {}): Promise<[string, Task]> => {
-    const task: Task = {refId: '123', dates: MOCK_DATES, ...props} as any;
+    const task: Task = {refId: '123', tracker: uuid(), dates: MOCK_DATES, ...props} as any;
     await scheduler.createTasks([task]);
 
     const snapshot: any = await scheduler.queueRef.get();
@@ -137,6 +138,34 @@ describe('Scheduler', () => {
     expect(t2.state).toEqual('done');
   });
 
+  it('Finished "postRun" task should have tracker not existing', async () => {
+    const scheduler = new MockSchedulerBase();
+    const [taskId, t] = await createTask(scheduler, {state: 'done'});
+
+    const trackerRef = scheduler.trackerRef.child(t.tracker as string);
+    const trackerSnap1 = await trackerRef.get();
+    expect(trackerSnap1.val()).toEqual(1);
+
+    const spy = jest.spyOn(scheduler, 'wrapPostRun');
+    await stateUpdate(scheduler, taskId, t);
+    expect(spy).toHaveBeenCalled();
+
+    const trackerSnap2 = await trackerRef.get();
+    expect(trackerSnap2.exists()).toEqual(false);
+  });
+
+  it('"done" task should be removed', async () => {
+    const scheduler = new MockSchedulerBase();
+    const [taskId, t] = await createTask(scheduler, {state: 'done'});
+
+    const spy = jest.spyOn(scheduler, 'wrapPostRun');
+    await stateUpdate(scheduler, taskId, t);
+    expect(spy).toHaveBeenCalled();
+
+    const queueSnapshot2 = await scheduler.queueRef.get();
+    expect(queueSnapshot2.exists()).toBeFalsy();
+  });
+
   it('"failed" task (1st time) should update failed counter and move to queue', async () => {
     const scheduler = new MockSchedulerBase();
     const [taskId, t] = await createTask(scheduler, {state: 'failed', lastError: 'last error'});
@@ -147,6 +176,8 @@ describe('Scheduler', () => {
 
     const queueSnapshot2 = await scheduler.queueRef.get();
     const [t2] = Object.values(queueSnapshot2.val()) as Task[];
+
+    console.log('task', t2);
 
     expect(t2.state).toEqual(undefined);
     expect(t2.lastError).toEqual(undefined);

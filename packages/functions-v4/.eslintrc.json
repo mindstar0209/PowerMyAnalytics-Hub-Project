@@ -19,6 +19,7 @@
   "ignorePatterns": [
     "src/playground.ts",
     "**/*.spec.ts",
+    "**/*.d.ts",
     "**/*.js",
     "**/lib/*",
     "packages/connectors/**/*"

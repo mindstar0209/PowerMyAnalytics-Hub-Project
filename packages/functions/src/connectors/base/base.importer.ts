@@ -10,13 +10,16 @@ import {exportsService} from '../../services';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import * as admin from 'firebase-admin';
 import {firestore} from 'firebase-admin';
-import {ServerError, UnrecoverableError} from '../../utils/errors/errors';
+import {ExportError, UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {functionsURL} from '../../firebase';
 import fetch from 'node-fetch';
 import {OrganizationDocument} from '../../../../shared/types/organization/organization.document';
 import {UserDocument} from '../../../../shared/types/user';
 import DocumentReference = firestore.DocumentReference;
+import {LogsService} from '../../services/logs/logs.service';
+import {ExportDocument} from '../../../../shared/types/exports';
+import {AdminDocumentReference} from '../../../../shared/types/document-reference';
 
 export type DataImporterTypes = 'imports';
 
@@ -82,7 +85,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     });
   }
 
-  abstract exportReports(account: T, exportData: any, reports: Dictionary<Promise<Response>>): Promise<void>;
+  abstract exportReports(account: T, exportData: any, reportsData: Dictionary<{report: any, request: Promise<Response>}>): Promise<void>;
 
   async organizationAccessToken(organizationRef: DocumentReference): Promise<string> {
     const organizationSnap = await organizationRef.get();
@@ -109,46 +112,64 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
       throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
 
-    const exportData = snapshot.data() as any; // TODO replace any with export document
+    // Get export
+    const exportData = snapshot.data() as ExportDocument;
     exportData.id = snapshot.id;
+    console.log('Export destination:', exportData.id, exportData.destination);
+
     const accountSnapshot = await exportData.destinationAccount.get();
     if (!accountSnapshot.exists) {
       throw new Error('Destination account does not exist');
     }
     const account = await this.provider.getAccount(accountSnapshot);
-
     const accessToken = await this.organizationAccessToken(exportData.organization);
+    console.log('Export account:', account.id, account.name);
 
-    const reports = [];
+    // Get reports to export
+    let reports: AdminDocumentReference[] = [];
     if (exportData.reportOrGroup === 'report') {
       reports.push(exportData.report);
-    } else {
-      throw new ServerError('Missing report group export behavior');
+    } else if (exportData.reportOrGroup === 'group') {
+      reports = await exportsService.getReportGroup(exportData.report.id);
     }
 
-    const reportRequests: Dictionary<Promise<Response>> = {};
+    const reportsData: Dictionary<{report: any, request: Promise<Response>}> = {};
     await Promise.all(reports.map(async r => {
       const snap = await r.get();
       if (!snap.exists) {
         throw new Error('Trying to export a non-existing report');
       }
 
-      reportRequests[r.id] = this.getReport(snap.data(), accessToken) as any;
+      const request = this.getReport(snap.data(), accessToken) as any;
+      reportsData[r.id] = {report: snap.data(), request};
     }));
 
-
-    await this.exportReports(account, exportData, reportRequests);
-
+    try {
+      await this.exportReports(account, exportData, reportsData);
+    } catch(e) {
+      if (e instanceof ExportError) {
+        // Log export errors
+        console.log('Export errors:', e.messages);
+        await Promise.all(e.messages.map(async error => {
+          return LogsService.log(snapshot.ref, 'exports.errorExecution', {error});
+        }));
+      } else {
+        console.log(e);
+        throw e;
+      }
+    }
+    
     return [];
   }
 
   async getTasks(timeOffset: number | null, organizations: Set<string>): Promise<InitialTask[]> {
     const now = new Date();
+    now.setMinutes(0);
 
     const almostNow = new Date();
     almostNow.setMinutes(-1); // Last hour at 59 minutes
 
-    let exports = await exportsService.listByDestination(this.type) as any[];  // TODO replace any with export document
+    let exports = await exportsService.listByDestination(this.type) as ExportDocument[];
     console.log('Got all exports', currentTotalMemory(), exports.length);
 
     // Filter exports to active organizations

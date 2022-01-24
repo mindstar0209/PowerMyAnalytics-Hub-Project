@@ -5,7 +5,7 @@ import {Observable} from 'rxjs';
 import {PMAService} from '../../services/pma.service.interface';
 import {ReportsService} from '../../services/reports.service.interface';
 import {APIDataModel} from '../api-data/api-data.state';
-import {ReportModel} from '../reports/reports.state';
+import {ReportModel} from '../report/report.state';
 import {Report} from '../../services/report.types';
 import {AddTemplateReports, GetTemplateInfo, SetTemplateApiDataAccountAction, SetTemplateApiDataConfigAction, SetTemplateClear, SetTemplateCompletedDateRange, SetTemplateCompletedFilters, SetTemplateConnectorsAction, SetTemplateDeleteExisting, SetTemplateEditing, SetTemplateNextConnector, SetTemplateReports, SetTemplateSkipConnector, SetTemplateStarted} from './template.actions';
 import {SetReportSkipped} from '../report/report.actions';
@@ -315,7 +315,7 @@ export class TemplateState {
       if (this.debugTemplate) {
         console.log('Templates in state:', templates);
       }
-    }, 2000);
+    }, 3000);
   }
 
   // Template start, stop, next
@@ -405,10 +405,11 @@ export class TemplateState {
   }
 
   @Action(SetTemplateEditing)
-  async setTemplateEditing({patchState}: StateContext<TemplateStateModel>, {isEditingToggle}: SetTemplateEditing) {
+  async setTemplateEditing({patchState}: StateContext<TemplateStateModel>, {isEditingToggle, templateId}: SetTemplateEditing) {
     if (isEditingToggle) {
       patchState({
         action: 'edit',
+        templateId: templateId,
         isCreated: false
       });
     } else {
@@ -856,7 +857,9 @@ export class TemplateState {
             descending: true,
             showHeader: false,
             showHeaderColumns: true,
-            showAllTimeValues: true
+            showAllTimeValues: true,
+            showNoData: true,
+            showGridLines: true
           };
 
           // Create the sheet if necessary
@@ -889,7 +892,7 @@ export class TemplateState {
           const result = await this.pmaService.addReportData(
             reportId, sheetName, cellName, options.showHeader,
             report.connector.type, report.connector.apiType, report.organizationId, report.accountId, report.config,
-            fields, fieldNames, filters, dateRange, options);
+            fields, fieldNames, filters, dateRange, options, false);
 
           // console.log('Added report:', result);
           // Add report to config sheet, including friendly attributes

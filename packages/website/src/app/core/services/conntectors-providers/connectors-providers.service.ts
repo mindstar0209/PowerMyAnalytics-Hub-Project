@@ -6,11 +6,19 @@ import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connecto
 import {first, map} from 'rxjs/operators';
 import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/connector-provider';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import firebase from 'firebase/app';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {toShortISO} from '@pma/shared/utils/date/date';
+
+import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import {Store} from '@ngxs/store';
+import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@core/store/providers/providers.actions';
+import {ProviderCredentialsDialogComponent} from '@shared/components/provider-credentials-dialog/provider-credentials-dialog.component';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {TranslocoService} from '@ngneat/transloco';
+import {MatDialog} from '@angular/material/dialog';
 
 @Injectable({
   providedIn: 'root'
@@ -19,7 +27,10 @@ export class ConnectorsProvidersService extends BaseService {
 
   constructor(private http: HttpClient,
               private transformer: ConnectorsProviderPipe,
-              private organizations: OrganizationsService) {
+              private organizations: OrganizationsService,
+              private store: Store,
+              private dialog: MatDialog,
+              private transloco: TranslocoService) {
     super();
   }
 
@@ -84,5 +95,72 @@ export class ConnectorsProvidersService extends BaseService {
 
     console.log('Connector usage update:', organizationId, updateObj);
     return this.organizations.update(organizationId, updateObj);
+  }
+
+  async addAccount(providerType: string) {
+    const organizationId = this.store.snapshot().organizations.selectedId;
+    const provider = this.store.snapshot().connectorsProviders.entities[providerType];
+
+    const userGrantAction = (extra?: Dictionary) => {
+      this.store.dispatch(new OpenOAuthWindow(providerType, organizationId, extra));
+    };
+
+    const clientCredentialsAction = (callback?: CallableFunction) => {
+      this.store.dispatch(new FetchProviderCredentialsFields(providerType));
+
+      const dialogRef = this.dialog.open(ProviderCredentialsDialogComponent, {
+        data: {
+          type: providerType,
+          callback
+        },
+        panelClass: ['main-dialog']
+      });
+    };
+
+    switch (provider.oAuthType) {
+      case OAUTH_TYPES.USER_GRANT:
+        userGrantAction();
+        break;
+      case OAUTH_TYPES.CLIENT_CREDENTIALS:
+        clientCredentialsAction();
+        break;
+      case OAUTH_TYPES.TWO_STEP:
+        clientCredentialsAction((form: Dictionary) => {
+          userGrantAction(form);
+        });
+        break;
+      case OAUTH_TYPES.GRANT_OR_CREDENTIALS:
+        const t = 'organizations.organization.providers.dialogs.selectAuth';
+        const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+          data: {
+            title: this.transloco.translate(t + '.title'),
+            actions: [
+              {
+                primary: false,
+                value: 'USER_GRANT',
+                title: this.transloco.translate(t + '.actions.userGrant', {title: providerType}),
+                callback: () => {
+                  dialogRef.close();
+                  userGrantAction();
+                }
+              },
+              {
+                primary: false,
+                value: 'CLIENT_CREDENTIALS',
+                title: this.transloco.translate(t + '.actions.clientCredentials'),
+                callback: () => {
+                  dialogRef.close();
+                  clientCredentialsAction();
+                }
+              }
+            ]
+          },
+        });
+
+        break;
+
+      default:
+        throw new Error('Unknown oAuthType');
+    }
   }
 }

@@ -11,14 +11,17 @@ import {NgxsReduxDevtoolsPluginModule} from '@ngxs/devtools-plugin';
 import {AppComponent} from './app.component';
 import {DataExplorerModule} from './data-explorer.module';
 
+import {APIDataState} from './store/api-data/api-data.state';
+import {ReportState, SubTitlesState} from './store/report/report.state';
+import {TemplateState} from './store/template/template.state';
+
 @NgModule({
   declarations: [],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
     DataExplorerModule,
-
-    NgxsModule.forRoot([], ngxsConfig),
+    NgxsModule.forRoot([APIDataState, ReportState, SubTitlesState, TemplateState], ngxsConfig),
     NgxsReduxDevtoolsPluginModule.forRoot(),
     NgxsLoggerPluginModule.forRoot({
       disabled: environment.production || true

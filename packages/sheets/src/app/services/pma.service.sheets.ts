@@ -108,7 +108,7 @@ export class PMAServiceGoogleSheets extends PMAService {
   async addReportData(
     reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions) {
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions, isReturnData: boolean) {
 
     const stringDateRange = {
       start: dateRange.start instanceof Date ? this.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
@@ -166,5 +166,17 @@ export class PMAServiceGoogleSheets extends PMAService {
 
   async bugReport(endpoint: string, token: string, ticketData: any): Promise<any> {
     return this.scriptRunner.bugReport(endpoint, token, ticketData);
+  }
+
+  // Alert
+
+  async showAlert(message: string, snackbarCloseButton: boolean, snackbarPosition: string, snackbarDuration: number, snackbarClass: string = '', linkLabel: string = '') {
+    // Show alert using snackbar, or else with a dialog when the message contains a hyperlink
+    // If there are multiple messages separated by newlines, then still use the snackbar for now
+    if (message.indexOf('http') > -1 && message.indexOf('\n') === -1) {
+      return this.scriptRunner.showAlertWithLink(message, linkLabel);
+    } else {
+      return super.showAlert(message, snackbarCloseButton, snackbarPosition, snackbarDuration, snackbarClass, linkLabel);
+    }
   }
 }

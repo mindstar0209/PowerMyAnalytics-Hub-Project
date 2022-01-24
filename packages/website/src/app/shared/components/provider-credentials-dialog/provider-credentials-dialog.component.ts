@@ -6,8 +6,13 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {AddProviderCredentialsAccount} from '@store/providers/providers.actions';
 import {Observable} from 'rxjs';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {ProviderDialogData} from '../provider-dialog/provider-dialog.component';
 import {takeUntil, tap} from 'rxjs/operators';
+import {ProviderType} from '@pma/shared/types/connector-provider';
+
+export interface ProviderDialogData {
+  type: ProviderType;
+  callback?: CallableFunction;
+}
 
 @Component({
   selector: 'app-provider-credentials-dialog',

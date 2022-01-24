@@ -1,6 +1,8 @@
 <ng-container *transloco="let t; read: 'organizations.organization.providers'">
-  <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'layers'"></app-page-title>
-  <app-page-header [page]="'sourcesAdd'"></app-page-header>
+  <ng-container>
+    <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'layers'"></app-page-title>
+    <app-page-header [page]="'sourcesAdd'"></app-page-header>
+  </ng-container>
 
   <div class="container-vertical">
     <div *ngIf="providersState$ | async as providers">
@@ -11,8 +13,9 @@
         <div class="flex-row-start flex-row-align-center">
           <span class="list-title color-info">{{ t('accountConnect') }}</span>
 
-          <!-- Google sign-in button shown temporarily during Oauth scopes review -->
+          <!-- Google sign-in button shown temporarily during Oauth scopes review
           <app-sign-in-with-google [queryParams]="{provider: 'google'}" [routerLink]=""></app-sign-in-with-google>
+          -->
         </div>
 
         <div class="flex-row-start flex-row-align-center">
@@ -32,7 +35,7 @@
       </div>
 
       <section id="providers-grid">
-        <div *ngFor="let provider of providersFilteredOmitGoogle" [queryParams]="{provider: provider.type}" [routerLink]=""
+        <div *ngFor="let provider of providersFiltered" [queryParams]="{provider: provider.type}" [routerLink]=""
              [class.provider-error]="provider.isError">
           <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
         </div>

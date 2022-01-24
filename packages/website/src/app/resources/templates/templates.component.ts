@@ -46,7 +46,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   // Filter on platform
   filterPlatform = 'all';
   filtersPlatform: any[] = [
-    {name: 'ALL', value: 'all'},
+    {name: '-- ALL --', value: 'all'},
     {name: 'Data Studio', value: 'dataStudio'},
     {name: 'Google Sheets', value: 'sheets'},
     {name: 'Google Sheets + Data Studio', value: 'sheetsDataStudio'},
@@ -56,7 +56,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   // Filter on category
   filterCategory = 'all';
   filtersCategory: any[] = [
-    {name: 'ALL', value: 'all'},
+    {name: '-- ALL --', value: 'all'},
     {name: 'Marketing - Advertising', value: 'marketing_advertising'},
     {name: 'Marketing - SEM', value: 'marketing_sem'},
     {name: 'Marketing - SEO', value: 'marketing_seo'},

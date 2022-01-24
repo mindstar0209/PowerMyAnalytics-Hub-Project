@@ -126,7 +126,10 @@ export class SheetsService {
           users: admin.firestore.FieldValue.arrayUnion(userId),
           organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
           updatedAt: new Date(),
-          accessedAt: new Date()
+          accessedAt: new Date(),
+          status: 'active',
+          statusCheck: new Date(),
+          templateId: templateId ? templateId : ''
         });
 
         // Log report create/update
@@ -145,17 +148,7 @@ export class SheetsService {
       case 'status':
         await docRef.update({
           status,
-          statusCheck: new Date(),
-          updatedAt: new Date(),
-        });
-        break;
-
-      case 'template':
-        await docRef.update({
-          template: {
-            templateId: templateId,
-            updatedAt: new Date()
-          }
+          statusCheck: new Date()
         });
         break;
     }

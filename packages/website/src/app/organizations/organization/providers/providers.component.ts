@@ -12,13 +12,14 @@ import {ConnectorProviderModel, ProviderType} from '@pma/shared/types/connector-
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {RedirectThirdParty} from '@store/auth/auth.actions';
 import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@store/providers/providers.actions';
-import {ProviderCredentialsDialogComponent} from './components/provider-credentials-dialog/provider-credentials-dialog.component';
+import {ProviderCredentialsDialogComponent} from '@shared/components/provider-credentials-dialog/provider-credentials-dialog.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {TranslocoService} from '@ngneat/transloco';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {ProviderAccountAddedComponent} from './components/provider-account-added/provider-account-added.component';
 import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
+import { ConnectorsProvidersService } from '@core/services/conntectors-providers/connectors-providers.service';
 
 @Component({
   selector: 'app-connectors',
@@ -43,7 +44,8 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
               private dialog: MatDialog,
               private snackBar: MatSnackBar,
               private store: Store,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              private providersService: ConnectorsProvidersService) {
     super();
   }
 
@@ -56,6 +58,8 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     combineLatest([this.organization$, this.providersState$]).pipe(
       filter(all => all.every(Boolean)),
       tap(([organization, providers]) => {
+        console.log('Providers:', providers);
+
         // Get count of accounts per provider
         this.accountsCounter = {};
 
@@ -97,7 +101,6 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
 
   filterProviders() {
     // Filter providers on search string
-
     if (this.filterSearch === '') {
       this.providersFiltered = this.providersSorted;
     } else {
@@ -135,7 +138,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
               this.openProviderDialog(provider);
             } else {
               // Add account initiated from Hub, when user clicks on provider card
-              this.addAccount(provider);
+              this.providersService.addAccount(provider);
             }
           }
         }
@@ -165,6 +168,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
+  /* TODO Remove
   async addAccount(providerType: string) {
     const organizationId = this.store.snapshot().organizations.selectedId;
     const provider = this.store.snapshot().connectorsProviders.entities[providerType];
@@ -230,7 +234,11 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       default:
         throw new Error('Unknown oAuthType');
     }
+
+    // Remove route query params so that the oath dialog will open again
+    this.router.navigate([]);
   }
+  */
 
   manageAccountAdded() {
     // Detect when an account has been added in order to show an "Account added" dialog

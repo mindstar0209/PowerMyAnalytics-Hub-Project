@@ -12,7 +12,8 @@
     "importHelpers": true,
     "target": "es5",
     "types": [
-      "office-js"
+      "office-js",
+      "@microsoft/office-js-helpers/dist/office.helpers"
     ],
     "typeRoots": [
       "node_modules/@types"

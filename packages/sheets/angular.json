@@ -40,10 +40,6 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.devExcel.ts"
-                },
-                {
-                  "replace": "src/index.html",
-                  "with": "src/index.excel.html"
                 }
               ],
               "index": {
@@ -57,10 +53,6 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.devSheets.ts"
-                },
-                {
-                  "replace": "src/index.html",
-                  "with": "src/index.sheets.html"
                 }
               ],
               "index": {
@@ -69,15 +61,11 @@
               }
             },
             "prodExcel": {
-              "outputPath": "dist/excel",
+              "outputPath": "../../../pma-excel-deploy",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.prodExcel.ts"
-                },
-                {
-                  "replace": "src/index.html",
-                  "with": "src/index.excel.html"
                 }
               ],
               "index": {
@@ -112,10 +100,6 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.prodSheets.ts"
-                },
-                {
-                  "replace": "src/index.html",
-                  "with": "src/index.sheets.html"
                 }
               ],
               "index": {
@@ -241,6 +225,7 @@
   "defaultProject": "sheets",
   "cli": {
     "defaultCollection": "@ngxs/schematics",
+    "packageManager": "yarn",
     "analytics": "a63541f8-28f4-42b4-9c27-b711590bc926"
   }
 }

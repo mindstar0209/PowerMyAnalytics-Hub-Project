@@ -1,5 +1,6 @@
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {ExportError} from '../../utils/errors/errors';
 import {DataImporter} from '../base/base.importer';
 import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 
@@ -24,26 +25,46 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     ];
   }
 
-  async exportReports(account: FTPAccount, exportData: any, reports: Dictionary<Promise<Response>>): Promise<void> {
+  async exportReports(account: FTPAccount, exportData: any, reportsData: Dictionary<{report: any, request: Promise<Response>}>): Promise<void> {
     const now = new Date();
     const remoteDir = path.join(exportData.destinationConfig.path, now.toISOString().split('.')[0]).toString();
+    let client: any;
 
-    const client = await this.provider.connect(account.token);
-    await client.ensureDir(remoteDir); // Create remote directory
-    await client.clearWorkingDir(); // Make sure it's empty, it should be anyway
-
+    try {
+      client = await this.provider.connect(account.token);
+      await client.ensureDir(remoteDir); // Create remote directory
+      await client.clearWorkingDir(); // Make sure it's empty, it should be anyway
+    } catch (e) {
+      const message = 'Verifying FTP access: ' + e.message;
+      throw new ExportError([message]);
+    }
+    
     const promises = [];
-    for (const [reportId, req] of Object.entries(reports)) {
-      promises.push(req.then(async (res) => {
-        if (res.status === 200) {
+    for (const [reportId, reportData] of Object.entries(reportsData)) {
+      const errorPrefix = `Report '${reportData.report.name}': `;
+
+      promises.push(reportData.request.then(async (res) => {
+        if (res.status !== 200) {
+          const json = await res.json();
+          return errorPrefix + json;
+        } else {
+          // Upload report
           console.log('Uploading', reportId);
           await client.uploadFrom(res.body, reportId + '.json');
-        } else {
-          console.error(await res.json());
+          return '';
         }
-      }).catch(e => console.error(e)));
+      }).catch(e => {
+        console.error(e);
+        return errorPrefix + e.message;
+      }));
     }
 
-    await Promise.all(promises); // Wait for all to finish
+    const results = await Promise.all(promises); // Wait for all to finish
+
+    // Throw export exception if there are errors
+    const errors = results.filter(e => e !== '').map(e => e as string);
+    if (errors.length > 0) {
+      throw new ExportError(errors);
+    }
   }
 }

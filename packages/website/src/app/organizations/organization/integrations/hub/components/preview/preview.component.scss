@@ -1,0 +1,27 @@
+
+.preview-attribute {
+  min-height: 30px;
+}
+
+.preview-attribute-name {
+  min-width: 200px;
+}
+
+.preview-attribute-value {
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.preview-attribute-value-bold {
+  font-weight: bold;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.preview-block {
+  display: block;
+  white-space: normal;
+}

@@ -11,7 +11,7 @@
     </ng-container>
 
     <ng-container *ngSwitchDefault>
-      <mat-form-field *ngIf="isField(field)"
+      <mat-form-field *ngIf="isField(field)" [appearance]="isStyleFill ? 'fill' : 'standard'"
                       [matTooltipClass]="'explanation-tooltip'"
                       [matTooltipPosition]="'right'"
                       [matTooltip]="t('helpText.' + field.name) || field.helpText">

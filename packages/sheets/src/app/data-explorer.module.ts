@@ -45,10 +45,6 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatListModule} from '@angular/material/list';
 import {MatMenuModule} from '@angular/material/menu';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {NgxsModule} from '@ngxs/store';
-import {APIDataState} from './store/api-data/api-data.state';
-import {ReportState, SubTitlesState} from './store/report/report.state';
-import {TemplateState} from './store/template/template.state';
 import {CommonModule} from '@angular/common';
 
 @NgModule({
@@ -90,7 +86,6 @@ import {CommonModule} from '@angular/common';
     MatTooltipModule,
     MatMenuModule,
     DragDropModule,
-    NgxsModule.forFeature([APIDataState, ReportState, SubTitlesState, TemplateState])
   ],
   entryComponents: [
     ConnectorsComponent,
@@ -108,11 +103,13 @@ import {CommonModule} from '@angular/common';
         const urlParams = new URLSearchParams(window.location.search);
         const paramPlatform = urlParams.get('platform');
         const apiKey = urlParams.get('apiKey') || 'noApiKey';
-        // console.log('PMAService factory:', window.location.search, paramPlatform, apiKey);
+        // console.log('PMAService factory URL params:', window.location.search, paramPlatform, apiKey);
 
         if (paramPlatform) {
           environment.platform = paramPlatform;
         }
+
+        // console.log('PMAService factory:', environment.platform, apiKey);
 
         if (false && isDevMode()) {
           return new PMAServiceMock();
@@ -137,11 +134,12 @@ import {CommonModule} from '@angular/common';
       useFactory: (pmaService) => {
         const urlParams = new URLSearchParams(window.location.search);
         const paramPlatform = urlParams.get('platform');
-        // console.log('ReportsService factory:', window.location.search, paramPlatform);
 
         if (paramPlatform) {
           environment.platform = paramPlatform;
         }
+
+        // console.log('ReportsService factory:', environment.platform);
 
         switch (environment.platform) {
           case 'none':
@@ -157,7 +155,17 @@ import {CommonModule} from '@angular/common';
       deps: [PMAService]
     },
   ],
-  bootstrap: [AppComponent]
+  exports: [
+    AppComponent,
+    DynamicComponent,
+    ConnectorsComponent,
+    AccountComponent,
+    DatesComponent,
+    ConfigComponent,
+    FieldsComponent,
+    FiltersComponent,
+    OptionsComponent
+  ]
 })
 export class DataExplorerModule {
 }

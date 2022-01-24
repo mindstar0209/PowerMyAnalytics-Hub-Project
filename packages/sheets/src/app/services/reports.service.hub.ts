@@ -74,6 +74,14 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
         obj['Show All Time'] = false;
       }
 
+      if (obj['Show No Data'] === undefined) {
+        obj['Show No Data'] = true;
+      }
+
+      if (obj['Show Grid Lines'] === undefined) {
+          obj['Show Grid Lines'] = true;
+      }
+
       if (obj.Friendly === undefined) {
         obj.Friendly = '';
       }
@@ -183,6 +191,8 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
       'Show Header': options.showHeader,
       'Show Header Columns': options.showHeaderColumns,
       'Show All Time': options.showAllTimeValues,
+      'Show No Data': options.showNoData,
+      'Show Grid Lines': options.showGridLines,
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',

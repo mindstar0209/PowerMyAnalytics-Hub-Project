@@ -26,10 +26,17 @@ export class AccountComponent implements OnInit {
   accountId: string;
   accountsSorted: any[] = [];
   template: TemplateStateModel;
+  isSkipOrganizationSelect = false;
 
   constructor(private store: Store,
               private pmaService: PMAService,
               private trackingService: TrackingService) {
+
+    // Skip organization selector when the platform is 'hub'
+    if (pmaService.platform === 'hub' && pmaService.organizationId) {
+      this.isSkipOrganizationSelect = true;
+    }
+
     // Observables
 
     this.organizationId$.subscribe((organizationId) => this.organizationId = organizationId);

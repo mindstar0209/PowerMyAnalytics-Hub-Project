@@ -26,6 +26,9 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       data: string;
       analytics: string;
     }
+    bigQuery: {
+      main: string;
+    }
   };
 }
 
@@ -38,7 +41,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
   authorizationPath: 'auth',
-  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube',
+  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/bigquery https://www.googleapis.com/auth/bigquery.insertdata',
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',
@@ -62,6 +65,9 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
     youtube: {
       data: 'https://www.googleapis.com/youtube/v3/',
       analytics: 'https://youtubeanalytics.googleapis.com/v2/'
+    },
+    bigQuery: {
+      main: 'https://bigquery.googleapis.com/bigquery/v2/'
     }
   }
 };

@@ -16,7 +16,6 @@ import {NgxsModule} from '@ngxs/store';
 import {SharedModule} from '@shared/shared.module';
 import {ConnectorsProvidersState} from '@store/providers/providers.state';
 import {ProviderAccountsComponent} from './components/provider-accounts/provider-accounts.component';
-import {ProviderCredentialsDialogComponent} from './components/provider-credentials-dialog/provider-credentials-dialog.component';
 import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
 import {ProviderAccountAddedComponent} from './components/provider-account-added/provider-account-added.component';
 import {ProvidersRoutingModule} from './providers-routing.module';
@@ -31,7 +30,6 @@ import {MatIconModule} from '@angular/material/icon';
     ProvidersComponent,
     ProviderDialogComponent,
     ProviderAccountsComponent,
-    ProviderCredentialsDialogComponent,
     ProviderAccountAddedComponent
   ],
   imports: [

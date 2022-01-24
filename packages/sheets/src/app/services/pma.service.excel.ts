@@ -113,6 +113,12 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     const separator = endpoint.indexOf('?') > -1 ? '&' : '?';
     let url = this.backend + endpoint + separator + 'source=' + this.requestSource;
+
+    // Request compressed report data
+    if (url.indexOf('-report') > -1) {
+      url = url + '&compress=1';
+    }
+
     // console.log('Requesting url:', requestMethod, endpoint);
     // console.log('Requesting payload:', token, JSON.stringify(requestPayload));
 
@@ -235,7 +241,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           position = 'bottom';
         }
 
-        this.snackbar.open(errorMessage, null, {duration: 4000, verticalPosition: position}); // The snackbar wont close using a close button because it was initiated via an NGXS action outside the Angular zone !
+        // The snackbar wont close using a close button because it was initiated via an NGXS action outside the Angular zone !
+        this.showAlert(errorMessage, false, position, 4000);
       }
 
       return {
@@ -338,7 +345,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   async addReportData(
     reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions) {
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
+    isReturnData: boolean) {
     // Add data to sheet
 
     const isDebug = false; // PRODUCTION: Set to false
@@ -473,7 +481,12 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Fill in gaps in the data (if possible)
 
     if (options.showAllTimeValues) {
-      message = this.addReportDataGaps(schema, data, options, stringDateRange);
+      const results = this.addReportDataGaps(schema, data, options, stringDateRange);
+      message = results.message;
+
+      if (message === '') {
+        data = results.dataAmended;
+      }
     }
 
     // Format data
@@ -485,7 +498,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     // Handle no data
 
-    if (!options.showAllTimeValues && data.length === 0) {
+    if (!options.showAllTimeValues && options.showNoData && data.length === 0) {
       rows.push(schema.map(f => 'No data'));
     } else {
       schema.forEach((f: any, index: number) => {
@@ -558,6 +571,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
                     }
                     break; // '202107' => 'Jul 2021'
                   case 'YEAR_WEEK':
+                    dateFormatted = dateFormatted.toString();
                     if (dateFormatted.length === 6) {
                       dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
                     }
@@ -639,6 +653,16 @@ export class PMAServiceMicrsoftExcel extends PMAService {
             }
 
             indexRow++;
+          });
+        }
+      });
+
+      // Handle null values in numeric fields
+
+      schema.forEach((f: any, index: number) => {
+        if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')) {
+          rows.forEach((rowValues) => {
+            rowValues[index] = Number(rowValues[index]);
           });
         }
       });
@@ -906,12 +930,18 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     return isLong ? date.toLocaleDateString(locale, {month: 'long'}) : date.toLocaleDateString(locale, {month: 'short'});
   }
 
-  addReportDataGaps(schema: any, data: any, options: any, stringDateRange: any): string {
+  addReportDataGaps(schema: any, data: any, options: any, stringDateRange: any): any {
     const dataAmended: any = [];
     let fieldNameDate = '';
     let timeGranularity = '';
     const isDebugShowAllTime = false;
     let message = '';
+
+    if (false && isDebugShowAllTime) {
+      // Remove some data for testing
+      data.splice(1, 1);
+      data.splice(5, 1);
+    }
 
     // Use left-most date field
 
@@ -924,10 +954,10 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       }
     }
 
-    // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY'
+    // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
 
-    if (countDateFields > 1 || timeGranularity !== 'YEAR_MONTH_DAY') {
-      message = 'Option "Show All Time" can only be used with the field "Date".';
+    if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
+      message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
       fieldNameDate = '';
     }
 
@@ -936,13 +966,16 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     const dateUnique: StringHash = {};
     let dateIsDuplicate = false;
 
-    for (const datum of data) {
-      if (dateUnique[datum[fieldNameDate]]) {
-        dateIsDuplicate = true;
-        message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
-        break;
-      } else {
-        dateUnique[datum[fieldNameDate]] = true;
+    if (fieldNameDate !== '') {
+      for (const datum of data) {
+        if (dateUnique[datum[fieldNameDate]]) {
+          dateIsDuplicate = true;
+          message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
+          break;
+        }
+        else {
+          dateUnique[datum[fieldNameDate]] = true;
+        }
       }
     }
 
@@ -952,16 +985,17 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       // Get expected start and end dates, adjusted for timezone of spreadsheet
 
       const dateRangeStart = this.getDateFromString(stringDateRange.start as string);
-      const dateRangeEnd = this.getDateFromString(stringDateRange.end as string);
+      let dateRangeEnd = this.getDateFromString(stringDateRange.end as string);
 
-      /*
       if (timeGranularity === 'YEAR_MONTH') {
         // Adjust date range to use the 1st day of each month
 
         dateRangeStart.setDate(1);
         dateRangeEnd.setDate(1);
       }
-      */
+
+      // Move the end date one tick beyond the desired end date
+      dateRangeEnd = this.dateAdvance(dateRangeEnd, timeGranularity);
 
       if (isDebugShowAllTime) {
         console.log('Amending data for date range:', fieldNameDate, timeGranularity, dateRangeStart, dateRangeEnd);
@@ -980,7 +1014,15 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
       while ((options.descending && i >= 0) || (!options.descending && i < data.length)) {
         const datum = data[i];
-        const date = this.getDateFromStringData(datum[fieldNameDate], false);
+        let date;
+
+        if (timeGranularity === 'YEAR_MONTH_DAY') {
+          date = this.getDateFromStringData(datum[fieldNameDate], false);
+        } else if (timeGranularity === 'YEAR_MONTH') { // '202109' using months 1-12
+          const year = datum[fieldNameDate].substr(0, 4);
+          const month = datum[fieldNameDate].substr(4, 2);
+          date = new Date(year, month - 1, 1);
+        }
 
         // Fill in gap
 
@@ -1012,7 +1054,13 @@ export class PMAServiceMicrsoftExcel extends PMAService {
             }
           }
 
-          datumNew[fieldNameDate] = new Date(dateExpected.getTime());
+          if (timeGranularity === 'YEAR_MONTH_DAY') {
+            datumNew[fieldNameDate] = new Date(dateExpected.getTime());
+          } else if (timeGranularity === 'YEAR_MONTH') {
+            const month = (dateExpected.getMonth() + 1).toString();
+            datumNew[fieldNameDate] = dateExpected.getFullYear().toString() + (month.length === 2 ? month : '0' + month);
+          }
+
           (options.descending) ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
           if (isDebugShowAllTime) {
             console.log('Amended data (gap):', dateExpected, datumNew);
@@ -1027,7 +1075,10 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
         // Now add the current row of data, then advance date unless at end of date range
 
-        datum[fieldNameDate] = this.getDateFromStringData(datum[fieldNameDate], false); // Convert to date for consistency with added rows
+        if (timeGranularity === 'YEAR_MONTH_DAY') {
+          datum[fieldNameDate] = this.getDateFromStringData(datum[fieldNameDate], false); // Convert to date for consistency with added rows
+        }
+
         (options.descending) ? dataAmended.unshift(datum) : dataAmended.push(datum);
         if (isDebugShowAllTime) {
           console.log('Existing data:', dateExpected, datum);
@@ -1072,7 +1123,13 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           }
         }
 
-        datumNew[fieldNameDate] = new Date(dateExpected.getTime());
+        if (timeGranularity === 'YEAR_MONTH_DAY') {
+          datumNew[fieldNameDate] = new Date(dateExpected.getTime());
+        } else if (timeGranularity === 'YEAR_MONTH') {
+          const month = (dateExpected.getMonth() + 1).toString();
+          datumNew[fieldNameDate] = dateExpected.getFullYear().toString() + (month.length === 2 ? month : '0' + month);
+        }
+
         (options.descending) ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
         if (isDebugShowAllTime) {
           console.log('Amended data (end):', dateExpected, datumNew);
@@ -1094,7 +1151,6 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       if (options.orderBy) {
         // Sort null values after everything else
         const asc = options.descending ? -1 : 1;
-        // data.sort((a:any, b:any) => a[options.orderBy] > b[options.orderBy] ? asc : -asc);
         data.sort((a: any, b: any) => {
           if (a[options.orderBy] === b[options.orderBy]) {
             return 0;
@@ -1111,7 +1167,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       }
     }
 
-    return message;
+    return { message, dataAmended };
   }
 
   cleanFieldName(field: any) {
@@ -1290,6 +1346,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
   // Test Excel
 
+  test() {
+  }
+  
   testOfficeDialog() {
     // Test Office dialog
 

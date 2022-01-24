@@ -57,22 +57,26 @@ body {
   min-width: 36px !important;
 }
 
-.mat-expansion-panel-header-description {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 43%;
-  position: absolute;
-  right: 7%;
-  font-size: 12px;
-}
-
 .mat-menu-content:not(:empty) {
   padding: 0px !important;
 }
 
 .mat-menu-panel {
   min-height: 48px !important;
+}
+
+/* Select control */
+
+.select-font-md {
+  font-size: 14px;
+}
+
+.select-font-sm {
+  font-size: 12px;
+}
+
+.select-font-xs {
+  font-size: 11px;
 }
 
 /* Snackbar multiline */
@@ -181,6 +185,10 @@ body {
 
 .font-bold {
   font-weight: bold;
+}
+
+.help-icon {
+  font-size: 16px;
 }
 
 /* Layout */

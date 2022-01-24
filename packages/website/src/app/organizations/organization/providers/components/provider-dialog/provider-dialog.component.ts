@@ -9,12 +9,13 @@ import {filter, first, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
 import {ConnectorProviderModel, ProviderType} from '@pma/shared/types/connector-provider';
 import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
-import {ProviderCredentialsDialogComponent} from '../provider-credentials-dialog/provider-credentials-dialog.component';
+import {ProviderCredentialsDialogComponent} from '@shared/components/provider-credentials-dialog/provider-credentials-dialog.component';
 import {ActivatedRoute} from '@angular/router';
 import {RedirectThirdParty} from '@store/auth/auth.actions';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {TranslocoService} from '@ngneat/transloco';
 import {Dictionary} from '../../../../../../../../shared/interfaces/dictionary.interface';
+import { ConnectorsProvidersService } from '@core/services/conntectors-providers/connectors-providers.service';
 
 export interface ProviderDialogData {
   type: ProviderType;
@@ -39,7 +40,8 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
               private dialog: MatDialog,
               private route: ActivatedRoute,
               private transloco: TranslocoService,
-              private store: Store) {
+              private store: Store,
+              private providersService: ConnectorsProvidersService) {
     super();
   }
 
@@ -67,6 +69,11 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     this.redirectThirdParty();
   }
 
+  async addAccount() {
+    this.providersService.addAccount(this.data.type);
+  }
+
+  /* TODO Remove
   async addAccount() {
     const organizationId = this.store.snapshot().organizations.selectedId;
     const provider = this.store.snapshot().connectorsProviders.entities[this.data.type];
@@ -133,6 +140,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
         throw new Error('Unknown oAuthType');
     }
   }
+  */
 
   close() {
     return this.dialogRef.close();

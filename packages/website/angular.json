@@ -1,5 +1,5 @@
 {
-  "$schema": "../../node_modules/@angular/cli/lib/config/schema.json",
+  "$schema": "node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
@@ -132,6 +132,26 @@
           "configurations": {
             "production": {
               "devServerTarget": "app:serve:production"
+            }
+          }
+        }
+      }
+    },
+    "sheets": {
+      "projectType": "library",
+      "root": "../sheets",
+      "sourceRoot": "../sheets/src",
+      "prefix": "sheets",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "../sheets/tsconfig.lib.json",
+            "project": "../sheets/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "../sheets/tsconfig.lib.prod.json"
             }
           }
         }

@@ -115,7 +115,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     // Get export
     const exportData = snapshot.data() as ExportDocument;
     exportData.id = snapshot.id;
-    console.log('Export:', exportData.id, exportData.destination, exportData.organization.id, exportData.destinationAccount.id, exportData.report.id);
+    console.log('Export destination:', exportData.id, exportData.destination);
 
     const accountSnapshot = await exportData.destinationAccount.get();
     if (!accountSnapshot.exists) {
@@ -164,6 +164,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
 
   async getTasks(timeOffset: number | null, organizations: Set<string>): Promise<InitialTask[]> {
     const now = new Date();
+    now.setMinutes(0);
 
     const almostNow = new Date();
     almostNow.setMinutes(-1); // Last hour at 59 minutes

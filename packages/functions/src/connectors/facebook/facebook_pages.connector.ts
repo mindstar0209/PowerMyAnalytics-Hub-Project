@@ -31,6 +31,22 @@ export interface FacebookPage {
   };
 }
 
+export function flattenArrays(datum: Dictionary<any>) {
+  const toString = (o: any): string => typeof o === 'object' ? Object.values(o).map(toString).join(','): o.toString();
+
+  if(!datum) {
+    return;
+  }
+
+  for (const [key, value] of Object.entries(datum)) {
+    if (Array.isArray(value)) {
+      datum[key] = value.length > 0 ? value.map(toString).join(',') : null;
+    } else if (typeof value === 'object') {
+      flattenArrays(value);
+    }
+  }
+}
+
 export class FacebookPagesConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider> {
   title = 'Facebook Insights';
   logoName = 'facebook/facebook';
@@ -262,6 +278,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           }
 
           // post targeting
+          flattenArrays(d.targeting); // targeting is a complex object that may contain arrays #2511
+
           d.privacy = d.privacy ? d.privacy.description : null;
 
           const obj = {

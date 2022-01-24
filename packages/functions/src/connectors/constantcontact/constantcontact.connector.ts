@@ -76,7 +76,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
           };
         });
 
-        report.push({date: toShortISO(new Date(0))}); // force lifetime table to behave as datInv table (only one entity per campaign stored)
+        report.push({date: toShortISO(new Date(0))}); // force lifetime table to behave as dateInv table (only one entity per campaign stored)
 
         return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':

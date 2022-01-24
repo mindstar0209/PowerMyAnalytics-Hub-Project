@@ -69,7 +69,7 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
       tap(isAdmin => {
         this.isAdmin = isAdmin;
 
-        if (isAdmin) {
+        if (isAdmin && !this.menuItems.find(m => m.titleKey === 'hub.admin')) {
           this.menuItems.push({
             titleKey: 'hub.admin',
             route: 'admin',

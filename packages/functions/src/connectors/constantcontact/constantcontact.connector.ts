@@ -14,10 +14,11 @@ export interface ConstantContactReportDataConfig extends ReportDataConfig {
 
 export class ConstantContactConnector extends DataConnector<ConstantContactAccount, ConstantContactOAuthProvider> {
   lifetimeReporting: any = {
+    campaigns: ['campaign_last_run_date', ['campaign_id']],
     lists: ['date', ['list_id'], true],
   };
 
-  dateRangeInvariant = new Set<ConstantContactType>(['campaigns', 'campaigns_dimensions']);
+  dateRangeInvariant = new Set<ConstantContactType>(['campaigns_dimensions']);
 
   tablesJoin = {
     campaigns: {
@@ -66,6 +67,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
           }
 
           return {
+            date: today,
             campaign: {
               id: datum.campaign_id,
               last_run_date: datum.last_sent_date,
@@ -73,6 +75,8 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
             ...datum.unique_counts
           };
         });
+
+        report.push({date: toShortISO(new Date(0))}); // force lifetime table to behave as datInv table (only one entity per campaign stored)
 
         return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':

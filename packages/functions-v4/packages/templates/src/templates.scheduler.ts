@@ -24,7 +24,7 @@ export class TemplatesScheduler extends Scheduler {
       throw new Error('Missing template snapshot');
     }
 
-    const tester = TemplatesScheduler.testers.find(t => t.type == task.type);
+    const tester = TemplatesScheduler.testers.find(t => t.types.includes(task.type));
     if (!tester) {
       throw new Error(`Missing tester for type '${task.type}'`);
     }

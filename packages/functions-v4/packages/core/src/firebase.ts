@@ -18,9 +18,9 @@ if (admin.apps.length === 0) {
     databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
     storageBucket: `${PROJECT_ID}.appspot.com`
   });
+  console.log('THIS SHOULDN\'T RUN DURING TESTING');
 }
 
-console.log('THIS SHOULDN\'T RUN DURING TESTING');
 
 export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 

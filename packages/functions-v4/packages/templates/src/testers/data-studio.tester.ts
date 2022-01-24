@@ -7,7 +7,7 @@ import {Task} from '@pma-functions/core/src/scheduler/scheduler';
 const DATA_STUDIO_REPORT = 'https://datastudio.google.com/u/0/reporting/';
 
 export class DataStudioTemplateTester extends TemplateTester {
-  type = 'dataStudio';
+  types = ['dataStudio', 'sheetsDataStudio'];
 
   style = `
     report-navigation-drawer, header-zone, .dataUpdateInfo {display: none;}

@@ -39,13 +39,13 @@ describe('DataStudioTemplateTester', () => {
   it('should take a screenshot of a working page', async () => {
     const uploadSpy = jest.spyOn(templateTester, 'upload').mockReturnValue(Promise.resolve());
 
-    const task = {page: 0} as Task;
+    const task = {page: 0, refId: 'test-refId'} as Task;
     const tasks = await templateTester.test(template, task);
     expect(tasks).toEqual([]);
 
     expect(uploadSpy).toHaveBeenCalledTimes(1);
     const [path, buffer]: [string, Buffer] = uploadSpy.mock.calls[0];
-    expect(path).toEqual(`screenshots/${template.templateId}/1. Working.png`);
+    expect(path).toEqual(`screenshots/test-refId/1. Working.png`);
     (expect(buffer) as any).toMatchImageSnapshot({failureThreshold: 1, failureThresholdType: 'percent'});
 
     await expectNoPages();

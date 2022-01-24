@@ -72,7 +72,7 @@ export class DataStudioTemplateTester extends TemplateTester {
       throw new ScreenshotError(pageIndex, errorEls.length, errorText);
     }
 
-    const path = `screenshots/${template.templateId}/${pageIndex}.${pageName}.png`;
+    const path = `screenshots/${task.refId}/${pageIndex}.${pageName}.png`;
     await this.uploadScreenshot(page, path);
     await page.close();
 

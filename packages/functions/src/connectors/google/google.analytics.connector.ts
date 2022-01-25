@@ -5,12 +5,13 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {accountsService} from '../../services';
+import {Request} from 'express';
 
 export type GoogleAnalyticsType = 'insights' | 'mcf';
 
@@ -117,6 +118,43 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
       helpText: 'Select the account you want to report on',
       options: accounts.map(a => ({label: this.accountName(a), value: a.id}))
     }];
+  }
+
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    // creating the Custom DimensionXX fields
+    for (let i = 1; i < 21; i++) {
+      schema.push({
+        name: `dimension${i}`,
+        tables: ['insights'],
+        label: `Custom Dimension ${i}`,
+        description: `The value of the requested custom dimension in the index ${i}`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'TEXT'
+        }
+      });
+    }
+
+    // creating the Custom MetricXX fields
+    for (let i = 1; i < 21; i++) {
+      schema.push({
+        name: `metric${i}`,
+        tables: ['insights'],
+        label: `Custom Metric ${i}`,
+        description: `The value of the requested custom metric in the index ${i}`,
+        dataType: 'NUMBER',
+        semantics: {
+          conceptType: 'METRIC',
+          semanticGroup: 'NUMERIC',
+          semanticType: 'NUMBER'
+        }
+      });
+    }
+
+    return schema;
   }
 
   // input: conversionPathValue: [{ interactionType: 'CLICK', nodeValue: 'Paid Search' }, { nodeValue: 'Direct' }, { nodeValue: 'Direct' }]

@@ -7,3 +7,19 @@
   font-size: 12px;
   font-weight: lighter;
 }
+
+td {
+  padding-right: 16px !important;
+}
+
+td.mat-column-destinationConfig {
+  white-space: pre;
+}
+
+td.mat-column-report {
+  white-space: nowrap;
+}
+
+td.mat-column-actions {
+  white-space: nowrap;
+}

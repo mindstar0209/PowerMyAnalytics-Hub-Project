@@ -18,8 +18,10 @@ import {OrganizationDocument} from '../../../../shared/types/organization/organi
 import {UserDocument} from '../../../../shared/types/user';
 import DocumentReference = firestore.DocumentReference;
 import {LogsService} from '../../services/logs/logs.service';
-import {ExportDocument} from '../../../../shared/types/exports';
 import {AdminDocumentReference} from '../../../../shared/types/document-reference';
+import {ExportDocument, ExportStatus} from '../../../../shared/types/exports';
+import {ReportDocument} from '../../../../shared/types/reports';
+import {toShortISO, fromShortISO, getDateRange} from '../../../../shared/utils/date/date';
 
 export type DataImporterTypes = 'imports';
 
@@ -135,20 +137,41 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
 
     const reportsData: Dictionary<{report: any, request: Promise<Response>}> = {};
     await Promise.all(reports.map(async r => {
-      const snap = await r.get();
-      if (!snap.exists) {
+      // Get report
+      const reportSnapshot = await r.get();
+      if (!reportSnapshot.exists) {
         throw new Error('Trying to export a non-existing report');
       }
+      const report = reportSnapshot.data() as ReportDocument;
 
-      const request = this.getReport(snap.data(), accessToken) as any;
-      reportsData[r.id] = {report: snap.data(), request};
+      // Update report date range
+      if (report.dateRange.dateRangeName !== 'Custom') {
+        const startCustom = fromShortISO(report.dateRange.dateStart);
+        // TODO: Convert custom start date (in timezone of report creator) to local time
+
+        const {start, end} = getDateRange(report.dateRange.dateRangeName, startCustom, report.dateRange.isIncludeToday);
+        report.dateRange.dateStart = toShortISO(start);
+        report.dateRange.dateEnd = toShortISO(end);
+        // TODO: Convert locally-generated date range into timezone of report creator
+
+        await reportSnapshot.ref.update({dateRange: report.dateRange});
+        console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
+      }
+
+      // Add report/request
+      const request = this.getReport(report, accessToken) as any;
+      reportsData[r.id] = {report, request};
     }));
+
+    // Export reports
+    let exportStatus: ExportStatus = 'active';
 
     try {
       await this.exportReports(account, exportData, reportsData);
     } catch(e) {
       if (e instanceof ExportError) {
         // Log export errors
+        exportStatus = 'error';
         console.log('Export errors:', e.messages);
         await Promise.all(e.messages.map(async error => {
           return LogsService.log(snapshot.ref, 'exports.errorExecution', {error});
@@ -158,6 +181,9 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
         throw e;
       }
     }
+
+    // Update export status
+    await snapshot.ref.update({status: exportStatus});
     
     return [];
   }
@@ -171,6 +197,9 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
 
     let exports = await exportsService.listByDestination(this.type) as ExportDocument[];
     console.log('Got all exports', currentTotalMemory(), exports.length);
+
+    // Filter exports that are paused
+    exports = exports.filter(e => e.status !== 'paused');
 
     // Filter exports to active organizations
     exports = exports.filter(e => organizations.has(e.organization.id));

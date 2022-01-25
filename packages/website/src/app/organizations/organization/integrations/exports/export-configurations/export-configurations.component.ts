@@ -134,10 +134,7 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
           }
 
           // Set destination config
-          exportFriendly.destinationConfigFriendly = JSON.stringify(exportFriendly.destinationConfig)
-            .replace(/["\{\}]/g, '')
-            .replace(/:/g, ': ')
-            .replace(/,/g, ', ');
+          exportFriendly.destinationConfigFriendly = this.parseDestinationConfig(exportFriendly.destinationConfig);
 
           // Set report or group name
           exportFriendly.reportName = '';
@@ -159,6 +156,9 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
 
           // Set status
           exportFriendly.statusName = readableName(exportFriendly.status);
+          if (exportFriendly.status === 'error') {
+            exportFriendly.statusName += ' See logs for details';
+          }
 
           this.exports.push(exportFriendly);
         });
@@ -167,6 +167,22 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  parseDestinationConfig(destinationConfig: any): string {
+    // Create readable configuration string
+    let configFriendly = '';
+
+    Object.keys(destinationConfig)
+      .sort((a, b) => a > b ? 1 : -1)
+      .forEach((key, index) => {
+        configFriendly += readableName(key) + ' = ' + destinationConfig[key];
+        if (index < Object.keys(destinationConfig).length - 1) {
+          configFriendly += '\n';
+        }
+      });
+
+    return configFriendly;
   }
 
   filterExports() {

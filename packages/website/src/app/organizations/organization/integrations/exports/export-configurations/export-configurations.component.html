@@ -55,9 +55,10 @@
             <td *matCellDef="let export" mat-cell>
               <div class="flex-row-start flex-row-align-center">
                 <img *ngIf="export.destination == 'google_bigquery'" src="assets/images/providers/google/third_party/google_bigquery.png" height="30"
-                      [matTooltip]="t('columns.typeReport')" [matTooltipClass]="'explanation-tooltip'">
+                      [matTooltip]="'Google BigQuery'" [matTooltipClass]="'explanation-tooltip'">
                 <img *ngIf="export.destination == 'ftp'" src="assets/images/providers/ftp/ftp.png" height="30"
-                      [matTooltip]="t('columns.typeReport')" [matTooltipClass]="'explanation-tooltip'">
+                      [matTooltip]="'FTP'" [matTooltipClass]="'explanation-tooltip'">
+
                 <span>{{ export.destinationAccountName }}</span>
               </div>
             </td>
@@ -102,7 +103,7 @@
                 <mat-icon *ngIf="export.status == 'paused'" fontSet="material-icons-outlined" class="color-info"
                           [matTooltip]="export.statusName" [matTooltipClass]="'explanation-tooltip'">pause_circle_filled</mat-icon>
                 <mat-icon *ngIf="export.status == 'error'" fontSet="material-icons-outlined" class="color-warn"
-                          [matTooltip]="export.statusMessage" [matTooltipClass]="'explanation-tooltip'">error</mat-icon>
+                          [matTooltip]="export.statusName" [matTooltipClass]="'explanation-tooltip'">error</mat-icon>
                 <!--<span>{{ export.statusName }}</span>-->
               </div>
             </td>

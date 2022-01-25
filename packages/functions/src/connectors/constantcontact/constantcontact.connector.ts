@@ -5,7 +5,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {Task} from '../../background/tasker/tasker';
 import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
 
-type ConstantContactType = 'campaigns' | 'campaigns_dimensions' | 'lists';
+type ConstantContactType = 'campaigns' | 'campaigns_dimensions' | 'lists' | 'contacts';
 
 export interface ConstantContactReportDataConfig extends ReportDataConfig {
   type: ConstantContactType;
@@ -16,6 +16,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   lifetimeReporting: any = {
     campaigns: ['campaign_last_run_date', ['campaign_id']],
     lists: ['date', ['list_id'], true],
+    contacts: ['date', ['account_id']],
   };
 
   dateRangeInvariant = new Set<ConstantContactType>(['campaigns_dimensions']);
@@ -34,7 +35,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6'
   };
 
-  reportTypes: ConstantContactType[] = ['campaigns', 'campaigns_dimensions', 'lists'];
+  reportTypes: ConstantContactType[] = ['campaigns', 'campaigns_dimensions', 'lists', 'contacts'];
 
   constructor() {
     super('constantcontact', new ConstantContactOAuthProvider());
@@ -76,7 +77,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
           };
         });
 
-        report.push({date: toShortISO(new Date(0))}); // force lifetime table to behave as datInv table (only one entity per campaign stored)
+        report.push({date: toShortISO(new Date(0))}); // force lifetime table to behave as dateInv table (only one entity per campaign stored)
 
         return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
@@ -128,6 +129,20 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         });
 
         return new DataResponse(report, req.extras);
+      case 'contacts':
+        // https://v3.developer.constantcontact.com/api_reference/index.html#!/Contacts/getContacts
+        req = await this.provider.request('contacts', account.token, 'contacts', {
+          // status: 'all', // optional parameter to investigate if numbers don't match.
+          include_count: true,
+        });
+        res = req.data.contacts_count;
+
+        report = [{
+          date: today,
+          contacts_count: res
+        }];
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply valid report type');
     }

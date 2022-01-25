@@ -47,8 +47,8 @@ export interface TemplateStateModel {
     1) Choose multiple connectors
     2) Choose account and config for each connector selected
     3) Choose date range for all connectors
-  Adding-reports flow for multi-connector templates allows addition of reports for unused template connectors
-  Editing-report flow for a single template report allows editing of account, config, dates, and filters (but not fields or report options)
+  Template-add-reports flow for multi-connector templates allows addition of reports for unused template connectors
+  Template-edit-report flow for a single template report allows editing of account, config, dates, and filters, and optionally fields (but not report options)
   */
   action: string; // State of the template: 'none' | 'create' | 'add' | 'edit'
   isCompletedConnectors: boolean; // Template flow step 1 completed
@@ -57,6 +57,7 @@ export interface TemplateStateModel {
   isCompletedFilters: boolean; // Editing flow ONLY
   isCreating: boolean; // The template flow is done and the template reports are being created
   isCreated: boolean; // The template flow is done and the template reports have been created
+  isAllowEditFields: boolean;
 
   templateId: string;
   templateTitle: string;
@@ -80,6 +81,7 @@ export interface TemplateStateModel {
     isCompletedFilters: false,
     isCreating: false,
     isCreated: false,
+    isAllowEditFields: false,
 
     templateId: '',
     templateTitle: '',
@@ -353,7 +355,7 @@ export class TemplateState {
     await this.reportsService.removeReportsForTemplate();
 
     // Delete sheets for the current V1 template. TODO: remove when V1 templates are obsolete
-    const templateInfoSelected = templateInfo.find(t => t.id === templateId);
+    const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
 
     if (templateInfoSelected && templateInfoSelected.version === 1) {
       if (this.templateFieldsMap[templateId]) {
@@ -381,7 +383,7 @@ export class TemplateState {
   }: SetTemplateStarted) {
     const {templateInfo} = getState();
 
-    const templateInfoSelected = templateInfo.find(t => t.id === templateId);
+    const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
     if (this.debugTemplate) {
       console.log('Template started', templateId, templateAction, templateInfoSelected);
     }
@@ -405,11 +407,18 @@ export class TemplateState {
   }
 
   @Action(SetTemplateEditing)
-  async setTemplateEditing({patchState}: StateContext<TemplateStateModel>, {isEditingToggle, templateId}: SetTemplateEditing) {
+  async setTemplateEditing({getState, patchState}: StateContext<TemplateStateModel>, {isEditingToggle, templateId}: SetTemplateEditing) {
+    const {templateInfo} = getState();
+    const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
+
+    // Allow editing of fields in all templates
+    const isAllowEditFields = true; // templateInfoSelected.connectors.length > 1;
+
     if (isEditingToggle) {
       patchState({
         action: 'edit',
-        templateId: templateId,
+        templateId,
+        isAllowEditFields,
         isCreated: false
       });
     } else {
@@ -628,7 +637,7 @@ export class TemplateState {
       templateInfo
     } = getState();
 
-    const templateInfoSelected = templateInfo.find(t => t.id === templateId);
+    const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
 
     // Begin creating template
     patchState({
@@ -962,7 +971,7 @@ export class TemplateState {
       templateInfo
     } = getState();
 
-    const templateInfoSelected = templateInfo.find(t => t.id === templateId);
+    const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
 
     // Begin creating template
     patchState({

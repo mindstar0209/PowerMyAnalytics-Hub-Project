@@ -99,7 +99,7 @@ export abstract class PMAService {
 
   test(): void {
   }
-  
+
   async showAlert(message: string, snackbarCloseButton: boolean, snackbarPosition: string, snackbarDuration: number, snackbarClass: string = '', linkLabel: string = '') {
     // Show alert using snackbar
     let snackbarOptions = { verticalPosition: snackbarPosition } as MatSnackBarConfig<any>;

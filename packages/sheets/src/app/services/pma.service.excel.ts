@@ -1348,7 +1348,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
   test() {
   }
-  
+
   testOfficeDialog() {
     // Test Office dialog
 

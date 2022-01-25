@@ -255,9 +255,14 @@ export class DatesComponent {
         this.store.dispatch(new SetTemplateCompletedDateRange());
         break;
       case 'edit':
-        // Template reporting editing allows editing of filters for the single report
+        // Template report editing may allow editing of fields
         this.store.dispatch(new SetTemplateCompletedDateRange());
-        this.store.dispatch(new SetActiveTab('filters'));
+
+        if (this.template.isAllowEditFields) {
+          this.store.dispatch(new SetActiveTab('fields'));
+        } else {
+          this.store.dispatch(new SetActiveTab('filters'));
+        }
         break;
       case 'none':
         // Next step for regular report

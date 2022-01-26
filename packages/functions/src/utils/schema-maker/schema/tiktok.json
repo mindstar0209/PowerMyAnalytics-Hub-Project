@@ -395,5 +395,49 @@
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY"
     }
+  },
+  {
+    "name": "cost_per_web_event_add_to_cart",
+    "tables": [
+      "ads"
+    ],
+    "label": "Add to Cart Cost",
+    "description": "The average cost of each add to cart event.",
+    "formula": "SUM(spend)/SUM(web_event_add_to_cart)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "web_event_add_to_cart_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "Add to Cart Rate (%)",
+    "description": "The percentage of add to cart events out of all click events.",
+    "formula": "SUM(web_event_add_to_cart)/SUM(clicks) / 100",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "value_per_web_event_add_to_cart",
+    "tables": [
+      "ads"
+    ],
+    "label": "Value per Add to Cart",
+    "description": "The average value returned from add to cart events.",
+    "formula": "SUM(total_web_event_add_to_cart_value)/SUM(web_event_add_to_cart)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

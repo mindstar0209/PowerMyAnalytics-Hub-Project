@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.22'; // PRODUCTION
+  version = '1.1.26'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -132,7 +132,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       id: 'fields',
       title: 'Fields',
       component: FieldsComponent,
-      panelIsDisabled: () => !this.report || !this.report.dateRange || this.template.action !== 'none'
+      panelIsDisabled: () => !this.report || !this.report.dateRange || (this.template.action === 'create' || this.template.action === 'add' || (this.template.action === 'edit' && !this.template.isAllowEditFields))
     },
     {
       id: 'filters',
@@ -693,7 +693,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       if (r['Template ID'] !== ' ') {
         templateId = r['Template ID'];
       }
-    })
+    });
 
     await this.usageUpdate('update', report.organizationId, connectorsUnique, templateId);
 
@@ -727,7 +727,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       return organization.name;
     } else {
       return 'Org unknown'; // This can happen when using the override of the API key when the current user does not belong to the organization)
-    } 
+    }
   }
 
   userIsInOrganization(organizationId: string): boolean {
@@ -1458,14 +1458,14 @@ export class AppComponent implements OnInit, AfterViewInit {
       }
 
       // Make the update, passing spreadsheetId and organizationId in the request URL
-      let usageData = {
-        'updateType': updateType,
-        'platform': platformSimplified,
-        'spreadsheetName': spreadsheetName,
-        'spreadsheetOwner': spreadsheetOwner,
-        'spreadsheetEditors': spreadsheetEditors,
-        'connectors': connectors,
-        'templateId': templateId ? templateId : ''
+      const usageData = {
+        updateType,
+        platform: platformSimplified,
+        spreadsheetName,
+        spreadsheetOwner,
+        spreadsheetEditors,
+        connectors,
+        templateId: templateId ? templateId : ''
       };
 
       const endpoint = 'http-sheets/' + spreadsheetId + '/usage?organizationId=' + organizationId;

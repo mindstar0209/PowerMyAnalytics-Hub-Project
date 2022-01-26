@@ -110,7 +110,10 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   }
 
   removePaymentMethod(title: string, message: string = '') {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {title, content: message},
+      maxWidth: '50vw'
+    });
 
     dialogRef.componentInstance.action.pipe(
       filter(Boolean),

@@ -272,7 +272,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     await accountsService.update(this.provider.id(account), {marketers});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Marketers',
       helpText: 'Select the marketer you want to report on',

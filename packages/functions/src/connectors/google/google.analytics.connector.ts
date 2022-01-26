@@ -124,10 +124,11 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     const schema = await super.schema(req, forceAdmin);
 
     // creating the Custom DimensionXX fields
-    for (let i = 1; i < 21; i++) {
+    for (let i = 1; i < 100; i++) {
       schema.push({
         name: `dimension${i}`,
         tables: ['insights'],
+        requestColumn: `dimension${i}`,
         label: `Custom Dimension ${i}`,
         description: `The value of the requested custom dimension in the index ${i}`,
         dataType: 'STRING',
@@ -139,10 +140,11 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     }
 
     // creating the Custom MetricXX fields
-    for (let i = 1; i < 21; i++) {
+    for (let i = 1; i < 100; i++) {
       schema.push({
         name: `metric${i}`,
         tables: ['insights'],
+        requestColumn: `metric${i}`,
         label: `Custom Metric ${i}`,
         description: `The value of the requested custom metric in the index ${i}`,
         dataType: 'NUMBER',

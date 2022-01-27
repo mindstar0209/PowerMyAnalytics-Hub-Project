@@ -868,7 +868,8 @@ export class TemplateState {
             showHeaderColumns: true,
             showAllTimeValues: true,
             showNoData: true,
-            showGridLines: true
+            showGridLines: true,
+            showReadableDates: true
           };
 
           // Create the sheet if necessary

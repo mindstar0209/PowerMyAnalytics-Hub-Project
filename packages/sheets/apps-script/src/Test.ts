@@ -1,0 +1,114 @@
+// Tests
+
+function testPropertyStore() {
+    const prop = PropertiesService.getUserProperties();
+    console.log('Sheets:' + ' User Properties:', prop);
+}
+
+async function testIntegrationStatus() {
+  // Check sheets integration status using the first report organizationId
+
+  const spreadsheetId = '1o-MDj8EKTcz2wXoX7uv2vGjbRNhN_nLZtUk1g7AD7PI';
+
+  let reportList: Report[] = reports.getReports(spreadsheetId);
+  if (reportList.length > 0) {
+    const organizationId = reportList[0]['Organization ID'];
+    console.log('Sheets: ' + 'Sheets integration organizationId:', organizationId);
+
+    const integrationStatus = await api.getSheetsIntegration(organizationId);
+    console.log('Sheets: ' + 'Sheets integration status', integrationStatus);
+
+    if (integrationStatus === 'paused') {
+      console.log('Sheets: ' + 'Sheets integration is paused for organization', organizationId);
+      return;
+    }
+  }
+}
+
+function testEmailReports() {
+    const spreadsheetId = '18xHVX-ddQng9DbCRUOCNC20KR9PR4CIOmQlQ7L2ALh0';
+  
+    const emailConfig = {
+      isEmail: true,
+      isEmailOnError: true,
+      toEmailCsv: 'brian.diloreto@powermyanalytics.com',
+      toEmailErrorCsv: 'brian.diloreto@powermyanalytics.com',
+      subject: 'Power My Analytics scheduled refresh',
+      body: 'Your scheduled Power My Analytics report',
+      bodyHtml: '',
+      senderName: 'Power My Analytics',
+      replyTo: 'noreply@powermyanalytics.com',
+      cc: 'briandiloreto@gmail.com',
+      bcc: '',
+      sheet: 'Sheet1',
+      attachmentType: 'pdf',
+      attachmentFilename: 'Test attachment 11',
+      attachmentOptionSheetLink: true,
+      attachmentOptionPortrait: true,
+      attachmentOptionFitWidth: true,
+      attachmentOptionGridLines: true
+    };
+  
+    emailReports(spreadsheetId, emailConfig);
+}
+
+function testMoment() {
+    // Test conversion from server timezone ('Asia/Jerusalem') to spreadsheet timezone
+    // NOTE: Moment objects created using toDate() are not actually Date objects !!
+    const timezone = 'America/Los_Angeles';
+    const current = new Date();    
+    const currentConverted = moment(current).tz(timezone).format("YYYY-MM-DD HH:mm:ss");
+    const test1 = new Date(currentConverted);
+    const test2 = adjustTimezoneMoment(current, timezone);
+    console.log('Sheets: ' + 'Moment tests:', current, test1, test2);
+  
+    try {
+      const timeString = '2021-07-09T00:00:00.000';
+      let dateConverted = moment.tz(timeString, timezone).toDate();
+      console.log('Sheets: ' + 'Moment test spreadsheet:', timeString, dateConverted);
+  
+      const spreadsheet = SpreadsheetApp.openById('18xHVX-ddQng9DbCRUOCNC20KR9PR4CIOmQlQ7L2ALh0');
+      const range = spreadsheet.getRange('PMA Configuration!D1');
+      range.setValues([[new Date(timeString)]]);
+  
+      const range = spreadsheet.getRange('PMA Configuration!E1');
+      range.setValues([[dateConverted]]);
+    } catch(e) {
+      console.log('Sheets: ' + 'Moment exception:', e);
+    }
+  }
+  
+function testCurrency() {
+    //const spreadsheet = SpreadsheetApp.openById('18xHVX-ddQng9DbCRUOCNC20KR9PR4CIOmQlQ7L2ALh0');
+    const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = spreadsheet.getSheets()[0];
+    let range = sheet.getRange(1, 1, 1, 1);
+
+    const numberFormat = '[$CHF]' + '#,##0.00;' + '[$CHF]' + '(#,##0.00)';
+    range.setNumberFormat(numberFormat);
+    range.setValues([[1.23456]]);
+
+    //const test = range.getNumberFormat(); // [$CHF]#,##0.00
+    //throw new Error(test);
+}
+
+function testCopySheetBetweenSpreadsheets() {
+  const sourceId = '1GItPyskLQVjYN9HcMLDASmgnQn1IsQ9pduuiRGc6BNo';
+  const destinationId = '18xHVX-ddQng9DbCRUOCNC20KR9PR4CIOmQlQ7L2ALh0';
+  //console.log('Sheets: ' + 'testCopySheetBetweenSpreadsheets()');
+
+  const spreadsheetSource = SpreadsheetApp.openById(sourceId);
+  const spreadsheetDestination = SpreadsheetApp.openById(destinationId);
+
+  var sheetSource = spreadsheetSource.getSheetByName('SheetTest');
+  sheetSource.copyTo(spreadsheetDestination);
+}
+
+function testGetExternalReports() {
+  // Get reports from external source
+  //const sourceId = '1GItPyskLQVjYN9HcMLDASmgnQn1IsQ9pduuiRGc6BNo';
+  const sourceId = '1KW8A2yk00hy7YhI758vswza0z9WBYO-mm5vDEDoBLm8';
+
+  const reportsList = reports.getReports(sourceId);
+  console.log('Sheets: ' + 'testGetExternalReports report:', reportsList[0]);
+}

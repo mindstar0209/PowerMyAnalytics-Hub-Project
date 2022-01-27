@@ -41,7 +41,8 @@ export interface ReportModel {
     showHeaderColumns: boolean,
     showAllTimeValues: boolean,
     showNoData: boolean,
-    showGridLines: boolean
+    showGridLines: boolean,
+    showReadableDates: boolean
   };
   reportAddedOrUpdated: boolean;
   reportAddedOrUpdatedMessage: string;
@@ -317,7 +318,8 @@ export class ReportState {
     if (options && fields.indexOf(options.orderBy) === -1) {
       return dispatch(new SetOptionsAction(
         options.limit, fields[0], options.descending,
-        options.showHeader, options.showHeaderColumns, options.showAllTimeValues, options.showNoData, options.showGridLines));
+        options.showHeader, options.showHeaderColumns, options.showAllTimeValues,
+        options.showNoData, options.showGridLines, options.showReadableDates));
     }
   }
 
@@ -337,8 +339,8 @@ export class ReportState {
   }
 
   @Action(SetOptionsAction)
-  setOptions({getState, patchState}: StateContext<ReportModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines}: SetOptionsAction) {
-    patchState({options: {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines}});
+  setOptions({getState, patchState}: StateContext<ReportModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines, showReadableDates}: SetOptionsAction) {
+    patchState({options: {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines, showReadableDates}});
 
     const {connector} = getState();
     this.trackingService.log('options', connector);
@@ -564,7 +566,8 @@ export class ReportState {
         showHeaderColumns: true,
         showAllTimeValues: false,
         showNoData: true,
-        showGridLines: true
+        showGridLines: true,
+        showReadableDates: true
       },
       reportAddedOrUpdated: false,
       reportAddedOrUpdatedMessage: ''
@@ -731,7 +734,7 @@ export class SubTitlesState {
 
   // @ts-ignore
   @Action(SetOptionsAction)
-  setOptions({getState, patchState}: StateContext<SubTitlesModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines}: SetOptionsAction) {
+  setOptions({getState, patchState}: StateContext<SubTitlesModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines, showReadableDates}: SetOptionsAction) {
     this.store.select(state => state.data.schema).pipe(filter(Boolean), take(1)).subscribe(schema => {
       let field;
 

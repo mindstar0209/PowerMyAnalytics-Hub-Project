@@ -20,8 +20,9 @@ export interface ReportOptions {
   showHeader: boolean;
   showHeaderColumns: boolean;
   showAllTimeValues: boolean;
-  showGridLines: boolean;
   showNoData: boolean;
+  showGridLines: boolean;
+  showReadableDates: boolean;
 }
 
 export interface ReportExecution<Time = Date> {

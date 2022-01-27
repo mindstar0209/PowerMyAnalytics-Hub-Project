@@ -920,7 +920,8 @@ export class AppComponent implements OnInit, AfterViewInit {
         this.reportSelected['Show Header Columns'],
         this.reportSelected['Show All Time'],
         this.reportSelected['Show No Data'],
-        this.reportSelected['Show Grid Lines']))),
+        this.reportSelected['Show Grid Lines'],
+        this.reportSelected['Show Readable Dates']))),
       tap(event => {
         // console.log('Loading event: ', event);
       })
@@ -1076,7 +1077,8 @@ export class AppComponent implements OnInit, AfterViewInit {
     preview['Show All Time'] = report['Show All Time'] ? 'Yes' : 'No';
     preview['Show No Data'] = report['Show No Data'] ? 'Yes' : 'No';
     preview['Show Grid Lines'] = report['Show Grid Lines'] ? 'Yes' : 'No';
-
+    preview['Show Readable Dates'] = report['Show Readable Dates'] ? 'Yes' : 'No';
+    
     this.reportPreview = preview;
   }
 

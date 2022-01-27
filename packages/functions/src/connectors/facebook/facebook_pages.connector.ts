@@ -316,7 +316,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           since: toShortISO(start),
           until: toShortISO(end),
           ...config.page
-        });
+        }, true);
 
         extra = insights.extras;
         insights = insights.data.map((d: any) => {

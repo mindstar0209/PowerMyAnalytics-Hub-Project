@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.27'; // PRODUCTION
+  version = '1.1.28'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;

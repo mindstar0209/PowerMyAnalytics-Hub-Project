@@ -25,11 +25,17 @@ export class DatesService {
   lastWeekMonSun: PredefinedRange;
   lastXWeeksSunSat: PredefinedRange;
   lastXWeeksMonSun: PredefinedRange;
+  lastXWeeksExcludeCurrentSunSat: PredefinedRange;
+  lastXWeeksExcludeCurrentMonSun: PredefinedRange;
+  xWeeksAgoSunSat: PredefinedRange;
+  xWeeksAgoSMonSun: PredefinedRange;
   thisMonthToDate: PredefinedRange;
   thisMonthToYesterday: PredefinedRange;
   lastMonth: PredefinedRange;
   last13months: PredefinedRange;
   lastXmonths: PredefinedRange;
+  lastXmonthsExcludeCurrent: PredefinedRange;
+  xMonthsAgo: PredefinedRange;
   thisYearToDate: PredefinedRange;
 
   ranges: PredefinedRange[];
@@ -87,6 +93,22 @@ export class DatesService {
     this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * 1));
     this.lastXWeeksMonSun.endDate.setDate(prevMonday.getDate() - 1);
 
+    this.lastXWeeksExcludeCurrentSunSat = {title: 'Last X weeks, excluding current (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+    this.lastXWeeksExcludeCurrentSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * 1));
+    this.lastXWeeksExcludeCurrentSunSat.endDate.setDate(prevMonday.getDate() - 2);
+
+    this.lastXWeeksExcludeCurrentMonSun = {title: 'Last X weeks, excluding current (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+    this.lastXWeeksExcludeCurrentMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * 1));
+    this.lastXWeeksExcludeCurrentMonSun.endDate.setDate(prevMonday.getDate() - 1);
+
+    this.xWeeksAgoSunSat = {title: 'X weeks ago (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+    this.xWeeksAgoSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * 1));
+    this.xWeeksAgoSunSat.endDate.setDate(prevMonday.getDate() - 2);
+
+    this.xWeeksAgoSMonSun = {title: 'X weeks ago (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+    this.xWeeksAgoSMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * 1));
+    this.xWeeksAgoSMonSun.endDate.setDate(prevMonday.getDate() - 1);
+
     // Months
     this.thisMonthToDate = {title: 'This month to date', startDate: new Date(), endDate: new Date()};
     this.thisMonthToDate.startDate.setDate(1);
@@ -104,6 +126,13 @@ export class DatesService {
     this.lastXmonths = {title: 'Last X months', startDate: new Date(), endDate: new Date()};
     this.lastXmonths.startDate.setMonth(this.lastXmonths.startDate.getMonth() - 1, 1);
 
+    this.lastXmonthsExcludeCurrent = {title: 'Last X months, excluding current', startDate: new Date(), endDate: new Date()};
+    this.lastXmonthsExcludeCurrent.startDate.setMonth(this.lastXmonths.startDate.getMonth() - 1, 1);
+
+    this.xMonthsAgo = {title: 'X months ago', startDate: new Date(), endDate: new Date()};
+    this.xMonthsAgo.startDate.setMonth(this.xMonthsAgo.startDate.getMonth() - 1, 1);
+    this.xMonthsAgo.endDate.setDate(0);
+
     // Years
     this.thisYearToDate = {title: 'This year to date', startDate: new Date(), endDate: new Date()};
     this.thisYearToDate.startDate.setDate(1);
@@ -112,47 +141,85 @@ export class DatesService {
     this.ranges = [
       this.custom, this.customStart, this.customStartToYesterday,
       this.today, this.yesterday, this.last7days, this.last28days, this.last30days, this.lastXdays,
-      this.thisWeekSunSat, this.thisWeekMonSun, this.lastWeekSunSat, this.lastWeekMonSun, this.lastXWeeksSunSat, this.lastXWeeksMonSun,
-      this.thisMonthToDate, this.thisMonthToYesterday, this.lastMonth, this.last13months, this.lastXmonths,
+      this.thisWeekSunSat, this.thisWeekMonSun, this.lastWeekSunSat, this.lastWeekMonSun,
+      this.lastXWeeksSunSat, this.lastXWeeksMonSun, this.lastXWeeksExcludeCurrentSunSat, this.lastXWeeksExcludeCurrentMonSun, this.xWeeksAgoSunSat, this.xWeeksAgoSMonSun,
+      this.thisMonthToDate, this.thisMonthToYesterday, this.lastMonth, this.last13months, this.lastXmonths, this.lastXmonthsExcludeCurrent, this.xMonthsAgo,
       this.thisYearToDate,
     ];
   }
 
-  getLastDays(days: number, isIncludeToday: boolean) {
+  getLastDays(days: number) {
     this.lastXdays = {title: 'Last X days', startDate: new Date(), endDate: new Date()};
     this.lastXdays.startDate.setDate(this.lastXdays.startDate.getDate() - days);
-
-    if (!isIncludeToday) {
-      this.lastXdays.endDate.setDate(this.lastXdays.endDate.getDate() - 1);
-    }
-
     return this.lastXdays;
   }
 
-  getLastWeeks(weeks: number, isSunSat: boolean, isIncludeToday: boolean) {
-    // For now ignore isIncludeToday because it makes things complicated
+  getLastWeeks(weeks: number, isSunSat: boolean, isExcludeCurrent: boolean) {
+    const prevMonday = new Date();
+    prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
+
+    if (isExcludeCurrent) {
+      if (isSunSat) {
+        this.lastXWeeksExcludeCurrentSunSat = {title: 'Last X weeks, excluding current (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+        this.lastXWeeksExcludeCurrentSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks - 1)));
+        this.lastXWeeksExcludeCurrentSunSat.endDate.setDate(prevMonday.getDate() - (8 + 7 * (1 - 2)) - 1);
+        return this.lastXWeeksExcludeCurrentSunSat;
+      } else {
+        this.lastXWeeksExcludeCurrentMonSun = {title: 'Last X weeks, excluding current (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+        this.lastXWeeksExcludeCurrentMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks - 1)));
+        this.lastXWeeksExcludeCurrentMonSun.endDate.setDate(prevMonday.getDate() - (7 + 7 * (1 - 2)) - 1);
+        return this.lastXWeeksExcludeCurrentMonSun;
+      }
+    } else {
+      if (isSunSat) {
+        this.lastXWeeksSunSat = {title: 'Last X weeks (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+        this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks - 1)));
+        this.lastXWeeksSunSat.endDate.setDate(prevMonday.getDate() - 2);
+        return this.lastXWeeksSunSat;
+      } else {
+        this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+        this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks - 1)));
+        this.lastXWeeksMonSun.endDate.setDate(prevMonday.getDate() - 1);
+        return this.lastXWeeksMonSun;
+      }
+    }
+  }
+
+  getLastMonths(months: number, isExcludeCurrent: boolean) {
+    if (isExcludeCurrent) {
+      this.lastXmonthsExcludeCurrent = {title: 'Last X months, excluding current', startDate: new Date(), endDate: new Date()};
+      this.lastXmonthsExcludeCurrent.startDate.setMonth(this.lastXmonths.startDate.getMonth() - months, 1);
+      this.lastXmonthsExcludeCurrent.endDate.setDate(0);
+      return this.lastXmonthsExcludeCurrent;
+    } else {
+      this.lastXmonths = {title: 'Last X months', startDate: new Date(), endDate: new Date()};
+      this.lastXmonths.startDate.setMonth(this.lastXmonths.startDate.getMonth() - months, 1);
+      return this.lastXmonths;
+    }
+  }
+  
+  getXMonthsAgo(periods) {
+    this.xMonthsAgo = {title: 'X months ago', startDate: new Date(), endDate: new Date()};
+    this.xMonthsAgo.startDate.setMonth(this.xMonthsAgo.startDate.getMonth() - periods, 1);
+    this.xMonthsAgo.endDate.setMonth(this.xMonthsAgo.endDate.getMonth() - periods + 1, 1);
+    this.xMonthsAgo.endDate.setDate(0);
+    return this.xMonthsAgo;
+  }
+
+  getXWeeksAgo(weeks: number, isSunSat: boolean) {
     const prevMonday = new Date();
     prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
 
     if (isSunSat) {
-      this.lastXWeeksSunSat = {title: 'Last X weeks (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
-      this.lastXWeeksSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks - 1)));
-      this.lastXWeeksSunSat.endDate.setDate(prevMonday.getDate() - 2);
-      return this.lastXWeeksSunSat;
+      this.xWeeksAgoSunSat = {title: 'X weeks ago (Sun-Sat)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+      this.xWeeksAgoSunSat.startDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks - 1)));
+      this.xWeeksAgoSunSat.endDate.setDate(prevMonday.getDate() - (8 + 7 * (weeks - 2)) - 1);
+      return this.xWeeksAgoSunSat;
     } else {
-      this.lastXWeeksMonSun = {title: 'Last X weeks (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
-      this.lastXWeeksMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks - 1)));
-      this.lastXWeeksMonSun.endDate.setDate(prevMonday.getDate() - 1);
-      return this.lastXWeeksMonSun;
+      this.xWeeksAgoSMonSun = {title: 'X weeks ago (Mon-Sun)', startDate: new Date(prevMonday.getTime()), endDate: new Date(prevMonday.getTime())};
+      this.xWeeksAgoSMonSun.startDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks - 1)));
+      this.xWeeksAgoSMonSun.endDate.setDate(prevMonday.getDate() - (7 + 7 * (weeks - 2)) - 1);
+      return this.xWeeksAgoSMonSun;
     }
-  }
-
-  getLastMonths(months: number, isIncludeToday: boolean) {
-    this.lastXmonths = {title: 'Last X months', startDate: new Date(), endDate: new Date()};
-    this.lastXmonths.startDate.setMonth(this.lastXmonths.startDate.getMonth() - months, 1);
-    if (!isIncludeToday) {
-      this.lastXmonths.endDate.setDate(this.lastXmonths.endDate.getDate() - 1);
-    }
-    return this.lastXmonths;
   }
 }

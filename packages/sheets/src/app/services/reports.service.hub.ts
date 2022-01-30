@@ -82,6 +82,10 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
           obj['Show Grid Lines'] = true;
       }
 
+      if (obj['Show Readable Dates'] === undefined) {
+        obj['Show Readable Dates'] = true;
+      }
+
       if (obj.Friendly === undefined) {
         obj.Friendly = '';
       }
@@ -193,6 +197,7 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
       'Show All Time': options.showAllTimeValues,
       'Show No Data': options.showNoData,
       'Show Grid Lines': options.showGridLines,
+      'Show Readable Dates': options.showReadableDates,
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',

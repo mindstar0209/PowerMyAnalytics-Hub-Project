@@ -8,7 +8,7 @@ import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import md5 = require('js-md5');
 
 export interface SQLAccount extends ProviderAccountDocument {
-  type: 'MYSQL' | 'MSSQL';
+  serverType: 'MYSQL' | 'MSSQL';
 }
 
 export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccount> {
@@ -24,7 +24,7 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
     },
     {
       type: 'SELECT_SINGLE',
-      name: 'type',
+      name: 'serverType',
       displayName: 'Type',
       helpText: 'Select the type of your SQL server',
       options: ['MYSQL', 'MSSQL'].map(o => ({label: o, value: o}))
@@ -68,7 +68,7 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     const password = encrypt(code.password);
     const token = {
-      type: code.type,
+      serverType: code.serverType,
       host: code.host,
       port: code.port,
       user: code.user,
@@ -107,7 +107,7 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
       name: `${token.name} (${token.host})`,
       email: null,
       photoURL: null,
-      type: token.type
+      serverType: token.serverType
     };
   }
 }

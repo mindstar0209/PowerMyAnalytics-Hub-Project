@@ -104,7 +104,7 @@ export class DatesComponent {
     // Last X periods
     this.islastXPeriods = false;
     this.lastXPeriods = '1';
-    
+
     // X periods ago
     this.isXPeriodsAgo = false;
     this.xPeriodsAgo = '1';
@@ -179,7 +179,7 @@ export class DatesComponent {
         predefinedRange.title.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
         predefinedRange.title.toLowerCase().indexOf('last x weeks') !== -1 || // Weeks is complicated
         predefinedRange.title.toLowerCase().indexOf('ago') !== -1 ||
-        predefinedRange.title.toLowerCase().indexOf('excluding') !== -1) { 
+        predefinedRange.title.toLowerCase().indexOf('excluding') !== -1) {
       this.isIncludeTodayVisible = false;
     }
   }

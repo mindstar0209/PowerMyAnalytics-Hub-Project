@@ -293,7 +293,7 @@
 
 <div class="pane-background" *ngIf="pmaService.isSignedIn && appState === appStateValue.None">
 
-  <!-- Report list header commands -->
+  <!-- Report list header -->
 
   <br/>
   <div class="layout_flex_row layout_flex_align_items_center">
@@ -302,7 +302,9 @@
       <span class="font-16 font-bold">Reports:</span>
     </div>
 
-    <div class="layout_flex_row_end layout_flex_align_items_center">
+    <!-- Report list commands, only available when user organizations are loaded -->
+    
+    <div *ngIf="userHasOrganizations()" class="layout_flex_row_end layout_flex_align_items_center">
 
       <!-- Add report or report template -->
       <div class="layout_spacer"></div>
@@ -386,7 +388,12 @@
 
   <!-- Report list -->
 
-  <mat-list>
+  <div *ngIf="reportsService.isReportListLoading" class="padding-10">
+    <mat-spinner [diameter]="30"></mat-spinner>
+    <div class="reports-list-loading">Loading reports ...</div>
+  </div>
+
+  <mat-list *ngIf="!reportsService.isReportListLoading">
     <mat-list-item *ngFor="let report of reportsService.reportList">
       <!-- Report item -->
 

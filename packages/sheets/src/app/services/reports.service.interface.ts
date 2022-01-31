@@ -10,7 +10,9 @@ import {Subject} from 'rxjs';
 })
 export abstract class ReportsService {
   sheetPmaConfig = 'PMA Config';
+
   reportList: Report[] = [];
+  isReportListLoading = false;
 
   rangeReports = 'A1:Y99';
   rangeCurrent = '';

@@ -38,6 +38,12 @@
       "@pma-functions/templates/*": [
         "./packages/templates/*"
       ],
+      "@pma-functions/warehouse": [
+        "./packages/warehouse/src/index.ts"
+      ],
+      "@pma-functions/warehouse/*": [
+        "./packages/warehouse/*"
+      ],
       "@pma/shared": [
         "../shared/src/index.ts"
       ],
@@ -61,6 +67,8 @@
     "./packages/shared/**/*.json",
     "./packages/templates/**/*",
     "./packages/templates/**/*.json",
+    "./packages/warehouse/**/*",
+    "./packages/warehouse/**/*.json",
     "../shared/**/*",
     "../shared/**/*.json"
   ],
@@ -86,6 +94,9 @@
     "./packages/templates/package.json",
     "./packages/templates/**/*.spec.ts",
     "./packages/templates/**/*.extend-spec.ts",
+    "./packages/warehouse/package.json",
+    "./packages/warehouse/**/*.spec.ts",
+    "./packages/warehouse/**/*.extend-spec.ts",
     "../shared/package.json",
     "../shared/**/*.spec.ts",
     "../shared/**/*.extend-spec.ts"

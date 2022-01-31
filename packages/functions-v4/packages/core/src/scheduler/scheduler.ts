@@ -15,6 +15,7 @@ import {sql} from '../services';
 import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import DataSnapshot = firebase.database.DataSnapshot;
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
+import {Bucket} from '@google-cloud/storage';
 
 
 export interface Job {
@@ -51,12 +52,14 @@ export class QueueEmptyError extends Error {
 }
 
 export abstract class Scheduler {
-  schedule = '0 * * * *'; // Run every hour
+  schedule: string | null = '0 * * * *'; // Run every hour
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler').child(this.path);
   readonly queueRef: Reference = this.ref.child('queue');
   readonly trackerRef: Reference = this.ref.child('tracker');
   readonly manageRef: Reference = this.ref.child('management');
+
+  static tasksBucket = admin.storage().bucket('tasks-data-production') as unknown as Bucket;
 
   protected constructor(private rtdb: FirebaseDatabase, public path: string) {
   }
@@ -188,9 +191,6 @@ export abstract class Scheduler {
       });
       await retry(update);
     }
-
-    // TODO update job log, job time if this is done?
-
 
     const tasks = await this.postRun(task, tracker);
 
@@ -444,11 +444,16 @@ export abstract class Scheduler {
 
     const queuePath = this.queueRef.ref.toString().split('.com')[1];
 
-    return {
-      periodicJobs: functions.runWith(opts).pubsub.schedule(this.schedule).onRun(() => this.addPeriodicJobs()),
-      manageQueue: functions.runWith({maxInstances: 1}).pubsub.schedule('* * * * *').onRun(() => this.manageQueue()),
+    const exportedFunctions: Dictionary = {
+      manageQueue: functions.runWith({maxInstances: 1}).pubsub.schedule('* * * * *').onRun(this.manageQueue.bind(this)),
       stateUpdate: functions.runWith(opts).database.ref(queuePath + '/{taskId}/state').onWrite(this.stateUpdate.bind(this)),
     };
+
+    if (this.schedule !== null) {
+      exportedFunctions.periodicJobs = functions.runWith(opts).pubsub.schedule(this.schedule).onRun(this.addPeriodicJobs.bind(this));
+    }
+
+    return exportedFunctions;
   }
 }
 

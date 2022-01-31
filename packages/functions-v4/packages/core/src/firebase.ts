@@ -26,7 +26,3 @@ export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 
 export {admin, functions};
 
-// TODO move to tasker packages
-const TASKS_BUCKET_NAME = 'tasks-data-production';
-export const tasksBucket = admin.storage().bucket(TASKS_BUCKET_NAME) as unknown as Bucket;
-

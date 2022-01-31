@@ -3184,7 +3184,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@google-cloud/storage@npm:^5.17.0":
+"@google-cloud/storage@npm:^5.17.0, @google-cloud/storage@npm:^5.18.0":
   version: 5.18.0
   resolution: "@google-cloud/storage@npm:5.18.0"
   dependencies:
@@ -4104,6 +4104,18 @@ __metadata:
     puppeteer: ^11.0.0
     typescript: ^4.5.2
     uuid: ^8.3.2
+  languageName: unknown
+  linkType: soft
+
+"@pma-functions/warehouse@workspace:packages/functions-v4/packages/warehouse":
+  version: 0.0.0-use.local
+  resolution: "@pma-functions/warehouse@workspace:packages/functions-v4/packages/warehouse"
+  dependencies:
+    "@google-cloud/storage": ^5.18.0
+    "@pma-functions/core": "workspace:*"
+    "@pma-functions/database": "workspace:*"
+    "@types/jest": ^27.4.0
+    typescript: ^4.5.2
   languageName: unknown
   linkType: soft
 

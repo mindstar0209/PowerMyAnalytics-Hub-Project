@@ -25,6 +25,23 @@ describe('Scheduler', () => {
     }
   }
 
+  it('scheduler with a schedule should export a "periodicJobs" function', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const exports = scheduler.exports();
+
+    (expect(exports) as any).toHaveProperty('periodicJobs');
+  });
+
+  it('scheduler without a schedule should not export a "periodicJobs" function', async () => {
+    const scheduler = new MockSchedulerBase();
+    scheduler.schedule = null;
+
+    const exports = scheduler.exports();
+
+    (expect(exports) as any).not.toHaveProperty('periodicJobs');
+  });
+
   it('queueChanged should throw error when empty', async () => {
     const scheduler = new MockSchedulerBase();
 

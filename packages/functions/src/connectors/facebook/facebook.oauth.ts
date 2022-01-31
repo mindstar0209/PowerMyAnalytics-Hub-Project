@@ -224,7 +224,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     }
 
     const extras = [];
-    if (!afterDate || (json.data.length > 0 && new Date(json.data[json.data.length - 1][afterDate]) > new Date(otherParams.since))) {
+    if (!afterDate || (json.data && (json.data.length > 0 && new Date(json.data[json.data.length - 1][afterDate]) > new Date(otherParams.since)))) {
       if (json.paging && json.paging.next && json.paging.cursors) {
         console.info('Asking for next data');
 

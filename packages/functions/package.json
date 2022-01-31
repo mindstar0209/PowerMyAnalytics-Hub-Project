@@ -93,6 +93,7 @@
     "@types/lodash": "^4.14.177",
     "@types/mocha": "^7.0.2",
     "@types/moment-timezone": "^0.5.30",
+    "@types/mssql": "^7.1.4",
     "@types/mysql": "^2.15.15",
     "@types/node-fetch": "^2.5.7",
     "@types/node-rsa": "^1.0.0",

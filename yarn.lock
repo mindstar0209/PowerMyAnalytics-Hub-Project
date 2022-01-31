@@ -3991,6 +3991,7 @@ __metadata:
     "@types/lodash": ^4.14.177
     "@types/mocha": ^7.0.2
     "@types/moment-timezone": ^0.5.30
+    "@types/mssql": ^7.1.4
     "@types/mysql": ^2.15.15
     "@types/node-fetch": ^2.5.7
     "@types/node-rsa": ^1.0.0
@@ -4855,6 +4856,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/mssql@npm:^7.1.4":
+  version: 7.1.4
+  resolution: "@types/mssql@npm:7.1.4"
+  dependencies:
+    "@types/node": "*"
+    "@types/tedious": "*"
+    tarn: ^3.0.1
+  checksum: bf5de25ce814fc4e54717710384686b3b70c2545100905738e982c9648be9033adce855f410ca94dfa06fea0c69e4eaee3fb961d548db7af2cf819bd2db864f2
+  languageName: node
+  linkType: hard
+
 "@types/mysql@npm:^2.15.15":
   version: 2.15.19
   resolution: "@types/mysql@npm:2.15.19"
@@ -5077,6 +5089,15 @@ __metadata:
   dependencies:
     "@types/node": "*"
   checksum: 65617648686469e7130a9c00a018c03ddcfed8527a162e50352780e9a1acb7187d646389a596c2aef3a5566e3d649f68f0de7822be7349cafde5c1ec863c37c6
+  languageName: node
+  linkType: hard
+
+"@types/tedious@npm:*":
+  version: 4.0.6
+  resolution: "@types/tedious@npm:4.0.6"
+  dependencies:
+    "@types/node": "*"
+  checksum: bb8fc298c36923cf2cb6afbd498da859548ecc5ac71585af13a84aaa834ceb84f6d68b5d6ebdf7325758c5b488f3d78b9918af30fb37d9af5beeabebc399a9a1
   languageName: node
   linkType: hard
 
@@ -24746,7 +24767,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tarn@npm:^3.0.2":
+"tarn@npm:^3.0.1, tarn@npm:^3.0.2":
   version: 3.0.2
   resolution: "tarn@npm:3.0.2"
   checksum: 27a69658f02504979c5b02e500522e78ec12ef893b90cb00fdef794f9d847a92ed78f6c0ad12e82b8919519bded6a8d6d0000442cd0c6d6ea83cd9b7297729af

@@ -11,6 +11,7 @@ import {HttpErrorsService} from '@core/services/http-errors/http-errors.service'
 import {interval, Observable, of, throwError} from 'rxjs';
 import {catchError, delay, filter, finalize, first, switchMap, tap} from 'rxjs/operators';
 import {HttpErrorResponse} from '@angular/common/http';
+import {retryPromise} from '@pma/shared/utils/retry/retry';
 
 export interface ProvidersStateModel {
   isInitialized: boolean;
@@ -49,15 +50,19 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Get a list of available connectors
    */
   @Action(FetchProviders)
-  fetch({patchState, dispatch}: StateContext<ProvidersStateModel>): Observable<ConnectorProviderModel[] | void> {
-    return this.service.list().pipe(
-      tap(collection => patchState({
-        isInitialized: true,
-        entities: keyBy<ConnectorProviderModel>(collection, 'type'),
-        collection,
-      })),
-      catchError((e: HttpErrorResponse) => dispatch(new DisplayError(this.httpErrorsService.translateError(e))))
-    );
+  async fetch({patchState, dispatch}: StateContext<ProvidersStateModel>) {
+    let collection;
+    try {
+      collection = await retryPromise(() => this.service.list().pipe(first()).toPromise());
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return patchState({
+      isInitialized: true,
+      entities: keyBy<ConnectorProviderModel>(collection, 'type'),
+      collection,
+    });
   }
 
   /**

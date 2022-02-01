@@ -496,6 +496,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // console.log('Existing tables:', existingTables.filter(t => t.id.includes(exportData.destinationConfig.table)));
     } catch (e) {
       const message = 'Verifying BigQuery access: ' + e.message;
+      console.log(message);
       throw new ExportError([message]);
     }
     
@@ -507,7 +508,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       promises.push(reportData.request.then(async (res) => {
         if (res.status !== 200) {
           const json = await res.json();
-          return errorPrefix + json;
+          const message = (json && json.message) ? json.message : 'Response code: ' + res.status.toString();
+          console.log('Report error:', reportId, message);
+          return errorPrefix + message;
         } else {
           // Upload report
           const reportData = reportsData[reportId];

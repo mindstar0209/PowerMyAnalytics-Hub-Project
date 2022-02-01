@@ -161,10 +161,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         name: 'account_id',
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: [{label: '(Individual locations)', value: ''}].concat(reducedAccounts.map(a => ({
+        options: reducedAccounts.map(a => ({
           label: `All locations of ${a.name} account (${Object.keys(a.locations).length} locations)`,
           value: a.id
-        })))
+        }))
       },
       {
         type: 'SELECT_MULTIPLE',

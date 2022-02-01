@@ -78,7 +78,11 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null);
       return {'metadata': result, 'exists': true};
     } else {
-      const bigquery = new BigQuery(account.token);
+      const bigquery = new BigQuery({
+        projectId: projectId,
+        token: account.token
+      });
+
       const dataset = bigquery.dataset(datasetId);
       const [table] = await dataset.table(tableId).get();
       const [exists] = await table.exists();
@@ -90,7 +94,11 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     if (this.useRestAPI) {
       await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null, 'DELETE');
     } else {
-      const bigquery = new BigQuery(account.token);
+      const bigquery = new BigQuery({
+        projectId: projectId,
+        token: account.token
+      });
+
       await bigquery
         .dataset(datasetId)
         .table(tableId)
@@ -100,11 +108,16 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
   async tableCreate(projectId: string, datasetId: string, body: any, account: GoogleAccount): Promise<any> {
     if (this.useRestAPI) {
+      console.log('Table create:', projectId, datasetId, body.friendlyName);
       const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables`, account.token, body, 'POST');
-      // console.log('Create table:', projectId, datasetId, body, result);
+      // console.log('Table create result:', result);
       return result;
     } else {
-      const bigquery = new BigQuery(account.token);
+      const bigquery = new BigQuery({
+        projectId: projectId,
+        token: account.token
+      });
+
       const [table] = await bigquery
         .dataset(datasetId)
         .createTable(body.tableReference.tableId, {schema: body.schema});
@@ -116,13 +129,18 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const errors = [];
     
     if (this.useRestAPI) {
+      console.log('Table insert data:', projectId, datasetId, tableId);
       const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/insertAll`, account.token, body, 'POST');
-      // console.log('Insert table data:', projectId, datasetId, tableId, body, result);
+      // console.log('Table insert data result:', result);
       if (result.error) {
         errors.push('Insert error');
       }
     } else {
-      const bigquery = new BigQuery(account.token);
+      const bigquery = new BigQuery({
+        projectId: projectId,
+        token: account.token
+      });
+
       try {
         await bigquery
           .dataset(datasetId)
@@ -139,7 +157,10 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
   async testClientLibrary(account: GoogleAccount): Promise<any> {
     try {
-      const bigquery = new BigQuery(account.token);
+      const bigquery = new BigQuery({
+        projectId: 'power-my-analytics',
+        token: account.token
+      });
 
       // Queries the U.S. given names dataset for the state of Texas.
       const query = `SELECT name, SUM(number) as total
@@ -417,11 +438,14 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         let tableExists = false;
         let waitDuration = 0;
         const waitStart = Date.now();
+        console.log('Table insert data:', tableIdFull);
 
         while (waitDuration < waitDurationSecondsMax) {
+          console.log('Table existence check:', projectId, datasetId, tableName);
           const results = await this.tableGet(projectId, datasetId, tableName, account);
+          console.log('Table exists:', results.metadata.id, results.exists, waitDuration);
+
           tableExists = results.exists;
-          // console.log('Table exists:', results.metadata.id, results.exists, waitDuration);
           if (tableExists) {
             break;
           }

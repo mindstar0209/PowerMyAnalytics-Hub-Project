@@ -207,29 +207,36 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         throw new BadRequestError('Can not access one or more of these outbrain marketers');
       }
 
+      const customSet = new Set();
+
       accounts.forEach((account: OutbrainSubAccount) => {
         if (account.custom) {
           account.custom.forEach(convName => {
-            const convDBName = validDBName(convName);
+            if(!customSet.has(convName)) { // prevent duplicate custom metrics, the same custom names could be in multiple accounts
+              customSet.add(convName);
 
-            outbrainCustomMetrics.forEach(key => {
-              schema.push({
-                name: `${key}_${convDBName}`,
-                tables: outbrainPerformanceTypes,
-                label: `${readableName(key)} ${convName}`,
-                description: `${readableName(key)} ${convName}`,
-                dataType: 'NUMBER',
-                dependencies: ['custom'],
-                semantics: {
-                  conceptType: 'METRIC',
-                  semanticGroup: 'NUMERIC',
-                  semanticType: 'NUMBER'
-                }
+              const convDBName = validDBName(convName);
+
+              // add custom metrics
+              outbrainCustomMetrics.forEach(key => {
+                schema.push({
+                  name: `${key}_${convDBName}`,
+                  tables: outbrainPerformanceTypes,
+                  label: `${readableName(key)} ${convName}`,
+                  description: `${readableName(key)} ${convName}`,
+                  dataType: 'NUMBER',
+                  dependencies: ['custom'],
+                  semantics: {
+                    conceptType: 'METRIC',
+                    semanticGroup: 'NUMERIC',
+                    semanticType: 'NUMBER'
+                  }
+                });
               });
-            });
 
-            // add custom formulas
-            schema = schema.concat(this.formulas(` ${convName}`));
+              // add custom formulas
+              schema = schema.concat(this.formulas(` ${convName}`));
+            }
           });
         }
       });
@@ -272,7 +279,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     await accountsService.update(this.provider.id(account), {marketers});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Marketers',
       helpText: 'Select the marketer you want to report on',

@@ -1,0 +1,36 @@
+{
+  "timeZone": "Asia/Jerusalem",
+  "dependencies": {
+    "libraries": [
+      {
+        "userSymbol": "OAuth2",
+        "libraryId": "1B7FSrk5Zi6L1rSxxTDgDEUsPzlukDsi4KGuTMorsTQHhGBzBkMun4iDF",
+        "version": "38"
+      },
+      {
+        "userSymbol": "FirestoreApp",
+        "libraryId": "1VUSl4b1r1eoNcRWotZM3e87ygkxvXltOgyDZhixqncz9lQ3MjfT1iKFw",
+        "version": "33"
+      },
+      {
+        "userSymbol": "MomentTimezone",
+        "libraryId": "1HuPZI153cPxYc7f66MCDuaJ4JVrCNtHfR54m-e-zc6pya1rRdYx9KwA2",
+        "version": "3"
+      }
+    ]
+  },
+  "exceptionLogging": "STACKDRIVER",
+  "urlFetchWhitelist": [
+    "https://us-central1-power-my-analytics.cloudfunctions.net/",
+    "https://docs.google.com/"
+  ],
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/script.scriptapp",
+    "https://www.googleapis.com/auth/script.container.ui",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/script.send_mail"
+  ]
+}

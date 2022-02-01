@@ -16,6 +16,7 @@ export interface ReportOptions {
   showAllTimeValues: boolean;
   showNoData: boolean;
   showGridLines: boolean;
+  showReadableDates: boolean;
 }
 
 export interface FilterField {
@@ -64,6 +65,7 @@ export interface Report {
   'Show All Time': boolean;
   'Show No Data': boolean;
   'Show Grid Lines': boolean;
+  'Show Readable Dates': boolean;
   'Friendly': string;
   'Execution ID': string;
   'Error': string;
@@ -78,6 +80,6 @@ export const CONFIG_TITLES = [
   'Connector ID', 'Organization ID', 'Account ID',
   'Configuration', 'Fields', 'Field Names', 'Filters',
   'Start Date', 'End Date', 'Date Range Name', 'Include Today',
-  'Order By', 'Descending', 'Limit', 'Show Header', 'Show Header Columns', 'Show All Time', 'Show No Data', 'Show Grid Lines',
+  'Order By', 'Descending', 'Limit', 'Show Header', 'Show Header Columns', 'Show All Time', 'Show No Data', 'Show Grid Lines', 'Show Readable Dates',
   'Friendly', 'Execution ID', 'Error', 'Template ID'
 ];

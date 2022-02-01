@@ -150,15 +150,17 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       const newLimit = Math.floor(otherParams.limit / 2);
       if (newLimit !== 0) {
         console.info('Data limit reached. Reducing request limit to', newLimit);
+        const afterObj = after ? {after} : {}; // for &after=null FB API return an empty array - should avoid this one
         return new DataResponse([], [
           new PaginationComplexResponse({
             limit: newLimit,
-            after: after || null
+            ...afterObj
           })
         ]);
       } else {
         if (fields.length === 1) {
-          throw new Error(`Can't split. Limit is 1. 1 Field only (${fields[0]}`);
+          console.error(`Can't split. Limit is 1. 1 Field only (${fields[0]}`);
+          return new DataResponse([{}]); // skip field that we cannot get
         }
 
         // Limit is 1. In that case, we split by fields, and make 2 synchronous request
@@ -224,7 +226,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     }
 
     const extras = [];
-    if (!afterDate || (json.data.length > 0 && new Date(json.data[json.data.length - 1][afterDate]) > new Date(otherParams.since))) {
+    if (!afterDate || (json.data && (json.data.length > 0 && new Date(json.data[json.data.length - 1][afterDate]) > new Date(otherParams.since)))) {
       if (json.paging && json.paging.next && json.paging.cursors) {
         console.info('Asking for next data');
 

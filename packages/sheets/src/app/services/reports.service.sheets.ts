@@ -92,7 +92,10 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   }
 
   async getReportsList(spreadsheetId: string = '') {
-    return this.scriptRunner.getReportsList(spreadsheetId);
+    this.isReportListLoading = true;
+    const result = this.scriptRunner.getReportsList(spreadsheetId);
+    this.isReportListLoading = false;
+    return result;
   }
 
   // Report validation

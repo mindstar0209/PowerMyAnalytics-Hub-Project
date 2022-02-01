@@ -39,7 +39,6 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   };
 
   dateRangeSensitive = {media: Infinity, media_insights: Infinity, account_daily: 30, account_followers_daily: 30};
-  dateRangeInvariant = new Set<FacebookInstagramType>(['media_insights']);
   dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily', 'account_followers_daily']);
   overrideQueryDays = {media: 365, media_insights: 365};
 

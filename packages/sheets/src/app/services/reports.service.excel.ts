@@ -37,6 +37,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     ['']
   ];
 
+  isDebug = true; // PRODUCTION: Set to false
+
   constructor(public pmaService: PMAService) {
     super();
     this.initialize();
@@ -157,7 +159,9 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
   async getReportsList(spreadsheetId: string = '') {
     // Get a list of reports in the PMA config sheet
 
+    this.isReportListLoading = true;
     const reports: Report[] = [];
+
     let isUpdateColumnsRequired = '';
     let isUpdateAddInstructions = false;
 
@@ -224,6 +228,10 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
               }
             });
 
+            if (this.isDebug) {
+              // console.log('Row (from spreadsheet) 1:', i, Object.assign({}, obj), obj['Start Date'], typeof(obj['Start Date']));
+            }
+
             // Ensure newer report properties are set
 
             if (obj.Name === undefined) {
@@ -266,6 +274,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
                 isUpdateColumnsRequired = 'Show Grid Lines';
             }
 
+            if (obj['Show Readable Dates'] === undefined) {
+              obj['Show Readable Dates'] = 'TRUE';
+              isUpdateColumnsRequired = 'Show Readable Dates';
+            }
+
             if (obj.Friendly === undefined) {
               obj.Friendly = '{}';
               isUpdateColumnsRequired = 'Friendly';
@@ -299,8 +312,15 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
             // Convert dates from Excel representation.  If they are not valid replace them with today's date.
 
             try {
-              obj['Start Date'] = this.formatDate(this.getDateFromExcel(obj['Start Date']));
-              obj['End Date'] = this.formatDate(this.getDateFromExcel(obj['End Date']));
+              const dateExcelStart = this.getDateFromExcel(obj['Start Date']);
+              const dateExcelEnd = this.getDateFromExcel(obj['End Date']);
+              obj['Start Date'] = this.formatDate(dateExcelStart);
+              obj['End Date'] = this.formatDate(dateExcelEnd);
+
+              if (this.isDebug) {
+                console.log('Date range (from spreadsheet) 1:', i, dateExcelStart, dateExcelEnd);
+                console.log('Date range (from spreadsheet) 2:', i, obj['Start Date'], obj['End Date']);
+              }
             } catch (e) {
               console.log('PMA config invalid (dates):', obj['Start Date'], obj['Start Date']);
               obj['Start Date'] = this.formatDate(new Date());
@@ -340,6 +360,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
               obj['Show All Time'] = obj['Show All Time'] === 'TRUE' || obj['Show All Time'] === true;
               obj['Show No Data'] = obj['Show No Data'] === 'TRUE' || obj['Show No Data'] === true;
               obj['Show Grid Lines'] = obj['Show Grid Lines'] === 'TRUE' || obj['Show Grid Lines'] === true;
+              obj['Show Readable Dates'] = obj['Show Readable Dates'] === 'TRUE' || obj['Show Readable Dates'] === true;
             } catch (e) {
               console.log('PMA config invalid (other fields):', e, obj);
             }
@@ -384,6 +405,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       await this.setReports(reports);
     }
 
+    this.isReportListLoading = false;
     return Promise.resolve(reports);
   }
 
@@ -612,12 +634,22 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       if (report['Date Range Name'] !== 'Custom') {
         reportWasUpdated = true;
 
+        // Update date range
         let start = this.pmaService.getDateFromString(report['Start Date']);
         let end = this.pmaService.getDateFromString(report['End Date']);
+
+        if (this.isDebug) {
+          console.log('Date range (before update) 1:', report['Start Date'], report['End Date']);
+          console.log('Date range (before update) 2:', start, end);
+        }
 
         const dateRange = this.pmaService.getDateRange(report['Date Range Name'], start, report['Include Today']);
         start = dateRange.start;
         end = dateRange.end;
+
+        if (this.isDebug) {
+          console.log('Date range (after update):', start, end);
+        }
 
         await this.updateReport(
           report.ID,
@@ -646,6 +678,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
             showAllTimeValues: report['Show All Time'],
             showNoData: report['Show No Data'],
             showGridLines: report['Show Grid Lines'],
+            showReadableDates: report['Show Readable Dates'],
           },
           report.Friendly,
           report['Template ID']);
@@ -694,7 +727,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           showHeaderColumns: report['Show Header Columns'],
           showAllTimeValues: report['Show All Time'],
           showNoData: report['Show No Data'],
-          showGridLines: report['Show Grid Lines']
+          showGridLines: report['Show Grid Lines'],
+          showReadableDates: report['Show Readable Dates']
         },
         false);
     }));
@@ -755,6 +789,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       'Show All Time': options.showAllTimeValues,
       'Show No Data': options.showNoData,
       'Show Grid Lines': options.showGridLines,
+      'Show Readable Dates': options.showReadableDates,
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',
@@ -799,6 +834,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       'Show All Time': options.showAllTimeValues,
       'Show No Data': options.showNoData,
       'Show Grid Lines': options.showGridLines,
+      'Show Readable Dates': options.showReadableDates,
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',
@@ -823,7 +859,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
           const range = sheet.getRangeByIndexes(rowIndex, columnIndex, 1, columnCount);
           const reportRow = this.getReportRow(reportUpdated);
-          // console.log('Update report:', rowIndex, columnIndex, columnCount, [reportRow]);
+
+          if (this.isDebug) {
+            console.log('Update report:', id, reportRow);
+          }
+
           range.values = [reportRow];
           await context.sync();
         }
@@ -905,7 +945,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           showHeaderColumns: report['Show Header Columns'],
           showAllTimeValues: report['Show All Time'],
           showNoData: report['Show No Data'],
-          showGridLines: report['Show Grid Lines']
+          showGridLines: report['Show Grid Lines'],
+          showReadableDates: report['Show Readable Dates']
         },
         false);
 
@@ -937,7 +978,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           showHeaderColumns: report['Show Header Columns'],
           showAllTimeValues: report['Show All Time'],
           showNoData: report['Show No Data'],
-          showGridLines: report['Show Grid Lines']
+          showGridLines: report['Show Grid Lines'],
+          showReadableDates: report['Show Readable Dates']
         },
         report.Friendly);
 
@@ -1188,6 +1230,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     r['Show All Time'] = r['Show All Time'] ? 'TRUE' : 'FALSE';
     r['Show No Data'] = r['Show No Data'] ? 'TRUE' : 'FALSE';
     r['Show Grid Lines'] = r['Show Grid Lines'] ? 'TRUE' : 'FALSE';
+    r['Show Readable Dates'] = r['Show Readable Dates'] ? 'TRUE' : 'FALSE';
 
     return CONFIG_TITLES.map(t => r[t]);
   }
@@ -1390,7 +1433,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
         showHeaderColumns: true,
         showAllTimeValues: false,
         showNoData: true,
-        showGridLines: true
+        showGridLines: true,
+        showReadableDates: true
       },
       '{}');
   }

@@ -1,10 +1,13 @@
 import {Component, ElementRef, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
-import {Observable} from 'rxjs';
+import {combineLatest, Observable} from 'rxjs';
+import {filter, tap} from 'rxjs/operators';
 import {FormControl} from '@angular/forms';
 import {MatOption} from '@angular/material/core';
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {SetFieldsAction} from '../../store/report/report.actions';
+import {TemplateStateModel} from '../../store/template/template.state';
+import {PMAService} from '../../services/pma.service.interface';
 
 function intersection(setA, setB) {
   const intersectionSet = new Set();
@@ -33,6 +36,8 @@ export class FieldsComponent {
   @Select(state => state.data.schema) schema$: Observable<any[]>;
   @Select(state => state.report.connector) connector$: Observable<string>;
   @Select(state => state.report.fields) fieldsValue$: Observable<any>;
+  @Select(state => state.report.fieldNames) fieldNames$: Observable<any>;
+  @Select(state => state.template) template$: Observable<any>;
 
   @ViewChild('input', {static: false}) input: ElementRef;
 
@@ -52,13 +57,18 @@ export class FieldsComponent {
   fieldsSelectedDimension: string[] = [];
   fieldsSelectedMetric: string[] = [];
 
+  // When editing a template report, require the metrics to match the intended metrics in quantity, order, and meaning
+  template: TemplateStateModel;
+  templateIsOriginalFields = true;
+  templateMetricsCount = 0;
+  templateMetricsLabels = '';
+
   // Fields help link
 
-  // urlFieldsHelpTemplate = 'https://www.powermyanalytics.com/connectors/CONNECTOR/fields/';
   urlFieldsHelpTemplate = 'https://hub.powermyanalytics.com/resources/schema/CONNECTOR';
   urlFieldsHelp = '';
 
-  constructor(private store: Store) {
+  constructor(private store: Store, private pmaService: PMAService) {
     this.schema$.subscribe(schema => {
       // console.log('Schema changed:', schema);
 
@@ -70,8 +80,8 @@ export class FieldsComponent {
 
           this.schema[field.name] = {
             ...field,
-            labelNoTables: this.cleanFieldName(field, false),
-            labelNoTablesShort: this.cleanFieldName(field, true)
+            labelNoTables: this.cleanFieldName(field.label, false),
+            labelNoTablesShort: this.cleanFieldName(field.label, true)
           };
 
           // Check if all fields are either dimensions or metrics
@@ -103,30 +113,47 @@ export class FieldsComponent {
             break;
         }
 
-        this.urlFieldsHelp = this.urlFieldsHelpTemplate.replace('CONNECTOR', connectorHelp); // .replace(/_/g, '-');
+        this.urlFieldsHelp = this.urlFieldsHelpTemplate.replace('CONNECTOR', connectorHelp);
       });
     });
 
-    this.fieldsValue$.subscribe((fieldsValue: string[]) => {
-      // console.log('Fields changed:', fieldsValue, this.schema ? 'Have schema' : 'Dont have schema');
+    combineLatest([this.fieldsValue$, this.fieldNames$, this.template$]).pipe(
+      tap(([fieldsValue, fieldsNames, template]: [string[], string[], TemplateStateModel]) => {
+        // console.log('Fields changed:', fieldsValue, fieldsNames, template);
+        if (fieldsValue && this.schema) {
+          // Separate fields into dimensions and metrics, considering fields without semantics to be metrics
+          this.fieldsSelectedDimension = Array.from(fieldsValue).filter(f => this.schema[f].semantics && this.schema[f].semantics.conceptType === 'DIMENSION') as string[];
+          this.fieldsSelectedMetric = Array.from(fieldsValue).filter(f => !this.schema[f].semantics || this.schema[f].semantics.conceptType === 'METRIC') as string[];
+          // console.log('Dimensions, metrics:', this.fieldsSelectedDimension, this.fieldsSelectedMetric);
+        }
 
-      this.fieldsSelectedDimension = [];
-      this.fieldsSelectedMetric = [];
+        this.updateAvailableFields();
 
-      if (fieldsValue && this.schema) {
-        // Separate fields into dimensions and metrics, considering fields without semantics to be metrics
+        // When editing a template report, require the metrics to match the intended metrics in quantity, order, and meaning
+        this.template = template;
+        if (this.template && this.template.action === 'edit' && this.templateIsOriginalFields) {
+          this.templateIsOriginalFields = false;
 
-        this.fieldsSelectedDimension = Array.from(fieldsValue).filter(f => this.schema[f].semantics && this.schema[f].semantics.conceptType === 'DIMENSION') as string[];
-        this.fieldsSelectedMetric = Array.from(fieldsValue).filter(f => !this.schema[f].semantics || this.schema[f].semantics.conceptType === 'METRIC') as string[];
-        // console.log('Dimensions, metrics:', this.fieldsSelectedDimension, this.fieldsSelectedMetric);
-      }
-
-      this.updateAvailableFields();
-    });
+          // Template metric labels are the field names (excluding the first one, which is a date field)
+          const metricsLabels = fieldsNames.filter((f, index) => index > 0).map(f => this.cleanFieldName(f, false));
+          this.templateMetricsLabels = metricsLabels.join(', ');
+          this.templateMetricsCount = this.fieldsSelectedMetric.length;
+          // console.log('Template fields requirements:', this.templateMetricsCount, fieldsNames, this.templateMetricsLabels);
+        }
+      }),
+    ).subscribe();
   }
 
-  cleanFieldName(field: any, isShortened: boolean) {
-    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+  isRemovableDimension(): boolean {
+    if (this.template && this.template.action === 'edit') {
+      return false;
+    }
+
+    return true;
+  }
+
+  cleanFieldName(field: string, isShortened: boolean) {
+    let fieldNew = (field.indexOf('(') > 0 ? field.split(' (').slice(0, -1).join(' (') : field)
       .replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
@@ -333,7 +360,7 @@ export class FieldsComponent {
 
     this.availableSchemaNoTables = this.availableSchema.map((field) => ({
       ...field,
-      labelNoTables: this.cleanFieldName(field, false)
+      labelNoTables: this.cleanFieldName(field.label, false)
     }));
 
     // Sort fields alphabetically
@@ -381,6 +408,28 @@ export class FieldsComponent {
     const fieldsAll = Array.from(this.fieldsSelectedDimension);
     this.fieldsSelectedMetric.forEach(f => fieldsAll.push(f));
 
-    this.store.dispatch(new SetFieldsAction(fieldsAll));
+    // When editing a template report, require the metrics to match the intended metrics in quantity, order, and meaning
+    let isSetFields = true;
+    if (this.template && this.template.action === 'edit') {
+      // console.log('Enforce template metrics requirements:', fieldsAll.length, this.templateMetricsCount);
+
+      if (this.fieldsSelectedMetric.length !== this.templateMetricsCount) {
+        isSetFields = false;
+
+        let message;
+        // console.log('Template metric labels:', this.templateMetricsLabels, this.templateMetricsLabels !== '');
+        if (this.templateMetricsLabels !== '') {
+          message = 'The template metrics are expected to match the following metrics in quantity and order: "' + this.templateMetricsLabels + '"';
+        } else {
+          message = 'The template metrics are expected to match the original metrics in quantity and order';
+        }
+
+        this.pmaService.showAlert(message, true, 'top', 0);
+      }
+    }
+
+    if (isSetFields) {
+      this.store.dispatch(new SetFieldsAction(fieldsAll));
+    }
   }
 }

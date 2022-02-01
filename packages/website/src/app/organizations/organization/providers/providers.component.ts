@@ -139,6 +139,9 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
             } else {
               // Add account initiated from Hub, when user clicks on provider card
               this.providersService.addAccount(provider);
+
+              // Remove route query params so that the oauth dialog will open again
+              this.router.navigate([]);
             }
           }
         }

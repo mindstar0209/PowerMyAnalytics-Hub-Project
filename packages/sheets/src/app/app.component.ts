@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.22'; // PRODUCTION
+  version = '1.1.28'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -132,7 +132,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       id: 'fields',
       title: 'Fields',
       component: FieldsComponent,
-      panelIsDisabled: () => !this.report || !this.report.dateRange || this.template.action !== 'none'
+      panelIsDisabled: () => !this.report || !this.report.dateRange || (this.template.action === 'create' || this.template.action === 'add' || (this.template.action === 'edit' && !this.template.isAllowEditFields))
     },
     {
       id: 'filters',
@@ -693,7 +693,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       if (r['Template ID'] !== ' ') {
         templateId = r['Template ID'];
       }
-    })
+    });
 
     await this.usageUpdate('update', report.organizationId, connectorsUnique, templateId);
 
@@ -718,24 +718,39 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   getReportOrganizationName(report: Report) {
-    if (this.apiData === null || this.apiData.organizations === undefined || !Array.isArray(this.apiData.organizations) || this.apiData.organizations.length === 0) {
+    const userOrganizations = this.getUserOrganizations();
+    if (userOrganizations.length === 0) {
       return '';
     }
 
-    const organization = this.apiData.organizations.find(c => c.id === report['Organization ID']);
+    const organization = userOrganizations.find(c => c.id === report['Organization ID']);
     if (organization) {
       return organization.name;
-    } else {
-      return 'Org unknown'; // This can happen when using the override of the API key when the current user does not belong to the organization)
-    } 
+    }
+    return 'Org unknown'; // This can happen when using the override of the API key when the current user does not belong to the organization)
   }
 
   userIsInOrganization(organizationId: string): boolean {
-    if (this.apiData && this.apiData.organizations && Array.isArray(this.apiData.organizations) && this.apiData.organizations.find(c => c.id === organizationId)) {
+    const userOrganizations = this.getUserOrganizations();
+    if (userOrganizations.find(c => c.id === organizationId)) {
       return true;
-    } else {
-      return false;
     }
+    return false;
+  }
+
+  userHasOrganizations(): boolean {
+    const userOrganizations = this.getUserOrganizations();
+    if (userOrganizations.length > 0) {
+      return true;
+    }
+    return false;
+  }
+
+  getUserOrganizations(): any[] {
+    if (this.apiData && this.apiData.organizations && Array.isArray(this.apiData.organizations)) {
+      return this.apiData.organizations;
+    }
+    return [];
   }
 
   async isIntegrationPaused(organizationId: string) {
@@ -920,7 +935,8 @@ export class AppComponent implements OnInit, AfterViewInit {
         this.reportSelected['Show Header Columns'],
         this.reportSelected['Show All Time'],
         this.reportSelected['Show No Data'],
-        this.reportSelected['Show Grid Lines']))),
+        this.reportSelected['Show Grid Lines'],
+        this.reportSelected['Show Readable Dates']))),
       tap(event => {
         // console.log('Loading event: ', event);
       })
@@ -1076,6 +1092,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     preview['Show All Time'] = report['Show All Time'] ? 'Yes' : 'No';
     preview['Show No Data'] = report['Show No Data'] ? 'Yes' : 'No';
     preview['Show Grid Lines'] = report['Show Grid Lines'] ? 'Yes' : 'No';
+    preview['Show Readable Dates'] = report['Show Readable Dates'] ? 'Yes' : 'No';
 
     this.reportPreview = preview;
   }
@@ -1458,14 +1475,14 @@ export class AppComponent implements OnInit, AfterViewInit {
       }
 
       // Make the update, passing spreadsheetId and organizationId in the request URL
-      let usageData = {
-        'updateType': updateType,
-        'platform': platformSimplified,
-        'spreadsheetName': spreadsheetName,
-        'spreadsheetOwner': spreadsheetOwner,
-        'spreadsheetEditors': spreadsheetEditors,
-        'connectors': connectors,
-        'templateId': templateId ? templateId : ''
+      const usageData = {
+        updateType,
+        platform: platformSimplified,
+        spreadsheetName,
+        spreadsheetOwner,
+        spreadsheetEditors,
+        connectors,
+        templateId: templateId ? templateId : ''
       };
 
       const endpoint = 'http-sheets/' + spreadsheetId + '/usage?organizationId=' + organizationId;

@@ -53,12 +53,13 @@
           <ng-container matColumnDef="destination">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.destination') }}</th>
             <td *matCellDef="let export" mat-cell>
-              <div class="flex-row-start flex-row-align-center">
+              <div class="flex-row-start-nowrap flex-row-align-center">
                 <img *ngIf="export.destination == 'google_bigquery'" src="assets/images/providers/google/third_party/google_bigquery.png" height="30"
-                      [matTooltip]="t('columns.typeReport')" [matTooltipClass]="'explanation-tooltip'">
+                      [matTooltip]="'Google BigQuery'" [matTooltipClass]="'explanation-tooltip'">
                 <img *ngIf="export.destination == 'ftp'" src="assets/images/providers/ftp/ftp.png" height="30"
-                      [matTooltip]="t('columns.typeReport')" [matTooltipClass]="'explanation-tooltip'">
-                <span>{{ export.destinationAccountName }}</span>
+                      [matTooltip]="'FTP'" [matTooltipClass]="'explanation-tooltip'">
+
+                <div class="margin-left">{{ export.destinationAccountName }}</div>
               </div>
             </td>
           </ng-container>
@@ -73,12 +74,13 @@
           <ng-container matColumnDef="report">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.report') }}</th>
             <td *matCellDef="let export" mat-cell>
-              <div class="flex-row-start flex-row-align-center">
+              <div class="flex-row-start-nowrap flex-row-align-center">
                 <mat-icon *ngIf="export.reportOrGroup == 'group' && export.reportName !== ''" fontSet="material-icons-outlined" class="color-blue"
                           [matTooltip]="t('columns.typeGroup')" [matTooltipClass]="'explanation-tooltip'">group_work</mat-icon>
                 <mat-icon *ngIf="export.reportOrGroup == 'report' && export.reportName !== ''" fontSet="material-icons-outlined" class="color-blue"
                           [matTooltip]="t('columns.typeReport')" [matTooltipClass]="'explanation-tooltip'">summarize</mat-icon>
-                <span>{{ export.reportName }}</span>
+
+                <div class="margin-left">{{ export.reportName }}</div>
               </div>
             </td>
           </ng-container>
@@ -102,7 +104,7 @@
                 <mat-icon *ngIf="export.status == 'paused'" fontSet="material-icons-outlined" class="color-info"
                           [matTooltip]="export.statusName" [matTooltipClass]="'explanation-tooltip'">pause_circle_filled</mat-icon>
                 <mat-icon *ngIf="export.status == 'error'" fontSet="material-icons-outlined" class="color-warn"
-                          [matTooltip]="export.statusMessage" [matTooltipClass]="'explanation-tooltip'">error</mat-icon>
+                          [matTooltip]="export.statusName" [matTooltipClass]="'explanation-tooltip'">error</mat-icon>
                 <!--<span>{{ export.statusName }}</span>-->
               </div>
             </td>

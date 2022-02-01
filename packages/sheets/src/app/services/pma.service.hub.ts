@@ -150,37 +150,39 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
               // Format some types
               dateFormatted = datum[f.name];
 
-              switch (f.semantics.semanticType) {
-                case 'YEAR_QUARTER':
-                  if (dateFormatted.length === 5) {
-                    dateFormatted = dateFormatted.substr(0, 4) + ' Q' + dateFormatted.substr(4, 1);
-                  }
-                  break;
-                case 'YEAR_MONTH':
-                  if (dateFormatted.length === 6) {
-                    dateFormatted = dateFormatted.substr(0, 4) + '/' + dateFormatted.substr(4, 2);
-                  }
-                  break;
-                case 'YEAR_WEEK':
-                  dateFormatted = dateFormatted.toString();
-                  if (dateFormatted.length === 6) {
-                    dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
-                  }
-                  break;
-                case 'QUARTER':
-                  dateFormatted = 'Q' + dateFormatted;
-                  break;
-                case 'WEEK':
-                  dateFormatted = 'Week ' + dateFormatted;
-                  break;
-                case 'MONTH_DAY':
-                  if (dateFormatted.length === 4) {
-                    dateFormatted = dateFormatted.substr(0, 2) + '/' + dateFormatted.substr(2, 2);
-                  }
-                  break;
-                case 'DAY_OF_WEEK':
-                  dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
-                  break;
+              if (options.showReadableDates) {
+                switch (f.semantics.semanticType) {
+                  case 'YEAR_QUARTER':
+                    if (dateFormatted.length === 5) {
+                      dateFormatted = dateFormatted.substr(0, 4) + ' Q' + dateFormatted.substr(4, 1);
+                    }
+                    break;
+                  case 'YEAR_MONTH':
+                    if (dateFormatted.length === 6) {
+                      dateFormatted = dateFormatted.substr(0, 4) + '/' + dateFormatted.substr(4, 2);
+                    }
+                    break;
+                  case 'YEAR_WEEK':
+                    dateFormatted = dateFormatted.toString();
+                    if (dateFormatted.length === 6) {
+                      dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
+                    }
+                    break;
+                  case 'QUARTER':
+                    dateFormatted = 'Q' + dateFormatted;
+                    break;
+                  case 'WEEK':
+                    dateFormatted = 'Week ' + dateFormatted;
+                    break;
+                  case 'MONTH_DAY':
+                    if (dateFormatted.length === 4) {
+                      dateFormatted = dateFormatted.substr(0, 2) + '/' + dateFormatted.substr(2, 2);
+                    }
+                    break;
+                  case 'DAY_OF_WEEK':
+                    dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
+                    break;
+                }
               }
             } else {
               let date;

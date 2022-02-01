@@ -152,6 +152,11 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     return [
       {
+        type: 'INFO',
+        name: 'gmb_instructions',
+        displayName: 'Select Accounts **OR** Individual Locations to report on:',
+      },
+      {
         type: 'SELECT_MULTIPLE',
         name: 'account_id',
         displayName: 'Accounts',
@@ -162,14 +167,9 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         })))
       },
       {
-        type: 'INFO',
-        name: 'gmb_instructions',
-        displayName: 'OR select multiple individual locations:',
-      },
-      {
         type: 'SELECT_MULTIPLE',
         name: 'location_id',
-        displayName: 'Locations',
+        displayName: 'Individual Locations',
         helpText: 'Select the locations you want to report on',
         options: reducedAccounts.map(a => {
           return Object.keys(a.locations).map(l => ({

@@ -1,12 +1,9 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import * as url from 'url';
 import {SQLAccount, SQLOAuthProvider} from './sql.oauth';
 import {Request} from 'express';
-import {Token} from 'simple-oauth2';
 
 type SQLType = 'data';
 
@@ -45,29 +42,16 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
     return schema;
   }
 
-  async databases(token: Token): Promise<string[]> {
-    const req = await this.provider.request('sites', token, 'report');
-    const res = req.data;
-
-    return res.sites.map((site: any) => {
-      return {
-        id: site._id,
-        name: site.name,
-        url: site.url,
-      };
-    });
-  }
-
   async accountConfig(account: SQLAccount): Promise<ConfigItem[]> {
-    // TODO list databases
-    const databases: any[] = await this.databases(account.token);
+    const connection = await this.provider.connect(account.token);
+    const databases: string[] = await connection.listDatabases();
 
     return [{
       type: 'INFO_LIST',
       name: 'sqlQueryInstructions',
       displayName: 'Write an SQL query',
       options: [{
-        label: 'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the Data Studio report date range.',
+        label: 'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the Data Studio report date range values.',
         value: ''
       }]
     }, {
@@ -75,55 +59,48 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
       name: 'database',
       displayName: 'Database',
       helpText: 'Select the database you want to report on',
-      options: databases.map(a => ({label: a, value: a.id}))
+      options: databases.map(a => ({label: a, value: a}))
     }, {
       type: 'TEXTINPUT',
       name: 'query',
       displayName: 'SQL Query',
-      helpText: 'Your SQL server Host, could be IP or Host name'
+      helpText: 'SELECT * FROM table_name WHERE date BETWEEN $start$ AND $end$'
     }];
   }
 
   async reportData(account: SQLAccount, dateRange: DateRange, config: SQLReportDataConfig): Promise<DataResponse> {
-    let req: DataResponse, res: any, report: any[];
+    // let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'data': // TODO connect db, query db
-        req = await this.provider.request('ads', account.token);
+        // req = await this.provider.connect(account.token);
 
-        res = req.data;
-        report = res.ads.map((ad: any) => {
-          ad.ad_id = ad._id;
-          delete ad._id;
+        // res = req.data;
+        // report = res.ads.map((ad: any) => {
+        //   ad.ad_id = ad._id;
+        //   delete ad._id;
+        //
+        //   const utm: any = {};
+        //   // destination_url not always contains utm data. utm_source is required
+        //   if (ad.click_url.indexOf('utm') > -1) {
+        //     const params = new url.URLSearchParams(url.parse(ad.click_url).query || undefined);
+        //     utm.source = params.get('utm_source');
+        //     utm.medium = params.get('utm_medium');
+        //     utm.campaign = params.get('utm_campaign');
+        //     utm.content = params.get('utm_content');
+        //     utm.term = params.get('utm_term');
+        //   }
+        //
+        //   return {
+        //     ...ad,
+        //     utm
+        //   };
+        // });
 
-          const utm: any = {};
-          // destination_url not always contains utm data. utm_source is required
-          if (ad.click_url.indexOf('utm') > -1) {
-            const params = new url.URLSearchParams(url.parse(ad.click_url).query || undefined);
-            utm.source = params.get('utm_source');
-            utm.medium = params.get('utm_medium');
-            utm.campaign = params.get('utm_campaign');
-            utm.content = params.get('utm_content');
-            utm.term = params.get('utm_term');
-          }
-
-          return {
-            ...ad,
-            utm
-          };
-        });
-
-        return new DataResponse(report);
+        return new DataResponse([]);
       default:
         throw new Error('Must supply type');
     }
   }
 
-  queries(account: SQLAccount) {
-    const configs = [{[this.mainKey]: account.id, database: '', query: ''}];
-
-    const tasks: Dictionary<Omit<SQLReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
-
-    return tasks;
-  }
+  // TODO may need reportQueries
 }

@@ -5,10 +5,94 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {BadRequestError} from '../../utils/errors/errors';
 import md5 = require('js-md5');
 
 export interface SQLAccount extends ProviderAccountDocument {
-  serverType: 'MYSQL' | 'MSSQL';
+  token: {
+    type: 'MYSQL' | 'MSSQL';
+    host: string;
+    port: number;
+    user: string;
+    password: string;
+    name: string;
+  };
+}
+
+export interface Database {
+  connect(token: SQLAccount['token']): Promise<void>;
+  end(): void;
+  query(rawSql: string): Promise<any[]>;
+  listDatabases(): Promise<string[]>;
+}
+
+export class MYSQLDatabase implements Database {
+  private connection!: mysql.Connection;
+
+  async connect(token: SQLAccount['token']) {
+    this.connection = mysql.createConnection({
+      host: token.host,
+      port: token.port,
+      user: token.user,
+      password: decrypt(token.password),
+    });
+
+    // End connections on process exit. Not clear if necessary, but keep for good sake.
+    process.on('exit', this.end.bind(this));
+  }
+
+  end(): void {
+    if (this.connection.state === 'disconnected') {
+      return;
+    }
+    this.connection.end();
+  }
+
+  query(rawSql: string): Promise<any[]> {
+    return new Promise((resolve, reject) => {
+      this.connection.query(rawSql, function (error, results, fields) {
+        if (error) reject(error);
+        resolve(results);
+      });
+    });
+  }
+
+  async listDatabases(): Promise<string[]> {
+    const databases = await this.query('SELECT `schema_name` from INFORMATION_SCHEMA.SCHEMATA  WHERE `schema_name` NOT IN(\'information_schema\', \'mysql\', \'performance_schema\');');
+    return databases.map((s: any) => s.schema_name);
+  }
+}
+
+export class MSSQLDatabase implements Database {
+  private connection!: mssql.ConnectionPool;
+
+  async connect(token: SQLAccount['token']) {
+    this.connection = await mssql.connect({
+      server: `${token.host},${token.port}`,
+      user: token.user,
+      password: decrypt(token.password),
+      parseJSON: true
+    });
+
+    // End connections on process exit. Not clear if necessary, but keep for good sake.
+    process.on('exit', this.end.bind(this));
+  }
+
+  async end(): Promise<void> {
+    if (this.connection.connected) {
+      await this.connection.close();
+    }
+  }
+
+  async query(rawSql: string): Promise<any[]> {
+    const res = await this.connection.query`${rawSql}`;
+    return res.recordset;
+  }
+
+  async listDatabases(): Promise<string[]> {
+    const databases = await this.query('select name FROM sys.databases;');
+    return databases.map((s: any) => s.schema_name);
+  }
 }
 
 export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccount> {
@@ -24,7 +108,7 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
     },
     {
       type: 'SELECT_SINGLE',
-      name: 'serverType',
+      name: 'type',
       displayName: 'Type',
       helpText: 'Select the type of your SQL server',
       options: ['MYSQL', 'MSSQL'].map(o => ({label: o, value: o}))
@@ -66,9 +150,11 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    console.log('code', code);
+
     const password = encrypt(code.password);
     const token = {
-      serverType: code.serverType,
+      type: code.type,
       host: code.host,
       port: code.port,
       user: code.user,
@@ -78,36 +164,33 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async connect(token: oauth2.Token) {
+  async connect(token: SQLAccount['token']): Promise<Database> {
+    let database: Database;
+
     switch (token.type) {
       case 'MYSQL':
-        return mysql.createConnection({
-          host: token.host,
-          port: token.port,
-          user: token.user,
-          password: decrypt(token.password),
-        });
+        database = new MYSQLDatabase();
+        break;
       case 'MSSQL':
-        return mssql.connect({
-          server: `${token.host},${token.port}`,
-          user: token.user,
-          password: decrypt(token.password),
-        });
+        database = new MSSQLDatabase();
+        break;
+      default:
+        throw new BadRequestError('Should\'t get here');
     }
+
+    await database.connect(token);
+    return database;
   }
 
-  async account(token: oauth2.Token) {
+  async account(token: SQLAccount['token']) {
     // connect to validate keys
     await this.connect(token);
 
-    const id = md5(token.host + token.user + token.port);
-
     return {
-      id,
+      id: md5(token.host + token.user + token.port),
       name: `${token.name} (${token.host})`,
       email: null,
-      photoURL: null,
-      serverType: token.serverType
+      photoURL: null
     };
   }
 }

@@ -59,7 +59,7 @@ export interface ExtraTablesJoinContent<T extends string = string> {
   isUnique?: boolean; // 1 row per key in joined table
   onlyLastRow?: boolean;
   filters?: string[][];
-  extra?: ExtraTablesJoin<T>
+  extra?: ExtraTablesJoin<T>;
 }
 
 export type ExtraTablesJoin<T extends string = string> = TypedDictionary<T, ExtraTablesJoinContent>;
@@ -711,36 +711,44 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const report = task.subType === 'report' ? await this.runReportTask(task) : await this.runDataTask(task, account);
     console.log('[Memory] after run data', currentTotalMemory());
 
-    const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
+    const isIterableData = isIterable(report.data);
+    const reportData: Dictionary<any[]> = isIterableData ? {'': report.data} : report.data;
 
     for (const [type, data] of Object.entries(reportData)) {
-      const chunkBasePath = type === '' ? task.tracker : (task.tracker + '/' + type);
       const now = new Date();
 
       console.log('Saving data to file', currentTotalMemory());
       const chunks = chunkArrayIterator(data, 10000);
-      for (const chunk of chunks) {
+      for (const fullChunk of chunks) {
         console.log('Saving data to file');
 
-        if (this.tasksIncludeQuery) {
-          chunk.forEach(d => Object.assign(d, task.query));
-        }
-        chunk.forEach(d => d.dataFreshness = now); // Add freshness date
+        const subType = task.subType as S['type'];
+        const subTypes = isIterableData && subType in this.childTables ? this.childTables[subType] as S['type'][] : [type];
 
-        const chunkDateRange: DateRange = this.calcChunkDateRange(task.subType, chunk);
-        const metadata: Dictionary<string> = {
-          start: chunkDateRange.start.toISOString(),
-          end: chunkDateRange.end.toISOString()
-        };
+        for (const subType of subTypes) {
+          const chunkBasePath = subType === '' ? task.tracker : (task.tracker + '/' + subType);
+          const chunk = isIterableData && subType !== '' ? fullChunk.map(d => d[subType]) : fullChunk;
 
-        if (chunk.length > 0) {
-          // Save data to file
-          console.log('Saving chunk', currentTotalMemory());
-          const strChunkPtr = {str: JSON.stringify(chunk)};
-          const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
+          if (this.tasksIncludeQuery) {
+            chunk.forEach(d => Object.assign(d, task.query));
+          }
+          chunk.forEach(d => d.dataFreshness = now); // Add freshness date
 
-          const file = tasksBucket.file(chunkBasePath + '/' + chunkId + '.json');
-          await file.save(strChunkPtr.str, {gzip: true, metadata: {metadata}});
+          const chunkDateRange: DateRange = this.calcChunkDateRange(task.subType, chunk);
+          const metadata: Dictionary<string> = {
+            start: chunkDateRange.start.toISOString(),
+            end: chunkDateRange.end.toISOString()
+          };
+
+          if (chunk.length > 0) {
+            // Save data to file
+            console.log('Saving chunk', currentTotalMemory());
+            const strChunkPtr = {str: JSON.stringify(chunk)};
+            const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
+
+            const file = tasksBucket.file(chunkBasePath + '/' + chunkId + '.json');
+            await file.save(strChunkPtr.str, {gzip: true, metadata: {metadata}});
+          }
         }
       }
 

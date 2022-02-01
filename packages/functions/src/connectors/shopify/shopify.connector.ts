@@ -4,7 +4,7 @@ import {AsyncDataResponse, DataResponse, DateSplitComplexResponse} from '../base
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
@@ -12,7 +12,13 @@ import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import moment = require('moment-timezone');
 
-export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
+export type ShopifyType =
+  'orders_and_dimensions'
+  | 'orders_dimensions'
+  | 'orders'
+  | 'line_items'
+  | 'inventory'
+  | 'inventory_variations';
 
 export interface ShopifyReportDataConfig extends ReportDataConfig {
   type: ShopifyType;
@@ -24,7 +30,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   firstCronDays = 90;
 
   dateRangeSensitive = {
-    orders: Infinity,
+    orders_and_dimensions: Infinity,
     line_items: Infinity
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
@@ -32,10 +38,19 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
   noOverride = new Set<ShopifyType>(['orders', 'line_items']); // do not delete by date range, replace by key. for updated entities.
 
-  tablesPriority = ['orders', 'inventory', 'inventory_variations', 'line_items'];
+  childTables: TypedDictionary<ShopifyType, ShopifyType[]> = {
+    orders_and_dimensions: ['orders_dimensions', 'orders']
+  };
+
+  tablesPriority = ['orders_and_dimensions', 'orders_dimensions', 'orders', 'inventory', 'inventory_variations', 'line_items'];
   tablesJoin = {
+    orders: {
+      orders_dimensions: {
+        keys: ['order_id'],
+      }
+    },
     line_items: {
-      orders: {
+      orders_dimensions: {
         keys: ['order_id'],
       },
       inventory: {
@@ -66,7 +81,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     templateId: 'ed3ae7b3-bf3b-4bb3-bfaa-cfeb68a3fcbc'
   };
 
-  reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory', 'inventory_variations'];
+  reportTypes: ShopifyType[] = ['orders_and_dimensions', 'orders_dimensions', 'orders', 'line_items', 'inventory', 'inventory_variations'];
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
@@ -139,7 +154,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           return datum;
         });
+      case 'orders_and_dimensions':
       case 'orders':
+      case 'orders_dimensions':
         return mapGenerator(res, (o: any) => {
           o.date = o.processedAt;
           o.order_id = this.extractId(o.id);
@@ -190,7 +207,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.customerJourney = o.customerJourneySummary;
           delete o.customerJourneySummary;
 
-          return o;
+          const d: Dictionary = {
+            orders: o,
+            orders_dimensions: {...o, a: 1} // TODO split dimensions
+          };
+          if (type in d) {
+            return d[type];
+          }
+          return d;
         });
 
       case 'line_items':
@@ -313,7 +337,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     let query;
     switch (config.type) {
+      case 'orders_and_dimensions':
       case 'orders':
+      case 'orders_dimensions':
       case 'line_items':
         query = `
      orders(query:"(processed_at:>'${start}' processed_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}')")

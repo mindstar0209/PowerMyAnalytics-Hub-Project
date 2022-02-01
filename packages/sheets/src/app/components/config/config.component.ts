@@ -31,6 +31,9 @@ export class ConfigComponent implements OnInit {
   selectMultipleControlSearch = new FormControl();
   @ViewChild('search') selectMultipleSearchElement: ElementRef;
 
+  // Config instructions message
+  configMessage = '';
+
   constructor(private store: Store) {
   }
 
@@ -62,6 +65,13 @@ export class ConfigComponent implements OnInit {
 
       if (config) {
         this.config = Array.from(config); // Copy the read-only state object
+
+        // Prepare config instructions mesage
+        const configInstructions = this.config.find(c => c.type === 'INFO');
+        if (configInstructions) {
+          this.configMessage = configInstructions.displayName.replace(/\*/g, '');
+          this.config = this.config.filter(c => c.type !== 'INFO');
+        }
 
         // The first multiple-select configuration item will have the ability to search and select/unselect all
         this.selectMultipleOptionsAll = [];

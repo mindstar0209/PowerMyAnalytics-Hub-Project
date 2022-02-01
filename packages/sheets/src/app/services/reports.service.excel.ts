@@ -159,7 +159,9 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
   async getReportsList(spreadsheetId: string = '') {
     // Get a list of reports in the PMA config sheet
 
+    this.isReportListLoading = true;
     const reports: Report[] = [];
+
     let isUpdateColumnsRequired = '';
     let isUpdateAddInstructions = false;
 
@@ -403,6 +405,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       await this.setReports(reports);
     }
 
+    this.isReportListLoading = false;
     return Promise.resolve(reports);
   }
 
@@ -943,7 +946,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           showAllTimeValues: report['Show All Time'],
           showNoData: report['Show No Data'],
           showGridLines: report['Show Grid Lines'],
-          showReadableDates: report['Show Readable Dates'] 
+          showReadableDates: report['Show Readable Dates']
         },
         false);
 
@@ -976,7 +979,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           showAllTimeValues: report['Show All Time'],
           showNoData: report['Show No Data'],
           showGridLines: report['Show Grid Lines'],
-          showReadableDates: report['Show Readable Dates'] 
+          showReadableDates: report['Show Readable Dates']
         },
         report.Friendly);
 

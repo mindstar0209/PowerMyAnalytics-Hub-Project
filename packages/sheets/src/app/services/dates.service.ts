@@ -197,7 +197,7 @@ export class DatesService {
       return this.lastXmonths;
     }
   }
-  
+
   getXMonthsAgo(periods) {
     this.xMonthsAgo = {title: 'X months ago', startDate: new Date(), endDate: new Date()};
     this.xMonthsAgo.startDate.setMonth(this.xMonthsAgo.startDate.getMonth() - periods, 1);

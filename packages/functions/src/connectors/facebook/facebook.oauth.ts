@@ -54,6 +54,9 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         if (json.error.code === 100 && json.error.message.indexOf('Current combination of data breakdown columns') > -1) { // (#100) Current combination of data breakdown columns (action_type, age, country, gender) is invalid
           throw new BadRequestError(json.error.message + '. You can find the list of supported breakdown combinations in https://developers.facebook.com/docs/marketing-api/insights/breakdowns');
         }
+        if (json.error.code === 3018) { // (#3018) The start date of the time range cannot be beyond 37 months from the current date
+          throw new BadRequestError(json.error.message);
+        }
         if (json.error.code === 100 && json.error.message.indexOf('permission denied') > -1) { // (#100) permission denied
           throw new UnrecoverableError(json.error.message); // TODO consider authentication error here
         }

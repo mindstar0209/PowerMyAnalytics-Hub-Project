@@ -14,22 +14,23 @@
         <div class="flex-row-between flex-row-align-center list-header">
           <!-- Page state  -->
           <div class="flex-row-start flex-row-align-center">
-            <!-- Back to reports list when editing a report -->
+            <!-- Back to reports list -->
             <button mat-icon-button class="button-back"
-                    *ngIf="pageState == 'reportEdit'"
-                    (click)="reportCancel()">
+                    *ngIf="pageState !== 'reportList' || (pageState == 'reportList' && isReportPreview)"
+                    (click)="reportListBack()">
               <mat-icon fontSet="material-icons-outlined" class="color-nav">arrow_back</mat-icon>
             </button>
 
-            <span *ngIf="pageState == 'reportList'" class="list-title color-info">{{ t('headerReportList') }}</span>
-            <span *ngIf="pageState == 'reportGroups'" class="list-title color-info">{{ t('headerReportGroups') }}</span>
-            <span *ngIf="pageState == 'reportPreview'" class="list-title color-info">{{ t('headerReportPreview') }}</span>
             <span *ngIf="pageState == 'reportEdit' && reportEditState == 'create'" class="list-title color-info">{{ t('headerReportAdd') }}</span>
             <span *ngIf="pageState == 'reportEdit' && reportEditState == 'edit'" class="list-title color-info">{{ t('headerReportEdit') }}</span>
+            <span *ngIf="pageState == 'reportList' && !isReportPreview" class="list-title color-info">{{ t('headerReportList') }}</span>
+            <span *ngIf="pageState == 'reportList' && isReportPreview" class="list-title color-info">{{ t('headerReportData') }}</span>
+            <span *ngIf="pageState == 'reportGroups'" class="list-title color-info">{{ t('headerReportGroups') }}</span>
+            <span *ngIf="pageState == 'reportSummary'" class="list-title color-info">{{ t('headerReportSummary') }}</span> 
           </div>
 
           <!-- Report list controls -->
-          <div *ngIf="pageState == 'reportList' || pageState == 'reportGroups'" class="flex-row-start flex-row-align-center filter-input-font">
+          <div *ngIf="(pageState == 'reportList' && !isReportPreview) || pageState == 'reportGroups'" class="flex-row-start flex-row-align-center filter-input-font">
             <!-- Report group management toggle -->
             <button mat-icon-button class="mat-icon-button mat-button-base" (click)="manageGroupsToggle()"
                     [matTooltip]="t('groupManage')" [matTooltipClass]="'explanation-tooltip'">
@@ -116,7 +117,7 @@
             </ng-container>
           </div>
 
-          <!-- Report edit controls -->
+          <!-- Report editing controls -->
           <div *ngIf="pageState == 'reportEdit'" class="flex-row-end flex-row-align-center">
             <mat-form-field appearance="outline" class="filter-input list-header-element">
               <mat-label>{{ t('reportName') }}</mat-label>
@@ -124,8 +125,14 @@
             </mat-form-field>
 
             <button mat-flat-button class="button-standard button-large"
+                    (click)="reportRefreshDuringEdit()"
+                    [disabled]="!reportCanRefreshDuringEdit()">
+              <span>{{ t('reportRefreshDuringEdit') }}</span>
+            </button>
+
+            <button mat-flat-button class="button-standard button-large"
                     (click)="reportAddOrUpdate()"
-                    [disabled]="isReportLoadingEdit || reportName === '' || !this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy">
+                    [disabled]="!reportCanSave()">
               <span>{{ t('reportSave') }}</span>
             </button>
 
@@ -135,16 +142,10 @@
           </div>
         </div>
 
-        <!-- Report preview -->
-        <mat-card *ngIf="pageState == 'reportPreview'" class="report-preview-card">
+        <!-- Report summary -->
+        <mat-card *ngIf="pageState == 'reportSummary'" class="report-summary-card">
           <mat-card-content>
-            <div class="flex-row-end preview-close">
-              <button mat-icon-button (click)="reportPreviewClose()">
-                <mat-icon fontSet="material-icons-outlined">close</mat-icon>
-              </button>
-            </div>
-
-            <app-report-preview [preview]="reportPreview"></app-report-preview>
+            <app-report-preview [preview]="reportSummary"></app-report-preview>
           </mat-card-content>
         </mat-card>
 
@@ -152,10 +153,7 @@
         <div *ngIf="pageState == 'reportList' && reportsFiltered.length == 0" class="list-empty color-nav">
           {{ t('noReportsFound') }}
         </div>
-
-        <table [dataSource]="dataSource" mat-table matSort
-                [class.hidden]="pageState !== 'reportList' || !dataSource || (dataSource.data && dataSource.data.length == 0)">
-
+        <table [dataSource]="dataSource" mat-table matSort [class.hidden]="reportListIsHidden()">
           <!-- Report group -->
           <ng-container matColumnDef="group">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.group') }}</th>
@@ -227,13 +225,13 @@
             <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
             <td *matCellDef="let report" mat-cell>
               <div class="flex-row-start-nowrap flex-row-align-center">
-                <button mat-icon-button (click)="reportRefresh(report)"
+                <button mat-icon-button (click)="reportRefresh(report, true)"
                     [matTooltip]="t('reportRefresh')" [matTooltipClass]="'explanation-tooltip'">
                   <mat-icon fontSet="material-icons-outlined" class="color-black">visibility</mat-icon>
                 </button>
 
-                <button mat-icon-button (click)="reportPreviewShow(report)"
-                    [matTooltip]="t('reportPreview')" [matTooltipClass]="'explanation-tooltip'">
+                <button mat-icon-button (click)="reportSummaryShow(report)"
+                    [matTooltip]="t('reportSummary')" [matTooltipClass]="'explanation-tooltip'">
                   <mat-icon fontSet="material-icons-outlined" class="color-info">summarize</mat-icon>
                 </button>
 
@@ -258,123 +256,67 @@
           <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
           <tr *matRowDef="let report; columns: displayedColumns;" mat-row></tr>
         </table>
-      
-        <mat-paginator class="report-paginator"
-                        [pageSizeOptions]="[10, 25, 100]"
-                        [class.hidden]="pageState !== 'reportList' || !dataSource || (dataSource.data && dataSource.data.length == 0)"></mat-paginator>
+        <mat-paginator class="report-paginator" [pageSizeOptions]="[10, 25, 100]" [class.hidden]="reportListIsHidden()"></mat-paginator>
 
-        <!-- Report edit -->
-        <div *ngIf="pageState == 'reportEdit'" class="report-edit-container">
-          <mat-accordion>
-            <mat-expansion-panel
-              *ngFor="let panel of panels"
-              [id]="'panel-'+panel.id"
-              [disabled]="panelIsDisabled(panel)"
-              [expanded]="panel.id === this.report.activeTab"
-              [class.panel-border]="panel.id === this.report.activeTab"
-              (opened)="panelOpened(panel.id)">
+        <!-- Report editing panels and report data -->
+        <div *ngIf="pageState == 'reportEdit' || isReportPreview" id="report-edit-parent-container" class="flex-row-start-nowrap flex-row-align-start">
 
-              <mat-expansion-panel-header>
-                <mat-panel-title>{{panel.title}}</mat-panel-title>
-                <mat-panel-description>{{subTitles[panel.id]}}</mat-panel-description>
-              </mat-expansion-panel-header>
+          <!-- Report editing panels -->
+          <div id="report-edit-container" *ngIf="pageState == 'reportEdit'">
+            <mat-accordion>
+              <mat-expansion-panel
+                *ngFor="let panel of panels"
+                [id]="'panel-'+panel.id"
+                [disabled]="panelIsDisabled(panel)"
+                [expanded]="panel.id === this.report.activeTab"
+                [class.panel-border]="panel.id === this.report.activeTab"
+                (opened)="panelOpened(panel.id)">
 
-              <app-dynamic [component]="panel.component"></app-dynamic>
-            </mat-expansion-panel>
-          </mat-accordion>
-        </div>
+                <mat-expansion-panel-header>
+                  <mat-panel-title>{{panel.title}}</mat-panel-title>
+                  <mat-panel-description>{{subTitles[panel.id]}}</mat-panel-description>
+                </mat-expansion-panel-header>
 
-        <!-- Report data -->
-        <div id="report-container" *ngIf="pageState == 'reportRefresh'">
-          <!-- Header -->
-          <div id="report-header" class="flex-row-between flex-row-align-center">
-            <!-- Header (loading) -->
-            <mat-progress-bar *ngIf="requestState == 'requestStarted'" mode="indeterminate"></mat-progress-bar>
-            <span *ngIf="requestState == 'requestStarted'">{{ t('loading') }}</span>
-
-            <!-- Header (error) -->
-            <span *ngIf="requestState == 'requestError'" class="report-error">{{ requestErrorMessage }}</span>
-
-            <!-- Header (data) -->
-            <div *ngIf="requestState == 'requestData'" class="flex-row-start flex-row-align-center">
-              <span class="report-header-text-bold">{{ reportHeaderText }}</span>
-              <span class="report-header-text">{{ reportHeaderTextDateRange }}</span>
-            </div>
-              
-            <div *ngIf="requestState == 'requestData'" class="flex-row-end flex-row-align-center">
-              <button mat-raised-button *ngIf="requestState == 'requestData'" color="primary" class="button-download" (click)="onExportCSV()">{{ t('download') }}</button>
-
-              <button mat-icon-button (click)="reportRefreshClose()" >
-                <mat-icon fontSet="material-icons-outlined">close</mat-icon>
-              </button>
-            </div>
+                <app-dynamic [component]="panel.component"></app-dynamic>
+              </mat-expansion-panel>
+            </mat-accordion>
           </div>
 
-          <!-- Report data grid --> 
-          <ag-grid-angular #agGrid *ngIf="requestState == 'requestData'" class="ag-theme-alpine report-container-grid"
-                          [defaultColDef]="agGridCcolumnDefsDefault"
-                          [rowData]="agGridRowData"
-                          [columnDefs]="agGridColumnDefs"
-                          (gridReady)="onGridReady($event)">
-          </ag-grid-angular>
-        </div> 
+          <!-- Report data -->
+          <div id="report-divider" *ngIf="pageState == 'reportEdit' && isReportPreview"></div>
+          <div id="report-container" *ngIf="isReportPreview"
+                [class.report-container-width-100]="pageState !== 'reportEdit'">
+
+            <!-- Header -->
+            <div id="report-header" class="flex-row-between flex-row-align-center">
+              <!-- Header (loading) -->
+              <mat-progress-bar *ngIf="requestState == 'requestStarted'" mode="indeterminate"></mat-progress-bar>
+              <span *ngIf="requestState == 'requestStarted'">{{ t('loading') }}</span>
+
+              <!-- Header (error) -->
+              <span *ngIf="requestState == 'requestError'" class="report-error">{{ requestErrorMessage }}</span>
+
+              <!-- Header (data) -->
+              <div *ngIf="requestState == 'requestData'" class="flex-row-start flex-row-align-center">
+                <span class="report-header-text-bold">{{ reportHeaderText }}</span>
+                <span class="report-header-text">{{ reportHeaderTextDateRange }}</span>
+              </div>
+                
+              <div *ngIf="requestState == 'requestData'" class="flex-row-end flex-row-align-center">
+                <button mat-raised-button *ngIf="requestState == 'requestData'" color="primary" class="button-download" (click)="onExportCSV()">{{ t('download') }}</button>
+              </div>
+            </div>
+
+            <!-- Report data grid --> 
+            <ag-grid-angular #agGrid id="report-container-grid" *ngIf="requestState == 'requestData'" class="ag-theme-alpine"
+                            [defaultColDef]="agGridCcolumnDefsDefault"
+                            [rowData]="agGridRowData"
+                            [columnDefs]="agGridColumnDefs"
+                            (gridReady)="onGridReady($event)">
+            </ag-grid-angular>
+          </div>
+        </div>
       </ng-container>
     </div>
   </div>
 </ng-container>
-
-
-<!-- TODO Remove -->
-<!--<ng-container *transloco="let t; read: 'organizations.organization.integrations.hub'">-->
-<!--  <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'explore'"></app-page-title>-->
-<!--  <app-page-header [page]="'dataExplorer'"></app-page-header>-->
-
-<!--  <div class="container-vertical container-wide">-->
-<!--    &lt;!&ndash; No-connections messages &ndash;&gt;-->
-<!--    <div *ngIf="connectionsCount == 0">-->
-<!--      {{ t('no-connections') }}-->
-<!--      <br/>-->
-<!--    </div>-->
-
-<!--    <div id="container-hub-integration">-->
-<!--      &lt;!&ndash; Area for Sheets iframe &ndash;&gt;-->
-<!--      <div id="iframe-container">-->
-<!--        <ng-container *ngIf="sanitizedIframeUrl$ | async as url; else loadingUrl">-->
-<!--          <iframe [src]="url"></iframe>-->
-<!--        </ng-container>-->
-
-<!--        <ng-template #loadingUrl>-->
-<!--          <mat-progress-bar mode="indeterminate"></mat-progress-bar>-->
-<!--        </ng-template>-->
-<!--      </div>-->
-
-<!--      &lt;!&ndash; Area for report &ndash;&gt;-->
-<!--      <div id="report-container">-->
-<!--        &lt;!&ndash; Report header &ndash;&gt;-->
-<!--        <div id="report-header" class="flex-row-between flex-row-align-start">-->
-<!--          &lt;!&ndash; Header (report requested) &ndash;&gt;-->
-<!--          <mat-progress-bar *ngIf="requestState == 'requestStarted'" mode="indeterminate"></mat-progress-bar>-->
-<!--          <span *ngIf="requestState == 'requestStarted'">{{ t('loading') }}</span>-->
-
-<!--          &lt;!&ndash; Header (error) &ndash;&gt;-->
-<!--          <span *ngIf="requestState == 'requestError'" class="report-error">{{ requestErrorMessage }}</span>-->
-
-<!--          &lt;!&ndash; Header (report data) &ndash;&gt;-->
-<!--          <span *ngIf="requestState == 'requestData'" class="report-header-text-bold">{{ reportHeaderText }}</span>-->
-<!--          <button *ngIf="requestState == 'requestData'" mat-raised-button color="primary"-->
-<!--                  (click)="onExportCSV()">{{ t('download') }}</button>-->
-<!--        </div>-->
-
-<!--        &lt;!&ndash; Report grid &ndash;&gt;-->
-<!--        <ag-grid-angular #agGrid-->
-<!--                         *ngIf="requestState == 'requestData'"-->
-<!--                         class="ag-theme-alpine report-container-grid"-->
-<!--                         [defaultColDef]="agGridCcolumnDefsDefault"-->
-<!--                         [rowData]="agGridRowData"-->
-<!--                         [columnDefs]="agGridColumnDefs"-->
-<!--                         (gridReady)="onGridReady($event)">-->
-<!--        </ag-grid-angular>-->
-<!--      </div>-->
-<!--    </div>-->
-<!--  </div>-->
-<!--</ng-container>-->

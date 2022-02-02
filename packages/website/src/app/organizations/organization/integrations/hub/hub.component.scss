@@ -159,30 +159,40 @@ td.mat-column-actions {
   width: 20%;
 }
 
-/* Report edit */
+/* Report summary */
 
-.report-edit-container {
-  max-width: 100%;
-}
-
-/* Report preview */
-
-.report-preview-card {
+.report-summary-card {
   padding: 24px;
 }
 
-.preview-close {
-  height: 0px;
+/* Report editing panels and report data */
+
+#report-edit-parent-container {
+  width: 100%;
+  overflow-x: scroll;
 }
 
-/* Report data */
+#report-edit-container {
+  max-width: 100%;
+  min-width: 400px;
+  width: 100%;
+}
+
+#report-divider {
+  min-width: 32px;
+}
 
 #report-container {
-  width: 100%;
+  max-width: 100%;
+  min-width: 800px;
   overflow: hidden;
 }
 
-.report-container-grid {
+.report-container-width-100 {
+  width: 100%;
+}
+
+#report-container-grid {
   width: 100%;
   height: 600px;
 }

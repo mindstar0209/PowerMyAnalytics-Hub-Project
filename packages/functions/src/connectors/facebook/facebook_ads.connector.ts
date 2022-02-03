@@ -354,7 +354,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           schema.push({
             name: 'actions_custom_total_' + fbAccount.id,
             tables: attributionTables,
-            label: 'Website Conversions ' + fbAccount.name + ' (' + attributionTables.join(', ') + ')',
+            label: 'Website Conversions ' + fbAccount.name,
             description: 'Sum of all custom metrics.',
             dataType: 'NUMBER',
             formula: Object.keys(fbAccount.custom).map(c => 'actions_' + c).join(' + '),
@@ -370,7 +370,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       schema.push({
         name: 'actions_custom_total',
         tables: attributionTables,
-        label: 'Website Conversions' + ' (' + attributionTables.join(', ') + ')',
+        label: 'Website Conversions',
         description: 'Sum of all custom metrics for all accounts.',
         dataType: 'NUMBER',
         formula: fbAccounts.map((c: FacebookAdAccount) => 'actions_custom_total_' + c.id).join(' + '),
@@ -410,7 +410,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       schema.push({
         name: extract.name,
         tables: attributionTables,
-        label: extract.label + ' (' + extract.tables.join(', ') + ')',
+        label: extract.label,
         description: extract.description || '',
         dataType: 'NUMBER',
         live: extract.field === 'unique_actions',

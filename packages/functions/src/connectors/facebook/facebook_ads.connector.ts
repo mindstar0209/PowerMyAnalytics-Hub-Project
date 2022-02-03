@@ -354,7 +354,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           schema.push({
             name: 'actions_custom_total_' + fbAccount.id,
             tables: attributionTables,
-            label: 'Website Conversions ' + fbAccount.name + ' (' + attributionTables.join(', ') + ')',
+            label: 'Website Conversions ' + fbAccount.name,
             description: 'Sum of all custom metrics.',
             dataType: 'NUMBER',
             formula: Object.keys(fbAccount.custom).map(c => 'actions_' + c).join(' + '),
@@ -370,7 +370,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       schema.push({
         name: 'actions_custom_total',
         tables: attributionTables,
-        label: 'Website Conversions' + ' (' + attributionTables.join(', ') + ')',
+        label: 'Website Conversions',
         description: 'Sum of all custom metrics for all accounts.',
         dataType: 'NUMBER',
         formula: fbAccounts.map((c: FacebookAdAccount) => 'actions_custom_total_' + c.id).join(' + '),
@@ -410,7 +410,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       schema.push({
         name: extract.name,
         tables: attributionTables,
-        label: extract.label + ' (' + extract.tables.join(', ') + ')',
+        label: extract.label,
         description: extract.description || '',
         dataType: 'NUMBER',
         live: extract.field === 'unique_actions',
@@ -888,6 +888,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // Filter out padding data
     let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && d[k]));
 
+    if (filteredData.length === 0) {
+      return [];
+    }
+
     // Fix UTM variables like {{campaign.name}}
     filteredData = filteredData.map(datum => {
       // Add site source name
@@ -922,6 +926,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
       return datum;
     });
+
+    // explicit Attribution Setting value for Support team debug https://github.com/Power-My-Analytics/issues/issues/2506#issuecomment-1028862898
+    if ('action_attribution_setting' in filteredData[0] && filteredData[0].action_attribution_setting === null) {
+      filteredData.forEach(datum => datum.action_attribution_setting = 'adset');
+    }
 
     return filteredData;
   }

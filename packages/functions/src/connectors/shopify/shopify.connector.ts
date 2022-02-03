@@ -158,29 +158,31 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders':
       case 'orders_dimensions':
         return mapGenerator(res, (o: any) => {
-          o.date = o.processedAt;
-          o.order_id = this.extractId(o.id);
+          const date = o.processedAt;
+          const orderId = this.extractId(o.id);
           delete o.id;
 
           o.channel = o.publication; // channel is deprecated. use publication instead.
           delete o.publication;
 
-          o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0; // only order level discounts
-          o.order_total_discount_amount = o.totalDiscountsSet ? Number(o.totalDiscountsSet.shopMoney.amount) : 0; // #2129 order total discounts include line item level discounts
-          o.order_shipping_amount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
-          o.order_total_amount = Number(o.totalPriceSet.shopMoney.amount);
-          o.order_tax_amount = Number(o.totalTaxSet.shopMoney.amount);
+          const discountAmount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0; // only order level discounts
+          const totalDiscountAmount = o.totalDiscountsSet ? Number(o.totalDiscountsSet.shopMoney.amount) : 0; // #2129 order total discounts include line item level discounts
+          const shippingAmount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
+          const totalAmount = Number(o.totalPriceSet.shopMoney.amount);
+          const taxAmount = Number(o.totalTaxSet.shopMoney.amount);
+          const subtotalLineItemsQuantity = o.subtotalLineItemsQuantity;
           delete o.cartDiscountAmountSet;
           delete o.totalDiscountsSet;
           delete o.totalShippingPriceSet;
           delete o.totalPriceSet;
           delete o.totalTaxSet;
+          delete o.subtotalLineItemsQuantity;
 
           o.order_refund_created_at = undefined; // find latest refund date
-          o.order_refunded_amount = 0; // sum up the refunds
+          let totalRefunds = 0; // sum up the refunds
           o.refunds.forEach((r: any) => {
             o.order_refund_created_at = o.order_refund_created_at > r.createdAt ? o.order_refund_created_at : r.createdAt;
-            o.order_refunded_amount += Number(r.totalRefundedSet.shopMoney.amount);
+            totalRefunds += Number(r.totalRefundedSet.shopMoney.amount);
           });
           delete o.refunds;
 
@@ -208,8 +210,22 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.customerJourneySummary;
 
           const d: Dictionary = {
-            orders: o,
-            orders_dimensions: {...o, a: 1} // TODO split dimensions
+            orders: {
+              date: date,
+              order_id: orderId,
+              order_discount_amount: discountAmount,
+              order_total_discount_amount: totalDiscountAmount,
+              order_shipping_amount: shippingAmount,
+              order_total_amount: totalAmount,
+              order_tax_amount: taxAmount,
+              order_refunded_amount: totalRefunds,
+              subtotalLineItemsQuantity: subtotalLineItemsQuantity
+            },
+            orders_dimensions: {
+              date: date,
+              order_id: orderId,
+              ...o
+            }
           };
           if (type in d) {
             return d[type];

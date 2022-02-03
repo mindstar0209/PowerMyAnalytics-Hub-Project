@@ -31,7 +31,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
     config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
     isReturnData: boolean) {
-    // Post report data to parent window, letting parent know the request started
+    // Either return data directly, or when using iframes post the report data to parent window (letting parent know the request has started)
     if (!isReturnData) {
       const requestInfo = {status: 'requestStart'};
       window.parent.postMessage(JSON.stringify(requestInfo), this.iframeParentUrl);

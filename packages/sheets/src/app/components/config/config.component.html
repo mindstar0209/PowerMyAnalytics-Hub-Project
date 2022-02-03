@@ -1,6 +1,7 @@
 <mat-spinner *ngIf="!config" [diameter]="50"></mat-spinner>
 
 <div *ngIf="config">
+  <!-- Template multi-connector -->
   <div class="expansion-panel-margin layout_flex_row_start layout_flex_align_items_center"
        *ngIf="template &&
               (template.action === 'create' || template.action === 'add') &&
@@ -12,8 +13,16 @@
          [alt]="template.templateReports[template.templateReportIndex].connector.title" width="30"/>
   </div>
 
+  <!-- Config instructions message -->
+  <div *ngIf="configMessage !== ''" class="layout_flex_row_start layout_flex_align_items_top">
+    <mat-icon class="color-gray font-18">info</mat-icon>
+    <div class="layout_spacer_small"></div>
+    <div class="font-14">{{configMessage}}</div>
+  </div>
+
+  <!-- Selectors -->
   <br/>
-  <div *ngFor="let row of config" [ngSwitch]="row.type">
+  <div *ngFor="let row of config" [ngSwitch]="row.type" class="layout_flex_row_start layout_flex_align_items_center">
     <mat-form-field *ngSwitchCase="'SELECT_SINGLE'">
       <mat-label>{{row.displayName}}</mat-label>
       <mat-select [(ngModel)]="value[row.name]" class="select-font-sm">
@@ -92,6 +101,10 @@
       </mat-form-field>
 
     </ng-container>
+
+    <!-- Selector help text-->
+    <div class="layout_spacer_small"></div>
+    <mat-icon class="color-gray font-16" matTooltip="{{row.helpText}}" matTooltipPosition="left">help</mat-icon>
   </div>
 
   <button mat-raised-button (click)="setConfig()" [disabled]="!isValid()" class="width-90">

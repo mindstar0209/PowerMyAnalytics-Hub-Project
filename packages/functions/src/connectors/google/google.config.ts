@@ -41,7 +41,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
   authorizationPath: 'auth',
-  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/bigquery https://www.googleapis.com/auth/bigquery.insertdata',
+  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtubepartner https://www.googleapis.com/auth/yt-analytics-monetary.readonly https://www.googleapis.com/auth/bigquery https://www.googleapis.com/auth/bigquery.insertdata',
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',

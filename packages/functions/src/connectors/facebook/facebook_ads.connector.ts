@@ -888,6 +888,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // Filter out padding data
     let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && d[k]));
 
+    if (filteredData.length === 0) {
+      return [];
+    }
+
     // Fix UTM variables like {{campaign.name}}
     filteredData = filteredData.map(datum => {
       // Add site source name
@@ -922,6 +926,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
       return datum;
     });
+
+    // explicit Attribution Setting value for Support team debug https://github.com/Power-My-Analytics/issues/issues/2506#issuecomment-1028862898
+    if ('action_attribution_setting' in filteredData[0] && filteredData[0].action_attribution_setting === null) {
+      filteredData.forEach(datum => datum.action_attribution_setting = 'adset');
+    }
 
     return filteredData;
   }

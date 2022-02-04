@@ -71,10 +71,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   }
 
   async tableGet(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<any> {
-    // The REST API does not include a method to check table existance, only to get table metadata
-    const checkExistance = true;
-
-    if (this.useRestAPI && !checkExistance) {
+    if (this.useRestAPI) {
       const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null);
       return {'metadata': result, 'exists': true};
     } else {

@@ -283,7 +283,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
       return false;
     }
     if (reportStatus.report_status === 'FAILED') {
-      throw new Error('report status - FAILED')
+      throw new Error('report status - FAILED');
     }
 
     throw new ServerError(`Explore report status - ${reportStatus.report_status}`);

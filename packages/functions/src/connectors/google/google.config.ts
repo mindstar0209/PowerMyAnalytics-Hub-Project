@@ -35,8 +35,8 @@ export const CONNECTOR_AUTH_SCOPES: Dictionary<string[]> = {
   'basic': ['profile', 'openid', 'email'],
   'google_ads': ['https://www.googleapis.com/auth/adwords'],
   'google_mybusiness': ['https://www.googleapis.com/auth/business.manage'],
-  'google_analytics': ['https://www.googleapis.com/auth/analytics'], // TODO do we need .readonly or .edit (Snir)
-  'google_analytics4': ['https://www.googleapis.com/auth/analytics'],
+  'google_analytics': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
+  'google_analytics4': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
   'google_ga_importer': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
   'google_searchconsole': ['https://www.googleapis.com/auth/webmasters.readonly'],
   'google_youtube': ['https://www.googleapis.com/auth/youtube']

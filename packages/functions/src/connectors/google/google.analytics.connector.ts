@@ -102,9 +102,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/analytics.edit') === -1) { // TODO Should we need edit access (Asking Snir)
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
-    }
+    this.provider.verifyScopes(account, this.type);
 
     const accounts = await this.accounts(account.token);
     if (accounts.length > 0) {

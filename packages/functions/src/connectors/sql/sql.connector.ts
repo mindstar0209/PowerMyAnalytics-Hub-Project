@@ -34,7 +34,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
     }
 
     async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
-        const schema = await super.schema(req, forceAdmin);
+        const schema = await super.schema(req, forceAdmin); // TODO remove + remove table
 
         if (req && 'accountSnapshot' in req) {
             const account = await this.provider.getAccount(req.accountSnapshot);
@@ -47,7 +47,9 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
             // build schema from report
             const report: any[] = (await this.reportData(account, dateRange, {...this.getReqConfig(req), type: 'data'})).data;
             const columns = SQLGenerator.collectColumns(report);
-            const typedColumns = [...columns].map(c=> ({name: c, type: SQLGenerator.columnType(report.map(r => r[c]))})); // TODO ask Amit why fail with dates
+            const typedColumns = [...columns].map(c=> ({name: c, type: SQLGenerator.columnType(report.map(r => r[c]))})); // TODO array db structure + comment live
+            // TODO call schema maker
+            // TODO .concat pre/post columns
             console.log(typedColumns)
         }
 

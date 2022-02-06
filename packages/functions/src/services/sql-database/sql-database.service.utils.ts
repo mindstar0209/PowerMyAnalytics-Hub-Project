@@ -44,7 +44,7 @@ export class SQLGenerator {
       return 'double';
     }
 
-    const timestamps = cleanValues.map(v => strToDate(v));
+    const timestamps = cleanValues.map(v => v instanceof Date ? v.getTime() : strToDate(v));
     if (timestamps.every(d => !isNaN(d))) {
       if (timestamps.every(d => d % (1000 * 60 * 60 * 24) === 0)) { // Just date no time
         return 'date';

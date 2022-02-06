@@ -42,7 +42,9 @@ export const CONNECTOR_AUTH_SCOPES: Dictionary<string[]> = {
   'google_analytics4': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
   'google_ga_importer': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
   'google_searchconsole': ['https://www.googleapis.com/auth/webmasters.readonly'],
-  'google_youtube': ['https://www.googleapis.com/auth/youtube']
+  'google_youtube': ['https://www.googleapis.com/auth/youtube'],
+  'other_google_youtube': ['https://www.googleapis.com/auth/youtubepartner', 'https://www.googleapis.com/auth/yt-analytics-monetary.readonly'],
+  'google_bigquery': ['https://www.googleapis.com/auth/bigquery', 'https://www.googleapis.com/auth/bigquery.insertdata'],
 };
 
 // https://console.developers.google.com/apis/credentials/consent/edit?project=offline-transactions&duration=P1D

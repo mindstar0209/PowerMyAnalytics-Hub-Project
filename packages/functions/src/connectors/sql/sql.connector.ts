@@ -5,6 +5,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {SQLAccount, SQLOAuthProvider} from './sql.oauth';
 import {Request} from 'express';
 import {toShortISO} from "../../../../shared/utils/date/date";
+import {SQLGenerator} from "../../services/sql-database/sql-database.service.utils";
 
 type SQLType = 'data';
 
@@ -17,9 +18,11 @@ export interface SQLReportDataConfig extends ReportDataConfig {
 export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQLReportDataConfig> {
     dontFetch = new Set<SQLType>(['data']);
 
+    dateRangeSensitive = {data: Infinity};
+
     dataStudioConfig = {
-        appsScriptId: '1GmrfAh_MDjbzqIiOS1Cttww1MNjiJ87md7yfgCVYPwroKpZz5NAhLPSP', // TODO
-        deploymentId: 'AKfycbyTbmUgMCEiMbj1LQ66tP6k8xcLjgefxLowATuQzMoSjWhv2f5gLmhEujyxbPU9AyPm', // TODO
+        appsScriptId: '1XO2tul-WPqIztNyyO5d8J1T394FXsVHy_lRqoTtTTV_G6beT6n16LAr9',
+        deploymentId: 'AKfycbxN1ZTagCV5oln9Zca99pJB-nG8_G5txur2tbw5Vzh5YX07h6VpFVVx9rGtpwovusUQ',
         templateId: '53756dc0-97fe-439e-9b64-84db3599a704' // TODO
     };
 
@@ -34,10 +37,18 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
         const schema = await super.schema(req, forceAdmin);
 
         if (req && 'accountSnapshot' in req) {
-            // TODO request report, build schema,push to schema
-            const currency = (req as any).accountSnapshot.get('currency');
+            const account = await this.provider.getAccount(req.accountSnapshot);
+            const dateRange = {
+                start: new Date(req.query.start as string),
+                end: new Date(req.query.end as string)
+            };
 
-            this.accountSchemaCurrency(schema, [currency]);
+            // TODO request report, build schema,push to schema
+            // build schema from report
+            const report: any[] = (await this.reportData(account, dateRange, {...this.getReqConfig(req), type: 'data'})).data;
+            const columns = SQLGenerator.collectColumns(report);
+            const typedColumns = [...columns].map(c=> ({name: c, type: SQLGenerator.columnType(report.map(r => r[c]))})); // TODO ask Amit why fail with dates
+            console.log(typedColumns)
         }
 
         return schema;

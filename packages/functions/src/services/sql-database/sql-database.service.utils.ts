@@ -66,8 +66,12 @@ export class SQLGenerator {
     return `ALTER TABLE  \`${table}\` CHANGE \`${column}\` \`${column}\` ${type} NULL DEFAULT NULL`;
   }
 
+  static collectColumns(sampleData: any[]): Set<string> {
+    return new Set(sampleData.map(Object.keys).reduce((a, b) => a.concat(b), []));
+  }
+
   static createTable(table: string, sampleData: any[]) {
-    const columnNames = new Set(sampleData.map(Object.keys).reduce((a, b) => a.concat(b), []));
+    const columnNames = this.collectColumns(sampleData);
     columnNames.forEach(SQLGenerator.verifyColumnName);
 
     if (columnNames.has('id')) {

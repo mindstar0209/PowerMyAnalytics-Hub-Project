@@ -19,6 +19,10 @@ export class OptionsComponent {
   showHeader = true;
   showHeaderColumns = true;
   showAllTimeValues = false;
+  showNoData = true;
+  showGridLines = true;
+  showReadableDates = true;
+
   labels = {};
 
   constructor(private store: Store) {
@@ -49,6 +53,9 @@ export class OptionsComponent {
         this.showHeader = options.showHeader;
         this.showHeaderColumns = options.showHeaderColumns;
         this.showAllTimeValues = options.showAllTimeValues;
+        this.showNoData = options.showNoData;
+        this.showGridLines = options.showGridLines;
+        this.showReadableDates = options.showReadableDates;
       }
     });
   }
@@ -59,7 +66,9 @@ export class OptionsComponent {
   }
 
   setOptions() {
-    this.store.dispatch(new SetOptionsAction(this.limit, this.orderBy, this.desc, this.showHeader, this.showHeaderColumns, this.showAllTimeValues));
+    this.store.dispatch(new SetOptionsAction(
+      this.limit, this.orderBy, this.desc,
+      this.showHeader, this.showHeaderColumns, this.showAllTimeValues, this.showNoData, this.showGridLines, this.showReadableDates));
   }
 
   setOptionShowHeader(isChecked: boolean) {
@@ -74,6 +83,21 @@ export class OptionsComponent {
 
   setOptionShowallTimeValues(isChecked: boolean) {
     this.showAllTimeValues = isChecked;
+    this.setOptions();
+  }
+
+  setOptionShowNoData(isChecked: boolean) {
+    this.showNoData = isChecked;
+    this.setOptions();
+  }
+
+  setOptionShowGridLines(isChecked: boolean) {
+    this.showGridLines = isChecked;
+    this.setOptions();
+  }
+
+  setOptionShowReadableDates(isChecked: boolean) {
+    this.showReadableDates = isChecked;
     this.setOptions();
   }
 }

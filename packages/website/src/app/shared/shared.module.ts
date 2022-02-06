@@ -16,6 +16,7 @@ import {PictureComponent} from './components/picture/picture.component';
 import {TableUserCellComponent} from './components/table-user-cell/table-user-cell.component';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {ProviderCardComponent} from '@shared/components/provider-card/provider-card.component';
+import {ProviderCredentialsDialogComponent} from '@shared/components/provider-credentials-dialog/provider-credentials-dialog.component';
 import {SignInWithGoogleComponent} from '../components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
 import {SheetsTableComponent} from './components/sheets/sheets-table.component';
 import {IntegrationComponent} from './components/integration/integration.component';
@@ -34,6 +35,8 @@ import {UserPipe} from './pipes/auth/user.pipe';
 import {ConnectorsProviderPipe} from './pipes/connectors-provider/connectors-provider.pipe';
 import {NotificationPipe} from './pipes/notification/notification.pipe';
 import {TemplatePipe} from './pipes/template/template.pipe';
+import {ReportPipe} from './pipes/report/report.pipe';
+import {ExportPipe} from './pipes/export/export.pipe';
 
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
@@ -62,16 +65,19 @@ const sharedPipes = [
   AccountPipe,
   NotificationPipe,
   TemplatePipe,
+  ReportPipe,
   ConnectorPipe,
   ConnectorsProviderPipe,
   LogPipe,
-  SheetPipe
+  SheetPipe,
+  ExportPipe
 ];
 
 const sharedComponents = [
   PictureComponent,
   TableUserCellComponent,
   ProviderCardComponent,
+  ProviderCredentialsDialogComponent,
   BaseComponent,
   PageTitleComponent,
   PageHeaderComponent,
@@ -96,6 +102,7 @@ const sharedComponents = [
     ...sharedPipes,
     ...sharedComponents,
     MatIconModule,
+    MatDialogModule,
     PageTitleComponent,
     PageHeaderComponent,
     ConfigFormComponent

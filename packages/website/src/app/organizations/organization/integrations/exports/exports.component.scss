@@ -1,0 +1,16 @@
+@import "variables";
+
+.nav-button-group {
+  position: relative;
+  top: -60px;
+  margin-right: 32px;
+}
+
+.nav-button {
+  border-color: $color-blue;
+}
+
+.nav-button-active {
+  color: white;
+  background-color: $color-blue;
+}

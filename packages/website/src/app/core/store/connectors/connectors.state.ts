@@ -10,6 +10,7 @@ import {HttpErrorsService} from '@core/services/http-errors/http-errors.service'
 import {filter, first, map, switchMap, tap} from 'rxjs/operators';
 import {Observable, of, Subscription} from 'rxjs';
 import {EntityLogModel} from '@pma/shared/types/logs';
+import {retryPromise} from '@pma/shared/utils/retry/retry';
 
 export interface ConnectorsStateModel {
   isInitialized: boolean;
@@ -57,7 +58,7 @@ export class ConnectorsState implements NgxsOnInit {
   async fetch({patchState, dispatch}: StateContext<ConnectorsStateModel>) {
     let collection;
     try {
-      collection = await this.service.list();
+      collection = await retryPromise(() => this.service.list());
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

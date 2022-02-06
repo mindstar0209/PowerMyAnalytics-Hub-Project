@@ -24,6 +24,7 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
   async getReportsList(spreadsheetId: string = '') {
     // Get a list of reports from local storage
 
+    this.isReportListLoading = true;
     let reports: Report[] = [];
 
     const reportsStorage = localStorage.getItem('pma-reports');
@@ -74,6 +75,18 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
         obj['Show All Time'] = false;
       }
 
+      if (obj['Show No Data'] === undefined) {
+        obj['Show No Data'] = true;
+      }
+
+      if (obj['Show Grid Lines'] === undefined) {
+          obj['Show Grid Lines'] = true;
+      }
+
+      if (obj['Show Readable Dates'] === undefined) {
+        obj['Show Readable Dates'] = true;
+      }
+
       if (obj.Friendly === undefined) {
         obj.Friendly = '';
       }
@@ -92,6 +105,7 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
     });
 
     // console.log('Get reports from storage:', reports);
+    this.isReportListLoading = false;
     return Promise.resolve(reports);
   }
 
@@ -183,6 +197,9 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
       'Show Header': options.showHeader,
       'Show Header Columns': options.showHeaderColumns,
       'Show All Time': options.showAllTimeValues,
+      'Show No Data': options.showNoData,
+      'Show Grid Lines': options.showGridLines,
+      'Show Readable Dates': options.showReadableDates,
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',

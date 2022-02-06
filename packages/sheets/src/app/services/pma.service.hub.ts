@@ -8,7 +8,7 @@ import {DateRange, ReportFilter, ReportOptions} from './report.types';
   providedIn: 'root'
 })
 export class PMAServiceHub extends PMAServiceMicrsoftExcel {
-  requestSource = 'google_sheets';
+  requestSource = 'hub';
   // iframeParentUrl = 'http://localhost:4200'; // TESTING
   iframeParentUrl = 'https://hub.powermyanalytics.com'; // PRODUCTION: Uncomment this
 
@@ -29,10 +29,13 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
   async addReportData(
     reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions) {
-    // Post report data to parent window, letting parent know the request started
-    const requestInfo = {status: 'requestStart'};
-    window.parent.postMessage(JSON.stringify(requestInfo), this.iframeParentUrl);
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
+    isReturnData: boolean) {
+    // Either return data directly, or when using iframes post the report data to parent window (letting parent know the request has started)
+    if (!isReturnData) {
+      const requestInfo = {status: 'requestStart'};
+      window.parent.postMessage(JSON.stringify(requestInfo), this.iframeParentUrl);
+    }
 
     // Get report data
     const stringDateRange = {
@@ -56,9 +59,13 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
         reportName
       };
 
-      // Let parent window know the request failed
-      window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
       console.log('Response with error:', errorInfo);
+
+      // Let parent window know the request failed
+      if (!isReturnData) {
+        window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
+      }
+
       return errorInfo;
     } else if (response.isError) {
       const errorInfo = {
@@ -68,9 +75,13 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
         reportName
       };
 
-      // Let parent window know the request failed
-      window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
       console.log('Response with error:', errorInfo);
+
+      // Let parent window know the request failed
+      if (!isReturnData) {
+        window.parent.postMessage(JSON.stringify(errorInfo), this.iframeParentUrl);
+      }
+
       return errorInfo;
     }
 
@@ -117,7 +128,12 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     // Fill in gaps in the data (if possible)
 
     if (options.showAllTimeValues) {
-      message = this.addReportDataGaps(schema, data, options, stringDateRange);
+      const results = this.addReportDataGaps(schema, data, options, stringDateRange);
+      message = results.message;
+
+      if (message === '') {
+        data = results.dataAmended;
+      }
     }
 
     // Format dates
@@ -134,36 +150,39 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
               // Format some types
               dateFormatted = datum[f.name];
 
-              switch (f.semantics.semanticType) {
-                case 'YEAR_QUARTER':
-                  if (dateFormatted.length === 5) {
-                    dateFormatted = dateFormatted.substr(0, 4) + ' Q' + dateFormatted.substr(4, 1);
-                  }
-                  break;
-                case 'YEAR_MONTH':
-                  if (dateFormatted.length === 6) {
-                    dateFormatted = dateFormatted.substr(0, 4) + '/' + dateFormatted.substr(4, 2);
-                  }
-                  break;
-                case 'YEAR_WEEK':
-                  if (dateFormatted.length === 6) {
-                    dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
-                  }
-                  break;
-                case 'QUARTER':
-                  dateFormatted = 'Q' + dateFormatted;
-                  break;
-                case 'WEEK':
-                  dateFormatted = 'Week ' + dateFormatted;
-                  break;
-                case 'MONTH_DAY':
-                  if (dateFormatted.length === 4) {
-                    dateFormatted = dateFormatted.substr(0, 2) + '/' + dateFormatted.substr(2, 2);
-                  }
-                  break;
-                case 'DAY_OF_WEEK':
-                  dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
-                  break;
+              if (options.showReadableDates) {
+                switch (f.semantics.semanticType) {
+                  case 'YEAR_QUARTER':
+                    if (dateFormatted.length === 5) {
+                      dateFormatted = dateFormatted.substr(0, 4) + ' Q' + dateFormatted.substr(4, 1);
+                    }
+                    break;
+                  case 'YEAR_MONTH':
+                    if (dateFormatted.length === 6) {
+                      dateFormatted = dateFormatted.substr(0, 4) + '/' + dateFormatted.substr(4, 2);
+                    }
+                    break;
+                  case 'YEAR_WEEK':
+                    dateFormatted = dateFormatted.toString();
+                    if (dateFormatted.length === 6) {
+                      dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
+                    }
+                    break;
+                  case 'QUARTER':
+                    dateFormatted = 'Q' + dateFormatted;
+                    break;
+                  case 'WEEK':
+                    dateFormatted = 'Week ' + dateFormatted;
+                    break;
+                  case 'MONTH_DAY':
+                    if (dateFormatted.length === 4) {
+                      dateFormatted = dateFormatted.substr(0, 2) + '/' + dateFormatted.substr(2, 2);
+                    }
+                    break;
+                  case 'DAY_OF_WEEK':
+                    dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
+                    break;
+                }
               }
             } else {
               let date;
@@ -207,7 +226,6 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     const endText = dateRange.end instanceof Date ? this.getStringFromDate(dateRange.end) : dateRange.end;
     const header = 'Report between ' + startText + ' and ' + endText;
 
-    // Post report data to parent window
     const reportData = {
       status: 'requestData',
       header, // isAddHeader ? header : '',
@@ -215,17 +233,21 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
       data
     };
 
-    const postData = JSON.stringify(reportData);
-    // console.log("Send report data to parent:", postData);
-    window.parent.postMessage(postData, this.iframeParentUrl);
+    // Post report data to parent window
+    if (!isReturnData) {
+      const postData = JSON.stringify(reportData);
+      // console.log("Send report data to parent:", postData);
+      window.parent.postMessage(postData, this.iframeParentUrl);
+    }
 
-    // Return response for success
+    // Return response for success (optionally with the report data)
     const responseInfo = {
       isError: false,
       message,
       reportId,
       reportName,
-      executionId: response.executionId ? response.executionId : ''
+      executionId: response.executionId ? response.executionId : '',
+      reportData: isReturnData ? reportData : {}
     };
 
     return responseInfo;

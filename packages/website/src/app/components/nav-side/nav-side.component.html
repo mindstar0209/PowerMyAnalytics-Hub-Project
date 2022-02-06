@@ -16,7 +16,7 @@
         <!-- Group children -->
         <ng-container *ngFor="let groupItem of menuGroup.groupItems">
           <div *ngIf="!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)" class="nav-item-routed"
-               [routerLink]="menuGroup.groupRouteIsOrganization ? ['organizations', organizationId, menuGroup.groupRoute, groupItem.route] : [menuGroup.groupRoute, groupItem.route]"
+               [routerLink]="getRoute(menuGroup, groupItem)"
                routerLinkActive="color-blue-nav-active">
 
             <div class="nav-item nav-item-child">

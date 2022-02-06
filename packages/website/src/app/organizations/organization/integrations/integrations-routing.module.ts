@@ -38,6 +38,14 @@ const routes: Routes = [
       {
         path: 'api',
         loadChildren: () => import('./api/api.module').then(mod => mod.ApiModule),
+      },
+      {
+        path: 'exports/ftp',
+        loadChildren: () => import('./exports/exports.module').then(mod => mod.ExportsModule),
+      },
+      {
+        path: 'exports/google_bigquery',
+        loadChildren: () => import('./exports/exports.module').then(mod => mod.ExportsModule),
       }
     ]
   },

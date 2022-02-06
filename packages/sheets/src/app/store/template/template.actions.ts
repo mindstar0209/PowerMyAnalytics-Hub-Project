@@ -31,7 +31,7 @@ export class SetTemplateStarted {
 export class SetTemplateEditing {
   public static readonly type = '[TemplateReports] Set TemplateEditing';
 
-  constructor(public isEditingToggle: boolean) {
+  constructor(public isEditingToggle: boolean, public templateId: string) {
   }
 }
 

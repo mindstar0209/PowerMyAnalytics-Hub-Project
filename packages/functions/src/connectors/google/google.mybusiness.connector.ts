@@ -150,24 +150,24 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     return [
       {
+        type: 'INFO',
+        name: 'gmb_instructions',
+        displayName: 'Select Accounts **OR** Individual Locations to report on:',
+      },
+      {
         type: 'SELECT_MULTIPLE',
         name: 'account_id',
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: [{label: '(Individual locations)', value: ''}].concat(reducedAccounts.map(a => ({
+        options: reducedAccounts.map(a => ({
           label: `All locations of ${a.name} account (${Object.keys(a.locations).length} locations)`,
           value: a.id
-        })))
-      },
-      {
-        type: 'INFO',
-        name: 'gmb_instructions',
-        displayName: 'OR select multiple individual locations:',
+        }))
       },
       {
         type: 'SELECT_MULTIPLE',
         name: 'location_id',
-        displayName: 'Locations',
+        displayName: 'Individual Locations',
         helpText: 'Select the locations you want to report on',
         options: reducedAccounts.map(a => {
           return Object.keys(a.locations).map(l => ({
@@ -244,7 +244,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     switch (config.type) {
       case 'locations':
-        report = await this.accountLocations(config.account_id, account.token, ['name', 'storeCode', 'title', 'categories', 'storefrontAddress', 'websiteUri', 'openInfo', 'openInfo', 'metadata', 'profile']);
+        report = await this.accountLocations(config.account_id, account.token, ['name', 'storeCode', 'title', 'categories', 'storefrontAddress', 'serviceArea', 'websiteUri', 'openInfo', 'metadata', 'profile']);
 
         const reportsData = report.map(datum => {
           // build address data #1834
@@ -268,15 +268,15 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
           const openInfoStatus = datum.openInfo ? datum.openInfo.status : null;
           const isDisabled = openInfoStatus === 'CLOSED_PERMANENTLY'; // boolean, deprecated - update with estimate value https://github.com/Power-My-Analytics/issues/issues/2457#issuecomment-1004772659
-          const locationState : any = {};
-          const urls : any = {};
+          const locationState: any = {};
+          const urls: any = {};
           if (datum.metadata) { // preserve field names for v4.9 API locationState fields that moved to metadata and urls fields
             Object.keys(locationStateResolver).forEach(k => {
               locationState[k] = datum.metadata[locationStateResolver[k]];
             });
 
             const isDuplicate = Boolean(datum.metadata.duplicateLocation);
-            if(isDuplicate) {
+            if (isDuplicate) {
               locationState.isDuplicate = isDuplicate;
 
               urls.duplicate_locationName = datum.metadata.duplicateLocation;

@@ -47,4 +47,21 @@ export class NavSideComponent implements OnInit {
       tap(isAdmin => this.isAdmin = isAdmin),
     ).subscribe();
   }
+
+  getRoute(menuGroup: any, groupItem: any): string[] {
+    if (menuGroup.groupRouteIsOrganization) {
+      if (groupItem.route === 'exports') {
+        // Handle exports routes explicitly because they include an extra level in the route
+        if (groupItem.textKey === 'bigQuery') {
+          return ['organizations', this.organizationId, menuGroup.groupRoute, groupItem.route, 'google_bigquery'];
+        } else if (groupItem.textKey === 'ftp') {
+          return ['organizations', this.organizationId, menuGroup.groupRoute, groupItem.route, 'ftp'];
+        }
+      } else {
+        return ['organizations', this.organizationId, menuGroup.groupRoute, groupItem.route];
+      }
+    } else {
+      return [menuGroup.groupRoute, groupItem.route];
+    }
+  }
 }

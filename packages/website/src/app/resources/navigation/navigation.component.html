@@ -6,7 +6,7 @@
 
       <ng-container *ngFor="let groupItem of navGroup.groupItems">
         <mat-card *ngIf="groupItem.route !== 'plans'" class="navigation-grid-item"
-                  [routerLink]="navGroup.groupRouteIsOrganization ? ['/organizations', organizationId, navGroup.groupRoute, groupItem.route] : ['/' + navGroup.groupRoute, groupItem.route]">
+                  [routerLink]="getRoute(navGroup, groupItem)">
 
           <mat-card-content>
             <!-- Page -->

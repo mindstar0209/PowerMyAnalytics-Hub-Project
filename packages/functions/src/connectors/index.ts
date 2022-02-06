@@ -90,6 +90,7 @@ import {PinterestAdsConnector} from './pinterest/pinterest_ads.connector';
 import {FTPOAuthProvider} from './ftp/ftp.oauth';
 import {DataImporter} from './base/base.importer';
 import {FtpDestination} from './ftp/ftp.destination';
+import {GoogleBigQueryDestination} from './google/google.bigquery.destination';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -183,7 +184,8 @@ export const ConnectorsList: DataConnector[] = [
 
 
 export const DestinationsList: DataImporter[] = [
-  new FtpDestination()
+  new FtpDestination(),
+  new GoogleBigQueryDestination()
 ];
 
 // for staging

@@ -10,7 +10,9 @@ import {Subject} from 'rxjs';
 })
 export abstract class ReportsService {
   sheetPmaConfig = 'PMA Config';
+
   reportList: Report[] = [];
+  isReportListLoading = false;
 
   rangeReports = 'A1:Y99';
   rangeCurrent = '';
@@ -127,6 +129,8 @@ export abstract class ReportsService {
         account = apiData.accounts.find(a => a.id === accountId);
       }
 
+      // console.log('Friendly account:', accountId, apiData.accounts, account);
+
       // Config (account)
 
       let accountConfigObject;
@@ -142,7 +146,7 @@ export abstract class ReportsService {
           accountConfigName = accountConfigObject.name;
           // console.log('Friendly config:', apiData.config, accountConfigObject, accountConfigName, config);
 
-          if (Array.isArray(config.account)) {
+          if (Array.isArray(config[accountConfigName])) {
             config[accountConfigName].forEach(accountValue => {
               const accountConfig = accountConfigObject.options.find(o => o.value === accountValue);
               if (accountConfig) {
@@ -196,7 +200,7 @@ export abstract class ReportsService {
 
       // Filters
 
-      let filtersInfo = '';
+      let filtersInfo = 'None';
       if (filters && filters.conditions && filters.conditions.length > 0) {
         filtersInfo = (filters.behaviorIncludeExclude === 'include' ? 'Include data' : 'Exclude data') + ' based on fields: ';
         filtersInfo = filtersInfo + filters.conditions.map(c => c.field.label).join(', ');

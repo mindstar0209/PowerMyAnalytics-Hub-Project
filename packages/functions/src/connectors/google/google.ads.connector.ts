@@ -91,6 +91,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   logoName = 'google/google_a_ds'; // Because of adblockers...
 
   configMainKey = 'account_id';
+  minTaskDays = 31; // #2571 - Nightly crons must go back 31 days to cover the 30-day lookback window for conversions attributed to prior dates.
 
   dateRangeSensitive = {
     insights: Infinity,

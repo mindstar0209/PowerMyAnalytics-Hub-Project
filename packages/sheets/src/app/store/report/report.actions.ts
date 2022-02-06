@@ -1,4 +1,4 @@
-import {ReportTab} from '../reports/reports.state';
+import {ReportTab} from '../report/report.state';
 import {APIDataModel} from '../api-data/api-data.state';
 
 export class SetActiveTab {
@@ -83,7 +83,8 @@ export class SetOptionsAction {
 
   constructor(
     public limit: number, public orderBy: string, public descending: boolean,
-    public showHeader: boolean, public showHeaderColumns: boolean, public showAllTimeValues: boolean) {
+    public showHeader: boolean, public showHeaderColumns: boolean, public showAllTimeValues: boolean,
+    public showNoData: boolean, public showGridLines: boolean, public showReadableDates: boolean) {
   }
 }
 

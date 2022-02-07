@@ -8,7 +8,7 @@
   },
   "functions": {
     "predeploy": [
-      "cd packages/functions && yarn run lint",
+      "cd packages/functions && yarn run lint!",
       "cd packages/functions && yarn run build"
     ],
     "source": "packages/functions"

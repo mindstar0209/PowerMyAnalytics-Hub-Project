@@ -141,7 +141,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     await accountsService.update(this.provider.id(account), {accounts: accountsDictionaryByCurrency});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',

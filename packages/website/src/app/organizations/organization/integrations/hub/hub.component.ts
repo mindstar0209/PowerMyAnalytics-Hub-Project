@@ -361,9 +361,22 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
             this.filterReports();
           }
         }
+
+        // Ensure all report properties are defined
+        this.ensureReportProperties();
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  ensureReportProperties() {
+    // Ensure new report properties are defined
+    this.reports.forEach(r => {
+      if (r.options.showReadableDates === undefined) {
+        r.options = Object.assign({}, r.options);
+        r.options.showReadableDates = true;
+      }
+    });
   }
 
   initSubscribeReportEdit() {
@@ -866,7 +879,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         report.options.showHeaderColumns,
         report.options.showAllTimeValues,
         report.options.showNoData,
-        report.options.showGridLines)))
+        report.options.showGridLines,
+        report.options.showReadableDates)))
     ).subscribe({
       next: event => {
         // console.log('Loading event: ', event);
@@ -1042,7 +1056,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         showHeaderColumns: report.options.showHeaderColumns,
         showAllTimeValues: report.options.showAllTimeValues,
         showGridLines: report.options.showGridLines,
-        showNoData: report.options.showNoData
+        showNoData: report.options.showNoData,
+        showReadableDates: report.options.showReadableDates
       },
       true);
 

@@ -63,7 +63,169 @@ export function offsetLabel(offset: number) {
   return hourLabel(hour);
 }
 
-
 export function dayOffset(hours: number) {
   return hours * 60;
+}
+
+export function fromShortISO(date: string) {
+  const year = date.substr(0, 4);
+  const month = date.substr(5, 2);
+  const day = date.substr(8, 2);
+  
+  return new Date(`${year}-${month}-${day}T00:00:00`);
+}
+
+export function getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeToday: boolean): any {
+  // Get date range for predefined range name
+  let start = new Date();
+  let end = new Date();
+
+  const yesterday = new Date();
+  yesterday.setDate(new Date().getDate() - 1);
+
+  const prevMonday = new Date();
+  prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
+
+  if (predefinedRangeName.indexOf(':') > -1) { // 'Last X days:45'
+    const parts = predefinedRangeName.split(':');
+    const rangeName = parts[0];
+    const periods = Number(parts[1]);
+
+    switch (rangeName) {
+      case 'Last X days':
+        start.setDate(start.getDate() - periods);
+        break;
+
+      case 'Last X weeks (Sun-Sat)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - (8 + 7 * (periods - 1)));
+        end.setDate(prevMonday.getDate() - 2);
+        break;
+
+      case 'Last X weeks (Mon-Sun)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - (7 + 7 * (periods - 1)));
+        end.setDate(prevMonday.getDate() - 1);
+        break;
+
+      case 'Last X months':
+        start.setMonth(start.getMonth() - periods, 1);
+        break;
+    }
+  } else {
+    switch (predefinedRangeName) {
+      case 'Custom start to date':
+        start = startCustom;
+        break;
+
+      case 'Custom start to yesterday':
+        start = startCustom;
+        end = yesterday;
+        break;
+
+      case 'Today':
+        break;
+
+      case 'Yesterday':
+        start = yesterday;
+        end = yesterday;
+        break;
+
+      case 'Last 7 days':
+        start.setDate(start.getDate() - 6);
+        break;
+
+      case 'Last 28 days':
+        start.setDate(start.getDate() - 27);
+        break;
+
+      case 'Last 30 days':
+        start.setDate(start.getDate() - 29);
+        break;
+
+      case 'Last 13 months':
+        start.setMonth(start.getMonth() - 13, 1);
+        break;
+
+      case 'This week (Sun-Sat)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - 1);
+        end.setDate(prevMonday.getDate() + 5);
+        break;
+
+      case 'This week (Mon-Sun)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - 0);
+        end.setDate(prevMonday.getDate() + 6);
+        break;
+
+      case 'Last week (Sun-Sat)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - 8);
+        end.setDate(prevMonday.getDate() - 2);
+        break;
+
+      case 'Last week (Mon-Sun)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - 7);
+        end.setDate(prevMonday.getDate() - 1);
+        break;
+
+      case 'Last month':
+        start.setMonth(start.getMonth() - 1, 1);
+        end.setDate(0);
+        break;
+
+      case 'This month to date':
+        start.setDate(1);
+        break;
+
+      case 'This month to yesterday':
+        start.setDate(1);
+        end = yesterday;
+        break;
+
+      case 'This year to date':
+        start.setDate(1);
+        start.setMonth(0);
+        break;
+
+      default: // Default to 'Last 30 days'
+        start.setDate(start.getDate() - 29);
+        break;
+    }
+  }
+
+  // Handle option 'Include Today'
+  let isIncludeTodayRelevant = true;
+
+  if (['Custom', 'Today', 'Last month'].indexOf(predefinedRangeName) !== -1 ||
+    predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1 ||
+    predefinedRangeName.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
+    predefinedRangeName.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
+    predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1) { // Weeks is complicated
+    isIncludeTodayRelevant = false;
+  }
+
+  if (isIncludeTodayRelevant && !isIncludeToday) {
+    end.setDate(end.getDate() - 1);
+
+    // Also adjust start date unless the start date should be fixed
+    if (predefinedRangeName !== 'Custom start to date' &&
+      predefinedRangeName !== 'This month to date' &&
+      predefinedRangeName !== 'This year to date') {
+      start.setDate(start.getDate() - 1);
+    }
+  }
+
+  return {
+    start,
+    end
+  };
 }

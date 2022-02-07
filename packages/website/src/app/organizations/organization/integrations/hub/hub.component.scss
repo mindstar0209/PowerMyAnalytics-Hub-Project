@@ -92,6 +92,17 @@ iframe {
   font-weight: bold;
 }
 
+.button-back {
+  box-sizing: border-box;
+  border: 1px solid mat-color($mat-gray, 500);
+  border-radius: 100%;
+  margin-right: 16px;
+
+  &:hover {
+    background-color: mat-color($mat-gray, 100);
+  }
+}
+
 /* Report list */
 
 ::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {

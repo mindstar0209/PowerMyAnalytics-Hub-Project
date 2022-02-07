@@ -118,7 +118,7 @@ export class OnWriteOrganization extends OnWriteDocument {
     if (addedUsersIds.length) {
       return Promise.all(addedUsersIds.map(uid => Promise.all([
         UsersService.addOrganizationAccess(uid, this.snapshot.after.ref),
-        LogsService.log(UsersService.userRef(uid), 'user.addedOrganizationAccess')
+        LogsService.log(UsersService.userRef(uid), 'user.addedOrganizationAccess', { organizationId: this.snapshot.after.id })
       ])));
     }
     return;
@@ -135,7 +135,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       return Promise.all([
         organizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds),
         Promise.all(usersUpdate),
-        LogsService.log(this.snapshot.after.ref, 'organization.memberRemoved')
+        LogsService.log(this.snapshot.after.ref, 'organization.memberRemoved', { removedUsersIds })
       ]);
     }
 

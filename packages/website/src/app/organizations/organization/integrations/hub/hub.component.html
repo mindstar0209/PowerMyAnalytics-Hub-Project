@@ -13,7 +13,14 @@
         <!-- Page header -->
         <div class="flex-row-between flex-row-align-center list-header">
           <!-- Page state  -->
-          <div class="flex-row-between flex-row-align-center">
+          <div class="flex-row-start flex-row-align-center">
+            <!-- Back to reports list when editing a report -->
+            <button mat-icon-button class="button-back"
+                    *ngIf="pageState == 'reportEdit'"
+                    (click)="reportCancel()">
+              <mat-icon fontSet="material-icons-outlined" class="color-nav">arrow_back</mat-icon>
+            </button>
+
             <span *ngIf="pageState == 'reportList'" class="list-title color-info">{{ t('headerReportList') }}</span>
             <span *ngIf="pageState == 'reportGroups'" class="list-title color-info">{{ t('headerReportGroups') }}</span>
             <span *ngIf="pageState == 'reportPreview'" class="list-title color-info">{{ t('headerReportPreview') }}</span>
@@ -112,19 +119,18 @@
           <!-- Report edit controls -->
           <div *ngIf="pageState == 'reportEdit'" class="flex-row-end flex-row-align-center">
             <mat-form-field appearance="outline" class="filter-input list-header-element">
-              <mat-label>Report Name</mat-label>
+              <mat-label>{{ t('reportName') }}</mat-label>
               <input matInput [(ngModel)]="reportName">
             </mat-form-field>
 
             <button mat-flat-button class="button-standard button-large"
                     (click)="reportAddOrUpdate()"
                     [disabled]="isReportLoadingEdit || reportName === '' || !this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy">
-              <span *ngIf="reportEditState == 'create'">Create Report</span>
-              <span *ngIf="reportEditState == 'edit'">Update Report</span>
+              <span>{{ t('reportSave') }}</span>
             </button>
 
             <button mat-stroked-button class="button-warn button-large" (click)="reportCancel()" [disabled]="isReportLoadingEdit">
-              Cancel
+              {{ t('reportCancel') }}
             </button>
           </div>
         </div>
@@ -221,14 +227,14 @@
             <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
             <td *matCellDef="let report" mat-cell>
               <div class="flex-row-start-nowrap flex-row-align-center">
-                <button mat-icon-button (click)="reportPreviewShow(report)"
-                    [matTooltip]="t('reportPreview')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-info">search</mat-icon>
-                </button>
-
                 <button mat-icon-button (click)="reportRefresh(report)"
                     [matTooltip]="t('reportRefresh')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-black">refresh</mat-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="color-black">visibility</mat-icon>
+                </button>
+
+                <button mat-icon-button (click)="reportPreviewShow(report)"
+                    [matTooltip]="t('reportPreview')" [matTooltipClass]="'explanation-tooltip'">
+                  <mat-icon fontSet="material-icons-outlined" class="color-info">summarize</mat-icon>
                 </button>
 
                 <button mat-icon-button (click)="reportEdit(report)"

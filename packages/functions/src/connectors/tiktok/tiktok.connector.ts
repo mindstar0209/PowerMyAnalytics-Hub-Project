@@ -14,6 +14,7 @@ import {Request} from 'express';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 
 export type TikTokType =
@@ -48,11 +49,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     balance: ['date', [this.configMainKey]]
   };
   dateRangeSensitive = {
-    ads: 29,
-    ads_age_gender: 29,
-    ads_country_code: 29,
-    ads_platform: 29,
-    ads_placement: 29
+    ads: 30,
+    ads_age_gender: 30,
+    ads_country_code: 30,
+    ads_platform: 30,
+    ads_placement: 30
   };
   dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 
@@ -270,11 +271,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_country_code':
       case 'ads_platform':
       case 'ads_placement':
-        if (config.fields && !config.live) {
-          return new DataResponse([]);
-        }
 
-        let dimensions: string[] = ['stat_time_day'];
+        let dimensions: string[] = [];
+        let granularity: string | null = 'stat_time_day';
         let metrics: string[] = [];
         let reportType, level;
 
@@ -283,14 +282,27 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         if (config.type === 'ads') {
           reportType = 'BASIC';
           level = 'AUCTION_AD';
-          metrics = tiktokAdsMetrics;
+          metrics = tiktokAdsMetrics.concat(['campaign_id', 'adgroup_id']);
+          dimensions.push('ad_id');
+          if (config.fields && config.fields.includes('reach')) {
+            granularity = config.fields.includes('date') ? 'stat_time_day' : null;
+            const possibleLevels = subsetFields(tiktokDimensions['ads'], config.fields);
+            level = tiktokLevels[possibleLevels[0]];
+            dimensions = possibleLevels.slice(0,1);
 
+            const metricsDimensions = possibleLevels.slice(1); // dimensions which can only be requested as metrics
+            const metricsFields = subsetFields(tiktokAdsMetrics, config.fields);
+            metrics = metricsDimensions.concat(metricsFields);
+          }
         } else { // Audience breakdowns
           metrics = tiktokAudienceMetrics;
           dimensions.push('advertiser_id');
+          dimensions = dimensions.concat(tiktokDimensions[config.type]);
         }
 
-        dimensions = dimensions.concat(tiktokDimensions[config.type]);
+        if (granularity) {
+          dimensions.push(granularity);
+        }
 
         otherParams = {
           advertiser_id: config.account_id,
@@ -308,7 +320,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         res = req.data.list;
 
         report = res.map((datum: any) => {
-          datum.dimensions.date = datum.dimensions.stat_time_day;
+          datum.dimensions.date = datum.dimensions.stat_time_day || start;
           delete datum.dimensions.stat_time_day;
 
           datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;

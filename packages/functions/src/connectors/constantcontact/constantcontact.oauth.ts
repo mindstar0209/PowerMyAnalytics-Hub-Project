@@ -59,7 +59,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
     }
 
     const extras = [];
-    if (json._links) {
+    if (json._links && type !== 'contacts') {
       const next = type === 'lists' ? 'cursor' : 'next';
       extras.push(new PaginationComplexResponse({[next]: json._links.next.href.split(`${next}=`)[1]}));
     }

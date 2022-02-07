@@ -78,3 +78,15 @@
   <mat-icon class="color-gray font-16"
     matTooltip="Show report grid lines" matTooltipPosition="left">help</mat-icon>
 </div>
+
+<div class="layout_flex_row_start layout_flex_align_items_center">
+  <mat-checkbox
+    [checked]="showReadableDates"
+    (change)="setOptionShowReadableDates($event.checked)">
+      Use readable dates
+  </mat-checkbox>
+
+  <div class="layout_spacer_small"></div>
+  <mat-icon class="color-gray font-16"
+    matTooltip="Use readable dates for months, weeks, weekdays. For example, display '2021 Week 28' instead of '202128'" matTooltipPosition="left">help</mat-icon>
+</div>

@@ -559,50 +559,52 @@ export class PMAServiceMicrsoftExcel extends PMAService {
                 // Format some types (format with full month name to avoid issues in Spanish in Excel desktop)
                 dateFormatted = rowValues[index];
 
-                switch (f.semantics.semanticType) {
-                  case 'YEAR_QUARTER':
-                    if (dateFormatted.length === 5) {
-                      dateFormatted = 'Q' + dateFormatted.substr(4, 1) + ', ' + dateFormatted.substr(0, 4);
-                    }
-                    break; // '20213' => 'Q3, 2021'
-                  case 'YEAR_MONTH':
-                    if (dateFormatted.length === 6) {
-                      dateFormatted = this.getMonthName(Number(dateFormatted.substr(4, 2)) - 1, locale, true) + ' ' + dateFormatted.substr(0, 4);
-                    }
-                    break; // '202107' => 'Jul 2021'
-                  case 'YEAR_WEEK':
-                    dateFormatted = dateFormatted.toString();
-                    if (dateFormatted.length === 6) {
-                      dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
-                    }
-                    break; // '202128' => '2021 Week 28'
-                  case 'YEAR':
-                    if (dateFormatted.length === 4) {
-                      dateFormatted = dateFormatted.substr(0, 4);
-                    }
-                    break; // '2021' => '2021'
-                  case 'QUARTER':
-                    dateFormatted = 'Q' + dateFormatted;
-                    break; // '3' => 'Q3'
-                  case 'WEEK':
-                    dateFormatted = 'Week ' + dateFormatted;
-                    break; // '28' => 'Week 28'
-                  case 'MONTH':
-                    if (dateFormatted.length === 2) {
-                      dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true);
-                    }
-                    break; // '07' => 'July'
-                  case 'MONTH_DAY':
-                    if (dateFormatted.length === 4) {
-                      dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true) + ' ' + dateFormatted.substr(2, 2);
-                    }
-                    break; // '0717' => 'Jul 17'
-                  case 'DAY':
-                    dateFormatted = dateFormatted;
-                    break; // '17' => '17'
-                  case 'DAY_OF_WEEK':
-                    dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
-                    break; // '6' => 'Saturday'
+                if (options.showReadableDates) {
+                  switch (f.semantics.semanticType) {
+                    case 'YEAR_QUARTER':
+                      if (dateFormatted.length === 5) {
+                        dateFormatted = 'Q' + dateFormatted.substr(4, 1) + ', ' + dateFormatted.substr(0, 4);
+                      }
+                      break; // '20213' => 'Q3, 2021'
+                    case 'YEAR_MONTH':
+                      if (dateFormatted.length === 6) {
+                        dateFormatted = this.getMonthName(Number(dateFormatted.substr(4, 2)) - 1, locale, true) + ' ' + dateFormatted.substr(0, 4);
+                      }
+                      break; // '202107' => 'Jul 2021'
+                    case 'YEAR_WEEK':
+                      dateFormatted = dateFormatted.toString();
+                      if (dateFormatted.length === 6) {
+                        dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
+                      }
+                      break; // '202128' => '2021 Week 28'
+                    case 'YEAR':
+                      if (dateFormatted.length === 4) {
+                        dateFormatted = dateFormatted.substr(0, 4);
+                      }
+                      break; // '2021' => '2021'
+                    case 'QUARTER':
+                      dateFormatted = 'Q' + dateFormatted;
+                      break; // '3' => 'Q3'
+                    case 'WEEK':
+                      dateFormatted = 'Week ' + dateFormatted;
+                      break; // '28' => 'Week 28'
+                    case 'MONTH':
+                      if (dateFormatted.length === 2) {
+                        dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true);
+                      }
+                      break; // '07' => 'July'
+                    case 'MONTH_DAY':
+                      if (dateFormatted.length === 4) {
+                        dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true) + ' ' + dateFormatted.substr(2, 2);
+                      }
+                      break; // '0717' => 'Jul 17'
+                    case 'DAY':
+                      dateFormatted = dateFormatted;
+                      break; // '17' => '17'
+                    case 'DAY_OF_WEEK':
+                      dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
+                      break; // '6' => 'Saturday'
+                  }
                 }
               } else {
                 let date;
@@ -1348,7 +1350,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
   test() {
   }
-  
+
   testOfficeDialog() {
     // Test Office dialog
 

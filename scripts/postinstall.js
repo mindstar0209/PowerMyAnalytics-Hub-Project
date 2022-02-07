@@ -6,7 +6,10 @@ const glob = require('glob');
 console.log('Post install ...');
 
 glob('**/node_modules/@microsoft/office-js-helpers/dist/office.helpers.d.ts', (err, matches) => {
-  console.log(matches);
+  if (err) {
+    console.error(err);
+    return;
+  }
 
   for (const f of matches) {
     fs.readFile(f, 'utf8', function (err, data) {

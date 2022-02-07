@@ -102,8 +102,8 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     keyword: ['utm_term'],
     adDestinationUrl: ['ad_destination_url'],
     adCost: ['SPEND_IN_MICRO_DOLLAR'],
-    adClicks: ['CLICKTHROUGH_1'],
-    impressions: ['IMPRESSION_1']
+    adClicks: ['CLICKTHROUGHS'],
+    impressions: ['IMPRESSIONS']
   };
 
   dataStudioConfig = {

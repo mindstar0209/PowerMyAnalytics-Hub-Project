@@ -33,9 +33,9 @@
       "orders"
     ],
     "label": "Order Net Amount",
-    "description": "Order Net Amount = Order Total - Order Tax - Order Shipping Price",
+    "description": "Order Net Amount = Order Gross Amount - Order Discounts - Order Refunds",
     "dataType": "NUMBER",
-    "formula": "order_total_amount - order_tax_amount - order_shipping_amount",
+    "formula": "order_gross_amount - order_total_discount_amount - order_refunded_amount",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY"
@@ -47,9 +47,9 @@
       "orders"
     ],
     "label": "Order Gross Amount",
-    "description": "Order Gross Amount = Order Net + Order Discounts + Order Refunds",
+    "description": "Order Gross Amount = Order Total + Order Discounts - Order Tax - Order Shipping Price",
     "dataType": "NUMBER",
-    "formula": "order_net_amount + order_total_discount_amount + order_refunded_amount",
+    "formula": "order_total_amount + order_total_discount_amount - order_tax_amount - order_shipping_amount",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY"

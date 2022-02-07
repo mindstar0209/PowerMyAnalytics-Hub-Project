@@ -243,7 +243,8 @@ export class OrganizationsService {
       organization.update({[`users.${uid}`]: role}),
       LogsService.log(organization, 'organization.memberAdded', {
         email: userData ? userData.email : null,
-        role
+        role,
+        uid
       })
     ]);
   }

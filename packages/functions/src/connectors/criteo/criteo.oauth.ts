@@ -23,10 +23,10 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
       displayName: 'Create criteo app',
       options: [
         {
-          label: 'Follow this manual',
+          label: 'Follow this guide',
           value: 'https://support.powermyanalytics.com/portal/en/kb/articles/criteo-re-authentication-process'
         },
-        {label: 'Use App Client ID and Client Secret as an input.', value: ''},
+        {label: 'Enter all fields below, including App Client ID and Client Secret.', value: ''},
       ]
     },
     {

@@ -43,7 +43,7 @@
     <span *ngIf="fieldsSelectedDimension.length === 0">&nbsp;&bull;&nbsp;No dimensions selected</span>
     <mat-chip cdkDrag class="select-font-xs"
               *ngFor="let field of selectedFieldObjects('dimension')"
-              [removable]="true"
+              [removable]="isRemovableDimension()"
               (removed)="removeField('dimension', field)" selected
               [style.color]="'white'"
               [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#d3742c90' : '#008ccb90'"

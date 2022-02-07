@@ -1,5 +1,5 @@
 import {ConfigItem} from '../../../../shared/types/connector';
-import {BadRequestError, ExportError} from '../../utils/errors/errors';
+import {ExportError} from '../../utils/errors/errors';
 import {DataImporter} from '../base/base.importer';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {GoogleAPIClient} from './google.helper';
@@ -255,13 +255,10 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
-    // Verify requried scopes
+    // Verify required scopes
     // https://www.googleapis.com/auth/bigquery	View and manage your data in Google BigQuery
     // https://www.googleapis.com/auth/bigquery.insertdata Insert data into Google BigQuery
-
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/bigquery.insertdata') === -1) {
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
-    }
+    this.provider.verifyScopes(account, this.type);
 
     // Get BigQuery datasets in all projects associated with the account
     const projectDatasets: any[] = [];

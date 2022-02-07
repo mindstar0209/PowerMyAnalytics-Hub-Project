@@ -106,9 +106,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/webmasters.readonly') === -1) {
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
-    }
+    this.provider.verifyScopes(account, this.type);
 
     const accounts = await this.accounts(account.token);
     await accountsService.update(this.provider.id(account), {searchConsoleSites: accounts});
@@ -135,6 +133,8 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleSearchConsoleReportDataConfig): Promise<DataResponse> {
+    this.provider.verifyScopes(account, this.type);
+
     if (!account.searchConsoleSites) {
       throw new BadRequestError('Account has no Google Search Console Sites');
     }

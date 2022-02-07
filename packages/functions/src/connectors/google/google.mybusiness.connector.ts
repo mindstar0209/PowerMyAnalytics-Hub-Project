@@ -118,9 +118,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/business.manage') === -1) {
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
-    }
+    this.provider.verifyScopes(account, this.type);
 
     let reducedAccounts;
     try {
@@ -221,6 +219,8 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {
+    this.provider.verifyScopes(account, this.type);
+
     if (!account.myBusinessAccounts) {
       throw new BadRequestError('Account has no Google My Business accounts. Please reconnect. | ');
     }

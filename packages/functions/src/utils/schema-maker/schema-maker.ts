@@ -561,8 +561,9 @@ export class ConnectorSchema {
 
 export function buildPreColumns(tables: string[]) {
   return PRE_EXTRA_COLUMNS.map(c => ({...c, tables})) as SchemaItem[];
+}
 
-}export function buildPostColumns(tables: string[]) {
+export function buildPostColumns(tables: string[]) {
   return POST_EXTRA_COLUMNS.map(c => ({...c, tables, join: []})) as SchemaItem[];
 }
 

@@ -35,6 +35,38 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
         this.init();
     }
 
+    columnType(values: any[]) {
+        const cleanValues = values.filter(Boolean); // Remove nulls, undefined, empty string
+
+        // unknown case
+        if (cleanValues.length === 0) {
+            return 'text';
+        }
+
+        // date cases
+        if (cleanValues[0] instanceof Date) {
+            if (cleanValues.every(d => d.getTime() % (1000 * 60 * 60 * 24) === 0)) { // Just date no time
+                return 'date';
+            }
+            return 'datetime';
+        }
+
+        // other cases
+        switch (typeof cleanValues[0]) {
+            case 'number':
+                if (cleanValues.every(n => Number.isInteger(n))) {
+                    return 'bigint';
+                }
+                return 'double';
+            case 'string':
+                return 'text';
+            case 'boolean':
+                return 'bigint';
+            default:
+                return 'text';
+        }
+    }
+
     async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
         let schema: SchemaItem[] = [];
 
@@ -57,7 +89,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
                 name: c,
                 label: readableName(c),
                 tables,
-                dataType: SQLGenerator.columnType(report.map(r => r[c])),
+                dataType: this.columnType(report.map(r => r[c])),
                 comments: new Set(['live']),
             }));
 

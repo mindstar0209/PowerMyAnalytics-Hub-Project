@@ -13,5 +13,35 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "DURATION"
     }
+  },
+  {
+    "name": "playbackBasedCpm",
+    "tables": [
+      "insights"
+    ],
+    "label": "Playback Based Cpm",
+    "description": "The estimated gross revenue per thousand playbacks.",
+    "formula": "SUM(grossRevenue)/SUM(monetizedPlaybacks) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "cpm",
+    "tables": [
+      "insights"
+    ],
+    "label": "CPM",
+    "description": "The estimated gross revenue per thousand ad impressions.",
+    "formula": "SUM(grossRevenue)/SUM(adImpressions) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

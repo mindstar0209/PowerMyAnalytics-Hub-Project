@@ -33,7 +33,7 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
   };
 }
 
-// TODO When adding new scope for a connector - all old clients will stop reporting for this connector? (ask Amit)
+// When adding new scope for a connector - all old clients will stop reporting for this connector -> add it as "other_<connector type>"
 export const CONNECTOR_AUTH_SCOPES: Dictionary<string[]> = {
   'basic': ['profile', 'openid', 'email'],
   'google_ads': ['https://www.googleapis.com/auth/adwords'],

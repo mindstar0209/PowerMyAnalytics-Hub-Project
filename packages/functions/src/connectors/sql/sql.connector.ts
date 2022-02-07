@@ -6,6 +6,8 @@ import {SQLAccount, SQLOAuthProvider} from './sql.oauth';
 import {Request} from 'express';
 import {toShortISO} from "../../../../shared/utils/date/date";
 import {SQLGenerator} from "../../services/sql-database/sql-database.service.utils";
+import {buildPostColumns, buildPreColumns, DBColumn} from "../../utils/schema-maker/schema-maker";
+import {readableName} from "../../../../shared/utils/snake-to-camel/readable-name";
 
 type SQLType = 'data';
 
@@ -34,7 +36,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
     }
 
     async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
-        const schema = await super.schema(req, forceAdmin); // TODO remove + remove table
+        let schema: SchemaItem[] = [];
 
         if (req && 'accountSnapshot' in req) {
             const account = await this.provider.getAccount(req.accountSnapshot);
@@ -43,14 +45,29 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
                 end: new Date(req.query.end as string)
             };
 
-            // TODO request report, build schema,push to schema
             // build schema from report
-            const report: any[] = (await this.reportData(account, dateRange, {...this.getReqConfig(req), type: 'data'})).data;
+            const report: any[] = (await this.reportData(account, dateRange, {
+                ...this.getReqConfig(req),
+                type: 'data'
+            })).data;
+
+            const tables = ['data'];
             const columns = SQLGenerator.collectColumns(report);
-            const typedColumns = [...columns].map(c=> ({name: c, type: SQLGenerator.columnType(report.map(r => r[c]))})); // TODO array db structure + comment live
-            // TODO call schema maker
-            // TODO .concat pre/post columns
-            console.log(typedColumns)
+            const dbColumns: DBColumn[] = [...columns].map(c => ({
+                name: c,
+                label: readableName(c),
+                tables,
+                dataType: SQLGenerator.columnType(report.map(r => r[c])),
+                comments: new Set(['live']),
+            }));
+
+            const builtColumns = this.schemaMaker.buildColumns(dbColumns);
+            builtColumns.forEach(c => c.description = '');
+
+            schema = schema
+                .concat(buildPreColumns(tables))
+                .concat(builtColumns as SchemaItem[])
+                .concat(buildPostColumns(tables));
         }
 
         return schema;

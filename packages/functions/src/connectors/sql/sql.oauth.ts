@@ -105,8 +105,8 @@ export class MSSQLDatabase implements Database {
     }
 
     async listDatabases(): Promise<string[]> {
-        const databases = await this.query('select name FROM sys.databases;');
-        return databases.map((s: any) => s.schema_name);
+        const databases = await this.query('SELECT name FROM sys.databases;');
+        return databases.map((s: any) => s.name);
     }
 }
 

@@ -229,12 +229,13 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
       case 'insights':
         let requestDimensions: string[] = [], percentageMetrics: string[] = [];
         let requestMetrics: string[] = Array.from(YouTubeFields['metrics']);
-        const earningMetrics: string[] = subsetFields(YouTubeFields['earning'], config.fields);
-        if (earningMetrics.length > 0) { // check to see if the client selected one of the earning metrics to verify the scopes
-          this.provider.verifyScopes(account, 'other_google_youtube');
-        }
 
         if (config.fields) {
+          const earningMetrics: string[] = subsetFields(YouTubeFields['earning'], config.fields);
+          if (earningMetrics.length > 0) { // check to see if the client selected one of the earning metrics to verify the scopes
+            this.provider.verifyScopes(account, 'other_google_youtube');
+          }
+
           requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
           percentageMetrics = subsetFields(YouTubeFields['percentage'], config.fields);
           requestMetrics = (subsetFields(requestMetrics, config.fields).concat(percentageMetrics)).concat(earningMetrics); // viewerPercentage dont fetch with day dimension

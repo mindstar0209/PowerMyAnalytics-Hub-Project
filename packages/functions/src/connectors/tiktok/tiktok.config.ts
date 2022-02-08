@@ -27,6 +27,7 @@ export const tiktokDimensions: Dictionary<string[]> = {
 };
 
 export const tiktokLevels: Dictionary<string> = {
+  'advertiser_id': 'AUCTION_ADVERTISER',
   'campaign_id': 'AUCTION_CAMPAIGN',
   'adgroup_id': 'AUCTION_ADGROUP',
   'ad_id': 'AUCTION_AD'

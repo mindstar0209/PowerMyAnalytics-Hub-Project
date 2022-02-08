@@ -287,8 +287,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           if (config.fields && config.fields.includes('reach')) {
             granularity = config.fields.includes('date') ? 'stat_time_day' : null;
             const possibleLevels = subsetFields(tiktokDimensions['ads'], config.fields);
-            level = tiktokLevels[possibleLevels[0]];
-            dimensions = possibleLevels.slice(0,1);
+            const levelDimension = possibleLevels.length > 0 ? possibleLevels[0] : 'advertiser_id'; // allow for the use field as a scorecard on advertiser level
+            level = tiktokLevels[levelDimension];
+            dimensions = [levelDimension];
 
             const metricsDimensions = possibleLevels.slice(1); // dimensions which can only be requested as metrics
             const metricsFields = subsetFields(tiktokAdsMetrics, config.fields);

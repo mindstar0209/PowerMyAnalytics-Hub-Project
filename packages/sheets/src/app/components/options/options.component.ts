@@ -13,7 +13,7 @@ export class OptionsComponent {
   @Select(state => state.report.fields) fields$: Observable<any>;
   @Select(state => state.report.options) options$: Observable<any>;
 
-  limit = 100;
+  limit = 1000;
   desc = false;
   orderBy: string;
   showHeader = true;

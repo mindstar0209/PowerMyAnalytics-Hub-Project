@@ -25,10 +25,6 @@ const routes: Routes = [
         loadChildren: () => import('./providers/providers.module').then(mod => mod.ProvidersModule),
       },
       {
-        path: 'usage',
-        loadChildren: () => import('./usage/usage.module').then(mod => mod.UsageModule),
-      },
-      {
         path: 'integrations',
         loadChildren: () => import('./integrations/integrations.module').then(mod => mod.IntegrationsModule),
       },

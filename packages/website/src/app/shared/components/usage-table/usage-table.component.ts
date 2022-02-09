@@ -29,6 +29,7 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
+  @Input() organizationId: string;
   private usageValue: ConnectorUsage[] = [];
 
   usageSelected: any[] = [];
@@ -72,7 +73,7 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveAccountUsage(usage.organizationId, usage.accountId, usage.connector, usage.usageKey))),
+      switchMap(() => this.store.dispatch(new RemoveAccountUsage(this.organizationId, usage.accountId, usage.connector, usage.usageKey))),
       tap(() => this.notifyUsageRemoved(usage)),
       tap(() => dialogRef.close()),
       catchError(this.handleUsageRemovalError.bind(this)),

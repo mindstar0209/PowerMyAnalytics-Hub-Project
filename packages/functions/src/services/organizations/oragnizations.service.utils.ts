@@ -1,5 +1,5 @@
 import {UserRecord} from 'firebase-functions/lib/providers/auth';
-import {OrganizationModel, OrganizationModelConnection} from '../../../../shared/types/organization';
+import {OrganizationAccountUsage, OrganizationModel, OrganizationModelConnection} from '../../../../shared/types/organization';
 import {UserRole} from '../../../../shared/types/user';
 
 export function generateOrganizationByUser(user: UserRecord): Partial<OrganizationModel> {
@@ -8,7 +8,7 @@ export function generateOrganizationByUser(user: UserRecord): Partial<Organizati
       [user.uid]: UserRole.Owner
     },
     connections: {} as Map<string, OrganizationModelConnection>,
-    usage: {},
+    usage: {} as Map<string, Map<string, Map<string, OrganizationAccountUsage<Date>>>>,
     createdAt: new Date(),
     updatedAt: new Date()
   };

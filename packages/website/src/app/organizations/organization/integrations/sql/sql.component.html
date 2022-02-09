@@ -121,6 +121,7 @@
 
           <!-- Usage table -->
           <app-usage-table [usage]="usage$ | async"
+                           [organizationId]="organizationId"
                            [isBackfillAllowed]="false"
                            [isSelectionAllowed]="true"
                            (selectUsage)="selectUsage($event)"></app-usage-table>

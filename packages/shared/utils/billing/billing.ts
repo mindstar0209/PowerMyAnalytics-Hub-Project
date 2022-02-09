@@ -1,9 +1,10 @@
-import {Organization, SubscriptionPlan} from '../../types/organization';
+import {ConnectorUsage, Organization, SubscriptionPlan} from '../../types/organization';
 import {PricingInterface} from '../../interfaces/zoho-subscriptions.interface';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 import firebase from 'firebase';
+import {getAllAccountUsage, getAllAccountUsageOld} from '../usage/usage';
 
-export function calculateBilling(organization: Organization, pricing: PricingInterface) {
+export function calculateBilling(organization: Organization, pricing: PricingInterface, useOldUsage: boolean = false) {
   // Return data for backend process or for billing webpage
 
   // Set plan info
@@ -70,7 +71,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   planAddons.members = (planLimits.members === -1) ? 0 : Math.max(0, usersCount - planLimits.members);
 
   // Business location addons
-  const {dataSources, dataSourceBreadkdownData} = calculateUsageBreakdown(organization);
+  const {dataSources, dataSourceBreadkdownData} = calculateUsageBreakdown(organization, useOldUsage);
   dataSourceBreadkdownData.forEach(breakdown => {
     planAddons.businessLocations += Math.max(0, breakdown.businessLocations - planLimits.businessLocations);
   });
@@ -157,36 +158,35 @@ export function calculateBillingEstimate(estimateInput: any, pricing: PricingInt
   return estimates;
 }
 
-function calculateUsageBreakdown(org: Organization) {
+function calculateUsageBreakdown(org: Organization, useOldUsage: boolean = false) {
   // Get connector usage
   const dataSourceBreadkdownData: any[] = [];
   const data: Dictionary = {};
 
-  // Ensure connections property is a Map
-  // console.log('Connections is Map', org.connections instanceof Map);
-  let connectionsMap = org.connections;
-  if (!(org.connections instanceof Map)) {
-    connectionsMap = new Map(Object.entries(org.connections));
+  let connectorUsage: ConnectorUsage[] = [];
+  if (useOldUsage) {
+    connectorUsage = getAllAccountUsageOld(org);
+  } else {
+    connectorUsage = getAllAccountUsage(org);
   }
 
-  for (const con of connectionsMap.values()) {
-    if (con.usage) {
-      for (const [connector, usage] of Object.entries(con.usage)) {
-        if (!(connector in data)) {
-          data[connector] = {
-            accounts: 0,
-            businessLocations: 0
-          };
-        }
+  connectorUsage.forEach(u => {
+    if (!(u.connector in data)) {
+      data[u.connector] = {
+        accounts: 0,
+        businessLocations: 0
+      };
+    }
 
-        if (connector !== 'google_mybusiness') {
-          data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
-        } else {
-          data[connector].businessLocations += Object.keys(usage as any).length;
-        }
+    // Increment accounts only for those that are active
+    if (u.usageIsActive) {
+      if (u.connector !== 'google_mybusiness') {
+        data[u.connector].accounts++;
+      } else {
+        data[u.connector].businessLocations++;
       }
     }
-  }
+  });
 
   // Build connector usage breakdown
   Object.keys(data).forEach(connector => {

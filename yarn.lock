@@ -4082,10 +4082,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@pma/shared@workspace:packages/shared"
   dependencies:
+    "@types/lodash": ^4.14.178
     "@types/mocha": ^9.0.0
     expect: ^27.3.1
     firebase: ^8.2.1
     firebase-admin: ^9.3.0
+    lodash: ^4.17.21
     mocha: ^8.2.1
     ts-mocha: ^8.0.0
     tslib: ^2.0.0
@@ -4798,7 +4800,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/lodash@npm:^4.14.104, @types/lodash@npm:^4.14.175, @types/lodash@npm:^4.14.177":
+"@types/lodash@npm:^4.14.104, @types/lodash@npm:^4.14.175, @types/lodash@npm:^4.14.177, @types/lodash@npm:^4.14.178":
   version: 4.14.178
   resolution: "@types/lodash@npm:4.14.178"
   checksum: a69a04a60bfc5257c3130a554b4efa0c383f0141b7b3db8ab7cf07ad2a46ea085fce66d0242da41da7e5647b133d5dfb2c15add9cbed8d7fef955e4a1e5b3128

@@ -65,7 +65,7 @@ export abstract class PMAService {
 
   // Helpers
 
-  abstract isAdminUser(): Promise<boolean>; // Sheets only
+  abstract isAdminUser(): Promise<boolean>;
   abstract getUserEmail(): Promise<string>; // Sheets only
   abstract getSpreadsheetTimeZone(): Promise<string>; // Sheets only
   abstract getDocumentUrl(): Promise<string>;

@@ -35,6 +35,7 @@ import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
+import {flatten} from "../../../../shared/utils/flatten/flatten";
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -749,11 +750,12 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return report.extras.map(e => this.mutateTask(task, e));
   }
 
-  calcChunkId(type: string, chunk: any[], strChunkPtr: { str: string }): string | null {
+  calcChunkId(type: string, chunk: Dictionary[], strChunkPtr: { str: string }): string | null {
     // Lifetime tasks have chunk ID by lifetime keys
     if (type in this.lifetimeReporting) {
       const keys = this.lifetimeReporting[type][1];
-      const keysValue = keys.map(k => chunk.map(c => c[k]));
+      const flatChunk = chunk.map(c => flatten(c));
+      const keysValue = keys.map(k => flatChunk.map(c => c[k]));
       return md5(JSON.stringify(keysValue));
     }
 

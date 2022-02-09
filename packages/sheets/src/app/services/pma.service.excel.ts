@@ -175,25 +175,25 @@ export class PMAServiceMicrsoftExcel extends PMAService {
             await this.wait(10000);
           }
 
-          console.log('Report request async check:', asyncId, (Date.now() - requestStart) / 1000, endpoint);
+          console.log('Report request async check:', asyncId, (Date.now() - requestStart) / 1000);
         } else if (!('asyncId' in json) && url.indexOf('asyncId') > -1) {
           // The async request completed
-          console.log('Report request async completed.', asyncId);
+          console.log('Report request async completed:', asyncId);
           asyncId = undefined;
         }
       } catch (e) {
         // Retry request for specific errors when JSON is not returned
         exceptionMessage = e.message;
-        console.log('Request exception:', exceptionMessage, resCode);
+        console.log('Request exception:', exceptionMessage, resCode, text);
 
         if ((!resCode || resCode === 408) && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
           // The synchronous report request timed out so use async method
           url += '&async';
           requestStart = Date.now();
           tries = 0;
-          console.log('Report request async, try async method after synchronous timeout.', endpoint, JSON.stringify(requestPayload), token);
+          console.log('Report request async, try async method after synchronous timeout');
         } else if (text.indexOf('Please try again in 30 seconds') > -1 || text.indexOf('Error: could not handle the request') > -1) {
-          console.log('Retry request:', tries, text, endpoint);
+          console.log('Report request retry:', tries);
           tries++;
         } else {
           tries = triesMax;

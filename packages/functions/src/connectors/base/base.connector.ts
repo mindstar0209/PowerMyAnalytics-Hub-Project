@@ -35,7 +35,7 @@ import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
-import {flatten} from "../../../../shared/utils/flatten/flatten";
+import {flatten} from '../../../../shared/utils/flatten/flatten';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');

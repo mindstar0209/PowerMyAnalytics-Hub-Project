@@ -111,13 +111,9 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
       const databases: string[] = await connection.listDatabases();
 
       return [{
-        type: 'INFO_LIST',
+        type: 'INFO',
         name: 'sqlQueryInstructions',
-        displayName: 'Write SQL Query',
-        options: [{
-          label: 'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the Data Studio report date range values.',
-          value: ''
-        }]
+        displayName: 'Write SQL Query: Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the Data Studio report date range values.',
       }, {
         type: 'SELECT_SINGLE',
         name: 'database',

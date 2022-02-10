@@ -1261,34 +1261,8 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   async adminCheckHandler() {
-    // After user logs in, determine whether the user is an admin
-
-    if (this.platform === 'sheets') {
-      // Google Sheets, identify admin user by email in apps script
-
-      this.isAdmin = await this.pmaService.isAdminUser();
-    } else if (this.platform === 'hub') {
-      // Hub, disallow admin
-
-      this.isAdmin = await this.pmaService.isAdminUser();
-    } else {
-      // Excel, identify admin user by the API token snippet since I don't have a user email to compare
-
-      if (this.pmaService.apiKey === undefined) {
-        this.isAdmin = false;
-      } else {
-        this.isAdmin = this.pmaService.apiKey.indexOf('86b6-410a-b9a6-fb4c796a3068') !== -1 || // brian@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('4af7-4c58-9fd3-21f6f6e58767') !== -1 || // support@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('8231-42f5-9690-58604a549bb3') !== -1 || // dev@powermyanalytics.co
-          this.pmaService.apiKey.indexOf('f1f1-4e6c-98c5-b07b5ec0517e') !== -1 || // morgan.jones@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('fd6f-41f9-8c2d-b873ba6cf9eb') !== -1 || // amit.moryossef@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('8845-44ec-9369-60b87cd8ec71') !== -1 || // snir.yadid@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('468f-48ec-9a3d-40f9e7ab735d') !== -1 || // amichay.miara@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('4d54-41f0-8134-7c4b98d41ed0') !== -1 || // matthew.kretman@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('f137-4860-9b09-7091f1648e8a') !== -1; // chris.araldi@powermyanalytics.com
-      }
-    }
-
+    // For Google Sheets an admin user is identified by email. Otherwise an admin user is identified by the API token snippet 
+    this.isAdmin = await this.pmaService.isAdminUser();
     // console.log('isAdmin:', this.isAdmin);
   }
 

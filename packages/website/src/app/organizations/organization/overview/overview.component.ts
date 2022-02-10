@@ -10,6 +10,7 @@ import {GoogleAnalyticsStateModel} from '@core/store/google-analytics/google-ana
 import {Router} from '@angular/router';
 import {PublicUserData} from '../../../../../../shared/types/user';
 import {uniq} from 'lodash';
+import {getAllAccountUsage, getAllAccountUsageOld} from '@pma/shared/utils/usage/usage';
 
 interface Step {
   isCompleted: boolean;
@@ -30,6 +31,7 @@ export class OverviewComponent extends BaseComponent implements OnInit {
   organizationUsers: PublicUserData[] = [];
   organizationConnectors: string[];
   organizationConnectorUsage: ConnectorUsage[];
+  useOldUsage = false; // Use new usage format
 
   steps: Step[] = [];
   stepsTotal = 0;
@@ -76,24 +78,14 @@ export class OverviewComponent extends BaseComponent implements OnInit {
           this.isBillingPaymentAdded = true;
         }
 
-        // Get connection info
-        organization.connections.forEach((connection, accountId) => {
-          Object.entries(connection.usage).forEach(([connector, usage]) => {
-            Object.entries(usage).forEach(([k, date]) => {
+        // Get connection usage
 
-              this.organizationConnectorUsage.push({
-                organizationId: organization.id,
-                accountId,
-                account: connection.data,
-                provider: connection.type,
-                connector,
-                lastUsed: new Date(date),
-                usageKey: k,
-                usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
-              });
-            });
-          });
-        });
+        this.organizationConnectorUsage = [];
+        if (this.useOldUsage) {
+          this.organizationConnectorUsage = getAllAccountUsageOld(organization);
+        } else {
+          this.organizationConnectorUsage = getAllAccountUsage(organization);
+        }
 
         if (this.organizationConnectorUsage.length > 0) {
           this.isReportCreated = true;

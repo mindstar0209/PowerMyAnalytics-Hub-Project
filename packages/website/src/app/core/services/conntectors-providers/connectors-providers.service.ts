@@ -76,7 +76,16 @@ export class ConnectorsProvidersService extends BaseService {
     const pathUsageName = ['connections', accountId, 'usageNames', connector, usageKey].join('.');
 
     await this.organizations.update(organizationId, {[pathUsageKey]: firebase.firestore.FieldValue.delete()});
-    return this.organizations.update(organizationId, {[pathUsageName]: firebase.firestore.FieldValue.delete()});
+    await this.organizations.update(organizationId, {[pathUsageName]: firebase.firestore.FieldValue.delete()});
+
+    // Remove usage in new format
+    const pathUsage = ['usage', connector, accountId, usageKey].join('.');
+    return this.organizations.update(organizationId, {[pathUsage]: firebase.firestore.FieldValue.delete()});
+  }
+
+  async updateUsageActive(organizationId: string, accountId: string, connector: string, usageKey: string, isActive: boolean): Promise<void> {
+    const pathUsageKey = ['usage', connector, accountId, usageKey, 'isActive'].join('.');
+    await this.organizations.update(organizationId, {[pathUsageKey]: isActive});
   }
 
   async addUsage(organizationId: string, accountId: string, connector: string, configType: string, usageKeys: string[], usageNames: string[]): Promise<any> {

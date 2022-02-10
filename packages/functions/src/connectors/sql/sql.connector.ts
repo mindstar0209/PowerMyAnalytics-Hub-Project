@@ -147,4 +147,6 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
           throw new Error('Must supply type');
       }
     }
+
+  // TODO queries, query and database as parameters
 }

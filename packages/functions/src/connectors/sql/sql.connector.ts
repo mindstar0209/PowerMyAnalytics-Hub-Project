@@ -117,7 +117,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
       }, {
         type: 'INFO',
         name: 'sqlQueryInstructions',
-        displayName: 'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the Data Studio report date range values.',
+        displayName: 'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the report date range values.',
       }, {
         type: 'SELECT_SINGLE',
         name: 'database',

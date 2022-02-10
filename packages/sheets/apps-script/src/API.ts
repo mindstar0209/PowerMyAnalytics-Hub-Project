@@ -27,7 +27,7 @@ export interface FilterField {
 export interface FilterCondition {
     name: string,
     field: FilterField;
-    operator: string; // ['equal', 'startsWith', 'contains', 'regexMatch, 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
+    operator: string; // ['equal', 'startsWith', 'contains', 'regexMatch, 'regexMatchSensitive', 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
     value: any;
 }
 

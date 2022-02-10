@@ -322,19 +322,13 @@ class API extends OAuth {
         const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
         //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
 
-        // Set table border (including header columns)
-
-        let limit = options.limit;
-        if (limit > 10000) {
-            limit = 10000;
-        }
-
         // Clear the range up to the row limit
         
+        let limit = options.limit;
         const fullRangeLimit = sheet.getRange(row, column, limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
         fullRangeLimit.clear();
 
-        // Set optional grid lines
+        // Set optional grid lines (including header columns)
 
         if (options.showGridLines) {
             const fullRangeData = sheet.getRange(row, column, data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
@@ -1228,5 +1222,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '143'; // PRODUCTION: Change to the next deployed version of apps script
+    return '144'; // PRODUCTION: Change to the next deployed version of apps script
 }

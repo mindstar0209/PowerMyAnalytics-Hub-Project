@@ -54,7 +54,7 @@ export function applyFilters(data: any[], filters: any, isDimensions: boolean): 
           return (rowConditionValue as string).toLowerCase().includes(condition.value.toLowerCase());
 
         case 'regexMatch':
-          regex = new RegExp((condition.value as string).replace(/\\/g, '\\\\'), 'i');
+          regex = new RegExp((condition.value as string).replace(/\\/g, '\\\\'));
           return (rowConditionValue as string).match(regex);
 
         case 'in':

@@ -119,8 +119,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       url = url + '&compress=1';
     }
 
-    // console.log('Requesting url:', requestMethod, endpoint);
-    // console.log('Requesting payload:', token, JSON.stringify(requestPayload));
+    // console.log('Request url:', url);
+    // console.log('Request payload:', token, JSON.stringify(requestPayload));
 
     // Make request with retry logic
 
@@ -175,25 +175,25 @@ export class PMAServiceMicrsoftExcel extends PMAService {
             await this.wait(10000);
           }
 
-          console.log('Report request async check:', asyncId, (Date.now() - requestStart) / 1000, endpoint);
+          console.log('Report request async check:', asyncId, (Date.now() - requestStart) / 1000);
         } else if (!('asyncId' in json) && url.indexOf('asyncId') > -1) {
           // The async request completed
-          console.log('Report request async completed.', asyncId);
+          console.log('Report request async completed:', asyncId);
           asyncId = undefined;
         }
       } catch (e) {
         // Retry request for specific errors when JSON is not returned
         exceptionMessage = e.message;
-        console.log('Request exception:', exceptionMessage, resCode);
+        console.log('Request exception:', exceptionMessage, resCode, text);
 
         if ((!resCode || resCode === 408) && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
           // The synchronous report request timed out so use async method
           url += '&async';
           requestStart = Date.now();
           tries = 0;
-          console.log('Report request async, try async method after synchronous timeout.', endpoint, JSON.stringify(requestPayload), token);
+          console.log('Report request async, try async method after synchronous timeout');
         } else if (text.indexOf('Please try again in 30 seconds') > -1 || text.indexOf('Error: could not handle the request') > -1) {
-          console.log('Retry request:', tries, text, endpoint);
+          console.log('Report request retry:', tries);
           tries++;
         } else {
           tries = triesMax;
@@ -229,11 +229,17 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         errorMessage = errorMessage + ' (Execution ID: ' + json.executionId + ')';
       }
 
-      console.log('Request error:', 'Code: ' + resCode, token, endpoint, errorMessage, exceptionMessage, text, json);
+      console.log('Request error:', 'Code: ' + resCode, text, json);
+
+      // Debugging output for admin
+      const isAdmin = await this.isAdminUser();
+      if (isAdmin) {
+        console.log('Request url:', url);
+        console.log('Request payload:', token, JSON.stringify(requestPayload));
+      }
 
       // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
       if (url.indexOf('-report') === -1) {
-
         /// Handle authorization error.  The snackbar message won't disappear sometimes so move it to 'bottom' so user can see the log-out button
         let position: MatSnackBarVerticalPosition = 'top';
         if (errorMessage.toLowerCase().indexOf('authorization') > -1 || errorMessage.toLowerCase().indexOf('firebase') > -1) {
@@ -1180,7 +1186,22 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   // Helpers
 
   async isAdminUser(): Promise<boolean> {
-    return false; // Admin is determined by ApiKey for Excel
+    // Identify admin user by the API token snippet since I don't have a user email to compare
+    if (this.apiKey === undefined) {
+      return false;
+    } else if (this.apiKey.indexOf('86b6-410a-b9a6-fb4c796a3068') !== -1 || // brian@powermyanalytics.com
+              this.apiKey.indexOf('4af7-4c58-9fd3-21f6f6e58767') !== -1 || // support@powermyanalytics.com
+              this.apiKey.indexOf('8231-42f5-9690-58604a549bb3') !== -1 || // dev@powermyanalytics.co
+              this.apiKey.indexOf('f1f1-4e6c-98c5-b07b5ec0517e') !== -1 || // morgan.jones@powermyanalytics.com
+              this.apiKey.indexOf('fd6f-41f9-8c2d-b873ba6cf9eb') !== -1 || // amit.moryossef@powermyanalytics.com
+              this.apiKey.indexOf('8845-44ec-9369-60b87cd8ec71') !== -1 || // snir.yadid@powermyanalytics.com
+              this.apiKey.indexOf('468f-48ec-9a3d-40f9e7ab735d') !== -1 || // amichay.miara@powermyanalytics.com
+              this.apiKey.indexOf('4d54-41f0-8134-7c4b98d41ed0') !== -1 || // matthew.kretman@powermyanalytics.com
+              this.apiKey.indexOf('f137-4860-9b09-7091f1648e8a') !== -1) { // chris.araldi@powermyanalytics.com
+      return true;
+    }
+
+    return false;
   }
 
   async getUserEmail(): Promise<string> {

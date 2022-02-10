@@ -20,6 +20,9 @@
       <span class="connector-title color-info">{{ connectors.entities[connectorUsage.connector].title }}</span>
       <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
       <span *ngIf="!connectorUsage.usageName" class="usage-name">Main account</span>
+      <mat-icon *ngIf="!connectorUsage.usageIsActive" fontSet="material-icons-outlined" class="color-warn"
+                [matTooltip]="t('successfullyBlocked')"
+                [matTooltipClass]="'explanation-tooltip'">block</mat-icon>
     </div>
   </div>
 
@@ -93,6 +96,22 @@
               (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
         <mat-icon fontSet="material-icons-outlined" class="button-icon">link_off</mat-icon>
         {{ t('actions.remove') }}
+      </button>
+
+      <!-- Block/unblock account -->
+      <br/>
+      <button mat-stroked-button class="button-warn button-large"
+              *ngIf="!connectorUsage.usageIsActive"
+              (click)="updateUsageActive(connectorUsage, true, t('actions.unBlockConfirm'))">
+        <mat-icon fontSet="material-icons-outlined" class="button-icon">block</mat-icon>
+        {{ t('actions.unBlock') }}
+      </button>
+
+      <button mat-stroked-button class="button-warn button-large"
+              *ngIf="connectorUsage.usageIsActive"
+              (click)="updateUsageActive(connectorUsage, false, t('actions.blockConfirm'))">
+        <mat-icon fontSet="material-icons-outlined" class="button-icon">block</mat-icon>
+        {{ t('actions.block') }}
       </button>
     </div>
   </div>

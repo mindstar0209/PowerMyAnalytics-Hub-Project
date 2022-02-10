@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {ConnectorUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
+import {ConnectorUsage, OrganizationAccountUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
@@ -18,6 +18,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
+import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   accountId: string;
@@ -151,86 +152,23 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
-        // Compare connections (because not all connections have usage)
-        const prevConnections: string[] = [];
-        const currentConnections: string[] = [];
-
-        // Compare connection usage keys, ignoring usage dates
-        const prevUsage: string[] = [];
-        const currUsage: string[] = [];
-
-        prev.connections.forEach((connection, accountId) => {
-          prevConnections.push(accountId);
-
-          Object.entries(connection.usage).forEach(([connector, usage]) => {
-            Object.entries(usage).forEach(([k, date]) => {
-              prevUsage.push([accountId, connector, k].join(','));
-            });
-          });
-        });
-
-        curr.connections.forEach((connection, accountId) => {
-          currentConnections.push(accountId);
-
-          Object.entries(connection.usage).forEach(([connector, usage]) => {
-            Object.entries(usage).forEach(([k, date]) => {
-              currUsage.push([accountId, connector, k].join(','));
-            });
-          });
-        });
-
-        const connectionsIsEqual = prev && prev.id === curr.id && isEqual(prevConnections.sort(), currentConnections.sort());
-        const connectionUsageIsEqual = prev && prev.id === curr.id && isEqual(prevUsage.sort(), currUsage.sort());
-        // console.log('distinctUntilChanged connections:', connectionsIsEqual, prevConnections, currentConnections);
-        // console.log('distinctUntilChanged usage:', connectionUsageIsEqual, prevUsage, currUsage);
-
-        return (prev && prev.id === curr.id) && connectionsIsEqual && connectionUsageIsEqual;
+        return isUsageEqual(prev, curr);
       }),
       tap((organization: OrganizationModel) => {
-        // Get account usage
         this.organizationId = organization.id;
-        const connectorUsage: ConnectorUsage[] = [];
 
-        organization.connections.forEach((connection, accountId) => {
-          Object.entries(connection.usage).forEach(([connector, usage]) => {
-            Object.entries(usage).forEach(([k, date]) => {
+        // First get all account usage
+        // const connectorUsage: ConnectorUsage[] = getAllAccountUsageOld(organization);
+        const connectorUsage: ConnectorUsage[] = getAllAccountUsage(organization);
 
-              // Handle bad usage keys for now
-              let usageName = null;
-              if (connection.usageNames && connector in connection.usageNames) {
-                // console.log('Usage name type:', typeof(connection.usageNames[connector][k]));
-
-                if (typeof (connection.usageNames[connector][k]) === 'string') {
-                  usageName = connection.usageNames[connector][k];
-                } else {
-                  usageName = Object.keys(connection.usageNames[connector])[0];
-                }
-              }
-
-              connectorUsage.push({
-                organizationId: organization.id,
-                accountId,
-                account: connection.data,
-                provider: connection.type,
-                connector,
-                lastUsed: new Date(date),
-                usageKey: k,
-                usageName
-                // usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
-              });
-            });
-          });
-        });
-        // console.log('Account usage:', connectorUsage);
-
-        // Get connections with usage detail
+        // Then get unique connection each with its usage detail
         this.connectionsWithUsage = Array.from(organization.connections.values()).map(c => {
           // Determine if any account is in error
           if (c.data.isTokenValid !== undefined && !c.data.isTokenValid) {
             this.isAccountError = true;
           }
 
-          // Get usage for the connection
+          // Get usage for the unique connection
           const usageDetail = connectorUsage.filter(u => u.accountId === c.id);
 
           return {
@@ -244,15 +182,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
             usageDetail
           } as OrganizationModelConnectionUsage;
         });
-        // console.log('Account usage detail:', this.connectionsWithUsage);
-        // console.log('Account usage test:', this.connectionsWithUsage.filter(c => c.usageCount == 0));
-        // console.log('Account usage test:', this.connectionsWithUsage.filter(c => c.id == 'activecampaign-europeanspermbank'));
 
         // Sort connections natively by user displayName
         this.connectionsWithUsage.sort((a, b) => a.data.displayName < b.data.displayName ? -1 : 1);
-
-        // What is wrong with this ?!
-        this.connectionsWithUsage = this.connectionsWithUsage.filter(c => c.id !== 'activecampaign-europeanspermbank');
 
         this.updateDataSource();
         this.sortByInitial();
@@ -324,9 +256,11 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
   sortBy(column: string) {
     setTimeout(() => { // Avoid error ExpressionChangedAfterItHasBeefsortingDataAccessor nCheckedError
-      this.sort.active = column;
-      this.sort.direction = 'asc';
-      this.sort.sortChange.emit();
+      if (this.sort) { // Sort control doesn't exist when showing account-detail
+        this.sort.active = column;
+        this.sort.direction = 'asc';
+        this.sort.sortChange.emit();
+      }
     }, 100);
   }
 

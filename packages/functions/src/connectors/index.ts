@@ -91,6 +91,8 @@ import {FTPOAuthProvider} from './ftp/ftp.oauth';
 import {DataImporter} from './base/base.importer';
 import {FtpDestination} from './ftp/ftp.destination';
 import {GoogleBigQueryDestination} from './google/google.bigquery.destination';
+import {SQLOAuthProvider} from './sql/sql.oauth';
+import {SQLConnector} from './sql/sql.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -123,6 +125,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new PerfectAudienceOAuthProvider(),
   new CartStackOAuthProvider(),
   new FTPOAuthProvider(),
+  new SQLOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -165,6 +168,7 @@ export const ConnectorsList: DataConnector[] = [
   new ConstantContactConnector(),
   new TikTokConnector(),
   new WooCommerceConnector(),
+  new SQLConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),

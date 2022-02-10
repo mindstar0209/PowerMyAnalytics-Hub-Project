@@ -208,8 +208,6 @@ export class TaskerSQLDatabase implements TaskManager {
 
     const data = flatArrayList(filesJson);
 
-    console.log('Contact search', data.find((d: any) => d.hs_object_id === '82752'));
-
     data.forEach((datum: any) => {
       if ('id' in datum) {
         throw new UnrecoverableError('File can\'t contain `id`');

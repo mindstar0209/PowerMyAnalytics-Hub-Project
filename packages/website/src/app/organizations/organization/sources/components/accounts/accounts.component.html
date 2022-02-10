@@ -36,7 +36,14 @@
     <!-- Last used -->
     <ng-container matColumnDef="lastUsed">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('lastUsed') }}</th>
-      <td *matCellDef="let usage" mat-cell>{{ usage.lastUsed | date }}</td>
+      <td *matCellDef="let usage" mat-cell>
+        <div class="flex-row-start-nowrap flex-row-align-center">
+          <span>{{ usage.lastUsed | date }}&nbsp;&nbsp;</span>
+          <mat-icon *ngIf="!usage.usageIsActive" fontSet="material-icons-outlined" class="color-warn"
+                    [matTooltip]="t('blocked')"
+                    [matTooltipClass]="'explanation-tooltip'">block</mat-icon>
+        </div>
+      </td>
     </ng-container>
 
     <!-- Empty column, used to control spacing of other columns -->
@@ -50,11 +57,6 @@
     <ng-container matColumnDef="actions">
       <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
       <td *matCellDef="let usage" mat-cell>
-        <!-- Stop using account
-        <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')" [matTooltipClass]="'explanation-tooltip'" color="warn" mat-icon-button>
-          <mat-icon fontSet="material-icons">delete</mat-icon>
-        </button>-->
-
         <!-- Show account details -->
         <button mat-icon-button class="color-blue"
                 [matTooltip]="t('actions.details')" [matTooltipClass]="'explanation-tooltip'"

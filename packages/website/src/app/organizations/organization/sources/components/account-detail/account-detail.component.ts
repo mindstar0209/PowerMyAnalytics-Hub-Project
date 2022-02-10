@@ -8,7 +8,7 @@ import {OrganizationsState} from '@core/store/organizations/organizations.state'
 import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationModelConnectionUsage} from '../../sources.component';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
-import {RemoveAccountUsage} from '@store/providers/providers.actions';
+import {UpdateAccountUsageActive, RemoveAccountUsage} from '@store/providers/providers.actions';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatDialog} from '@angular/material/dialog';
@@ -28,6 +28,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.logs) logs$: Observable<LogsStateModel>;
 
+  @Input() organizationId: string;
   @Input() account: OrganizationModelConnectionUsage;
   @Input() accountUsageKey: string;
   @Output() toggleAccountDetail = new EventEmitter<string[]>();
@@ -102,7 +103,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveAccountUsage(usage.organizationId, usage.accountId, usage.connector, usage.usageKey))),
+      switchMap(() => this.store.dispatch(new RemoveAccountUsage(this.organizationId, usage.accountId, usage.connector, usage.usageKey))),
       tap(() => this.notifyUsageRemoved(usage)),
       tap(() => dialogRef.close()),
       catchError(this.handleUsageRemovalError.bind(this)),
@@ -110,6 +111,29 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
         dialogRef.close();
         // Go back to sources
         this.toggleAccountDetail.emit(['']);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  async updateUsageActive(usage: ConnectorUsage, isActive: boolean, title: string) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
+
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new UpdateAccountUsageActive(this.organizationId, usage.accountId, usage.connector, usage.usageKey, isActive))),
+      tap(() => this.notifyUsageActive(usage, isActive)),
+      tap(() => dialogRef.close()),
+      catchError(this.handleUsageRemovalError.bind(this)),
+      tap(() => {
+        dialogRef.close();
+        this.connectorUsage.usageIsActive = isActive;
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -132,7 +156,14 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   }
 
   private notifyUsageRemoved(usage: ConnectorUsage) {
-    const translationPath = 'organizations.organization.usage.successfullyRemoved';
+    const translationPath = 'organizations.organization.accountDetail.successfullyRemoved';
+    const translation = this.transloco.translate(translationPath, usage);
+
+    return this.snackBar.open(translation, null, {duration: 3000});
+  }
+
+  private notifyUsageActive(usage: ConnectorUsage, isActive: boolean) {
+    const translationPath = 'organizations.organization.accountDetail.' + (isActive ? 'successfullyUnBlocked' : 'successfullyBlocked');
     const translation = this.transloco.translate(translationPath, usage);
 
     return this.snackBar.open(translation, null, {duration: 3000});

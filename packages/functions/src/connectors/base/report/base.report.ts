@@ -240,7 +240,7 @@ export class DataConnectorReport {
       throw new ServerError(`Can not find "${this.connector.configMainKey}=${mainKeyStr}" in "${this.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`);
     }
 
-    return this.groupQueries(qType).map(q => new ReportQuery(this, q));
+    return this.groupQueries(qType).map(q => new ReportQuery(this, {...config, ...q}));
   }
 
   groupQueries(queries: Dictionary[]): Dictionary[] {

@@ -5,6 +5,7 @@
   <div class="container-vertical">
     <!-- Account usage detail -->
     <app-account-detail *ngIf="isSourcesLoaded && isShowingAccountDetail"
+                        [organizationId]="organizationId"
                         [account]="account"
                         [accountUsageKey]="accountUsageKey"
                         (toggleAccountDetail)="toggleAccountDetail($event)">

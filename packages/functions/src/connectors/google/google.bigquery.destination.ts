@@ -382,7 +382,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   prepareData(tableData: any[], reportSchema: any[]) {
     // Prepare data for BigQuery ingestion, formatting DATETIME values without the 'Z'
     reportSchema.forEach((f: any) => {
-      if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
+      if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') > -1) {
         for (const datum of tableData) {
           datum[f.name] = datum[f.name].replace('Z', '');
         }
@@ -428,6 +428,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // https://cloud.google.com/bigquery/docs/error-messages#metadata-errors-for-streaming-inserts
       const waitDurationSecondsMax = 120;
       const waitDurationSeconds = 5;
+      await wait(waitDurationSeconds * 1000); // Initial wait
 
       for (const [tableName, tableData] of Object.entries(tablesData)) {
         tableIdFull = projectId + ':' + datasetId + '.' + tableName;

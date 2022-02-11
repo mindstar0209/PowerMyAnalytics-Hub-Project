@@ -186,6 +186,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         // Sort connections natively by user displayName
         this.connectionsWithUsage.sort((a, b) => a.data.displayName < b.data.displayName ? -1 : 1);
 
+        // Remove connections for providers that no longer exist
+        this.connectionsWithUsage = this.connectionsWithUsage.filter(c => c.provider !== 'activecampaign');
+
         this.updateDataSource();
         this.sortByInitial();
       })

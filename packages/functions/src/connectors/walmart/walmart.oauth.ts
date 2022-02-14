@@ -10,7 +10,7 @@ import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {v4 as uuid} from 'uuid';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 
 export interface WalmartAccount extends ProviderAccountDocument {
   timezone?: string;
@@ -93,7 +93,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     });
 
     if (missingScopes.length > 0) {
-      throw new Error(`Please edit the ChannelAdvisor Key Permissions for the API Key. Scopes that missing the view_only permission: ${missingScopes.join(',')}`);
+      throw new BadRequestError(`Please edit the ChannelAdvisor Key Permissions for the API Key. Scopes that missing the view_only permission: ${missingScopes.join(',')}`);
     }
 
     token.scopes = walmartScopes; // store user scopes

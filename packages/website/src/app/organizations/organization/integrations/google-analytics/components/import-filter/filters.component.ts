@@ -19,7 +19,7 @@ export interface FilterField {
 export interface FilterCondition {
   name: string;
   field: FilterField;
-  operator: string; // ['equal', 'startsWith', 'contains', 'regexMatch, 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
+  operator: string; // ['equal', 'startsWith', 'contains', 'regexMatch, 'regexMatchSensitive', 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
   value: any;
 }
 
@@ -78,7 +78,8 @@ export class FiltersComponent extends BaseComponent implements OnInit {
     {name: 'Equal to', value: 'equal'},
     {name: 'Starts with', value: 'startsWith'},
     {name: 'Contains', value: 'contains'},
-    {name: 'Regex match', value: 'regexMatch'},
+    {name: 'Regex (case-insensitive)', value: 'regexMatch'},
+    {name: 'Regex (case-sensitive)', value: 'regexMatchSensitive'},
     {name: 'In comma-separated list', value: 'in'}
   ];
 

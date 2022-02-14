@@ -57,6 +57,10 @@ export function applyFilters(data: any[], filters: any, isDimensions: boolean): 
           regex = new RegExp((condition.value as string).replace(/\\/g, '\\\\'), 'i');
           return (rowConditionValue as string).match(regex);
 
+        case 'regexMatchSensitive':
+          regex = new RegExp((condition.value as string).replace(/\\/g, '\\\\'));
+          return (rowConditionValue as string).match(regex);
+
         case 'in':
           return Array.isArray(condition.value) && condition.value.indexOf(rowConditionValue) > -1;
 

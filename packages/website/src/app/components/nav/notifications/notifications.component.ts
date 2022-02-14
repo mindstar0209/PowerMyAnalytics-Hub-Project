@@ -49,11 +49,7 @@ export class NotificationsComponent extends BaseComponent implements OnInit, Aft
     if (notification.type === NotificationType.AccountTokenExpired) {
       if (action === NotificationAction.View) {
         const organizationId = this.store.snapshot().organizations.selectedId;
-        await this.router.navigate(['organizations', organizationId, 'providers'], {
-          queryParams: {
-            provider: notification.provider.type
-          }
-        });
+        await this.router.navigate(['organizations', organizationId, 'sources']);
       }
     }
   }

@@ -16,7 +16,7 @@ import firebase from 'firebase/app';
   providedIn: 'root'
 })
 export class NotificationsService {
-  static readonly MAX_LIMIT: number = 50;
+  static readonly MAX_LIMIT: number = 100;
 
   @Select(state => state.organizations ? state.organizations.selectedId : null) organizationId$: Observable<string>;
 

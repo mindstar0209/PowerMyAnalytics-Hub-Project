@@ -122,7 +122,7 @@ export class ConnectorsProvidersService extends BaseService {
           type: providerType,
           callback
         },
-        panelClass: ['main-dialog']
+        panelClass: ['main-dialog', 'provider-credentials-dialog']
       });
     };
 

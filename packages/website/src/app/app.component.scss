@@ -28,12 +28,18 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 }
 
 .sidenav-background {
+  background: repeat-x url('../assets/images/background.svg');
+  background-size: 100vh;
+  background-position: bottom;
+}
+
+/*
+.sidenav-background {
   background: no-repeat url('../assets/images/background.svg');
   background-size: 100vw;
   background-position: bottom;
 }
 
-/*
 .sidenav-background {
   background: repeat-x url('../assets/images/background.svg');
   background-origin: border-box;

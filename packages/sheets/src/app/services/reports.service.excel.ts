@@ -153,7 +153,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     // Excel stores dates and times as a number representing the number of days since 1900-Jan-0, plus a fractional portion of
     // a 24 hour day: ddddd.tttttt . This is called a serial date, or serial date-time.
 
-    return new Date((excelDateValue - (25567 + 1)) * 86400 * 1000);
+    return new Date((excelDateValue - (25567 + 2)) * 86400 * 1000);
   }
 
   async getReportsList(spreadsheetId: string = '') {
@@ -314,6 +314,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
             try {
               const dateExcelStart = this.getDateFromExcel(obj['Start Date']);
               const dateExcelEnd = this.getDateFromExcel(obj['End Date']);
+
+              // Adjust from UTC to user timezone
+              dateExcelStart.setTime(dateExcelStart.getTime() + dateExcelStart.getTimezoneOffset() * 60 * 1000);
+              dateExcelEnd.setTime(dateExcelEnd.getTime() + dateExcelEnd.getTimezoneOffset() * 60 * 1000);
+
               obj['Start Date'] = this.formatDate(dateExcelStart);
               obj['End Date'] = this.formatDate(dateExcelEnd);
 

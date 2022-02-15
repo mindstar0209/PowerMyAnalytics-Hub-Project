@@ -24,8 +24,14 @@ const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
 const loginRoute = {
   loadChildren: () => import('./home/home.module').then(mod => mod.HomeModule),
   canActivate: [AngularFireAuthGuard],
-  data: {authGuardPipe: () => redirectLoggedInTo(['organizations'])}
+  data: {} as any
 };
+
+// After login redirect to 'organizations' route unless a specific route is requested
+const afterLogin = sessionStorage.getItem('afterLogin');
+if (!afterLogin) {
+  loginRoute.data.authGuardPipe = () => redirectLoggedInTo(['organizations']);
+}
 
 const routes: Routes = [
   {

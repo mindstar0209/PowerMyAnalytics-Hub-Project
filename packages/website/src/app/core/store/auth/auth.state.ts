@@ -104,10 +104,7 @@ export class AuthState implements NgxsOnInit {
         // Get redirect url if exists after login
         const afterLogin = sessionStorage.getItem('afterLogin');
         const navigate = afterLogin ? JSON.parse(afterLogin) : {path: '/organizations'};
-
-        // Make sure to be the last redirect, use significant delay for zohoForm redirect
-        const delay = navigate.params?.orgRoute === 'zohoForm' ? 2000 : 0;
-        setTimeout(() => dispatch(new Navigate([navigate.path], navigate.params)), delay);
+        dispatch(new Navigate([navigate.path], navigate.params));
 
         if (afterLogin) {
           sessionStorage.removeItem('afterLogin');

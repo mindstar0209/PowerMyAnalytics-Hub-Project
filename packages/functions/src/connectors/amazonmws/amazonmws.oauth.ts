@@ -41,7 +41,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
             label: 'FYI: All Marketplaces in the Region will be available with this 1 data source. The purpose of selecting the "Marketplace" is to set language and date formatting.',
             value: ''
           }, {
-            label: 'See "This Article" for more information. ',
+            label: 'See this article for more information. ',
             value: 'https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws#Connect_to_Amazon_in_your_Hub'
           }
         ]

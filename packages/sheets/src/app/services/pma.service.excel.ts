@@ -1034,7 +1034,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
         // Fill in gap
 
-        while (!this.dateIsEqual(dateExpected, date, timeGranularity)) {
+        while (!this.dateIsEqual(dateExpected, date, timeGranularity) && dateExpected <= dateRangeEnd) {
           const datumNew: any = {};
 
           for (const f of schema) {
@@ -1103,7 +1103,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
       // Add data at end if necessary
 
-      while (!this.dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
+      while (!this.dateIsEqual(dateExpected, dateRangeEnd, timeGranularity) && dateExpected <= dateRangeEnd) {
         const datumNew: any = {};
 
         for (const f of schema) {

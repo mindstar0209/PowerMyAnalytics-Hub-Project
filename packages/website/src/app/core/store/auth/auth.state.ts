@@ -104,9 +104,7 @@ export class AuthState implements NgxsOnInit {
         // Get redirect url if exists after login
         const afterLogin = sessionStorage.getItem('afterLogin');
         const navigate = afterLogin ? JSON.parse(afterLogin) : {path: '/organizations'};
-
-        // Make sure to be the last redirect
-        setTimeout(() => dispatch(new Navigate([navigate.path], navigate.params)), 0);
+        dispatch(new Navigate([navigate.path], navigate.params));
 
         if (afterLogin) {
           sessionStorage.removeItem('afterLogin');

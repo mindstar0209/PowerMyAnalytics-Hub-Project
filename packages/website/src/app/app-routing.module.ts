@@ -1,5 +1,5 @@
 import {NgModule} from '@angular/core';
-import {ActivatedRouteSnapshot, RouterModule, Routes} from '@angular/router';
+import {ActivatedRouteSnapshot, ExtraOptions, RouterModule, Routes} from '@angular/router';
 import {AngularFireAuthGuard, AngularFireAuthGuardModule, loggedIn, redirectLoggedInTo} from '@angular/fire/auth-guard';
 import {pipe} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
@@ -24,8 +24,14 @@ const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
 const loginRoute = {
   loadChildren: () => import('./home/home.module').then(mod => mod.HomeModule),
   canActivate: [AngularFireAuthGuard],
-  data: {authGuardPipe: () => redirectLoggedInTo(['organizations'])}
+  data: {} as any
 };
+
+// After login redirect to 'organizations' route unless a specific route is requested
+const afterLogin = sessionStorage.getItem('afterLogin');
+if (!afterLogin) {
+  loginRoute.data.authGuardPipe = () => redirectLoggedInTo(['organizations']);
+}
 
 const routes: Routes = [
   {
@@ -52,9 +58,13 @@ const routes: Routes = [
   },
 ];
 
+const extraOptions: ExtraOptions = {
+  enableTracing: false
+};
+
 @NgModule({
   imports: [
-    RouterModule.forRoot(routes),
+    RouterModule.forRoot(routes, extraOptions),
     AngularFireAuthGuardModule
   ],
   exports: [RouterModule]

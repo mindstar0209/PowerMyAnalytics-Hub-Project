@@ -4,14 +4,18 @@
   width: auto !important;
 }
 
+::ng-deep .export-dialog .mat-dialog-container {
+  min-width: 800px;
+}
+
 #header {
   width: 100%;
-  margin: 0px 20px 20px 20px;
+  margin-bottom: 20px;
 }
 
 #footer {
   width: 100%;
-  margin: 10px 20px 0px 20px;
+  margin-top: 20px;
 }
 
 #form {

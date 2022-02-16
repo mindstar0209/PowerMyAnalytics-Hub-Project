@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.32'; // PRODUCTION
+  version = '1.1.33'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -1261,7 +1261,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   async adminCheckHandler() {
-    // For Google Sheets an admin user is identified by email. Otherwise an admin user is identified by the API token snippet 
+    // For Google Sheets an admin user is identified by email. Otherwise an admin user is identified by the API token snippet
     this.isAdmin = await this.pmaService.isAdminUser();
     // console.log('isAdmin:', this.isAdmin);
   }

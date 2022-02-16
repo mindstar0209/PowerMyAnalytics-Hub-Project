@@ -78,7 +78,6 @@ export class NotificationsService {
     });
   }
 
-
   notifyTemplateError(users: string[], title: string, type: string, page: number, errors: number) {
     return Promise.all(users.map(uid => admin.firestore().collection('notifications').add({
       type: NotificationType.DataStudioTemplateError,

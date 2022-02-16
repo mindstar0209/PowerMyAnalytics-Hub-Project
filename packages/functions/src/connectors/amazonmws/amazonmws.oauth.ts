@@ -35,11 +35,14 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
         displayName: 'Configure Your Account',
         options: [
           {
-            label: 'Selecting the default marketplace is for authorization and formatting purposes.',
+            label: 'Select 1 "Marketplace" from the Region you want to report.',
             value: ''
           }, {
-            label: 'Be aware that the account will have access to all of the marketplaces under the default marketplace region.',
+            label: 'FYI: All Marketplaces in the Region will be available with this 1 data source. The purpose of selecting the "Marketplace" is to set language and date formatting.',
             value: ''
+          }, {
+            label: 'See this article for more information. ',
+            value: 'https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws#Connect_to_Amazon_in_your_Hub'
           }
         ]
       },

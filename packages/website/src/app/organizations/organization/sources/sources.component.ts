@@ -181,7 +181,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
             usageCount: usageDetail.length,
             usageDetail
           } as OrganizationModelConnectionUsage;
-        });
+        }); // .filter(c => c.provider !== 'MYSQL');
 
         // Sort connections natively by user displayName
         this.connectionsWithUsage.sort((a, b) => a.data.displayName < b.data.displayName ? -1 : 1);

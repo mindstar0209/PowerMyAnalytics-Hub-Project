@@ -25,7 +25,7 @@ functionNames = functionNames.sort((a, b) => a.startsWith('connectors') ? 1 : -1
 console.log(functionNames.length, "Functions in total");
 
 while (functionNames.length > 0) {
-  const cmd = "firebase deploy --only=" + functionNames.splice(0, 30).map(f => "functions:" + f).join(",");
+  const cmd = "firebase deploy --only=\"" + functionNames.splice(0, 30).map(f => "functions:" + f).join(",") + "\"";
   console.log(cmd);
   // execSync(cmd, {stdio: 'inherit'});
 }

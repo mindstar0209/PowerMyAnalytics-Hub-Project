@@ -29,12 +29,14 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
   }
 
   private navigateToOrganization() {
+    const isZohoRedirect = this.isZohoFormRedirect();
+
     this.store.select<OrganizationsStateModel>(state => state.organizations.selectedId).pipe(
       filter(Boolean),
       first(),
       tap((selectedId: string) => {
         // console.log('Navigate to organization:', selectedId);
-        if (this.organizationRoute && this.isZohoFormRedirect()) {
+        if (isZohoRedirect) {
           this.redirectToZohoForm(selectedId);
         } else {
           this.organizationRoute = this.organizationRoute ? '/' + this.organizationRoute : '';
@@ -46,7 +48,7 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
   }
 
   isZohoFormRedirect(): boolean {
-    if (this.organizationRoute.indexOf('zohoForm') > -1 && this.route.snapshot.queryParams.formBase && this.route.snapshot.queryParams.formId) {
+    if (this.organizationRoute === 'zohoForm') {
       return true;
     }
     return false;
@@ -63,9 +65,10 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
     const userNameLast = encodeURIComponent(userNameParts.length === 2 ? userNameParts[1] : userNameParts.slice(1, userNameParts.length).join(' '));
     const userEmail = encodeURIComponent(user.email);
 
-    // Redirect to requested Zoho form with query params to populate form fields
-    // E.G. https://hub.powermyanalytics.com/organizations?orgRoute=zohoForm&formBase=https%3A%2F%2Fforms.zohopublic.com%2Fpowermyanalytics%2Fform&formId=TechnicalSupportTicket/formperma/movOd7NY0m418RhDgm6AOhp79UX1byM0S9hkqyg9D8Y
+    // Build query params to populate Zoho form fields
     const queryParams = `first=${userNameFirst}&last=${userNameLast}&subscription=${organization.billing.subscriptionId}&email=${userEmail}`;
+
+    // Build Zoho form redirect url
     const formUrlBase = this.route.snapshot.queryParams.formBase;
     const formUrlId = this.route.snapshot.queryParams.formId;
     const formUrl = formUrlBase + '/' + formUrlId + '?' + queryParams;

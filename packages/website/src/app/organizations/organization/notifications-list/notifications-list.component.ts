@@ -3,7 +3,7 @@ import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notifications/notifications.actions';
 import {NotificationsStateModel} from '@store/notifications/notifications.state';
-import {Observable} from 'rxjs';
+import {combineLatest, Observable} from 'rxjs';
 import {filter, takeUntil, tap} from 'rxjs/operators';
 import {NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
@@ -14,6 +14,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
+import {ProvidersStateModel} from '@core/store/providers/providers.state';
 
 @Component({
   selector: 'app-notifications-list',
@@ -22,6 +23,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 })
 export class NotificationsListComponent extends BaseComponent implements OnInit, OnDestroy {
   @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
+  @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
@@ -69,10 +71,29 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
   }
 
   ngOnInit(): void {
-    this.notificationsState$.pipe(
-      filter((state: NotificationsStateModel) => state && state.isInitialized),
-      tap((state: NotificationsStateModel) => {
-        this.notifications = state.collection;
+    combineLatest([this.notificationsState$, this.providersState$]).pipe(
+      filter(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => Boolean(notificationState && notificationState.isInitialized && providersState && providersState.isInitialized)),
+      tap(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => {
+        this.notifications = [];
+
+        notificationState.collection.forEach(notification => {
+          // Add missing provider title to AccountTokenExpired notification
+          if (notification.type === NotificationType.AccountTokenExpired && typeof notification.provider === 'string') {
+            const providerType = notification.provider as string;
+            const provider = providersState.collection.find(p => p.type === providerType);
+
+            const notificationAmended = Object.assign({}, notification);
+            notificationAmended.provider = {
+              type: notification.provider,
+              title: provider ? provider.title : notification.provider
+            };
+
+            this.notifications.push(notificationAmended);
+          } else {
+            this.notifications.push(notification);
+          }
+        });
+
         this.updateDataSource();
       }),
       takeUntil(this.ngUnsubscribe)
@@ -132,11 +153,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
     if (notification.type === NotificationType.AccountTokenExpired) {
       if (action === NotificationAction.View) {
         const organizationId = this.store.snapshot().organizations.selectedId;
-        await this.router.navigate(['organizations', organizationId, 'providers'], {
-          queryParams: {
-            provider: notification.provider.type
-          }
-        });
+        await this.router.navigate(['organizations', organizationId, 'sources']);
       }
     }
   }

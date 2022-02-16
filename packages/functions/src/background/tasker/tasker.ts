@@ -416,7 +416,7 @@ export class Tasker {
       start: toShortISO(task.dates.start),
       end: toShortISO(task.dates.end),
       auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null
-    });
+    }, 30000);
 
     let updatePayload: Dictionary = {};
 
@@ -604,7 +604,7 @@ export class Tasker {
         query: t.query ? JSON.stringify(t.query) : null,
         tracker: t.tracker
       }));
-      const log = await SystemLogsService.log('jobs', jobs);
+      const log = await SystemLogsService.log('jobs', jobs, 30000);
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {

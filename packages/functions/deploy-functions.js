@@ -18,7 +18,7 @@ function flatten(obj) {
 }
 
 // let functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('subscription') > -1 || n.indexOf('organ') > -1);
-let functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('hubspot') > -1);
+let functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('report') > -1 || n.indexOf('schema') > -1);
 
 functionNames = functionNames.sort((a, b) => a.startsWith('connectors') ? 1 : -1);
 

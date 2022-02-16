@@ -887,6 +887,14 @@ function dateAdvance(date: Date, timeGranularity: string): Date {
     return dateNext;
 }
 
+function dateAdvanceTimezone(date: Date, timeGranularity: string, timezoneName: string): Date {
+  // Advance date and then use Momment to adjust timezone
+  const dateNext = dateAdvance(date, timeGranularity);
+  const dateString = formatDate(dateNext);
+  const dateNextTimezone = moment.tz(dateString, timezoneName).toDate();
+  return dateNextTimezone;
+}
+
 // Triggers, insatllable onEdit
 
 function triggerDeleteOnEditAll() {

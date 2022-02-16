@@ -12,6 +12,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {accountsService} from '../../services';
+import * as express from "express";
 
 const moment = require('moment-timezone');
 
@@ -88,6 +89,18 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
     this.init();
+  }
+
+  getReqConfig(req: express.Request) {
+    const config = super.getReqConfig(req);
+
+    const accountsSize = [...config.account_id].filter(Boolean).length;
+    const locationsSize = [...config.location_id].filter(Boolean).length;
+    if(accountsSize && locationsSize) {
+      throw new BadRequestError('Please report accounts OR individual locations, not both.'); // #2576
+    }
+
+    return config;
   }
 
   async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {

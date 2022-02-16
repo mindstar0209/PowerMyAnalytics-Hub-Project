@@ -30,6 +30,10 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     super('facebook', facebookAuthenticationConfig);
   }
 
+  buildErrorMessage(error: any): string {
+    return [error.message, error.error_user_title, error.error_user_msg].filter(Boolean).join(', ');
+  }
+
   async asyncRequest(path: string, token: Token, fields: string[] = [], other_params: any = {}): Promise<string> {
     const url = this.buildURL(path, fields, other_params);
     const accessToken = token.access_token;
@@ -47,21 +51,22 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       if (!json.error) {
         throw new Error('Unknown error, check log for response');
       } else {
+        const message = this.buildErrorMessage(json.error);
         if (json.error.code === 415 || // OAuthException: Two factor authentication required
           json.error.code === 190) { // Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.
-          throw new AuthorizationError(json.error.message + ' | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
+          throw new AuthorizationError(message + ' | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
         }
         if (json.error.code === 100 && json.error.message.indexOf('Current combination of data breakdown columns') > -1) { // (#100) Current combination of data breakdown columns (action_type, age, country, gender) is invalid
-          throw new BadRequestError(json.error.message + '. You can find the list of supported breakdown combinations in https://developers.facebook.com/docs/marketing-api/insights/breakdowns');
+          throw new BadRequestError(message + '. You can find the list of supported breakdown combinations in https://developers.facebook.com/docs/marketing-api/insights/breakdowns');
         }
         if (json.error.code === 3018) { // (#3018) The start date of the time range cannot be beyond 37 months from the current date
-          throw new BadRequestError(json.error.message);
+          throw new BadRequestError(message);
         }
         if (json.error.code === 100 && json.error.message.indexOf('permission denied') > -1) { // (#100) permission denied
-          throw new UnrecoverableError(json.error.message); // TODO consider authentication error here
+          throw new UnrecoverableError(message); // TODO consider authentication error here
         }
 
-        throw new Error(json.error.message);
+        throw new Error(message);
       }
     }
 
@@ -181,15 +186,17 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         throw new Error('Unknown error, check log for response');
       }
 
+      const message = this.buildErrorMessage(json.error);
+
       if (json.error.code === 190 || // Error validating access token: some more specific error here
         json.error.code === 200 || // OAuthException: Requires ads_management permission to manage the object
         json.error.code === 294 || // Managing advertisements requires an access token with the extended permission for ads_management
         json.error.code === 10) { // OAuthException: can happen when you switch your Instagram Business Account to an Instagram Creator Account.
-        throw new AuthorizationError(json.error.message);
+        throw new AuthorizationError(message);
       }
 
       if (json.error.code === 100 && json.error.message === '(#100) Permission Denied') {
-        throw new UnrecoverableError(json.error.message);
+        throw new UnrecoverableError(message);
       }
 
       if (json.error.code === 1 || // Please reduce the amount of data you're asking for, then retry your request
@@ -225,7 +232,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
 
       console.error(url); // Requests are parallel, need to know which one crashed
       console.error(json.error);
-      throw new Error(json.error.error_user_msg ? json.error.error_user_msg : json.error.message);
+      throw new Error(message);
     }
 
     const extras = [];

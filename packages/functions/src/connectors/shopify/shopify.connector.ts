@@ -34,7 +34,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     line_items: Infinity
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
-  dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
+  dateRangeExclusive = new Set<ShopifyType>(['orders_and_dimensions', 'line_items']);
   forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
   noOverride = new Set<ShopifyType>(['orders', 'line_items']); // do not delete by date range, replace by key. for updated entities.
 

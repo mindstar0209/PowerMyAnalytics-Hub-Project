@@ -439,5 +439,93 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "cost_per_user_registration",
+    "tables": [
+      "ads"
+    ],
+    "label": "User Registration Cost",
+    "description": "The average cost of each user registration event.",
+    "formula": "SUM(spend)/SUM(user_registration)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "user_registration_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "User Registration Rate (%)",
+    "description": "The percentage of user registration events out of all click events.",
+    "formula": "SUM(user_registration)/SUM(clicks) / 100",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "value_per_user_registration",
+    "tables": [
+      "ads"
+    ],
+    "label": "Value per User Registration",
+    "description": "The average value returned from user registration events.",
+    "formula": "SUM(total_user_registration_value)/SUM(user_registration)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_web_event_add_to_cart",
+    "tables": [
+      "ads"
+    ],
+    "label": "Form Submission Cost",
+    "description": "The average cost of each form submission event.",
+    "formula": "SUM(spend)/SUM(form)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "form_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "Form Submission Rate (%)",
+    "description": "The percentage of form submission events out of all click events.",
+    "formula": "SUM(form)/SUM(clicks) / 100",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "value_per_form",
+    "tables": [
+      "ads"
+    ],
+    "label": "Value per Form Submission",
+    "description": "The average value returned from form submission events.",
+    "formula": "SUM(total_form_value)/SUM(form)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

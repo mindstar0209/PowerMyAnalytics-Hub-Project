@@ -485,7 +485,7 @@
     }
   },
   {
-    "name": "cost_per_web_event_add_to_cart",
+    "name": "cost_per_form",
     "tables": [
       "ads"
     ],

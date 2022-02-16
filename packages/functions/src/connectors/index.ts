@@ -92,6 +92,7 @@ import {DataImporter} from './base/base.importer';
 import {FtpDestination} from './ftp/ftp.destination';
 import {GoogleBigQueryDestination} from './google/google.bigquery.destination';
 import {SQLOAuthProvider} from './sql/sql.oauth';
+import {AmazonAdsOAuthProvider} from './amazon/amazon.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -125,6 +126,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new CartStackOAuthProvider(),
   new FTPOAuthProvider(),
   new SQLOAuthProvider(),
+  new AmazonAdsOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

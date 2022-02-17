@@ -4,18 +4,17 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {amazonadsAuthenticationConfig, AmazonAdsAuthenticationConfig, amazonAdsRegions} from './amazon.config';
-import {BadRequestError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, TooManyRequestsError} from '../../utils/errors/errors';
 import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {oAuth2Config} from '../base/base.oauth';
+import {AmazonAdsSubAccount} from "./amazon.connector";
+import {DataResponse, PaginationComplexResponse} from "../base/data-response/data-response";
+import fetch from "node-fetch";
 
 export interface AmazonAdsAccount extends ProviderAccountDocument {
-    token: {
-        region: string;
-        clientId: string;
-        clientSecret: string;
-    };
+    profiles?: AmazonAdsSubAccount[];
 }
 
 export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<AmazonAdsAccount, AmazonAdsAuthenticationConfig> {
@@ -114,14 +113,89 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
       return this.simpleOAuth2Client.accessToken.create(token);
     }
 
-    async account(token: Token) {
-      const req = await fetch(this.config.apiUrl.account, { // TODO use request method
-        headers: {
-          'authorization': 'Bearer ' + token.access_token
-        }
-      });
+    async request(path: string, method = 'GET', headers: any = {}, body: any = null, other_params: any = {}): Promise<DataResponse> {
+        const url = path + '?' + new URLSearchParams(other_params);
 
-      const res = await req.json();
+        console.info('requesting Amazon Ads', url, headers, other_params);
+
+        const actualBody = body ? {body: JSON.stringify(body)} : {};
+
+        const res = await fetch(url, {headers, ...actualBody, method});
+        const json = await res.json();
+
+        if (!res.ok) {
+            if ('errors' in json) {
+                const error = json.errors[0];
+                throw new Error(error.code + ': ' + error.message);
+            } else {
+                if (json.code === 3 || json.code === 2) {
+                    throw new AuthorizationError();
+                }
+                if (json.message === 'You have exceeded your rate limit. Try again later.') {
+                    throw new TooManyRequestsError(json.message);
+                }
+                console.error('json', json);
+                console.error('res headers', res.headers);
+                throw new Error(json.code + ': ' + json.message);
+            }
+        }
+
+        // if need pagination
+        const extras = []; // TODO
+        if (json.bookmark) {
+            extras.push(new PaginationComplexResponse({bookmark: json.bookmark}));
+        }
+
+        return new DataResponse(json, extras);
+    }
+
+    // async request(path: string, access_token: string, type: string, method = 'GET') {
+    //     const char = path.indexOf('?') > -1 ? '&' : '?';
+    //     let url, res;
+    //
+    //     switch (type) {
+    //         case 'profile':
+    //             url = path + char;
+    //             res = await fetch(url, {
+    //                 headers: {
+    //                     'authorization': 'Bearer ' + access_token
+    //                 }
+    //             });
+    //             break;
+    //         case 'profiles':
+    //             url = this.apiURL + path + char;
+    //             res = await fetch(url, {
+    //                 headers: {
+    //                     'authorization': 'Bearer ' + access_token,
+    //                     'amazon-advertising-api-clientid': this.conf.client_id
+    //                 },
+    //                 method
+    //             });
+    //             break;
+    //         case 'entities':
+    //             url = this.apiURL + path + char;
+    //             res = await fetch(url, {
+    //                 headers: {
+    //                     'authorization': 'Bearer ' + access_token,
+    //                     'amazon-advertising-api-clientid': this.conf.client_id,
+    //                     'amazon-advertising-api-scope': profileId
+    //                 },
+    //                 method
+    //             });
+    //             break;
+    //         default:
+    //             throw new Error('Must supply type');
+    //     }
+    //
+    //     return await res.json();
+    // }
+
+    async account(token: Token) {
+      const req = await this.request(this.config.apiUrl.account, 'GET',{
+          'Authorization': 'Bearer ' + token.access_token
+      });
+      const res = req.data;
+
       return {
         id: res.user_id,
         name: res.name,

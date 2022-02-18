@@ -1,10 +1,10 @@
 import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notifications/notifications.actions';
+import {GetNotificationsAll, GetNotificationsByType, GetNotificationsByTypeForOrganization, GetNotificationsByTypeForUser, MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notifications/notifications.actions';
 import {NotificationsStateModel} from '@store/notifications/notifications.state';
 import {combineLatest, Observable} from 'rxjs';
-import {filter, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
@@ -15,6 +15,7 @@ import {MatSort} from '@angular/material/sort';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
+import {UserModel} from '@pma/shared/types/user';
 
 @Component({
   selector: 'app-notifications-list',
@@ -25,6 +26,10 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
   @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
+
+  organizationId: string;
+  user: UserModel;
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -37,40 +42,60 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
 
   filterSearch = '';
   filterType = 'all';
-
-  notificationTypes = [];
-  notificationTypesFriendly = {
-    Generic: 'General',
-    Announcement: 'Announcement',
-    Invitation: 'Organization invitation sent',
-    InvitationAcceptance: 'Organization invitation accepted',
-    InvitationDismissal: 'Organization invitation dismissed',
-    Removal: 'Organization removal',
-    AccountTokenExpired: 'Data source error',
-    SqlConnectionInvalid: 'SQL connection error',
-    DataStudioTemplateError: 'Template problem'
-  };
+  notificationGroups = [];
 
   constructor(private store: Store, private router: Router) {
     super();
 
-    // Build set of notificaton types, filtering out unwanted types
-    (Object.keys(NotificationType) as Array<keyof typeof NotificationType>)
-      .filter(k => k !== 'DataStudioTemplateError')
-      .map(k => {
-        return this.notificationTypes.push({
-          id: k,
-          label: this.notificationTypesFriendly[k]
-        });
-      });
-
-    this.notificationTypes.unshift({
-      id: 'all',
-      label: '-- ALL --'
-    });
+    // Define notificaton groups
+    this.notificationGroups = [
+      {
+        id: 'all',
+        label: '-- ALL --'
+      },
+      {
+        id: 'general',
+        label: 'General',
+        types: ['generic']
+      },
+      {
+        id: 'announcement',
+        label: 'Announcements',
+        types: ['announcement']
+      },
+      {
+        id: 'organizationMembership',
+        label: 'Hub Membership',
+        types: ['invitation', 'invitationAcceptance', 'invitationDismissal', 'removal']
+      },
+      {
+        id: 'error',
+        label: 'Errors',
+        types: ['accountTokenExpired', 'sqlConnectionInvalid']
+      }];
   }
 
   ngOnInit(): void {
+    // Get current user
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.user = user;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Get organization
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
     combineLatest([this.notificationsState$, this.providersState$]).pipe(
       filter(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => Boolean(notificationState && notificationState.isInitialized && providersState && providersState.isInitialized)),
       tap(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => {
@@ -94,6 +119,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
           }
         });
 
+        // console.log('Notifications:', this.notifications);
         this.updateDataSource();
       }),
       takeUntil(this.ngUnsubscribe)
@@ -102,6 +128,25 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
 
   ngOnDestroy() {
     this.store.dispatch(MarkNotificationsAsRead);
+  }
+
+  getNotificationsByType() {
+    const notificationTypeInfo = this.notificationGroups.find(n => n.id === this.filterType);
+    const notificationTypeValues = notificationTypeInfo ? notificationTypeInfo.types : [];
+
+    if (this.filterType === 'all') {
+      // Any type of notification to either the user or organization
+      this.store.dispatch(new GetNotificationsAll(this.user.uid, this.organizationId));
+    } else if (this.filterType === 'organizationMembership') {
+      // Membership notifications to the user
+      this.store.dispatch(new GetNotificationsByTypeForUser(this.user.uid, notificationTypeValues));
+    } else if (this.filterType === 'error') {
+      // Error notifications to the organization
+      this.store.dispatch(new GetNotificationsByTypeForOrganization(this.organizationId, notificationTypeValues));
+    } else {
+      // A single type of notification to either the user or organization
+      this.store.dispatch(new GetNotificationsByType(this.user.uid, this.organizationId, notificationTypeValues.length > 0 ? notificationTypeValues[0] : ''));
+    }
   }
 
   updateDataSource() {
@@ -116,12 +161,15 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
   filterNotifications() {
     // Filter on type and content
     const filterSearchClean = this.filterSearch.toLowerCase();
+    const notificationTypeInfo = this.notificationGroups.find(n => n.id === this.filterType);
+    const notificationTypeValues = notificationTypeInfo ? notificationTypeInfo.types : [];
 
     this.notificationsFiltered = this.notifications.filter(n =>
-      (this.filterType === 'all' || n.type === NotificationType[this.filterType]) &&
+     (this.filterType === 'all' || notificationTypeValues.indexOf(n.type) > -1) &&
       (
         this.filterSearch === '' ||
-        (n.type === NotificationType.AccountTokenExpired && this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
+        (n.type === NotificationType.AccountTokenExpired && (
+          n.name.toLowerCase().indexOf(filterSearchClean) !== -1 || this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1)) ||
         (n.type === NotificationType.DataStudioTemplateError && this.flatten(n).connector_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
         (n.type === NotificationType.Generic && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1) ||
         (n.type === NotificationType.Announcement && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1)
@@ -137,8 +185,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
         case 'content':
           return notification.id; // Sorting on content depends on translation
         case 'type':
-          const type = Object.keys(NotificationType)[Object.values(NotificationType).indexOf(notification.type)];
-          return this.notificationTypesFriendly[type];
+          return notification.type;
         case 'timestamp':
           return notification.createdAt.toISOString();
         default:

@@ -18,8 +18,8 @@
             <!-- Filter on type -->
             <mat-form-field appearance="outline" class="filter-input list-header-element">
               <mat-label>{{ t('filterType') }}</mat-label>
-              <mat-select [(ngModel)]="filterType" (selectionChange)="filterType = $event.value; updateDataSource()">
-                <mat-option *ngFor="let type of notificationTypes" [value]="type.id">
+              <mat-select [(ngModel)]="filterType" (selectionChange)="filterType = $event.value; getNotificationsByType()">
+                <mat-option *ngFor="let type of notificationGroups" [value]="type.id">
                   {{type.label}}
                 </mat-option>
               </mat-select>

@@ -2,7 +2,7 @@
   {
     "name": "is_returning_customer_readable",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Readable Is Returning Customer",
     "description": "readable is returning customer",
@@ -59,7 +59,8 @@
     "name": "num_of_orders",
     "tables": [
       "line_items",
-      "orders"
+      "orders",
+      "orders_dimensions"
     ],
     "label": "Number Of Orders",
     "description": "The number of orders.",
@@ -89,7 +90,7 @@
   {
     "name": "returning_customer_rate",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Returning customer rate",
     "description": "The percentage of customers that have placed more than one order from your store, out of customers that placed an order within the selected date range.",
@@ -104,7 +105,7 @@
   {
     "name": "customer_name",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Customer Name",
     "description": "",
@@ -118,7 +119,7 @@
   {
     "name": "num_of_customers",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Number Of Customers",
     "description": "The number of customers.",

@@ -79,15 +79,16 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
       throw new NotFoundError('organization');
     }
 
-    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
-
     let extra;
     if (this.oAuthType === OAUTH_TYPES.TWO_STEP) {
       const temp = await TempService.get(req.cookies.state);
       if (temp.exists) {
         extra = temp.data();
+        Object.assign(req.query, extra);
       }
     }
+
+    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
     await this.createAccount(organizationId, token, extra);
     const autoClose = '<script>if (window.top) { window.top.close() }</script>';
@@ -147,6 +148,10 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     return ex;
   }
 
+  protected getOauth2Client(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): OAuth2 {
+    return this.OAuth2Client;
+  }
+
   protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
 
@@ -162,6 +167,6 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
       details.redirect_uri = this.redirectUri;
     }
 
-    return this.requestToken(this.OAuth2Client, code, details, grantType);
+    return this.requestToken(this.getOauth2Client(code, grantType, extra), code, details, grantType);
   }
 }

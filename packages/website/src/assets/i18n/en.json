@@ -98,7 +98,7 @@
   "app.nav.auth.notifications.count": " {count, plural, =0 {} one {You've got 1 new notification} other {You've got # new notifications}}",
   "app.nav.auth.notifications.noNotificationsFound": "No notifications found",
   "app.nav.auth.notifications.filterSearch": "Search",
-  "app.nav.auth.notifications.filterType": "Filter type",
+  "app.nav.auth.notifications.filterType": "Notification type",
   "app.nav.auth.notifications.viewAll": "View All",
   "app.nav.auth.notifications.columns.content": "Notification",
   "app.nav.auth.notifications.columns.type": "Type",

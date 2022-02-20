@@ -5,7 +5,7 @@ export class SystemLogEntry {
   insertId?: number | string;
   isDBAvailable = true;
 
-  constructor(private sql: SQLDatabaseService, private _table: string) {
+  constructor(private sql: SQLDatabaseService, private _table: string, private timeout?: number) {
   }
 
   private get table() {
@@ -19,7 +19,7 @@ export class SystemLogEntry {
 
     try {
       // Short timeout for insert. We do not want to hog the DB if it is failing us (metadata lock etc...)
-      const okPacket: any = await this.sql.insert(this.table, entry, {timeout: 5000});
+      const okPacket: any = await this.sql.insert(this.table, entry, {timeout: this.timeout || 5000});
 
       this.insertId = okPacket.insertId;
       console.log('Log ID', this.insertId);
@@ -48,8 +48,8 @@ export class SystemLogsService {
     SystemLogsService.sql = sql;
   }
 
-  static async log(table: string, entry: Dictionary | Dictionary[]) {
-    const log = new SystemLogEntry(SystemLogsService.sql, table);
+  static async log(table: string, entry: Dictionary | Dictionary[], timeout?: number) {
+    const log = new SystemLogEntry(SystemLogsService.sql, table, timeout);
     await log.insert(entry);
     return log;
   }

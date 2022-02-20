@@ -8,13 +8,16 @@ import {ShopifyAccount} from '../shopify/shopify.oauth';
 import {accountsService} from '../../services';
 import {AmazonAdsAccount, AmazonAdsOAuthProvider} from "./amazon.oauth";
 import {amazonMWSMarketplaces} from "../amazonmws/amazonmws.config";
+import {toShortISO} from "../../../../shared/utils/date/date";
+import {flatArrayList} from "../../utils/flat-array/flat-array";
 
 export type AmazonAdsType = 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
 
 export interface AmazonAdsReportDataConfig extends ReportDataConfig {
   type: AmazonAdsType;
   profile_id: string;
-  page?: any;
+  campaignType?: 'sp' | 'sb' | 'sd' // Sponsored Products, Sponsored Brands, Sponsored Displays
+  page?: number;
 }
 
 export interface AmazonAdsSubAccount {
@@ -107,7 +110,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   }
 
   async profiles(token: Token): Promise<AmazonAdsSubAccount[]> {
-    const adAccountsReq = await this.provider.request(`${this.provider.config.apiUrl.ads}profiles`, 'GET',{
+    const adAccountsReq = await this.provider.request(`${this.provider.config.apiUrl.ads}v2/profiles`, 'GET', {
       'Amazon-Advertising-API-ClientId': token.clientId,
       'Authorization': 'Bearer ' + token.access_token
     });
@@ -194,36 +197,56 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     return new DataResponse([]);
   }
 
-  buildData(data: any[], currencyFields: string[]): any[] {
+  buildCampaignsData(data: any[]): any[] {
     return data.map(datum => {
-      // fix micro currency
-      currencyFields.forEach(f => {
-        if (datum[f]) {
-          datum[f] = datum[f] / 1000000;
+      datum.campaignName = datum.name;
+      delete datum.name;
+      delete datum.bidding;
+      delete datum.creative;
+
+      // build date fields from YYYYMMDD
+      ['startDate', 'endDate'].forEach(d => {
+        if (datum[d]) {
+          datum[d] = datum[d].slice(0, 4) + '-' + datum[d].slice(4, 6) + '-' + datum[d].slice(6, 8);
         }
       });
+      datum.status = datum.endDate ? datum.endDate < toShortISO(new Date()) ? 'Ended' : 'Running' : 'Running';
+
 
       return datum;
     });
   }
 
   async reportData(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
+    let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'campaigns':
-      case 'ad_groups':
-      case 'ads':
+        const version = config.campaignType === 'sp' ? 'v2/' : '';
+        req = await this.provider.request(`${this.provider.config.apiUrl.ads}${version}${config.campaignType}/campaigns`, 'GET', {
+          'Amazon-Advertising-API-ClientId': account.token.clientId,
+          'Amazon-Advertising-API-Scope': config.profile_id,
+          'Authorization': 'Bearer ' + account.token.access_token
+        }, null, {
+          startIndex: config.page || 0,
+          count: 5000
+        });
+        res = req.data;
 
-        return new DataResponse([]);
-
+        report = this.buildCampaignsData(res);
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }
   }
 
   queries(account: AmazonAdsAccount) {
-    const adAccounts: AmazonAdsSubAccount[] = []; // account.profiles || [];
+    const adAccounts: AmazonAdsSubAccount[] = account.profiles || [];
 
-    const configs = adAccounts.map(a => ({profile_id: a.id}));
+    const configs = flatArrayList(adAccounts.map(a => ([
+      {profile_id: a.id, campaignType: 'sp'},
+      {profile_id: a.id, campaignType: 'sb'},
+      {profile_id: a.id, campaignType: 'sd'}
+    ])), Infinity);
 
     const tasks: Dictionary<Omit<AmazonAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

@@ -17,7 +17,7 @@ export const amazonadsAuthenticationConfig: AmazonAdsAuthenticationConfig = {
   authorizationPath: 'ap/oa',
   authScope: 'profile advertising::campaign_management',
   apiUrl: {
-    ads: 'https://advertising-api.amazon.com/v2/',
+    ads: 'https://advertising-api.amazon.com/',
     account: 'https://api.amazon.com/user/profile'
   }
 };

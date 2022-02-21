@@ -1,6 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -8,8 +8,11 @@ import {ShopifyAccount} from '../shopify/shopify.oauth';
 import {accountsService} from '../../services';
 import {AmazonAdsAccount, AmazonAdsOAuthProvider} from "./amazon.oauth";
 import {amazonMWSMarketplaces} from "../amazonmws/amazonmws.config";
-import {toShortISO} from "../../../../shared/utils/date/date";
+import {dayTime, toShortISO} from "../../../../shared/utils/date/date";
 import {flatArrayList} from "../../utils/flat-array/flat-array";
+import {ServerError} from "../../utils/errors/errors";
+import {RemoteUnZipper} from "../../utils/remote-zip/remote-zip";
+import fetch from 'node-fetch';
 
 export type AmazonAdsType = 'performance_campaigns' | 'campaigns';
 
@@ -32,7 +35,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   configMainKey = 'profile_id';
 
   dateRangeInvariant = new Set<AmazonAdsType>(['campaigns']);
-  dateRangeSensitive = { // TODO
+  dateRangeSensitive = {
     performance_campaigns: 1 // date range must be one day
   };
 
@@ -97,8 +100,8 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   };
 
   dataStudioConfig = {
-    appsScriptId: '1aKJ39L9SobAI-TTURbnfX7mj5_eSBUC3HJMRCaeJTUMw65rQ-rfoSdsi', // TODO
-    deploymentId: 'AKfycbyXwkZCuW8YOjNrOJaPs1kQ6Xx8j3Baur08VbumE7pcHxt92AkaZZGvAu56z04K2uSi', // TODO
+    appsScriptId: '1oB9eaXnPwmOu8ekAyyZpxv5Tqwc5F7KqhQbVVDzp-B6Svtal5HeU2AWn',
+    deploymentId: 'AKfycbx2nYZLvTT2Qg1Kg6h-HMPRbk2ss5n8-rouvMDFxNN7_GLnVbhN8gI',
     templateId: 'ca1907b3-79af-4a81-8e19-ce1ef43a82b6' // TODO
   };
 
@@ -158,43 +161,50 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   }
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
-    // const req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, {
-    //   token: reportInfo
-    // });
-    // const reportStatus = req.data;
-    //
-    // console.log('reportStatus', reportStatus);
-    //
-    // if (reportStatus.report_status === 'FINISHED') {
-    //   return reportStatus;
-    // }
-    // if (reportStatus.report_status === 'IN_PROGRESS') {
-    //   return false;
-    // }
-    // if (reportStatus.report_status === 'FAILED') {
-    //   throw new Error('report status - FAILED');
-    // }
-    //
-    // throw new ServerError(`Explore report status - ${reportStatus.report_status}`);
+    const req = await this.provider.request(`${this.provider.config.apiUrl.ads}v2/reports/${reportInfo}`, 'GET', {
+      'Amazon-Advertising-API-ClientId': account.token.clientId,
+      'Amazon-Advertising-API-Scope': config.profile_id,
+      'Authorization': 'Bearer ' + account.token.access_token
+    });
+    const reportStatus = req.data;
+
+    console.log('reportStatus', reportStatus);
+
+    if (reportStatus.status === 'SUCCESS') {
+      return reportStatus;
+    }
+    if (reportStatus.status === 'IN_PROGRESS') {
+      return false;
+    }
+    if (reportStatus.status === 'FAILURE') {
+      throw new Error('report status - FAILURE');
+    }
+
+    throw new ServerError(`Explore report status - ${reportStatus.report_status}`);
   }
 
   async asyncReportData(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig, reportInfo: any, reportStatus: any) {
-    // const res = await fetch(reportStatus.url);
-    // const text = await res.text();
-    // const content = JSON.parse(text.replace(/_ID": ?(\d+)/g, '_ID":"$1"'));
-    // console.info('done downloading');
-    //
-    // let report = [{DATE: toShortISO(dateRange.start)}, {DATE: toShortISO(dateRange.end)}]; // padding, because of live requests limit of 186 days
-    //
-    // if (Object.keys(content).length === 0) {  // done no data
-    //   return new DataResponse(report);
-    // }
-    //
-    // const currencyFields = subsetFields(AmazonAdsAnalyticsCurrencyFields, config.fields);
-    // report = report.concat(this.buildData(Object.values(content).reduce((a: any[], b) => a.concat(b), []), currencyFields));
-    //
-    // return new DataResponse(report, []);
-    return new DataResponse([]);
+    const res = await fetch(reportStatus.location, {
+      headers: {
+        'Amazon-Advertising-API-ClientId': account.token.clientId,
+        'Amazon-Advertising-API-Scope': config.profile_id,
+        'Authorization': 'Bearer ' + account.token.access_token
+      },
+      redirect: 'manual'
+    });
+    const location = res.headers.get('location');
+    const content = await new RemoteUnZipper(location as string, 'gz').load();
+    console.info('done downloading');
+
+    const report: any[] = JSON.parse(content as string);
+
+    // report is only for one day
+    const end = toShortISO(dateRange.end);
+    report.forEach(datum => {
+      datum.date = end;
+    });
+
+    return new DataResponse(report);
   }
 
   buildCampaignsData(data: any[]): any[] {
@@ -219,9 +229,11 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
   async reportData(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
     let req: DataResponse, res: any, report: any[];
+
+    const version = config.campaignType === 'sp' ? 'v2/' : '';
+
     switch (config.type) {
       case 'campaigns':
-        const version = config.campaignType === 'sp' ? 'v2/' : '';
         req = await this.provider.request(`${this.provider.config.apiUrl.ads}${version}${config.campaignType}/campaigns`, 'GET', {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
           'Amazon-Advertising-API-Scope': config.profile_id,
@@ -234,6 +246,34 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
         report = this.buildCampaignsData(res);
         return new DataResponse(report, req.extras);
+      case 'performance_campaigns':
+        // TODO support more performance types
+        // no live report live requests because it take too much time
+        if (config.fields) {
+          return new DataResponse([]);
+        }
+
+        // Reports are only available for 60 days.
+        const earliest = new Date(new Date().getTime() - 60 * dayTime);
+        if (dateRange.start < earliest) {
+          dateRange.start = earliest;
+        }
+        if (dateRange.start > dateRange.end) {
+          return new DataResponse([]);
+        }
+
+        req = await this.provider.request(`${this.provider.config.apiUrl.ads}${version}${config.campaignType}/campaigns/report`, 'POST', {
+          'Amazon-Advertising-API-ClientId': account.token.clientId,
+          'Amazon-Advertising-API-Scope': config.profile_id,
+          'Authorization': 'Bearer ' + account.token.access_token,
+          'Content-Type': 'application/json'
+        }, {
+          reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD
+          metrics: 'campaignId,clicks,cost'
+        });
+
+        res = req.data;
+        return new AsyncDataResponse(res.reportId);
       default:
         throw new Error('Must supply type');
     }

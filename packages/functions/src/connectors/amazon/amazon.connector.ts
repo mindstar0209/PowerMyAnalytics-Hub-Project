@@ -11,7 +11,7 @@ import {amazonMWSMarketplaces} from "../amazonmws/amazonmws.config";
 import {toShortISO} from "../../../../shared/utils/date/date";
 import {flatArrayList} from "../../utils/flat-array/flat-array";
 
-export type AmazonAdsType = 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
+export type AmazonAdsType = 'performance_campaigns' | 'campaigns';
 
 export interface AmazonAdsReportDataConfig extends ReportDataConfig {
   type: AmazonAdsType;
@@ -31,57 +31,57 @@ export interface AmazonAdsSubAccount {
 export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAdsOAuthProvider, AmazonAdsReportDataConfig> {
   configMainKey = 'profile_id';
 
-  dateRangeInvariant = new Set<AmazonAdsType>(['campaigns', 'ad_groups', 'ads']);
+  dateRangeInvariant = new Set<AmazonAdsType>(['campaigns']);
   dateRangeSensitive = { // TODO
-    analytics: 185 // date range must be less than 186 days
+    performance_campaigns: 1 // date range must be one day
   };
 
-  tablesJoin = { // TODO
-    analytics: {
-      ads: {
-        keys: ['PIN_PROMOTION_ID'],
-        extra: {
-          ad_groups: {
-            keys: ['AD_GROUP_ID'],
-            extra: {
-              campaigns: {
-                keys: ['CAMPAIGN_ID']
-              }
-            }
-          }
-        }
-      },
-      ad_groups: {
-        keys: ['AD_GROUP_ID'],
-        extra: {
-          campaigns: {
-            keys: ['CAMPAIGN_ID']
-          }
-        }
-      },
-      campaigns: {
-        keys: ['CAMPAIGN_ID']
-      }
-    },
-    ads: {
-      ad_groups: {
-        keys: ['AD_GROUP_ID'],
-        extra: {
-          campaigns: {
-            keys: ['CAMPAIGN_ID']
-          }
-        }
-      },
-      campaigns: {
-        keys: ['CAMPAIGN_ID']
-      }
-    },
-    ad_groups: {
-      campaigns: {
-        keys: ['CAMPAIGN_ID']
-      }
-    }
-  };
+  // tablesJoin = { // TODO
+  //   analytics: {
+  //     ads: {
+  //       keys: ['PIN_PROMOTION_ID'],
+  //       extra: {
+  //         ad_groups: {
+  //           keys: ['AD_GROUP_ID'],
+  //           extra: {
+  //             campaigns: {
+  //               keys: ['CAMPAIGN_ID']
+  //             }
+  //           }
+  //         }
+  //       }
+  //     },
+  //     ad_groups: {
+  //       keys: ['AD_GROUP_ID'],
+  //       extra: {
+  //         campaigns: {
+  //           keys: ['CAMPAIGN_ID']
+  //         }
+  //       }
+  //     },
+  //     campaigns: {
+  //       keys: ['CAMPAIGN_ID']
+  //     }
+  //   },
+  //   ads: {
+  //     ad_groups: {
+  //       keys: ['AD_GROUP_ID'],
+  //       extra: {
+  //         campaigns: {
+  //           keys: ['CAMPAIGN_ID']
+  //         }
+  //       }
+  //     },
+  //     campaigns: {
+  //       keys: ['CAMPAIGN_ID']
+  //     }
+  //   },
+  //   ad_groups: {
+  //     campaigns: {
+  //       keys: ['CAMPAIGN_ID']
+  //     }
+  //   }
+  // };
 
   googleAnalyticsConfig = { // TODO
     date: [this.dateColumn],
@@ -102,7 +102,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     templateId: 'ca1907b3-79af-4a81-8e19-ce1ef43a82b6' // TODO
   };
 
-  reportTypes: AmazonAdsType[] = ['analytics', 'campaigns', 'ad_groups', 'ads'];
+  reportTypes: AmazonAdsType[] = ['performance_campaigns', 'campaigns'];
 
   constructor() {
     super('amazon', new AmazonAdsOAuthProvider());

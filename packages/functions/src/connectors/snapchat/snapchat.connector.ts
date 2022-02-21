@@ -83,6 +83,17 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
             keys: ['creative_id']
           }
         }
+      },
+      adsquads: {
+        keys: ['ad_squad_id'],
+        extra: {
+          campaigns: {
+            keys: ['campaign_id']
+          }
+        }
+      },
+      campaigns: {
+        keys: ['campaign_id']
       }
     },
     ads: {

@@ -9,7 +9,7 @@ import {SQLGenerator} from '../../services/sql-database/sql-database.service.uti
 import {buildPostColumns, buildPreColumns, DBColumn} from '../../utils/schema-maker/schema-maker';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {accountsService} from '../../services';
-import { Dictionary } from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 type SQLType = 'data';
 
@@ -111,6 +111,16 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
     }
 
     return schema;
+  }
+
+  getConfigName(account: SQLAccount, config: any) {
+    const accounts = account.databases || [];
+    const adAccount = accounts.find(a => a === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return adAccount;
   }
 
   async accountConfig(account: SQLAccount): Promise<ConfigItem[]> {

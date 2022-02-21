@@ -145,11 +145,6 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
       helpText: 'Default 3306 for MYSQL, 1433 for MSSQL'
     },
     {
-      type: 'INFO',
-      name: 'sqlUserInstructions',
-      displayName: 'For security reasons, please use read-only user.',
-    },
-    {
       type: 'TEXTINPUT',
       name: 'user',
       displayName: 'Username',

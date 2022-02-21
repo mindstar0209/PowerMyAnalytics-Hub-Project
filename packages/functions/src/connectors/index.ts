@@ -93,7 +93,7 @@ import {FtpDestination} from './ftp/ftp.destination';
 import {GoogleBigQueryDestination} from './google/google.bigquery.destination';
 import {SQLOAuthProvider} from './sql/sql.oauth';
 import {AmazonAdsOAuthProvider} from './amazon/amazon.oauth';
-import {SQLConnector} from "./sql/sql.connector";
+import {SQLConnector} from './sql/sql.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),

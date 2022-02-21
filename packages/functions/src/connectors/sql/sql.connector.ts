@@ -8,7 +8,7 @@ import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {SQLGenerator} from '../../services/sql-database/sql-database.service.utils';
 import {buildPostColumns, buildPreColumns, DBColumn} from '../../utils/schema-maker/schema-maker';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
-import {accountsService} from "../../services";
+import {accountsService} from '../../services';
 import { Dictionary } from '../../../../shared/interfaces/dictionary.interface';
 
 type SQLType = 'data';

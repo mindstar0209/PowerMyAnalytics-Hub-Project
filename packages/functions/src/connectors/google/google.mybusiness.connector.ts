@@ -12,7 +12,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {accountsService} from '../../services';
-import * as express from "express";
+import * as express from 'express';
 
 const moment = require('moment-timezone');
 

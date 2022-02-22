@@ -180,6 +180,7 @@ export class EmailsService {
         } else {
           emailSubstitutions = {
             'INVITER-NAME': 'INVITER-NAME'.toLowerCase(),
+            'ORG-ID': 'ORG-ID'.toLowerCase(),
             'ORG-NAME': 'ORG-NAME'.toLowerCase()
           };
 

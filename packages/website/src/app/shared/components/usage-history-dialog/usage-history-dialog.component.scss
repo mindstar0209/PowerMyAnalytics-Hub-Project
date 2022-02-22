@@ -1,0 +1,18 @@
+:host {
+  width: 90vw !important;
+  max-height: 95vh;
+}
+
+::ng-deep .usage-history-dialog .mat-dialog-container {
+  width: 80vw;
+  padding: 0;
+  border-radius: 6px;
+}
+
+mat-tab-group {
+  width: 100%;
+}
+
+th {
+  padding: 10px 24px !important;
+}

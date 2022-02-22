@@ -1,0 +1,21 @@
+:host {
+  width: 100%;
+}
+
+td {
+  padding-right: 16px !important;
+}
+
+td.mat-column-progress {
+  width: 140px;
+}
+
+.progress-margin {
+  margin-left: 12px;
+}
+
+.progress-count {
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}

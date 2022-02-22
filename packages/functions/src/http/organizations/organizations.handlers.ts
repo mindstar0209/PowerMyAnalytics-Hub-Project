@@ -30,6 +30,13 @@ export class OrganizationsHandlers {
     organizationMiddleware
   ];
 
+  static accountJobs = [
+    check('key').exists(),
+    check('accountId').exists(),
+    organizationMiddleware,
+    accountMiddleware
+  ];
+
   static updateUsage = [
     organizationMiddleware,
     accountMiddleware

@@ -18,3 +18,10 @@ export class BackfillEntity {
   }
 }
 
+
+export class GetBackfillHistory {
+  static readonly type = '[Connectors] Get Backfill History';
+
+  constructor(public accountId: string, public connector: string, public usageKey: string) {
+  }
+}

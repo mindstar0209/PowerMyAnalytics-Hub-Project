@@ -1,0 +1,40 @@
+#chart {
+  width: 100%;
+}
+
+#x-scale {
+  width: 90%;
+  margin-left: 60px;
+  margin-top: 16px;
+}
+
+#y-scale {
+  margin-right: 16px;
+}
+
+#chart-top {
+  display: flex;
+}
+
+#scrollable {
+  overflow: scroll;
+  width: 90%;
+}
+
+#chart-body {
+  position: relative;
+  min-height: 500px;
+  max-height: 500px;
+}
+
+.job {
+  display: block;
+  background: green;
+  position: absolute;
+  border: 1px solid black;
+}
+
+.backfill-type {
+  margin: 16px;
+  padding: 8px;
+}

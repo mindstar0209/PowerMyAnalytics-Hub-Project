@@ -13,10 +13,11 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-
 import {EntityLogModel} from '@pma/shared/types/logs';
 import {ResetLogs, StreamLogs} from '@core/store/logs/logs.actions';
 import {LogsStateModel} from '@core/store/logs/logs.state';
+import {UsageHistoryDialogComponent} from '@shared/components/usage-history-dialog/usage-history-dialog.component';
+import {GetBackfillHistory} from '@core/store/connectors/connectors.actions';
 
 @Component({
   selector: 'app-account-detail',
@@ -178,4 +179,12 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     return of(e);
   }
 
+  async backfillHistory(usage: ConnectorUsage) {
+    // Stream all logs for entity
+    console.log('Backfill history for:', usage);
+    this.store.dispatch(new GetBackfillHistory(usage.accountId, usage.connector, usage.usageKey));
+
+    // Open Dialog
+    this.dialog.open(UsageHistoryDialogComponent, {panelClass: ['main-dialog', 'usage-history-dialog']});
+  }
 }

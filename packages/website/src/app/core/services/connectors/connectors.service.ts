@@ -56,6 +56,11 @@ export class ConnectorsService extends BaseService {
     return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
   }
 
+  getBackfillHistory(organizationId: string, accountId: string, connector: string, usageKey: string) {
+    const path = `/http-organizations/${organizationId}/jobs?accountId=${accountId}&connector=${connector}&key=${usageKey}`;
+    return this.http.get<any[]>(environment.apiEndpoint + path).pipe(first()).toPromise();
+  }
+
   getTemplateStatuses(): Observable<Dictionary<number> | null> {
     return this.db.object<Dictionary<number> | null>('templateStatus').valueChanges();
   }

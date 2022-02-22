@@ -6,6 +6,7 @@ import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
 import {encrypt} from '../../utils/encryption/encryption';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
+import {sql} from '../../services';
 import {BadRequestError} from '../../utils/errors/errors';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService, organizationsService, subscriptionService} from '../../services';
@@ -223,5 +224,15 @@ export class OrganizationsController {
     } else {
       throw new BadRequestError('Organization does not have this integration');
     }
+  }
+
+  static async accountJobs(req: Request, res: Response) {
+    const querySearch = `%${req.query.key}%`;
+    const connector = req.query.connector;
+    const accountId = req.accountSnapshot.id;
+    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType != "config" AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
+    const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
+
+    res.json(rows);
   }
 }

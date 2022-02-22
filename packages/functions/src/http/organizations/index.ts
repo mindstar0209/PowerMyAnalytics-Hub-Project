@@ -20,6 +20,7 @@ app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, Organiz
 app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoicesRequest.bind(subscriptionService));
 app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoice.bind(subscriptionService));
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
+app.get('/:organizationId/jobs', OrganizationsHandlers.accountJobs, OrganizationsController.accountJobs);
 app.get('/:organizationId/integration/:integrationType', OrganizationsHandlers.manageBilling, OrganizationsController.getIntegrationStatus);
 app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subscriptionsController.getTransactions.bind(subscriptionService));
 app.get('/:organizationId/transactions/:transactionId/:transactionType', OrganizationsHandlers.getInvoices, subscriptionsController.getTransaction.bind(subscriptionService));

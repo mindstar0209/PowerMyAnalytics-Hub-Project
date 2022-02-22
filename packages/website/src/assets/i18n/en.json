@@ -226,6 +226,7 @@
   "app.page.header.downtime.description": "Each template is checked hourly for errors, which we show for the last 7 days, including the last known status.",
   "app.page.header.admin.title": "Administrator Tools",
   "app.page.header.admin.description": "Act as a user of any organization, and other stuff",
+  "organizations.organization.invitationAccept": "Adding you to the hub. Please wait.",
   "organizations.organization.title": "Manage Organization",
   "organizations.organization.dialogs.setName.title": "Name Your Report Hub",
   "organizations.organization.dialogs.setName.p": "Used to group data sources, team members, and billing.\nYou can rename your hub at any time.",

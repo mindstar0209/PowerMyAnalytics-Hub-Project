@@ -172,6 +172,7 @@ export class EmailsService {
 
           emailSubstitutions = {
             'INVITER-NAME': inviterName,
+            'ORG-ID': organizationId,
             'ORG-NAME': organizationName
           };
 

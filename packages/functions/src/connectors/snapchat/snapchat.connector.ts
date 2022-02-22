@@ -83,6 +83,17 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
             keys: ['creative_id']
           }
         }
+      },
+      adsquads: {
+        keys: ['ad_squad_id'],
+        extra: {
+          campaigns: {
+            keys: ['campaign_id']
+          }
+        }
+      },
+      campaigns: {
+        keys: ['campaign_id']
       }
     },
     ads: {
@@ -449,6 +460,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           ...windows,
           granularity,
           breakdown,
+          conversion_source_types: 'total,web,app,offline', // conversion breakout, add column for each type
           start_time: start,
           end_time: end,
           fields: subsetFields((snapchatCoreMetrics.concat(snapchatConversionMetrics)).concat(snapchatAdditionalMetrics), config.fields).join(',')
@@ -469,6 +481,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           granularity: 'TOTAL',
           breakdown: 'campaign',
           report_dimension: snapchatBreakdownDimensions[config.type],
+          conversion_source_types: 'total,web,app,offline', // conversion breakout, add column for each type
           start_time: start,
           end_time: end,
           fields: subsetFields(snapchatBreakdownMetrics.concat(snapchatConversionMetrics), config.fields).join(',')

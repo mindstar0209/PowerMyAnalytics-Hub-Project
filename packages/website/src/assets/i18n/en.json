@@ -548,6 +548,7 @@
       "form.tooltips.destination": "Select the destination account",
       "form.tooltips.addAccount": "Add a destination",
       "form.tooltips.report": "Export a single report or a group of reports",
+      "form.tooltips.addReport": "Add a report",
       "form.submit.update": "Update Export",
       "form.submit.create": "Add Export",
       "exportAdded": "Export added",

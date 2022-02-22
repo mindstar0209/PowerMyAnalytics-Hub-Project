@@ -728,7 +728,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
         for (const subType of subTypes) {
           const chunkBasePath = subType === '' ? task.tracker : (task.tracker + '/' + subType);
-          const chunk = isIterableData && subType !== '' ? fullChunk.map(d => d[subType]) : fullChunk;
+          let chunk = isIterableData && subType !== '' ? fullChunk.map(d => d[subType]) : fullChunk;
+          chunk = chunk.filter(Boolean); // remove empty child table rows
 
           if (this.tasksIncludeQuery) {
             chunk.forEach(d => Object.assign(d, task.query));

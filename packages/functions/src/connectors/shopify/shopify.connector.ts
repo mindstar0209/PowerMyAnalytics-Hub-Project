@@ -8,7 +8,7 @@ import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/diction
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
-import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
+import {filterGenerator, flatArray, mapGenerator} from '../../utils/flat-array/flat-array';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import moment = require('moment-timezone');
 
@@ -157,7 +157,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders_and_dimensions':
       case 'orders':
       case 'orders_dimensions':
-        return mapGenerator(res, (o: any) => {
+        return flatArray(mapGenerator(res, (o: any) => {
           const date = o.processedAt;
           const orderId = this.extractId(o.id);
           delete o.id;
@@ -179,10 +179,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.subtotalLineItemsQuantity;
 
           o.order_refund_created_at = undefined; // find latest refund date
-          let totalRefunds = 0; // sum up the refunds
-          o.refunds.forEach((r: any) => {
+          const refunds = o.refunds;
+          refunds.forEach((r: any) => {
             o.order_refund_created_at = o.order_refund_created_at > r.createdAt ? o.order_refund_created_at : r.createdAt;
-            totalRefunds += Number(r.totalRefundedSet.shopMoney.amount);
           });
           delete o.refunds;
 
@@ -209,7 +208,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.customerJourney = o.customerJourneySummary;
           delete o.customerJourneySummary;
 
-          const d: Dictionary = {
+          const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
+          const isRefund = refunds.length && Number(refunds[0].totalRefundedSet.shopMoney.amount) > 0;
+          const returnsAmount = isRefund ? 0 : grossSales - totalDiscountAmount;
+          const netSales = grossSales - totalDiscountAmount - returnsAmount;
+
+          // Order row
+          const d1: Dictionary = {
             orders: {
               date: date,
               order_id: orderId,
@@ -218,8 +223,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               order_shipping_amount: shippingAmount,
               order_total_amount: totalAmount,
               order_tax_amount: taxAmount,
-              order_refunded_amount: totalRefunds,
-              subtotalLineItemsQuantity: subtotalLineItemsQuantity
+              order_refunded_amount: returnsAmount,
+              gross_sales: grossSales,
+              net_sales: netSales,
+              subtotalLineItemsQuantity: subtotalLineItemsQuantity,
+              isOrder: 1
             },
             orders_dimensions: {
               date: date,
@@ -227,11 +235,38 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               ...o
             }
           };
-          if (type in d) {
-            return d[type];
+
+          // Return rows
+          let d2: Dictionary = {};
+          const refundsOrdersObjs: any = [];
+          for (let i = 0; i < refunds.length && Number(refunds[i].totalRefundedSet.shopMoney.amount) > 0; i++) {
+            d2 = {};
+            const orderRefund = refunds[i].totalRefundedSet.shopMoney.amount;
+            const totalSales = - orderRefund;
+            d2.orders = {
+              date: refunds[i].createdAt,
+              order_id: orderId,
+              order_discount_amount: 0,
+              order_total_discount_amount: 0,
+              order_shipping_amount: shippingAmount / totalAmount * totalSales,
+              order_total_amount: totalSales,
+              order_tax_amount: taxAmount / totalAmount * totalSales,
+              order_refunded_amount: - (netSales / totalAmount * totalSales),
+              gross_sales: 0,
+              net_sales: netSales / totalAmount * totalSales,
+              isOrder: 0
+            };
+            refundsOrdersObjs.push(d2);
           }
-          return d;
-        });
+
+          const refundsOrders: any = [];
+          refundsOrdersObjs.forEach((o: any) => type in o ? refundsOrders.push(o[type]) : []);
+
+          if (type in d1) {
+            return [d1[type]].concat(refundsOrders);
+          }
+          return [d1, d2];
+        }));
 
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)

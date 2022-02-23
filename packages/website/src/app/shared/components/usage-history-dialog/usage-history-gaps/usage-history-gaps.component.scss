@@ -1,0 +1,52 @@
+#chart {
+  width: 100%;
+}
+
+#x-scale {
+  margin: 16px 16px 16px 200px;
+}
+
+#x-slider {
+  width: 90%;
+}
+
+#chart-top {
+  display: flex;
+  margin-top: 16px;
+}
+
+#scrollable {
+  overflow-x: scroll;
+  width: 90%;
+  margin-right: 16px;
+}
+
+#chart-body {
+  position: relative;
+  min-height: 500px;
+  max-height: 500px;
+}
+
+.job {
+  display: block;
+  background: green;
+  position: absolute;
+  border: 1px solid black;
+}
+
+.backfill-types-header {
+  font-weight: bold;
+  font-size: 18px;
+  margin: 24px;
+}
+
+.backfill-types {
+  width: 150px;
+  margin-left: 16px;
+  margin-right: 34px;
+}
+
+.backfill-type {
+  height: 40px; /* Must match h + hMargin*/
+}
+

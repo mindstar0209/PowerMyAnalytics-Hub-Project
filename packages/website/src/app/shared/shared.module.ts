@@ -38,6 +38,11 @@ import {TemplatePipe} from './pipes/template/template.pipe';
 import {ReportPipe} from './pipes/report/report.pipe';
 import {ExportPipe} from './pipes/export/export.pipe';
 
+import {UsageHistoryDialogComponent} from './components/usage-history-dialog/usage-history-dialog.component';
+import {UsageHistoryTableComponent} from '@shared/components/usage-history-dialog/usage-history-table/usage-history-table.component';
+import {UsageHistoryChartComponent} from './components/usage-history-dialog/usage-history-chart/usage-history-chart.component';
+import {UsageHistoryGapsComponent} from './components/usage-history-dialog/usage-history-gaps/usage-history-gaps.component';
+
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import {MatRippleModule} from '@angular/material/core';
@@ -57,6 +62,8 @@ import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatCardModule} from '@angular/material/card';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatSliderModule} from '@angular/material/slider';
+import {MatTabsModule} from '@angular/material/tabs';
 
 const sharedPipes = [
   UserPipe,
@@ -90,7 +97,11 @@ const sharedComponents = [
   IntegrationComponent,
   UsageTableComponent,
   LogsTableComponent,
-  BillingStatusComponent
+  BillingStatusComponent,
+  UsageHistoryDialogComponent,
+  UsageHistoryTableComponent,
+  UsageHistoryChartComponent,
+  UsageHistoryGapsComponent
 ];
 
 @NgModule({
@@ -134,8 +145,9 @@ const sharedComponents = [
     MatTableModule,
     MatPaginatorModule,
     MatIconModule,
-    BackfillMenuModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatTabsModule,
+    MatSliderModule
   ],
   providers: [
     ...sharedPipes,

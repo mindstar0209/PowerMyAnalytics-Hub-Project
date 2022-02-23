@@ -95,7 +95,7 @@ export class UsageHistoryChartComponent extends BaseComponent implements OnInit 
       width: `${chartWidth}px`
     };
 
-    console.log('Chart data:', this.chartSize, this.displayData.slice(0, 10));
+    // console.log('Chart data:', this.chartSize, this.displayData.slice(0, 10));
   }
 
 }

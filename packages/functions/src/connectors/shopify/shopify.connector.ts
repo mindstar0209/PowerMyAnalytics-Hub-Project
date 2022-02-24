@@ -234,32 +234,53 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             }
           };
 
-          let rows = [d1];
+          const rows = [d1];
           // Return rows
-          const isRefund = refunds.length;
-          const isRefundAmount = refunds.length && Number(refunds[0].totalRefundedSet.shopMoney.amount) > 0;
-          if (isRefund) {
-            rows = rows.concat(refunds.map((r: any) => {
-              const orderRefund = r.totalRefundedSet.shopMoney.amount;
-              const refundTotalAmount = orderRefund > 0 ? - orderRefund : - (netSales + shippingAmount + taxAmount);
-              const refundNetSales = isRefundAmount ? (netSales / totalAmount * refundTotalAmount) : grossSales - totalDiscountAmount;
-              return {
-                orders: {
-                  date: r.createdAt,
-                  order_id: orderId,
-                  order_discount_amount: 0,
-                  order_total_discount_amount: 0,
-                  order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
-                  order_total_amount: refundTotalAmount,
-                  order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
-                  order_refunded_amount: refundNetSales,
-                  order_gross_amount: 0,
-                  order_net_amount: - refundNetSales,
-                  isOrder: 0
-                }
-              };
-            }));
+          if (refunds.length) {
+            let refundTotalAmount, refundNetSales;
+            if (refunds.length === 1 && Number(refunds[0].totalRefundedSet.shopMoney.amount) === 0) { // add a refund row that resets the order row when there is only one refund and the amount is zero.
+              refundTotalAmount =  - (netSales + shippingAmount + taxAmount);
+              refundNetSales = netSales;
+              rows.push({
+                orders:
+                    {
+                      date: refunds[0].createdAt,
+                      order_id: orderId,
+                      order_discount_amount: 0,
+                      order_total_discount_amount: 0,
+                      order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
+                      order_total_amount: refundTotalAmount,
+                      order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
+                      order_refunded_amount: refundNetSales,
+                      order_gross_amount: 0,
+                      order_net_amount: - refundNetSales,
+                      isOrder: 0
+                    }
+              });
+            } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
+              refunds.forEach((r: any) => {
+                refundTotalAmount =  - r.totalRefundedSet.shopMoney.amount;
+                refundNetSales = netSales / totalAmount * refundTotalAmount;
+                rows.push({
+                  orders:
+                    {
+                      date: r.createdAt,
+                      order_id: orderId,
+                      order_discount_amount: 0,
+                      order_total_discount_amount: 0,
+                      order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
+                      order_total_amount: refundTotalAmount,
+                      order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
+                      order_refunded_amount: refundNetSales,
+                      order_gross_amount: 0,
+                      order_net_amount: - refundNetSales,
+                      isOrder: 0
+                    }
+                });
+              });
+            }
           }
+
           return rows;
         }));
 

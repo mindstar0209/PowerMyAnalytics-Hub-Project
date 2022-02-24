@@ -209,9 +209,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.customerJourneySummary;
 
           const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
-          const isRefund = refunds.length && Number(refunds[0].totalRefundedSet.shopMoney.amount) > 0;
-          const returnsAmount = isRefund ? 0 : grossSales - totalDiscountAmount;
-          const netSales = grossSales - totalDiscountAmount - returnsAmount;
+          const netSales = grossSales - totalDiscountAmount;
 
           // Order row
           const d1: Dictionary = {
@@ -223,9 +221,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               order_shipping_amount: shippingAmount,
               order_total_amount: totalAmount,
               order_tax_amount: taxAmount,
-              order_refunded_amount: returnsAmount,
-              gross_sales: grossSales,
-              net_sales: netSales,
+              order_refunded_amount: 0,
+              order_gross_amount: grossSales,
+              order_net_amount: netSales,
               subtotalLineItemsQuantity: subtotalLineItemsQuantity,
               isOrder: 1
             },
@@ -236,36 +234,33 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             }
           };
 
+          let rows = [d1];
           // Return rows
-          let d2: Dictionary = {};
-          const refundsOrdersObjs: any = [];
-          for (let i = 0; i < refunds.length && Number(refunds[i].totalRefundedSet.shopMoney.amount) > 0; i++) {
-            d2 = {};
-            const orderRefund = refunds[i].totalRefundedSet.shopMoney.amount;
-            const totalSales = - orderRefund;
-            d2.orders = {
-              date: refunds[i].createdAt,
-              order_id: orderId,
-              order_discount_amount: 0,
-              order_total_discount_amount: 0,
-              order_shipping_amount: shippingAmount / totalAmount * totalSales,
-              order_total_amount: totalSales,
-              order_tax_amount: taxAmount / totalAmount * totalSales,
-              order_refunded_amount: - (netSales / totalAmount * totalSales),
-              gross_sales: 0,
-              net_sales: netSales / totalAmount * totalSales,
-              isOrder: 0
-            };
-            refundsOrdersObjs.push(d2);
+          const isRefund = refunds.length;
+          const isRefundAmount = refunds.length && Number(refunds[0].totalRefundedSet.shopMoney.amount) > 0;
+          if (isRefund) {
+            rows = rows.concat(refunds.map((r: any) => {
+              const orderRefund = r.totalRefundedSet.shopMoney.amount;
+              const refundTotalAmount = orderRefund > 0 ? - orderRefund : - (netSales + shippingAmount + taxAmount);
+              const refundNetSales = isRefundAmount ? (netSales / totalAmount * refundTotalAmount) : grossSales - totalDiscountAmount;
+              return {
+                orders: {
+                  date: r.createdAt,
+                  order_id: orderId,
+                  order_discount_amount: 0,
+                  order_total_discount_amount: 0,
+                  order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
+                  order_total_amount: refundTotalAmount,
+                  order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
+                  order_refunded_amount: refundNetSales,
+                  order_gross_amount: 0,
+                  order_net_amount: - refundNetSales,
+                  isOrder: 0
+                }
+              };
+            }));
           }
-
-          const refundsOrders: any = [];
-          refundsOrdersObjs.forEach((o: any) => type in o ? refundsOrders.push(o[type]) : []);
-
-          if (type in d1) {
-            return [d1[type]].concat(refundsOrders);
-          }
-          return [d1, d2];
+          return rows;
         }));
 
       case 'line_items':

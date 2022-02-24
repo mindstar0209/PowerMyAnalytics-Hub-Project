@@ -19,6 +19,8 @@ export class ConfigComponent implements OnInit {
   @Select(state => state.template) template$: Observable<any>;
 
   config: any[] = null;
+  configOriginal: any[] = null; // Original config info before removing INFO items
+
   value: any = {};
   template: TemplateStateModel;
 
@@ -70,6 +72,7 @@ export class ConfigComponent implements OnInit {
         const configInstructions = this.config.find(c => c.type === 'INFO');
         if (configInstructions) {
           this.configMessage = configInstructions.displayName.replace(/\*/g, '');
+          this.configOriginal = this.config;
           this.config = this.config.filter(c => c.type !== 'INFO');
         }
 
@@ -224,20 +227,43 @@ export class ConfigComponent implements OnInit {
     }
 
     let valid = true;
+    
+    // Handle either-or requirement. E.G. For GMB: "Select Accounts **OR** Individual Locations"
+    let selectedCountRequired = 0; // Required number of config items (excluding optional ones)
+    let selectedCount = 0;
+    this.configOriginal.forEach(row => {
+      if (row.type === 'INFO' && row.displayName.indexOf('**OR**') > -1) {
+        selectedCountRequired = 1;
+      }
+    });
+    
     this.config.forEach(row => {
-      // Some configuration items are now optional
+      // Some configuration items are optional
       if (row.displayName.toLowerCase().indexOf('optional') === -1) {
         if (row.type === 'SELECT_SINGLE') {
           if (!(row.name in this.value)) {
             valid = false;
+          } else {
+            selectedCount++;
           }
         } else if (row.type === 'SELECT_MULTIPLE') {
           if (!(row.name in this.value) || this.value[row.name].length === 0) {
             valid = false;
+          } else {
+            selectedCount++;
           }
         }
       }
     });
+
+    if (selectedCountRequired > 0) {
+      // Enforce required number of selected config items
+      // console.log('Selected count requirement:', selectedCountRequired, selectedCount);
+      valid = false;
+      if (selectedCount === selectedCountRequired) {
+        valid = true;
+      }
+    }
 
     return valid;
   }

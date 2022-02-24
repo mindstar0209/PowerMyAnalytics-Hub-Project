@@ -896,6 +896,7 @@
   "organizations.organization.billing.details.paymentMethodHelpResume": "To update the payment method, first resume the paused subscription in",
   "organizations.organization.billing.details.paymentMethodHelpReactivate": "To update the payment method, first re-activate the subscription in",
   "organizations.organization.billing.details.paymentMethodHelpPermission": "The hub owner must grant you permission to update the payment method.",
+  "organizations.organization.billing.details.billingSupport": "Having a payment problem? Find solutions",
   "organizations.organization.billing.explain.titleExplain": "Explain My Bill",
   "organizations.organization.billing.explain.titlePlanName": "Plan",
   "organizations.organization.billing.explain.titleCostBreakdown": "Cost Breakdown",

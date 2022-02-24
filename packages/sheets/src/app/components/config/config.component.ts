@@ -67,12 +67,12 @@ export class ConfigComponent implements OnInit {
 
       if (config) {
         this.config = Array.from(config); // Copy the read-only state object
+        this.configOriginal = this.config;
 
         // Prepare config instructions mesage
         const configInstructions = this.config.find(c => c.type === 'INFO');
         if (configInstructions) {
           this.configMessage = configInstructions.displayName.replace(/\*/g, '');
-          this.configOriginal = this.config;
           this.config = this.config.filter(c => c.type !== 'INFO');
         }
 

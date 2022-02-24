@@ -265,7 +265,7 @@ export class FiltersComponent extends BaseComponent implements OnInit {
   cleanFieldName(field: any, isShortened: boolean) {
     const fieldLengthMax = 40;
 
-    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
       .replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile

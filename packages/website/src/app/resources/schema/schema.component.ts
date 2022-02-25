@@ -129,9 +129,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.connector.pipe(
       tap((connector: string) => {
         this.type = connector;
+        this.type = this.type === 'facebook_instagram_ads' ? 'facebook_ads' : this.type;
         this.isLoadingSchema = true;
         this.clearAll();
-        // console.log('Selected connector:', this.type);
 
         this.store.dispatch([
           new GetConnectorSchema(this.type),

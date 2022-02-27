@@ -194,7 +194,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     otherParams.until = toShortISO(end);
 
     const exclusive = this.dateRangeExclusive.has(config.type);
-    const afterDate = config.type === 'media' || 'media_insights' ? 'timestamp' : undefined;
+    const afterDate = config.type === 'media' || config.type === 'media_insights' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
     const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, after, afterDate);
 

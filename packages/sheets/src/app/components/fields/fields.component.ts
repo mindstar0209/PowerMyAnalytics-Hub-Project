@@ -153,7 +153,7 @@ export class FieldsComponent {
   }
 
   cleanFieldName(field: string, isShortened: boolean) {
-    let fieldNew = (field.indexOf('(') > 0 ? field.split(' (').slice(0, -1).join(' (') : field)
+    let fieldNew = (field.indexOf('(') > 0 ? field.split(' (').slice(0, 2).join(' (') : field)
       .replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile

@@ -497,7 +497,7 @@ export class ReportState {
   }
 
   cleanFieldName(field: any) {
-    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
       .replace(' [collection]', '');
   }
 
@@ -645,12 +645,16 @@ export class SubTitlesState {
     }
 
     // Show selected option(s) for first config item
-    const field = fields[0];
+    const field = fields.find(f =>
+      (f.type === 'SELECT_SINGLE' || f.type ==='SELECT_MULTIPLE') &&
+      f.name in config &&
+      (!Array.isArray(config[f.name]) || (Array.isArray(config[f.name]) && config[f.name].length > 0)));
+
     let option;
     let label = '0 options';
 
     // Handle existing report configuration which does not contain a new configuration item, or which is optional
-    if (field.name in config) {
+    if (field) {
       switch (field.type) {
         case 'SELECT_SINGLE':
           option = field.options.find(o => o.value === config[field.name]);

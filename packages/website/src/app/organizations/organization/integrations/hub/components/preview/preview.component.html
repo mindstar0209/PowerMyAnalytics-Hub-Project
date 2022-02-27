@@ -16,13 +16,17 @@
 
 <div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
   <span class="preview-attribute-name">Account Configuration:</span>
-  <span class="preview-attribute-value">{{ preview.accountConfigPreview }}</span>
+  <div>
+    <div><span class="preview-attribute-value-wrap">{{ preview.accountConfigPreview }}</span></div>
+    <br/>
+  </div>
 </div>
 
 <div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
   <span class="preview-attribute-name">Date Range Name:</span>
   <span class="preview-attribute-value">{{ preview.dateRange.dateRangeName }}</span>
 </div>
+
 <div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
   <span class="preview-attribute-name">Date Range:</span>
   <div>
@@ -46,6 +50,7 @@
     </div>
   </div>
 </div>
+
 <div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
   <span class="preview-attribute-name">Fields (metrics):</span>
   <div>
@@ -66,7 +71,7 @@
 
 <div class="flex-row-start-nowrap flex-row-align-start preview-attribute">
   <span class="preview-attribute-name">Order By:</span>
-  <span class="preview-attribute-value">{{ preview.fieldOrderBy }}&nbsp;{{ preview.fieldOrderBy }}</span>
+  <span class="preview-attribute-value">{{ preview.fieldOrderBy }}</span>
 </div>
 
 <div class="flex-row-start-nowrap flex-row-align-start preview-attribute">

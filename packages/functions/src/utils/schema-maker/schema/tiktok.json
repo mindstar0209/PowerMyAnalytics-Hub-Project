@@ -536,7 +536,7 @@
     "label": "Complete Payment ROAS",
     "description": "The return on ad spend from complete payments.",
     "dataType": "NUMBER",
-    "formula": "SUM(complete_payment)/SUM(spend)",
+    "formula": "SUM(total_complete_payment_rate)/SUM(spend)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",

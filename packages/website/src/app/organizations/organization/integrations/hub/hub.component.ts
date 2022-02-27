@@ -540,7 +540,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   cleanFieldName(field: any, isShortened: boolean) {
     // Remove table names from field label
-    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label).replace(' [collection]', '');
+    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label).replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
     if (isShortened) {

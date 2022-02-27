@@ -216,7 +216,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             orders: {
               date: date,
               order_id: orderId,
-              entity_id: orderId,
+              entity_id: orderId, // required for define unique row, now that orders and refunds are in the same table.
               order_discount_amount: discountAmount,
               order_total_discount_amount: totalDiscountAmount,
               order_shipping_amount: shippingAmount,

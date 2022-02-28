@@ -730,6 +730,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             }
           }
 
+          // add post link
+          if (d.effective_object_story_id) { // #2443
+            const [page, post] = d.effective_object_story_id.split('_');
+            d.link_to_post = `https://www.facebook.com/${page}/posts/${post}/`;
+          }
+
           this.creativeUTMParams(d);
 
           return d;

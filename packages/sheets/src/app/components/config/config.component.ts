@@ -227,7 +227,7 @@ export class ConfigComponent implements OnInit {
     }
 
     let valid = true;
-    
+
     // Handle either-or requirement. E.G. For GMB: "Select Accounts **OR** Individual Locations"
     let selectedCountRequired = 0; // Required number of config items (excluding optional ones)
     let selectedCount = 0;
@@ -236,7 +236,7 @@ export class ConfigComponent implements OnInit {
         selectedCountRequired = 1;
       }
     });
-    
+
     this.config.forEach(row => {
       // Some configuration items are optional
       if (row.displayName.toLowerCase().indexOf('optional') === -1) {

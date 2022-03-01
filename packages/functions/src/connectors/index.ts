@@ -94,6 +94,7 @@ import {GoogleBigQueryDestination} from './google/google.bigquery.destination';
 import {SQLOAuthProvider} from './sql/sql.oauth';
 import {AmazonAdsOAuthProvider} from './amazon/amazon.oauth';
 import {SQLConnector} from './sql/sql.connector';
+import {AmazonAdsConnector} from "./amazon/amazon.connector";
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -171,6 +172,7 @@ export const ConnectorsList: DataConnector[] = [
   new TikTokConnector(),
   new WooCommerceConnector(),
   new SQLConnector(),
+  new AmazonAdsConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),

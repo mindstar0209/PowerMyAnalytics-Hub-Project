@@ -1,7 +1,9 @@
 // returns Generator<any>
-export function* flatArray(array: any[][], depth = 1): any {
+type Iterable<T> = T[] | Generator<T>;
+
+export function* flatArray(array: Iterable<Iterable<any>>, depth = 1): any {
   for (const item of array) {
-    if (depth > 0 && Array.isArray(item)) {
+    if (depth > 0 && isIterable(item)) {
       yield* flatArray(item, depth - 1);
     } else {
       yield item;

@@ -1,5 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {AmazonAdsCampaignType} from "./amazon.connector";
 
 export interface AmazonAdsAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: {
@@ -48,4 +49,11 @@ export const amazonAdsRegions: Dictionary<AmazonAdsRegion> = {
     authorizationHostReplace: 'apac.account',
     tokenHostReplace: '.co.jp',
   }
+};
+
+// https://advertising.amazon.com/API/docs/en-us/concepts/reporting/report-types#available-metrics
+export const amazonAdsMetrics: TypedDictionary<AmazonAdsCampaignType, string[]> = {
+  'sp': ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d', 'attributedConversions14dSameSKU', 'attributedConversions1d', 'attributedConversions1dSameSKU', 'attributedConversions30d', 'attributedConversions30dSameSKU', 'attributedConversions7d', 'attributedConversions7dSameSKU', 'attributedSales14d', 'attributedSales14dSameSKU', 'attributedSales1d', 'attributedSales1dSameSKU', 'attributedSales30d', 'attributedSales30dSameSKU', 'attributedSales7d', 'attributedSales7dSameSKU', 'attributedUnitsOrdered14d', 'attributedUnitsOrdered14dSameSKU', 'attributedUnitsOrdered1d', 'attributedUnitsOrdered1dSameSKU', 'attributedUnitsOrdered30d', 'attributedUnitsOrdered30dSameSKU', 'attributedUnitsOrdered7d', 'attributedUnitsOrdered7dSameSKU'],
+  'sb': ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d', 'attributedConversions14dSameSKU', 'attributedDetailPageViewsClicks14d', 'attributedOrderRateNewToBrand14d', 'attributedOrdersNewToBrand14d', 'attributedOrdersNewToBrandPercentage14d', 'attributedSales14d', 'attributedSales14dSameSKU', 'attributedSalesNewToBrand14d', 'attributedSalesNewToBrandPercentage14d', 'attributedUnitsOrderedNewToBrand14d', 'attributedUnitsOrderedNewToBrandPercentage14d', 'unitsSold14d', 'dpv14d'],
+  'sd': ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d', 'attributedConversions14dSameSKU', 'attributedConversions1d', 'attributedConversions1dSameSKU', 'attributedConversions30d', 'attributedConversions30dSameSKU', 'attributedConversions7d', 'attributedConversions7dSameSKU', 'attributedDetailPageView14d', 'attributedOrdersNewToBrand14d', 'attributedSales14d', 'attributedSales14dSameSKU', 'attributedSales1d', 'attributedSales1dSameSKU', 'attributedSales30d', 'attributedSales30dSameSKU', 'attributedSales7d', 'attributedSales7dSameSKU', 'attributedSalesNewToBrand14d', 'attributedUnitsOrdered14d', 'attributedUnitsOrdered1d', 'attributedUnitsOrdered30d', 'attributedUnitsOrdered7d', 'attributedUnitsOrderedNewToBrand14d', 'viewAttributedConversions14d', 'viewAttributedDetailPageView14d', 'viewAttributedSales14d', 'viewAttributedUnitsOrdered14d', 'viewImpressions'],
 };

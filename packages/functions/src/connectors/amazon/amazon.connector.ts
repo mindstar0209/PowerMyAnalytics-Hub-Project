@@ -13,13 +13,15 @@ import {flatArrayList} from "../../utils/flat-array/flat-array";
 import {ServerError} from "../../utils/errors/errors";
 import {RemoteUnZipper} from "../../utils/remote-zip/remote-zip";
 import fetch from 'node-fetch';
+import {amazonAdsMetrics} from "./amazon.config";
 
 export type AmazonAdsType = 'performance_campaigns' | 'campaigns';
+export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, Sponsored Brands, Sponsored Displays
 
 export interface AmazonAdsReportDataConfig extends ReportDataConfig {
   type: AmazonAdsType;
   profile_id: string;
-  campaignType?: 'sp' | 'sb' | 'sd' // Sponsored Products, Sponsored Brands, Sponsored Displays
+  campaignType: AmazonAdsCampaignType;
   page?: number;
 }
 
@@ -39,64 +41,21 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     performance_campaigns: 1 // date range must be one day
   };
 
-  // tablesJoin = { // TODO
-  //   analytics: {
-  //     ads: {
-  //       keys: ['PIN_PROMOTION_ID'],
-  //       extra: {
-  //         ad_groups: {
-  //           keys: ['AD_GROUP_ID'],
-  //           extra: {
-  //             campaigns: {
-  //               keys: ['CAMPAIGN_ID']
-  //             }
-  //           }
-  //         }
-  //       }
-  //     },
-  //     ad_groups: {
-  //       keys: ['AD_GROUP_ID'],
-  //       extra: {
-  //         campaigns: {
-  //           keys: ['CAMPAIGN_ID']
-  //         }
-  //       }
-  //     },
-  //     campaigns: {
-  //       keys: ['CAMPAIGN_ID']
-  //     }
-  //   },
-  //   ads: {
-  //     ad_groups: {
-  //       keys: ['AD_GROUP_ID'],
-  //       extra: {
-  //         campaigns: {
-  //           keys: ['CAMPAIGN_ID']
-  //         }
-  //       }
-  //     },
-  //     campaigns: {
-  //       keys: ['CAMPAIGN_ID']
-  //     }
-  //   },
-  //   ad_groups: {
-  //     campaigns: {
-  //       keys: ['CAMPAIGN_ID']
-  //     }
-  //   }
-  // };
+  tablesJoin = {
+    performance_campaigns: {
+      campaigns: {
+        keys: ['campaignId'],
+      }
+    }
+  };
 
-  googleAnalyticsConfig = { // TODO
+
+  googleAnalyticsConfig = {
     date: [this.dateColumn],
-    source: ['utm_source'],
-    medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content', 'ad_group_name'],
-    keyword: ['utm_term'],
-    adDestinationUrl: ['ad_destination_url'],
-    adCost: ['SPEND_IN_MICRO_DOLLAR'],
-    adClicks: ['CLICKTHROUGHS'],
-    impressions: ['IMPRESSIONS']
+    campaign: ['campaignName'],
+    adCost: ['cost'],
+    adClicks: ['clicks'],
+    impressions: ['impressions']
   };
 
   dataStudioConfig = {
@@ -230,10 +189,10 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   async reportData(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
     let req: DataResponse, res: any, report: any[];
 
-    const version = config.campaignType === 'sp' ? 'v2/' : '';
-
+    let version, type;
     switch (config.type) {
       case 'campaigns':
+        version = config.campaignType === 'sp' ? 'v2/' : '';
         req = await this.provider.request(`${this.provider.config.apiUrl.ads}${version}${config.campaignType}/campaigns`, 'GET', {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
           'Amazon-Advertising-API-Scope': config.profile_id,
@@ -247,7 +206,6 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
         report = this.buildCampaignsData(res);
         return new DataResponse(report, req.extras);
       case 'performance_campaigns':
-        // TODO support more performance types
         // no live report live requests because it take too much time
         if (config.fields) {
           return new DataResponse([]);
@@ -262,14 +220,16 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
           return new DataResponse([]);
         }
 
-        req = await this.provider.request(`${this.provider.config.apiUrl.ads}${version}${config.campaignType}/campaigns/report`, 'POST', {
+        version = config.campaignType === 'sd' ? '' : 'v2/';
+        type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
+        req = await this.provider.request(`${this.provider.config.apiUrl.ads}${version}${type}/campaigns/report`, 'POST', {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
           'Amazon-Advertising-API-Scope': config.profile_id,
           'Authorization': 'Bearer ' + account.token.access_token,
           'Content-Type': 'application/json'
         }, {
           reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD
-          metrics: 'campaignId,clicks,cost'
+          metrics: (amazonAdsMetrics[config.campaignType] as string[]).join(',')
         });
 
         res = req.data;
@@ -285,7 +245,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     const configs = flatArrayList(adAccounts.map(a => ([
       {profile_id: a.id, campaignType: 'sp'},
       {profile_id: a.id, campaignType: 'sb'},
-      {profile_id: a.id, campaignType: 'sd'}
+      // {profile_id: a.id, campaignType: 'sd'} // removed for now, report should have "tactic" and I don't have an example
     ])), Infinity);
 
     const tasks: Dictionary<Omit<AmazonAdsReportDataConfig, keyof ReportDataConfig>[]> = {};

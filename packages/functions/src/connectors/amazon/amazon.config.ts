@@ -1,6 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {AmazonAdsCampaignType} from "./amazon.connector";
+import {AmazonAdsCampaignType} from './amazon.connector';
 
 export interface AmazonAdsAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: {

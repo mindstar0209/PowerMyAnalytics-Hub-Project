@@ -9,9 +9,9 @@ import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {oAuth2Config} from '../base/base.oauth';
-import {AmazonAdsSubAccount} from "./amazon.connector";
-import {DataResponse, PaginationComplexResponse} from "../base/data-response/data-response";
-import fetch from "node-fetch";
+import {AmazonAdsSubAccount} from './amazon.connector';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import fetch from 'node-fetch';
 
 export interface AmazonAdsAccount extends ProviderAccountDocument {
   profiles?: AmazonAdsSubAccount[];
@@ -123,7 +123,7 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     const res = await fetch(url, {headers, ...actualBody, method});
     const json = await res.json();
 
-    console.log('json', json)
+    console.log('json', json);
     if (!res.ok) {
       console.error('json', json);
       throw new Error(json.code + ': ' + json.details);

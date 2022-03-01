@@ -6,14 +6,14 @@ import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
 import {accountsService} from '../../services';
-import {AmazonAdsAccount, AmazonAdsOAuthProvider} from "./amazon.oauth";
-import {amazonMWSMarketplaces} from "../amazonmws/amazonmws.config";
-import {dayTime, toShortISO} from "../../../../shared/utils/date/date";
-import {flatArrayList} from "../../utils/flat-array/flat-array";
-import {ServerError} from "../../utils/errors/errors";
-import {RemoteUnZipper} from "../../utils/remote-zip/remote-zip";
+import {AmazonAdsAccount, AmazonAdsOAuthProvider} from './amazon.oauth';
+import {amazonMWSMarketplaces} from '../amazonmws/amazonmws.config';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {ServerError} from '../../utils/errors/errors';
+import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import fetch from 'node-fetch';
-import {amazonAdsMetrics} from "./amazon.config";
+import {amazonAdsMetrics} from './amazon.config';
 
 export type AmazonAdsType = 'performance_campaigns' | 'campaigns';
 export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, Sponsored Brands, Sponsored Displays

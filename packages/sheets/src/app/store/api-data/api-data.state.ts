@@ -53,7 +53,8 @@ const connectorSort = [
   'shareasale',
   'quora',
   'perfectaudience',
-  'cartstack'
+  'cartstack',
+  'sql'
 ];
 
 @Injectable()

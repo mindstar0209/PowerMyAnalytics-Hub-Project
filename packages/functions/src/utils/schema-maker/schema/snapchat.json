@@ -285,5 +285,21 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "roas",
+    "tables": [
+      "stats",
+      "stats_country",
+      "stats_region",
+      "stats_gender_age_bucket"
+    ],
+    "label": "Purchases ROAS",
+    "formula": "SUM(conversion_purchases_value)/SUM(spend)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
   }
 ]

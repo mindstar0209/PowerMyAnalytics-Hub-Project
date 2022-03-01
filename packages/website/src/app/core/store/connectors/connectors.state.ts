@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsService} from '@core/services/connectors/connectors.service';
 import {Action, NgxsOnInit, Select, State, StateContext, Store} from '@ngxs/store';
-import {BackfillEntity, FetchConnectors, StopSyncTemplateStatuses, SyncTemplateStatuses} from '@store/connectors/connectors.actions';
+import {BackfillEntity, FetchConnectors, GetBackfillHistory, StopSyncTemplateStatuses, SyncTemplateStatuses} from '@store/connectors/connectors.actions';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {keyBy} from 'lodash';
@@ -12,12 +12,21 @@ import {Observable, of, Subscription} from 'rxjs';
 import {EntityLogModel} from '@pma/shared/types/logs';
 import {retryPromise} from '@pma/shared/utils/retry/retry';
 
+export interface BackfillJobItem {
+  date: string;
+  start: string;
+  end: string;
+  subType: string;
+  finishDate: string;
+}
+
 export interface ConnectorsStateModel {
   isInitialized: boolean;
   collection: ConnectorModel[];
   entities: Dictionary<ConnectorModel>;
   templateStatus: Dictionary<number>;
   historicStatuses: EntityLogModel[];
+  backfillHistory: BackfillJobItem[];
 }
 
 const initialState: ConnectorsStateModel = {
@@ -25,7 +34,8 @@ const initialState: ConnectorsStateModel = {
   collection: [],
   entities: {},
   templateStatus: {},
-  historicStatuses: []
+  historicStatuses: [],
+  backfillHistory: null
 };
 
 @Injectable()
@@ -39,7 +49,9 @@ export class ConnectorsState implements NgxsOnInit {
   private statusesSubscription: Subscription;
   private historicStatusesSubscription: Subscription;
 
-  constructor(private service: ConnectorsService, private httpErrorsService: HttpErrorsService, private store: Store) {
+  constructor(private service: ConnectorsService,
+              private httpErrorsService: HttpErrorsService,
+              private store: Store) {
     //
   }
 
@@ -109,5 +121,19 @@ export class ConnectorsState implements NgxsOnInit {
     dispatch(StopLoading);
 
     return of(backfill);
+  }
+
+  @Action(GetBackfillHistory)
+  async getBackfillHistory({patchState, dispatch}: StateContext<ConnectorsStateModel>, {accountId, connector, usageKey}: GetBackfillHistory) {
+    patchState({backfillHistory: null});
+
+    const organizationId = this.store.snapshot().organizations.selectedId;
+
+    try {
+      const backfillHistory = await this.service.getBackfillHistory(organizationId, accountId, connector, usageKey);
+      patchState({backfillHistory});
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
   }
 }

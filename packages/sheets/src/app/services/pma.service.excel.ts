@@ -1179,7 +1179,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   }
 
   cleanFieldName(field: any) {
-    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
       .replace(' [collection]', '');
   }
 

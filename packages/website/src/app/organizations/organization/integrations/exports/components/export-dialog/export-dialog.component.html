@@ -48,7 +48,10 @@
 
                 <!-- Choose destination account after a provider is selected -->
                 <div *ngIf="form.get('destination.destinationType').value" class="flex-row-between flex-row-align-center">
+                  <!-- No account exists-->
                   <span *ngIf="destinationAccountsFiltered.length == 0" class="color-warn">{{t('form.destinationsNone')}}</span>
+
+                  <!-- Select account -->
                   <mat-form-field *ngIf="destinationAccountsFiltered.length > 0" appearance="fill" class="field-smaller"
                                   [matTooltipClass]="'explanation-tooltip'"
                                   [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.destination')">
@@ -118,35 +121,48 @@
             </mat-form-field>
 
             <!-- Choose the report or report group -->
-            <span *ngIf="form.get('report.reportOrGroup').value == 'report' && reports.length == 0" class="color-warn">{{t('form.reportsNone')}}</span>
-            <span *ngIf="form.get('report.reportOrGroup').value == 'group' && reportGroups.length == 0" class="color-warn">{{t('form.reportGroupsNone')}}</span>
+            <div class="flex-row-between flex-row-align-center">
+              <!-- No report or group exists -->
+              <span *ngIf="form.get('report.reportOrGroup').value == 'report' && reports.length == 0" class="color-warn">{{t('form.reportsNone')}}</span>
+              <span *ngIf="form.get('report.reportOrGroup').value == 'group' && reportGroups.length == 0" class="color-warn">{{t('form.reportGroupsNone')}}</span>
 
-            <mat-form-field *ngIf="(form.get('report.reportOrGroup').value == 'report' && reports.length > 0) || (form.get('report.reportOrGroup').value == 'group' && reportGroups.length > 0)"
-                            appearance="fill" class="form-margin-top"
-                            [matTooltipClass]="'explanation-tooltip'"
-                            [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.reportGroup')">
+              <!-- Select a report or group -->
+              <mat-form-field *ngIf="(form.get('report.reportOrGroup').value == 'report' && reports.length > 0) || (form.get('report.reportOrGroup').value == 'group' && reportGroups.length > 0)"
+                              appearance="fill" class="form-margin-top field-smaller"
+                              [matTooltipClass]="'explanation-tooltip'"
+                              [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.reportGroup')">
 
-              <mat-label *ngIf="form.get('report.reportOrGroup').value == 'report'">{{t('form.report')}}</mat-label>
-              <mat-label *ngIf="form.get('report.reportOrGroup').value == 'group'">{{t('form.reportGroup')}}</mat-label>
-              <mat-select formControlName="report">
-                <!-- Report groups -->
-                <ng-container *ngIf="form.get('report.reportOrGroup').value == 'group'">
-                  <ng-container *ngFor="let group of reportGroups">
-                    <mat-option [value]="group.id"><span class="option-bold">{{group.groupName}}</span>&nbsp;{{group.countInfo}}</mat-option>
+                <mat-label *ngIf="form.get('report.reportOrGroup').value == 'report'">{{t('form.report')}}</mat-label>
+                <mat-label *ngIf="form.get('report.reportOrGroup').value == 'group'">{{t('form.reportGroup')}}</mat-label>
+                <mat-select formControlName="report">
+                  <!-- Report groups -->
+                  <ng-container *ngIf="form.get('report.reportOrGroup').value == 'group'">
+                    <ng-container *ngFor="let group of reportGroups">
+                      <mat-option [value]="group.id"><span class="option-bold">{{group.groupName}}</span>&nbsp;{{group.countInfo}}</mat-option>
+                    </ng-container>
                   </ng-container>
-                </ng-container>
 
-                <!-- Reports -->
-                <ng-container *ngIf="form.get('report.reportOrGroup').value == 'report'">
-                  <ng-container *ngFor="let report of reports">
-                    <mat-option [value]="report.id">{{report.name}}</mat-option>
+                  <!-- Reports -->
+                  <ng-container *ngIf="form.get('report.reportOrGroup').value == 'report'">
+                    <ng-container *ngFor="let report of reports">
+                      <mat-option [value]="report.id">{{report.name}}</mat-option>
+                    </ng-container>
                   </ng-container>
-                </ng-container>
-              </mat-select>
+                </mat-select>
 
-              <mat-error *ngIf="form.get('report.report').errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
-            </mat-form-field>
-    
+                <mat-error *ngIf="form.get('report.report').errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+              </mat-form-field>
+
+              <!-- Add report -->
+              <button mat-icon-button
+                      *ngIf="form.get('report.reportOrGroup').value == 'report' || form.get('report.reportOrGroup').value == 'group'"
+                      (click)="addReport()"
+                      [matTooltipClass]="'explanation-tooltip'"
+                      [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.addReport')">
+                <mat-icon fontSet="material-icons-outlined" class="color-blue">add</mat-icon>
+              </button>
+            </div>
+
             <!-- Step navigation -->
             <div class="form-margin-top">
               <button mat-stroked-button matStepperPrevious type="button" class="stepper-button">Back</button>

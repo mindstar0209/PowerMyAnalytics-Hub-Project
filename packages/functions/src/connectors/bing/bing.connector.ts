@@ -14,6 +14,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 import {accountsService} from '../../services';
+import {dayTime} from '../../../../shared/utils/date/date';
 
 export type BingType =
   'account'
@@ -374,8 +375,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   async reportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig): Promise<AsyncDataResponse> {
-    const {start, end} = dateRange;
-
     if (!(config.type in bingReportTypeName)) {
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
@@ -383,7 +382,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     // Special Sync Report
     if (config.type === 'competition') {
       try {
-        const res = await this.requestCompetitionReport(account.token, config.account, start, end, config.fields);
+        const res = await this.requestCompetitionReport(account.token, config.account, dateRange.start, dateRange.end, config.fields);
         if (!res[0].Result.Entries) {
           return new DataResponse([]);
         }
@@ -402,9 +401,20 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     // Regular Reports
     try {
+      // can fetch 36 months back
+      // https://docs.microsoft.com/en-us/advertising/guides/report-data-retention-time-periods?view=bingads-13
+      const earliest = new Date(new Date().getTime() - 365 * 3 * dayTime);
+      if (dateRange.start < earliest) {
+        earliest.setHours(0, 0, 0, 0); // report use datetime, set it to the start of the date
+        dateRange.start = earliest;
+      }
+      if (dateRange.start > dateRange.end) {
+        return new DataResponse([]);
+      }
+
       let reportId;
       do { // For some reason need to retry a few times
-        const reportDetails = await this.requestReport(account.token, config.account, start, end, bingReportTypeName[config.type], config.fields);
+        const reportDetails = await this.requestReport(account.token, config.account, dateRange.start, dateRange.end, bingReportTypeName[config.type], config.fields);
         reportId = reportDetails[0].ReportRequestId;
       } while (!reportId);
 

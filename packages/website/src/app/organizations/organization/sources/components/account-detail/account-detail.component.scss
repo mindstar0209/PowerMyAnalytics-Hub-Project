@@ -80,7 +80,10 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 150px;
+}
+
+.usage-action {
+  margin-top: 12px;
 }
 
 .backfill-radio {
@@ -92,6 +95,15 @@
   font-weight: bold;
 }
 
-.backfill-button {
+.backfill-actions {
   margin-bottom: 32px;
+}
+
+.backfill-button-action {
+  width: 250px;
+}
+
+.backfill-button-history {
+  width: 120px;
+  border: 1px solid currentColor;
 }

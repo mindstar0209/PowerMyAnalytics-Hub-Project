@@ -49,6 +49,7 @@ export class DataConnectorTemplateTester {
       headless: true,
       args: [
         `--window-size=${this.pageDim},${this.pageDim}`,
+        '--lang=en-US,en', // set browser language
         '--disable-gpu',
         '--disable-dev-shm-usage',
         '--no-sandbox',
@@ -84,6 +85,7 @@ export class DataConnectorTemplateTester {
     while (true) {
       // Open a new page
       page = await browser.newPage();
+      await page.setExtraHTTPHeaders({'Accept-Language': 'en'}); // set page language
       await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
 
       try {

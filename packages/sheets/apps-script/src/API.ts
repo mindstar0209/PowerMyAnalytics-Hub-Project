@@ -542,7 +542,7 @@ class API extends OAuth {
     }
 
     cleanFieldName(field: any) {
-        return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+        return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
             .replace(' [collection]', '');
     }
 
@@ -1268,5 +1268,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '147'; // PRODUCTION: Change to the next deployed version of apps script
+    return '148'; // PRODUCTION: Change to the next deployed version of apps script
 }

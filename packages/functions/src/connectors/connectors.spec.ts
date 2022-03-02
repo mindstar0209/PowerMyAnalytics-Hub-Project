@@ -75,7 +75,8 @@ const productionConnectors: [string, DataConnector][] = [
   // ['google-100974860842575253221', connectorInstances.google_searchconsole],
   // ['google-118360984695431267660', connectorInstances.google_youtube],
   // ['google-101762309108642442439', connectorInstances.google_analytics4],
-  ['sql-5d0a13dbe2a624dffc122b2ef78ee925', connectorInstances.sql],
+  // ['sql-5d0a13dbe2a624dffc122b2ef78ee925', connectorInstances.sql],
+  ['amazon-amzn1-account-AHCTG73G2FNJFR46SKGHUGKLSBKQ', connectorInstances.amazon],
 ];
 
 const connectors = productionConnectors;

@@ -246,7 +246,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
       {profile_id: a.id, campaignType: 'sp'},
       {profile_id: a.id, campaignType: 'sb'},
       // {profile_id: a.id, campaignType: 'sd'} // removed for now, report should have "tactic" and I don't have an example
-    ])), Infinity);
+    ])));
 
     const tasks: Dictionary<Omit<AmazonAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

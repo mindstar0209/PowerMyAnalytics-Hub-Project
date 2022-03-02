@@ -138,47 +138,6 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return new DataResponse(json, extras);
   }
 
-  // async request(path: string, access_token: string, type: string, method = 'GET') {
-  //     const char = path.indexOf('?') > -1 ? '&' : '?';
-  //     let url, res;
-  //
-  //     switch (type) {
-  //         case 'profile':
-  //             url = path + char;
-  //             res = await fetch(url, {
-  //                 headers: {
-  //                     'authorization': 'Bearer ' + access_token
-  //                 }
-  //             });
-  //             break;
-  //         case 'profiles':
-  //             url = this.apiURL + path + char;
-  //             res = await fetch(url, {
-  //                 headers: {
-  //                     'authorization': 'Bearer ' + access_token,
-  //                     'amazon-advertising-api-clientid': this.conf.client_id
-  //                 },
-  //                 method
-  //             });
-  //             break;
-  //         case 'entities':
-  //             url = this.apiURL + path + char;
-  //             res = await fetch(url, {
-  //                 headers: {
-  //                     'authorization': 'Bearer ' + access_token,
-  //                     'amazon-advertising-api-clientid': this.conf.client_id,
-  //                     'amazon-advertising-api-scope': profileId
-  //                 },
-  //                 method
-  //             });
-  //             break;
-  //         default:
-  //             throw new Error('Must supply type');
-  //     }
-  //
-  //     return await res.json();
-  // }
-
   async account(token: Token) {
     const req = await this.request(this.config.apiUrl.account, 'GET', {
       'Authorization': 'Bearer ' + token.access_token

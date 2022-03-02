@@ -8,7 +8,7 @@ import {UserModel} from '@pma/shared/types/user';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {AngularFireAuth} from '@angular/fire/auth';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {CreatedOrganization} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
 import firebase from 'firebase/app';
 
@@ -125,6 +125,15 @@ export class AuthState implements NgxsOnInit {
       tap((organization: OrganizationModel) => {
         if (Object.keys(organization.users).length === 1) {
           dispatch(CreatedOrganization);
+
+          // Change to requested plan for new user
+          const signUpPlan = sessionStorage.getItem('signUpPlan');
+          if (signUpPlan) {
+            sessionStorage.removeItem('signUpPlan');
+
+            // console.log('Sign up plan:', signUpPlan);
+            this.store.dispatch(new ChangeOrganizationBillingCode(signUpPlan));
+          }
         }
       })
     ).subscribe();

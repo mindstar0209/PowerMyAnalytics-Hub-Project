@@ -5,6 +5,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ActivatedRoute} from '@angular/router';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {map, takeUntil, tap} from 'rxjs/operators';
+import { FetchPricingInfo } from '@core/store/app/app.actions';
 
 const textOptions = {
   '': {
@@ -25,12 +26,24 @@ const textOptions = {
 export class HomeComponent extends BaseComponent implements OnInit {
 
   texts: Dictionary<string> = textOptions[''];
+  isTrial = false;
 
   constructor(private store: Store, private route: ActivatedRoute) {
     super();
+
     // Sign in automatically if came to be redirected from here
-    if (sessionStorage.getItem('afterLogin')) {
-      this.signInWithGoogle(false);
+    const afterLogin = sessionStorage.getItem('afterLogin');
+    if (afterLogin) {
+      // Login automatically unless this is new user signup with a specfic plan
+      const afterLoginData = JSON.parse(afterLogin);
+
+      if (afterLoginData.params.signUpPlan) {
+        sessionStorage.setItem('signUpPlan', afterLoginData.params.signUpPlan);
+        this.store.dispatch(FetchPricingInfo);
+        this.isTrial = true;
+      } else {
+        this.signInWithGoogle(false);
+      }
     }
   }
 
@@ -40,6 +53,11 @@ export class HomeComponent extends BaseComponent implements OnInit {
       tap(type => this.texts = textOptions[type]),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+
+    // Handle new user signup with a specfic plan
+    if (this.isTrial && textOptions.trial) {
+      this.texts = textOptions.trial;
+    }
   }
 
   signInWithGoogle(popup = true) {

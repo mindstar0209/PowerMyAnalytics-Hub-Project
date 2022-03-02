@@ -23,6 +23,7 @@
   "forms.errors.whitespace": "Field starts or ends with a whitespace",
   "forms.errors.host": "Invalid host. Provide the host IP address or domain name.",
   "forms.errors.email": "Email is invalid",
+  "forms.errors.emailNotGoogle": "The email is not a Google account",
   "forms.errors.in": "Value is not recognized",
   "app.plans.selector": {
     "unlimited": "Unlimited",

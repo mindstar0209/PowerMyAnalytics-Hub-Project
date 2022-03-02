@@ -79,7 +79,8 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
     const adAccounts = adAccountsReq.data;
 
-    return adAccounts.map((account: any) => {
+    // Amazon Ads reporting support only seller and vendor accounts (for example, type agency is not allowed)
+    return adAccounts.filter((a: any) => a.accountInfo.type === 'seller' || a.accountInfo.type === 'vendor').map((account: any) => {
       return {
         id: account.profileId,
         name: account.accountInfo.name,

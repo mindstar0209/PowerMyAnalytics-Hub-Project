@@ -55,6 +55,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   // Connections table filtering
   filterSearch = '';
   filterConnectorType = '';
+  filterAccountId = '';
   connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
   connectorsProvider = {};
@@ -104,19 +105,19 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   private onQueryParams() {
-    // Listen to changes in query params to handle banner notification
+    // Listen to changes in query params to handle link from banner notification or notification list
     this.route.queryParams.pipe(
       distinctUntilChanged(),
       filter(Boolean),
       tap((params: any) => {
         if (this.isSourcesLoaded) {
-          // Handle link from banner notification
           if (params.notification) {
             // Clear filters and sort so that accounts with errors are at the top of the list
             this.filterSearch = '';
             this.filterConnectorType = '';
-            this.isShowingAccountDetail = false;
+            this.filterAccountId = params.accountId ? params.accountId : '';
 
+            this.isShowingAccountDetail = false;
             this.updateDataSource();
             this.sortByInitial();
           }
@@ -199,52 +200,62 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     // Filter on connector and search string
     const filterSearchClean = this.filterSearch.toLowerCase();
     // console.log('Filters connector:', this.filterConnectorType);
+    // console.log('Filter account:', this.filterAccountId);
     // console.log('Filter search:', filterSearchClean);
 
-    if (this.filterConnectorType === '' && filterSearchClean === '') {
+    if (this.filterConnectorType === '' && this.filterAccountId === '' && filterSearchClean === '') {
       // No filters to apply
       this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(this.connectionsWithUsage);
     } else {
       // Apply filters
       const connectionsFiltered = [];
 
-      this.connectionsWithUsage.forEach(connection => {
-        // console.log('Filter connection:', connection.id);
-
-        if (connection.usageDetail.length === 0) {
-          // There is no usage for this connection so match on connector provider and user data
-          // console.log('Filter connection:', connection.id, 'no subaccounts');
-
-          if (
-            (this.filterConnectorType === '' || connection.type === this.connectorsProvider[this.filterConnectorType]) &&
-            (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1))) {
-            connectionsFiltered.push(connection);
-            // console.log('Filter connection:', connection.id, 'no subaccounts but main account matched (provider or user)');
-          } else {
-            // console.log('Filter connection:', connection.id, 'no subaccounts and main account DID NOT match (provider or user)');
-          }
-        } else {
-          // There is usage for this connection so match on subaccount name/connector and user data
-          // console.log('Filter connection:', connection.id, 'subaccounts');
-
-          const usageDetailFiltered = connection.usageDetail.filter(u =>
-            (this.filterConnectorType === '' || u.connector === this.filterConnectorType) &&
-            (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || '', u.usageName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)));
-
-          if (usageDetailFiltered.length === 0) {
-            // console.log('Filter connection:', connection.id, 'subaccounts but none matched');
-          } else {
-            // console.log('Filter connection:', connection.id, 'subaccounts matched', usageDetailFiltered.length);
-            connectionsFiltered.push({
-              ...connection,
-              lastUsed: max(usageDetailFiltered.map(conn => conn.lastUsed)),
-              connectors: uniq(usageDetailFiltered.map(conn => conn.connector)),
-              usageCount: usageDetailFiltered.length,
-              usageDetail: usageDetailFiltered
-            });
-          }
+      if (this.filterAccountId !== '') {
+        // Apply accountId filter to show only a specific account
+        const connection = this.connectionsWithUsage.find(c => c.accountId === this.filterAccountId);
+        if (connection) {
+          connectionsFiltered.push(connection);
         }
-      });
+      } else {
+        // Apply connector and search filters
+        this.connectionsWithUsage.forEach(connection => {
+          // console.log('Filter connection:', connection.id);
+
+          if (connection.usageDetail.length === 0) {
+            // There is no usage for this connection so match on connector provider and user data
+            // console.log('Filter connection:', connection.id, 'no subaccounts');
+
+            if (
+              (this.filterConnectorType === '' || connection.type === this.connectorsProvider[this.filterConnectorType]) &&
+              (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1))) {
+              connectionsFiltered.push(connection);
+              // console.log('Filter connection:', connection.id, 'no subaccounts but main account matched (provider or user)');
+            } else {
+              // console.log('Filter connection:', connection.id, 'no subaccounts and main account DID NOT match (provider or user)');
+            }
+          } else {
+            // There is usage for this connection so match on subaccount name/connector and user data
+            // console.log('Filter connection:', connection.id, 'subaccounts');
+
+            const usageDetailFiltered = connection.usageDetail.filter(u =>
+              (this.filterConnectorType === '' || u.connector === this.filterConnectorType) &&
+              (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || '', u.usageName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)));
+
+            if (usageDetailFiltered.length === 0) {
+              // console.log('Filter connection:', connection.id, 'subaccounts but none matched');
+            } else {
+              // console.log('Filter connection:', connection.id, 'subaccounts matched', usageDetailFiltered.length);
+              connectionsFiltered.push({
+                ...connection,
+                lastUsed: max(usageDetailFiltered.map(conn => conn.lastUsed)),
+                connectors: uniq(usageDetailFiltered.map(conn => conn.connector)),
+                usageCount: usageDetailFiltered.length,
+                usageDetail: usageDetailFiltered
+              });
+            }
+          }
+        });
+      }
 
       this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(connectionsFiltered);
     }
@@ -286,6 +297,15 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       default:
         return connection[sortHeaderId];
     }
+  }
+
+  clearFilters() {
+    this.filterSearch = '';
+    this.filterAccountId = '';
+    this.filterConnectorType = '';
+
+    this.updateDataSource();
+    this.sortByInitial();
   }
 
   async refreshToken(providerType: string) {

@@ -252,7 +252,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     }, []).join('&');
   }
 
-  exportToken() {
+  exportToken(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
@@ -265,12 +265,12 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     app.get('/', this.tokenRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
 
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exports() {
+  exports(runTimeOpts: functions.RuntimeOptions) {
     return {
-      token: this.exportToken()
+      token: this.exportToken(runTimeOpts)
     };
   }
 

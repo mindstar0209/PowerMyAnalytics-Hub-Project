@@ -4,6 +4,7 @@ import {defaultCredentialsFields, OAuthDetailsProvider} from './base.oauth.crede
 import {ConnectorGrantOAuthProvider, GrantAuthenticationConfig} from './base.oauth.grant';
 import * as express from 'express';
 import {TempService} from '../../services/temp.service';
+import * as functions from 'firebase-functions';
 
 
 export type TwoStepAuthenticationConfig = GrantAuthenticationConfig
@@ -26,10 +27,10 @@ export abstract class ConnectorTwoStepOAuthProvider<T extends ProviderAccountDoc
     return url;
   }
 
-  exports(): any {
+  exports(runTimeOpts: functions.RuntimeOptions): any {
     return {
-      ...super.exports(),
-      ...this.providerDetails.exports()
+      ...super.exports(runTimeOpts),
+      ...this.providerDetails.exports(runTimeOpts)
     };
   }
 }

@@ -167,15 +167,10 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         }
 
         if (config.type === 'account_followers_daily') { // (#100) (follower_count) metric only supports querying data for the last 30 days excluding the current day
-          // can fetch daily only 30 days back from today
+          // can fetch daily only 30 days back from today (also missing today and yesterday data, return zeros)
           const earliest = new Date(Date.now() - 30 * dayTime);
           if (start < earliest) {
             start = earliest;
-          }
-          // can fetch daily until 1 day from today
-          const latest = new Date(Date.now() - dayTime);
-          if (end >= latest) {
-            end = latest;
           }
           if (start > end) {
             return new DataResponse([]);

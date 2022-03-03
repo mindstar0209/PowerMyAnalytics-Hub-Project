@@ -385,8 +385,11 @@ class API extends OAuth {
         // Set optional grid lines (including header columns)
 
         if (options.showGridLines) {
-            const fullRangeData = sheet.getRange(row, column, data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
-            fullRangeData.setBorder(true, true, true, true, true, true);
+            const rowCount = data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
+            if (rowCount > 0) {
+                const fullRangeData = sheet.getRange(row, column, rowCount, schema.length);
+                fullRangeData.setBorder(true, true, true, true, true, true);
+            }
         }
 
         // Set table column names with bold font
@@ -1278,5 +1281,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '150'; // PRODUCTION: Change to the next deployed version of apps script
+    return '151'; // PRODUCTION: Change to the next deployed version of apps script
 }

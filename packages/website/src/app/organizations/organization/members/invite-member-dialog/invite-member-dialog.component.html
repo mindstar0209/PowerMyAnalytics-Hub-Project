@@ -13,6 +13,7 @@
         <input formControlName="email" matInput name="email" type="email">
         <mat-error *ngIf="form.controls['email'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
         <mat-error *ngIf="form.controls['email'].errors?.email">{{ 'forms.errors.email' | transloco }}</mat-error>
+        <mat-error *ngIf="form.controls['email'].errors?.emailNotGoogle" >{{ 'forms.errors.emailNotGoogle' | transloco }}</mat-error> 
       </mat-form-field>
 
       <!-- For now only allow Editor role

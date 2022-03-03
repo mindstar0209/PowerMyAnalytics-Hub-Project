@@ -18,11 +18,11 @@
                        [encapsulate]="'height'"></app-picture>
         </ng-container>
 
-        <!-- Connector select, change language back to default english when changed -->
+        <!-- Connector select -->
         <mat-form-field appearance="outline" class="list-header-element input-connector"
                         *ngIf="connectors$ | async as connectors">
           <mat-label>Connector</mat-label>
-          <mat-select (selectionChange)="language.next('en'); connector.next($event.value)" [value]="connector.value">
+          <mat-select (selectionChange)="connectorChanged($event.value)" [value]="connector.value">
             <mat-option *ngFor="let connectorObject of connectorsFiltered" [value]="connectorObject.type">
               {{ connectorObject.title }}
             </mat-option>

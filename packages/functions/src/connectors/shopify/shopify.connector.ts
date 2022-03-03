@@ -222,8 +222,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               date: date,
               order_id: orderId,
               entity_id: orderId, // required for define unique row, now that orders and refunds are in the same table.
-              order_discount_amount: discountAmount,
-              order_total_discount_amount: totalDiscountAmount,
+              order_discount_amount: -discountAmount,
+              order_total_discount_amount: -totalDiscountAmount,
               order_shipping_amount: shippingAmount,
               order_total_amount: totalAmount,
               order_tax_amount: taxAmount,
@@ -242,7 +242,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           const rows = [d1];
           // Return rows
-          const returns = (r: any , refundTotalAmount: number, refundNetSales: number) => ({
+          const returns = (r: any, refundTotalAmount: number, refundNetSales: number) => ({
             orders: {
               date: r.createdAt,
               order_id: orderId,
@@ -252,7 +252,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
               order_total_amount: refundTotalAmount,
               order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
-              order_refunded_amount: refundNetSales,
+              order_refunded_amount: -refundNetSales,
               order_gross_amount: 0,
               order_net_amount: -refundNetSales,
               isOrder: 0
@@ -268,9 +268,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
             } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
               refunds.forEach((r: any) => {
-                refundTotalAmount = -r.totalRefundedSet.shopMoney.amount;
+                refundTotalAmount = r.totalRefundedSet.shopMoney.amount;
                 refundNetSales = netSales / totalAmount * refundTotalAmount;
-                rows.push(returns(r, refundTotalAmount, refundNetSales));
+                rows.push(returns(r, -refundTotalAmount, refundNetSales));
               });
             }
           }

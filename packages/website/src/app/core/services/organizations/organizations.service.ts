@@ -345,4 +345,10 @@ export class OrganizationsService extends BaseService {
       return q;
     }).valueChanges({idField: 'id'}).pipe(first()).toPromise();
   }
+
+  async isGoogleEmail(organizationId: string, email: string): Promise<any> {
+    const emailEncoded = encodeURIComponent(email);
+    const url = this.endpoint + `/${organizationId}/inviteIsGoole?email=${emailEncoded}`;
+    return this.http.get(url).pipe(first()).toPromise() as Promise<any>;
+  }
 }

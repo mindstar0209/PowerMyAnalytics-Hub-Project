@@ -403,6 +403,8 @@ export const utmVariableMapping = {
   'adset.id': 'adset_id',
   'ad.name': 'ad_name',
   'ad.id': 'ad_id',
+};
+export const utmVariableMappingFromInsights = {
   'site_source_name': 'site_source_name',
   'placement': 'platform_position',
 };

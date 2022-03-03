@@ -244,7 +244,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           // Return rows
           const returns = (r: any, refundTotalAmount: number, refundNetSales: number) => ({
             orders: {
-              date: r.createdAt,
+              date: date,
               order_id: orderId,
               entity_id: orderId + '_' + this.extractId(r.id),
               order_discount_amount: 0,

@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
@@ -10,10 +10,11 @@ import {AmazonAdsAccount, AmazonAdsOAuthProvider} from './amazon.oauth';
 import {amazonMWSMarketplaces} from '../amazonmws/amazonmws.config';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
-import {ServerError} from '../../utils/errors/errors';
+import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import fetch from 'node-fetch';
 import {amazonAdsMetrics} from './amazon.config';
+import {Request} from "express";
 
 export type AmazonAdsType = 'performance_campaigns' | 'campaigns';
 export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, Sponsored Brands, Sponsored Displays
@@ -49,7 +50,6 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     }
   };
 
-
   googleAnalyticsConfig = {
     date: [this.dateColumn],
     campaign: ['campaignName'],
@@ -69,6 +69,26 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   constructor() {
     super('amazon', new AmazonAdsOAuthProvider());
     this.init();
+  }
+
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts: AmazonAdsSubAccount[] = (req as any).accountSnapshot.get('profiles') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('Can not access one or more of these amazon ads profiles. Please reconnect. | ');
+      }
+
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+    }
+
+    return schema;
   }
 
   async profiles(token: Token): Promise<AmazonAdsSubAccount[]> {

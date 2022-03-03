@@ -97,7 +97,7 @@
                 <!-- Step navigation -->
                 <div class="form-margin-top">
                   <button mat-stroked-button matStepperNext type="button" class="stepper-button"
-                          [disabled]="!form.get('destination').valid || !configGroup.valid">Next</button>
+                          [disabled]="!form.get('destination').valid || !configGroup.valid || !isConfigFormValid()">Next</button>
                 </div>
             </ng-container>
           </ng-container>

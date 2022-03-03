@@ -65,10 +65,10 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
     return this.requestToken(client, code, details, grantType);
   }
 
-  exports() {
+  exports(runTimeOpts: functions.RuntimeOptions) {
     return {
-      ...super.exports(),
-      ...this.providerDetails.exports()
+      ...super.exports(runTimeOpts),
+      ...this.providerDetails.exports(runTimeOpts)
     };
   }
 }
@@ -81,17 +81,17 @@ export class OAuthDetailsProvider {
     res.json(this.credentialsFields);
   }
 
-  exportFields() {
+  exportFields(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(pageViewMiddleware(this.oAuthProvider.type + '/fields', 'fields', 'Fields ' + this.oAuthProvider.title)); // Track Page View
     app.get('/', this.credentialsFieldsRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exports() {
-    return {fields: this.exportFields()};
+  exports(runTimeOpts: functions.RuntimeOptions) {
+    return {fields: this.exportFields(runTimeOpts)};
   }
 
 }

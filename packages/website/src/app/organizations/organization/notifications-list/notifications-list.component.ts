@@ -54,17 +54,12 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
         label: '-- ALL --'
       },
       {
-        id: 'general',
+        id: 'generic',
         label: 'General',
         types: ['generic']
       },
       {
-        id: 'announcement',
-        label: 'Announcements',
-        types: ['announcement']
-      },
-      {
-        id: 'organizationMembership',
+        id: 'membership',
         label: 'Hub Membership',
         types: ['invitation', 'invitationAcceptance', 'invitationDismissal', 'removal']
       },
@@ -137,7 +132,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
     if (this.filterType === 'all') {
       // Any type of notification to either the user or organization
       this.store.dispatch(new GetNotificationsAll(this.user.uid, this.organizationId));
-    } else if (this.filterType === 'organizationMembership') {
+    } else if (this.filterType === 'membership') {
       // Membership notifications to the user
       this.store.dispatch(new GetNotificationsByTypeForUser(this.user.uid, notificationTypeValues));
     } else if (this.filterType === 'error') {
@@ -171,8 +166,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
         (n.type === NotificationType.AccountTokenExpired && (
           n.name.toLowerCase().indexOf(filterSearchClean) !== -1 || this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1)) ||
         (n.type === NotificationType.DataStudioTemplateError && this.flatten(n).connector_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
-        (n.type === NotificationType.Generic && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1) ||
-        (n.type === NotificationType.Announcement && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1)
+        (n.type === NotificationType.Generic && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1)
       )
     );
   }
@@ -194,55 +188,49 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
     };
   }
 
-  async dispatch(notification: NotificationModel, action: NotificationAction) {
+  async dispatch(notification: NotificationModel, action: NotificationAction, actionCustom: any) {
     this.store.dispatch(new PatchNotificationStatus(notification, action));
 
-    if (notification.type === NotificationType.AccountTokenExpired) {
-      if (action === NotificationAction.View) {
-        const organizationId = this.store.snapshot().organizations.selectedId;
-        await this.router.navigate(['organizations', organizationId, 'sources']);
+    if (action === NotificationAction.View) {
+      const organizationId = this.store.snapshot().organizations.selectedId;
+
+      if (notification.type === NotificationType.AccountTokenExpired) {
+        await this.router.navigate(['organizations', organizationId, 'sources'],
+          {
+            queryParams: {
+              notification: notification.name,
+              accountId: notification.accountId ? notification.accountId : null,
+            }
+          });
+      }
+
+      // Handle custom actions
+      if (actionCustom && actionCustom.type) {
+        // Handle routing in the hub or to an external URL
+        if (actionCustom.type === 'route' && actionCustom.route && Array.isArray(actionCustom.route) && actionCustom.route.length > 0) {
+          // Handle route in current organization or outside of organization
+          let route;
+
+          if (actionCustom.route[0] === 'organizations' && actionCustom.route.length > 1) {
+            route = ['organizations', organizationId].concat(actionCustom.route.slice(1));
+
+          } else if (actionCustom.route[0] !== 'organizations') {
+            route = actionCustom.route;
+          }
+
+          if (route) {
+            await this.router.navigate(route);
+          }
+        } else if (actionCustom.type === 'url' && actionCustom.url) {
+          // Handle route to an external URL
+          window.open('https://' + actionCustom.url, '_blank');
+        }
       }
     }
   }
 
   flatten(notification: NotificationModel): Dictionary {
     return flatten(notification);
-  }
-
-  isSuccess(notificationType: string, message: string) {
-    if (notificationType === 'generic' && !this.isWarningMessage(message)) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  isWarning(notificationType: string, message: string) {
-    const typesWarning = ['accountTokenExpired', 'sqlConnectionInvalid', 'dataStudioTemplateError'];
-
-    if (typesWarning.indexOf(notificationType) > -1 || this.isWarningMessage(message)) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  isWarningMessage(message: string) {
-    if (message && message.indexOf('declined') > -1) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  isHubMembership(notificationType: string) {
-    const typesMembership = ['invitation', 'invitationAcceptance', 'invitationDismissal', 'removal'];
-
-    if (typesMembership.indexOf(notificationType) > -1) {
-      return true;
-    } else {
-      return false;
-    }
   }
 
   viewAll() {

@@ -16,7 +16,7 @@ const routes: Routes = [
   },
   {
     path: 'schema',
-    loadChildren: () => import('./schema/schema.module').then(mod => mod.SchemaModule)
+    redirectTo: 'schema/facebook_ads'
   },
   {
     path: 'templates',

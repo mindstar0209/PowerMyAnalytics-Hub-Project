@@ -20,26 +20,18 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
   title = 'Walmart';
   color = {base: '#DAA520', contrast: 'white'};
 
-  credentialsInfo: ConfigItem[] = [ // TODO edit instructions because we became a solution providers https://developer.walmart.com/doc/us/mp/us-mp-authorize/ #2115 write on the scopes too
+  credentialsInfo: ConfigItem[] = [
     {
       type: 'INFO_LIST',
       name: 'walmartInstructions',
-      displayName: 'Obtain your Client ID and Client Secret',
+      displayName: 'Create API Key for Power My Analytics as your Solution Provider',
       options: [
+        {label: 'Follow this manual in order to create your Client ID and Client Secret', value: 'https://developer.walmart.com/doc/us/mp/us-mp-authorize/'},
         {
-          label: 'Log into the portal to create your API key. Click My Account and select login type \'Marketplace\'',
+          label: 'Enable read access permission for Reports, Orders, Returns and Shipping.',
           value: ''
         },
-        {label: 'Create your Client ID and Client Secret here', value: 'https://developer.walmart.com/generateKey'},
-        {
-          label: 'The Client ID/Client Secret is not the same as Consumer ID/Private Key used in the old authentication method.',
-          value: ''
-        },
-        {label: 'Use them as an input.', value: ''},
-        {
-          label: 'Note: We are in process to become a Walmart Solution Provider. Until then only walmart clients with old Client ID/Secret can log our system.',
-          value: ''
-        }
+        {label: 'Use them as an input.', value: ''}
       ]
     }
   ];

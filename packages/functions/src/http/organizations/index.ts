@@ -16,6 +16,7 @@ app.use(anyAuthMiddleware); // Add authorization
 app.get('/', OrganizationsController.list);
 app.get('/lookup', OrganizationsHandlers.organizationLookup, OrganizationsController.listLookup);
 app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
+app.get('/:organizationId/inviteIsGoole', OrganizationsHandlers.inviteIsGoole, OrganizationsController.inviteIsGoole);
 app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, OrganizationsController.manageBilling);
 app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoicesRequest.bind(subscriptionService));
 app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoice.bind(subscriptionService));
@@ -34,6 +35,6 @@ app.use(errorMiddleware); // Handle errors
 // Expose Express API as a single Cloud Function:
 const opts: functions.RuntimeOptions = {
   timeoutSeconds: 60,
-  memory: '512MB'
+  memory: '1GB'
 };
 export const organizationsHttp = functions.runWith(opts).https.onRequest(app);

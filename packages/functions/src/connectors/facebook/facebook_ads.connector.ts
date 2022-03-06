@@ -4,7 +4,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {accountStatus, adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {accountStatus, adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping, utmVariableMappingFromInsights} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -292,7 +292,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }]
     };
   }
- 
+
   getConfigName(account: FacebookAccount, config: any) {
     const adAccounts = account.accounts || [];
     const adAccount = adAccounts.find(a => a.id === config[this.configMainKey]);
@@ -489,6 +489,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           addCostPerItem(k, otherItem);
         }
       }
+    });
+
+    // add UTM dependencies - for fixing UTM variables in formatReportData #2651
+    utmFields.forEach(f => {
+      schemaDict[f].dependencies = Object.values(utmVariableMapping);
     });
 
     const newSchema = Object.values(schemaDict);
@@ -730,6 +735,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             }
           }
 
+          // add post link
+          if (d.effective_object_story_id) { // #2443
+            const [page, post] = d.effective_object_story_id.split('_');
+            d.link_to_post = `https://www.facebook.com/${page}/posts/${post}/`;
+          }
+
           this.creativeUTMParams(d);
 
           return d;
@@ -899,8 +910,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         datum.site_source_name = siteSourceName[datum.publisher_platform];
       }
 
+      const utmMapping = {...utmVariableMapping, ...utmVariableMappingFromInsights};
       utmFields.filter(field => datum[field]).forEach(field => {
-        Object.entries(utmVariableMapping).forEach(([k, v]) => {
+        Object.entries(utmMapping).forEach(([k, v]) => {
           const varName = `{{${k}}}`;
           if (datum[field].indexOf(varName) > -1 && v in datum) {
             datum[field] = datum[field].replace(varName, datum[v]);

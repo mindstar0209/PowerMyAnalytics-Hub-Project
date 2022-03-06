@@ -559,6 +559,8 @@ class Reports {
             const range = sheetObject.getRange(rowIndex, columnIndex, 1, columnCount);
             const reportRow = this.getReportRow(reportUpdated);
             //console.log('Sheets: ' + 'Update report:', rowIndex, columnIndex, columnCount, [reportRow]);
+
+            reportUpdated['Sheet'] = "'" + reportUpdated['Sheet']; // Prevent intepretation of sheet name as a Date
             range.setValues([reportRow]);
         }
     }
@@ -609,6 +611,8 @@ class Reports {
         r['Show Grid Lines'] = r['Show Grid Lines'] ? 'TRUE' : 'FALSE';
         r['Show Readable Dates'] = r['Show Readable Dates'] ? 'TRUE' : 'FALSE';
         
+        r['Sheet'] = "'" + r['Sheet']; // Prevent intepretation of sheet name as a Date
+
         return CONFIG_TITLES.map(t => r[t]);
     }
 
@@ -1364,6 +1368,7 @@ const reports = new Reports();
 
 function getReportsList(spreadsheetId: string) {
     let reportList = reports.getReports(spreadsheetId, true);
+    // console.log('Sheets: ' + 'getReportsList', reportList); // If the data contains a property that is a Date, the data is not returned and no exception is thrown
     return reportList;
 }
 

@@ -646,7 +646,7 @@ export class SubTitlesState {
 
     // Show selected option(s) for first config item
     const field = fields.find(f =>
-      (f.type === 'SELECT_SINGLE' || f.type ==='SELECT_MULTIPLE') &&
+      (f.type === 'SELECT_SINGLE' || f.type === 'SELECT_MULTIPLE') &&
       f.name in config &&
       (!Array.isArray(config[f.name]) || (Array.isArray(config[f.name]) && config[f.name].length > 0)));
 

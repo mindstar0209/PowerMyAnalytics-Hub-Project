@@ -344,6 +344,11 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
     return true;
   }
 
+  isConfigFormValid(): boolean {
+    // The config form is not valid if it has no controls
+    return Object.keys(this.configGroup.controls).length > 0;
+  }
+
   isFormValid(): boolean {
     return this.form.valid && this.isScheduleValid();
   }

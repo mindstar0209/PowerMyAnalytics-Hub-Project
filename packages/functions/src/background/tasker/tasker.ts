@@ -210,7 +210,12 @@ export class Tasker {
       });
     }
 
-    let queueSnapshot = await this.queueRef.limitToFirst(limit).once('value'); // Get up to `limit` tasks
+
+    let queueQuery: any = this.queueRef;
+    if (Math.random() < 0.5) { // 50% of the time
+      queueQuery = queueQuery.orderByChild('time');
+    }
+    let queueSnapshot = await queueQuery.limitToFirst(limit).once('value'); // Get up to `limit` tasks
 
     // If empty queue, run from failed
     if (!queueSnapshot.exists()) {
@@ -261,7 +266,7 @@ export class Tasker {
         lastTaskKey = tId;
       }
 
-      if (Object.keys(tasks).length > limit / 2) {
+      if (Object.keys(tasks).length > limit * 3 / 4) {
         break;
       }
 

@@ -4,7 +4,6 @@ import {PublicUserData, UserRole} from '../user';
 
 export enum NotificationType {
   Generic = 'generic',
-  Announcement = 'announcement',
   Invitation = 'invitation',
   InvitationAcceptance = 'invitationAcceptance',
   InvitationDismissal = 'invitationDismissal',
@@ -21,15 +20,11 @@ export enum NotificationAction {
 }
 
 export interface GenericNotification extends Notification {
-  type: NotificationType.Generic
+  type: NotificationType.Generic;
   message: string;
-}
-
-export interface AnnouncementNotification extends Notification {
-  type: NotificationType.Announcement;
-  message: string;
-  linkUrl: string;
-  linkTitle: string;
+  subType?: string; // Allow custom actions
+  linkUrl?: string;
+  linkTitle?: string;
 }
 
 export interface InvitationNotification extends Notification {
@@ -62,6 +57,7 @@ export interface AccountTokenExpiredNotification extends Notification {
     type: string;
     title: string;
   };
+  accountId?: string;
 }
 
 export interface SqlConnectionInvalidNotification extends Notification {

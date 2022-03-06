@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.36'; // PRODUCTION
+  version = '1.1.38'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -761,7 +761,10 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     if (integrationStatus === 'paused') {
       const message = 'Spreadsheets integration is disabled. You can re-enable this feature https://hub.powermyanalytics.com/organizations?orgRoute=integrations/google-sheets.';
-      await this.pmaService.showAlert(message, true, 'top', 0, '', 'here');
+      const isHandleLinks = true;
+      const linkLabel = 'here';
+
+      await this.pmaService.showAlert(message, true, 'top', 0, '', isHandleLinks, linkLabel);
       return true;
     }
 
@@ -1013,14 +1016,12 @@ export class AppComponent implements OnInit, AfterViewInit {
           results = await this.reportsService.refreshReports(refreshWhat === 'all' ? '' : this.reportSelected.ID);
           // console.log('Refresh reports results:', results);
 
-          // Show refresh results
-
+          // Prepare refresh results
           const resultsHandled = this.reportsService.refreshReportsPrepareResults(refreshWhat, results);
-          if (resultsHandled.isSnackbarRequireClose) {
-            this.pmaService.showAlert(resultsHandled.message, true, 'top', 0, 'snackbar-multiline');
-          } else {
-            this.pmaService.showAlert(resultsHandled.message, false, 'top', 2000, 'snackbar-multiline');
-          }
+
+          // When all reports are refreshed then show results using snackbar. When a single report is refreshed show results handling HTML links
+          const isHandleLinks = refreshWhat === 'all' ? false : true;
+          this.pmaService.showAlert(resultsHandled.message, resultsHandled.isSnackbarRequireClose, 'top', 2000, 'snackbar-multiline', isHandleLinks);
 
           // Update list of reports to show errors
 

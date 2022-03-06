@@ -247,6 +247,11 @@ class API extends OAuth {
             }
         }
 
+        // Test error containing a hyperlink
+        if (false && url.indexOf('-report') > -1) {
+            errorMessage = 'Test this error handling. Go to Xhttp://something.blah/blah/blah/blahblah/blah/blah/blahblahblah/blah/blah/blah/blah1 X';
+        }
+
         if (errorMessage) {
             // Add Execution ID to the error message
             if (json && json.executionId) {
@@ -258,7 +263,12 @@ class API extends OAuth {
 
             // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
             if (url.indexOf('-report') === -1) {
-                showAlert(errorMessage);
+                // Handle error message containing a hyperlink
+                if (errorMessage.indexOf('http') > -1) {
+                    showAlertWithLink(errorMessage, '');
+                } else {
+                    showAlert(errorMessage);
+                }
             }
 
             return {
@@ -375,8 +385,11 @@ class API extends OAuth {
         // Set optional grid lines (including header columns)
 
         if (options.showGridLines) {
-            const fullRangeData = sheet.getRange(row, column, data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
-            fullRangeData.setBorder(true, true, true, true, true, true);
+            const rowCount = data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
+            if (rowCount > 0) {
+                const fullRangeData = sheet.getRange(row, column, rowCount, schema.length);
+                fullRangeData.setBorder(true, true, true, true, true, true);
+            }
         }
 
         // Set table column names with bold font
@@ -1268,5 +1281,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '148'; // PRODUCTION: Change to the next deployed version of apps script
+    return '151'; // PRODUCTION: Change to the next deployed version of apps script
 }

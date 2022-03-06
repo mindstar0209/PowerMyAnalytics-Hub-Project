@@ -69,3 +69,83 @@ function showAlertConfirm(message: string) {
     } else {
     }
 }
+
+function showAlertWithLink(message: string, linkLabel: string) {
+    // Build the HTML explicitly for better formatting instead of using a template
+    showAlertWithLinkExplicit(message, linkLabel);
+    return;
+
+    // Extract link from message
+    const alertUrlStart = message.indexOf('http');
+    let alertUrlEnd = message.indexOf(' ', alertUrlStart + 1);
+    if (alertUrlEnd === -1) {
+        alertUrlEnd = message.length - 1;
+    }
+
+    const url = message.substr(alertUrlStart, alertUrlEnd - alertUrlStart + 1);
+    const alertUrl = url;
+    const alertUrlLabel = linkLabel === '' ? url : linkLabel;
+    const alertTextBefore = message.substr(0, alertUrlStart);
+    const alertTextAfter = alertUrlEnd === message.length - 1 ? '' : message.substr(alertUrlEnd, message.length - alertUrlEnd);
+    const alertTextAfterPeriod = alertUrlEnd === message.length - 1 ? '.' : ''; // Add period if message ends with link
+
+    // Create HTML from template
+    const html = HtmlService.createTemplateFromFile('index_alert');  
+    html.alertUrl = alertUrl;
+    html.alertUrlLabel = alertUrlLabel;
+    html.alertTextBefore = alertTextBefore;
+    html.alertTextAfter = alertTextAfter;
+    html.alertTextAfterPeriod = alertTextAfterPeriod;
+
+    const htmlOutput = html
+        .evaluate()
+        .setWidth(700)
+        .setHeight(150);   
+
+    SpreadsheetApp.getUi().showModalDialog(htmlOutput, 'Alert');
+}
+
+function showAlertWithLinkExplicit(message: string, linkLabel: string) {
+    // Extract link from message
+    const alertUrlStart = message.indexOf('http');
+    let alertUrlEnd = message.indexOf(' ', alertUrlStart + 1);
+    if (alertUrlEnd === -1) {
+        alertUrlEnd = message.length - 1;
+    }
+
+    const url = message.substr(alertUrlStart, alertUrlEnd - alertUrlStart + 1);
+    const alertUrl = url;
+    const alertUrlLabel = linkLabel === '' ? url : linkLabel;
+    let alertTextBefore = message.substr(0, alertUrlStart);
+    let alertTextAfter = alertUrlEnd === message.length - 1 ? '' : message.substr(alertUrlEnd, message.length - alertUrlEnd);
+    let alertTextAfterPeriod = alertUrlEnd === message.length - 1 ? '.' : ''; // Add period if message ends with link
+
+    // Create HTML explicitly for better formatting
+    alertTextBefore = showAlertInsertBreaks(alertTextBefore);
+    alertTextAfter = showAlertInsertBreaks(alertTextAfter);
+
+    const html = 
+        '<style>' +
+            'body { margin: 0px; }' +
+            'a:link { font-size: 16px; color: #008ccb !important; text-decoration: none !important; cursor: pointer; }' +
+        '</style>' +
+        '<div style="font-family: Roboto,Helvetica Neue,sans-serif">' +
+            alertTextBefore +
+            '<a href="' + alertUrl + '" target="_blank">' + alertUrlLabel + '</a>' +
+            alertTextAfter + alertTextAfterPeriod +
+        '</div>';
+
+    const htmlOutput = HtmlService.createHtmlOutput(html)
+        .setWidth(700)
+        .setHeight(150);   
+        
+    SpreadsheetApp.getUi().showModalDialog(htmlOutput, 'Alert');
+}
+
+function showAlertInsertBreaks(message: string) {
+    // Insert breaks for formatting
+    message = message.replace(/\n/g, '<br/>');
+    message = message.replace(/ \| /g, '<br/><br/>');
+    message = message.replace(/\(Execution ID/, '<br/><br/>(Execution ID');
+    return message;
+}

@@ -61,6 +61,7 @@ export class BannerComponent implements OnInit {
                   type: provider.type,
                   title: provider.title
                 },
+                accountId: connection.id,
                 actions: [{value: 'view', primary: true}]
               } as NotificationModel);
             }
@@ -84,6 +85,7 @@ export class BannerComponent implements OnInit {
         await this.router.navigate(['organizations', organizationId, 'sources'], {
           queryParams: {
             notification: notification.name,
+            accountId: notification.accountId ? notification.accountId : null,
             id: Math.floor(Math.random() * 10000)
           }
         });

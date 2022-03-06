@@ -170,13 +170,18 @@ export class PMAServiceGoogleSheets extends PMAService {
 
   // Alert
 
-  async showAlert(message: string, snackbarCloseButton: boolean, snackbarPosition: string, snackbarDuration: number, snackbarClass: string = '', linkLabel: string = '') {
-    // Show alert using snackbar, or else with a dialog when the message contains a hyperlink
-    // If there are multiple messages separated by newlines, then still use the snackbar for now
-    if (message.indexOf('http') > -1 && message.indexOf('\n') === -1) {
+  async showAlert(message: string,
+                  snackbarCloseButton: boolean,
+                  snackbarPosition: string,
+                  snackbarDuration: number,
+                  snackbarClass: string = '',
+                  isHandleLinks: boolean = true,
+                  linkLabel: string = '') {
+    // Show alert using snackbar, or optionally with a dialog when the message contains hyperlink(s)
+    if (isHandleLinks && message.indexOf('http') > -1) {
       return this.scriptRunner.showAlertWithLink(message, linkLabel);
     } else {
-      return super.showAlert(message, snackbarCloseButton, snackbarPosition, snackbarDuration, snackbarClass, linkLabel);
+      return super.showAlert(message, snackbarCloseButton, snackbarPosition, snackbarDuration, snackbarClass, isHandleLinks, linkLabel);
     }
   }
 }

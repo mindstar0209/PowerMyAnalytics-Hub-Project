@@ -2,13 +2,18 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse, DateSplitComplexResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  ServerError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
-import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
+import {filterGenerator, flatArray, mapGenerator} from '../../utils/flat-array/flat-array';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import moment = require('moment-timezone');
 
@@ -157,7 +162,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders_and_dimensions':
       case 'orders':
       case 'orders_dimensions':
-        return mapGenerator(res, (o: any) => {
+        return flatArray(mapGenerator(res, (o: any) => {
           const date = o.processedAt;
           const orderId = this.extractId(o.id);
           delete o.id;
@@ -179,10 +184,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.subtotalLineItemsQuantity;
 
           o.order_refund_created_at = undefined; // find latest refund date
-          let totalRefunds = 0; // sum up the refunds
-          o.refunds.forEach((r: any) => {
+          const refunds = o.refunds;
+          refunds.forEach((r: any) => {
             o.order_refund_created_at = o.order_refund_created_at > r.createdAt ? o.order_refund_created_at : r.createdAt;
-            totalRefunds += Number(r.totalRefundedSet.shopMoney.amount);
           });
           delete o.refunds;
 
@@ -209,17 +213,25 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.customerJourney = o.customerJourneySummary;
           delete o.customerJourneySummary;
 
-          const d: Dictionary = {
+          const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
+          const netSales = grossSales - totalDiscountAmount;
+
+          // Order row
+          const d1: Dictionary = {
             orders: {
               date: date,
               order_id: orderId,
-              order_discount_amount: discountAmount,
-              order_total_discount_amount: totalDiscountAmount,
+              entity_id: orderId, // required for define unique row, now that orders and refunds are in the same table.
+              order_discount_amount: -discountAmount,
+              order_total_discount_amount: -totalDiscountAmount,
               order_shipping_amount: shippingAmount,
               order_total_amount: totalAmount,
               order_tax_amount: taxAmount,
-              order_refunded_amount: totalRefunds,
-              subtotalLineItemsQuantity: subtotalLineItemsQuantity
+              order_refunded_amount: 0,
+              order_gross_amount: grossSales,
+              order_net_amount: netSales,
+              subtotalLineItemsQuantity: subtotalLineItemsQuantity,
+              isOrder: 1
             },
             orders_dimensions: {
               date: date,
@@ -227,11 +239,44 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               ...o
             }
           };
-          if (type in d) {
-            return d[type];
+
+          const rows = [d1];
+          // Return rows
+          const returns = (r: any, refundTotalAmount: number, refundNetSales: number) => ({
+            orders: {
+              date: r.createdAt,
+              order_id: orderId,
+              entity_id: orderId + '_' + this.extractId(r.id),
+              order_discount_amount: 0,
+              order_total_discount_amount: 0,
+              order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
+              order_total_amount: refundTotalAmount,
+              order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
+              order_refunded_amount: -refundNetSales,
+              order_gross_amount: 0,
+              order_net_amount: -refundNetSales,
+              isOrder: 0
+            }
+          });
+
+          if (refunds.length) {
+            let refundTotalAmount, refundNetSales;
+            if (refunds.length === 1 && Number(refunds[0].totalRefundedSet.shopMoney.amount) === 0) { // add a refund row that resets the order row when there is only one refund and the amount is zero.
+              refundTotalAmount = -(netSales + shippingAmount + taxAmount);
+              refundNetSales = netSales;
+              rows.push(returns(refunds[0], refundTotalAmount, refundNetSales));
+
+            } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
+              refunds.forEach((r: any) => {
+                refundTotalAmount = r.totalRefundedSet.shopMoney.amount;
+                refundNetSales = netSales / totalAmount * refundTotalAmount;
+                rows.push(returns(r, -refundTotalAmount, refundNetSales));
+              });
+            }
           }
-          return d;
-        });
+
+          return rows;
+        }));
 
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)

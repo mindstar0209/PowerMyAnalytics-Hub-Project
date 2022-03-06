@@ -11,7 +11,7 @@ import {SystemLogsService} from '../system-logs/system-logs.service';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {File} from '@google-cloud/storage/build/src/file';
 
-const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
+const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid', 'sent']);
 
 export class SubscriptionsService {
   provider = 'zoho';

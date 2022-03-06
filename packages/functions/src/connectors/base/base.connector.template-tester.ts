@@ -337,8 +337,9 @@ export class DataConnectorTemplateTester {
     await browser.close();
   }
 
-  exports() {
+  exports(runTimeOpts: functions.RuntimeOptions) {
     const options: RuntimeOptions = {
+      ...runTimeOpts,
       timeoutSeconds: 540, // We wait at least 60 seconds after opening the pages for taking the screenshot
       memory: this.memoryRequired // Chrome takes lots of memory
     };

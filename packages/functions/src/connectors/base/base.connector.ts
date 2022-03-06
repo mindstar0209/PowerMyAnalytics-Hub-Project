@@ -728,7 +728,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
         for (const subType of subTypes) {
           const chunkBasePath = subType === '' ? task.tracker : (task.tracker + '/' + subType);
-          const chunk = isIterableData && subType !== '' ? fullChunk.map(d => d[subType]) : fullChunk;
+          let chunk = isIterableData && subType !== '' ? fullChunk.map(d => d[subType]) : fullChunk;
+          chunk = chunk.filter(Boolean); // remove empty child table rows
 
           if (this.tasksIncludeQuery) {
             chunk.forEach(d => Object.assign(d, task.query));
@@ -1049,7 +1050,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
 
-  exportConfig() {
+  exportConfig(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(anyAuthMiddleware); // Add authorization
@@ -1058,10 +1059,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(accountMiddleware); // Validate account
     app.get('/', this.accountConfigRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exportSchema() {
+  exportSchema(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
@@ -1071,7 +1072,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.get('/', this.schemaRequest.bind(this));
     app.post('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
   exportReportApp() {
@@ -1089,21 +1090,22 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return app;
   }
 
-  exportReport() {
+  exportReport(runTimeOpts: functions.RuntimeOptions) {
     const opts: functions.RuntimeOptions = {
+      ...runTimeOpts,
       timeoutSeconds: 60,
-      memory: '1GB'
+      memory: '1GB',
     };
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp());
   }
 
-  exports(): { [key: string]: any } {
+  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
     return {
-      config: this.exportConfig(),
-      schema: this.exportSchema(),
-      report: this.exportReport(),
-      template: this.templateTester.exports()
+      config: this.exportConfig(runTimeOpts),
+      schema: this.exportSchema(runTimeOpts),
+      report: this.exportReport(runTimeOpts),
+      template: this.templateTester.exports(runTimeOpts)
     };
   }
 }

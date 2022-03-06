@@ -45,6 +45,11 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         }
       }
     },
+    orders_dimensions: {
+      customers: {
+        keys: ['customer_id', 'siteId'],
+      }
+    },
     line_items: {
       orders_dimensions: {
         keys: ['order_id', 'siteId'],
@@ -99,7 +104,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     }
 
     switch (config.type) {
-      case 'orders_line_items':
+      case 'orders_line_items': // complex report of orders, orders_dimensions, line_items
       case 'orders':
       case 'orders_dimensions':
       case 'line_items':

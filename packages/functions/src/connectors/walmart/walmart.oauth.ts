@@ -30,8 +30,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
         {
           label: 'Enable read access permission for Reports, Orders, Returns and Shipping.',
           value: ''
-        },
-        {label: 'Use them as an input.', value: ''}
+        }
       ]
     }
   ];

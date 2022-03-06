@@ -8,24 +8,7 @@ import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {SetFieldsAction} from '../../store/report/report.actions';
 import {TemplateStateModel} from '../../store/template/template.state';
 import {PMAService} from '../../services/pma.service.interface';
-
-function intersection(setA, setB) {
-  const intersectionSet = new Set();
-  for (const elem of setB) {
-    if (setA.has(elem)) {
-      intersectionSet.add(elem);
-    }
-  }
-  return intersectionSet;
-}
-
-function union(setA, setB) {
-  const unionSet = new Set(setA);
-  for (const elem of setB) {
-    unionSet.add(elem);
-  }
-  return unionSet;
-}
+import {FieldsService} from '../../services/fields.service';
 
 @Component({
   selector: 'app-fields',
@@ -68,7 +51,7 @@ export class FieldsComponent {
   urlFieldsHelpTemplate = 'https://hub.powermyanalytics.com/resources/schema/CONNECTOR';
   urlFieldsHelp = '';
 
-  constructor(private store: Store, private pmaService: PMAService) {
+  constructor(private store: Store, private pmaService: PMAService, public fieldsService: FieldsService) {
     this.schema$.subscribe(schema => {
       // console.log('Schema changed:', schema);
 
@@ -226,132 +209,25 @@ export class FieldsComponent {
   }
 
   updateAvailableFields() {
-    const isDebug = false; // PRODUCTION: Set to false
-
+    // Handle no schema
     if (!this.schema) {
       this.availableSchema = [];
       this.availableSchemaNoTables = [];
       return;
     }
 
-    // Get schema objects which have a 'semantics' member
+    // First get fields which have a 'semantics' member
+    const fieldsAll = Object.keys(this.schema).map(f => this.schema[f]).filter(f => 'semantics' in f);
 
-    const schema = Object.keys(this.schema).map(f => this.schema[f]).filter(f => 'semantics' in f);
-
+    // Now get other fields which are compatible with the fields already selected
     if (this.fieldsSelectedDimension.length === 0 && this.fieldsSelectedMetric.length === 0) {
-      this.availableSchema = schema;
-      this.availableSchemaRemoveTables();
-      return;
+      this.availableSchema = fieldsAll;
+    } else {
+      const fieldsSelected = this.selectedFieldObjects('all');
+      this.availableSchema = this.fieldsService.getAvailableFields(fieldsAll, fieldsSelected);
     }
 
-    // Return other fields which share tables/joins with the fields already selected, and enforce rules for "collections"
-
-    const fields = this.selectedFieldObjects('all');
-    let tables = new Set();
-    let isCollection = false;
-    let isCollectionPrefix = '';
-
-    if (isDebug) {
-      console.log('Fields all:', schema);
-      console.log('Fields selected:', fields);
-    }
-
-    if (fields.length > 0 && fields[0].tables) {
-      // Get tables/joins for first field
-
-      tables = new Set(fields[0].tables);
-      if (fields[0].join) {
-        tables = union(tables, new Set(fields[0].join));
-      }
-
-      if (isDebug) {
-        console.log('Tables/joins for first field selected:', tables, fields[0]);
-      }
-
-      // Get intersection of tables/joins for all fields selected
-
-      fields.forEach((field) => {
-        if (field.tables) {
-          let tablesJoins = new Set(field.tables);
-          if (field.join) {
-            tablesJoins = union(tablesJoins, field.join);
-          }
-
-          tables = intersection(tables, tablesJoins);
-        }
-      });
-
-      // Handle collections, get prefix for first "collection" field
-
-      for (const field of fields) {
-        if (field.collection) {
-          isCollection = true;
-          isCollectionPrefix = field.name.replace('_key_formula', '').replace('_key', '').replace('_value', '');
-          break;
-        }
-      }
-    }
-
-    if (isDebug) {
-      console.log('Tables intersection for all fields selected', tables);
-    }
-
-    const fieldNames = new Set(fields.map(f => f.name));
-
-    // Get available fields, considering all fields not already selected
-
-    this.availableSchema = schema.filter(f => {
-      // Handle collections:
-      // When a user has selected a "collection" field, require that other METRICS share the collection prefix, and require that other DIMENSIONS
-      // which are also collections share the collection prefix. Other DIMENSIONS whch are not collections are can still be included.
-
-      if (!fieldNames.has(f.name) && isCollection) {
-        let isExclude = false;
-
-        if (f.semantics.conceptType === 'METRIC' && f.name.indexOf(isCollectionPrefix) === -1) {
-          isExclude = true;
-        }
-
-        if (f.semantics.conceptType === 'DIMENSION' && f.collection && f.name.indexOf(isCollectionPrefix) === -1) {
-          isExclude = true;
-        }
-
-        if (isExclude) {
-          if (isDebug) {
-            console.log('Field excluded, it did not match collection prefix:', isCollectionPrefix, f);
-          }
-          return false;
-        }
-      }
-
-      if (!fieldNames.has(f.name)) {
-        if (!f.tables) {
-          return true;
-        }
-
-        let tablesJoins = new Set(f.tables);
-        if (f.join) {
-          tablesJoins = union(tablesJoins, f.join);
-        }
-
-        // Include field if it has at least ONE of the tables/joins from other selected fields
-
-        for (const t of tablesJoins) {
-          if (tables.has(t)) {
-            // if (isDebug) { console.log('Field included:', f.name, f, tablesJoins); }
-            return true;
-          }
-        }
-      }
-
-      if (isDebug) {
-        console.log('Field excluded, it was already selected or it did not share tables/joins:', f, tables);
-      }
-      return false;
-    });
-
-    // Remove tables from field names
-
+    // Remove table names from field labels
     this.availableSchemaRemoveTables();
   }
 

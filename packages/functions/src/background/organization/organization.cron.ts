@@ -138,4 +138,8 @@ async function manageIntegrationsTrial() {
   }));
 }
 
-export const cronUpdateOrganization = functions.pubsub.schedule('0 23 * * *').timeZone('US/Eastern').onRun(() => organizationCron());
+const opts: functions.RuntimeOptions = {
+  memory: '1GB'
+};
+
+export const cronUpdateOrganization = functions.runWith(opts).pubsub.schedule('0 23 * * *').timeZone('US/Eastern').onRun(() => organizationCron());

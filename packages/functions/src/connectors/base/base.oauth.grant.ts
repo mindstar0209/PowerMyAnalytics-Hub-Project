@@ -128,7 +128,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     return res.json({uri: redirectUri});
   }
 
-  exportRedirect() {
+  exportRedirect(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(authMiddleware); // Add authorization
@@ -138,12 +138,12 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     app.use(cookieParser()); // Add cookies
     app.get('/', this.redirect.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exports() {
-    const ex: any = super.exports();
-    ex.redirect = this.exportRedirect();
+  exports(runTimeOpts: functions.RuntimeOptions) {
+    const ex: any = super.exports(runTimeOpts);
+    ex.redirect = this.exportRedirect(runTimeOpts);
 
     return ex;
   }

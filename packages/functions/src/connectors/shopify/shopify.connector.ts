@@ -268,9 +268,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
             } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
               refunds.forEach((r: any) => {
-                refundTotalAmount = -r.totalRefundedSet.shopMoney.amount;
+                refundTotalAmount = r.totalRefundedSet.shopMoney.amount;
                 refundNetSales = netSales / totalAmount * refundTotalAmount;
-                rows.push(returns(r, refundTotalAmount, refundNetSales));
+                rows.push(returns(r, -refundTotalAmount, refundNetSales));
               });
             }
           }

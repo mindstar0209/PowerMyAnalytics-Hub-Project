@@ -107,7 +107,9 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, page?: any, hashtag?: string, fields?: string[] }): Promise<DataResponse> {
-    let {start, end} = dateRange;
+    let start = dateRange.start;
+    const end = dateRange.end;
+
     const token = this.getPageToken(account, config.page_id);
 
     const businessAccountId = token.instagram_business_account ? token.instagram_business_account.id : null;

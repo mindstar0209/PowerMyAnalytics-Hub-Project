@@ -14,7 +14,7 @@ import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import fetch from 'node-fetch';
 import {amazonAdsMetrics} from './amazon.config';
-import {Request} from "express";
+import {Request} from 'express';
 
 export type AmazonAdsType = 'performance_campaigns' | 'campaigns';
 export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, Sponsored Brands, Sponsored Displays

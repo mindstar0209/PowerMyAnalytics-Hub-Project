@@ -16,6 +16,7 @@ import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -170,7 +171,23 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 3000) {
+  async addRunsForever() {
+    const waitTime = 5000;
+    const startTime = Date.now();
+    let maxRunTime = 0;
+    while (true) {
+      const addStart = Date.now();
+      await this.addRunsFromQueue();
+      maxRunTime = Math.max(Date.now() - addStart, maxRunTime);
+      // Run until 1 minute passes roughly
+      if (Date.now() + waitTime + maxRunTime > startTime + 600000) {
+        break;
+      }
+      await wait(waitTime);
+    }
+  }
+
+  async addRunsFromQueue(limit = 2000) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -212,8 +229,7 @@ export class Tasker {
 
 
     let queueQuery: any = this.queueRef;
-    // const runLastTasks = Math.random() < 0.5;
-    const runLastTasks = true;
+    const runLastTasks = Math.random() < 0.5;
     if (runLastTasks) { // 50% of the time
       queueQuery = queueQuery.orderByChild('time');
     }
@@ -275,7 +291,7 @@ export class Tasker {
       }
 
       console.log('Next page, after', lastTaskKey);
-      if(runLastTasks) {
+      if (runLastTasks) {
         queueSnapshot = await this.queueRef.orderByChild('time').startAt(lastTaskTime).limitToFirst(limit).once('value');
       } else {
         queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
@@ -833,7 +849,7 @@ export class Tasker {
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
-      cronRunFromQueue: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(runTasks),
+      cronRunFromQueue: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(() => this.addRunsForever()),
       onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
 
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),

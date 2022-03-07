@@ -18,7 +18,20 @@
         }
       }
     },
+    "emails": {
+      ".read": true,
+      "$group": {
+        "$template": {
+          "$lang": {
+            ".write": true
+          }
+        }
+      }
+    },
     "tasks": {
+      "queue": {
+        ".indexOn": "time"
+      },
       "run": {
         ".indexOn": "startedRunning"
       }

@@ -170,7 +170,7 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 2000) {
+  async addRunsFromQueue(limit = 3000) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -212,7 +212,9 @@ export class Tasker {
 
 
     let queueQuery: any = this.queueRef;
-    if (Math.random() < 0.5) { // 50% of the time
+    // const runLastTasks = Math.random() < 0.5;
+    const runLastTasks = true;
+    if (runLastTasks) { // 50% of the time
       queueQuery = queueQuery.orderByChild('time');
     }
     let queueSnapshot = await queueQuery.limitToFirst(limit).once('value'); // Get up to `limit` tasks
@@ -231,6 +233,7 @@ export class Tasker {
     const promises: Promise<any>[] = [];
 
     let lastTaskKey = '';
+    let lastTaskTime = 0;
 
     while (true) {
       const queue: Dictionary<Task> = queueSnapshot.val();
@@ -252,6 +255,9 @@ export class Tasker {
           management[task.type] = {};
         }
 
+        lastTaskKey = tId;
+        lastTaskTime = Math.max(lastTaskTime, task.time);
+
         if (runner.canRun(task, management[task.type])) {
           runner.localPreRun(task, management[task.type], false);
 
@@ -262,8 +268,6 @@ export class Tasker {
         } else {
           // console.log(Object.keys(tasks).length, 'Can\'t run', tId)
         }
-
-        lastTaskKey = tId;
       }
 
       if (Object.keys(tasks).length > limit * 3 / 4) {
@@ -271,7 +275,11 @@ export class Tasker {
       }
 
       console.log('Next page, after', lastTaskKey);
-      queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
+      if(runLastTasks) {
+        queueSnapshot = await this.queueRef.orderByChild('time').startAt(lastTaskTime).limitToFirst(limit).once('value');
+      } else {
+        queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
+      }
 
       const val = queueSnapshot.val();
       if (Object.keys(val).length <= 1) {
@@ -814,7 +822,7 @@ export class Tasker {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '4GB',
-      maxInstances: 150
+      maxInstances: 200
     };
 
     const runTasks = () => this.addRunsFromQueue();

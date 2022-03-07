@@ -56,6 +56,11 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
             selectedId = organizationIdInvite;
           }
 
+          // Handle Swagger OAuth with route /organizations?response_type=code&client_id=&redirect_uri=https:%2F%2Fapp.swaggerhub.com%2Foauth2_redirect&state=stateValue
+          if (this.route.snapshot.queryParams.response_type && this.route.snapshot.queryParams.redirect_uri) {
+            this.organizationRoute = 'providers';
+          }
+
           this.organizationRoute = this.organizationRoute ? '/' + this.organizationRoute : '';
           this.router.navigate([`organizations/${selectedId}${this.organizationRoute}`], {queryParamsHandling: 'merge'});
         }

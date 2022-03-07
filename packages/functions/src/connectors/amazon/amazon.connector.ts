@@ -61,7 +61,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   dataStudioConfig = {
     appsScriptId: '1oB9eaXnPwmOu8ekAyyZpxv5Tqwc5F7KqhQbVVDzp-B6Svtal5HeU2AWn',
     deploymentId: 'AKfycbx2nYZLvTT2Qg1Kg6h-HMPRbk2ss5n8-rouvMDFxNN7_GLnVbhN8gI',
-    templateId: '57208707-3bce-4376-8420-7d47c25ee815'
+    templateId: 'ce06c8cd-d0db-4ebe-bb21-5943885aab3b' // owner: dev1@powermyanalytics.com
   };
 
   reportTypes: AmazonAdsType[] = ['performance_campaigns', 'campaigns'];

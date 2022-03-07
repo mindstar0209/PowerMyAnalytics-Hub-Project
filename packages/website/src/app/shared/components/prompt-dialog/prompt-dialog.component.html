@@ -3,6 +3,11 @@
 
   <mat-dialog-content>
     <p>{{content}}</p>
+
+    <!-- Support link -->
+    <div *ngIf="url" id="support-link">
+      <a href="{{url}}" target="_blank">{{ t('support.link') }}</a>
+    </div>
   </mat-dialog-content>
 
   <mat-dialog-actions class="align-end">

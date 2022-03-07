@@ -19,6 +19,11 @@ export class HttpErrorsService {
     try {
       if (error.message) {
         message = this.transloco.translate(`api.errors.${error.message}`);
+
+        // Clean error message that has no translation
+        if (message.indexOf('api.errors.') > -1) {
+          message = message.replace('api.errors.', '');
+        }
       }
 
       if (error.entity) {

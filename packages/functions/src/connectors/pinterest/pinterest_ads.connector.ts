@@ -269,7 +269,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
     let req: DataResponse;
     try {
-        req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, {
+      req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, {
         token: reportInfo
       });
     } catch (error) {

@@ -15,11 +15,19 @@ export class PromptDialogComponent {
 
   title: string;
   content: string;
+  url: string;
 
   constructor(private dialogRef: MatDialogRef<PromptDialogComponent>,
               @Inject(MAT_DIALOG_DATA) private data: PromptDialogData) {
     this.title = data.title;
     this.content = data.content;
+
+    // Extract support link from content
+    const indexStart = this.content.indexOf('https://');
+    if (indexStart > -1) {
+      this.url = this.content.substring(indexStart);
+      this.content = this.content.replace(this.url, '').replace(' | ', '');
+    }
   }
 
   close() {

@@ -281,9 +281,6 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     }
 
     const reportStatus = req.data;
-
-    // TODO try again soon error "You have exceeded your rate limit. Try again later."
-
     console.log('reportStatus', reportStatus);
 
     if (reportStatus.report_status === 'FINISHED') {

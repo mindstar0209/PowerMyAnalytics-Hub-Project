@@ -80,7 +80,7 @@ export class FieldsService {
 
     // Now get unselected fields which are compatible with the selected fields
     const fieldsSelectedNames = new Set(fieldsSelected.map(f => f.name));
-    
+
     return fieldsAll.filter(f => {
       // Handle collections:
       // When a user has selected a "collection" field, require that other METRICS share the collection prefix, and require that other DIMENSIONS

@@ -42,7 +42,10 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
   dateRangeInvariant = new Set<PinterestAdsType>(['campaigns', 'ad_groups', 'ads']);
   dateRangeSensitive = {
-    analytics: 185 // date range must be less than 186 days
+    analytics_advertiser: 185, // date range must be less than 186 days
+    analytics_campaigns: 185,
+    analytics_adgroups: 185,
+    analytics: 185
   };
 
   tablesPriority = ['analytics_advertiser', 'analytics_campaigns', 'analytics_adgroups', 'analytics'];

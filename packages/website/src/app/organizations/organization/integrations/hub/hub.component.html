@@ -301,17 +301,27 @@
                 <span class="report-header-text-bold">{{ reportHeaderText }}</span>
                 <span class="report-header-text">{{ reportHeaderTextDateRange }}</span>
               </div>
-                
+              
+              <!-- Export data -->
               <div *ngIf="requestState == 'requestData'" class="flex-row-end flex-row-align-center">
-                <button mat-raised-button *ngIf="requestState == 'requestData'" color="primary" class="button-download" (click)="onExportCSV()">{{ t('download') }}</button>
+                <button mat-raised-button class="button-standard button-download" [matMenuTriggerFor]="menuExport">
+                  <mat-icon class="button-icon">file_download</mat-icon>
+                  {{ t('download') }}
+                </button>
+                <mat-menu #menuExport="matMenu">
+                  <button mat-menu-item (click)="onExport('csv')">{{ t('csv') }}</button>
+                  <button mat-menu-item (click)="onExport('excel')">{{ t('excel') }}</button>
+                </mat-menu>
               </div>
             </div>
 
             <!-- Report data grid --> 
-            <ag-grid-angular #agGrid id="report-container-grid" *ngIf="requestState == 'requestData'" class="ag-theme-alpine"
+            <ag-grid-angular #agGrid id="report-container-grid" *ngIf="requestState == 'requestData'"
+                            class="ag-theme-alpine"
                             [defaultColDef]="agGridCcolumnDefsDefault"
                             [rowData]="agGridRowData"
                             [columnDefs]="agGridColumnDefs"
+                            [gridOptions]="agGridOptions"
                             (gridReady)="onGridReady($event)">
             </ag-grid-angular>
           </div>

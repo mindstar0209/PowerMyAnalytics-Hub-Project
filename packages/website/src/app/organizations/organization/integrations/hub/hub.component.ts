@@ -34,6 +34,7 @@ import { ExportsStateModel } from '@core/store/exports/exports.state';
 import { ExportModel } from '@pma/shared/types/exports';
 import { UpdateExportReportsDeleted, UpdateExportStatus } from '@core/store/exports/exports.actions';
 import { omit } from 'lodash';
+import 'ag-grid-enterprise';
 
 type PageState = 'reportList' | 'reportGroups' | 'reportSummary' | 'reportEdit';
 type RequestState = 'requestNone' | 'requestStarted' | 'requestError' | 'requestData';
@@ -196,6 +197,46 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   agGridColumnDefs = [];
   agGridRowData = [];
+  agGridAllowRowSelection = false;
+
+  agGridOptions = {
+    // General properties
+    pagination: true,
+    rowSelection: 'single',
+
+    // Clipboard properties
+    suppressCopyRowsToClipboard: true, // Required to copy a single cell
+    enableCellTextSelection: false, // When this is set to true, the clipboard service is disabled, meaning Ctrl-C won't copy, but the context menu will copy
+
+    // Charting
+    enableCharts: true,
+    enableRangeSelection: true,
+
+    // Sidebar
+    sideBar: {
+      toolPanels:  ['filters', 'columns'],
+      hiddenByDefault: false,
+      // defaultToolPanel: 'filters', // Panels are closed initially when no value is provided
+      // position: 'right'
+    },
+
+    // Status bar with aggregations
+    statusBar: {
+      statusPanels: [
+        {
+          statusPanel: 'agAggregationComponent',
+          statusPanelParams: {
+            aggFuncs: ['min', 'max', 'avg', 'sum'] // possible values are: 'count', 'sum', 'min', 'max', 'avg'
+          }
+        }
+      ]
+    },
+
+    // Events
+    // onRowClicked: event => console.log('A row was clicked'),
+    // onColumnResized: event => console.log('A column was resized'),
+    // cellClicked: event => console.log('A cell was cliked:', event),
+  };
 
   // Report data
   reportHeaderText = '';
@@ -491,7 +532,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         headerName: this.cleanFieldName(f, true),
         valueFormatter,
         sortable: true,
-        filter: true
+        filter: true,
+        checkboxSelection: this.agGridAllowRowSelection && index === 0
       };
     });
 
@@ -556,14 +598,25 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.gridColumnApi = params.columnApi;
   }
 
-  onExportCSV() {
+  onExport(exportTo: string) {
+    const fileExtension = (exportTo === 'csv') ? '.csv' : '.xlsx';
     const params = {
-      fileName: this.reportCsvName + '.csv',
+      fileName: this.reportCsvName + fileExtension,
       suppressQuotes: false
     };
 
-    // console.log('Export CSV params:', params);
-    this.gridApi.exportDataAsCsv(params);
+    // console.log('Export params:', params);
+    if (exportTo === 'csv') {
+      this.gridApi.exportDataAsCsv(params);
+    } else {
+      this.gridApi.exportDataAsExcel(params);
+    }
+  }
+
+  getSelectedRows(): void {
+    const selectedNodes = this.agGrid.api.getSelectedNodes();
+    const selectedData = selectedNodes.map(node => node.data);
+    console.log('Selected nodes:', selectedData);
   }
 
   // Report list

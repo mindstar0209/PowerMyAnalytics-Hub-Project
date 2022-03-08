@@ -272,6 +272,8 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     });
     const reportStatus = req.data;
 
+    // TODO try again soon error "You have exceeded your rate limit. Try again later."
+
     console.log('reportStatus', reportStatus);
 
     if (reportStatus.report_status === 'FINISHED') {
@@ -313,6 +315,8 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
           datum[f] = datum[f] / 1000000;
         }
       });
+
+      delete datum.ADVERTISER_ID; // must delete because it a duplicate column for the cmk advertiser_id (not case sensitive)
 
       return datum;
     });

@@ -7,19 +7,18 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {pinterestAdsAnalyticsActions, pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsAttributionWindows, pinterestAdsConversionTimeOptions, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
+import {pinterestAdsAnalyticsActions, pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsAnalyticsLevel, pinterestAdsAttributionWindows, pinterestAdsConversionTimeOptions, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
 import * as url from 'url';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
 import fetch from 'node-fetch';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {accountsService} from '../../services';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
-export type PinterestAdsType = 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
+export type PinterestAdsType = 'analytics_advertiser' | 'analytics_campaigns' | 'analytics_adgroups' | 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
 export const pinterestAdsAccountReportTypes: PinterestAdsType[] = ['campaigns', 'ad_groups', 'ads'];
-export const pinterestAdsAttributionReportTypes: PinterestAdsType[] = ['analytics'];
+export const pinterestAdsAttributionReportTypes: PinterestAdsType[] = ['analytics_advertiser', 'analytics_campaigns', 'analytics_adgroups', 'analytics']; // analytics tables only
 
 export interface PinterestAdsReportDataConfig extends ReportDataConfig {
   type: PinterestAdsType;
@@ -46,7 +45,24 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     analytics: 185 // date range must be less than 186 days
   };
 
+  tablesPriority = ['analytics_advertiser', 'analytics_campaigns', 'analytics_adgroups', 'analytics'];
+
   tablesJoin = {
+    analytics_campaigns: {
+      campaigns: {
+        keys: ['CAMPAIGN_ID']
+      }
+    },
+    analytics_adgroups: {
+      ad_groups: {
+        keys: ['AD_GROUP_ID'],
+        extra: {
+          campaigns: {
+            keys: ['CAMPAIGN_ID']
+          }
+        }
+      }
+    },
     analytics: {
       ads: {
         keys: ['PIN_PROMOTION_ID'],
@@ -60,17 +76,6 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
             }
           }
         }
-      },
-      ad_groups: {
-        keys: ['AD_GROUP_ID'],
-        extra: {
-          campaigns: {
-            keys: ['CAMPAIGN_ID']
-          }
-        }
-      },
-      campaigns: {
-        keys: ['CAMPAIGN_ID']
       }
     },
     ads: {
@@ -127,7 +132,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
       schema.push(
         {
           name: `${f}_COST_PER_ACTION`,
-          tables: ['analytics'],
+          tables: pinterestAdsAttributionReportTypes,
           label: 'Cost per ' + readableName(f),
           description: 'Cost per ' + readableName(f),
           dataType: 'NUMBER',
@@ -146,7 +151,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
       schema.push(
         {
           name: `${f}_ROAS`,
-          tables: ['analytics'],
+          tables: pinterestAdsAttributionReportTypes,
           label: `${readableName(f)} ROAS`,
           description: `The Total ${readableName(f)} ROAS, determined by Total ${readableName(f)} Value divided by Spend.`,
           dataType: 'NUMBER',
@@ -258,16 +263,6 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     };
   }
 
-  // Level priority by order in this dictionary
-  requestLevel(fields: string[]): string {
-    const level: Dictionary<string[]> = pinterestAdsAnalyticsDimensions;
-    const subsetTypes: Dictionary<string[]> = {};
-
-    Object.entries(level).forEach(([level, f]) => subsetTypes[level] = subsetFields(f, fields));
-    const allFields: Set<string> = new Set(flatArrayList(Object.values(subsetTypes)));
-    return Object.keys(level).filter(l => subsetTypes[l].length === allFields.size)[0];
-  }
-
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
     const req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, {
       token: reportInfo
@@ -373,13 +368,15 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
         }
 
         return new DataResponse(res, req.extras);
+      case 'analytics_advertiser':
+      case 'analytics_campaigns':
+      case 'analytics_adgroups':
       case 'analytics':
-        const fields = subsetFields(pinterestAdsAnalyticsFields.concat(pinterestAdsAnalyticsCurrencyFields), config.fields);
+        const fields = subsetFields(pinterestAdsAnalyticsDimensions[config.type].concat(pinterestAdsAnalyticsFields).concat(pinterestAdsAnalyticsCurrencyFields), config.fields);
 
-        let granularity = 'DAY', level = 'PIN_PROMOTION';
+        let granularity = 'DAY';
         if (config.fields) {
           granularity = !(config.fields.includes(this.dateColumn)) ? 'TOTAL' : 'DAY';
-          level = this.requestLevel(config.fields);
         }
 
         // extract windows
@@ -387,7 +384,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
 
         const body: Dictionary = {
           granularity,
-          level,
+          level: pinterestAdsAnalyticsLevel[config.type],
           click_window_days: `DAYS_${click}`,
           engagement_window_days: `DAYS_${engage}`,
           view_window_days: `DAYS_${view}`,

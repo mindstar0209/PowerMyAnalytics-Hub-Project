@@ -4,7 +4,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {Request} from 'express';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import {BadRequestError, ServerError} from '../../utils/errors/errors';
+import {BadRequestError, ServerError, TooManyRequestsError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {pinterestAdsAnalyticsActions, pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsAnalyticsLevel, pinterestAdsAttributionWindows, pinterestAdsConversionTimeOptions, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
@@ -267,9 +267,19 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
   }
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
-    const req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, {
-      token: reportInfo
-    });
+    let req: DataResponse;
+    try {
+        req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, {
+        token: reportInfo
+      });
+    } catch (error) {
+      console.error(error);
+      if (error instanceof TooManyRequestsError) {
+        return false;
+      }
+      throw error;
+    }
+
     const reportStatus = req.data;
 
     // TODO try again soon error "You have exceeded your rate limit. Try again later."

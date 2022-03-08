@@ -26,9 +26,9 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       name: 'walmartInstructions',
       displayName: 'Create API Key for Power My Analytics as your Solution Provider',
       options: [
-        {label: 'Follow this manual in order to create your Client ID and Client Secret', value: 'https://developer.walmart.com/doc/us/mp/us-mp-authorize/'},
+        {label: 'Add Power My Analytics as a Solution Provider in your Walmart Developer Portal to create a Client ID and Client Secret.', value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-walmart'},
         {
-          label: 'Enable read access permission for Reports, Orders, Returns and Shipping.',
+          label: 'Power My Analytics requires view_only access for Reports, Orders, Returns, and Shipping.',
           value: ''
         }
       ]

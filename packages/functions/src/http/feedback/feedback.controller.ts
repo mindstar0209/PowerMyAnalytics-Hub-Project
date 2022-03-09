@@ -33,7 +33,7 @@ export class FeedbackController {
         '<br/><br/>' + req.body.bugId,
       'cf': {
         'Custom ID': req.body.bugId,
-        "cf_data_destination" : req.body.platform, // 'Google Sheets' or 'Microsoft Excel'
+        'cf_data_destination' : req.body.platform, // 'Google Sheets' or 'Microsoft Excel'
       }
     };
 

@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.39'; // PRODUCTION
+  version = '1.1.40'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -1209,14 +1209,22 @@ export class AppComponent implements OnInit, AfterViewInit {
     const reportList = await this.reportsService.getReportsList('');
     const configData = JSON.stringify(reportList);
 
+    const platform = this.getPlatformSimplified();
+    let platformTicket = 'sheets';
+    switch (platform) {
+      case 'sheets': platformTicket = 'Google Sheets'; break;
+      case 'excel': platformTicket = 'Microsoft Excel'; break;
+      case 'hub': platformTicket = 'Data Explorer'; break;
+    }
+    
     const ticketData = {
-      platform: this.getPlatformSimplified(),
-      category: 'Addin',
+      platform: platformTicket,
+      category: 'Technical',
       channel: 'Addin',
       subject: this.bugForm.controls.bugSubject.value,
       description: this.bugForm.controls.bugDescription.value,
       config: configData,
-      bugId: this.pmaService.apiKey,  // Include apiKey as bugId
+      bugId: this.pmaService.apiKey,  // Include apiKey
       linkSpreadsheet: documentUrl
     };
 

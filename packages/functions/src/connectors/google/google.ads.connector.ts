@@ -788,7 +788,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
-            date: start,
+            date: (datum.segments && datum.segments.date) || null,
             month: toShortISO(start, 'month').replace('-', ''),
 
             city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,

@@ -231,7 +231,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               order_gross_amount: grossSales,
               order_net_amount: netSales,
               subtotalLineItemsQuantity: subtotalLineItemsQuantity,
-              isOrder: 1
+              orders: 1
             },
             orders_dimensions: {
               date: date,
@@ -255,7 +255,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               order_refunded_amount: -refundNetSales,
               order_gross_amount: 0,
               order_net_amount: -refundNetSales,
-              isOrder: 0
+              orders: 0
             }
           });
 

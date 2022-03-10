@@ -34,9 +34,9 @@
       "orders",
       "orders_dimensions"
     ],
-    "label": "Number Of Orders",
+    "label": "Orders",
     "description": "The number of orders.",
-    "formula": "COUNT_DISTINCT(order_id)",
+    "formula": "SUM(orders)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

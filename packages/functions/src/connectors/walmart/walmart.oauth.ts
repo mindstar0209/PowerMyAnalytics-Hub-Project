@@ -98,9 +98,9 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
 
     const authorization = base64encode(code.clientId + ':' + code.clientSecret);
     const headers = {
-      'authorization': 'Basic ' + authorization,
-      'content-type': 'application/x-www-form-urlencoded',
-      'accept': 'application/json',
+      'Authorization': 'Basic ' + authorization,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Accept': 'application/json',
       'WM_SVC.NAME': 'Walmart Marketplace',
       'WM_QOS.CORRELATION_ID': uuid(),
       'WM_SVC.VERSION': '1.0.0',
@@ -118,6 +118,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     const token = await res.json();
 
     if ('error' in token) {
+      console.error(token);
       if (Array.isArray(token.error)) {
         throw new Error(token.error[0].code + ' - ' + token.error[0].description);
       } else {

@@ -531,7 +531,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     if (task.auxiliary && 'async' in task.auxiliary) {
-      if (task.time + this.asyncPollingWait >= Date.now()) {
+      const waitTime = this.asyncPollingWait * Math.pow(2, task.tries || 0);
+      if (task.time + waitTime >= Date.now()) {
         return false;
       }
     }
@@ -1094,7 +1095,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const opts: functions.RuntimeOptions = {
       ...runTimeOpts,
       timeoutSeconds: 60,
-      memory: '1GB',
+      memory: '2GB',
     };
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp());

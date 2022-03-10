@@ -37,7 +37,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     ['']
   ];
 
-  isDebug = true; // PRODUCTION: Set to false
+  isDebug = false; // PRODUCTION: Set to false
 
   constructor(public pmaService: PMAService) {
     super();

@@ -59,6 +59,7 @@ export class FiltersComponent {
     {name: 'Equal to', value: 'equal'},
     {name: 'Starts with', value: 'startsWith'},
     {name: 'Contains', value: 'contains'},
+    {name: 'Is whitespace (blank)', value: 'isWhiteSpace'},
     {name: 'Regex (case-insensitive)', value: 'regexMatch'},
     {name: 'Regex (case-sensitive)', value: 'regexMatchSensitive'},
     {name: 'In comma-separated list', value: 'in'}
@@ -311,16 +312,25 @@ export class FiltersComponent {
     this.form.get('filterComparisonOperator').setValue(this.conditionEditing.operator);
     this.form.controls.filterComparisonOperator.enable();
 
-    // Enable appropriate comparison value control (and clear its value)
+    // Enable appropriate comparison value control
+    this.enableFormFieldComparisonValue();
 
+    // Clear comparison value
+    if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
+      this.form.get('filterComparisonValueDate').setValue(undefined);
+    } else {
+      this.form.get('filterComparisonValue').setValue(undefined);
+    }
+  }
+
+  enableFormFieldComparisonValue() {
+    // Enable appropriate comparison value control
     if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
       this.form.controls.filterComparisonValue.disable();
       this.form.controls.filterComparisonValueDate.disable(); // Disable to prevent input except through date-picker. It is validated manually.
-      this.form.get('filterComparisonValueDate').setValue(undefined);
     } else {
       this.form.controls.filterComparisonValueDate.disable();
       this.form.controls.filterComparisonValue.enable();
-      this.form.get('filterComparisonValue').setValue(undefined);
     }
   }
 
@@ -337,6 +347,16 @@ export class FiltersComponent {
 
   setOperator(operator) {
     this.conditionEditing.operator = operator;
+
+    // Enable appropriate comparison value control
+    this.enableFormFieldComparisonValue();
+
+    // There is no comparison value for the operator 'isWhiteSpace'
+    if (this.conditionEditing.operator === 'isWhiteSpace') {
+      this.form.controls.filterComparisonValue.disable();
+      this.form.controls.filterComparisonValueDate.disable();
+      this.form.get('filterComparisonValue').setValue(' '); // A value is required
+    }
   }
 
   saveFilter() {
@@ -495,14 +515,14 @@ export class FiltersComponent {
       filterComparisonValueDate: {value: conditionValue, disabled: false}
     });
 
-    // Disable one of the comparison value controls
+    // Enable appropriate comparison value control
+    this.enableFormFieldComparisonValue();
 
-    if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
+    // There is no comparison value for operator 'isWhiteSpace'
+    if (this.conditionEditing.operator === 'isWhiteSpace') {
       this.form.controls.filterComparisonValue.disable();
-      this.form.controls.filterComparisonValueDate.disable(); // Disable to prevent input except through date-picker. It is validated manually.
-    } else {
       this.form.controls.filterComparisonValueDate.disable();
-      this.form.controls.filterComparisonValue.enable();
+      this.form.get('filterComparisonValue').setValue(' '); // A value is required
     }
 
     this.isEditing = true;

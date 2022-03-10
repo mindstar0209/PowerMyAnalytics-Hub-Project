@@ -4184,8 +4184,9 @@ __metadata:
     "@types/jasmine": ~3.6.0
     "@types/node": ^12.11.1
     "@types/office-js": ^1.0.221
-    ag-grid-angular: ^25.3.0
-    ag-grid-community: ^25.3.0
+    ag-grid-angular: ^27.0.0
+    ag-grid-community: 27.0.0
+    ag-grid-enterprise: 27.0.0
     codelyzer: ^6.0.0
     core-js: ^3.8.1
     firebase: ^8.2.1
@@ -5696,23 +5697,30 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ag-grid-angular@npm:^25.3.0":
-  version: 25.3.0
-  resolution: "ag-grid-angular@npm:25.3.0"
+"ag-grid-angular@npm:^27.0.0":
+  version: 27.0.0
+  resolution: "ag-grid-angular@npm:27.0.0"
   dependencies:
     tslib: ^1.10.0
   peerDependencies:
     "@angular/common": ">= 8.0.0"
     "@angular/core": ">= 8.0.0"
-    ag-grid-community: ~25.3.0
-  checksum: 19e9254573e1417975c709c610b6f5bab02a82823478345103a96384cc24cabf4bc10895338cc05f5d409f284b12c2e0765ea048cae33b09a89a02be8150f162
+    ag-grid-community: ~27.0.0
+  checksum: 5da9390387e3002934432bdff37a3259b2c4beef5a5e66719d8be9ae3a08689378c68dd858a80719f20ea5f46f998854658d0b680ee6563a814a0455e3b440ae
   languageName: node
   linkType: hard
 
-"ag-grid-community@npm:^25.3.0":
-  version: 25.3.0
-  resolution: "ag-grid-community@npm:25.3.0"
-  checksum: 9e7c60ab1c14b0964c5e10a0a5492a2c0ef90062778c1ffc8aecf9b4d68c434684e643765c81352e66c898fec5a12cc76eae7a0c5401c90a6ef39e2f2cc554b0
+"ag-grid-community@npm:27.0.0":
+  version: 27.0.0
+  resolution: "ag-grid-community@npm:27.0.0"
+  checksum: e54fe9ccc78bd195a1954ec6be198aca4dffdc324ffb7ec7e2ff3444a4accbf3421507a4e31e067c885e21b92b2054bad96f3e08432c3fdb891a7ac396c1d222
+  languageName: node
+  linkType: hard
+
+"ag-grid-enterprise@npm:27.0.0":
+  version: 27.0.0
+  resolution: "ag-grid-enterprise@npm:27.0.0"
+  checksum: 3ea9619397d60ea5ad1c9f28b31f94f206e21e6e9a7e435620f027cdcbf66dd28bf425623b4564a92a676b585187211af002f982981e452398a7b027e163c953
   languageName: node
   linkType: hard
 

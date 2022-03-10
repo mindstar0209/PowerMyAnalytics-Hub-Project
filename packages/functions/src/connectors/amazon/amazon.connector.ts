@@ -61,7 +61,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   dataStudioConfig = {
     appsScriptId: '1oB9eaXnPwmOu8ekAyyZpxv5Tqwc5F7KqhQbVVDzp-B6Svtal5HeU2AWn',
     deploymentId: 'AKfycbx2nYZLvTT2Qg1Kg6h-HMPRbk2ss5n8-rouvMDFxNN7_GLnVbhN8gI',
-    templateId: 'ca1907b3-79af-4a81-8e19-ce1ef43a82b6' // TODO
+    templateId: 'ce06c8cd-d0db-4ebe-bb21-5943885aab3b' // owner: dev1@powermyanalytics.com
   };
 
   reportTypes: AmazonAdsType[] = ['performance_campaigns', 'campaigns'];
@@ -102,7 +102,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     // Amazon Ads reporting support only seller and vendor accounts (for example, type agency is not allowed)
     return adAccounts.filter((a: any) => a.accountInfo.type === 'seller' || a.accountInfo.type === 'vendor').map((account: any) => {
       return {
-        id: account.profileId,
+        id: String(account.profileId),
         name: account.accountInfo.name,
         currency: account.currencyCode,
         marketplaceId: account.accountInfo.marketplaceStringId,

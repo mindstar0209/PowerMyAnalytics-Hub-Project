@@ -58,6 +58,7 @@
   "app.backfill-menu.alertSuccess": "Backfill initiated successfully. It can take a few minutes until you see the new data.",
   "app.dialogs.prompt.titles.error": "Error!",
   "app.dialogs.prompt.titles.information": "Information",
+  "app.dialogs.prompt.support.link": "Click here for more information",
   "app.dialogs.prompt.actions.ok": "Ok",
   "app.dialogs.confirm.title": "Are you sure?",
   "app.dialogs.confirm.content": "Are you sure you're willing to do this action?",
@@ -596,7 +597,9 @@
     "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
     "no-connections": "Before you can build reports you must connect at least one account from the Data Sources page to import from.",
     "loading": "Loading report ...",
-    "download": "Download CSV",
+    "download": "Export",
+    "csv": "CSV",
+    "excel": "Excel",
 
     "headerReportList": "Reports",
     "headerReportGroups": "Report Groups",

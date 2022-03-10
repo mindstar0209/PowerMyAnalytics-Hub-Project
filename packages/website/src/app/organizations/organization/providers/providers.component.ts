@@ -58,7 +58,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     combineLatest([this.organization$, this.providersState$]).pipe(
       filter(all => all.every(Boolean)),
       tap(([organization, providers]) => {
-        console.log('Providers:', providers);
+        // console.log('Providers:', providers);
 
         // Get count of accounts per provider
         this.accountsCounter = {};

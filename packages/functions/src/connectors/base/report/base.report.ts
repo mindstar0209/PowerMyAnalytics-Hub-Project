@@ -36,7 +36,7 @@ export interface ReportRequestParams {
 
 export interface ReportFilterCondition {
   field: string;
-  operator: 'equal' | 'startsWith' | 'contains' | 'regexMatch' | 'regexMatchSensitive' | 'in' | 'exclude' | '=' | '>' | '>=' | '<' | '<=';
+  operator: 'equal' | 'startsWith' | 'contains' | 'isWhiteSpace' | 'regexMatch' | 'regexMatchSensitive' | 'in' | 'exclude' | '=' | '>' | '>=' | '<' | '<=';
   value: any;
 }
 

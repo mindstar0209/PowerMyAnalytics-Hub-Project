@@ -180,14 +180,16 @@ export class Tasker {
       await this.addRunsFromQueue();
       maxRunTime = Math.max(Date.now() - addStart, maxRunTime);
       // Run until 1 minute passes roughly
-      if (Date.now() + waitTime + maxRunTime > startTime + 600000) {
+      if (Date.now() + waitTime + maxRunTime > startTime + 60000) {
         break;
       }
       await wait(waitTime);
     }
+
+    return;
   }
 
-  async addRunsFromQueue(limit = 2000) {
+  async addRunsFromQueue(limit = 1500) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -204,7 +206,7 @@ export class Tasker {
     const runSnapshot = await this.runRef.once('value');
     if (runSnapshot.exists()) {
       const runTasks: Task[] = Object.values(runSnapshot.val());
-      if (runTasks.length >= limit) {
+      if (runTasks.length >= limit) { // TODO create a counter outside of downloading the list over and over
         console.log('Not adding from queue, run has enough tasks');
         return this.lock.unlock();
       }
@@ -230,6 +232,7 @@ export class Tasker {
 
     let queueQuery: any = this.queueRef;
     const runLastTasks = Math.random() < 0.5;
+    console.log('runLastTasks', runLastTasks);
     if (runLastTasks) { // 50% of the time
       queueQuery = queueQuery.orderByChild('time');
     }
@@ -331,7 +334,8 @@ export class Tasker {
   }
 
   async addRunsFromFailed(resetFailed = false, type?: string) {
-    const failedSnapshot = await this.failedRef.once('value');
+    console.log('addRunsFromFailed');
+    const failedSnapshot = await this.failedRef.orderByChild('failed').endBefore(3).once('value');
     if (!failedSnapshot.exists()) {
       return Promise.resolve();
     }
@@ -838,7 +842,13 @@ export class Tasker {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '4GB',
-      maxInstances: 200
+      maxInstances: 150
+    };
+
+    const runFromQueueOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 60,
+      memory: '4GB',
+      maxInstances: 1
     };
 
     const runTasks = () => this.addRunsFromQueue();
@@ -849,7 +859,7 @@ export class Tasker {
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
-      cronRunFromQueue: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(() => this.addRunsForever()),
+      cronRunFromQueue: functions.runWith(runFromQueueOpts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(() => this.addRunsForever()),
       onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
 
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),

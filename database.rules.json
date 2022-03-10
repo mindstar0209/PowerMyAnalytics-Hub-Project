@@ -32,6 +32,9 @@
       "queue": {
         ".indexOn": "time"
       },
+      "failed": {
+        ".indexOn": "failed"
+      },
       "run": {
         ".indexOn": "startedRunning"
       }

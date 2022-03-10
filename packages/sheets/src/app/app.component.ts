@@ -1220,7 +1220,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     const ticketData = {
       platform: platformTicket,
       category: 'Technical',
-      channel: 'Addin',
+      channel: 'Web',
       subject: this.bugForm.controls.bugSubject.value,
       description: this.bugForm.controls.bugDescription.value,
       config: configData,

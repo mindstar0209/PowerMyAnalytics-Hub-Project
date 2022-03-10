@@ -19,8 +19,8 @@ export class FeedbackController {
     const ticketData = {
       'classification': 'Problem',
       'status': 'Open',
-      'channel': req.body.channel, // Addin
-      'category': req.body.category, // Technical
+      'channel': 'Web', // req.body.channel
+      'category': 'Technical', // req.body.category
       'subCategory': '-None-',
       'departmentId': departmentID,
       'assigneeId': agentID,

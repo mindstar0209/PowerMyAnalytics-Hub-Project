@@ -12,6 +12,7 @@ const {BigQuery} = require('@google-cloud/bigquery');
 
 export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, GoogleOAuthProvider> {
   title = 'Google BigQuery';
+  supportLink = ' | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-export-to-bigquery-or-ftp';
 
   useRestAPI = true; // Use REST API or Node client library
   client = new GoogleAPIClient(googleAuthenticationConfig.api.bigQuery.main);
@@ -25,7 +26,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     try {
       res = await this.client.request('projects', account.token);
     } catch(e) {
-      throw new Error('Failed to fetch Google Cloud projects for account ' + account.name);
+      throw new Error('Failed to fetch Google Cloud projects for account ' + account.name + this.supportLink);
     }
 
     return res.projects || [];
@@ -36,7 +37,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     try {
       res = await this.client.request(`projects/${projectId}/datasets`, account.token);
     } catch(e) {
-      throw new Error('Failed to fetch BigQuery datasets for projects ' + projectId);
+      throw new Error('Failed to fetch BigQuery datasets for projects ' + projectId + this.supportLink);
     }
 
     return res.datasets || [];
@@ -58,7 +59,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   async verifyProject(projectId: string, account: GoogleAccount): Promise<void> {
     const projects = await this.getProjects(account);
     if (!projects.find(p => p.id === projectId)) {
-      throw new Error('Account does not have access to BigQuery project ' + projectId);
+      throw new Error('Account does not have access to BigQuery project ' + projectId + this.supportLink);
     }
   }
 
@@ -66,7 +67,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const datasets = await this.getDatasets(projectId, account);
     const datasetTarget = [projectId, datasetId].join(':');
     if (!datasets.find(d => d.id === datasetTarget)) {
-      throw new Error('Account does not have access to BigQuery dataset ' + datasetTarget);
+      throw new Error('Account does not have access to BigQuery dataset ' + datasetTarget + this.supportLink);
     }
   }
 

@@ -6,7 +6,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {AuthorizationError} from '../../utils/errors/errors';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {constantcontactAuthenticationConfig, ConstantContactAuthenticationConfig} from './constantcontact.config';
-import * as express from "express";
+import * as express from 'express';
 
 export interface ConstantContactAccount extends ProviderAccountDocument {
   timezone: string;

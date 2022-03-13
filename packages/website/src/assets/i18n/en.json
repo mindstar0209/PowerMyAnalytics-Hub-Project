@@ -597,7 +597,9 @@
     "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
     "no-connections": "Before you can build reports you must connect at least one account from the Data Sources page to import from.",
     "loading": "Loading report ...",
-    "download": "Download CSV",
+    "download": "Export",
+    "csv": "CSV",
+    "excel": "Excel",
 
     "headerReportList": "Reports",
     "headerReportGroups": "Report Groups",

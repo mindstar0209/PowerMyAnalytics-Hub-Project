@@ -53,6 +53,10 @@ export function applyFilters(data: any[], filters: any, isDimensions: boolean): 
         case 'contains':
           return (rowConditionValue as string).toLowerCase().includes(condition.value.toLowerCase());
 
+        case 'isWhiteSpace':
+          regex = new RegExp('^\\s*$');
+          return (rowConditionValue as string).match(regex);
+
         case 'regexMatch':
           regex = new RegExp((condition.value as string), 'i');
           return (rowConditionValue as string).match(regex);

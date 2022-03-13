@@ -19,9 +19,9 @@ export class FeedbackController {
     const ticketData = {
       'classification': 'Problem',
       'status': 'Open',
-      'channel': req.body.channel, // Addin
-      'category': req.body.category, // Addin
-      'subCategory': req.body.platform, // 'Sheets' or 'Excel'
+      'channel': 'Web', // req.body.channel
+      'category': 'Technical', // req.body.category
+      'subCategory': '-None-',
       'departmentId': departmentID,
       'assigneeId': agentID,
       'email': req.userSnapshot.get('email'),
@@ -32,7 +32,8 @@ export class FeedbackController {
         '<br/><br/>' + req.body.config +
         '<br/><br/>' + req.body.bugId,
       'cf': {
-        'Custom ID': req.body.bugId
+        'Custom ID': req.body.bugId,
+        'cf_data_destination' : req.body.platform, // 'Google Sheets' or 'Microsoft Excel'
       }
     };
 

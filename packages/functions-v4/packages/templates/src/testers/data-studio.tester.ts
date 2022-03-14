@@ -73,13 +73,14 @@ export class DataStudioTemplateTester extends TemplateTester {
     }
 
     const path = `screenshots/${task.refId}/${pageIndex}. ${pageName}.png`;
-    await this.uploadScreenshot(page, path);
+    const bbox = await this.getReportBBOX(page, pageIndex, template);
+    await this.uploadScreenshot(page, path, bbox);
     await page.close();
 
     return [];
   }
 
-  async getReportBBOX(page: Page) {
+  async getReportBBOX(page: Page, pageIndex: number, template: Template) {
     const mainEl = await page.$('lego-report') as ElementHandle;
     const bbox = await mainEl.boundingBox() as BoundingBox;
     const viewport = page.viewport() as Viewport;

@@ -3,6 +3,7 @@ import {admin} from '@pma-functions/core/src/firebase';
 import {v4 as uuid} from 'uuid';
 import {TemplateTester} from './testers/base.tester';
 import {DataStudioTemplateTester} from './testers/data-studio.tester';
+import {GoogleSheetsTemplateTester} from './testers/google-sheets.tester';
 import firebase from 'firebase/compat';
 import {Template} from '@pma/shared/types/template/template.interface';
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
@@ -12,7 +13,8 @@ export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
 
   static testers: TemplateTester[] = [
-    new DataStudioTemplateTester()
+    new DataStudioTemplateTester(),
+    new GoogleSheetsTemplateTester()
   ];
 
   constructor(rtdb: FirebaseDatabase) {

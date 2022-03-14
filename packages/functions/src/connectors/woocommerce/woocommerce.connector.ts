@@ -32,7 +32,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   dateRangeInvariant = new Set<WooCommerceType>(['inventory']);
   dateRangeExclusive = new Set<WooCommerceType>(['orders_line_items', 'orders', 'orders_dimensions', 'line_items']);
 
-  tablesPriority: WooCommerceType[] = ['orders', 'orders_dimensions'];
+  tablesPriority: WooCommerceType[] = ['orders'];
 
   tablesJoin = {
     orders: {
@@ -132,7 +132,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
         report.orders_dimensions = res.map((datum: any) => {
           const orderDimensionsData: any = pick(datum, [
-            'order_key', 'created_via', 'currency', 'status', 'date_created', 'date_modified', 'customer_id',
+            'date_created', 'date_modified', 'order_key', 'created_via', 'currency', 'status', 'customer_id',
             'customer_ip_address', 'customer_user_agent', 'payment_method_title', 'date_paid', 'date_completed'
           ]);
 

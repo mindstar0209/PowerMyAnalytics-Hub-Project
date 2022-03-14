@@ -8,7 +8,7 @@ import {ReportFilters} from '../base/report/base.report';
 import {wooCommerceOrderStatuses} from './woocommerce.config';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
-type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'customers' | 'inventory';
+type WooCommerceType = 'orders_line_items' | 'orders' | 'orders_dimensions' | 'line_items' | 'customers' | 'inventory';
 
 export interface WooCommerceReportDataConfig extends ReportDataConfig {
   type: WooCommerceType;
@@ -25,23 +25,33 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   };
 
   childTables = {
-    orders_line_items: ['orders', 'line_items']
+    orders_line_items: ['orders', 'orders_dimensions', 'line_items']
   };
 
   dateRangeSensitive = {customers: Infinity};
   dateRangeInvariant = new Set<WooCommerceType>(['inventory']);
-  dateRangeExclusive = new Set<WooCommerceType>(['orders_line_items', 'orders', 'line_items']);
+  dateRangeExclusive = new Set<WooCommerceType>(['orders_line_items', 'orders', 'orders_dimensions', 'line_items']);
 
   tablesPriority: WooCommerceType[] = ['orders'];
 
   tablesJoin = {
     orders: {
+      orders_dimensions: {
+        keys: ['order_id'],
+        extra: {
+          customers: {
+            keys: ['customer_id', 'siteId']
+          }
+        }
+      }
+    },
+    orders_dimensions: {
       customers: {
-        keys: ['customer_id', 'siteId']
+        keys: ['customer_id', 'siteId'],
       }
     },
     line_items: {
-      orders: {
+      orders_dimensions: {
         keys: ['order_id', 'siteId'],
         extra: {
           customers: {
@@ -61,7 +71,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     templateId: '48dee510-2b5f-4a45-b361-a6c3bbeef13b'
   };
 
-  reportTypes: WooCommerceType[] = ['orders_line_items', 'orders', 'line_items', 'customers', 'inventory'];
+  reportTypes: WooCommerceType[] = ['orders_line_items', 'orders', 'orders_dimensions', 'line_items', 'customers', 'inventory'];
 
   constructor() {
     super('woocommerce', new WooCommerceOAuthProvider());
@@ -94,8 +104,9 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     }
 
     switch (config.type) {
-      case 'orders_line_items':
+      case 'orders_line_items': // complex report of orders, orders_dimensions, line_items
       case 'orders':
+      case 'orders_dimensions':
       case 'line_items':
         req = await this.provider.request('orders', account.token, {
           after: dateRange.start.toISOString(),
@@ -107,10 +118,8 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         report = {};
         report.orders = res.map((datum: any) => {
           const orderData: any = pick(datum, [
-            'order_key', 'created_via', 'currency', 'status', 'date_created', 'date_modified', 'discount_total',
-            'discount_tax', 'shipping_total', 'shipping_tax', 'cart_tax', 'total', 'total_tax', 'prices_include_tax',
-            'customer_id', 'customer_ip_address', 'customer_user_agent', 'payment_method_title',
-            'date_paid', 'date_completed'
+            'date_created', 'discount_total', 'discount_tax', 'shipping_total', 'shipping_tax', 'cart_tax', 'total',
+            'total_tax', 'prices_include_tax'
           ]);
 
           orderData.date = datum.date_created;
@@ -118,8 +127,20 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
           orderData.total_refunds = datum.refunds.map((r: any) => r.total).reduce((a: string, b: string) => Number(a) + Number(b), 0);
 
+          return orderData;
+        });
+
+        report.orders_dimensions = res.map((datum: any) => {
+          const orderDimensionsData: any = pick(datum, [
+            'date_created', 'date_modified', 'order_key', 'created_via', 'currency', 'status', 'customer_id',
+            'customer_ip_address', 'customer_user_agent', 'payment_method_title', 'date_paid', 'date_completed'
+          ]);
+
+          orderDimensionsData.date = datum.date_created;
+          orderDimensionsData.order_id = datum.id;
+
           if (datum.billing) {
-            orderData.billing = {
+            orderDimensionsData.billing = {
               first_name: datum.billing.first_name,
               last_name: datum.billing.last_name,
               company: datum.billing.company,
@@ -135,11 +156,11 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           }
 
           if (datum.shipping_lines.length > 0) {
-            orderData.shipping_method = datum.shipping_lines[0].method_title;
+            orderDimensionsData.shipping_method = datum.shipping_lines[0].method_title;
           }
 
           if (datum.shipping) {
-            orderData.shipping = {
+            orderDimensionsData.shipping = {
               first_name: datum.shipping.first_name,
               last_name: datum.shipping.last_name,
               company: datum.shipping.company,
@@ -154,13 +175,13 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
           const numberOfCoupons = datum.coupon_lines.length;
           if (numberOfCoupons > 0) {
-            orderData.coupon = datum.coupon_lines.map((coupon: any) => coupon.code).join(', ');
-            orderData.number_of_coupons = numberOfCoupons;
+            orderDimensionsData.coupon = datum.coupon_lines.map((coupon: any) => coupon.code).join(', ');
+            orderDimensionsData.number_of_coupons = numberOfCoupons;
           }
 
-          orderData.ordered_by = datum.customer_id ? 'Customer' : 'Guest';
+          orderDimensionsData.ordered_by = datum.customer_id ? 'Customer' : 'Guest';
 
-          return orderData;
+          return orderDimensionsData;
         });
 
         report.line_items = res.map((order: any) => {

@@ -17,6 +17,7 @@ import {GoogleAnalyticsImportModel} from '@pma/shared/types/import';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {cloneDeep} from 'lodash';
+import {patch} from '@ngxs/store/operators';
 
 export interface GoogleAnalyticsImportStateModel {
   settingsForm: {
@@ -215,56 +216,72 @@ export class GoogleAnalyticsState implements NgxsOnInit {
     );
   }
 
-
   @Action(FetchGADataSources)
-  fetchGADataSources({patchState, getState, dispatch}: StateContext<GoogleAnalyticsStateModel>, {gaAccountId, gaWebPropertyId}: FetchGADataSources) {
+  fetchGADataSources(ctx: StateContext<GoogleAnalyticsStateModel>, {gaAccountId, gaWebPropertyId}: FetchGADataSources) {
     const patchDataSources = (gaDataSources) => {
       if (gaDataSources) {
         gaDataSources = gaDataSources.filter(source => source.type === 'COST');
       }
-      patchState({import: {...getState().import, gaDataSources}});
+      ctx.setState(
+        patch({
+          import: patch({gaDataSources})
+        })
+      );
     };
 
     patchDataSources(initialImport.gaDataSources);
 
-    const accountId = getState().import.settingsForm.model.account;
+    const accountId = ctx.getState().import.settingsForm.model.account;
     return this.organization$.pipe(
       filter(Boolean),
       first(),
       switchMap((organization: OrganizationModel) => this.gaService.getDataSources(organization.id, accountId, gaAccountId, gaWebPropertyId)),
       tap((gaDataSources: GADataSource[]) => patchDataSources(gaDataSources)),
-      catchError(e => dispatch(new DisplayError(this.httpErrorsService.translateError(e))))
+      catchError(e => ctx.dispatch(new DisplayError(this.httpErrorsService.translateError(e))))
     );
   }
 
   @Action(FetchGAProfiles)
-  fetchGAProfiles({patchState, getState, dispatch}: StateContext<GoogleAnalyticsStateModel>, {gaAccountId, gaWebPropertyId}: FetchGAProfiles) {
-    const patchProfiles = (gaProfiles) => patchState({
-      import: {
-        ...getState().import,
-        gaProfiles,
-        gaFilteredProfiles: initialImport.gaFilteredProfiles
-      }
-    });
+  fetchGAProfiles(ctx: StateContext<GoogleAnalyticsStateModel>, {gaAccountId, gaWebPropertyId}: FetchGAProfiles) {
+    const patchProfiles = (gaProfiles) => {
+      ctx.setState(
+        patch({
+          import: patch({
+            gaProfiles,
+            gaFilteredProfiles: initialImport.gaFilteredProfiles
+          })
+        })
+      );
+    };
 
     patchProfiles(initialImport.gaProfiles);
 
-    const accountId = getState().import.settingsForm.model.account;
+    const accountId = ctx.getState().import.settingsForm.model.account;
     return this.organization$.pipe(
       filter(Boolean),
       first(),
       switchMap((organization: OrganizationModel) => this.gaService.getProfiles(organization.id, accountId, gaAccountId, gaWebPropertyId)),
       tap((gaProfiles: GAProfile[]) => patchProfiles(gaProfiles)),
-      catchError(e => dispatch(new DisplayError(this.httpErrorsService.translateError(e))))
+      catchError(e => ctx.dispatch(new DisplayError(this.httpErrorsService.translateError(e))))
     );
   }
 
   @Action(FetchGAProperties)
-  fetchGAAccountProperties({patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {gaAccountId}: FetchGAProperties) {
-    const patchProperties = (gaProperties) => patchState({import: {...getState().import, gaProperties}});
+  fetchGAAccountProperties(ctx: StateContext<GoogleAnalyticsStateModel>, {gaAccountId}: FetchGAProperties) {
+    const patchProperties = (gaProperties) => ctx.patchState({import: {...ctx.getState().import, gaProperties}});
 
     patchProperties(initialImport.gaProperties);
 
+    // Also clear profiles and data sources because they depend on the property
+    ctx.setState(
+      patch({
+        import: patch({
+          gaProfiles: initialImport.gaProfiles,
+          gaFilteredProfiles: initialImport.gaFilteredProfiles,
+          gaDataSources: initialImport.gaDataSources
+        })
+      })
+    );
 
     return this.googleAnalytics$.pipe(
       filter((ga: GoogleAnalyticsStateModel) => Boolean(ga.import.gaAccounts)),

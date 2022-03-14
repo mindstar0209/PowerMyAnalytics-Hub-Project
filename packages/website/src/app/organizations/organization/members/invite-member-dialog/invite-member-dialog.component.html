@@ -5,12 +5,20 @@
     <mat-icon fontSet="material-icons-outlined" (click)="close()">close</mat-icon>
   </div>
 
-  <!-- Form -->
   <div class="dialog-body">
-    <form (ngSubmit)="submit()" [formGroup]="form" [hidden]="isLoading">
+    <div class="flex-row-start flex-row-align-center note-margin">
+      <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+      <span>{{t('googleAccountNote')}}</span>
+    </div>
+
+    <div [hidden]="!isLoading">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
+
+    <form id="form" (ngSubmit)="submit()" [formGroup]="form" [hidden]="isLoading">
       <mat-form-field appearance="outline" class="filter-input">
         <mat-label>{{ t('form.email') }}</mat-label>
-        <input formControlName="email" matInput name="email" type="email">
+        <input formControlName="email" matInput name="email" type="email" class="input-email">
         <mat-error *ngIf="form.controls['email'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
         <mat-error *ngIf="form.controls['email'].errors?.email">{{ 'forms.errors.email' | transloco }}</mat-error>
         <mat-error *ngIf="form.controls['email'].errors?.emailNotGoogle" >{{ 'forms.errors.emailNotGoogle' | transloco }}</mat-error> 
@@ -25,16 +33,18 @@
         <mat-error *ngIf="form.controls['role'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
         <mat-error *ngIf="form.controls['role'].errors?.in">{{ 'forms.errors.in' | transloco }}</mat-error>
       </mat-form-field>-->
-
-      <mat-dialog-actions align="end">
-        <button mat-flat-button class="button-standard button-large" [disabled]="!form.valid">
-          <mat-icon class="button-icon">person_add</mat-icon>
-          {{ t('form.submit') }}</button>
-      </mat-dialog-actions>
     </form>
 
-    <div [hidden]="!isLoading">
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <div class="flex-row-between flex-row-align-center submit-margin" [class.hidden]="isLoading">
+      <!-- Override Google DNS check-->
+      <mat-checkbox *ngIf="isGoogleAccountOverrideAllowed" [(ngModel)]="isGoogleAccountOverride" (change)="changeIsOverride()">{{t('googleAccountOverride')}}</mat-checkbox>
+      <span *ngIf="!isGoogleAccountOverrideAllowed"></span>
+
+      <!-- Submit -->
+      <button mat-flat-button type="submit" form="form" [disabled]="!form.valid" class="button-standard button-large">
+        <mat-icon class="button-icon">person_add</mat-icon>
+        {{ t('form.submit') }}
+      </button>
     </div>
   </div>
 </ng-container>

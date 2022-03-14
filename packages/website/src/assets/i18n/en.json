@@ -390,6 +390,9 @@
   "organizations.organization.members.dialogs.invite.form.role": "Select User Role",
   "organizations.organization.members.dialogs.invite.form.submit": "Invite Member",
   "organizations.organization.members.dialogs.invite.response.success": "An invitation has been sent to {{receiver}}",
+  "organizations.organization.members.dialogs.invite.googleAccountNote": "The member email must be managed by Google",
+  "organizations.organization.members.dialogs.invite.googleAccountOverride": "This is a Google account",
+
   "organizations.organization.providers.title": "Add a Data Source",
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.accountConnect": "Connect a New Account",

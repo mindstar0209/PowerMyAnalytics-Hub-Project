@@ -31,7 +31,10 @@ export class InviteMemberDialogComponent extends BaseComponent {
   });
 
   isLoading = false;
+
   isGoogleAccount = true;
+  isGoogleAccountOverrideAllowed = false;
+  isGoogleAccountOverride = false;
 
   constructor(private store: Store,
               private transloco: TranslocoService,
@@ -52,18 +55,24 @@ export class InviteMemberDialogComponent extends BaseComponent {
     const response = await this.organizationsService.isGoogleEmail(this.data.organizationId, email);
     // console.log('isGoogle:', email, response.isGoogle);
 
-    if (!response.isGoogle) {
+    if (!response.isGoogle && !this.isGoogleAccountOverride) {
+      // Allow override
+      this.isGoogleAccountOverrideAllowed = true;
+      this.isGoogleAccountOverride = false;
+
       this.form.controls.email.setErrors({emailNotGoogle: true});
       this.isLoading = false;
     } else {
-      console.log('Send invitation:', email);
-
       this.store.dispatch(new InviteOrganizationMember(email, role)).pipe(
         tap(this.handleInvitationSuccess.bind(this)),
         tap(() => this.isLoading = false),
         takeUntil(this.ngUnsubscribe)
       ).subscribe();
     }
+  }
+
+  changeIsOverride() {
+    this.form.controls.email.setErrors(null);
   }
 
   private handleInvitationSuccess() {

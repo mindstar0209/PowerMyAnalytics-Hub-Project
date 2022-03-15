@@ -73,7 +73,7 @@ export class ReportQuery {
       throw new BadRequestError(`Requested accounts are blocked. | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-block-an-account ${blockedNames} `);
     }
 
-    const changedKeys = keys.filter(([_, k]) => usage[k].date !== today);
+    const changedKeys = keys.filter(([_, k]) => usage[k] && usage[k].date !== today);
     if (changedKeys.length > 0) {
       const type = this.report.connector.type;
       const names: any[] = changedKeys.map(([k, _]) =>

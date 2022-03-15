@@ -55,6 +55,12 @@ interface ReportDataResponse {
   reportData?: ReportData;
 }
 
+interface ReportErrorWithLink {
+  textBefore: string;
+  textAfter: string;
+  url: string;
+  urlLabel: string;
+}
 
 @Component({
   selector: 'app-hub-sheets',
@@ -87,6 +93,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   // Report request state
   requestState: RequestState = 'requestNone';
   requestErrorMessage = '';
+  requestErrorWithLink: ReportErrorWithLink;
   reportCsvName = 'export';
 
   // Current organization and user
@@ -1184,12 +1191,39 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     if (reportDataResponse.isError) {
       this.requestState = 'requestError';
       this.requestErrorMessage = reportDataResponse.message;
+
+      // Extract link from error message
+      this.requestErrorWithLink = {} as ReportErrorWithLink;
+      this.requestErrorWithLink.textBefore = this.requestErrorMessage;
+      if (this.requestErrorMessage.indexOf('http') > -1) {
+        this.prepareErrorMessage(this.requestErrorMessage);
+      }
     } else {
       this.requestState = 'requestData';
       if (reportDataResponse.reportData) {
         this.reportData = reportDataResponse.reportData;
         this.prepareData(report);
       }
+    }
+  }
+
+  prepareErrorMessage(message: string) {
+    // Extract link from message
+    const urlStart = message.indexOf('http');
+    let urlEnd = message.indexOf(' ', urlStart + 1);
+    if (urlEnd === -1) {
+      urlEnd = message.length - 1;
+    }
+
+    this.requestErrorWithLink.url = message.substr(urlStart, urlEnd - urlStart + 1);
+    this.requestErrorWithLink.urlLabel = 'Click here for more information';
+    this.requestErrorWithLink.textBefore = message.substr(0, urlStart).replace(/ \| /g, '');
+    this.requestErrorWithLink.textAfter = urlEnd === message.length - 1 ? '' : message.substr(urlEnd, message.length - urlEnd);
+
+    // Remove Execution ID
+    const indexExecutionId = this.requestErrorWithLink.textAfter.indexOf('(Execution ID');
+    if (indexExecutionId > -1) {
+      this.requestErrorWithLink.textAfter = this.requestErrorWithLink.textAfter.substr(0, indexExecutionId);
     }
   }
 

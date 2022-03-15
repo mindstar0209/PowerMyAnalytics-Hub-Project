@@ -17,7 +17,7 @@ export const constantcontactAuthenticationConfig: ConstantContactAuthenticationC
   apiUrl: 'https://api.cc.email/v3/'
 };
 
-// TODO replace with new app config after updating the clients https://github.com/Power-My-Analytics/issues/issues/2676#issuecomment-1066057651
+// TODO replace with new app config after updating the clients #2679
 // export const constantcontactAuthenticationConfig: ConstantContactAuthenticationConfig = {
 //   clientId: '5ff0de65-940a-4473-a18d-a92b29364bbd',
 //   clientSecret: '4wLQ5rg04OpbJO9L2eiLtQ',

@@ -67,7 +67,7 @@ export class ReportQuery {
     const today = toShortISO(new Date());
 
     // Handle blocked accounts
-    const blockedKeys = keys.filter(([_, k]) => !usage[k].isActive);
+    const blockedKeys = keys.filter(([_, k]) => usage[k] && !usage[k].isActive);
     if (blockedKeys.length > 0) {
       const blockedNames = blockedKeys.map(([_, k]) => usage[k].name).join(', ');
       throw new BadRequestError(`Requested accounts are blocked. | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-block-an-account ${blockedNames} `);

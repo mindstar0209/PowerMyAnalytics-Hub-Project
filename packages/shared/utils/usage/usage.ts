@@ -45,7 +45,7 @@ export function getAllAccountUsage(organization: Organization): ConnectorUsage[]
     const accountUsageByConnector = getAccountUsage(organization, accountId);
 
     accountUsageByConnector.forEach((accountUsage, connector) => {
-      Object.entries(accountUsage).forEach(([subAccountId, subAccountUsage]: [string, OrganizationAccountUsage<Date>]) => {
+      Object.entries(accountUsage).forEach(([subAccountId, subAccountUsage]: [string, OrganizationAccountUsage]) => {
         connectorUsage.push({
           accountId,
           account: connection.data,
@@ -63,18 +63,18 @@ export function getAllAccountUsage(organization: Organization): ConnectorUsage[]
   return connectorUsage;
 }
 
-function getAccountUsage(organization: Organization, accountIdSearch: string): Map<string, Map<string, OrganizationAccountUsage<Date>>> {
+function getAccountUsage(organization: Organization, accountIdSearch: string): Map<string, Map<string, OrganizationAccountUsage>> {
   // Get account usage by connector
   // Because the new account usage is organized by connector type, it is necessary to search all connectors (of a provider) to find a specfic account
-  const accountUsageSearch: Map<string, Map<string, OrganizationAccountUsage<Date>>> = new Map<string, Map<string, OrganizationAccountUsage<Date>>>();
+  const accountUsageSearch: Map<string, Map<string, OrganizationAccountUsage>> = new Map<string, Map<string, OrganizationAccountUsage>>();
 
   if (organization.usage) {
-    Object.entries(organization.usage).forEach(([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage<Date>>>]) => {
+    Object.entries(organization.usage).forEach(([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage>>]) => {
       // Search the connector if its name begins with the account provider name
       const provider = accountIdSearch.split('-')[0];
 
       if (connector.indexOf(provider) > -1) {
-        Object.entries(accounts).forEach(([accountId, accountUsage]: [string, Map<string, OrganizationAccountUsage<Date>>]) => {
+        Object.entries(accounts).forEach(([accountId, accountUsage]: [string, Map<string, OrganizationAccountUsage>]) => {
           if (accountId === accountIdSearch) {
             accountUsageSearch.set(connector, accountUsage);
           }
@@ -102,12 +102,12 @@ export function isUsageEqual(prev: OrganizationModel, curr: OrganizationModel)  
   });
 
   // Also compare connection usage, ignoring usage dates
-  const usageArrayBuild = (usageObj: Map<string, Map<string, Map<string, OrganizationAccountUsage<Date>>>>) => {
+  const usageArrayBuild = (usageObj: Map<string, Map<string, Map<string, OrganizationAccountUsage>>>) => {
     const usageArray: string[] = [];
 
-    Object.entries(usageObj).forEach(([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage<Date>>>]) => {
-      Object.entries(accounts).forEach(([accountId, subAccounts]: [string, Map<string, OrganizationAccountUsage<Date>>]) => {
-        Object.entries(subAccounts).forEach(([subAccountId, subAccountUsage]: [string, OrganizationAccountUsage<Date>]) => {
+    Object.entries(usageObj).forEach(([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage>>]) => {
+      Object.entries(accounts).forEach(([accountId, subAccounts]: [string, Map<string, OrganizationAccountUsage>]) => {
+        Object.entries(subAccounts).forEach(([subAccountId, subAccountUsage]: [string, OrganizationAccountUsage]) => {
           usageArray.push([connector, accountId, subAccountId, subAccountUsage.isActive.toString()].join(','));
         });
       });

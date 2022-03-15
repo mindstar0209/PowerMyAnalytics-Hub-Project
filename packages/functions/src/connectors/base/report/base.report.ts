@@ -621,13 +621,13 @@ export class DataConnectorReport {
       throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
     }
 
-    const usage = accountConnection.usage || {};
-    if (!(this.connector.type in usage)) {
-      usage[this.connector.type] = {};
-    }
+    // Get organization level usage which contains the isActive property
+    const usage = this.organization.get('usage') || {};
+    const usageConnector = this.connector.type in usage ? usage[this.connector.type] : {};
+    const usageAccount = accountId in usageConnector ? usageConnector[accountId] : {};
 
     // TODO instead of creating multiple updates, collect them and do one update
-    return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usage[this.connector.type])));
+    return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usageAccount)));
   }
 
   async updateIntegrationUsage() {

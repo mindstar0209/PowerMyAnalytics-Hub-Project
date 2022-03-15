@@ -668,7 +668,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       // Handle null values in numeric fields
 
       schema.forEach((f: any, index: number) => {
-        if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')) {
+        if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC' || f.semantics.semanticGroup === 'CURRENCY')) {
           rows.forEach((rowValues) => {
             rowValues[index] = Number(rowValues[index]);
           });

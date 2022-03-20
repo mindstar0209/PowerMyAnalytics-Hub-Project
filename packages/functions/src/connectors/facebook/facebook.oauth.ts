@@ -167,7 +167,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         ]);
       } else {
         if (fields.length === 1) {
-          console.error(`Can't split. Limit is 1. 1 Field only (${fields[0]}`);
+          console.error(`Can't split. Limit is 1. 1 Field only (${fields[0]})`);
           return new DataResponse([{}]); // skip field that we cannot get
         }
 

@@ -30,13 +30,16 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
       displayName: 'Establish an API client',
       options: [
         {
+          label: 'How to connect to Amazon Ads.',
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-amazon-ads#Create_a_security_profile'
+        }, {
           label: 'Create a Login with Amazon application.',
           value: 'https://advertising.amazon.com/API/docs/en-us/setting-up/step-1-create-lwa-app'
         }, {
-          label: 'Apply for permission to access the API',
+          label: 'Apply for permission to access the API.',
           value: 'https://advertising.amazon.com/API/docs/en-us/setting-up/step-2-complete-application'
         }, {
-          label: 'Assign API access to your LwA application',
+          label: 'Assign API access to your LwA application.',
           value: 'https://advertising.amazon.com/API/docs/en-us/setting-up/step-3-assign-api-access'
         }, {
           label: 'Set Allow a return URL to be https://us-central1-power-my-analytics.cloudfunctions.net/connectors-amazon-token',

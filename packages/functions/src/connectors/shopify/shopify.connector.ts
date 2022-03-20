@@ -295,24 +295,53 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete datum.__parentId;
           datum.date = orderDate[datum.order_id];
 
-          if (datum.product) {
-            datum.product.id = this.extractId(datum.product.id);
-            if (datum.product.tags) {
-              datum.product.tags = datum.product.tags.join(',');
-            }
-          } else { // fallback for deleted products - get only title and vendor #1426
-            datum.product = {title: datum.title, vendor: datum.vendor};
-          }
-          delete datum.title;
-          delete datum.vendor;
-
           datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;
 
-          datum.line_item_discount = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0) : 0;
+          datum.line_item_discount = datum.discountAllocations.length > 0 ? -(datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0)) : 0;
           delete datum.discountAllocations;
-          datum.line_item_amount = Number(datum.originalTotalSet.shopMoney.amount);
-          delete datum.originalTotalSet;
+
+          const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
+          switch (lineType) {
+            case 'shipping':
+              datum.line_item_shipping = Number(datum.originalPriceSet.shopMoney.amount) + datum.line_item_discount;
+              datum.title = datum.code;
+              delete datum.originalPriceSet;
+              delete datum.code;
+              delete datum.deliveryCategory;
+
+              datum.line_item_gross_amount = 0;
+
+              if (datum.line_item_shipping === 0) { // free shipping by discount
+                datum.line_item_net_amount = 0;
+                datum.line_item_total_amount = 0;
+                datum.line_item_discount = 0;
+              } else {
+                datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
+                datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_shipping + datum.line_item_taxes;
+              }
+              break;
+
+            case 'items':
+              if (datum.product) {
+                datum.product.id = this.extractId(datum.product.id);
+                if (datum.product.tags) {
+                  datum.product.tags = datum.product.tags.join(',');
+                }
+              } else { // fallback for deleted products - get only title and vendor #1426
+                datum.product = {title: datum.title, vendor: datum.vendor};
+              }
+              delete datum.title;
+              delete datum.vendor;
+
+              datum.line_item_amount = Number(datum.originalUnitPriceSet.shopMoney.amount);
+              datum.line_item_gross_amount = Number(datum.originalTotalSet.shopMoney.amount);
+              delete datum.originalUnitPriceSet;
+              delete datum.originalTotalSet;
+
+              datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
+              datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_taxes;
+          }
 
           return datum;
         });

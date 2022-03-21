@@ -8,7 +8,7 @@ export function generateOrganizationByUser(user: UserRecord): Partial<Organizati
       [user.uid]: UserRole.Owner
     },
     connections: {} as Map<string, OrganizationModelConnection>,
-    usage: {} as Map<string, Map<string, Map<string, OrganizationAccountUsage<Date>>>>,
+    usage: {} as Map<string, Map<string, Map<string, OrganizationAccountUsage>>>,
     createdAt: new Date(),
     updatedAt: new Date()
   };

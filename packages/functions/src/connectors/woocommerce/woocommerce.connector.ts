@@ -127,6 +127,8 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
           orderData.total_refunds = datum.refunds.map((r: any) => r.total).reduce((a: string, b: string) => Number(a) + Number(b), 0);
 
+          orderData.quantity = datum.line_items.map((item: any) => item.quantity).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+
           return orderData;
         });
 

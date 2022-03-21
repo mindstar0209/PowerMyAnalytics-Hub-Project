@@ -6,10 +6,11 @@ import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface'
 import {escapeDBString} from '../../../utils/escape-db-string/escape-db-string';
 import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
 import {splitDateRange} from '../../../utils/split-date-range/split-date-range';
-import {ServerError} from '../../../utils/errors/errors';
+import {BadRequestError, ServerError} from '../../../utils/errors/errors';
 import {ExtraTablesJoin, ExtraTablesJoinContent} from '../base.connector';
 import {SchemaItem} from '../../../../../shared/types/connector';
 import {accountsService, organizationsService} from '../../../services';
+import {OrganizationAccountUsage} from '../../../../../shared/types/organization';
 
 interface CachedDataQuery {
   select: string;
@@ -52,7 +53,7 @@ export class ReportQuery {
     });
   }
 
-  async updateUserUsage(accountId: string, usage: Dictionary<string>) {
+  async updateUserUsage(accountId: string, usage: Dictionary<OrganizationAccountUsage>) {
     let unescapedKeys: string[];
 
     const cmk = this.report.connector.configMainKey;
@@ -65,7 +66,14 @@ export class ReportQuery {
     const keys: [string, string][] = unescapedKeys.map(k => [k, escapeDBString(k)]);
     const today = toShortISO(new Date());
 
-    const changedKeys = keys.filter(([_, k]) => usage[k] !== today);
+    // Handle blocked accounts
+    const blockedKeys = keys.filter(([_, k]) => usage[k] && !usage[k].isActive);
+    if (blockedKeys.length > 0) {
+      const blockedNames = blockedKeys.map(([_, k]) => usage[k].name).join(', ');
+      throw new BadRequestError(`Requested accounts are blocked. | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-block-an-account ${blockedNames} `);
+    }
+
+    const changedKeys = keys.filter(([_, k]) => !usage[k] || usage[k].date !== today);
     if (changedKeys.length > 0) {
       const type = this.report.connector.type;
       const names: any[] = changedKeys.map(([k, _]) =>

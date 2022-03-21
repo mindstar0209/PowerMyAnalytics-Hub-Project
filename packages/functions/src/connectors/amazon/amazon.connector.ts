@@ -14,7 +14,7 @@ import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import fetch from 'node-fetch';
 import {amazonAdsMetrics, amazonAdsRegions} from './amazon.config';
 import {Request} from 'express';
-import {accountsService} from "../../services";
+import {accountsService} from '../../services';
 
 export type AmazonAdsType = 'performance_campaigns' | 'campaigns';
 export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, Sponsored Brands, Sponsored Displays

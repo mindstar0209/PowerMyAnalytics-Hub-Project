@@ -79,7 +79,7 @@ iframe {
 
 #report-header {
   width: 100%;
-  height: 40px;
+  min-height: 40px;
   margin-bottom: 6px;
 }
 
@@ -200,6 +200,10 @@ td.mat-column-actions {
 .report-error {
   font-size: 18px;
   color: mat-color($mat-red, 600) !important;
+}
+
+.report-error-margin {
+  margin: 16px 40px;
 }
 
 .button-download {

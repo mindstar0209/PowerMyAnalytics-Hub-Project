@@ -801,7 +801,7 @@ class API extends OAuth {
             // Handle null values in numeric fields
 
             schema.forEach((f: any) => {
-                if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')) {
+                if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC' || f.semantics.semanticGroup === 'CURRENCY')) {
                     for (const datum of data) {
                         if (f.name in datum) {
                             datum[f.name] = Number(datum[f.name]);
@@ -1281,5 +1281,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '151'; // PRODUCTION: Change to the next deployed version of apps script
+    return '152'; // PRODUCTION: Change to the next deployed version of apps script
 }

@@ -294,8 +294,15 @@
               <span *ngIf="requestState == 'requestStarted'">{{ t('loading') }}</span>
 
               <!-- Header (error) -->
-              <span *ngIf="requestState == 'requestError'" class="report-error">{{ requestErrorMessage }}</span>
+              <div *ngIf="requestState == 'requestError'">
+                <div class="flex-row-start flex-row-align-center">
+                  <mat-icon fontSet="material-icons-outlined" class="color-warn">error</mat-icon>
+                  <div class="report-error">{{ requestErrorWithLink.textBefore }}</div>
+                  <a *ngIf="requestErrorWithLink.url" href="{{ requestErrorWithLink.url }}" target="_blank">{{ requestErrorWithLink.urlLabel }}</a>
+                </div>
 
+                <div *ngIf="requestErrorWithLink.textAfter" class="report-error-margin">{{ requestErrorWithLink.textAfter }}</div>
+              </div>
               <!-- Header (data) -->
               <div *ngIf="requestState == 'requestData'" class="flex-row-start flex-row-align-center">
                 <span class="report-header-text-bold">{{ reportHeaderText }}</span>

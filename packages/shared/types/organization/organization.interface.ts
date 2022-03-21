@@ -108,8 +108,8 @@ export interface OrganizationIntegration<Time = Date> {
   status: OrganizationBillingStatus;
 }
 
-export interface OrganizationAccountUsage<Time = Date> {
-  date: Time;
+export interface OrganizationAccountUsage {
+  date: string;
   name: string;
   isActive: boolean;
 }
@@ -125,7 +125,7 @@ export interface Organization<Time = Date> {
   sqlDatabase?: OrganizationSQLDatabase<Time>;
   integrations?: { [key: string]: OrganizationIntegration<Time> };
   settings?: any;
-  usage: Map<string, Map<string, Map<string, OrganizationAccountUsage<Time>>>>; // connector -> account -> subaccount
+  usage: Map<string, Map<string, Map<string, OrganizationAccountUsage>>>; // connector -> account -> subaccount
 }
 
 export interface OrganizationLookup {

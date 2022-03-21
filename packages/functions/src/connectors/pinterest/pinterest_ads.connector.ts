@@ -101,14 +101,10 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     }
   };
 
-  googleAnalyticsConfig = {
+  googleAnalyticsConfig = { // removed ad level fields, ad level reporting is not reliable #2690
     date: [this.dateColumn],
-    source: ['utm_source'],
-    medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content', 'ad_group_name'],
-    keyword: ['utm_term'],
-    adDestinationUrl: ['ad_destination_url'],
+    campaign: ['campaign_name'],
+    adContent: ['ad_group_name'],
     adCost: ['SPEND_IN_MICRO_DOLLAR'],
     adClicks: ['CLICKTHROUGHS'],
     impressions: ['IMPRESSIONS']
@@ -300,7 +296,7 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     const res = await fetch(reportStatus.url);
     const text = await res.text();
     const content = JSON.parse(text.replace(/_ID": ?(\d+)/g, '_ID":"$1"'));
-    console.info('done downloading');
+    console.info('done downloading', content);
 
     let report = [{DATE: toShortISO(dateRange.start)}, {DATE: toShortISO(dateRange.end)}]; // padding, because of live requests limit of 186 days
 

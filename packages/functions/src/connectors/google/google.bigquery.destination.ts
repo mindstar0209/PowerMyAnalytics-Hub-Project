@@ -318,7 +318,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       tables[tableName] = data;
     }
 
-    console.log('Export tables:', reportDateFieldFirst, tables);
+    console.log('Export tables:', reportDateFieldFirst, Object.keys(tables));
     return tables;
   }
 
@@ -385,7 +385,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     reportSchema.forEach((f: any) => {
       if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') > -1) {
         for (const datum of tableData) {
-          datum[f.name] = datum[f.name].replace('Z', '');
+          if (datum[f.name]) {
+            datum[f.name] = datum[f.name].replace('Z', '');
+          }
         }
       }
     });
@@ -443,7 +445,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         while (waitDuration < waitDurationSecondsMax) {
           console.log('Table existence check:', projectId, datasetId, tableName);
           const results = await this.tableGet(projectId, datasetId, tableName, account);
-          console.log('Table exists:', results.exists, results.metadata, waitDuration);
+          console.log('Table exists:', results.exists, waitDuration); // results.metadata
 
           tableExists = results.exists;
           if (tableExists) {

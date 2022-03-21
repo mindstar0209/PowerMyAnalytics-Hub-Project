@@ -4,7 +4,6 @@ import {AmazonAdsCampaignType} from './amazon.connector';
 
 export interface AmazonAdsAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: {
-    ads: string;
     account: string;
   }
 }
@@ -18,7 +17,6 @@ export const amazonadsAuthenticationConfig: AmazonAdsAuthenticationConfig = {
   authorizationPath: 'ap/oa',
   authScope: 'profile advertising::campaign_management',
   apiUrl: {
-    ads: 'https://advertising-api.amazon.com/',
     account: 'https://api.amazon.com/user/profile'
   }
 };
@@ -28,6 +26,7 @@ export interface AmazonAdsRegion {
   name: string;
   authorizationHostReplace: string;
   tokenHostReplace: string;
+  apiUrl: string;
 }
 
 export const amazonAdsRegions: Dictionary<AmazonAdsRegion> = {
@@ -36,18 +35,21 @@ export const amazonAdsRegions: Dictionary<AmazonAdsRegion> = {
     name: 'North America (NA)',
     authorizationHostReplace: 'www',
     tokenHostReplace: '.com',
+    apiUrl: 'https://advertising-api.amazon.com/',
   },
   'eu': {
     id: 'eu',
     name: 'Europe (EU)',
     authorizationHostReplace: 'eu.account',
     tokenHostReplace: '.co.uk',
+    apiUrl: 'https://advertising-api-eu.amazon.com/',
   },
   'fe': {
     id: 'fe',
     name: 'Far East (FE)',
     authorizationHostReplace: 'apac.account',
     tokenHostReplace: '.co.jp',
+    apiUrl: 'https://advertising-api-fe.amazon.com/',
   }
 };
 

@@ -5,7 +5,6 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
-import {accountsService} from '../../services';
 import {AmazonAdsAccount, AmazonAdsOAuthProvider} from './amazon.oauth';
 import {amazonMWSMarketplaces} from '../amazonmws/amazonmws.config';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
@@ -13,8 +12,9 @@ import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import fetch from 'node-fetch';
-import {amazonAdsMetrics} from './amazon.config';
+import {amazonAdsMetrics, amazonAdsRegions} from './amazon.config';
 import {Request} from 'express';
+import {accountsService} from "../../services";
 
 export type AmazonAdsType = 'performance_campaigns' | 'campaigns';
 export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, Sponsored Brands, Sponsored Displays
@@ -92,7 +92,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   }
 
   async profiles(token: Token): Promise<AmazonAdsSubAccount[]> {
-    const adAccountsReq = await this.provider.request(`${this.provider.config.apiUrl.ads}v2/profiles`, 'GET', {
+    const adAccountsReq = await this.provider.request(`${amazonAdsRegions[token.region].apiUrl}v2/profiles`, 'GET', {
       'Amazon-Advertising-API-ClientId': token.clientId,
       'Authorization': 'Bearer ' + token.access_token
     });
@@ -141,7 +141,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   }
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
-    const req = await this.provider.request(`${this.provider.config.apiUrl.ads}v2/reports/${reportInfo}`, 'GET', {
+    const req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}v2/reports/${reportInfo}`, 'GET', {
       'Amazon-Advertising-API-ClientId': account.token.clientId,
       'Amazon-Advertising-API-Scope': config.profile_id,
       'Authorization': 'Bearer ' + account.token.access_token
@@ -214,7 +214,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     switch (config.type) {
       case 'campaigns':
         version = config.campaignType === 'sp' ? 'v2/' : '';
-        req = await this.provider.request(`${this.provider.config.apiUrl.ads}${version}${config.campaignType}/campaigns`, 'GET', {
+        req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}${version}${config.campaignType}/campaigns`, 'GET', {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
           'Amazon-Advertising-API-Scope': config.profile_id,
           'Authorization': 'Bearer ' + account.token.access_token
@@ -243,7 +243,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
         version = config.campaignType === 'sd' ? '' : 'v2/';
         type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
-        req = await this.provider.request(`${this.provider.config.apiUrl.ads}${version}${type}/campaigns/report`, 'POST', {
+        req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/campaigns/report`, 'POST', {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
           'Amazon-Advertising-API-Scope': config.profile_id,
           'Authorization': 'Bearer ' + account.token.access_token,

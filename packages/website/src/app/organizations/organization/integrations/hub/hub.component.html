@@ -262,7 +262,7 @@
         <div *ngIf="pageState == 'reportEdit' || isReportPreview" id="report-edit-parent-container" class="flex-row-start-nowrap flex-row-align-start">
 
           <!-- Report editing panels -->
-          <div id="report-edit-container" *ngIf="pageState == 'reportEdit'">
+          <div id="report-edit-container" *ngIf="pageState == 'reportEdit'" [class.report-edit-container-when-preview]="isReportPreview">
             <mat-accordion>
               <mat-expansion-panel
                 *ngFor="let panel of panels"

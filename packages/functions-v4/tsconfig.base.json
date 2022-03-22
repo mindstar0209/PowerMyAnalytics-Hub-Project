@@ -18,7 +18,8 @@
   ],
   "exclude": [
     "**/package.json",
-    "**/*.spec.ts"
+    "**/*.spec.ts",
+    "**/*.online-spec.ts",
   ],
   "files": [
     "packages/core/src/http.type.d.ts"

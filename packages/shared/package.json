@@ -9,8 +9,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "expect": "^27.4.2",
     "@types/lodash": "^4.14.178",
+    "expect": "^27.4.2",
     "firebase": "^8.2.1",
     "firebase-admin": "^10.0.1",
     "lodash": "^4.17.21",

@@ -95,6 +95,8 @@ exec('yarn workspaces list', (error, stdout, stderr) => {
         'exclude': [
             '**/package.json',
             '**/*.spec.ts',
+            '**/*.online-spec.ts',
+            '**/*.extend-online-spec.ts',
             '**/node_modules'
         ]
     };

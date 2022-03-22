@@ -3,7 +3,6 @@ import {Connector} from '../connector/connector';
 import {admin} from '@pma-functions/core/src/firebase';
 import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {accountsService} from '@pma/functions/src/services';
-import {wait} from '@pma/shared/utils/wait/wait';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList, isIterable} from '@pma/functions/src/utils/flat-array/flat-array';
 import {tasksBucket} from '@pma/functions/src/firebase';
@@ -12,17 +11,25 @@ import {ConnectorReport} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import { DocumentSnapshot } from '@google-cloud/firestore';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {FirebaseStorage} from '@firebase/storage-types';
+
+
+export interface ConnectorReportTask extends Task {
+  collection: string;
+  refId: string;
+  dates: DateRange<string>;
+}
 
 export class ConnectorScheduler extends Scheduler {
   protected readonly accountParallelCounter: number | null = null;
 
-  constructor(private connector: Connector) {
-    super('connectors/' + connector.type);
+  constructor(rtdb: FirebaseDatabase, storage: FirebaseStorage | any, private connector: Connector) {
+    super(rtdb, storage,'connectors/' + connector.type);
   }
 
-  canRun(task: Task, management: any): boolean {
+  canRun(task: ConnectorReportTask, management: any): boolean {
     if (this.accountParallelCounter !== null) {
       const counter = management[task.refId] || 0;
       if (counter >= this.accountParallelCounter) {
@@ -30,8 +37,9 @@ export class ConnectorScheduler extends Scheduler {
       }
     }
 
-    if (task.auxiliary && 'async' in task.auxiliary) {
-      if (task.time + this.connector.asyncPollingWait >= Date.now()) {
+    if (task.async) {
+      const waitTime = this.connector.asyncPollingWait * Math.pow(2, task.tries || 0);
+      if (task.time + waitTime >= Date.now()) {
         return false;
       }
     }
@@ -39,7 +47,7 @@ export class ConnectorScheduler extends Scheduler {
     return super.canRun(task, management);
   }
 
-  localPreRun(task: Task, management: Dictionary, isRunning = false): void {
+  localPreRun(task: ConnectorReportTask, management: Dictionary, isRunning = false): void {
     if (this.accountParallelCounter !== null) {
       if (!management[task.refId]) {
         management[task.refId] = 0;
@@ -48,12 +56,12 @@ export class ConnectorScheduler extends Scheduler {
     }
   }
 
-  async getAccount(snapshot: DocumentSnapshot): Promise<ProviderAccountDocument> {
+  async getAccount(snapshot: FirebaseFirestore.DocumentSnapshot): Promise<ProviderAccountDocument> {
     try {
       return this.connector.provider.auth.getAccount(snapshot);
     } catch (e) {
       if (e instanceof AuthorizationError) {
-        await this.provider.lostAccountCredentials(snapshot.data() as ProviderAccountDocument);
+        await this.connector.provider.auth.lostAccountCredentials(snapshot.data() as ProviderAccountDocument);
         throw new UnrecoverableError('Lost Account Credentials');
       } else {
         throw e;
@@ -61,18 +69,18 @@ export class ConnectorScheduler extends Scheduler {
     }
   }
 
-  getReporter(task: Task) {
-    const reporter = this.connector.reports.find(r => r.type === task.subType);
+  getReporter(task: ConnectorReportTask) {
+    const reporter = this.connector.reports.find(r => r.type === task.type);
     if (!reporter) {
-      throw new UnrecoverableError(`Unknown report subType "${task.subType}"`);
+      throw new UnrecoverableError(`Unknown report type "${task.type}"`);
     }
     return reporter;
   }
 
-  async run(task: Task, snapshot: DocumentSnapshot): Promise<Task[]> {
+  async run(task: ConnectorReportTask, snapshot: FirebaseFirestore.DocumentSnapshot): Promise<Task[]> {
     const account = await this.getAccount(snapshot);
 
-    if (task.subType === 'config') {
+    if (task.type === 'config') {
       return this.runConfigTask(task, account);
     }
 
@@ -115,7 +123,7 @@ export class ConnectorScheduler extends Scheduler {
     return report.extras.map(e => e.mutate(task));
   }
 
-  async runConfigTask(task: Task, account: ProviderAccountDocument) {
+  async runConfigTask(task: ConnectorReportTask, account: ProviderAccountDocument) {
     try {
       await this.connector.config.get(account, true);
     } catch (e) {
@@ -129,59 +137,40 @@ export class ConnectorScheduler extends Scheduler {
     return [];
   }
 
-  async runDataTask(reporter: ConnectorReport, task: Task, account: ProviderAccountDocument): Promise<DataResponse> {
-    const dataConfig: ReportDataConfig = {...task.query};
+  async runDataTask(reporter: ConnectorReport, task: ConnectorReportTask, account: ProviderAccountDocument): Promise<DataResponse> {
+    const dataConfig: ReportDataConfig = {...task.query, type: task.type};
     const dates: DateRange = {
       start: new Date(task.dates.start),
       end: new Date(task.dates.end),
       exclusive: task.dates.exclusive,
     };
 
-    if (task.auxiliary) {
-      if (task.auxiliary.page) {
-        dataConfig.page = task.auxiliary.page;
+    if (task.page) {
+      dataConfig.page = task.page;
+    }
+
+    if (task.async) {
+      const reportStatus = await reporter.asyncReportStatus(account, dates, dataConfig, task.async);
+      if (reportStatus instanceof DataResponse) {
+        return reportStatus;
       }
 
-      if (task.auxiliary.async) {
-        const reportStatus = await reporter.asyncReportStatus(account, dates, dataConfig, task.auxiliary.async);
-        if (reportStatus instanceof DataResponse) {
-          return reportStatus;
-        }
-
-        if (!reportStatus) {
-          throw new TryAgainSoonError('Report is not ready yet');
-        }
-
-        return reporter.asyncReportData(account, dates, dataConfig, task.auxiliary.async, reportStatus);
+      if (!reportStatus) {
+        throw new TryAgainSoonError('Report is not ready yet');
       }
+
+      return reporter.asyncReportData(account, dates, dataConfig, task.async, reportStatus);
     }
 
     return reporter.report(account, dates, dataConfig);
   }
 
 
-  // THIS METHOD IS FOR DEBUGGING ONLY
-  async runSync(task: Task, waitTime = 0): Promise<void> {
-    const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
-
-    try {
-      const newTasks = await this.run(task, snapshot);
-      await wait(waitTime);
-      await Promise.all(newTasks.map(t => this.runSync(t, waitTime)));
-    } catch (e) {
-      if (e.temporary) {
-        await wait(waitTime);
-        await this.runSync(task, waitTime);
-      } else {
-        throw e;
-      }
-    }
-  }
 
 
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null) {
+  async postRun(task: ConnectorReportTask, tracker?: number | null): Promise<Task[]> {
     if (tracker !== null || !task.tracker) {
-      return super.postRun(task, managerRef, tracker);
+      return super.postRun(task, tracker);
     }
 
     const account = await accountsService.accountRef(task.refId).get();
@@ -193,11 +182,10 @@ export class ConnectorScheduler extends Scheduler {
     }
 
     // TODO move to the database scheduler as a static method
-    const dbTask = (t: Task, orgId: string) => {
-      const dbT: Partial<Task> = {
+    const dbTask = (t: ConnectorReportTask, orgId: string) => {
+      const dbT: Partial<ConnectorReportTask> = {
         type: 'db',
         dates: t.dates,
-        priority: true,
         jobId: t.jobId, // Continue parent's job
         query: t,
         tracker: t.tracker + '/db'

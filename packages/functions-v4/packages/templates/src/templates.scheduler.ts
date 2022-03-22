@@ -3,9 +3,8 @@ import {admin} from '@pma-functions/core/src/firebase';
 import {v4 as uuid} from 'uuid';
 import {TemplateTester} from './testers/base.tester';
 import {DataStudioTemplateTester} from './testers/data-studio.tester';
-import firebase from 'firebase/compat';
 import {Template} from '@pma/shared/types/template/template.interface';
-import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
+
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
 
@@ -20,7 +19,7 @@ export class TemplatesScheduler extends Scheduler {
     super(rtdb, storage,'templates');
   }
 
-  async run(task: Task, snapshot?: DocumentSnapshot<Template>): Promise<Task[]> {
+  async run(task: Task, snapshot?: FirebaseFirestore.DocumentSnapshot<Template>): Promise<Task[]> {
     if (!snapshot) {
       throw new Error('Missing template snapshot');
     }

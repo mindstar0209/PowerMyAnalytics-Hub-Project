@@ -9,7 +9,6 @@ import {v4 as uuid} from 'uuid';
 import * as express from 'express';
 import * as cors from 'cors';
 import {BadRequestError} from '@pma-functions/shared/src/errors';
-import {decrypt, encrypt} from '@pma/functions/src/utils/encryption/encryption';
 import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
 import {organizationsService} from '@pma/functions/src/services';
 import {NotFoundError, ServerError} from '@pma/functions/src/utils/errors/errors';
@@ -21,7 +20,7 @@ import {authMiddleware} from '@pma/functions/src/http/middlewares/auth.middlewar
 import {organizationMiddleware, permissionMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
 import {RoleAction} from '@pma/functions/src/utils/permission/role';
 import * as core from 'express-serve-static-core';
-
+import {encrypt, decrypt} from '@pma-functions/encryption/src/encryption';
 
 /**
  * Redirect URLs:

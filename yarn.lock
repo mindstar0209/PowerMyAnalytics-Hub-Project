@@ -4163,6 +4163,8 @@ __metadata:
   resolution: "@pma-functions/connectors-base@workspace:packages/functions-v4/packages/connectors/base"
   dependencies:
     "@pma-functions/core": "workspace:*"
+    "@pma-functions/database": "workspace:*"
+    "@pma-functions/encryption": "workspace:*"
     "@pma-functions/logs": "workspace:*"
     "@pma/shared": "workspace:*"
     "@types/compression": ^1.7.1
@@ -4211,9 +4213,11 @@ __metadata:
     "@pma-functions/connectors-base": "workspace:*"
     "@pma-functions/core": "workspace:*"
     "@pma/shared": "workspace:*"
+    "@types/jest": ^27.4.0
     "@types/node-fetch": ^2.5.11
     mailchimp-api-v3: ^1.14.0
     node-fetch: ^2.6.1
+    typescript: ^4.5.2
   languageName: unknown
   linkType: soft
 
@@ -4466,6 +4470,7 @@ __metadata:
     expect: ^27.4.2
     firebase: ^8.2.1
     firebase-admin: ^10.0.1
+    lodash: ^4.17.21
     mocha: ^8.2.1
     ts-mocha: ^8.0.0
     tslib: ^2.0.0
@@ -25723,7 +25728,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:^2.0.0, tslib@npm:^2.0.1, tslib@npm:^2.1.0, tslib@npm:^2.3.0":
+"tslib@npm:^2.0.0, tslib@npm:^2.0.1, tslib@npm:^2.1.0, tslib@npm:^2.2.0, tslib@npm:^2.3.0":
   version: 2.3.1
   resolution: "tslib@npm:2.3.1"
   checksum: de17a98d4614481f7fcb5cd53ffc1aaf8654313be0291e1bfaee4b4bb31a20494b7d218ff2e15017883e8ea9626599b3b0e0229c18383ba9dce89da2adf15cb9

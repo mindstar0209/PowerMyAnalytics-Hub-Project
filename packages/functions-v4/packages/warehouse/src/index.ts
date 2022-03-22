@@ -1,6 +1,6 @@
-import {DbScheduler} from './templates.scheduler';
+import {DbScheduler} from './db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
 
 module.exports = {
-  db: new DbScheduler(admin.database()).exports()
+  db: new DbScheduler(admin.database(), admin.storage()).exports()
 };

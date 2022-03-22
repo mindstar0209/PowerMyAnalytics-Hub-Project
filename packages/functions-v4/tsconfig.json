@@ -99,7 +99,10 @@
   "exclude": [
     "**/package.json",
     "**/*.spec.ts",
+    "**/*.online-spec.ts",
+    "**/*.extend-online-spec.ts",
     "**/node_modules",
+    "../functions/**/*.ts",
     "./packages/connectors/base/package.json",
     "./packages/connectors/base/**/*.spec.ts",
     "./packages/connectors/base/**/*.extend-spec.ts",

@@ -1,6 +1,11 @@
 {
   "name": "@pma-functions/connectors-mailchimp",
   "version": "1.0.0",
+  "scripts": {
+    "test": "jest",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "lib/src/index.js",
   "dependencies": {
     "@pma-functions/connectors-base": "workspace:*",
     "@pma-functions/core": "workspace:*",
@@ -9,6 +14,8 @@
     "node-fetch": "^2.6.1"
   },
   "devDependencies": {
-    "@types/node-fetch": "^2.5.11"
+    "@types/jest": "^27.4.0",
+    "@types/node-fetch": "^2.5.11",
+    "typescript": "^4.5.2"
   }
 }

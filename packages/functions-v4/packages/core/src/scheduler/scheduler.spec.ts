@@ -2,7 +2,7 @@ import {QueueEmptyError, Scheduler, Task} from './scheduler';
 import firebase from 'firebase/compat';
 import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
 import {v4 as uuid} from 'uuid';
-import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
+
 
 
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
@@ -10,17 +10,19 @@ const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 describe('Scheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   let db: firebase.database.Database;
+  let storage: firebase.storage.Storage;
   beforeAll(async () => {
     db = testEnvironment.database;
+    storage = testEnvironment.storage;
   });
 
   class MockSchedulerBase extends Scheduler {
     constructor() {
-      super(db, 'test');
+      super(db, storage, 'test');
     }
 
 
-    async run(task: Task, snapshot: DocumentSnapshot): Promise<Task[]> {
+    async run(task: Task, snapshot: FirebaseFirestore.DocumentSnapshot): Promise<Task[]> {
       return [];
     }
   }
@@ -124,7 +126,7 @@ describe('Scheduler', () => {
 
   it('"running" task with error, should move to "failed"', async () => {
     class MockScheduler extends MockSchedulerBase {
-      async run(task: Task, snapshot: DocumentSnapshot): Promise<Task[]> {
+      async run(task: Task, snapshot: FirebaseFirestore.DocumentSnapshot): Promise<Task[]> {
         throw new Error('test error');
       }
     }

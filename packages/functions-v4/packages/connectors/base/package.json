@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "dependencies": {
     "@pma-functions/core": "workspace:*",
+    "@pma-functions/database": "workspace:*",
+    "@pma-functions/encryption": "workspace:*",
     "@pma-functions/logs": "workspace:*",
     "@pma/shared": "workspace:*",
     "compression": "^1.7.4",

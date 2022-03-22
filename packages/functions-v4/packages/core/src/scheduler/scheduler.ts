@@ -5,18 +5,17 @@ import {mysqlDate} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import {v4 as uuid} from 'uuid';
 import {Change, EventContext} from 'firebase-functions';
-import firebase from 'firebase/compat';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SystemLogEntry, SystemLogsService} from '../services/system-logs/system-logs.service';
 import {retryPromise} from '@pma/shared/utils/retry/retry';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {sql} from '../services';
-import {FirebaseDatabase, Reference} from '@firebase/database-types';
-import DataSnapshot = firebase.database.DataSnapshot;
-import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
+import {DataSnapshot, FirebaseDatabase, Reference} from '@firebase/database-types';
+
 import {Bucket} from '@google-cloud/storage';
 import {FirebaseStorage} from '@firebase/storage-types';
+import {wait} from '@pma/shared/lib/utils/wait/wait';
 
 
 export interface Job {
@@ -34,6 +33,7 @@ export interface Task extends Job {
   time: number;
 
   state?: 'running' | 'failed' | 'done';
+  tries?: number;
 
   async?: any;
   page?: any;
@@ -62,7 +62,7 @@ export abstract class Scheduler {
   readonly bucket!: Bucket;
 
   protected constructor(private rtdb: FirebaseDatabase, private storage: FirebaseStorage | any, public path: string) {
-    if('bucket' in this.storage) {
+    if ('bucket' in this.storage) {
       this.bucket = this.storage.bucket('tasks-data-production') as unknown as Bucket;
     }
   }
@@ -81,7 +81,7 @@ export abstract class Scheduler {
     return;
   }
 
-  abstract run(task: Task, snapshot?: DocumentSnapshot): Promise<Task[]>;
+  abstract run(task: Task, snapshot?: FirebaseFirestore.DocumentSnapshot): Promise<Task[]>;
 
   // What should happen after a task is executed, to free other tasks from getting in
   async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
@@ -420,6 +420,28 @@ export abstract class Scheduler {
     }
   }
 
+
+  // THIS METHOD IS FOR DEBUGGING ONLY
+  async runSync(task: Task, waitTime = 0): Promise<void> {
+    let snapshot: FirebaseFirestore.DocumentSnapshot|undefined = undefined;
+    if (task.collection && task.refId) {
+      snapshot = (await admin.firestore().collection(task.collection).doc(task.refId).get()) as unknown as DocumentSnapshot;
+    }
+
+    try {
+      const newTasks = await this.run(task, snapshot);
+      await wait(waitTime);
+      await Promise.all(newTasks.map(t => this.runSync(t, waitTime)));
+    } catch (e) {
+      if (e.temporary) {
+        await wait(waitTime);
+        await this.runSync(task, waitTime);
+      } else {
+        throw e;
+      }
+    }
+  }
+
   async manageQueue() {
     let lock = false; // Lock to prevent simultaneous updates when queue changes
     try {
@@ -437,6 +459,7 @@ export abstract class Scheduler {
       }
     }
   }
+
 
   exports() {
     const opts: functions.RuntimeOptions = {

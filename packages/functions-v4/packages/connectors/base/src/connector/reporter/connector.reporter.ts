@@ -2,17 +2,17 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorReport} from '../report/connector.report';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {SystemLogEntry, SystemLogsService} from '@pma/functions/src/services/system-logs/system-logs.service';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
 import {accountsService, organizationsService, sql} from '@pma/functions/src/services';
-import {SQLDatabaseService} from '@pma/functions/src/services/sql-database/sql-database.service';
 import {BadRequestError} from '@pma/functions/src/utils/errors/errors';
 import {intersect} from '@pma/functions/src/utils/intersect/intersect';
 import {ReportQuery} from './connector.reporter.query';
 import {ServerError} from '@pma-functions/shared/src/errors';
 import {cloneDeep} from 'lodash';
 import express = require('express');
+import { DatabaseService } from '@pma-functions/database/src/database.service';
+import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 
 
 export interface ReportDataConfig {
@@ -49,17 +49,17 @@ export class ConnectorReporter {
   dateColumn!: string;
 
   report!: ConnectorReport; // Default undefined, for reports only requesting predefined fields (e.g., Subscription Id)
-  sql!: SQLDatabaseService;
+  sql!: DatabaseService;
 
   queries!: ReportQuery[];
 
   createdTime = Date.now(); // When was this report created
   logEntry!: SystemLogEntry;
 
-  constructor(private connector: string,
+  constructor(public connector: string,
               private organization: FirebaseFirestore.DocumentSnapshot,
-              private account: ProviderAccountDocument,
-              private params: ReportParams,
+              public account: ProviderAccountDocument,
+              public params: ReportParams,
               private reqParams: RequestParams,
               private schema: SchemaItem[],
               private reports: ConnectorReport[],
@@ -93,16 +93,16 @@ export class ConnectorReporter {
       // Get queries if exist and not optional
       this.queries = await this.initQueries();
 
-      await this.updateUserUsage(); // TODO continue from here.
+      // await this.updateUserUsage(); // TODO continue from here.
       await this.updateIntegrationUsage();
 
-      await this.initCoverage();
+      // await this.initCoverage(); // TODO
     }
   }
 
   async initDatabase() {
     const orgSql = this.organization.get('sqlDatabase');
-    this.sql = orgSql ? await SQLDatabaseService.fromOrganizationSQL(orgSql, this.organization.id) : sql;
+    this.sql = orgSql ? await DatabaseService.fromOrganizationSQL(orgSql, this.organization.id) : sql;
   }
 
   initReport() {
@@ -276,102 +276,108 @@ export class ConnectorReporter {
 
 
   async get(): Promise<ReportResponse> {
-    let data = await this.getData();
-
-    if (data.length > 0) {
-      data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
-      data = this.formatData(data); // Fix data types and remove redundant fields
-
-      // Filter on dimensions before aggregation
-      const filtersExist = this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
-
-      if (this.params.options.aggregate) {
-        const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
-        const formulas: Dictionary<string> = {};
-        this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
-
-        // calc formulas
-        data = calcDimensionsFormulas(data, metrics, this.auxFields, formulas);
-        if (this.typeFilters) {
-          data = applyFilters(data, this.typeFilters, true); // Apply "type filters" on dimensions before aggregation
-        }
-        if (filtersExist) {
-          data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
-        }
-        data = aggregateMetricsFormulas(data, metrics, this.auxFields, formulas);
-
-        console.info('Aggregated data', data.length, 'rows');
-      } else {
-        if (this.typeFilters) {
-          data = applyFilters(data, this.typeFilters, true); // Apply "type filters" on dimensions before aggregation
-        }
-        if (filtersExist) {
-          data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
-        }
-      }
-
-      // Remove empty data rows (because padding rows in db)
-      data = data.filter(d => Object.values(d).some(Boolean));
-
-      // Fill in gaps in lifetime data
-      data = this.fillLifetimeGaps(data);
-
-      // Filter on metrics after aggregation
-      if (filtersExist) {
-        data = applyFilters(data, this.params.filters, false);
-      }
-
-      // Remove auxiliary fields
-      if (this.auxFields.size > 0) {
-        data.forEach(datum => {
-          for (const f of this.auxFields) {
-            delete datum[f];
-          }
-        });
-      }
-
-      // Order By
-      const orderBy = this.params.options.orderBy;
-      if (orderBy) {
-        const asc = this.params.options.descending ? -1 : 1;
-        // Sort null values after everything else
-        data.sort((a: any, b: any) => {
-          if (a[orderBy] === b[orderBy]) {
-            return 0;
-          } else if (a[orderBy] === null) {
-            return 1;
-          } else if (b[orderBy] === null) {
-            return -1;
-          } else if (a[orderBy] > b[orderBy]) {
-            return asc;
-          } else {
-            return -asc;
-          }
-        });
-      }
-
-      // Limit data
-      const limit = this.params.options.limit;
-      if (limit) {
-        data = data.slice(0, limit);
-      }
-    }
-
-    // If user custom database, destroy it
-    if (this.organization.get('sqlDatabase')) {
-      await this.sql.destroy();
-    }
-
-    const schema = this.schema.filter(field => this.resFields.has(field.name));
-    if (schema.length != this.resFields.size) {
-      console.error('Schema does not contain the exact requested fields!');
-    }
+    // let data = await this.getData();
+    //
+    // if (data.length > 0) {
+    //   data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
+    //   data = this.formatData(data); // Fix data types and remove redundant fields
+    //
+    //   // Filter on dimensions before aggregation
+    //   const filtersExist = this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
+    //
+    //   if (this.params.options.aggregate) {
+    //     const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
+    //     const formulas: Dictionary<string> = {};
+    //     this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
+    //
+    //     // calc formulas
+    //     data = calcDimensionsFormulas(data, metrics, this.auxFields, formulas);
+    //     if (this.typeFilters) {
+    //       data = applyFilters(data, this.typeFilters, true); // Apply "type filters" on dimensions before aggregation
+    //     }
+    //     if (filtersExist) {
+    //       data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
+    //     }
+    //     data = aggregateMetricsFormulas(data, metrics, this.auxFields, formulas);
+    //
+    //     console.info('Aggregated data', data.length, 'rows');
+    //   } else {
+    //     if (this.typeFilters) {
+    //       data = applyFilters(data, this.typeFilters, true); // Apply "type filters" on dimensions before aggregation
+    //     }
+    //     if (filtersExist) {
+    //       data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
+    //     }
+    //   }
+    //
+    //   // Remove empty data rows (because padding rows in db)
+    //   data = data.filter(d => Object.values(d).some(Boolean));
+    //
+    //   // Fill in gaps in lifetime data
+    //   data = this.fillLifetimeGaps(data);
+    //
+    //   // Filter on metrics after aggregation
+    //   if (filtersExist) {
+    //     data = applyFilters(data, this.params.filters, false);
+    //   }
+    //
+    //   // Remove auxiliary fields
+    //   if (this.auxFields.size > 0) {
+    //     data.forEach(datum => {
+    //       for (const f of this.auxFields) {
+    //         delete datum[f];
+    //       }
+    //     });
+    //   }
+    //
+    //   // Order By
+    //   const orderBy = this.params.options.orderBy;
+    //   if (orderBy) {
+    //     const asc = this.params.options.descending ? -1 : 1;
+    //     // Sort null values after everything else
+    //     data.sort((a: any, b: any) => {
+    //       if (a[orderBy] === b[orderBy]) {
+    //         return 0;
+    //       } else if (a[orderBy] === null) {
+    //         return 1;
+    //       } else if (b[orderBy] === null) {
+    //         return -1;
+    //       } else if (a[orderBy] > b[orderBy]) {
+    //         return asc;
+    //       } else {
+    //         return -asc;
+    //       }
+    //     });
+    //   }
+    //
+    //   // Limit data
+    //   const limit = this.params.options.limit;
+    //   if (limit) {
+    //     data = data.slice(0, limit);
+    //   }
+    // }
+    //
+    // // If user custom database, destroy it
+    // if (this.organization.get('sqlDatabase')) {
+    //   await this.sql.destroy();
+    // }
+    //
+    // const schema = this.schema.filter(field => this.resFields.has(field.name));
+    // if (schema.length != this.resFields.size) {
+    //   console.error('Schema does not contain the exact requested fields!');
+    // }
+    //
+    // return {
+    //   data,
+    //   schema,
+    //   executionId: this.executionId
+    // };
 
     return {
-      data,
-      schema,
-      executionId: this.executionId
-    };
+      data: [],
+      schema: [],
+      executionId: ''
+    }
   }
 
   async log() {
@@ -386,7 +392,7 @@ export class ConnectorReporter {
       accountId: accountsService.id(this.account),
       connector: this.connector,
       executionId: this.reqParams.executionId || null,
-      source: this.params.source || null,
+      source: this.reqParams.source || null,
       start: toShortISO(this.params.dateRange.start),
       end: toShortISO(this.params.dateRange.end),
       config: JSON.stringify(configArrays),
@@ -394,6 +400,11 @@ export class ConnectorReporter {
       filters: JSON.stringify(this.params.filters),
       options: JSON.stringify(this.params.options),
     });
+  }
+
+  countDays(ranges: DateRange[][]) {
+    const rangeCounter = (range: DateRange) => (range.end.getTime() - range.start.getTime()) / dayTime + 1;
+    return ranges.map(rs => rs.map(r => rangeCounter(r)).reduce((a, b) => a + b, 0)).reduce((a, b) => a + b, 0);
   }
 
   async updateLog(payload: Dictionary) {
@@ -468,342 +479,338 @@ export interface ReportResponse {
   schema: SchemaItem[];
   executionId: string | null;
 }
-
-export class DataConnectorReport {
-
-  fullSchema: SchemaItem[] = [];
-  schema: SchemaItem[] = [];
-  reqSchema: SchemaItem[] = []; // Filter to fields we can request
-  collectionColumn: string | null = null;
-  typeFilters: ReportFilters | null = null;
-  auxFields: Set<string> = new Set<string>();
-  resFields!: Set<string>;
-
-  table = '';
-  dateColumn!: string;
-
-  account: ProviderAccountDocument = {} as ProviderAccountDocument;
-  queries: ReportQuery[] = [];
-
-  lifetimeReporting = false;
-  forcedLive = false;
-  forcedCache = false;
-  isDateInvariant = false;
-
-
-  async initCoverage() {
-    // Check time travel / live
-    const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
-    this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
-    this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
-    this.forcedCache = this.connector.forcedCache.has(this.type);
-    this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
-
-    // Init coverage for all queries
-    // TODO (in the future!) group by instead of independent queries
-    await Promise.all(this.queries.map(q => q.initCoverage()));
-  }
-
-  // If there are gaps in lifetime data, this function covers up for them
-  fillLifetimeGaps(data: any[]): any[] {
-    if (!(this.type in this.connector.lifetimeReporting)) {
-      return data;
-    }
-
-    const lifeTimeKeys = this.connector.lifetimeReporting[this.type][1];
-
-    if (!this.params.fields.has(this.connector.dateColumn)) {
-      return data;
-    }
-
-    const extraData: any[] = [];
-
-    if (!this.connector.interpolationIgnoreTypes.has(this.type)) {
-      // Group data by date and lifetime keys
-      const keyDateData: Dictionary<Dictionary<any[]>> = {};
-      for (const datum of data) {
-        const datumKey = lifeTimeKeys.map(k => datum[k]).join('_');
-        if (!(datumKey in keyDateData)) {
-          keyDateData[datumKey] = {};
-        }
-        const date = datum[this.connector.dateColumn] && toShortISO(datum[this.connector.dateColumn]);
-
-        if (!(date in keyDateData[datumKey])) {
-          keyDateData[datumKey][date] = [];
-        }
-
-        keyDateData[datumKey][date].push(datum);
-      }
-
-      for (const dateData of Object.values(keyDateData)) {
-        const dates = Object.keys(dateData).map(d => new Date(d)).sort((a, b) => a.getTime() > b.getTime() ? 1 : -1);
-        if (dates.length > 0) {
-          let datePtr = 0;
-          for (let i = dates[0].getTime(); i < dates[dates.length - 1].getTime(); i += dayTime) {
-            const date = new Date(i);
-
-            if (date > dates[datePtr]) {
-              datePtr++;
-            }
-            if (datePtr === dates.length) {
-              break;
-            }
-
-            if (date < dates[datePtr]) {
-              const thisDate = toShortISO(date);
-              for (const datum of dateData[toShortISO(dates[datePtr])]) {
-                extraData.push({...datum, [this.connector.dateColumn]: thisDate, isInterpolated: true});
-              }
-            }
-          }
-        }
-      }
-    }
-
-    return data.concat(extraData);
-  }
-
-
-  countDays(ranges: DateRange[][]) {
-    const rangeCounter = (range: DateRange) => (range.end.getTime() - range.start.getTime()) / dayTime + 1;
-    return ranges.map(rs => rs.map(r => rangeCounter(r)).reduce((a, b) => a + b, 0)).reduce((a, b) => a + b, 0);
-  }
-
-
-  extractFormulaFields(checkFields: SchemaItem[]) {
-    if (checkFields.length === 0) {
-      return;
-    }
-
-    const reCheck: SchemaItem[] = [];
-
-    let fs: string[] = [];
-    checkFields.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
-    if (fs.length > 0) {
-      const fsSet = new Set(fs);
-
-      for (const field of this.fullSchema) {
-        if (fsSet.has(field.name) && !this.auxFields.has(field.name)) {
-          this.auxFields.add(field.name);
-          if (field.dependencies) {
-            field.dependencies.forEach(d => this.auxFields.add(d)); // Add dependencies
-          }
-          reCheck.push(field);
-        }
-      }
-    }
-
-    this.extractFormulaFields(reCheck);
-  }
-
-  requestSchema(): SchemaItem[] {
-    // Check for deprecated fields
-    const schemaFieldNames = new Set(this.fullSchema.map(field => field.name));
-    this.params.fields.forEach(name => {
-      if (!schemaFieldNames.has(name)) {
-        throw new BadRequestError(`Requested field "${name}" not found, and was probably deprecated.`);
-      }
-    });
-
-    // Add auxiliary fields for filters
-    if (this.params.filters && this.params.filters.conditions) {
-      this.params.filters.conditions.map(c => this.auxFields.add(c.field));
-    }
-
-    // Add auxiliary fields for "type filters"
-    if (this.typeFilters) {
-      this.typeFilters.conditions.map(c => this.auxFields.add(c.field));
-    }
-
-    // Add auxiliary fields for dependencies
-    for (const field of this.fullSchema) {
-      if (field.dependencies && this.params.fields.has(field.name)) {
-        field.dependencies.forEach(d => this.auxFields.add(d));
-      }
-    }
-
-    // Add auxiliary fields for formulas
-    if (this.params.options.aggregate || this.auxFields.size > 0) {
-      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name) || this.auxFields.has(field.name));
-      this.extractFormulaFields(requestedSchema);
-    }
-
-    // Ensure fields and auxFields are mutually exclusive
-    Array.from(this.auxFields).forEach(f => {
-      if (this.resFields.has(f)) {
-        this.auxFields.delete(f);
-      } else {
-        this.params.fields.add(f);
-      }
-    });
-
-
-    return this.fullSchema.filter(field => this.params.fields.has(field.name));
-  }
-
-
-  async updateUserUsage() {
-    const accountId = this.connector.provider.id(this.account);
-
-    const connections = this.organization.get('connections');
-    if (!connections) {
-      throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
-    }
-    const accountConnection = connections[accountId];
-    if (!accountConnection) {
-      throw new ServerError('Organization has no connection to this account');
-    }
-
-    const usage = accountConnection.usage || {};
-    if (!(this.connector.type in usage)) {
-      usage[this.connector.type] = {};
-    }
-
-    // TODO instead of creating multiple updates, collect them and do one update
-    return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usage[this.connector.type])));
-  }
-
-
-  extraReportParameters(): Dictionary<string | number> {
-    const extra: Dictionary<string | number> = {};
-
-    if (this.req && this.req.organizationSnapshot) {
-      const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
-      extra.Subscription = billing.subscriptionId.slice(-8);
-      extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
-      extra.Payment = SubscriptionsService.paymentURL(this.req.organizationSnapshot);
-    }
-
-    // Filter out extra fields that weren't requested
-    const reportFields = new Set(this.schema.map(s => s.name));
-    Object.keys(extra)
-      .filter(k => !reportFields.has(k))
-      .forEach(k => delete extra[k]);
-
-    return extra;
-  }
-
-  async getData() {
-    const extra = this.extraReportParameters();
-
-    if (this.reqSchema.length === 0 || this.params.dateRange.end < this.params.dateRange.start) {
-      return [extra]; // Just the columns we can show the user
-    }
-
-    // Separate between main table schema and join tables
-    const mainTableSchema = this.reqSchema.filter(f => f.tables.indexOf(this.type) > -1);
-    const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
-
-    const tablesJoin = this.connector.tablesJoin[this.type] as ExtraTablesJoin;
-
-    // Add columns for join
-    const joinTablesSchema = this.reqSchema.filter(f => f.join && f.join.includes(this.type));
-    if (joinTablesSchema.length > 0) {
-      if (!tablesJoin) {
-        throw new ServerError('Needs to join tables, but no join is specified');
-      }
-      if (this.queries.length > 0) {
-        const minimumJoin = this.queries[0].minimumSchemaTables(Object.keys(tablesJoin), joinTablesSchema);
-        Object.keys(minimumJoin).forEach((k: string) => (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f)));
-      }
-    }
-
-    const uniqueMainColumnNames = Array.from(new Set(mainColumnNames));
-
-    const joinedData = await Promise.all(this.queries.map(q => q.getData(uniqueMainColumnNames, joinTablesSchema)));
-    const data = await this.getCollectionData(joinedData.reduce((a, b) => a.concat(b), []));
-    console.info('Done Collection');
-
-    // Only add extra when needed
-    if (Object.keys(extra).length > 0) {
-      return data.map(d => Object.assign(d, extra));
-    }
-    return data;
-  }
-
-  async getCollectionData(data: any[]) {
-    const collectionColumn = this.collectionColumn;
-    if (collectionColumn) {
-      console.info('Collection by', collectionColumn);
-      return flatArrayList(data.map(datum => {
-        if (!datum[collectionColumn]) {
-          datum[collectionColumn] = '{"": null}';
-        }
-        const collection = JSON.parse(datum[collectionColumn]);
-        return Object.keys(collection).map((key) => ({
-          ...datum,
-          [collectionColumn + '_key']: key,
-          [collectionColumn + '_value']: collection[key],
-        }));
-      }));
-    }
-
-    return data;
-  }
-
-  formatData(data: any[]): any[] {
-    const uniqueFieldNames = new Set(this.schema.map(f => f.name));
-    // Filter out the response for smaller payload
-    return data.map((d, i) => {
-      const newObj = flatten(d);
-      Object.keys(newObj).forEach(k => {
-        if (k.indexOf('.') > -1) {
-          newObj[k.split('.').join('__')] = newObj[k];
-          delete newObj[k];
-        }
-      });
-
-      const newD: Dictionary = {};
-
-      uniqueFieldNames.forEach(c => newD[c] = newObj[c] || null);
-
-      // Treat types correctly
-      this.schema.forEach(f => {
-        if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
-          newD[f.name] = Number(newD[f.name].replace(',', ''));
-        }
-        if (typeof newD[f.name] === 'number' && f.dataType === 'STRING') {
-          newD[f.name] = String(newD[f.name]);
-        }
-        if (f.dataType === 'BOOLEAN' && !newD[f.name]) {
-          newD[f.name] = false;
-        }
-        if (f.dataType === 'STRING' && newD[f.name] === null) {
-          newD[f.name] = '';
-        }
-        if (f.dataType === 'NUMBER' && newD[f.name] === null) {
-          newD[f.name] = 0;
-        }
-        if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH') {
-          newD[f.name] = newD[f.name] && newD[f.name] !== 'null' ?
-            // is date or string of a timestamp
-            (isNaN(newD[f.name]) ? new Date(newD[f.name]).toISOString() : new Date(Number(newD[f.name])).toISOString()) :
-            null;
-        }
-
-        if (f.semantics && f.semantics.semanticType === 'METRO_CODE') {
-          if (!newD[f.name]) {
-            const fullFieldName = f.name.split('_');
-            fullFieldName.pop();
-            newD[f.name] = newObj[fullFieldName.join('_')];
-          }
-
-          newD[f.name] = String(dmaName2Code(newD[f.name] || '0'));
-        }
-      });
-
-      this.params.fields.forEach((f: string) => {
-        if (!(f in newD)) {
-          newD[f] = null;
-        }
-      });
-
-
-      // Clean memory to not duplicate the object
-      delete data[i];
-
-      return newD;
-    });
-  }
-}
+//
+// export class DataConnectorReport {
+//
+//   fullSchema: SchemaItem[] = [];
+//   schema: SchemaItem[] = [];
+//   reqSchema: SchemaItem[] = []; // Filter to fields we can request
+//   collectionColumn: string | null = null;
+//   typeFilters: ReportFilters | null = null;
+//   auxFields: Set<string> = new Set<string>();
+//   resFields!: Set<string>;
+//
+//   table = '';
+//   dateColumn!: string;
+//
+//   account: ProviderAccountDocument = {} as ProviderAccountDocument;
+//   queries: ReportQuery[] = [];
+//
+//   lifetimeReporting = false;
+//   forcedLive = false;
+//   forcedCache = false;
+//   isDateInvariant = false;
+//
+//
+//   async initCoverage() {
+//     // Check time travel / live
+//     const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
+//     this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
+//     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
+//     this.forcedCache = this.connector.forcedCache.has(this.type);
+//     this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
+//
+//     // Init coverage for all queries
+//     // TODO (in the future!) group by instead of independent queries
+//     await Promise.all(this.queries.map(q => q.initCoverage()));
+//   }
+//
+//   // If there are gaps in lifetime data, this function covers up for them
+//   fillLifetimeGaps(data: any[]): any[] {
+//     if (!(this.type in this.connector.lifetimeReporting)) {
+//       return data;
+//     }
+//
+//     const lifeTimeKeys = this.connector.lifetimeReporting[this.type][1];
+//
+//     if (!this.params.fields.has(this.connector.dateColumn)) {
+//       return data;
+//     }
+//
+//     const extraData: any[] = [];
+//
+//     if (!this.connector.interpolationIgnoreTypes.has(this.type)) {
+//       // Group data by date and lifetime keys
+//       const keyDateData: Dictionary<Dictionary<any[]>> = {};
+//       for (const datum of data) {
+//         const datumKey = lifeTimeKeys.map(k => datum[k]).join('_');
+//         if (!(datumKey in keyDateData)) {
+//           keyDateData[datumKey] = {};
+//         }
+//         const date = datum[this.connector.dateColumn] && toShortISO(datum[this.connector.dateColumn]);
+//
+//         if (!(date in keyDateData[datumKey])) {
+//           keyDateData[datumKey][date] = [];
+//         }
+//
+//         keyDateData[datumKey][date].push(datum);
+//       }
+//
+//       for (const dateData of Object.values(keyDateData)) {
+//         const dates = Object.keys(dateData).map(d => new Date(d)).sort((a, b) => a.getTime() > b.getTime() ? 1 : -1);
+//         if (dates.length > 0) {
+//           let datePtr = 0;
+//           for (let i = dates[0].getTime(); i < dates[dates.length - 1].getTime(); i += dayTime) {
+//             const date = new Date(i);
+//
+//             if (date > dates[datePtr]) {
+//               datePtr++;
+//             }
+//             if (datePtr === dates.length) {
+//               break;
+//             }
+//
+//             if (date < dates[datePtr]) {
+//               const thisDate = toShortISO(date);
+//               for (const datum of dateData[toShortISO(dates[datePtr])]) {
+//                 extraData.push({...datum, [this.connector.dateColumn]: thisDate, isInterpolated: true});
+//               }
+//             }
+//           }
+//         }
+//       }
+//     }
+//
+//     return data.concat(extraData);
+//   }
+//
+//
+//
+//
+//   extractFormulaFields(checkFields: SchemaItem[]) {
+//     if (checkFields.length === 0) {
+//       return;
+//     }
+//
+//     const reCheck: SchemaItem[] = [];
+//
+//     let fs: string[] = [];
+//     checkFields.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
+//     if (fs.length > 0) {
+//       const fsSet = new Set(fs);
+//
+//       for (const field of this.fullSchema) {
+//         if (fsSet.has(field.name) && !this.auxFields.has(field.name)) {
+//           this.auxFields.add(field.name);
+//           if (field.dependencies) {
+//             field.dependencies.forEach(d => this.auxFields.add(d)); // Add dependencies
+//           }
+//           reCheck.push(field);
+//         }
+//       }
+//     }
+//
+//     this.extractFormulaFields(reCheck);
+//   }
+//
+//   requestSchema(): SchemaItem[] {
+//     // Check for deprecated fields
+//     const schemaFieldNames = new Set(this.fullSchema.map(field => field.name));
+//     this.params.fields.forEach(name => {
+//       if (!schemaFieldNames.has(name)) {
+//         throw new BadRequestError(`Requested field "${name}" not found, and was probably deprecated.`);
+//       }
+//     });
+//
+//     // Add auxiliary fields for filters
+//     if (this.params.filters && this.params.filters.conditions) {
+//       this.params.filters.conditions.map(c => this.auxFields.add(c.field));
+//     }
+//
+//     // Add auxiliary fields for "type filters"
+//     if (this.typeFilters) {
+//       this.typeFilters.conditions.map(c => this.auxFields.add(c.field));
+//     }
+//
+//     // Add auxiliary fields for dependencies
+//     for (const field of this.fullSchema) {
+//       if (field.dependencies && this.params.fields.has(field.name)) {
+//         field.dependencies.forEach(d => this.auxFields.add(d));
+//       }
+//     }
+//
+//     // Add auxiliary fields for formulas
+//     if (this.params.options.aggregate || this.auxFields.size > 0) {
+//       const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name) || this.auxFields.has(field.name));
+//       this.extractFormulaFields(requestedSchema);
+//     }
+//
+//     // Ensure fields and auxFields are mutually exclusive
+//     Array.from(this.auxFields).forEach(f => {
+//       if (this.resFields.has(f)) {
+//         this.auxFields.delete(f);
+//       } else {
+//         this.params.fields.add(f);
+//       }
+//     });
+//
+//
+//     return this.fullSchema.filter(field => this.params.fields.has(field.name));
+//   }
+//
+//
+//   async updateUserUsage() {
+//     const accountId = this.connector.provider.id(this.account);
+//
+//     const connections = this.organization.get('connections');
+//     if (!connections) {
+//       throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
+//     }
+//     const accountConnection = connections[accountId];
+//     if (!accountConnection) {
+//       throw new ServerError('Organization has no connection to this account');
+//     }
+//
+//     const usage = accountConnection.usage || {};
+//     if (!(this.connector.type in usage)) {
+//       usage[this.connector.type] = {};
+//     }
+//
+//     // TODO instead of creating multiple updates, collect them and do one update
+//     return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usage[this.connector.type])));
+//   }
+//
+//
+//   extraReportParameters(): Dictionary<string | number> {
+//     const extra: Dictionary<string | number> = {};
+//
+//     if (this.req && this.req.organizationSnapshot) {
+//       const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
+//       extra.Subscription = billing.subscriptionId.slice(-8);
+//       extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+//       extra.Payment = SubscriptionsService.paymentURL(this.req.organizationSnapshot);
+//     }
+//
+//     // Filter out extra fields that weren't requested
+//     const reportFields = new Set(this.schema.map(s => s.name));
+//     Object.keys(extra)
+//       .filter(k => !reportFields.has(k))
+//       .forEach(k => delete extra[k]);
+//
+//     return extra;
+//   }
+//
+//   async getData() {
+//     const extra = this.extraReportParameters();
+//
+//     if (this.reqSchema.length === 0 || this.params.dateRange.end < this.params.dateRange.start) {
+//       return [extra]; // Just the columns we can show the user
+//     }
+//
+//     // Separate between main table schema and join tables
+//     const mainTableSchema = this.reqSchema.filter(f => f.tables.indexOf(this.type) > -1);
+//     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
+//
+//     const tablesJoin = this.connector.tablesJoin[this.type] as ExtraTablesJoin;
+//
+//     // Add columns for join
+//     const joinTablesSchema = this.reqSchema.filter(f => f.join && f.join.includes(this.type));
+//     if (joinTablesSchema.length > 0) {
+//       if (!tablesJoin) {
+//         throw new ServerError('Needs to join tables, but no join is specified');
+//       }
+//       if (this.queries.length > 0) {
+//         const minimumJoin = this.queries[0].minimumSchemaTables(Object.keys(tablesJoin), joinTablesSchema);
+//         Object.keys(minimumJoin).forEach((k: string) => (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f)));
+//       }
+//     }
+//
+//     const uniqueMainColumnNames = Array.from(new Set(mainColumnNames));
+//
+//     const joinedData = await Promise.all(this.queries.map(q => q.getData(uniqueMainColumnNames, joinTablesSchema)));
+//     const data = await this.getCollectionData(joinedData.reduce((a, b) => a.concat(b), []));
+//     console.info('Done Collection');
+//
+//     // Only add extra when needed
+//     if (Object.keys(extra).length > 0) {
+//       return data.map(d => Object.assign(d, extra));
+//     }
+//     return data;
+//   }
+//
+//   async getCollectionData(data: any[]) {
+//     const collectionColumn = this.collectionColumn;
+//     if (collectionColumn) {
+//       console.info('Collection by', collectionColumn);
+//       return flatArrayList(data.map(datum => {
+//         if (!datum[collectionColumn]) {
+//           datum[collectionColumn] = '{"": null}';
+//         }
+//         const collection = JSON.parse(datum[collectionColumn]);
+//         return Object.keys(collection).map((key) => ({
+//           ...datum,
+//           [collectionColumn + '_key']: key,
+//           [collectionColumn + '_value']: collection[key],
+//         }));
+//       }));
+//     }
+//
+//     return data;
+//   }
+//
+//   formatData(data: any[]): any[] {
+//     const uniqueFieldNames = new Set(this.schema.map(f => f.name));
+//     // Filter out the response for smaller payload
+//     return data.map((d, i) => {
+//       const newObj = flatten(d);
+//       Object.keys(newObj).forEach(k => {
+//         if (k.indexOf('.') > -1) {
+//           newObj[k.split('.').join('__')] = newObj[k];
+//           delete newObj[k];
+//         }
+//       });
+//
+//       const newD: Dictionary = {};
+//
+//       uniqueFieldNames.forEach(c => newD[c] = newObj[c] || null);
+//
+//       // Treat types correctly
+//       this.schema.forEach(f => {
+//         if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
+//           newD[f.name] = Number(newD[f.name].replace(',', ''));
+//         }
+//         if (typeof newD[f.name] === 'number' && f.dataType === 'STRING') {
+//           newD[f.name] = String(newD[f.name]);
+//         }
+//         if (f.dataType === 'BOOLEAN' && !newD[f.name]) {
+//           newD[f.name] = false;
+//         }
+//         if (f.dataType === 'STRING' && newD[f.name] === null) {
+//           newD[f.name] = '';
+//         }
+//         if (f.dataType === 'NUMBER' && newD[f.name] === null) {
+//           newD[f.name] = 0;
+//         }
+//         if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH') {
+//           newD[f.name] = newD[f.name] && newD[f.name] !== 'null' ?
+//             // is date or string of a timestamp
+//             (isNaN(newD[f.name]) ? new Date(newD[f.name]).toISOString() : new Date(Number(newD[f.name])).toISOString()) :
+//             null;
+//         }
+//
+//         if (f.semantics && f.semantics.semanticType === 'METRO_CODE') {
+//           if (!newD[f.name]) {
+//             const fullFieldName = f.name.split('_');
+//             fullFieldName.pop();
+//             newD[f.name] = newObj[fullFieldName.join('_')];
+//           }
+//
+//           newD[f.name] = String(dmaName2Code(newD[f.name] || '0'));
+//         }
+//       });
+//
+//       this.params.fields.forEach((f: string) => {
+//         if (!(f in newD)) {
+//           newD[f] = null;
+//         }
+//       });
+//
+//
+//       // Clean memory to not duplicate the object
+//       delete data[i];
+//
+//       return newD;
+//     });
+//   }
+// }
 

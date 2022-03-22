@@ -4,7 +4,7 @@ import {v4 as uuid} from 'uuid';
 import {TemplateTester} from './testers/base.tester';
 import {DataStudioTemplateTester} from './testers/data-studio.tester';
 import {Template} from '@pma/shared/types/template/template.interface';
-
+import {GoogleSheetsTemplateTester} from './testers/google-sheets.tester';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
 
@@ -12,7 +12,8 @@ export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
 
   static testers: TemplateTester[] = [
-    new DataStudioTemplateTester()
+    new DataStudioTemplateTester(),
+    new GoogleSheetsTemplateTester()
   ];
 
   constructor(rtdb: FirebaseDatabase, storage: FirebaseStorage | any) {

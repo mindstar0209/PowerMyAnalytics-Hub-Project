@@ -53,16 +53,14 @@ export abstract class TemplateTester {
 
   abstract test(template: Template, task: Task): Promise<Task[]>;
 
-  abstract getReportBBOX(page: Page): Promise<BoundingBox>;
+  abstract getReportBBOX(page: Page, pageIndex: number, template: Template): Promise<BoundingBox>;
 
   async upload(path: string, buffer: Buffer) {
     const file = defaultBucket.file(path);
     await file.save(buffer);
   }
 
-  async uploadScreenshot(page: Page, path: string) {
-    const bbox = await this.getReportBBOX(page);
-
+  async uploadScreenshot(page: Page, path: string, bbox: BoundingBox) {
     const base64 = await page.screenshot({encoding: 'base64', clip: bbox});
     const buffer = Buffer.from(base64 as any, 'base64');
 

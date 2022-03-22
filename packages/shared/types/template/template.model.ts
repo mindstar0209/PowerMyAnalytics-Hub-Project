@@ -10,7 +10,6 @@ export interface TemplateImage {
 }
 
 export interface TemplateModel extends BaseModel, Template {
-  id: string;
   images?: TemplateImage[];
   url?: string;
 }

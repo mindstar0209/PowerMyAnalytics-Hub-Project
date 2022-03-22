@@ -48,7 +48,10 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   }
 
   addMemberDialog() {
-    this.dialog.open(InviteMemberDialogComponent, {minWidth: 500, minHeight: 200, panelClass: ['member-dialog']});
+    this.dialog.open(InviteMemberDialogComponent, {
+      panelClass: ['member-dialog'],
+      data: { organizationId: this.organization.id }
+    });
   }
 
   applyFilter(filterValue: string) {

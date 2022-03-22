@@ -14,6 +14,11 @@ export class OrganizationsHandlers {
     permissionMiddleware(RoleAction.Invite)
   ];
 
+  static inviteIsGoole = [
+    check('email').exists(),
+    organizationMiddleware,
+  ];
+
   static listAccounts = [
     organizationMiddleware
   ];
@@ -28,6 +33,13 @@ export class OrganizationsHandlers {
     check('user').exists(),
     check('password').exists(),
     organizationMiddleware
+  ];
+
+  static accountJobs = [
+    check('key').exists(),
+    check('accountId').exists(),
+    organizationMiddleware,
+    accountMiddleware
   ];
 
   static updateUsage = [

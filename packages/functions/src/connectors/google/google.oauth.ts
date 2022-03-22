@@ -1,5 +1,5 @@
 import {Token} from 'simple-oauth2';
-import {GoogleAuthenticationConfig, googleAuthenticationConfig} from './google.config';
+import {CONNECTOR_AUTH_SCOPES, GoogleAuthenticationConfig, googleAuthenticationConfig} from './google.config';
 import {GoogleAPIClient} from './google.helper';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
@@ -8,6 +8,7 @@ import {GoogleAdsSubAccount} from './google.ads.connector';
 import {GoogleAnalyticsViews} from './google.analytics.connector';
 import {YouTubeChannel} from './google.youtube.connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {BadRequestError} from '../../utils/errors/errors';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
@@ -35,6 +36,13 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
 
   constructor() {
     super('google', googleAuthenticationConfig);
+  }
+
+  verifyScopes(account: GoogleAccount, type: string) {
+    const scopes = CONNECTOR_AUTH_SCOPES[type];
+    if (scopes.some(scope => !account.token.scope.includes(scope))) {
+      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
+    }
   }
 
   async account(token: Token) {

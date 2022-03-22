@@ -34,8 +34,9 @@ import { ExportsStateModel } from '@core/store/exports/exports.state';
 import { ExportModel } from '@pma/shared/types/exports';
 import { UpdateExportReportsDeleted, UpdateExportStatus } from '@core/store/exports/exports.actions';
 import { omit } from 'lodash';
+import 'ag-grid-enterprise';
 
-type PageState = 'reportList' | 'reportGroups' | 'reportPreview' | 'reportEdit' | 'reportRefresh';
+type PageState = 'reportList' | 'reportGroups' | 'reportSummary' | 'reportEdit';
 type RequestState = 'requestNone' | 'requestStarted' | 'requestError' | 'requestData';
 
 interface ReportData {
@@ -54,6 +55,12 @@ interface ReportDataResponse {
   reportData?: ReportData;
 }
 
+interface ReportErrorWithLink {
+  textBefore: string;
+  textAfter: string;
+  url: string;
+  urlLabel: string;
+}
 
 @Component({
   selector: 'app-hub-sheets',
@@ -80,10 +87,13 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   // Page state
   pageState: PageState = 'reportList';
   isReportLoadingEdit = false;
+  isReportPreview = false;
+  isReportPreviewFullScreen = false;
 
   // Report request state
   requestState: RequestState = 'requestNone';
   requestErrorMessage = '';
+  requestErrorWithLink: ReportErrorWithLink;
   reportCsvName = 'export';
 
   // Current organization and user
@@ -123,8 +133,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   // Report group management
   editGroupName = '';
 
-  // Report preview
-  reportPreview: ReportPreview;
+  // Report summary
+  reportSummary: ReportPreview;
 
   // Report editing
   reportEditState: string;
@@ -194,6 +204,46 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   agGridColumnDefs = [];
   agGridRowData = [];
+  agGridAllowRowSelection = false;
+
+  agGridOptions = {
+    // General properties
+    pagination: true,
+    rowSelection: 'single',
+
+    // Clipboard properties
+    suppressCopyRowsToClipboard: true, // Required to copy a single cell
+    enableCellTextSelection: false, // When this is set to true, the clipboard service is disabled, meaning Ctrl-C won't copy, but the context menu will copy
+
+    // Charting
+    enableCharts: true,
+    enableRangeSelection: true,
+
+    // Sidebar
+    sideBar: {
+      toolPanels:  ['filters', 'columns'],
+      hiddenByDefault: false,
+      // defaultToolPanel: 'filters', // Panels are closed initially when no value is provided
+      // position: 'right'
+    },
+
+    // Status bar with aggregations
+    statusBar: {
+      statusPanels: [
+        {
+          statusPanel: 'agAggregationComponent',
+          statusPanelParams: {
+            aggFuncs: ['min', 'max', 'avg', 'sum'] // possible values are: 'count', 'sum', 'min', 'max', 'avg'
+          }
+        }
+      ]
+    },
+
+    // Events
+    // onRowClicked: event => console.log('A row was clicked'),
+    // onColumnResized: event => console.log('A column was resized'),
+    // cellClicked: event => console.log('A cell was cliked:', event),
+  };
 
   // Report data
   reportHeaderText = '';
@@ -489,7 +539,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         headerName: this.cleanFieldName(f, true),
         valueFormatter,
         sortable: true,
-        filter: true
+        filter: true,
+        checkboxSelection: this.agGridAllowRowSelection && index === 0
       };
     });
 
@@ -538,7 +589,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   cleanFieldName(field: any, isShortened: boolean) {
     // Remove table names from field label
-    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label).replace(' [collection]', '');
+    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label).replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
     if (isShortened) {
@@ -554,14 +605,25 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.gridColumnApi = params.columnApi;
   }
 
-  onExportCSV() {
+  onExport(exportTo: string) {
+    const fileExtension = (exportTo === 'csv') ? '.csv' : '.xlsx';
     const params = {
-      fileName: this.reportCsvName + '.csv',
+      fileName: this.reportCsvName + fileExtension,
       suppressQuotes: false
     };
 
-    // console.log('Export CSV params:', params);
-    this.gridApi.exportDataAsCsv(params);
+    // console.log('Export params:', params);
+    if (exportTo === 'csv') {
+      this.gridApi.exportDataAsCsv(params);
+    } else {
+      this.gridApi.exportDataAsExcel(params);
+    }
+  }
+
+  getSelectedRows(): void {
+    const selectedNodes = this.agGrid.api.getSelectedNodes();
+    const selectedData = selectedNodes.map(node => node.data);
+    console.log('Selected nodes:', selectedData);
   }
 
   // Report list
@@ -902,8 +964,14 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     });
   }
 
-  async reportCancel() {
+  reportListBack() {
     this.pageState = 'reportList';
+    this.isReportPreview = false;
+    this.isReportPreviewFullScreen = false;
+  }
+
+  async reportCancel() {
+    this.reportListBack();
   }
 
   reportDelete(report: ReportDefinitionModel) {
@@ -938,6 +1006,29 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       tap(() => dialogRef.close()),
       takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
+  }
+
+  reportCanSave(): boolean {
+    if (this.isReportLoadingEdit ||
+        !this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy) {
+      return false;
+    }
+    return true;
+  }
+
+  reportCanRefreshDuringEdit(): boolean {
+    // Can the user refresh the report data while editing
+    if (!this.reportCanSave() || this.requestState === 'requestStarted') {
+      return false;
+    }
+    return true;
+  }
+
+  reportListIsHidden(): boolean {
+    if (this.pageState !== 'reportList' || !this.dataSource || (this.dataSource.data && this.dataSource.data.length === 0) || this.isReportPreviewFullScreen) {
+      return true;
+    }
+    return false;
   }
 
   async reportAddOrUpdate() {
@@ -988,7 +1079,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     }
 
     this.snackBar.open(message, null, { duration: 3000 });
-    this.pageState = 'reportList';
+    this.reportListBack();
   }
 
   reportDuplicate(report: ReportDefinitionModel) {
@@ -1012,8 +1103,32 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  async reportRefresh(report: ReportDefinitionModel) {
-    // Refresh the report, first updating the report date range
+  async reportRefreshDuringEdit() {
+    // Refresh report while editing if there is not already an outstanding request for the data
+    if (this.requestState !== 'requestStarted') {
+      const report: ReportDefinitionModel = Object.assign({}, this.report) as any as ReportDefinitionModel;
+
+      report.name = this.reportName;
+      report.dateRange = Object.assign({}, {
+        dateRangeName: this.report.dateRange.predefinedRangeName,
+        dateStart: this.pmaService.getStringFromDate(this.report.dateRange.start),
+        dateEnd: this.pmaService.getStringFromDate(this.report.dateRange.end),
+        isIncludeToday: this.report.dateRange.isIncludeToday
+      });
+
+      this.reportRefresh(report, false);
+    }
+  }
+
+  async reportRefresh(report: ReportDefinitionModel, isFullScreen: boolean) {
+    // Refresh the report
+    this.isReportPreview = true;
+    this.isReportPreviewFullScreen = isFullScreen;
+    this.requestState = 'requestStarted';
+    this.reportCsvName = report.name;
+    // console.log('Refresh report:', report);
+
+    // First update the report date range
     if (report.dateRange.dateRangeName !== 'Custom') {
       const start = this.pmaService.getDateFromString(report.dateRange.dateStart);
       const dateRange = this.pmaService.getDateRange(report.dateRange.dateRangeName, start, report.dateRange.isIncludeToday);
@@ -1021,12 +1136,11 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       report.dateRange.dateStart = toShortISO(dateRange.start);
       report.dateRange.dateEnd = toShortISO(dateRange.end);
 
-      this.store.dispatch(new UpdateReportDateRange(report.id, report.dateRange));
+      if (report.id) {
+        // console.log('Update report date range:', report.id, report.dateRange);
+        this.store.dispatch(new UpdateReportDateRange(report.id, report.dateRange));
+      }
     }
-
-    this.pageState = 'reportRefresh';
-    this.requestState = 'requestStarted';
-    this.reportCsvName = report.name;
 
     // Get report data
     const result = await this.pmaService.addReportData(
@@ -1062,19 +1176,28 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       true);
 
     // Log exeuction
-    this.store.dispatch(new LogReportExecution(
-      result.reportId,
-      'dataExplorer',
-      null, // exportId
-      result.executionId ? result.executionId : '',
-      result.isError ? result.message : '',
-      result.isError));
+    if (report.id) {
+      this.store.dispatch(new LogReportExecution(
+        result.reportId,
+        'dataExplorer',
+        null, // exportId
+        result.executionId ? result.executionId : '',
+        result.isError ? result.message : '',
+        result.isError));
+    }
 
     const reportDataResponse = result as ReportDataResponse;
 
     if (reportDataResponse.isError) {
       this.requestState = 'requestError';
       this.requestErrorMessage = reportDataResponse.message;
+
+      // Extract link from error message
+      this.requestErrorWithLink = {} as ReportErrorWithLink;
+      this.requestErrorWithLink.textBefore = this.requestErrorMessage;
+      if (this.requestErrorMessage.indexOf('http') > -1) {
+        this.prepareErrorMessage(this.requestErrorMessage);
+      }
     } else {
       this.requestState = 'requestData';
       if (reportDataResponse.reportData) {
@@ -1084,8 +1207,24 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     }
   }
 
-  reportRefreshClose() {
-    this.pageState = 'reportList';
+  prepareErrorMessage(message: string) {
+    // Extract link from message
+    const urlStart = message.indexOf('http');
+    let urlEnd = message.indexOf(' ', urlStart + 1);
+    if (urlEnd === -1) {
+      urlEnd = message.length - 1;
+    }
+
+    this.requestErrorWithLink.url = message.substr(urlStart, urlEnd - urlStart + 1);
+    this.requestErrorWithLink.urlLabel = 'Click here for more information';
+    this.requestErrorWithLink.textBefore = message.substr(0, urlStart).replace(/ \| /g, '');
+    this.requestErrorWithLink.textAfter = urlEnd === message.length - 1 ? '' : message.substr(urlEnd, message.length - urlEnd);
+
+    // Remove Execution ID
+    const indexExecutionId = this.requestErrorWithLink.textAfter.indexOf('(Execution ID');
+    if (indexExecutionId > -1) {
+      this.requestErrorWithLink.textAfter = this.requestErrorWithLink.textAfter.substr(0, indexExecutionId);
+    }
   }
 
   private handleError(e: Error) {
@@ -1097,32 +1236,28 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     return of(e);
   }
 
-  reportPreviewShow(report: ReportDefinitionModel) {
-    // Prepare report preview
-    this.reportPreview = report as ReportPreview;
+  reportSummaryShow(report: ReportDefinitionModel) {
+    // Prepare report summary
+    this.reportSummary = report as ReportPreview;
 
     try {
       report.friendly = report.friendly.replace(/\\"/g, '"').replace(/"{/g, '{').replace(/}"/g, '}');
       const friendly = JSON.parse(report.friendly);
       // console.log('Report friendly:', friendly);
 
-      this.reportPreview.connectorPreview = friendly.connector;
-      this.reportPreview.accountPreview = friendly.account;
-      this.reportPreview.accountConfigPreview = friendly.accountConfig;
-      this.reportPreview.fieldsPreviewMetric = friendly.fieldsMetric;
-      this.reportPreview.fieldsPreviewDimension = friendly.fieldsDimension;
-      this.reportPreview.fieldOrderBy = friendly.fieldOrderBy;
-      this.reportPreview.filtersPreview = friendly.filters;
-      // console.log('Report preivew:', this.reportPreview);
+      this.reportSummary.connectorPreview = friendly.connector;
+      this.reportSummary.accountPreview = friendly.account;
+      this.reportSummary.accountConfigPreview = friendly.accountConfig;
+      this.reportSummary.fieldsPreviewMetric = friendly.fieldsMetric;
+      this.reportSummary.fieldsPreviewDimension = friendly.fieldsDimension;
+      this.reportSummary.fieldOrderBy = friendly.fieldOrderBy;
+      this.reportSummary.filtersPreview = friendly.filters;
+      // console.log('Report summary:', this.reportSummary);
     }
     catch (e) {
-      console.log('Report preview error:', e);
+      console.log('Report summary error:', e);
     }
 
-    this.pageState = 'reportPreview';
-  }
-
-  reportPreviewClose() {
-    this.pageState = 'reportList';
+    this.pageState = 'reportSummary';
   }
 }

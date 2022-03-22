@@ -80,7 +80,7 @@ const POST_EXTRA_COLUMNS = [{
   }
 }];
 
-interface DBColumn {
+export interface DBColumn {
   name: string;
   label: string;
   tables: string[];
@@ -165,7 +165,7 @@ export class ConnectorSchema {
           requestColumn: noneFormattedName,
           label: sc ? c.label + ' ' + readableName(sc) : c.label,
           tables: c.tables,
-          dataType: type === 'double' ? 'NUMBER' : 'STRING',
+          dataType: type === 'bigint' || type === 'double' ? 'NUMBER' : 'STRING',
         };
 
         if (c.comments.has('live')) {
@@ -463,12 +463,12 @@ export class ConnectorSchema {
     const [metadataRef, metadata] = await this.getMetadata(lang);
 
     // Get tables from columns
-    const tablesSet = new Set();
+    const tablesSet = new Set<string>();
     columns.forEach(c => (c.tables || [] as string[]).forEach(t => tablesSet.add(t)));
     const tables = Array.from(tablesSet);
 
     // Adding pre-columns
-    const preColumns = PRE_EXTRA_COLUMNS.map(c => ({...c, tables})) as SchemaItem[];
+    const preColumns = buildPreColumns(tables);
     columns = columns.concat(preColumns);
 
     // Set columns language
@@ -525,7 +525,7 @@ export class ConnectorSchema {
       }
       c.join = new Set();
 
-      if (c.tables.length !== tables.length) {
+      if (this.connector.type === 'shopify' && c.tables.length !== tables.length) {
         c.label += ' (' + c.tables.join(', ') + ')';
       }
     });
@@ -546,7 +546,7 @@ export class ConnectorSchema {
     columns.forEach((c: any) => c.join = Array.from(c.join));
 
     // Adding post-columns
-    const postColumns = POST_EXTRA_COLUMNS.map(c => ({...c, tables, join: []})) as SchemaItem[];
+    const postColumns = buildPostColumns(tables);
     columns = columns.concat(postColumns);
 
     // Adding date columns
@@ -561,6 +561,13 @@ export class ConnectorSchema {
   }
 }
 
+export function buildPreColumns(tables: string[]) {
+  return PRE_EXTRA_COLUMNS.map(c => ({...c, tables})) as SchemaItem[];
+}
+
+export function buildPostColumns(tables: string[]) {
+  return POST_EXTRA_COLUMNS.map(c => ({...c, tables, join: []})) as SchemaItem[];
+}
 
 function loadFileOrDefault(filePath: string, defaultValue: any): any {
   try {

@@ -20,11 +20,14 @@
       <span class="connector-title color-info">{{ connectors.entities[connectorUsage.connector].title }}</span>
       <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
       <span *ngIf="!connectorUsage.usageName" class="usage-name">Main account</span>
+      <mat-icon *ngIf="!connectorUsage.usageIsActive" fontSet="material-icons-outlined" class="color-warn"
+                [matTooltip]="t('successfullyBlocked')"
+                [matTooltipClass]="'explanation-tooltip'">block</mat-icon>
     </div>
   </div>
 
   <!-- Account usage info -->
-  <div class="usage-info flex-row-between flex-row-align-center">
+  <div class="usage-info flex-row-between flex-row-align-start">
 
     <!-- Usage info -->
     <mat-card class="usage-card">
@@ -55,7 +58,7 @@
     <!-- Usage actions -->
     <div class="usage-actions">
       <!-- Backfill account, when account token is valid -->
-      <ng-container *ngIf="connectorUsage.account.isTokenValid !== false">
+      <div *ngIf="connectorUsage.account.isTokenValid !== false">
 
         <!-- Provide backfill target options when this is not the connection Main Account -->
         <mat-radio-group *ngIf="!isMainAccount" [(ngModel)]="backfillTarget">
@@ -73,27 +76,57 @@
           </mat-radio-button>
         </mat-radio-group>
 
-        <button mat-flat-button class="button-standard button-large backfill-button"
-                [disabled]="backfillTarget == ''"
-                [matMenuTriggerFor]="backfillMenu"
-                [matTooltip]="t('actions.backfillConnection')">
-          <mat-icon fontSet="material-icons-outlined" class="button-icon">cloud_upload</mat-icon>
-          {{ t('actions.backfillConnection') }}
+        <!-- Backfill -->
+        <div class="flex-row-between flex-row-align-center backfill-actions">
+          <!-- Backfill action -->
+          <button mat-flat-button class="button-standard button-large backfill-button-action"
+                  [disabled]="backfillTarget == ''"
+                  [matMenuTriggerFor]="backfillMenu"
+                  [matTooltip]="t('actions.backfillConnection')"
+                  [matTooltipClass]="'explanation-tooltip'">
+            <mat-icon fontSet="material-icons-outlined" class="button-icon">cloud_upload</mat-icon>
+            {{ t('actions.backfillConnection') }}
+          </button>
+          <mat-menu #backfillMenu="matMenu" xPosition="before">
+            <app-backfill-menu [accountId]="connectorUsage.accountId"
+                              [connector]="connectorUsage.connector"
+                              [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"></app-backfill-menu>
+          </mat-menu>
+
+          <!-- Backfill history -->
+          <button mat-flat-button class="button-standard-stroked button-large backfill-button backfill-button-history"
+                  (click)="backfillHistory(connectorUsage)"
+                  [matTooltip]="t('actions.backfillHistoryTooltip')"
+                  [matTooltipClass]="'explanation-tooltip'">
+            <mat-icon fontSet="material-icons-outlined" class="button-icon">history</mat-icon>
+            {{ t('actions.backfillHistory') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-row-between flex-row-align-center">
+        <!-- Remove account -->
+        <button mat-stroked-button class="button-warn usage-action"
+                (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
+          <mat-icon fontSet="material-icons-outlined" class="button-icon">link_off</mat-icon>
+          {{ t('actions.remove') }}
         </button>
 
-        <mat-menu #backfillMenu="matMenu" xPosition="before">
-          <app-backfill-menu [accountId]="connectorUsage.accountId"
-                             [connector]="connectorUsage.connector"
-                             [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"></app-backfill-menu>
-        </mat-menu>
-      </ng-container>
+        <!-- Block/unblock account -->
+        <button mat-stroked-button class="button-warn usage-action"
+                *ngIf="!connectorUsage.usageIsActive"
+                (click)="updateUsageActive(connectorUsage, true, t('actions.unBlockConfirm'))">
+          <mat-icon fontSet="material-icons-outlined" class="button-icon">block</mat-icon>
+          {{ t('actions.unBlock') }}
+        </button>
 
-      <!-- Stop using account -->
-      <button mat-stroked-button class="button-warn button-large"
-              (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
-        <mat-icon fontSet="material-icons-outlined" class="button-icon">link_off</mat-icon>
-        {{ t('actions.remove') }}
-      </button>
+        <button mat-stroked-button class="button-warn usage-action"
+                *ngIf="connectorUsage.usageIsActive"
+                (click)="updateUsageActive(connectorUsage, false, t('actions.blockConfirm'))">
+          <mat-icon fontSet="material-icons-outlined" class="button-icon">block</mat-icon>
+          {{ t('actions.block') }}
+        </button>
+      </div>
     </div>
   </div>
 

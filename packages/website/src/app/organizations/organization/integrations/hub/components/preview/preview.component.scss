@@ -21,6 +21,11 @@
   text-overflow: ellipsis;
 }
 
+.preview-attribute-value-wrap {
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
 .preview-block {
   display: block;
   white-space: normal;

@@ -8,7 +8,7 @@ import {UserModel} from '@pma/shared/types/user';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {AngularFireAuth} from '@angular/fire/auth';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {CreatedOrganization} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
 import firebase from 'firebase/app';
 
@@ -104,9 +104,7 @@ export class AuthState implements NgxsOnInit {
         // Get redirect url if exists after login
         const afterLogin = sessionStorage.getItem('afterLogin');
         const navigate = afterLogin ? JSON.parse(afterLogin) : {path: '/organizations'};
-
-        // Make sure to be the last redirect
-        setTimeout(() => dispatch(new Navigate([navigate.path], navigate.params)), 0);
+        dispatch(new Navigate([navigate.path], navigate.params));
 
         if (afterLogin) {
           sessionStorage.removeItem('afterLogin');
@@ -127,6 +125,15 @@ export class AuthState implements NgxsOnInit {
       tap((organization: OrganizationModel) => {
         if (Object.keys(organization.users).length === 1) {
           dispatch(CreatedOrganization);
+
+          // Change to requested plan for new user
+          const signUpPlan = sessionStorage.getItem('signUpPlan');
+          if (signUpPlan) {
+            sessionStorage.removeItem('signUpPlan');
+
+            // console.log('Sign up plan:', signUpPlan);
+            this.store.dispatch(new ChangeOrganizationBillingCode(signUpPlan));
+          }
         }
       })
     ).subscribe();

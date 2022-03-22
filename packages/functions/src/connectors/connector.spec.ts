@@ -119,7 +119,6 @@ export class DataConnectorTest {
     });
   }
 
-
   testSchema() {
     it('Should get schema', async () => {
       const config: any = {currency: 'ILS'};

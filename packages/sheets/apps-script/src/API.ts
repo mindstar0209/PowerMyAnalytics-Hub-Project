@@ -27,7 +27,7 @@ export interface FilterField {
 export interface FilterCondition {
     name: string,
     field: FilterField;
-    operator: string; // ['equal', 'startsWith', 'contains', 'regexMatch, 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
+    operator: string; // ['equal', 'startsWith', 'contains', 'isWhiteSpace', 'regexMatch, 'regexMatchSensitive', 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
     value: any;
 }
 
@@ -247,6 +247,11 @@ class API extends OAuth {
             }
         }
 
+        // Test error containing a hyperlink
+        if (false && url.indexOf('-report') > -1) {
+            errorMessage = 'Test this error handling. Go to Xhttp://something.blah/blah/blah/blahblah/blah/blah/blahblahblah/blah/blah/blah/blah1 X';
+        }
+
         if (errorMessage) {
             // Add Execution ID to the error message
             if (json && json.executionId) {
@@ -258,7 +263,12 @@ class API extends OAuth {
 
             // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
             if (url.indexOf('-report') === -1) {
-                showAlert(errorMessage);
+                // Handle error message containing a hyperlink
+                if (errorMessage.indexOf('http') > -1) {
+                    showAlertWithLink(errorMessage, '');
+                } else {
+                    showAlert(errorMessage);
+                }
             }
 
             return {
@@ -306,7 +316,7 @@ class API extends OAuth {
             table.push(columns);
         }
 
-        // Build table data, ensuring a single row exists when there is no data
+        // Build table data, optionally showing 'No data' when there is no data
 
         data.forEach((d) => table.push(schema.map(f => d[f.name])));
         if (data.length == 0 && options.showNoData) {
@@ -322,23 +332,64 @@ class API extends OAuth {
         const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
         //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
 
-        // Set table border (including header columns)
-
+        // TODO: Remove old clearing behavior that caused use of more than 10M maximum usable cells
+        /*
         let limit = options.limit;
-        if (limit > 10000) {
-            limit = 10000;
-        }
-
-        // Clear the range up to the row limit
-        
         const fullRangeLimit = sheet.getRange(row, column, limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
         fullRangeLimit.clear();
+        */
 
-        // Set optional grid lines
+        // Clear the report range only up to the first empty cell after the data to avoid "consuming" more than necessary of the 10M maximum usable cells
+        // console.log('Sheets: ' + 'Clear start', new Date().toISOString());
+        let rowFirstEmpty = options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns
+        let rangeClear;
+        try {
+            // Find the first empty cell after the report data 
+            const rowMax = 100000;
+            const rowStep = 2000;
+            const rowStart = row + 2; // Start looking after 2 header rows
+
+            for (let i = rowStart; i <= rowMax; i += rowStep) {
+                let rangeCheck: any[] = sheet.getRange(i, column, 1, 1).getValues()[0];
+
+                // console.log('Sheets: ' + 'Clear test:', i, rangeCheck[0] === '', rangeCheck[0]);
+                if (rangeCheck[0] === '') {
+                    rowFirstEmpty = i;
+                    break;
+                }
+            }
+
+            // Clear report range
+            // console.log('Sheets: ' + 'Clear to first empty cell:', row, rowFirstEmpty - row + 1);
+            rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
+            rangeClear.clear();
+        } catch(e: any) {
+            console.log('Sheets: ' + 'Clear exception:', e);
+
+            if (e.message && e.message.indexOf('limit of 10000000') > -1) {
+                // Remove all report rows up to the last used row to fix a spreadsheet that has already consumed the 10M cells
+                const rowLast = sheet.getLastRow();
+                if (rowLast > row) {
+                    sheet.deleteRows(row, rowLast - row + 1);
+                    console.log('Sheets: ' + 'Clear up to last row:', rowLast);
+                }
+            }
+
+            // Clear report range again
+            // console.log('Sheets: ' + 'Clear to first empty cell (again):', row, rowFirstEmpty - row + 1);
+            rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
+            rangeClear.clear();
+        }
+        // console.log('Sheets: ' + 'Clear done', new Date().toISOString());
+
+        // Set optional grid lines (including header columns)
 
         if (options.showGridLines) {
-            const fullRangeData = sheet.getRange(row, column, data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
-            fullRangeData.setBorder(true, true, true, true, true, true);
+            const rowCount = data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
+            if (rowCount > 0) {
+                const fullRangeData = sheet.getRange(row, column, rowCount, schema.length);
+                fullRangeData.setBorder(true, true, true, true, true, true);
+            }
         }
 
         // Set table column names with bold font
@@ -504,7 +555,7 @@ class API extends OAuth {
     }
 
     cleanFieldName(field: any) {
-        return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+        return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
             .replace(' [collection]', '');
     }
 
@@ -750,7 +801,7 @@ class API extends OAuth {
             // Handle null values in numeric fields
 
             schema.forEach((f: any) => {
-                if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')) {
+                if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC' || f.semantics.semanticGroup === 'CURRENCY')) {
                     for (const datum of data) {
                         if (f.name in datum) {
                             datum[f.name] = Number(datum[f.name]);
@@ -851,13 +902,14 @@ class API extends OAuth {
       
             // Move the end date one tick beyond the desired end date
 
-            dateRangeEnd = dateAdvance(dateRangeEnd, timeGranularity);
+            //dateRangeEnd = dateAdvance(dateRangeEnd, timeGranularity);
+            dateRangeEnd = dateAdvanceTimezone(dateRangeEnd, timeGranularity, timezoneName);
 
             // Step through data
 
             let dateExpected = new Date(dateRangeStart.getTime());
             if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amending data for date range:', fieldNameDate, timeGranularity, dateRangeStart, dateRangeEnd, dateExpected); }
-
+ 
             let j = 0, jMax = 10000; // Failsafe to prevent infinite loop
             let i = 0;
 
@@ -883,8 +935,8 @@ class API extends OAuth {
 
                 // Fill in gap
 
-                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (compare):', dateExpected, date); }
-                while (!dateIsEqual(dateExpected, date, timeGranularity)) {
+                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (compare):', dateExpected, date, dateExpected.toISOString().substr(0,10), date.toISOString().substr(0,10)); }
+                while (!dateIsEqual(dateExpected, date, timeGranularity) && dateExpected <= dateRangeEnd) {
                     const datumNew: any = {};
 
                     for (const f of schema) {
@@ -904,8 +956,7 @@ class API extends OAuth {
                         }
                     }
 
-                    //const dateString = getStringFromDate(dateExpected) + 'T00:00:00';
-                    const dateGap = dateExpected;//moment.tz(dateString, timezoneName).toDate();
+                    const dateGap = dateExpected;
 
                     if (timeGranularity === 'YEAR_MONTH_DAY') {
                         datumNew[fieldNameDate] = dateGap;
@@ -917,7 +968,9 @@ class API extends OAuth {
                     (options.descending) ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
                     if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (gap):', dateExpected, datumNew); }
 
-                    dateExpected = dateAdvance(dateExpected, timeGranularity);
+                    //dateExpected = dateAdvance(dateExpected, timeGranularity);
+                    dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
+
                     j++; if (j > jMax) { break; }
                 }
 
@@ -932,7 +985,8 @@ class API extends OAuth {
                 //if (isDebugShowAllTime) { console.log('Sheets: ' + 'Compare current date to end date:', dateExpected, dateRangeEnd); }
                 
                 if (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
-                    dateExpected = dateAdvance(dateExpected, timeGranularity);
+                    //dateExpected = dateAdvance(dateExpected, timeGranularity);
+                    dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
                     if (isDebugShowAllTime) { console.log('Sheets: ' + 'Expected date advanced to:', dateExpected); }
                 }
 
@@ -944,7 +998,7 @@ class API extends OAuth {
             // Add data at end if necessary
 
             if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (compare end):', dateExpected, dateRangeEnd); }
-            while (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
+            while (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity) && dateExpected <= dateRangeEnd) {
                 const datumNew: any = {};
 
                 for (const f of schema) {
@@ -964,8 +1018,7 @@ class API extends OAuth {
                     }
                 }
 
-                //const dateString = getStringFromDate(dateExpected) + 'T00:00:00';
-                const dateEnd = dateExpected; //moment.tz(dateString, timezoneName).toDate();
+                const dateEnd = dateExpected;
    
                 if (timeGranularity === 'YEAR_MONTH_DAY') {
                     datumNew[fieldNameDate] = dateEnd;
@@ -977,7 +1030,9 @@ class API extends OAuth {
                 (options.descending) ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
                 if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (end):', dateExpected, datumNew); }
 
-                dateExpected = dateAdvance(dateExpected, timeGranularity);
+                //dateExpected = dateAdvance(dateExpected, timeGranularity);
+                dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
+
                 j++; if (j > jMax) { break; }
             }
 
@@ -986,8 +1041,6 @@ class API extends OAuth {
             data = dataAmended;
 
             // Sort now that rows have been added
-
-            //console.log('Sheets: '+ 'Sort on null dates:', options.orderBy, data[0], data[0][options.orderBy]);
 
             if (options.orderBy) {
                 // Sort null values after everything else
@@ -1228,5 +1281,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '143'; // PRODUCTION: Change to the next deployed version of apps script
+    return '153'; // PRODUCTION: Change to the next deployed version of apps script
 }

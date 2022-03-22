@@ -13,7 +13,7 @@ import {UserModel} from '@pma/shared/types/user';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
@@ -91,7 +91,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   isAdmin = false;
   isEditing = false;
 
-  constructor(private store: Store, private activatedRoute: ActivatedRoute) {
+  constructor(private store: Store, private activatedRoute: ActivatedRoute, private router: Router) {
     super();
 
     // Start with requested connector, or most popular connector
@@ -129,9 +129,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.connector.pipe(
       tap((connector: string) => {
         this.type = connector;
+        this.type = this.type === 'facebook_instagram_ads' ? 'facebook_ads' : this.type;
         this.isLoadingSchema = true;
         this.clearAll();
-        // console.log('Selected connector:', this.type);
 
         this.store.dispatch([
           new GetConnectorSchema(this.type),
@@ -484,6 +484,18 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         }
       }
     });
+  }
+
+  connectorChanged(connector: string) {
+    // Route to this page so that the connector is in the URL
+    this.router.navigate(['resources', 'schema', connector]);
+
+    // Set connector and change language back to default english
+    this.type = connector;
+    this.language.next('en');
+    this.connector.next(connector);
+
+    this.isLoadingSchema = true;
   }
 
   changeIsEditing() {

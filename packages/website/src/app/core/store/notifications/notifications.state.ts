@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {NotificationsService} from '@core/services/notifications/notifications.service';
 import {Action, Selector, State, StateContext} from '@ngxs/store';
 import {NgxsOnInit} from '@ngxs/store/src/symbols';
-import {MarkNotificationsAsRead, PatchNotificationStatus, PatchStreamedNotifications, StreamNotifications} from '@store/notifications/notifications.actions';
+import {GetNotificationsAll, GetNotificationsByType, GetNotificationsByTypeForOrganization, GetNotificationsByTypeForUser, MarkNotificationsAsRead, PatchNotificationStatus, PatchStreamedNotifications, StreamNotifications} from '@store/notifications/notifications.actions';
 import {tap} from 'rxjs/operators';
 import {NotificationModel} from '@pma/shared/types/notification';
 import {DisplayError} from '@store/app/app.actions';
@@ -52,6 +52,34 @@ export class NotificationsState implements NgxsOnInit {
   @Action(StreamNotifications)
   stream({dispatch}: StateContext<NotificationsStateModel>) {
     return this.service.notifications$.pipe(
+      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+    );
+  }
+
+  @Action(GetNotificationsAll)
+  getNotificationsAll({dispatch}: StateContext<NotificationsStateModel>, {userId, organizationId}: GetNotificationsAll) {
+    return this.service.getNotifications(userId, organizationId).pipe(
+      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+    );
+  }
+
+  @Action(GetNotificationsByType)
+  getNotificationsByType({dispatch}: StateContext<NotificationsStateModel>, {userId, organizationId, type}: GetNotificationsByType) {
+    return this.service.getNotificationsByType(userId, organizationId, type).pipe(
+      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+    );
+  }
+
+  @Action(GetNotificationsByTypeForUser)
+  getNotificationsByTypeForUser({dispatch}: StateContext<NotificationsStateModel>, {userId, types}: GetNotificationsByTypeForUser) {
+    return this.service.getNotificationsByTypeForUser(userId, types).pipe(
+      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+    );
+  }
+
+  @Action(GetNotificationsByTypeForOrganization)
+  getNotificationsByTypeForOrganization({dispatch}: StateContext<NotificationsStateModel>, {organizationId, types}: GetNotificationsByTypeForOrganization) {
+    return this.service.getNotificationsByTypeForOrganization(organizationId, types).pipe(
       tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
     );
   }

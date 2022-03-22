@@ -2,7 +2,7 @@
   {
     "name": "is_returning_customer_readable",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Readable Is Returning Customer",
     "description": "readable is returning customer",
@@ -28,42 +28,15 @@
     }
   },
   {
-    "name": "order_net_amount",
-    "tables": [
-      "orders"
-    ],
-    "label": "Order Net Amount",
-    "description": "Order Net Amount = Order Gross Amount - Order Discounts - Order Refunds",
-    "dataType": "NUMBER",
-    "formula": "order_gross_amount - order_total_discount_amount - order_refunded_amount",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
-    }
-  },
-  {
-    "name": "order_gross_amount",
-    "tables": [
-      "orders"
-    ],
-    "label": "Order Gross Amount",
-    "description": "Order Gross Amount = Order Total + Order Discounts - Order Tax - Order Shipping Price",
-    "dataType": "NUMBER",
-    "formula": "order_total_amount + order_total_discount_amount - order_tax_amount - order_shipping_amount",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
-    }
-  },
-  {
     "name": "num_of_orders",
     "tables": [
       "line_items",
-      "orders"
+      "orders",
+      "orders_dimensions"
     ],
-    "label": "Number Of Orders",
+    "label": "Orders",
     "description": "The number of orders.",
-    "formula": "COUNT_DISTINCT(order_id)",
+    "formula": "SUM(orders)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -89,7 +62,7 @@
   {
     "name": "returning_customer_rate",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Returning customer rate",
     "description": "The percentage of customers that have placed more than one order from your store, out of customers that placed an order within the selected date range.",
@@ -104,7 +77,7 @@
   {
     "name": "customer_name",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Customer Name",
     "description": "",
@@ -118,7 +91,7 @@
   {
     "name": "num_of_customers",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Number Of Customers",
     "description": "The number of customers.",

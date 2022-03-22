@@ -4,7 +4,43 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {emailsService, notificationsService, organizationsService, subscriptionService} from '../../services';
 
 export async function organizationCron() {
+  await manageLifecycle();
   await manageIntegrationsTrial();
+}
+
+async function manageLifecycle() {
+  // Notify organizations throughout the lifecycle of their subscription
+  const trialDays = 14;
+  const trialDaysWarn = 2;
+  const daysLifeCyclePointA = 60;
+
+  const organizations = await organizationsService.listActive();
+
+  await Promise.all(organizations.map(async (orgSnapshot) => {
+    const organization = orgSnapshot.data() as OrganizationDocument;
+    const organizationRef = orgSnapshot.ref;
+
+    const now = new Date();
+    const trialBeginDate = new Date(organization.createdAt.toDate().getTime());
+    const trialEndDate = new Date(trialBeginDate.getTime());
+    const trialWarnDate = new Date(trialBeginDate.getTime());
+    const lifecyclePointA = new Date(trialBeginDate.getTime());
+    trialEndDate.setDate(trialEndDate.getDate() + trialDays);
+    trialWarnDate.setDate(trialWarnDate.getDate() + (trialDays - trialDaysWarn));
+    lifecyclePointA.setDate(lifecyclePointA.getDate() + daysLifeCyclePointA);
+  
+    if (now.getTime() - trialBeginDate.getTime() <= 1000 * 60 * 60 * 24) {
+      await notificationsService.notifyGeneric(organizationRef, 'Free trial started', 'trialStarted');
+    } else if (now.getTime() - trialWarnDate.getTime() > 0 && now.getTime() - trialWarnDate.getTime() <= 1000 * 60 * 60 * 24) {
+      await notificationsService.notifyGeneric(organizationRef, 'Free trial ends in 2 days', 'trialEnding');
+    } else if (now.getTime() - trialEndDate.getTime() > 0 && now.getTime() - trialEndDate.getTime() <= 1000 * 60 * 60 * 24) {
+      await notificationsService.notifyGeneric(organizationRef, 'Free trial expired', 'trialEnded');
+    } else if (now.getTime() - lifecyclePointA.getTime() > 0 && now.getTime() - lifecyclePointA.getTime() <= 1000 * 60 * 60 * 24) {
+      await notificationsService.notifyGeneric(organizationRef, 'Switch to yearly plan and save over 16%', 'planYearly');
+    }
+
+    return;
+  }));
 }
 
 async function manageIntegrationsTrial() {
@@ -102,4 +138,8 @@ async function manageIntegrationsTrial() {
   }));
 }
 
-export const cronUpdateOrganization = functions.pubsub.schedule('0 23 * * *').timeZone('US/Eastern').onRun(() => organizationCron());
+const opts: functions.RuntimeOptions = {
+  memory: '1GB'
+};
+
+export const cronUpdateOrganization = functions.runWith(opts).pubsub.schedule('0 23 * * *').timeZone('US/Eastern').onRun(() => organizationCron());

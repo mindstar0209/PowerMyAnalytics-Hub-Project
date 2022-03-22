@@ -9,7 +9,7 @@ import {CampaignMonitorAccount, CampaignMonitorOAuthProvider} from './campaignmo
 import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {CampaignMonitorDimensionsReports} from './campaignmonitor.config';
-import {accountsService} from '../../services';
+import {accountsService, sql} from '../../services';
 
 export type CampaignMonitorType =
   'lists'
@@ -35,7 +35,7 @@ export interface CampaignMonitorSubAccount {
   name: string;
   lists?: string[];
   segments?: string[];
-  campaigns?: Dictionary;
+  campaigns?: string[];
   journeys?: string[];
   currency: string;
   // timezone: string; not in normal form, investigate if needed
@@ -140,11 +140,9 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       const details = await this.provider.request(`clients/${client.ClientID}.json`, token, 'client');
 
       const lists = (await this.getLists(client.ClientID, token)).map((l: any) => l.ListID);
+      const campaigns = (await this.getCampaigns(client.ClientID, token)).map((a: any) => a.CampaignID);
       const journeys = (await this.getJourneys(client.ClientID, token)).map((a: any) => a.JourneyID);
       // const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
-
-      const campaigns: Dictionary = {};
-      (await this.getCampaigns(client.ClientID, token)).forEach((c: any) => campaigns[c.CampaignID] = c.SentDate);
 
       return {
         id: client.ClientID,
@@ -218,7 +216,15 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         // https://www.campaignmonitor.com/api/campaigns/#campaign-summary
         res = await this.provider.request(`campaigns/${config.campaign_id}/summary.json`, account.token, 'campaigns');
         res.date = today;
-        res.sent_date = (client.campaigns || {})[config.campaign_id as string];
+
+        // obtain campaign sent date (do not store during config, firebase document limit #2584)
+        const campaignRaws = await sql.query(`SELECT * FROM campaignmonitor_campaigns_dimensions WHERE client_id="${config.client_id}" AND campaign_id="${config.campaign_id}"`);
+        if(campaignRaws.length > 0) {
+          res.sent_date = campaignRaws[0].sent_date;
+        } else {
+          const campaigns = await this.getCampaigns(config.client_id, account.token);
+          res.sent_date = campaigns.find((c: any)=> c.CampaignID === config.campaign_id as string).SentDate;
+        }
 
         delete res.WebVersionURL;
         delete res.WebVersionTextURL;
@@ -296,10 +302,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       .reduce((a: any[], b: any[]) => a.concat(b), []);
     // tasks.segments = clients.map(client => (client.segments || []).map(s => ({segment_id: s, client_id: client.id})))
     //   .reduce((a: any[], b: any[]) => a.concat(b), []);
-    tasks.campaigns = clients.map(client => Object.keys(client.campaigns || {}).map(c => ({
-      campaign_id: c,
-      client_id: client.id
-    })))
+    tasks.campaigns = clients.map(client => (client.campaigns || []).map(c => ({campaign_id: c, client_id: client.id})))
       .reduce((a: any[], b: any[]) => a.concat(b), []);
     tasks.automations = clients.map(client => (client.journeys || []).map(j => ({journey_id: j, client_id: client.id})))
       .reduce((a: any[], b: any[]) => a.concat(b), []);

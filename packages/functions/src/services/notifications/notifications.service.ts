@@ -31,23 +31,14 @@ export class NotificationsService {
     // TODO think on something smart to do.
   }
 
-  notifyGeneric(ref: FirebaseFirestore.DocumentReference, message: string) {
+  notifyGeneric(ref: FirebaseFirestore.DocumentReference, message: string, subType: string | null = null, linkUrl: string | null = null, linkTitle: string | null = null) {
     return admin.firestore().collection('notifications').add({
       type: NotificationType.Generic,
       to: [ref],
-      message: message,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-  }
-
-  notifyAnnouncement(ref: FirebaseFirestore.DocumentReference, message: string, linkUrl: string, linkTitle: string) {
-    return admin.firestore().collection('notifications').add({
-      type: NotificationType.Announcement,
-      to: [ref],
-      message: message,
-      linkUrl: linkUrl,
-      linkTitle: linkTitle,
+      message,
+      subType,
+      linkUrl,
+      linkTitle,
       createdAt: new Date(),
       updatedAt: new Date(),
     });
@@ -78,7 +69,6 @@ export class NotificationsService {
     });
   }
 
-
   notifyTemplateError(users: string[], title: string, type: string, page: number, errors: number) {
     return Promise.all(users.map(uid => admin.firestore().collection('notifications').add({
       type: NotificationType.DataStudioTemplateError,
@@ -96,6 +86,7 @@ export class NotificationsService {
       type: NotificationType.AccountTokenExpired,
       to: organizations,
       provider: type,
+      accountId: accountRef.id,
       name: name,
       createdAt: new Date(),
       updatedAt: new Date()

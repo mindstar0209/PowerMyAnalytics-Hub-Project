@@ -3,10 +3,9 @@
 .main-dialog mat-dialog-container > *:first-child {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: normal;
   max-width: 100%;
   width: 720px;
-
 
   .close-dialog {
     align-self: flex-end;

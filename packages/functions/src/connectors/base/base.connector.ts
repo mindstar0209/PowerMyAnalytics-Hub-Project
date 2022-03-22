@@ -35,6 +35,7 @@ import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
+import {flatten} from '../../../../shared/utils/flatten/flatten';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -65,7 +66,7 @@ export interface ExtraTablesJoinContent<T extends string = string> {
   isUnique?: boolean; // 1 row per key in joined table
   onlyLastRow?: boolean;
   filters?: string[][];
-  extra?: ExtraTablesJoin<T>
+  extra?: ExtraTablesJoin<T>;
 }
 
 export type ExtraTablesJoin<T extends string = string> = TypedDictionary<T, ExtraTablesJoinContent>;
@@ -536,7 +537,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     if (task.auxiliary && 'async' in task.auxiliary) {
-      if (task.time + this.asyncPollingWait >= Date.now()) {
+      const waitTime = this.asyncPollingWait * Math.pow(2, task.tries || 0);
+      if (task.time + waitTime >= Date.now()) {
         return false;
       }
     }
@@ -717,36 +719,45 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const report = task.subType === 'report' ? await this.runReportTask(task) : await this.runDataTask(task, account);
     console.log('[Memory] after run data', currentTotalMemory());
 
-    const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
+    const isIterableData = isIterable(report.data);
+    const reportData: Dictionary<any[]> = isIterableData ? {'': report.data} : report.data;
 
     for (const [type, data] of Object.entries(reportData)) {
-      const chunkBasePath = type === '' ? task.tracker : (task.tracker + '/' + type);
       const now = new Date();
 
       console.log('Saving data to file', currentTotalMemory());
       const chunks = chunkArrayIterator(data, 10000);
-      for (const chunk of chunks) {
+      for (const fullChunk of chunks) {
         console.log('Saving data to file');
 
-        if (this.tasksIncludeQuery) {
-          chunk.forEach(d => Object.assign(d, task.query));
-        }
-        chunk.forEach(d => d.dataFreshness = now); // Add freshness date
+        const subType = task.subType as S['type'];
+        const subTypes = isIterableData && subType in this.childTables ? this.childTables[subType] as S['type'][] : [type];
 
-        const chunkDateRange: DateRange = this.calcChunkDateRange(task.subType, chunk);
-        const metadata: Dictionary<string> = {
-          start: chunkDateRange.start.toISOString(),
-          end: chunkDateRange.end.toISOString()
-        };
+        for (const subType of subTypes) {
+          const chunkBasePath = subType === '' ? task.tracker : (task.tracker + '/' + subType);
+          let chunk = isIterableData && subType !== '' ? fullChunk.map(d => d[subType]) : fullChunk;
+          chunk = chunk.filter(Boolean); // remove empty child table rows
 
-        if (chunk.length > 0) {
-          // Save data to file
-          console.log('Saving chunk', currentTotalMemory());
-          const strChunkPtr = {str: JSON.stringify(chunk)};
-          const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
+          if (this.tasksIncludeQuery) {
+            chunk.forEach(d => Object.assign(d, task.query));
+          }
+          chunk.forEach(d => d.dataFreshness = now); // Add freshness date
 
-          const file = tasksBucket.file(chunkBasePath + '/' + chunkId + '.json');
-          await file.save(strChunkPtr.str, {gzip: true, metadata: {metadata}});
+          const chunkDateRange: DateRange = this.calcChunkDateRange(task.subType, chunk);
+          const metadata: Dictionary<string> = {
+            start: chunkDateRange.start.toISOString(),
+            end: chunkDateRange.end.toISOString()
+          };
+
+          if (chunk.length > 0) {
+            // Save data to file
+            console.log('Saving chunk', currentTotalMemory());
+            const strChunkPtr = {str: JSON.stringify(chunk)};
+            const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
+
+            const file = tasksBucket.file(chunkBasePath + '/' + chunkId + '.json');
+            await file.save(strChunkPtr.str, {gzip: true, metadata: {metadata}});
+          }
         }
       }
 
@@ -755,11 +766,12 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return report.extras.map(e => this.mutateTask(task, e));
   }
 
-  calcChunkId(type: string, chunk: any[], strChunkPtr: { str: string }): string | null {
+  calcChunkId(type: string, chunk: Dictionary[], strChunkPtr: { str: string }): string | null {
     // Lifetime tasks have chunk ID by lifetime keys
     if (type in this.lifetimeReporting) {
       const keys = this.lifetimeReporting[type][1];
-      const keysValue = keys.map(k => chunk.map(c => c[k]));
+      const flatChunk = chunk.map(c => flatten(c));
+      const keysValue = keys.map(k => flatChunk.map(c => c[k]));
       return md5(JSON.stringify(keysValue));
     }
 
@@ -1045,7 +1057,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
 
-  exportConfig() {
+  exportConfig(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(anyAuthMiddleware); // Add authorization
@@ -1054,10 +1066,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(accountMiddleware); // Validate account
     app.get('/', this.accountConfigRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exportSchema() {
+  exportSchema(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
@@ -1067,7 +1079,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.get('/', this.schemaRequest.bind(this));
     app.post('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
   exportReportApp() {
@@ -1085,21 +1097,22 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return app;
   }
 
-  exportReport() {
+  exportReport(runTimeOpts: functions.RuntimeOptions) {
     const opts: functions.RuntimeOptions = {
+      ...runTimeOpts,
       timeoutSeconds: 60,
-      memory: '1GB'
+      memory: '2GB',
     };
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp());
   }
 
-  exports(): { [key: string]: any } {
+  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
     return {
-      config: this.exportConfig(),
-      schema: this.exportSchema(),
-      report: this.exportReport(),
-      template: this.templateTester.exports()
+      config: this.exportConfig(runTimeOpts),
+      schema: this.exportSchema(runTimeOpts),
+      report: this.exportReport(runTimeOpts),
+      template: this.templateTester.exports(runTimeOpts)
     };
   }
 }

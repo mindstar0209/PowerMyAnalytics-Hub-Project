@@ -50,11 +50,18 @@ export const pinterestAdsToDeleteFields: TypedDictionary<PinterestAdsType, strin
   ads: ['id', 'tracking_urls', 'rejected_reasons', 'rejection_labels']
 };
 
-export const pinterestAdsAnalyticsDimensions: Dictionary = {
-  'ADVERTISER': [],
-  'CAMPAIGN': ['CAMPAIGN_ID'],
-  'AD_GROUP': ['CAMPAIGN_ID', 'AD_GROUP_ID'],
-  'PIN_PROMOTION': ['CAMPAIGN_ID', 'AD_GROUP_ID', 'PIN_ID', 'PIN_PROMOTION_ID']
+export const pinterestAdsAnalyticsLevel: TypedDictionary<PinterestAdsType> = {
+  'analytics_advertiser': 'ADVERTISER',
+  'analytics_campaigns': 'CAMPAIGN',
+  'analytics_adgroups': 'AD_GROUP',
+  'analytics': 'PIN_PROMOTION'
+};
+
+export const pinterestAdsAnalyticsDimensions: TypedDictionary<PinterestAdsType> = {
+  'analytics_advertiser': [],
+  'analytics_campaigns': ['CAMPAIGN_ID'],
+  'analytics_adgroups': ['CAMPAIGN_ID', 'AD_GROUP_ID'],
+  'analytics': ['CAMPAIGN_ID', 'AD_GROUP_ID', 'PIN_ID', 'PIN_PROMOTION_ID']
 };
 
 export const pinterestAdsAnalyticsKeys: Dictionary = {
@@ -195,15 +202,15 @@ export const pinterestAdsAnalyticsFields = [
   // 'ECPC_IN_MICRO_DOLLAR',
   // 'CTR',
   // 'ECTR',
-  'PIN_ID',
+  // 'PIN_ID',
   'TOTAL_ENGAGEMENT',
   'ENGAGEMENT_1',
   'ENGAGEMENT_2',
   // 'ECPM_IN_MICRO_DOLLAR',
   // 'CTR_2',
-  'CAMPAIGN_ID',
-  'PIN_PROMOTION_ID',
-  'AD_GROUP_ID',
+  // 'CAMPAIGN_ID',
+  // 'PIN_PROMOTION_ID',
+  // 'AD_GROUP_ID',
   // 'CPM_IN_MICRO_DOLLAR',
   // 'PRODUCT_GROUP_ID',
   'CLICKTHROUGH_1',

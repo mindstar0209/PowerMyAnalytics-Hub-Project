@@ -91,6 +91,12 @@ import {FTPOAuthProvider} from './ftp/ftp.oauth';
 import {DataImporter} from './base/base.importer';
 import {FtpDestination} from './ftp/ftp.destination';
 import {GoogleBigQueryDestination} from './google/google.bigquery.destination';
+import {SQLOAuthProvider} from './sql/sql.oauth';
+import {AmazonAdsOAuthProvider} from './amazon/amazon.oauth';
+import {SQLConnector} from './sql/sql.connector';
+import { Dictionary } from '../../../shared/interfaces/dictionary.interface';
+import * as functions from 'firebase-functions';
+import {AmazonAdsConnector} from './amazon/amazon.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -123,6 +129,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new PerfectAudienceOAuthProvider(),
   new CartStackOAuthProvider(),
   new FTPOAuthProvider(),
+  new SQLOAuthProvider(),
+  new AmazonAdsOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -165,6 +173,8 @@ export const ConnectorsList: DataConnector[] = [
   new ConstantContactConnector(),
   new TikTokConnector(),
   new WooCommerceConnector(),
+  new SQLConnector(),
+  new AmazonAdsConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),
@@ -188,6 +198,14 @@ export const DestinationsList: DataImporter[] = [
   new GoogleBigQueryDestination()
 ];
 
+const providerRuntimeOpts: Dictionary<functions.RuntimeOptions> = {
+  sql: {
+    vpcConnector: 'pma-static-connector',
+    vpcConnectorEgressSettings: 'ALL_TRAFFIC'
+  }
+};
+
+
 // for staging
 if (environment === Environment.staging) {
   ProvidersList.push(new CredentialsInputOAuthProvider());
@@ -200,12 +218,12 @@ export const connectorsFunctions: any = {};
 
 // Add providers authentication functions
 ProvidersList.forEach(provider => {
-  connectorsFunctions[provider.type] = provider.exports();
+  connectorsFunctions[provider.type] = provider.exports(providerRuntimeOpts[provider.type] ?? {});
 });
 
 // Add connectors interface functions
 ConnectorsList.forEach(connector => {
-  const functions = connector.exports();
+  const functions = connector.exports(providerRuntimeOpts[connector.provider.type] ?? {});
 
   const remainingType = connector.type.split('_').slice(1).join('_');
   if (remainingType === '') {
@@ -218,7 +236,7 @@ ConnectorsList.forEach(connector => {
 
 export const destinationsFunctions: any = {};
 DestinationsList.forEach(destination => {
-  destinationsFunctions[destination.type] = destination.exports();
+  destinationsFunctions[destination.type] = destination.exports(providerRuntimeOpts[destination.provider.type] ?? {});
 });
 
 export const importer = new GoogleAnalyticsImporter(ConnectorsList);

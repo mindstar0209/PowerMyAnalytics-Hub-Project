@@ -12,6 +12,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {accountsService} from '../../services';
+import * as express from 'express';
 
 const moment = require('moment-timezone');
 
@@ -90,6 +91,18 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     this.init();
   }
 
+  getReqConfig(req: express.Request) {
+    const config = super.getReqConfig(req);
+
+    const accountsSize = [...config.account_id].filter(Boolean).length;
+    const locationsSize = [...config.location_id].filter(Boolean).length;
+    if(accountsSize && locationsSize) {
+      throw new BadRequestError('Community Connector Error: Conflicting selections in connector configuration | https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-conflicting-selections-in-connector-configuration'); // #2576
+    }
+
+    return config;
+  }
+
   async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {
     const res = await this.accountsClient.request('accounts', token);
 
@@ -118,9 +131,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/business.manage') === -1) {
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
-    }
+    this.provider.verifyScopes(account, this.type);
 
     let reducedAccounts;
     try {
@@ -152,24 +163,24 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     return [
       {
+        type: 'INFO',
+        name: 'gmb_instructions',
+        displayName: 'Select Accounts **OR** Individual Locations to report on:',
+      },
+      {
         type: 'SELECT_MULTIPLE',
         name: 'account_id',
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: [{label: '(Individual locations)', value: ''}].concat(reducedAccounts.map(a => ({
+        options: reducedAccounts.map(a => ({
           label: `All locations of ${a.name} account (${Object.keys(a.locations).length} locations)`,
           value: a.id
-        })))
-      },
-      {
-        type: 'INFO',
-        name: 'gmb_instructions',
-        displayName: 'OR select multiple individual locations:',
+        }))
       },
       {
         type: 'SELECT_MULTIPLE',
         name: 'location_id',
-        displayName: 'Locations',
+        displayName: 'Individual Locations',
         helpText: 'Select the locations you want to report on',
         options: reducedAccounts.map(a => {
           return Object.keys(a.locations).map(l => ({
@@ -221,6 +232,8 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {
+    this.provider.verifyScopes(account, this.type);
+
     if (!account.myBusinessAccounts) {
       throw new BadRequestError('Account has no Google My Business accounts. Please reconnect. | ');
     }

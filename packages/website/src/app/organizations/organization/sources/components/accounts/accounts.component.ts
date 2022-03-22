@@ -29,7 +29,6 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  organizationId: string;
   usageValue: ConnectorUsage[] = [];
 
   constructor(private store: Store,
@@ -47,8 +46,6 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   @Input()
   set usage(usage: ConnectorUsage[]) {
     this.usageValue = usage;
-    this.organizationId = this.usageValue[0].organizationId;
-
     this.updateDataSource();
   }
 
@@ -67,27 +64,6 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();
-  }
-
-  async removeUsage(usage: ConnectorUsage) {
-    const title = this.transloco.translate('organizations.organization.usage.table.actions.removeConfirm');
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
-
-    const sub = dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveAccountUsage(usage.organizationId, usage.accountId, usage.connector, usage.usageKey))),
-      tap(() => this.notifyUsageRemoved(usage)),
-      tap(() => dialogRef.close()),
-      catchError(this.handleUsageRemovalError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
   }
 
   private getSortingDataAccessor() {

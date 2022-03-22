@@ -15,6 +15,7 @@ import {Router} from '@angular/router';
 import {AccountDialogComponent} from './components/account-dialog/account-dialog.component';
 import {ConnectorUsage} from '@pma/shared/types/organization';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {getAllAccountUsage, getAllAccountUsageOld} from '@pma/shared/utils/usage/usage';
 
 export function hostValidator(): ValidatorFn {
   return (control: AbstractControl): { [key: string]: any } | null => {
@@ -38,7 +39,10 @@ export function hostValidator(): ValidatorFn {
 export class SqlComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
+
+  organizationId: string;
   usage$: Observable<ConnectorUsage[]>;
+  useOldUsage = false; // Use new usage format
 
   isConnectionEditing = false;
   isConnectionDefined = false;
@@ -91,6 +95,8 @@ export class SqlComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
       tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+
         this.isConnectionDefined = false;
         this.isConnectionConfigured = false;
         this.isConnectionEditing = false;
@@ -119,26 +125,13 @@ export class SqlComponent extends BaseComponent implements OnInit {
 
     this.usage$ = this.organization$.pipe(
       map(organization => {
-          const connections: ConnectorUsage[] = [];
-
-          organization.connections.forEach((connection, accountId) => {
-            Object.entries(connection.usage).forEach(([connector, usage]) => {
-              Object.entries(usage).forEach(([k, date]) => {
-                connections.push({
-                  organizationId: organization.id,
-                  accountId,
-                  account: connection.data,
-                  provider: connection.type,
-                  connector,
-                  lastUsed: new Date(date),
-                  usageKey: k,
-                  usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
-                });
-              });
-            });
-          });
-
-          return connections;
+        let connectorUsage: ConnectorUsage[] = [];
+        if (this.useOldUsage) {
+          connectorUsage = getAllAccountUsageOld(organization);
+        } else {
+          connectorUsage = getAllAccountUsage(organization);
+        }
+        return connectorUsage;
         }
       )
     );

@@ -16,6 +16,7 @@ import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
 import {SystemLogsService} from '../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -170,7 +171,25 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 2000) {
+  async addRunsForever() {
+    const waitTime = 5000;
+    const startTime = Date.now();
+    let maxRunTime = 0;
+    while (true) {
+      const addStart = Date.now();
+      await this.addRunsFromQueue();
+      maxRunTime = Math.max(Date.now() - addStart, maxRunTime);
+      // Run until 1 minute passes roughly
+      if (Date.now() + waitTime + maxRunTime > startTime + 60000) {
+        break;
+      }
+      await wait(waitTime);
+    }
+
+    return;
+  }
+
+  async addRunsFromQueue(limit = 1500) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -187,7 +206,7 @@ export class Tasker {
     const runSnapshot = await this.runRef.once('value');
     if (runSnapshot.exists()) {
       const runTasks: Task[] = Object.values(runSnapshot.val());
-      if (runTasks.length >= limit) {
+      if (runTasks.length >= limit) { // TODO create a counter outside of downloading the list over and over
         console.log('Not adding from queue, run has enough tasks');
         return this.lock.unlock();
       }
@@ -210,7 +229,14 @@ export class Tasker {
       });
     }
 
-    let queueSnapshot = await this.queueRef.limitToFirst(limit).once('value'); // Get up to `limit` tasks
+
+    let queueQuery: any = this.queueRef;
+    const runLastTasks = Math.random() < 0.5;
+    console.log('runLastTasks', runLastTasks);
+    if (runLastTasks) { // 50% of the time
+      queueQuery = queueQuery.orderByChild('time');
+    }
+    let queueSnapshot = await queueQuery.limitToFirst(limit).once('value'); // Get up to `limit` tasks
 
     // If empty queue, run from failed
     if (!queueSnapshot.exists()) {
@@ -226,6 +252,7 @@ export class Tasker {
     const promises: Promise<any>[] = [];
 
     let lastTaskKey = '';
+    let lastTaskTime = 0;
 
     while (true) {
       const queue: Dictionary<Task> = queueSnapshot.val();
@@ -247,6 +274,9 @@ export class Tasker {
           management[task.type] = {};
         }
 
+        lastTaskKey = tId;
+        lastTaskTime = Math.max(lastTaskTime, task.time);
+
         if (runner.canRun(task, management[task.type])) {
           runner.localPreRun(task, management[task.type], false);
 
@@ -257,16 +287,18 @@ export class Tasker {
         } else {
           // console.log(Object.keys(tasks).length, 'Can\'t run', tId)
         }
-
-        lastTaskKey = tId;
       }
 
-      if (Object.keys(tasks).length > limit / 2) {
+      if (Object.keys(tasks).length > limit * 3 / 4) {
         break;
       }
 
       console.log('Next page, after', lastTaskKey);
-      queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
+      if (runLastTasks) {
+        queueSnapshot = await this.queueRef.orderByChild('time').startAt(lastTaskTime).limitToFirst(limit).once('value');
+      } else {
+        queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
+      }
 
       const val = queueSnapshot.val();
       if (Object.keys(val).length <= 1) {
@@ -302,7 +334,8 @@ export class Tasker {
   }
 
   async addRunsFromFailed(resetFailed = false, type?: string) {
-    const failedSnapshot = await this.failedRef.once('value');
+    console.log('addRunsFromFailed');
+    const failedSnapshot = await this.failedRef.orderByChild('failed').endBefore(3).once('value');
     if (!failedSnapshot.exists()) {
       return Promise.resolve();
     }
@@ -416,7 +449,7 @@ export class Tasker {
       start: toShortISO(task.dates.start),
       end: toShortISO(task.dates.end),
       auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null
-    });
+    }, 30000);
 
     let updatePayload: Dictionary = {};
 
@@ -604,7 +637,7 @@ export class Tasker {
         query: t.query ? JSON.stringify(t.query) : null,
         tracker: t.tracker
       }));
-      const log = await SystemLogsService.log('jobs', jobs);
+      const log = await SystemLogsService.log('jobs', jobs, 30000);
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {
@@ -812,6 +845,12 @@ export class Tasker {
       maxInstances: 150
     };
 
+    const runFromQueueOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 60,
+      memory: '4GB',
+      maxInstances: 1
+    };
+
     const runTasks = () => this.addRunsFromQueue();
 
     return {
@@ -820,7 +859,7 @@ export class Tasker {
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
-      cronRunFromQueue: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(runTasks),
+      cronRunFromQueue: functions.runWith(runFromQueueOpts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(() => this.addRunsForever()),
       onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
 
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),

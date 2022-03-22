@@ -1,0 +1,66 @@
+import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort} from '@angular/material/sort';
+import {BackfillJobItem} from '@store/connectors/connectors.state';
+import {groupBy} from 'lodash';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+
+interface BackfillJobGroup extends BackfillJobItem {
+  status: string;
+  jobsCount: number;
+  jobsCountFinished: number;
+  jobTypesFinished: string;
+  jobTypesNotFinished: string;
+}
+
+@Component({
+  selector: 'app-usage-history-table',
+  templateUrl: './usage-history-table.component.html',
+  styleUrls: ['./usage-history-table.component.scss']
+})
+export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
+  displayedColumns: string[] = ['date', 'start', 'end', 'finishDate', 'status', 'progress'];
+  dataSource: MatTableDataSource<BackfillJobItem>;
+
+  @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
+  @ViewChild(MatSort, {static: false}) sort: MatSort;
+
+  @Input() data: BackfillJobItem[];
+  dataGroupedByDate: BackfillJobGroup[] = [];
+
+  ngOnInit() {
+    const groupByDate = groupBy(this.data, 'date');
+    // console.log('Data:', this.data);
+    // console.log('Data grouped:', groupByDate);
+
+    // Group jobs by creation date
+    this.dataGroupedByDate = [];
+    Object.entries(groupByDate).forEach(([date, jobs]: [string, BackfillJobItem[]]) => {
+      const jobsFinished = jobs.filter(j => j.finishDate !== null);
+      const jobsNotFinished = jobs.filter(j => j.finishDate === null);
+      const jobLastFinished = jobs.find(j => j.finishDate !== null);
+      const startMin = jobs.reduce((min, j) => j.start < min ? j.start : min, jobs[0].start);
+      const endMax = jobs.reduce((max, j) => j.start > max ? j.end : max, jobs[0].end);
+
+      this.dataGroupedByDate.push({
+        date,
+        start: startMin,
+        end: endMax,
+        finishDate: jobLastFinished ? jobLastFinished.finishDate : null,
+        status: jobsFinished.length === jobs.length ? 'finished' : 'notFinished',
+        jobsCount: jobs.length,
+        jobsCountFinished: jobsFinished.length,
+        jobTypesFinished: 'Tables finished: ' + jobsFinished.map(j => readableName(j.subType)).join(', '),
+        jobTypesNotFinished: jobsNotFinished.length === 0 ? '' : 'Tables not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', ')
+      } as BackfillJobGroup);
+
+      this.dataSource = new MatTableDataSource(this.dataGroupedByDate);
+    });
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
+  }
+}

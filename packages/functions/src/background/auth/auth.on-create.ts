@@ -71,8 +71,6 @@ export class OnCreateAuth {
       return userInvitations.map(invite => organizationsService.organizationRef(invite.organizationId));
     }
 
-    throw Error('shouldn"t get here');
-
     // If no invites, create a new organization
     const org = await organizationsService.createForUser(this.user, oldUser);
     return [org];

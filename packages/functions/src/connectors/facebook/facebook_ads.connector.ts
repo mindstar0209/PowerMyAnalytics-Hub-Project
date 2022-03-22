@@ -7,6 +7,9 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '@pma/shared/utils/date/date';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {accountStatus, adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping, utmVariableMappingFromInsights} from './facebook.config';
+import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
@@ -293,7 +296,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }]
     };
   }
- 
+
   getConfigName(account: FacebookAccount, config: any) {
     const adAccounts = account.accounts || [];
     const adAccount = adAccounts.find(a => a.id === config[this.configMainKey]);
@@ -355,7 +358,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           schema.push({
             name: 'actions_custom_total_' + fbAccount.id,
             tables: attributionTables,
-            label: 'Website Conversions ' + fbAccount.name + ' (' + attributionTables.join(', ') + ')',
+            label: 'Website Conversions ' + fbAccount.name,
             description: 'Sum of all custom metrics.',
             dataType: 'NUMBER',
             formula: Object.keys(fbAccount.custom).map(c => 'actions_' + c).join(' + '),
@@ -371,7 +374,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       schema.push({
         name: 'actions_custom_total',
         tables: attributionTables,
-        label: 'Website Conversions' + ' (' + attributionTables.join(', ') + ')',
+        label: 'Website Conversions',
         description: 'Sum of all custom metrics for all accounts.',
         dataType: 'NUMBER',
         formula: fbAccounts.map((c: FacebookAdAccount) => 'actions_custom_total_' + c.id).join(' + '),
@@ -411,7 +414,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       schema.push({
         name: extract.name,
         tables: attributionTables,
-        label: extract.label + ' (' + extract.tables.join(', ') + ')',
+        label: extract.label,
         description: extract.description || '',
         dataType: 'NUMBER',
         live: extract.field === 'unique_actions',
@@ -490,6 +493,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           addCostPerItem(k, otherItem);
         }
       }
+    });
+
+    // add UTM dependencies - for fixing UTM variables in formatReportData #2651
+    utmFields.forEach(f => {
+      schemaDict[f].dependencies = Object.values(utmVariableMapping);
     });
 
     const newSchema = Object.values(schemaDict);
@@ -731,6 +739,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             }
           }
 
+          // add post link
+          if (d.effective_object_story_id) { // #2443
+            const [page, post] = d.effective_object_story_id.split('_');
+            d.link_to_post = `https://www.facebook.com/${page}/posts/${post}/`;
+          }
+
           this.creativeUTMParams(d);
 
           return d;
@@ -889,6 +903,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // Filter out padding data
     let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && d[k]));
 
+    if (filteredData.length === 0) {
+      return [];
+    }
+
     // Fix UTM variables like {{campaign.name}}
     filteredData = filteredData.map(datum => {
       // Add site source name
@@ -896,8 +914,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         datum.site_source_name = siteSourceName[datum.publisher_platform];
       }
 
+      const utmMapping = {...utmVariableMapping, ...utmVariableMappingFromInsights};
       utmFields.filter(field => datum[field]).forEach(field => {
-        Object.entries(utmVariableMapping).forEach(([k, v]) => {
+        Object.entries(utmMapping).forEach(([k, v]) => {
           const varName = `{{${k}}}`;
           if (datum[field].indexOf(varName) > -1 && v in datum) {
             datum[field] = datum[field].replace(varName, datum[v]);
@@ -923,6 +942,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
       return datum;
     });
+
+    // explicit Attribution Setting value for Support team debug https://github.com/Power-My-Analytics/issues/issues/2506#issuecomment-1028862898
+    if ('action_attribution_setting' in filteredData[0] && filteredData[0].action_attribution_setting === null) {
+      filteredData.forEach(datum => datum.action_attribution_setting = 'adset');
+    }
 
     return filteredData;
   }

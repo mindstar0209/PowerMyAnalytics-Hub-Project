@@ -91,6 +91,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   logoName = 'google/google_a_ds'; // Because of adblockers...
 
   configMainKey = 'account_id';
+  minTaskDays = 31; // #2571 - Nightly crons must go back 31 days to cover the 30-day lookback window for conversions attributed to prior dates.
 
   dateRangeSensitive = {
     insights: Infinity,
@@ -222,7 +223,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     const json = await res.json();
 
     if ('error' in json) {
-      console.log('Errored in', url);
+      console.log('Errored in', url, JSON.stringify(json));
+
       if (JSON.stringify(json).indexOf('NOT_ADS_USER') !== -1) {
         throw new UnrecoverableError('NOT ADS USER');
       } else if (json.error.details) {
@@ -267,7 +269,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -342,12 +344,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/adwords') === -1) {
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
-    }
+    this.provider.verifyScopes(account, this.type);
 
     let accounts = account.adsAccounts || [];
-    if (isTasker || !('adsAccounts' in accounts)) { // update config only in the daily task because of quota
+    if (isTasker || !('adsAccounts' in account)) { // update config only in the daily task because of quota
       try {
         accounts = await this.accounts(account.token);
       } catch (e) {
@@ -358,7 +358,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         throw new BadRequestError(e);
       }
 
-      const timezone = account.dontOverrideTZ ? account.timezone : accounts ? accounts[0].timezone : null;
+      const timezone = account.dontOverrideTZ ? account.timezone : accounts.length ? accounts[0].timezone : null;
       await accountsService.update(this.provider.id(account), {
         adsAccounts: accounts,
         timezone: timezone // The nightly cron tasks do not currently run according to the sub-account timezone. when they will run so, remove this line.
@@ -433,6 +433,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
+    this.provider.verifyScopes(account, this.type);
+
     if (!account.adsAccounts) {
       throw new BadRequestError('Account has no Google Ads accounts. Please reconnect. | ');
     }
@@ -786,7 +788,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
-            date: start,
+            date: (datum.segments && datum.segments.date) || null,
             month: toShortISO(start, 'month').replace('-', ''),
 
             city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,

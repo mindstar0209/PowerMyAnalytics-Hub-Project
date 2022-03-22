@@ -20,6 +20,7 @@ import {isEqual} from 'lodash';
 import {schedulePeriods, scheduleWeekDays, scheduleMonthDays, scheduleHours, parseExportSchedule, buildExportSchedule, ExportScheduleParsed} from '@shared/utils/schedule';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
 import {ExportsService} from '@core/services/exports/exports.service';
+import {Router} from '@angular/router';
 
 interface DialogData {
   exportEdit: ExportModel;
@@ -72,6 +73,7 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
               private dialogRef: MatDialogRef<ExportDialogComponent>,
+              private router: Router,
               private store: Store,
               private snackBar: MatSnackBar,
               private dialog: MatDialog,
@@ -317,6 +319,11 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
     }
   }
 
+  addReport() {
+    this.dialogRef.close();
+    this.router.navigate(['organizations', this.organizationId, 'integrations', 'explorer']);
+  }
+
   isScheduleValid(): boolean {
     const schedulePeriod = this.form.get('schedule.schedulePeriod').value;
     const schedulePeriodValue = this.form.get('schedule.schedulePeriodValue').value;
@@ -335,6 +342,11 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
     }
 
     return true;
+  }
+
+  isConfigFormValid(): boolean {
+    // The config form is not valid if it has no controls
+    return Object.keys(this.configGroup.controls).length > 0;
   }
 
   isFormValid(): boolean {

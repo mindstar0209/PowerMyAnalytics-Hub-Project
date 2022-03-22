@@ -42,6 +42,13 @@ export class RemoveAccountUsage {
   }
 }
 
+export class UpdateAccountUsageActive {
+  static readonly type = '[Providers] Update Account Usage Active';
+
+  constructor(public organizationId: string, public accountId: string, public connector: string, public usageKey: string, public isActive: boolean) {
+  }
+}
+
 export class AddAccountUsage {
   static readonly type = '[Providers] Add Account Usage';
 

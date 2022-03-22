@@ -43,11 +43,13 @@ export class InvitationsService {
   }
 
   static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, inviterUser: FirebaseFirestore.DocumentSnapshot, email: string) {
+    const organizationId = organization.id;
     const organizationName = organization.get('name');
     const inviterName = inviterUser.get('displayName');
 
     const emailSubstitutions = {
       'INVITER-NAME': inviterName,
+      'ORG-ID': organizationId,
       'ORG-NAME': organizationName
     };
 

@@ -65,7 +65,7 @@ export abstract class PMAService {
 
   // Helpers
 
-  abstract isAdminUser(): Promise<boolean>; // Sheets only
+  abstract isAdminUser(): Promise<boolean>;
   abstract getUserEmail(): Promise<string>; // Sheets only
   abstract getSpreadsheetTimeZone(): Promise<string>; // Sheets only
   abstract getDocumentUrl(): Promise<string>;
@@ -100,7 +100,13 @@ export abstract class PMAService {
   test(): void {
   }
 
-  async showAlert(message: string, snackbarCloseButton: boolean, snackbarPosition: string, snackbarDuration: number, snackbarClass: string = '', linkLabel: string = '') {
+  async showAlert(message: string,
+                  snackbarCloseButton: boolean,
+                  snackbarPosition: string,
+                  snackbarDuration: number,
+                  snackbarClass: string = '',
+                  isHandleLinks: boolean = true,
+                  linkLabel: string = '') {
     // Show alert using snackbar
     let snackbarOptions = { verticalPosition: snackbarPosition } as MatSnackBarConfig<any>;
 

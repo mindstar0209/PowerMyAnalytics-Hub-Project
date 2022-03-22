@@ -79,15 +79,16 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
       throw new NotFoundError('organization');
     }
 
-    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
-
     let extra;
     if (this.oAuthType === OAUTH_TYPES.TWO_STEP) {
       const temp = await TempService.get(req.cookies.state);
       if (temp.exists) {
         extra = temp.data();
+        Object.assign(req.query, extra);
       }
     }
+
+    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
     await this.createAccount(organizationId, token, extra);
     const autoClose = '<script>if (window.top) { window.top.close() }</script>';
@@ -127,7 +128,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     return res.json({uri: redirectUri});
   }
 
-  exportRedirect() {
+  exportRedirect(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(authMiddleware); // Add authorization
@@ -137,14 +138,18 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     app.use(cookieParser()); // Add cookies
     app.get('/', this.redirect.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exports() {
-    const ex: any = super.exports();
-    ex.redirect = this.exportRedirect();
+  exports(runTimeOpts: functions.RuntimeOptions) {
+    const ex: any = super.exports(runTimeOpts);
+    ex.redirect = this.exportRedirect(runTimeOpts);
 
     return ex;
+  }
+
+  protected getOauth2Client(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): OAuth2 {
+    return this.OAuth2Client;
   }
 
   protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
@@ -162,6 +167,6 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
       details.redirect_uri = this.redirectUri;
     }
 
-    return this.requestToken(this.OAuth2Client, code, details, grantType);
+    return this.requestToken(this.getOauth2Client(code, grantType, extra), code, details, grantType);
   }
 }

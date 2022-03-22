@@ -2,18 +2,33 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse, DateSplitComplexResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  ServerError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
 import {equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {SchemaItem} from '../../../../shared/types/connector';
+import {filterGenerator, flatArray, mapGenerator} from '../../utils/flat-array/flat-array';
+import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import moment = require('moment-timezone');
 
-export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
+export type ShopifyType =
+  'orders_and_dimensions'
+  | 'orders_dimensions'
+  | 'orders'
+  | 'line_items'
+  | 'inventory'
+  | 'inventory_variations';
 
 export interface ShopifyReportDataConfig extends ReportDataConfig {
   type: ShopifyType;
@@ -25,18 +40,27 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   firstCronDays = 90;
 
   dateRangeSensitive = {
-    orders: Infinity,
+    orders_and_dimensions: Infinity,
     line_items: Infinity
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
-  dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
-  forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
-  noOverride = new Set<ShopifyType>(['orders', 'line_items']); // do not delete by date range, replace by key. for updated entities.
+  dateRangeExclusive = new Set<ShopifyType>(['orders_and_dimensions', 'line_items']);
+  forcedCache = new Set<ShopifyType>(['orders', 'orders_dimensions', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
+  noOverride = new Set<ShopifyType>(['orders', 'orders_dimensions', 'line_items']); // do not delete by date range, replace by key. for updated entities.
 
-  tablesPriority = ['orders', 'inventory', 'inventory_variations', 'line_items'];
+  childTables: TypedDictionary<ShopifyType, ShopifyType[]> = {
+    orders_and_dimensions: ['orders_dimensions', 'orders']
+  };
+
+  tablesPriority = ['orders_and_dimensions', 'orders', 'orders_dimensions', 'inventory', 'inventory_variations', 'line_items'];
   tablesJoin = {
+    orders: {
+      orders_dimensions: {
+        keys: ['order_id'],
+      }
+    },
     line_items: {
-      orders: {
+      orders_dimensions: {
         keys: ['order_id'],
       },
       inventory: {
@@ -67,7 +91,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     templateId: 'ed3ae7b3-bf3b-4bb3-bfaa-cfeb68a3fcbc'
   };
 
-  reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory', 'inventory_variations'];
+  reportTypes: ShopifyType[] = ['orders_and_dimensions', 'orders_dimensions', 'orders', 'line_items', 'inventory', 'inventory_variations'];
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
@@ -140,31 +164,34 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           return datum;
         });
+      case 'orders_and_dimensions':
       case 'orders':
-        return mapGenerator(res, (o: any) => {
-          o.date = o.processedAt;
-          o.order_id = this.extractId(o.id);
+      case 'orders_dimensions':
+        return flatArray(mapGenerator(res, (o: any) => {
+          const date = o.processedAt;
+          const orderId = this.extractId(o.id);
           delete o.id;
 
           o.channel = o.publication; // channel is deprecated. use publication instead.
           delete o.publication;
 
-          o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0; // only order level discounts
-          o.order_total_discount_amount = o.totalDiscountsSet ? Number(o.totalDiscountsSet.shopMoney.amount) : 0; // #2129 order total discounts include line item level discounts
-          o.order_shipping_amount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
-          o.order_total_amount = Number(o.totalPriceSet.shopMoney.amount);
-          o.order_tax_amount = Number(o.totalTaxSet.shopMoney.amount);
+          const discountAmount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0; // only order level discounts
+          const totalDiscountAmount = o.totalDiscountsSet ? Number(o.totalDiscountsSet.shopMoney.amount) : 0; // #2129 order total discounts include line item level discounts
+          const shippingAmount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
+          const totalAmount = Number(o.totalPriceSet.shopMoney.amount);
+          const taxAmount = Number(o.totalTaxSet.shopMoney.amount);
+          const subtotalLineItemsQuantity = o.subtotalLineItemsQuantity;
           delete o.cartDiscountAmountSet;
           delete o.totalDiscountsSet;
           delete o.totalShippingPriceSet;
           delete o.totalPriceSet;
           delete o.totalTaxSet;
+          delete o.subtotalLineItemsQuantity;
 
           o.order_refund_created_at = undefined; // find latest refund date
-          o.order_refunded_amount = 0; // sum up the refunds
-          o.refunds.forEach((r: any) => {
+          const refunds = o.refunds;
+          refunds.forEach((r: any) => {
             o.order_refund_created_at = o.order_refund_created_at > r.createdAt ? o.order_refund_created_at : r.createdAt;
-            o.order_refunded_amount += Number(r.totalRefundedSet.shopMoney.amount);
           });
           delete o.refunds;
 
@@ -191,8 +218,70 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.customerJourney = o.customerJourneySummary;
           delete o.customerJourneySummary;
 
-          return o;
-        });
+          const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
+          const netSales = grossSales - totalDiscountAmount;
+
+          // Order row
+          const d1: Dictionary = {
+            orders: {
+              date: date,
+              order_id: orderId,
+              entity_id: orderId, // required for define unique row, now that orders and refunds are in the same table.
+              order_discount_amount: -discountAmount,
+              order_total_discount_amount: -totalDiscountAmount,
+              order_shipping_amount: shippingAmount,
+              order_total_amount: totalAmount,
+              order_tax_amount: taxAmount,
+              order_refunded_amount: 0,
+              order_gross_amount: grossSales,
+              order_net_amount: netSales,
+              subtotalLineItemsQuantity: subtotalLineItemsQuantity,
+              orders: 1
+            },
+            orders_dimensions: {
+              date: date,
+              order_id: orderId,
+              ...o
+            }
+          };
+
+          const rows = [d1];
+          // Return rows
+          const returns = (r: any, refundTotalAmount: number, refundNetSales: number) => ({
+            orders: {
+              date: r.createdAt,
+              order_id: orderId,
+              entity_id: orderId + '_' + this.extractId(r.id),
+              order_discount_amount: 0,
+              order_total_discount_amount: 0,
+              order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
+              order_total_amount: refundTotalAmount,
+              order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
+              order_refunded_amount: -refundNetSales,
+              order_gross_amount: 0,
+              order_net_amount: -refundNetSales,
+              orders: 0
+            }
+          });
+
+          if (refunds.length) {
+            let refundTotalAmount, refundNetSales;
+            if (refunds.length === 1 && Number(refunds[0].totalRefundedSet.shopMoney.amount) === 0) { // add a refund row that resets the order row when there is only one refund and the amount is zero.
+              refundTotalAmount = -(netSales + shippingAmount + taxAmount);
+              refundNetSales = netSales;
+              rows.push(returns(refunds[0], refundTotalAmount, refundNetSales));
+
+            } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
+              refunds.forEach((r: any) => {
+                refundTotalAmount = r.totalRefundedSet.shopMoney.amount;
+                refundNetSales = netSales / totalAmount * refundTotalAmount;
+                rows.push(returns(r, -refundTotalAmount, refundNetSales));
+              });
+            }
+          }
+
+          return rows;
+        }));
 
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
@@ -314,7 +403,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     let query;
     switch (config.type) {
+      case 'orders_and_dimensions':
       case 'orders':
+      case 'orders_dimensions':
       case 'line_items':
         query = `
      orders(query:"(processed_at:>'${start}' processed_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}')")

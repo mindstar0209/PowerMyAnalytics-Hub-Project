@@ -39,7 +39,7 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 const productionConnectors: [string, DataConnector][] = [
   // ['facebook-1501325739971199', connectorInstances.facebook_ads],
   // ['facebook-1788733877929724', connectorInstances.facebook_pages],
-  ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
@@ -75,6 +75,8 @@ const productionConnectors: [string, DataConnector][] = [
   // ['google-100974860842575253221', connectorInstances.google_searchconsole],
   // ['google-118360984695431267660', connectorInstances.google_youtube],
   // ['google-101762309108642442439', connectorInstances.google_analytics4],
+  // ['sql-5d0a13dbe2a624dffc122b2ef78ee925', connectorInstances.sql],
+  ['amazon-amzn1-account-AHCTG73G2FNJFR46SKGHUGKLSBKQ', connectorInstances.amazon],
 ];
 
 const connectors = productionConnectors;

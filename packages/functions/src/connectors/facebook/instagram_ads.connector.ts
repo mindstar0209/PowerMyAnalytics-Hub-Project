@@ -4,6 +4,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {InitialTask} from '../../background/tasker/tasker';
 import {ServerError} from '../../utils/errors/errors';
+import * as functions from 'firebase-functions';
 
 export class InstagramAdsConnector extends FacebookAdsConnector {
   title = 'Instagram Ads';
@@ -34,9 +35,9 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
     return [];
   }
 
-  exports() {
+  exports(runTimeOpts: functions.RuntimeOptions) {
     return {
-      template: this.templateTester.exports()
+      template: this.templateTester.exports(runTimeOpts)
     };
   }
 }

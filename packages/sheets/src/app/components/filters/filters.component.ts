@@ -8,6 +8,7 @@ import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {PMAService} from '../../services/pma.service.interface';
 import {TemplateStateModel} from '../../store/template/template.state';
 import {SetTemplateCompletedFilters} from '../../store/template/template.actions';
+import {FieldsService} from '../../services/fields.service';
 
 @Component({
   selector: 'app-filters',
@@ -24,7 +25,7 @@ export class FiltersComponent {
 
   // Schema
 
-  schema: any;
+  schema: any[];
   allowFieldsFormula = true;
 
   // Filter definition
@@ -58,7 +59,9 @@ export class FiltersComponent {
     {name: 'Equal to', value: 'equal'},
     {name: 'Starts with', value: 'startsWith'},
     {name: 'Contains', value: 'contains'},
-    {name: 'Regex match', value: 'regexMatch'},
+    {name: 'Is whitespace (blank)', value: 'isWhiteSpace'},
+    {name: 'Regex (case-insensitive)', value: 'regexMatch'},
+    {name: 'Regex (case-sensitive)', value: 'regexMatchSensitive'},
     {name: 'In comma-separated list', value: 'in'}
   ];
 
@@ -72,73 +75,23 @@ export class FiltersComponent {
 
   template: TemplateStateModel;
 
-  constructor(private store: Store, private pmaService: PMAService) {
-    // Allow all schema fields to be used as Filters
-
+  constructor(private store: Store, private pmaService: PMAService, public fieldsService: FieldsService) {
+    // Schema
     this.schema$.subscribe(schema => {
+      this.schema = null;
+
       if (schema && Array.isArray(schema)) { // When there is an error retrieving the schema it is not an array
-        // Get info for each field
-
-        this.schema = {};
-        this.filtersField = [];
-
-        schema.forEach(field => {
-          if (field.semantics) {
-            let type = '';
-
-            if (field.formula && this.allowFieldsFormula) {
-              // Formula field, may not have the semanticType property
-
-              if (field.semantics.semanticType) {
-                type = field.semantics.semanticType;
-              } else {
-                type = field.semantics.semanticGroup;
-
-                if (type === 'NUMERIC') {
-                  type = 'NUMBER';
-                }
-              }
-            } else {
-              // Regular field, SHOULD have semanticType property
-
-              type = 'NUMBER';
-
-              if (field.semantics.semanticType) {
-                type = field.semantics.semanticType;
-              }
-
-              if (type.match(/^CURRENCY/)) { // CURRENCY_USD
-                type = 'CURRENCY';
-              }
-            }
-
-            // Add field for filtering
-
-            this.filtersField.push({
-              type,
-              label: this.cleanFieldName(field, false),
-              name: field.name,
-              description: field.description
-            });
-          } else {
-            // Some fields don't have semantic info, so skip these (generaly PMA-specific fields)
-            // console.log('Field has no semantics:', field);
-          }
-        });
-      } else {
-        this.schema = null;
+        this.schema = schema;
       }
     });
 
     // Filters
-
     this.filters$.subscribe(filtersObject => {
-      // console.log('Filters state:', filtersObject);
-
       if (filtersObject && filtersObject.conditions) {
         this.conditions = [];
         this.behaviorIncludeExclude = filtersObject.behaviorIncludeExclude;
         this.behaviorAndOr = filtersObject.behaviorAndOr;
+
         filtersObject.conditions.forEach(f => this.conditions.push(Object.assign({}, f))); // Copy the read-only state object
         // console.log('Filters set from state:', this.behaviorIncludeExclude, this.behaviorAndOr, this.conditions);
       } else {
@@ -149,7 +102,6 @@ export class FiltersComponent {
     });
 
     // Filter condition editing form
-
     this.form = new FormGroup({
         filterName: new FormControl(null, {validators: [Validators.required]}),
         fieldInput: new FormControl(null),
@@ -160,12 +112,15 @@ export class FiltersComponent {
       {validators: this.filterValidator.bind(this)}
     );
 
-
-    // Sort fields alphabetically, putting selected report fields at top of list for convenience
+    // Fields selected
     this.fields$.subscribe(fields => {
       if (fields) {
         this.fieldsSelected = fields;
 
+        // Get available fields for filtering
+        this.updateAvailableFields();
+
+        // Sort available fields alphabetically, putting selected report fields at top of list for convenience
         this.filtersField.sort((a, b) => {
           if (this.fieldsSelected.indexOf(a.name) > -1 && this.fieldsSelected.indexOf(b.name) > -1) {
             return a.label < b.label ? -1 : 1;
@@ -181,9 +136,57 @@ export class FiltersComponent {
     });
 
     // Template state
-
     this.template$.subscribe(template => {
       this.template = template;
+    });
+  }
+
+  updateAvailableFields() {
+    // First get fields which have a 'semantics' member
+    const fieldsAll = this.schema.filter(f => 'semantics' in f);
+
+    // Get fields compatible with the selected report fields
+    const fieldsSelected = fieldsAll.filter(f => this.fieldsSelected.indexOf(f.name) > -1);
+    const fieldsAvailableUnselected = this.fieldsService.getAvailableFields(fieldsAll, fieldsSelected);
+    const fieldsAvailableAll = fieldsSelected.concat(fieldsAvailableUnselected);
+
+    // Get data type for available fields
+    this.filtersField = [];
+
+    fieldsAvailableAll.forEach(field => {
+      let type = '';
+
+      if (field.formula && this.allowFieldsFormula) {
+        // Formula field, may not have the semanticType property
+        if (field.semantics.semanticType) {
+          type = field.semantics.semanticType;
+        } else {
+          type = field.semantics.semanticGroup;
+
+          if (type === 'NUMERIC') {
+            type = 'NUMBER';
+          }
+        }
+      } else {
+        // Regular field, should have semanticType property
+        type = 'NUMBER';
+
+        if (field.semantics.semanticType) {
+          type = field.semantics.semanticType;
+        }
+
+        if (type.match(/^CURRENCY/)) { // CURRENCY_USD
+          type = 'CURRENCY';
+        }
+      }
+
+      // Add field for filtering
+      this.filtersField.push({
+        type,
+        label: this.cleanFieldName(field, false),
+        name: field.name,
+        description: field.description
+      });
     });
   }
 
@@ -226,7 +229,7 @@ export class FiltersComponent {
   cleanFieldName(field: any, isShortened: boolean) {
     const fieldLengthMax = 40;
 
-    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
       .replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
@@ -285,7 +288,7 @@ export class FiltersComponent {
   setField(fieldName: string) {
     // Handle type of selected field
 
-    console.log('Add field', fieldName);
+    // console.log('Add field', fieldName);
 
     const field = this.filtersField.find(f => f.name === fieldName);
     this.conditionEditing.field = field;
@@ -309,16 +312,25 @@ export class FiltersComponent {
     this.form.get('filterComparisonOperator').setValue(this.conditionEditing.operator);
     this.form.controls.filterComparisonOperator.enable();
 
-    // Enable appropriate comparison value control (and clear its value)
+    // Enable appropriate comparison value control
+    this.enableFormFieldComparisonValue();
 
+    // Clear comparison value
+    if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
+      this.form.get('filterComparisonValueDate').setValue(undefined);
+    } else {
+      this.form.get('filterComparisonValue').setValue(undefined);
+    }
+  }
+
+  enableFormFieldComparisonValue() {
+    // Enable appropriate comparison value control
     if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
       this.form.controls.filterComparisonValue.disable();
       this.form.controls.filterComparisonValueDate.disable(); // Disable to prevent input except through date-picker. It is validated manually.
-      this.form.get('filterComparisonValueDate').setValue(undefined);
     } else {
       this.form.controls.filterComparisonValueDate.disable();
       this.form.controls.filterComparisonValue.enable();
-      this.form.get('filterComparisonValue').setValue(undefined);
     }
   }
 
@@ -335,6 +347,16 @@ export class FiltersComponent {
 
   setOperator(operator) {
     this.conditionEditing.operator = operator;
+
+    // Enable appropriate comparison value control
+    this.enableFormFieldComparisonValue();
+
+    // There is no comparison value for the operator 'isWhiteSpace'
+    if (this.conditionEditing.operator === 'isWhiteSpace') {
+      this.form.controls.filterComparisonValue.disable();
+      this.form.controls.filterComparisonValueDate.disable();
+      this.form.get('filterComparisonValue').setValue(' '); // A value is required
+    }
   }
 
   saveFilter() {
@@ -493,14 +515,14 @@ export class FiltersComponent {
       filterComparisonValueDate: {value: conditionValue, disabled: false}
     });
 
-    // Disable one of the comparison value controls
+    // Enable appropriate comparison value control
+    this.enableFormFieldComparisonValue();
 
-    if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
+    // There is no comparison value for operator 'isWhiteSpace'
+    if (this.conditionEditing.operator === 'isWhiteSpace') {
       this.form.controls.filterComparisonValue.disable();
-      this.form.controls.filterComparisonValueDate.disable(); // Disable to prevent input except through date-picker. It is validated manually.
-    } else {
       this.form.controls.filterComparisonValueDate.disable();
-      this.form.controls.filterComparisonValue.enable();
+      this.form.get('filterComparisonValue').setValue(' '); // A value is required
     }
 
     this.isEditing = true;

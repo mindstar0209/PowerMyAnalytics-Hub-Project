@@ -397,7 +397,13 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     insights.forEach(({name, values}) => {
       const value = values[0].value;
       out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : Math.max(value, 0); // use Math.max because #1959
+
+      if (name === 'post_clicks_by_type') { // extract post clicks collection #2322
+        out[name + '_link_clicks_lifetime'] = value['link clicks'];
+        out[name + '_other_clicks_lifetime'] = value['other clicks'];
+      }
     });
+
     return out;
   }
 

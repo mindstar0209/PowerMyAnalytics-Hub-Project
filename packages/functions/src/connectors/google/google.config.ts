@@ -1,5 +1,7 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
   developerToken: string;
@@ -32,6 +34,20 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
   };
 }
 
+// When adding new scope for a connector - all old clients will stop reporting for this connector -> add it as "other_<connector type>"
+export const CONNECTOR_AUTH_SCOPES: Dictionary<string[]> = {
+  'basic': ['profile', 'openid', 'email'],
+  'google_ads': ['https://www.googleapis.com/auth/adwords'],
+  'google_mybusiness': ['https://www.googleapis.com/auth/business.manage'],
+  'google_analytics': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
+  'google_analytics4': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
+  'google_ga_importer': ['https://www.googleapis.com/auth/analytics', 'https://www.googleapis.com/auth/analytics.edit'],
+  'google_searchconsole': ['https://www.googleapis.com/auth/webmasters.readonly'],
+  'google_youtube': ['https://www.googleapis.com/auth/youtube'],
+  'other_google_youtube': ['https://www.googleapis.com/auth/youtubepartner', 'https://www.googleapis.com/auth/yt-analytics-monetary.readonly'],
+  'google_bigquery': ['https://www.googleapis.com/auth/bigquery', 'https://www.googleapis.com/auth/bigquery.insertdata'],
+};
+
 // https://console.developers.google.com/apis/credentials/consent/edit?project=offline-transactions&duration=P1D
 // https://console.developers.google.com/apis/credentials/oauthclient/606653648723-k566fvtsbo079dgdtctekhuih0eiccnn.apps.googleusercontent.com?project=offline-transactions
 export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
@@ -41,7 +57,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
   authorizationPath: 'auth',
-  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/bigquery https://www.googleapis.com/auth/bigquery.insertdata',
+  authScope: [...new Set(flatArrayList(Object.values(CONNECTOR_AUTH_SCOPES)))].join(' '),
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',
@@ -105,7 +121,7 @@ export const googleAdsSqlQueries: Dictionary = {
 };
 
 export const googleAdsGeo: Dictionary = {
-  'geo_fields': ['campaign.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.impressions', 'metrics.interactions', 'metrics.video_views', 'metrics.view_through_conversions'],
+  'geo_fields': ['segments.date', 'campaign.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.impressions', 'metrics.interactions', 'metrics.video_views', 'metrics.view_through_conversions'],
   'geo_breakdown': ['city', 'region', 'postal_code'] // add country in the code
 };
 
@@ -178,9 +194,10 @@ export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country'
 
 // Google YouTube
 export const YouTubeFields: Dictionary = {
-  'dimensions': ['video', 'country', 'gender', 'ageGroup', 'day', 'month', 'sharingService', 'subscribedStatus', 'deviceType', 'operatingSystem', 'liveOrOnDemand', 'insightTrafficSourceType'],
+  'dimensions': ['video', 'country', 'gender', 'ageGroup', 'day', 'month', 'sharingService', 'subscribedStatus', 'deviceType', 'operatingSystem', 'liveOrOnDemand', 'insightTrafficSourceType', 'insightPlaybackLocationType'],
   'metrics': ['views', 'subscribersGained', 'averageViewDuration', 'likes', 'shares', 'subscribersLost', 'comments', 'dislikes', 'estimatedMinutesWatched', 'annotationClosableImpressions', 'annotationCloses', 'annotationImpressions', 'annotationClicks', 'annotationClickableImpressions', 'estimatedRedMinutesWatched', 'redViews', 'videosAddedToPlaylists', 'videosRemovedFromPlaylists', 'cardImpressions', 'cardClicks', 'cardTeaserImpressions', 'cardTeaserClicks'],
-  'percentage': ['viewerPercentage', 'averageViewPercentage', 'cardClickRate', 'annotationClickThroughRate', 'annotationCloseRate', 'cardTeaserClickRate']
+  'percentage': ['viewerPercentage', 'averageViewPercentage', 'cardClickRate', 'annotationClickThroughRate', 'annotationCloseRate', 'cardTeaserClickRate'],
+  'earning': ['estimatedRevenue', 'estimatedAdRevenue', 'estimatedRedPartnerRevenue', 'grossRevenue', 'adImpressions', 'monetizedPlaybacks']
 };
 
 export const YouTubeVideoCategories: Dictionary<string> = {

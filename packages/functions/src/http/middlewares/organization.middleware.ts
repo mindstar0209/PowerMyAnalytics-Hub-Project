@@ -57,8 +57,9 @@ export const permissionMiddleware = (action: RoleAction): RequestHandler => {
     }
 
     const userRole: UserRole = req.organizationSnapshot.get('users')[req.uid];
+    const userIsAdmin = req.userSnapshot.get('isAdmin') || false;
 
-    if (!Role.can(action, userRole)) {
+    if (!Role.can(action, userRole) && !userIsAdmin) {
       res.sendStatus(403);
       return;
     }

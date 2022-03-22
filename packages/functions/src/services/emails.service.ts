@@ -172,6 +172,7 @@ export class EmailsService {
 
           emailSubstitutions = {
             'INVITER-NAME': inviterName,
+            'ORG-ID': organizationId,
             'ORG-NAME': organizationName
           };
 
@@ -179,6 +180,7 @@ export class EmailsService {
         } else {
           emailSubstitutions = {
             'INVITER-NAME': 'INVITER-NAME'.toLowerCase(),
+            'ORG-ID': 'ORG-ID'.toLowerCase(),
             'ORG-NAME': 'ORG-NAME'.toLowerCase()
           };
 

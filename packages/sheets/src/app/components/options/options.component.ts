@@ -13,7 +13,7 @@ export class OptionsComponent {
   @Select(state => state.report.fields) fields$: Observable<any>;
   @Select(state => state.report.options) options$: Observable<any>;
 
-  limit = 100;
+  limit = 1000;
   desc = false;
   orderBy: string;
   showHeader = true;
@@ -61,7 +61,7 @@ export class OptionsComponent {
   }
 
   cleanFieldName(field: any) {
-    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, -1).join(' (') : field.label)
+    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
       .replace(' [collection]', '');
   }
 

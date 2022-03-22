@@ -16,14 +16,14 @@ import firebase from 'firebase/app';
   providedIn: 'root'
 })
 export class NotificationsService {
-  static readonly MAX_LIMIT: number = 50;
+  static readonly MAX_LIMIT: number = 100;
 
   @Select(state => state.organizations ? state.organizations.selectedId : null) organizationId$: Observable<string>;
 
   // @ts-ignore
   notifications$: Observable<NotificationModel[]> = combineLatest([this.auth.user$, this.organizationId$]).pipe(
     filter<any>(([user, organizationId]) => Boolean(user)),
-    switchMap<[UserModel, string], any>(([user, organizationId]) => this.getNotifications(user, organizationId)),
+    switchMap<[UserModel, string], any>(([user, organizationId]) => this.getNotifications(user.uid, organizationId)),
   );
 
   constructor(private auth: AuthService,
@@ -31,8 +31,9 @@ export class NotificationsService {
               private notificationPipe: NotificationPipe) {
   }
 
-  getNotifications(user: UserModel, organizationId: string) {
-    const refs = this.getRelevantRefs(user, organizationId);
+  getNotifications(userId: string, organizationId: string) {
+    // To a user OR organization, any type
+    const refs = this.getRelevantRefs(userId, organizationId);
 
     return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
       .where('to', 'array-contains-any', refs)
@@ -45,6 +46,53 @@ export class NotificationsService {
       );
   }
 
+  getNotificationsByType(userId: string, organizationId: string, type: string) {
+    // To a user OR organization, singe type
+    const refs = this.getRelevantRefs(userId, organizationId);
+
+    return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
+      .where('to', 'array-contains-any', refs)
+      .where('type', '==', type)
+      .orderBy('createdAt', 'desc')
+      .limit(NotificationsService.MAX_LIMIT))
+      .valueChanges({idField: 'id'})
+      .pipe(
+        map(collection => this.transformCollection(collection)),
+        map(models => orderBy(models, ['updatedAt'], ['desc']))
+      );
+  }
+
+  getNotificationsByTypeForUser(userId: string, types: string[]) {
+    // To a user, multiple types
+    const toRef = this.afs.doc(`users/${userId}`).ref;
+
+    return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
+      .where('to', 'array-contains', toRef)
+      .where('type', 'in', types)
+      .orderBy('createdAt', 'desc')
+      .limit(NotificationsService.MAX_LIMIT))
+      .valueChanges({idField: 'id'})
+      .pipe(
+        map(collection => this.transformCollection(collection)),
+        map(models => orderBy(models, ['updatedAt'], ['desc']))
+      );
+  }
+
+  getNotificationsByTypeForOrganization(organizationId: string, types: string[]) {
+    // To an organization, multiple types
+    const toRef = this.afs.doc(`organizations/${organizationId}`).ref;
+
+    return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
+      .where('to', 'array-contains', toRef)
+      .where('type', 'in', types)
+      .orderBy('createdAt', 'desc')
+      .limit(NotificationsService.MAX_LIMIT))
+      .valueChanges({idField: 'id'})
+      .pipe(
+        map(collection => this.transformCollection(collection)),
+        map(models => orderBy(models, ['updatedAt'], ['desc']))
+      );
+  }
   /**
    * TODO docs
    * @param notification NotificationModel
@@ -71,8 +119,8 @@ export class NotificationsService {
     return Promise.all(promises);
   }
 
-  private getRelevantRefs(user: UserModel, organizationId: string) {
-    const refs = [this.afs.doc(`users/${user.uid}`).ref];
+  private getRelevantRefs(userId: string, organizationId: string) {
+    const refs = [this.afs.doc(`users/${userId}`).ref];
     if (organizationId) {
       refs.push(this.afs.doc(`organizations/${organizationId}`).ref);
     }

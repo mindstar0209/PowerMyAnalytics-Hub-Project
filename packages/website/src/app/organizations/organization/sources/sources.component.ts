@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {ConnectorUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
+import {ConnectorUsage, OrganizationAccountUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
@@ -18,6 +18,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
+import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   accountId: string;
@@ -54,6 +55,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   // Connections table filtering
   filterSearch = '';
   filterConnectorType = '';
+  filterAccountId = '';
   connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
   connectorsProvider = {};
@@ -103,19 +105,19 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   private onQueryParams() {
-    // Listen to changes in query params to handle banner notification
+    // Listen to changes in query params to handle link from banner notification or notification list
     this.route.queryParams.pipe(
       distinctUntilChanged(),
       filter(Boolean),
       tap((params: any) => {
         if (this.isSourcesLoaded) {
-          // Handle link from banner notification
           if (params.notification) {
             // Clear filters and sort so that accounts with errors are at the top of the list
             this.filterSearch = '';
             this.filterConnectorType = '';
-            this.isShowingAccountDetail = false;
+            this.filterAccountId = params.accountId ? params.accountId : '';
 
+            this.isShowingAccountDetail = false;
             this.updateDataSource();
             this.sortByInitial();
           }
@@ -151,86 +153,23 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
-        // Compare connections (because not all connections have usage)
-        const prevConnections: string[] = [];
-        const currentConnections: string[] = [];
-
-        // Compare connection usage keys, ignoring usage dates
-        const prevUsage: string[] = [];
-        const currUsage: string[] = [];
-
-        prev.connections.forEach((connection, accountId) => {
-          prevConnections.push(accountId);
-
-          Object.entries(connection.usage).forEach(([connector, usage]) => {
-            Object.entries(usage).forEach(([k, date]) => {
-              prevUsage.push([accountId, connector, k].join(','));
-            });
-          });
-        });
-
-        curr.connections.forEach((connection, accountId) => {
-          currentConnections.push(accountId);
-
-          Object.entries(connection.usage).forEach(([connector, usage]) => {
-            Object.entries(usage).forEach(([k, date]) => {
-              currUsage.push([accountId, connector, k].join(','));
-            });
-          });
-        });
-
-        const connectionsIsEqual = prev && prev.id === curr.id && isEqual(prevConnections.sort(), currentConnections.sort());
-        const connectionUsageIsEqual = prev && prev.id === curr.id && isEqual(prevUsage.sort(), currUsage.sort());
-        // console.log('distinctUntilChanged connections:', connectionsIsEqual, prevConnections, currentConnections);
-        // console.log('distinctUntilChanged usage:', connectionUsageIsEqual, prevUsage, currUsage);
-
-        return (prev && prev.id === curr.id) && connectionsIsEqual && connectionUsageIsEqual;
+        return isUsageEqual(prev, curr);
       }),
       tap((organization: OrganizationModel) => {
-        // Get account usage
         this.organizationId = organization.id;
-        const connectorUsage: ConnectorUsage[] = [];
 
-        organization.connections.forEach((connection, accountId) => {
-          Object.entries(connection.usage).forEach(([connector, usage]) => {
-            Object.entries(usage).forEach(([k, date]) => {
+        // First get all account usage
+        // const connectorUsage: ConnectorUsage[] = getAllAccountUsageOld(organization);
+        const connectorUsage: ConnectorUsage[] = getAllAccountUsage(organization);
 
-              // Handle bad usage keys for now
-              let usageName = null;
-              if (connection.usageNames && connector in connection.usageNames) {
-                // console.log('Usage name type:', typeof(connection.usageNames[connector][k]));
-
-                if (typeof (connection.usageNames[connector][k]) === 'string') {
-                  usageName = connection.usageNames[connector][k];
-                } else {
-                  usageName = Object.keys(connection.usageNames[connector])[0];
-                }
-              }
-
-              connectorUsage.push({
-                organizationId: organization.id,
-                accountId,
-                account: connection.data,
-                provider: connection.type,
-                connector,
-                lastUsed: new Date(date),
-                usageKey: k,
-                usageName
-                // usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
-              });
-            });
-          });
-        });
-        // console.log('Account usage:', connectorUsage);
-
-        // Get connections with usage detail
+        // Then get unique connection each with its usage detail
         this.connectionsWithUsage = Array.from(organization.connections.values()).map(c => {
           // Determine if any account is in error
           if (c.data.isTokenValid !== undefined && !c.data.isTokenValid) {
             this.isAccountError = true;
           }
 
-          // Get usage for the connection
+          // Get usage for the unique connection
           const usageDetail = connectorUsage.filter(u => u.accountId === c.id);
 
           return {
@@ -243,16 +182,13 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
             usageCount: usageDetail.length,
             usageDetail
           } as OrganizationModelConnectionUsage;
-        });
-        // console.log('Account usage detail:', this.connectionsWithUsage);
-        // console.log('Account usage test:', this.connectionsWithUsage.filter(c => c.usageCount == 0));
-        // console.log('Account usage test:', this.connectionsWithUsage.filter(c => c.id == 'activecampaign-europeanspermbank'));
+        }); // .filter(c => c.provider !== 'MYSQL');
 
         // Sort connections natively by user displayName
         this.connectionsWithUsage.sort((a, b) => a.data.displayName < b.data.displayName ? -1 : 1);
 
-        // What is wrong with this ?!
-        this.connectionsWithUsage = this.connectionsWithUsage.filter(c => c.id !== 'activecampaign-europeanspermbank');
+        // Remove connections for providers that no longer exist
+        this.connectionsWithUsage = this.connectionsWithUsage.filter(c => c.provider !== 'activecampaign');
 
         this.updateDataSource();
         this.sortByInitial();
@@ -264,52 +200,62 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     // Filter on connector and search string
     const filterSearchClean = this.filterSearch.toLowerCase();
     // console.log('Filters connector:', this.filterConnectorType);
+    // console.log('Filter account:', this.filterAccountId);
     // console.log('Filter search:', filterSearchClean);
 
-    if (this.filterConnectorType === '' && filterSearchClean === '') {
+    if (this.filterConnectorType === '' && this.filterAccountId === '' && filterSearchClean === '') {
       // No filters to apply
       this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(this.connectionsWithUsage);
     } else {
       // Apply filters
       const connectionsFiltered = [];
 
-      this.connectionsWithUsage.forEach(connection => {
-        // console.log('Filter connection:', connection.id);
-
-        if (connection.usageDetail.length === 0) {
-          // There is no usage for this connection so match on connector provider and user data
-          // console.log('Filter connection:', connection.id, 'no subaccounts');
-
-          if (
-            (this.filterConnectorType === '' || connection.type === this.connectorsProvider[this.filterConnectorType]) &&
-            (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1))) {
-            connectionsFiltered.push(connection);
-            // console.log('Filter connection:', connection.id, 'no subaccounts but main account matched (provider or user)');
-          } else {
-            // console.log('Filter connection:', connection.id, 'no subaccounts and main account DID NOT match (provider or user)');
-          }
-        } else {
-          // There is usage for this connection so match on subaccount name/connector and user data
-          // console.log('Filter connection:', connection.id, 'subaccounts');
-
-          const usageDetailFiltered = connection.usageDetail.filter(u =>
-            (this.filterConnectorType === '' || u.connector === this.filterConnectorType) &&
-            (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || '', u.usageName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)));
-
-          if (usageDetailFiltered.length === 0) {
-            // console.log('Filter connection:', connection.id, 'subaccounts but none matched');
-          } else {
-            // console.log('Filter connection:', connection.id, 'subaccounts matched', usageDetailFiltered.length);
-            connectionsFiltered.push({
-              ...connection,
-              lastUsed: max(usageDetailFiltered.map(conn => conn.lastUsed)),
-              connectors: uniq(usageDetailFiltered.map(conn => conn.connector)),
-              usageCount: usageDetailFiltered.length,
-              usageDetail: usageDetailFiltered
-            });
-          }
+      if (this.filterAccountId !== '') {
+        // Apply accountId filter to show only a specific account
+        const connection = this.connectionsWithUsage.find(c => c.accountId === this.filterAccountId);
+        if (connection) {
+          connectionsFiltered.push(connection);
         }
-      });
+      } else {
+        // Apply connector and search filters
+        this.connectionsWithUsage.forEach(connection => {
+          // console.log('Filter connection:', connection.id);
+
+          if (connection.usageDetail.length === 0) {
+            // There is no usage for this connection so match on connector provider and user data
+            // console.log('Filter connection:', connection.id, 'no subaccounts');
+
+            if (
+              (this.filterConnectorType === '' || connection.type === this.connectorsProvider[this.filterConnectorType]) &&
+              (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1))) {
+              connectionsFiltered.push(connection);
+              // console.log('Filter connection:', connection.id, 'no subaccounts but main account matched (provider or user)');
+            } else {
+              // console.log('Filter connection:', connection.id, 'no subaccounts and main account DID NOT match (provider or user)');
+            }
+          } else {
+            // There is usage for this connection so match on subaccount name/connector and user data
+            // console.log('Filter connection:', connection.id, 'subaccounts');
+
+            const usageDetailFiltered = connection.usageDetail.filter(u =>
+              (this.filterConnectorType === '' || u.connector === this.filterConnectorType) &&
+              (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || '', u.usageName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)));
+
+            if (usageDetailFiltered.length === 0) {
+              // console.log('Filter connection:', connection.id, 'subaccounts but none matched');
+            } else {
+              // console.log('Filter connection:', connection.id, 'subaccounts matched', usageDetailFiltered.length);
+              connectionsFiltered.push({
+                ...connection,
+                lastUsed: max(usageDetailFiltered.map(conn => conn.lastUsed)),
+                connectors: uniq(usageDetailFiltered.map(conn => conn.connector)),
+                usageCount: usageDetailFiltered.length,
+                usageDetail: usageDetailFiltered
+              });
+            }
+          }
+        });
+      }
 
       this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(connectionsFiltered);
     }
@@ -324,9 +270,11 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
   sortBy(column: string) {
     setTimeout(() => { // Avoid error ExpressionChangedAfterItHasBeefsortingDataAccessor nCheckedError
-      this.sort.active = column;
-      this.sort.direction = 'asc';
-      this.sort.sortChange.emit();
+      if (this.sort) { // Sort control doesn't exist when showing account-detail
+        this.sort.active = column;
+        this.sort.direction = 'asc';
+        this.sort.sortChange.emit();
+      }
     }, 100);
   }
 
@@ -349,6 +297,15 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       default:
         return connection[sortHeaderId];
     }
+  }
+
+  clearFilters() {
+    this.filterSearch = '';
+    this.filterAccountId = '';
+    this.filterConnectorType = '';
+
+    this.updateDataSource();
+    this.sortByInitial();
   }
 
   async refreshToken(providerType: string) {

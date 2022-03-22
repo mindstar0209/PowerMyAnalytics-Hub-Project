@@ -101,9 +101,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/youtube') === -1) {
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
-    }
+    this.provider.verifyScopes(account, this.type);
 
     const accounts = await this.accounts(account.token);
     await accountsService.update(this.provider.id(account), {youTubeAccounts: accounts});
@@ -155,6 +153,8 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleYouTubeReportDataConfig): Promise<DataResponse> {
+    this.provider.verifyScopes(account, this.type);
+
     if (!account.youTubeAccounts) {
       throw new BadRequestError('Account has no YouTube channel');
     }
@@ -231,9 +231,14 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
         let requestMetrics: string[] = Array.from(YouTubeFields['metrics']);
 
         if (config.fields) {
+          const earningMetrics: string[] = subsetFields(YouTubeFields['earning'], config.fields);
+          if (earningMetrics.length > 0) { // check to see if the client selected one of the earning metrics to verify the scopes
+            this.provider.verifyScopes(account, 'other_google_youtube');
+          }
+
           requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
           percentageMetrics = subsetFields(YouTubeFields['percentage'], config.fields);
-          requestMetrics = subsetFields(requestMetrics, config.fields).concat(percentageMetrics); // viewerPercentage dont fetch with day dimension
+          requestMetrics = (subsetFields(requestMetrics, config.fields).concat(percentageMetrics)).concat(earningMetrics); // viewerPercentage dont fetch with day dimension
         } else {
           requestDimensions = ['day'];
         }

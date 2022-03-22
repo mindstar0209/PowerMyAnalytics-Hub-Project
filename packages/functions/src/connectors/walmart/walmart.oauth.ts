@@ -10,7 +10,7 @@ import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {v4 as uuid} from 'uuid';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 
 export interface WalmartAccount extends ProviderAccountDocument {
   timezone?: string;
@@ -20,24 +20,15 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
   title = 'Walmart';
   color = {base: '#DAA520', contrast: 'white'};
 
-  credentialsInfo: ConfigItem[] = [ // TODO edit instructions because we became a solution providers https://developer.walmart.com/doc/us/mp/us-mp-authorize/ #2115 write on the scopes too
+  credentialsInfo: ConfigItem[] = [
     {
       type: 'INFO_LIST',
       name: 'walmartInstructions',
-      displayName: 'Obtain your Client ID and Client Secret',
+      displayName: 'Create API Key for Power My Analytics as your Solution Provider',
       options: [
+        {label: 'Add Power My Analytics as a Solution Provider in your Walmart Developer Portal to create a Client ID and Client Secret.', value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-walmart'},
         {
-          label: 'Log into the portal to create your API key. Click My Account and select login type \'Marketplace\'',
-          value: ''
-        },
-        {label: 'Create your Client ID and Client Secret here', value: 'https://developer.walmart.com/generateKey'},
-        {
-          label: 'The Client ID/Client Secret is not the same as Consumer ID/Private Key used in the old authentication method.',
-          value: ''
-        },
-        {label: 'Use them as an input.', value: ''},
-        {
-          label: 'Note: We are in process to become a Walmart Solution Provider. Until then only walmart clients with old Client ID/Secret can log our system.',
+          label: 'Power My Analytics requires view_only access for Reports, Orders, Returns, and Shipping.',
           value: ''
         }
       ]
@@ -93,7 +84,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     });
 
     if (missingScopes.length > 0) {
-      throw new Error(`Please edit the ChannelAdvisor Key Permissions for the API Key. Scopes that missing the view_only permission: ${missingScopes.join(',')}`);
+      throw new BadRequestError(`Please edit the ChannelAdvisor Key Permissions for the API Key. Scopes that missing the view_only permission: ${missingScopes.join(',')}`);
     }
 
     token.scopes = walmartScopes; // store user scopes
@@ -107,9 +98,9 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
 
     const authorization = base64encode(code.clientId + ':' + code.clientSecret);
     const headers = {
-      'authorization': 'Basic ' + authorization,
-      'content-type': 'application/x-www-form-urlencoded',
-      'accept': 'application/json',
+      'Authorization': 'Basic ' + authorization,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Accept': 'application/json',
       'WM_SVC.NAME': 'Walmart Marketplace',
       'WM_QOS.CORRELATION_ID': uuid(),
       'WM_SVC.VERSION': '1.0.0',
@@ -127,6 +118,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     const token = await res.json();
 
     if ('error' in token) {
+      console.error(token);
       if (Array.isArray(token.error)) {
         throw new Error(token.error[0].code + ' - ' + token.error[0].description);
       } else {

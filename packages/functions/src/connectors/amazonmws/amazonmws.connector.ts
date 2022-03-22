@@ -479,7 +479,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         return res.data.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = today;
-          fixed.marketplace_name = marketplaceName === 'Germany' ? 'EU' : marketplaceName; // #2459 - All European marketplaces share inventory (except UK - due to the brexit)
+          fixed.marketplace_name = marketplaceName;
 
           return fixed;
         });

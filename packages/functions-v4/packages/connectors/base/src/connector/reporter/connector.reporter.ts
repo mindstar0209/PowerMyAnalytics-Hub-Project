@@ -453,7 +453,7 @@ export class ConnectorReporter {
 
 export interface ReportFilterCondition {
   field: string;
-  operator: 'equal' | 'startsWith' | 'contains' | 'regexMatch' | 'in' | 'exclude' | '=' | '>' | '>=' | '<' | '<=';
+  operator: 'equal' | 'startsWith' | 'contains' | 'isWhiteSpace' | 'regexMatch' | 'regexMatchSensitive' | 'in' | 'exclude' | '=' | '>' | '>=' | '<' | '<=';
   value: any;
 }
 

@@ -1,5 +1,5 @@
 import {ConfigItem} from '../../../../shared/types/connector';
-import {BadRequestError, ExportError} from '../../utils/errors/errors';
+import {ExportError} from '../../utils/errors/errors';
 import {DataImporter} from '../base/base.importer';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {GoogleAPIClient} from './google.helper';
@@ -12,6 +12,7 @@ const {BigQuery} = require('@google-cloud/bigquery');
 
 export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, GoogleOAuthProvider> {
   title = 'Google BigQuery';
+  supportLink = ' | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-export-to-bigquery-or-ftp';
 
   useRestAPI = true; // Use REST API or Node client library
   client = new GoogleAPIClient(googleAuthenticationConfig.api.bigQuery.main);
@@ -25,7 +26,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     try {
       res = await this.client.request('projects', account.token);
     } catch(e) {
-      throw new Error('Failed to fetch Google Cloud projects for account ' + account.name);
+      throw new Error('Failed to fetch Google Cloud projects for account ' + account.name + this.supportLink);
     }
 
     return res.projects || [];
@@ -36,7 +37,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     try {
       res = await this.client.request(`projects/${projectId}/datasets`, account.token);
     } catch(e) {
-      throw new Error('Failed to fetch BigQuery datasets for projects ' + projectId);
+      throw new Error('Failed to fetch BigQuery datasets for projects ' + projectId + this.supportLink);
     }
 
     return res.datasets || [];
@@ -58,7 +59,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   async verifyProject(projectId: string, account: GoogleAccount): Promise<void> {
     const projects = await this.getProjects(account);
     if (!projects.find(p => p.id === projectId)) {
-      throw new Error('Account does not have access to BigQuery project ' + projectId);
+      throw new Error('Account does not have access to BigQuery project ' + projectId + this.supportLink);
     }
   }
 
@@ -66,17 +67,18 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const datasets = await this.getDatasets(projectId, account);
     const datasetTarget = [projectId, datasetId].join(':');
     if (!datasets.find(d => d.id === datasetTarget)) {
-      throw new Error('Account does not have access to BigQuery dataset ' + datasetTarget);
+      throw new Error('Account does not have access to BigQuery dataset ' + datasetTarget + this.supportLink);
     }
   }
 
   async tableGet(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<any> {
-    // The REST API does not include a method to check table existance, only to get table metadata
-    const checkExistance = true;
-
-    if (this.useRestAPI && !checkExistance) {
-      const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null);
-      return {'metadata': result, 'exists': true};
+    if (this.useRestAPI) {
+      try {
+        const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null);
+        return {'metadata': result, 'exists': true};
+      } catch(e) {
+        return {'metadata': { error: e.message }, 'exists': false};
+      }
     } else {
       const bigquery = new BigQuery({
         projectId: projectId,
@@ -90,8 +92,22 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     }
   }
 
+  async tableGetRows(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<any> {
+    if (this.useRestAPI) {
+      try {
+        const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/data?startIndex=1&maxResults=2`, account.token, null);
+        return result;
+      } catch(e) {
+        throw new Error('Function tableGetRows() exception ' + e.message);
+      }
+    } else {
+      throw new Error('Function tableGetRows() is not implemented with BigQuery client library.');
+    }
+  }
+
   async tableDelete(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<void> {
     if (this.useRestAPI) {
+      console.log('Table delete:', projectId, datasetId, tableId);
       await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null, 'DELETE');
     } else {
       const bigquery = new BigQuery({
@@ -254,13 +270,10 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
-    // Verify requried scopes
+    // Verify required scopes
     // https://www.googleapis.com/auth/bigquery	View and manage your data in Google BigQuery
     // https://www.googleapis.com/auth/bigquery.insertdata Insert data into Google BigQuery
-
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/bigquery.insertdata') === -1) {
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
-    }
+    this.provider.verifyScopes(account, this.type);
 
     // Get BigQuery datasets in all projects associated with the account
     const projectDatasets: any[] = [];
@@ -319,7 +332,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       tables[tableName] = data;
     }
 
-    console.log('Export tables:', reportDateFieldFirst, tables);
+    console.log('Export tables:', reportDateFieldFirst, Object.keys(tables));
     return tables;
   }
 
@@ -384,9 +397,11 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   prepareData(tableData: any[], reportSchema: any[]) {
     // Prepare data for BigQuery ingestion, formatting DATETIME values without the 'Z'
     reportSchema.forEach((f: any) => {
-      if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
+      if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') > -1) {
         for (const datum of tableData) {
-          datum[f.name] = datum[f.name].replace('Z', '');
+          if (datum[f.name]) {
+            datum[f.name] = datum[f.name].replace('Z', '');
+          }
         }
       }
     });
@@ -430,20 +445,21 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // https://cloud.google.com/bigquery/docs/error-messages#metadata-errors-for-streaming-inserts
       const waitDurationSecondsMax = 120;
       const waitDurationSeconds = 5;
+      await wait(30 * 1000); // Initial wait
 
       for (const [tableName, tableData] of Object.entries(tablesData)) {
         tableIdFull = projectId + ':' + datasetId + '.' + tableName;
 
-        // Wait for table to exist before insterting data
+        // Wait for table to exist before inserting data
         let tableExists = false;
         let waitDuration = 0;
         const waitStart = Date.now();
-        console.log('Table insert data:', tableIdFull);
+        console.log('Table insert data begin:', tableIdFull);
 
         while (waitDuration < waitDurationSecondsMax) {
           console.log('Table existence check:', projectId, datasetId, tableName);
           const results = await this.tableGet(projectId, datasetId, tableName, account);
-          console.log('Table exists:', results.metadata.id, results.exists, waitDuration);
+          console.log('Table exists:', results.exists, waitDuration); // results.metadata
 
           tableExists = results.exists;
           if (tableExists) {
@@ -496,6 +512,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // console.log('Existing tables:', existingTables.filter(t => t.id.includes(exportData.destinationConfig.table)));
     } catch (e) {
       const message = 'Verifying BigQuery access: ' + e.message;
+      console.log(message);
       throw new ExportError([message]);
     }
     
@@ -507,7 +524,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       promises.push(reportData.request.then(async (res) => {
         if (res.status !== 200) {
           const json = await res.json();
-          return errorPrefix + json;
+          const message = (json && json.message) ? json.message : 'Response code: ' + res.status.toString();
+          console.log('Report error:', reportId, message);
+          return errorPrefix + message;
         } else {
           // Upload report
           const reportData = reportsData[reportId];

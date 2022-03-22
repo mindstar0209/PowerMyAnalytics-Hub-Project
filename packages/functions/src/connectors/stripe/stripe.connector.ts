@@ -144,7 +144,9 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             is_paid: datum.paid,
             is_disputed: datum.disputed,
             is_refunded: datum.refunded,
-            is_fraud: Boolean(datum.fraud_details.stripe_report) // TODO use for "High risk payments", maybe this is a wrong way to use it
+            is_fraud: Boolean(datum.fraud_details.stripe_report), // TODO use for "High risk payments", maybe this is a wrong way to use it
+
+            statement_descriptor: datum.statement_descriptor, // #2683
           },
           customer_id: datum.customer, // for join, use for "Spend per customer"
           balance_transaction: datum.balance_transaction

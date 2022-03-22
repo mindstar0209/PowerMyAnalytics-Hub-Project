@@ -20,7 +20,7 @@ export interface WalmartReportDataConfig extends ReportDataConfig {
 export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
   lifetimeReporting: any = {
     inventory: [this.dateColumn, ['SKU']],
-    inventory_performance: [this.dateColumn, ['SKU']]
+    inventory_performance: [this.dateColumn, ['SKU'], true]
   };
 
   noOverride = new Set<WalmartType>(['orders']); // do not delete by date range, replace by key. for updated entities.

@@ -331,4 +331,24 @@ export class OrganizationsService extends BaseService {
   private queryByUser(user): QueryFn {
     return ref => ref.where(`users.${user.uid}`, '>', '');
   }
+
+  async getInvitationNotifications(userId: string, organizationId: string): Promise<any[]> {
+    // Get invite notifications to the user for an organization
+    const userRef = this.afs.collection('users').doc(userId).ref;
+    const organizationRef = this.ref(organizationId).ref;
+
+    return this.afs.collection('notifications', ref => {
+      let q: any = ref;
+      q = q.where('type', '==', 'invitation');
+      q = q.where('user', '==', userRef);
+      q = q.where('organization', '==', organizationRef);
+      return q;
+    }).valueChanges({idField: 'id'}).pipe(first()).toPromise();
+  }
+
+  async isGoogleEmail(organizationId: string, email: string): Promise<any> {
+    const emailEncoded = encodeURIComponent(email);
+    const url = this.endpoint + `/${organizationId}/inviteIsGoole?email=${emailEncoded}`;
+    return this.http.get(url).pipe(first()).toPromise() as Promise<any>;
+  }
 }

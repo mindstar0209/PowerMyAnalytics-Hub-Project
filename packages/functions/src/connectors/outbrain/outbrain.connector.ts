@@ -78,6 +78,19 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     }
   };
 
+  googleAnalyticsConfig = {
+    date: [this.dateColumn],
+    source: ['utm_source'],
+    medium: ['utm_medium'],
+    campaign: ['utm_campaign', 'campaign_name'],
+    adContent: ['utm_content'],
+    keyword: ['utm_term'],
+    adDestinationUrl: ['destination_url'],
+    adCost: ['spend'],
+    adClicks: ['clicks'],
+    impressions: ['impressions']
+  };
+
   dataStudioConfig = {
     appsScriptId: '1AclEBFMKElRCkPsIkJkrJ3sFMS8nrmEWvq13ITv5VwpboH0Ny_xiSg6y',
     deploymentId: 'AKfycbzdiZ9R5_0ePBia2qJpiZck65KzSyNOQ6w3N91mqEMvmFEa4zkH8B-e57naQXELVnKS',

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "attributedOrdersNewToBrandPercentage14d",
+    "tables": [
+      "performance_campaigns"
+    ],
+    "label": "attributedOrdersNewToBrandPercentage14d",
+    "description": "The percentage of total orders that are new-to-brand orders.",
+    "dataType": "NUMBER",
+    "formula": "SUM(attributedOrdersNewToBrand14d)/SUM(attributedConversions14d)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "attributedOrderRateNewToBrand14d",
+    "tables": [
+      "performance_campaigns"
+    ],
+    "label": "attributedOrderRateNewToBrand14d",
+    "description": "The number of new-to-brand orders relative to the number of clicks. New-to-brand order rate = new-to-brand orders / clicks.",
+    "dataType": "NUMBER",
+    "formula": "SUM(attributedOrdersNewToBrand14d)/SUM(clicks)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "attributedUnitsOrderedNewToBrandPercentage14d",
+    "tables": [
+      "performance_campaigns"
+    ],
+    "label": "attributedUnitsOrderedNewToBrandPercentage14d",
+    "description": "Percentage of total attributed units ordered within 14 days of an ad click that are part of a new-to-brand purchase.",
+    "dataType": "NUMBER",
+    "formula": "SUM(attributedUnitsOrderedNewToBrand14d)/SUM(unitsSold14d)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

@@ -22,6 +22,7 @@ import {AdminDocumentReference} from '../../../../shared/types/document-referenc
 import {ExportDocument, ExportStatus} from '../../../../shared/types/exports';
 import {ReportDocument} from '../../../../shared/types/reports';
 import {toShortISO, fromShortISO, getDateRange} from '../../../../shared/utils/date/date';
+import * as functions from 'firebase-functions';
 
 export type DataImporterTypes = 'imports';
 
@@ -222,9 +223,9 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     }));
   }
 
-  exports(): { [key: string]: any } {
+  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
     return {
-      config: this.exportConfig()
+      config: this.exportConfig(runTimeOpts)
     };
   }
 }

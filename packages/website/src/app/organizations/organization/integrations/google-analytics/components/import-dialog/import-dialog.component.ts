@@ -13,7 +13,7 @@ import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytic
 import {distinctUntilChanged, filter, first, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
-
+import {isEqual} from 'lodash';
 
 interface DialogData {
   importId: string;
@@ -125,10 +125,15 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     this.form.get('ga.accountId').valueChanges.pipe(
       filter(Boolean),
       distinctUntilChanged(),
-      tap((gaAccountId: string) => this.store.dispatch(new FetchGAProperties(gaAccountId))),
+      tap((gaAccountId: string) => {
+        this.form.get('ga.webPropertyId').setValue(null);
+        this.form.get('ga.profileId').setValue(null);
+        this.form.get('ga.dataSourceId').setValue(null);
+
+        this.store.dispatch(new FetchGAProperties(gaAccountId));
+      }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
-
 
     const accountId$ = this.form.get('ga.accountId').valueChanges;
     const webPropertyId$ = this.form.get('ga.webPropertyId').valueChanges;
@@ -136,7 +141,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     // Listen to Google Analytics Web Property change
     combineLatest([accountId$, webPropertyId$]).pipe(
       filter(([accountId, webPropertyId]) => Boolean(accountId && webPropertyId)),
-      distinctUntilChanged(),
+      distinctUntilChanged((a: Array<string>, b: Array<string>) => isEqual(a, b)),
       tap(([gaAccountId, gaWebPropertyId]) => {
         this.store.dispatch(new FetchGADataSources(gaAccountId, gaWebPropertyId));
         this.store.dispatch(new FetchGAProfiles(gaAccountId, gaWebPropertyId));

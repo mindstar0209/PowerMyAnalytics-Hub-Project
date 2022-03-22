@@ -1,10 +1,10 @@
 import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notifications/notifications.actions';
+import {GetNotificationsAll, GetNotificationsByType, GetNotificationsByTypeForOrganization, GetNotificationsByTypeForUser, MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notifications/notifications.actions';
 import {NotificationsStateModel} from '@store/notifications/notifications.state';
-import {Observable} from 'rxjs';
-import {filter, takeUntil, tap} from 'rxjs/operators';
+import {combineLatest, Observable} from 'rxjs';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
@@ -14,6 +14,8 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
+import {ProvidersStateModel} from '@core/store/providers/providers.state';
+import {UserModel} from '@pma/shared/types/user';
 
 @Component({
   selector: 'app-notifications-list',
@@ -22,7 +24,12 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 })
 export class NotificationsListComponent extends BaseComponent implements OnInit, OnDestroy {
   @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
+  @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
+
+  organizationId: string;
+  user: UserModel;
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -35,44 +42,79 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
 
   filterSearch = '';
   filterType = 'all';
-
-  notificationTypes = [];
-  notificationTypesFriendly = {
-    Generic: 'General',
-    Announcement: 'Announcement',
-    Invitation: 'Organization invitation sent',
-    InvitationAcceptance: 'Organization invitation accepted',
-    InvitationDismissal: 'Organization invitation dismissed',
-    Removal: 'Organization removal',
-    AccountTokenExpired: 'Data source error',
-    SqlConnectionInvalid: 'SQL connection error',
-    DataStudioTemplateError: 'Template problem'
-  };
+  notificationGroups = [];
 
   constructor(private store: Store, private router: Router) {
     super();
 
-    // Build set of notificaton types, filtering out unwanted types
-    (Object.keys(NotificationType) as Array<keyof typeof NotificationType>)
-      .filter(k => k !== 'DataStudioTemplateError')
-      .map(k => {
-        return this.notificationTypes.push({
-          id: k,
-          label: this.notificationTypesFriendly[k]
-        });
-      });
-
-    this.notificationTypes.unshift({
-      id: 'all',
-      label: '-- ALL --'
-    });
+    // Define notificaton groups
+    this.notificationGroups = [
+      {
+        id: 'all',
+        label: '-- ALL --'
+      },
+      {
+        id: 'generic',
+        label: 'General',
+        types: ['generic']
+      },
+      {
+        id: 'membership',
+        label: 'Hub Membership',
+        types: ['invitation', 'invitationAcceptance', 'invitationDismissal', 'removal']
+      },
+      {
+        id: 'error',
+        label: 'Errors',
+        types: ['accountTokenExpired', 'sqlConnectionInvalid']
+      }];
   }
 
   ngOnInit(): void {
-    this.notificationsState$.pipe(
-      filter((state: NotificationsStateModel) => state && state.isInitialized),
-      tap((state: NotificationsStateModel) => {
-        this.notifications = state.collection;
+    // Get current user
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.user = user;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Get organization
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    combineLatest([this.notificationsState$, this.providersState$]).pipe(
+      filter(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => Boolean(notificationState && notificationState.isInitialized && providersState && providersState.isInitialized)),
+      tap(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => {
+        this.notifications = [];
+
+        notificationState.collection.forEach(notification => {
+          // Add missing provider title to AccountTokenExpired notification
+          if (notification.type === NotificationType.AccountTokenExpired && typeof notification.provider === 'string') {
+            const providerType = notification.provider as string;
+            const provider = providersState.collection.find(p => p.type === providerType);
+
+            const notificationAmended = Object.assign({}, notification);
+            notificationAmended.provider = {
+              type: notification.provider,
+              title: provider ? provider.title : notification.provider
+            };
+
+            this.notifications.push(notificationAmended);
+          } else {
+            this.notifications.push(notification);
+          }
+        });
+
+        // console.log('Notifications:', this.notifications);
         this.updateDataSource();
       }),
       takeUntil(this.ngUnsubscribe)
@@ -81,6 +123,25 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
 
   ngOnDestroy() {
     this.store.dispatch(MarkNotificationsAsRead);
+  }
+
+  getNotificationsByType() {
+    const notificationTypeInfo = this.notificationGroups.find(n => n.id === this.filterType);
+    const notificationTypeValues = notificationTypeInfo ? notificationTypeInfo.types : [];
+
+    if (this.filterType === 'all') {
+      // Any type of notification to either the user or organization
+      this.store.dispatch(new GetNotificationsAll(this.user.uid, this.organizationId));
+    } else if (this.filterType === 'membership') {
+      // Membership notifications to the user
+      this.store.dispatch(new GetNotificationsByTypeForUser(this.user.uid, notificationTypeValues));
+    } else if (this.filterType === 'error') {
+      // Error notifications to the organization
+      this.store.dispatch(new GetNotificationsByTypeForOrganization(this.organizationId, notificationTypeValues));
+    } else {
+      // A single type of notification to either the user or organization
+      this.store.dispatch(new GetNotificationsByType(this.user.uid, this.organizationId, notificationTypeValues.length > 0 ? notificationTypeValues[0] : ''));
+    }
   }
 
   updateDataSource() {
@@ -95,15 +156,17 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
   filterNotifications() {
     // Filter on type and content
     const filterSearchClean = this.filterSearch.toLowerCase();
+    const notificationTypeInfo = this.notificationGroups.find(n => n.id === this.filterType);
+    const notificationTypeValues = notificationTypeInfo ? notificationTypeInfo.types : [];
 
     this.notificationsFiltered = this.notifications.filter(n =>
-      (this.filterType === 'all' || n.type === NotificationType[this.filterType]) &&
+     (this.filterType === 'all' || notificationTypeValues.indexOf(n.type) > -1) &&
       (
         this.filterSearch === '' ||
-        (n.type === NotificationType.AccountTokenExpired && this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
+        (n.type === NotificationType.AccountTokenExpired && (
+          n.name.toLowerCase().indexOf(filterSearchClean) !== -1 || this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1)) ||
         (n.type === NotificationType.DataStudioTemplateError && this.flatten(n).connector_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
-        (n.type === NotificationType.Generic && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1) ||
-        (n.type === NotificationType.Announcement && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1)
+        (n.type === NotificationType.Generic && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1)
       )
     );
   }
@@ -116,8 +179,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
         case 'content':
           return notification.id; // Sorting on content depends on translation
         case 'type':
-          const type = Object.keys(NotificationType)[Object.values(NotificationType).indexOf(notification.type)];
-          return this.notificationTypesFriendly[type];
+          return notification.type;
         case 'timestamp':
           return notification.createdAt.toISOString();
         default:
@@ -126,59 +188,49 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
     };
   }
 
-  async dispatch(notification: NotificationModel, action: NotificationAction) {
+  async dispatch(notification: NotificationModel, action: NotificationAction, actionCustom: any) {
     this.store.dispatch(new PatchNotificationStatus(notification, action));
 
-    if (notification.type === NotificationType.AccountTokenExpired) {
-      if (action === NotificationAction.View) {
-        const organizationId = this.store.snapshot().organizations.selectedId;
-        await this.router.navigate(['organizations', organizationId, 'providers'], {
-          queryParams: {
-            provider: notification.provider.type
+    if (action === NotificationAction.View) {
+      const organizationId = this.store.snapshot().organizations.selectedId;
+
+      if (notification.type === NotificationType.AccountTokenExpired) {
+        await this.router.navigate(['organizations', organizationId, 'sources'],
+          {
+            queryParams: {
+              notification: notification.name,
+              accountId: notification.accountId ? notification.accountId : null,
+            }
+          });
+      }
+
+      // Handle custom actions
+      if (actionCustom && actionCustom.type) {
+        // Handle routing in the hub or to an external URL
+        if (actionCustom.type === 'route' && actionCustom.route && Array.isArray(actionCustom.route) && actionCustom.route.length > 0) {
+          // Handle route in current organization or outside of organization
+          let route;
+
+          if (actionCustom.route[0] === 'organizations' && actionCustom.route.length > 1) {
+            route = ['organizations', organizationId].concat(actionCustom.route.slice(1));
+
+          } else if (actionCustom.route[0] !== 'organizations') {
+            route = actionCustom.route;
           }
-        });
+
+          if (route) {
+            await this.router.navigate(route);
+          }
+        } else if (actionCustom.type === 'url' && actionCustom.url) {
+          // Handle route to an external URL
+          window.open('https://' + actionCustom.url, '_blank');
+        }
       }
     }
   }
 
   flatten(notification: NotificationModel): Dictionary {
     return flatten(notification);
-  }
-
-  isSuccess(notificationType: string, message: string) {
-    if (notificationType === 'generic' && !this.isWarningMessage(message)) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  isWarning(notificationType: string, message: string) {
-    const typesWarning = ['accountTokenExpired', 'sqlConnectionInvalid', 'dataStudioTemplateError'];
-
-    if (typesWarning.indexOf(notificationType) > -1 || this.isWarningMessage(message)) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  isWarningMessage(message: string) {
-    if (message && message.indexOf('declined') > -1) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  isHubMembership(notificationType: string) {
-    const typesMembership = ['invitation', 'invitationAcceptance', 'invitationDismissal', 'removal'];
-
-    if (typesMembership.indexOf(notificationType) > -1) {
-      return true;
-    } else {
-      return false;
-    }
   }
 
   viewAll() {

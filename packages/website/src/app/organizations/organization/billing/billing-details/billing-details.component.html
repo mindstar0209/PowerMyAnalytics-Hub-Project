@@ -166,6 +166,12 @@
 
               <!-- Update payment via Zoho-hosted page -->
               <ng-container *ngIf="!billingService.isBillingPaused(billing) && billingService.canChangeBilling(organization, user)">
+                <div class="flex-row-start flex-row-align-center billing-note billing-note-margin">
+                  <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+                  <span>{{t('billingSupport')}}</span>
+                  <a class="color-blue billing-link" href="https://support.powermyanalytics.com/portal/en/kb/articles/problem-in-processing-payment" target="_blank">here.</a>
+                </div>
+
                 <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
                   <iframe [src]="url"></iframe>
                 </ng-container>

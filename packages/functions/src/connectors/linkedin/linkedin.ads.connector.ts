@@ -834,6 +834,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           campaign: {
             urn: this.buildURN('campaign', c.id),
             name: c.name,
+            type: c.type,
 
             start_date: new Date(c.runSchedule.start),
             end_date: c.runSchedule.end ? new Date(c.runSchedule.end) : null,

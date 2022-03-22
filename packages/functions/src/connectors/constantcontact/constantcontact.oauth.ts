@@ -6,6 +6,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {AuthorizationError} from '../../utils/errors/errors';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {constantcontactAuthenticationConfig, ConstantContactAuthenticationConfig} from './constantcontact.config';
+import * as express from 'express';
 
 export interface ConstantContactAccount extends ProviderAccountDocument {
   timezone: string;
@@ -25,6 +26,11 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
 
   constructor() {
     super('constantcontact', constantcontactAuthenticationConfig);
+  }
+
+  async getAuthorizeURL(req: express.Request, res: express.Response) {
+    const redirectUri = await super.getAuthorizeURL(req, res);
+    return redirectUri.replace(new RegExp(encodeURIComponent('+'), 'g'), '+'); // scope shouldn't be encoded
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {

@@ -371,18 +371,18 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
   // eBay data retention webhook
   // https://developer.ebay.com/marketplace-account-deletion
-  exportMarketplaceAccountDeletion() {
+  exportMarketplaceAccountDeletion(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(pageViewMiddleware(this.type, 'delete_account', 'MarketplaceAccountDeletion ' + this.title)); // Track Page View
     app.get('/', this.marketplaceAccountDeletionValidation.bind(this));
     app.post('/', this.marketplaceAccountDeletion.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
+    return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exports(): { [key: string]: any } {
-    const exports = super.exports();
-    exports.deleteAccount = this.exportMarketplaceAccountDeletion();
+  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
+    const exports = super.exports(runTimeOpts);
+    exports.deleteAccount = this.exportMarketplaceAccountDeletion(runTimeOpts);
 
     return exports;
   }

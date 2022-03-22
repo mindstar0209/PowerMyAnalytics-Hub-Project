@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.28'; // PRODUCTION
+  version = '1.1.41'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -761,7 +761,10 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     if (integrationStatus === 'paused') {
       const message = 'Spreadsheets integration is disabled. You can re-enable this feature https://hub.powermyanalytics.com/organizations?orgRoute=integrations/google-sheets.';
-      await this.pmaService.showAlert(message, true, 'top', 0, '', 'here');
+      const isHandleLinks = true;
+      const linkLabel = 'here';
+
+      await this.pmaService.showAlert(message, true, 'top', 0, '', isHandleLinks, linkLabel);
       return true;
     }
 
@@ -1013,14 +1016,12 @@ export class AppComponent implements OnInit, AfterViewInit {
           results = await this.reportsService.refreshReports(refreshWhat === 'all' ? '' : this.reportSelected.ID);
           // console.log('Refresh reports results:', results);
 
-          // Show refresh results
-
+          // Prepare refresh results
           const resultsHandled = this.reportsService.refreshReportsPrepareResults(refreshWhat, results);
-          if (resultsHandled.isSnackbarRequireClose) {
-            this.pmaService.showAlert(resultsHandled.message, true, 'top', 0, 'snackbar-multiline');
-          } else {
-            this.pmaService.showAlert(resultsHandled.message, false, 'top', 2000, 'snackbar-multiline');
-          }
+
+          // When all reports are refreshed then show results using snackbar. When a single report is refreshed show results handling HTML links
+          const isHandleLinks = refreshWhat === 'all' ? false : true;
+          this.pmaService.showAlert(resultsHandled.message, resultsHandled.isSnackbarRequireClose, 'top', 2000, 'snackbar-multiline', isHandleLinks);
 
           // Update list of reports to show errors
 
@@ -1208,14 +1209,22 @@ export class AppComponent implements OnInit, AfterViewInit {
     const reportList = await this.reportsService.getReportsList('');
     const configData = JSON.stringify(reportList);
 
+    const platform = this.getPlatformSimplified();
+    let platformTicket = 'sheets';
+    switch (platform) {
+      case 'sheets': platformTicket = 'Google Sheets'; break;
+      case 'excel': platformTicket = 'Microsoft Excel'; break;
+      case 'hub': platformTicket = 'Data Explorer'; break;
+    }
+    
     const ticketData = {
-      platform: this.getPlatformSimplified(),
-      category: 'Addin',
-      channel: 'Addin',
+      platform: platformTicket,
+      category: 'Technical',
+      channel: 'Web',
       subject: this.bugForm.controls.bugSubject.value,
       description: this.bugForm.controls.bugDescription.value,
       config: configData,
-      bugId: this.pmaService.apiKey,  // Include apiKey as bugId
+      bugId: this.pmaService.apiKey,  // Include apiKey
       linkSpreadsheet: documentUrl
     };
 
@@ -1261,34 +1270,8 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   async adminCheckHandler() {
-    // After user logs in, determine whether the user is an admin
-
-    if (this.platform === 'sheets') {
-      // Google Sheets, identify admin user by email in apps script
-
-      this.isAdmin = await this.pmaService.isAdminUser();
-    } else if (this.platform === 'hub') {
-      // Hub, disallow admin
-
-      this.isAdmin = await this.pmaService.isAdminUser();
-    } else {
-      // Excel, identify admin user by the API token snippet since I don't have a user email to compare
-
-      if (this.pmaService.apiKey === undefined) {
-        this.isAdmin = false;
-      } else {
-        this.isAdmin = this.pmaService.apiKey.indexOf('86b6-410a-b9a6-fb4c796a3068') !== -1 || // brian@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('4af7-4c58-9fd3-21f6f6e58767') !== -1 || // support@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('8231-42f5-9690-58604a549bb3') !== -1 || // dev@powermyanalytics.co
-          this.pmaService.apiKey.indexOf('f1f1-4e6c-98c5-b07b5ec0517e') !== -1 || // morgan.jones@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('fd6f-41f9-8c2d-b873ba6cf9eb') !== -1 || // amit.moryossef@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('8845-44ec-9369-60b87cd8ec71') !== -1 || // snir.yadid@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('468f-48ec-9a3d-40f9e7ab735d') !== -1 || // amichay.miara@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('4d54-41f0-8134-7c4b98d41ed0') !== -1 || // matthew.kretman@powermyanalytics.com
-          this.pmaService.apiKey.indexOf('f137-4860-9b09-7091f1648e8a') !== -1; // chris.araldi@powermyanalytics.com
-      }
-    }
-
+    // For Google Sheets an admin user is identified by email. Otherwise an admin user is identified by the API token snippet
+    this.isAdmin = await this.pmaService.isAdminUser();
     // console.log('isAdmin:', this.isAdmin);
   }
 

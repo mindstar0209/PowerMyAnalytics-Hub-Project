@@ -108,6 +108,12 @@ export interface OrganizationIntegration<Time = Date> {
   status: OrganizationBillingStatus;
 }
 
+export interface OrganizationAccountUsage {
+  date: string;
+  name: string;
+  isActive: boolean;
+}
+
 export interface Organization<Time = Date> {
   name: string;
   billing: OrganizationBilling<Time>;
@@ -119,6 +125,7 @@ export interface Organization<Time = Date> {
   sqlDatabase?: OrganizationSQLDatabase<Time>;
   integrations?: { [key: string]: OrganizationIntegration<Time> };
   settings?: any;
+  usage: Map<string, Map<string, Map<string, OrganizationAccountUsage>>>; // connector -> account -> subaccount
 }
 
 export interface OrganizationLookup {
@@ -129,7 +136,6 @@ export interface OrganizationLookup {
 }
 
 export interface ConnectorUsage {
-  organizationId: string;
   accountId: string;
   account: PublicOrganizationConnectionData;
   provider: string;
@@ -137,4 +143,5 @@ export interface ConnectorUsage {
   lastUsed: Date;
   usageKey: string;
   usageName: string | null;
+  usageIsActive: boolean;
 }

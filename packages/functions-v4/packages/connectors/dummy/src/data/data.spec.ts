@@ -1,0 +1,214 @@
+import {DummyData} from './data';
+import {SchemaItem} from '@pma/shared/lib/types/connector';
+
+describe('Dummy Data', () => {
+  describe('mertic', () => {
+    it('metric should return 0 without mean', () => {
+      const data = new DummyData();
+      expect(data.metric(undefined)).toEqual(0);
+    });
+
+    it('metric should return consistent value according to equal seed', () => {
+      const data = new DummyData();
+      const mean = 100;
+
+      data.seed(1, 'test');
+      const value = data.metric(mean);
+
+      data.seed(1, 'test');
+      expect(data.metric(mean)).toEqual(value);
+    });
+
+    it('metric should return different values according to different row seed', () => {
+      const data = new DummyData();
+      const mean = 100;
+
+      data.seed(1, 'test');
+      const value = data.metric(mean);
+
+      data.seed(2, 'test');
+      expect(data.metric(mean)).not.toEqual(value);
+    });
+
+    it('metric should return different values according to different column seed', () => {
+      const data = new DummyData();
+      const mean = 100;
+
+      data.seed(1, 'test1');
+      const value = data.metric(mean);
+
+      data.seed(1, 'test2');
+      expect(data.metric(mean)).not.toEqual(value);
+    });
+
+    it('metric should return specific value given specific seed', () => {
+      const data = new DummyData();
+      const mean = 100;
+
+      data.seed(1, '1');
+      expect(data.metric(mean)).toEqual(115);
+
+      data.seed(2, '2');
+      expect(data.metric(mean)).toEqual(90);
+    });
+
+    it('metric should be rounded if flagged', () => {
+      const data = new DummyData();
+
+      data.seed(1, '1');
+      expect(data.metric(100, true)).toEqual(115);
+    });
+
+    it('metric should not be rounded if not flagged', () => {
+      const data = new DummyData();
+
+      data.seed(1, '1');
+      expect(data.metric(100, false)).toEqual(115.00470046274131);
+    });
+  });
+
+  describe('dimension', () => {
+    it('dimension should return "lorem ipsum" without type', () => {
+      const data = new DummyData();
+      expect(data.dimension()).toEqual('autem quibusdam hic');
+    });
+
+    it('dimension should return consistent value according to equal seed', () => {
+      const data = new DummyData();
+      const type = 'finance.accountName';
+
+      data.seed(1, 'test');
+      const value = data.dimension(type);
+
+      data.seed(1, 'test');
+      expect(data.dimension(type)).toEqual(value);
+    });
+
+    it('dimension should return different values according to different row seed', () => {
+      const data = new DummyData();
+      const type = 'finance.accountName';
+
+      data.seed(1, 'test');
+      const value = data.dimension(type);
+
+      data.seed(2, 'test');
+      expect(data.dimension(type)).not.toEqual(value);
+    });
+  });
+
+  describe('data', () => {
+    it('should return 0 metric if no mean', () => {
+      const dummyData = new DummyData();
+      const schema = [{name: 'test', dataType: 'NUMBER'}] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const data = dummyData.data(schema, {start: day, end: day}, 1);
+      expect(data.length).toEqual(1);
+      expect(data[0].test).toEqual(0);
+    });
+
+    it('should return "Lorem Ipsum" dimension if no type', () => {
+      const dummyData = new DummyData();
+      const schema = [{name: 'test', dataType: 'STRING'}] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const data = dummyData.data(schema, {start: day, end: day}, 1);
+      expect(data.length).toEqual(1);
+      expect(data[0].test).toEqual('vel dolorum assumenda');
+    });
+
+    it('should return data for 10 days', () => {
+      const dummyData = new DummyData();
+      const schema = [{name: 'date'}] as SchemaItem[];
+      const data = dummyData.data(schema, {start: new Date('1970-01-01'), end: new Date('1970-01-10')});
+      const days = new Set();
+      for (const datum of data) {
+        days.add(datum.date);
+      }
+      expect(days.size).toEqual(10);
+    });
+
+    it('should return 100 rows for 1 day', () => {
+      const dummyData = new DummyData();
+      const schema = [] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const data = dummyData.data(schema, {start: day, end: day}, 100);
+      expect(data.length).toEqual(100);
+    });
+
+    it('should return a specific metric for seed', () => {
+      const dummyData = new DummyData();
+      const schema = [{name: 'test', dataType: 'NUMBER', dummy: {mean: 100}}] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const data = dummyData.data(schema, {start: day, end: day}, 1);
+      expect(data.length).toEqual(1);
+      expect(data[0].test).toEqual(87);
+    });
+
+    it('should not round a metric if flagged false', () => {
+      const dummyData = new DummyData();
+      const schema = [{name: 'test', dataType: 'NUMBER', dummy: {mean: 100, round: false}}] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const data = dummyData.data(schema, {start: day, end: day}, 1);
+      expect(data.length).toEqual(1);
+      expect(data[0].test).toEqual(86.61425533664442);
+    });
+
+    it('should return a specific dimension for seed', () => {
+      const dummyData = new DummyData();
+      const schema = [{name: 'test', dataType: 'STRING', dummy: {type: 'animal.dog'}}] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const data = dummyData.data(schema, {start: day, end: day}, 1);
+      expect(data.length).toEqual(1);
+      expect(data[0].test).toEqual('Gascon Saintongeois');
+    });
+
+    it('should return different metric values for every row and column', () => {
+      const dummyData = new DummyData();
+      const schema = [
+        {name: 'v1', dataType: 'NUMBER', dummy: {mean: 100, round: false}},
+        {name: 'v2', dataType: 'NUMBER', dummy: {mean: 100, round: false}}
+      ] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const data = dummyData.data(schema, {start: day, end: day}, 2);
+      const values = new Set();
+      for(const row of data) {
+        for (const value of Object.values(row)) {
+          values.add(value);
+        }
+      }
+      expect(values.size).toEqual(4);
+    });
+
+    it('should return different dimension values for every row and column', () => {
+      const dummyData = new DummyData();
+      const schema = [
+        {name: 'v1', dataType: 'STRING'},
+        {name: 'v2', dataType: 'STRING'}
+      ] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const data = dummyData.data(schema, {start: day, end: day}, 2);
+      const values = new Set();
+      for(const row of data) {
+        for (const value of Object.values(row)) {
+          values.add(value);
+        }
+      }
+      expect(values.size).toEqual(4);
+    });
+
+    it('should return different data according to initial seed', () => {
+      const schema = [
+        {name: 'v1', dataType: 'STRING'},
+        {name: 'v2', dataType: 'NUMBER', dummy: {mean: 100}}
+      ] as SchemaItem[];
+      const day = new Date('1970-01-01');
+
+      const dummyData1 = new DummyData(1);
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
+
+      const dummyData2 = new DummyData(2);
+      const data2 = dummyData2.data(schema, {start: day, end: day}, 5);
+
+      expect(data1).not.toEqual(data2);
+    });
+  });
+});

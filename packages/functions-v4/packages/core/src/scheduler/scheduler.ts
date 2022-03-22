@@ -9,13 +9,14 @@ import firebase from 'firebase/compat';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SystemLogEntry, SystemLogsService} from '../services/system-logs/system-logs.service';
-import {retry} from '@pma/shared/utils/retry/retry';
+import {retryPromise} from '@pma/shared/utils/retry/retry';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {sql} from '../services';
 import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import DataSnapshot = firebase.database.DataSnapshot;
 import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
 import {Bucket} from '@google-cloud/storage';
+import {FirebaseStorage} from '@firebase/storage-types';
 
 
 export interface Job {
@@ -36,7 +37,6 @@ export interface Task extends Job {
 
   async?: any;
   page?: any;
-
 
   failed?: number;
   errors?: string[];
@@ -59,9 +59,12 @@ export abstract class Scheduler {
   readonly trackerRef: Reference = this.ref.child('tracker');
   readonly manageRef: Reference = this.ref.child('management');
 
-  static tasksBucket = admin.storage().bucket('tasks-data-production') as unknown as Bucket;
+  readonly bucket!: Bucket;
 
-  protected constructor(private rtdb: FirebaseDatabase, public path: string) {
+  protected constructor(private rtdb: FirebaseDatabase, private storage: FirebaseStorage | any, public path: string) {
+    if('bucket' in this.storage) {
+      this.bucket = this.storage.bucket('tasks-data-production') as unknown as Bucket;
+    }
   }
 
   // Can we currently run a given task?
@@ -189,7 +192,7 @@ export abstract class Scheduler {
         tracker = (!value || value <= 0) ? null : value;
         return tracker;
       });
-      await retry(update);
+      await retryPromise(update);
     }
 
     const tasks = await this.postRun(task, tracker);
@@ -272,7 +275,7 @@ export abstract class Scheduler {
       await Promise.all(Object.entries(toUpdate).map(async ([k, v]) => {
         const trackerRef = this.trackerRef.child(k);
         const update = () => trackerRef.transaction(value => (value || 0) + v);
-        return retry(update);
+        return retryPromise(update);
       }));
     }
   }

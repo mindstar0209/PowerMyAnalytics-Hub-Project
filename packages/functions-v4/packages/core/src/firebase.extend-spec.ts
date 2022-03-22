@@ -17,7 +17,7 @@ interface TestEnvironmentContext {
   context: RulesTestContext;
   database: firebase.database.Database;
   firestore: firebase.firestore.Firestore;
-
+  storage: firebase.storage.Storage;
 }
 
 export function setupFirebaseTestEnvironment() {
@@ -28,10 +28,13 @@ export function setupFirebaseTestEnvironment() {
       projectId: 'test',
       firestore: {host: 'localhost', port: 8080, rules},
       database: {host: 'localhost', port: 9000},
+      storage: {host: 'localhost', port: 9199},
     });
     const context = testEnvironmentContext.env.unauthenticatedContext();
     testEnvironmentContext.database = context.database();
     testEnvironmentContext.firestore = context.firestore();
+    testEnvironmentContext.storage = context.storage();
+
 
     // Disable logs during testing
     const logEntry = {insert: () => null, update: () => null} as unknown as SystemLogEntry;
@@ -41,6 +44,7 @@ export function setupFirebaseTestEnvironment() {
   beforeEach(async () => {
     await testEnvironmentContext.env.clearDatabase();
     await testEnvironmentContext.env.clearFirestore();
+    await testEnvironmentContext.env.clearStorage();
   });
 
   afterAll(async () => {

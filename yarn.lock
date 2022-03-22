@@ -2950,7 +2950,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@firebase/storage-types@npm:0.6.0":
+"@firebase/storage-types@npm:0.6.0, @firebase/storage-types@npm:^0.6.0":
   version: 0.6.0
   resolution: "@firebase/storage-types@npm:0.6.0"
   peerDependencies:
@@ -3953,7 +3953,7 @@ __metadata:
   resolution: "@pma-functions/connectors-base@workspace:packages/functions-v4/packages/connectors/base"
   dependencies:
     "@pma-functions/core": "workspace:*"
-    "@pma/functions": "workspace:*"
+    "@pma-functions/logs": "workspace:*"
     "@pma/shared": "workspace:*"
     "@types/compression": ^1.7.1
     "@types/cookie-parser": ^1.4.2
@@ -3979,6 +3979,21 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@pma-functions/connectors-dummy@workspace:*, @pma-functions/connectors-dummy@workspace:packages/functions-v4/packages/connectors/dummy":
+  version: 0.0.0-use.local
+  resolution: "@pma-functions/connectors-dummy@workspace:packages/functions-v4/packages/connectors/dummy"
+  dependencies:
+    "@pma-functions/connectors-base": "workspace:*"
+    "@pma-functions/shared": "workspace:*"
+    "@pma/shared": "workspace:*"
+    "@types/jest": ^27.4.0
+    "@types/node-fetch": ^2.5.11
+    faker: 5.5.3
+    node-fetch: ^2.6.1
+    typescript: ^4.5.2
+  languageName: unknown
+  linkType: soft
+
 "@pma-functions/connectors-mailchimp@workspace:packages/functions-v4/packages/connectors/mailchimp":
   version: 0.0.0-use.local
   resolution: "@pma-functions/connectors-mailchimp@workspace:packages/functions-v4/packages/connectors/mailchimp"
@@ -3998,6 +4013,7 @@ __metadata:
   dependencies:
     "@firebase/database-types": ^0.9.4
     "@firebase/rules-unit-testing": ^2.0.1
+    "@firebase/storage-types": ^0.6.0
     "@google-cloud/storage": ^5.17.0
     "@pma-functions/database": "workspace:*"
     "@pma-functions/logs": "workspace:*"
@@ -4055,6 +4071,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@pma-functions/root@workspace:packages/functions-v4"
   dependencies:
+    "@pma-functions/connectors-dummy": "workspace:*"
     "@pma-functions/core": "workspace:*"
     "@pma-functions/database": "workspace:*"
     "@pma-functions/templates": "workspace:*"
@@ -4114,12 +4131,13 @@ __metadata:
     "@google-cloud/storage": ^5.18.0
     "@pma-functions/core": "workspace:*"
     "@pma-functions/database": "workspace:*"
+    "@pma-functions/shared": "workspace:*"
     "@types/jest": ^27.4.0
     typescript: ^4.5.2
   languageName: unknown
   linkType: soft
 
-"@pma/functions@workspace:*, @pma/functions@workspace:packages/functions":
+"@pma/functions@workspace:packages/functions":
   version: 0.0.0-use.local
   resolution: "@pma/functions@workspace:packages/functions"
   dependencies:
@@ -11592,6 +11610,13 @@ __metadata:
   version: 1.4.1
   resolution: "extsprintf@npm:1.4.1"
   checksum: a2f29b241914a8d2bad64363de684821b6b1609d06ae68d5b539e4de6b28659715b5bea94a7265201603713b7027d35399d10b0548f09071c5513e65e8323d33
+  languageName: node
+  linkType: hard
+
+"faker@npm:5.5.3":
+  version: 5.5.3
+  resolution: "faker@npm:5.5.3"
+  checksum: 684fd64c8d3897e54248f95b4f6319f75d97691b8500cd13adf4af2c28f9204f766c1d1aaa6b41338f0beaaa87256c3132f8708a1a8f189d122b92f6b98081c3
   languageName: node
   linkType: hard
 

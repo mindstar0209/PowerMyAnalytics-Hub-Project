@@ -1,4 +1,5 @@
 import {Bucket, File} from '@google-cloud/storage';
+import {flatArrayList} from '../flat-array/flat-array';
 
 export async function listDirectory(bucket: Bucket, directory: string, pageSize = 1000): Promise<File[]> {
   const query = {directory, maxResults: pageSize, autoPaginate: true, startOffset: ''};

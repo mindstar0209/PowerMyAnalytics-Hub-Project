@@ -13,7 +13,7 @@
       "path": "../../core"
     },
     {
-      "path": "../../../../functions"
+      "path": "../../logs"
     },
     {
       "path": "../../../../shared"

@@ -11,7 +11,7 @@ import {ProviderAccountDocument} from '../account.document';
 import {ConnectorReport} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import { DocumentSnapshot } from '@google-cloud/firestore';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 

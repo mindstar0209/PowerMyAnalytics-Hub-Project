@@ -11,7 +11,7 @@ import {ProviderAccount} from '@pma/shared/types/account';
 import {Analytics} from '@pma/functions/src/utils/ga/ga';
 const md5 = require('js-md5');
 import * as express from 'express';
-import {LogsService} from '@pma/functions/src/services/logs/logs.service';
+import {LogsService} from '@pma-functions/logs/src/logs.service';
 
 export interface AuthenticationConfig {
   tokenHost: string;
@@ -138,7 +138,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
     // Get profile
     const organizationReference = await organizationsService.organizationRef(organizationId);
-    const account = (await this.account(token, organizationReference, extra)) as T;
+    const account = (await this.account(token, organizationReference, extra)) as unknown as T;
     account.type = this.type; // Add provider type
 
     // Create GA Page view

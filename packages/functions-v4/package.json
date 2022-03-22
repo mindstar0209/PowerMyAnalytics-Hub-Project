@@ -28,6 +28,7 @@
   },
   "main": "lib/functions-v4/src/index.js",
   "dependencies": {
+    "@pma-functions/connectors-dummy": "workspace:*",
     "@pma-functions/core": "workspace:*",
     "@pma-functions/database": "workspace:*",
     "@pma-functions/templates": "workspace:*",

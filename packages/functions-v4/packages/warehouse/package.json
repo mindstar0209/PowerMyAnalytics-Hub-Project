@@ -8,7 +8,8 @@
   "main": "lib/src/index.js",
   "dependencies": {
     "@pma-functions/core": "workspace:*",
-    "@pma-functions/database": "workspace:*"
+    "@pma-functions/database": "workspace:*",
+    "@pma-functions/shared": "workspace:*"
   },
   "devDependencies": {
     "@google-cloud/storage": "^5.18.0",

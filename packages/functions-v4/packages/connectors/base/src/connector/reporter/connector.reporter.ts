@@ -9,11 +9,18 @@ import {accountsService, organizationsService, sql} from '@pma/functions/src/ser
 import {SQLDatabaseService} from '@pma/functions/src/services/sql-database/sql-database.service';
 import {BadRequestError} from '@pma/functions/src/utils/errors/errors';
 import {intersect} from '@pma/functions/src/utils/intersect/intersect';
-import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
 import {ReportQuery} from './connector.reporter.query';
 import {ServerError} from '@pma-functions/shared/src/errors';
 import {cloneDeep} from 'lodash';
 import express = require('express');
+
+
+export interface ReportDataConfig {
+  type: string;
+  fields?: string[];
+  live?: boolean;
+  page?: any;
+}
 
 export interface RequestParams {
   source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics',

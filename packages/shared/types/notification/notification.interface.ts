@@ -16,7 +16,8 @@ export enum NotificationType {
 export enum NotificationAction {
   Accept = 'accept',
   Decline = 'decline',
-  View = 'view'
+  View = 'view',
+  ViewAndDismiss = 'viewAndDismiss'
 }
 
 export interface GenericNotification extends Notification {

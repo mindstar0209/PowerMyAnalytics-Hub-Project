@@ -1216,7 +1216,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       case 'excel': platformTicket = 'Microsoft Excel'; break;
       case 'hub': platformTicket = 'Data Explorer'; break;
     }
-    
+
     const ticketData = {
       platform: platformTicket,
       category: 'Technical',

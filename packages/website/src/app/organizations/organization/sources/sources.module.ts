@@ -9,7 +9,6 @@ import {SourcesRoutingModule} from './sources-routing.module';
 import {SourcesComponent} from './sources.component';
 import {AccountsComponent} from './components/accounts/accounts.component';
 import {AccountDetailComponent} from './components/account-detail/account-detail.component';
-import {ConnectorsProvidersState} from '@store/providers/providers.state';
 import {ConnectorsState} from '@store/connectors/connectors.state';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDialogModule} from '@angular/material/dialog';
@@ -35,7 +34,7 @@ import {MatRadioModule} from '@angular/material/radio';
   imports: [
     CommonModule,
     SourcesRoutingModule,
-    NgxsModule.forFeature([ConnectorsProvidersState, ConnectorsState]),
+    NgxsModule.forFeature([ConnectorsState]),
     SharedModule,
     BackfillMenuModule,
     TranslocoModule,

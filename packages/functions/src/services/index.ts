@@ -16,7 +16,7 @@ export const emailsService = new EmailsService();
 export const accountsService = new AccountsService();
 export const exportsService = new ExportsService();
 
-SQLDatabaseService.init(organizationsService);
+SQLDatabaseService.init(organizationsService, notificationsService);
 export const sql = new SQLDatabaseService(DatabaseServiceConfig);
 SystemLogsService.init(sql);
 

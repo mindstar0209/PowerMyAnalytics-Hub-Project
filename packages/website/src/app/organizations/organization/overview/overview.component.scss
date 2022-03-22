@@ -45,6 +45,7 @@
 
 .step-desc-long {
   font-size: 14px;
+  margin-top: 10px;
 }
 
 .step-desc {
@@ -58,6 +59,15 @@
 a {
   color: $color-blue;
   cursor: pointer;
+}
+
+.trial-note {
+  font-size: 18px;
+  margin-bottom: 24px;
+}
+
+.trial-note-extend {
+  margin-left: -8px;
 }
 
 /* Widgets */

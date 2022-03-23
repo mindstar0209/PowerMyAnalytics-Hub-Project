@@ -175,12 +175,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           const shippingAmount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
           const totalAmount = Number(o.totalPriceSet.shopMoney.amount);
           const taxAmount = Number(o.totalTaxSet.shopMoney.amount);
+          const receivedAmount = Number(o.totalReceivedSet.shopMoney.amount);
           const subtotalLineItemsQuantity = o.subtotalLineItemsQuantity;
           delete o.cartDiscountAmountSet;
           delete o.totalDiscountsSet;
           delete o.totalShippingPriceSet;
           delete o.totalPriceSet;
           delete o.totalTaxSet;
+          delete o.totalReceivedSet;
           delete o.subtotalLineItemsQuantity;
 
           o.order_refund_created_at = undefined; // find latest refund date
@@ -230,6 +232,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               order_refunded_amount: 0,
               order_gross_amount: grossSales,
               order_net_amount: netSales,
+              order_received_amount: receivedAmount,
               subtotalLineItemsQuantity: subtotalLineItemsQuantity,
               orders: 1
             },
@@ -242,16 +245,16 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           const rows = [d1];
           // Return rows
-          const returns = (r: any, refundTotalAmount: number, refundNetSales: number) => ({
+          const returns = (r: any, refundTotalAmount: number, refundNetSales: number, orderStatus?: string) => ({
             orders: {
               date: r.createdAt,
               order_id: orderId,
               entity_id: orderId + '_' + this.extractId(r.id),
               order_discount_amount: 0,
               order_total_discount_amount: 0,
-              order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
+              order_shipping_amount: orderStatus === 'partialRefund' ? 0 : shippingAmount / totalAmount * refundTotalAmount,
               order_total_amount: refundTotalAmount,
-              order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
+              order_tax_amount: orderStatus === 'partialRefund' ? 0 : taxAmount / totalAmount * refundTotalAmount,
               order_refunded_amount: -refundNetSales,
               order_gross_amount: 0,
               order_net_amount: -refundNetSales,
@@ -260,11 +263,16 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           });
 
           if (refunds.length) {
-            let refundTotalAmount, refundNetSales;
+            let refundTotalAmount, refundNetSales, orderStatus;
             if (refunds.length === 1 && Number(refunds[0].totalRefundedSet.shopMoney.amount) === 0) { // add a refund row that resets the order row when there is only one refund and the amount is zero.
               refundTotalAmount = -(netSales + shippingAmount + taxAmount);
               refundNetSales = netSales;
-              rows.push(returns(refunds[0], refundTotalAmount, refundNetSales));
+              if (receivedAmount !== 0) { // dealing with unpaid partial refund order, the refund amount is zero, some of the items in the order was canceled.
+                refundNetSales = netSales - receivedAmount + shippingAmount;
+                refundTotalAmount = -refundNetSales;
+                orderStatus = 'partialRefund';
+              }
+              rows.push(returns(refunds[0], refundTotalAmount, refundNetSales, orderStatus));
 
             } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
               refunds.forEach((r: any) => {

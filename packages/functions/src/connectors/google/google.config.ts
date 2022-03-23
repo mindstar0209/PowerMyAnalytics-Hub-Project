@@ -99,9 +99,7 @@ export const googleAdsDimensions: Dictionary = {
   'adNetworkType': 'segments.ad_network_type',
   'cost': 'metrics.cost_micros',
   'conversionActionCategory': 'segments.conversion_action_category',
-  'conversionActionName': 'segments.conversion_action_name',
-  'click_type': 'segments.click_type',
-  'shipping': ['brand', 'channel', 'condition', 'country', 'item_id', 'language', 'merchant_id', 'store_id', 'title', 'type_l1', 'type_l2', 'type_l3', 'type_l4', 'type_l5']
+  'conversionActionName': 'segments.conversion_action_name'
 };
 
 export const googleAdsFields: Dictionary = {
@@ -124,10 +122,6 @@ export const googleAdsSqlQueries: Dictionary = {
 export const googleAdsGeo: Dictionary = {
   'geo_fields': ['segments.date', 'campaign.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.impressions', 'metrics.interactions', 'metrics.video_views', 'metrics.view_through_conversions'],
   'geo_breakdown': ['city', 'region', 'postal_code'] // add country in the code
-};
-
-export const googleAdsShoppingFields: Dictionary = {
-  'fields': ['segments.date', 'campaign.id', 'ad_group.id', 'segments.click_type', 'segments.device', 'segments.product_brand', 'segments.product_channel', 'segments.product_condition', 'segments.product_country', 'segments.product_item_id', 'segments.product_language', 'segments.product_merchant_id', 'segments.product_store_id', 'segments.product_title', 'segments.product_type_l1', 'segments.product_type_l2', 'segments.product_type_l3', 'segments.product_type_l4', 'segments.product_type_l5', 'metrics.cross_device_conversions', 'metrics.cost_micros', 'metrics.impressions', 'metrics.search_absolute_top_impression_share', 'metrics.search_click_share', 'metrics.search_impression_share', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value'],
 };
 
 export const googleAdsDemographicsFields: Dictionary = {

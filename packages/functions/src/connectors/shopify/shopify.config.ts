@@ -190,7 +190,6 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                       amount
                     }
                   }
-                  code
                   deliveryCategory
                   discountAllocations {
                     allocatedAmountSet {
@@ -206,7 +205,6 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                       }
                     }
                   }
-                  title
                 }
               }
             }

@@ -89,12 +89,13 @@
               <td *matCellDef="let notification" mat-cell>
                 <div *ngIf="notification.actions">
 
-                  <!-- Notification status (when notification has already actioned) -->
-                  <span *ngIf="notification.status !== undefined && notification.type !== 'generic'">
+                  <!-- Notification status, when action has happened (except for some types) -->
+                  <span *ngIf="notification.status && notification.type !== 'generic' && notification.type !== 'accountTokenExpired'">
                     {{ t('states.' + notification.type + '.' + notification.status) }}
                   </span>
 
-                  <ng-container *ngIf="!notification.status || notification.type == 'generic'">
+                  <!-- Notification status, when action has NOT happened (except for some types) -->
+                  <ng-container *ngIf="!notification.status || notification.type == 'generic' || notification.type == 'accountTokenExpired'">
                     <div class="flex-row-start-nowrap flex-row-align-center">
                       <ng-container *ngFor="let action of notification.actions">
 

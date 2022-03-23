@@ -23,12 +23,19 @@ export class NotificationsService {
   // @ts-ignore
   notifications$: Observable<NotificationModel[]> = combineLatest([this.auth.user$, this.organizationId$]).pipe(
     filter<any>(([user, organizationId]) => Boolean(user)),
-    switchMap<[UserModel, string], any>(([user, organizationId]) => this.getNotifications(user.uid, organizationId)),
+    switchMap<[UserModel, string], any>(([user, organizationId]) => this.getNotifications(user.uid, organizationId))
   );
+
+  notificationsBanner$: Observable<NotificationModel[]>;
 
   constructor(private auth: AuthService,
               private afs: AngularFirestore,
               private notificationPipe: NotificationPipe) {
+    // Stream banner notifications (with specfic types) into a seperate collection
+    this.notificationsBanner$ = this.organizationId$.pipe(
+      filter(organizationId => Boolean(organizationId)),
+      switchMap(organizationId => this.getNotificationsByTypeForOrganization(organizationId, ['accountTokenExpired', 'sqlConnectionInvalid']))
+    );
   }
 
   getNotifications(userId: string, organizationId: string) {
@@ -78,7 +85,7 @@ export class NotificationsService {
       );
   }
 
-  getNotificationsByTypeForOrganization(organizationId: string, types: string[]) {
+   getNotificationsByTypeForOrganization(organizationId: string, types: string[]) {
     // To an organization, multiple types
     const toRef = this.afs.doc(`organizations/${organizationId}`).ref;
 
@@ -101,7 +108,7 @@ export class NotificationsService {
   patchStatus(notification: NotificationModel, action: NotificationAction) {
     return this.afs.collection('notifications').doc(notification.id).update({
       status: action,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
     });
   }
 

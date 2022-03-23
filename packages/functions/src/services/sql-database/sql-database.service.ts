@@ -8,6 +8,7 @@ import {OrganizationDocumentSQLDatabase} from '../../../../shared/types/organiza
 import {LogsService} from '../logs/logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {OrganizationsService} from '../organizations/organizations.service';
+import {NotificationsService} from '../notifications/notifications.service';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
@@ -18,9 +19,11 @@ export class SQLDatabaseService {
   database: string;
 
   private static organizationsService: OrganizationsService;
+  private static notificationService: NotificationsService;
 
-  static init(organizationsService: OrganizationsService) {
+  static init(organizationsService: OrganizationsService, notificationService: NotificationsService) {
     SQLDatabaseService.organizationsService = organizationsService;
+    SQLDatabaseService.notificationService = notificationService;
   }
 
   constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
@@ -39,7 +42,7 @@ export class SQLDatabaseService {
   }
 
   static async fromOrganizationSQL(orgConfig: OrganizationDocumentSQLDatabase, organizationId: string, failOk = false) {
-    const destructor = (isConnected: boolean) => {
+    const destructor = async (isConnected: boolean) => {
       if (!isConnected && failOk) {
         return;
       }
@@ -47,6 +50,13 @@ export class SQLDatabaseService {
       if (orgConfig.status) {
         const statusChanged = orgConfig.status.isValid !== isConnected;
         const dateDiff = toShortISO(orgConfig.status.lastCheck.toDate()) !== toShortISO(now);
+
+        // Notify organization when the connection becomes invalid
+        if (statusChanged && !orgConfig.status.isValid) {
+          const orgRef = this.organizationsService.organizationRef(organizationId);
+          await this.notificationService.notifySqlConnectionInvalid(orgConfig.host, orgConfig.database, [orgRef]);
+        }
+
         if (!statusChanged && !dateDiff) {
           return;
         }

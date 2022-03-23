@@ -178,12 +178,16 @@ td.mat-column-actions {
   width: 100%;
 }
 
+.report-edit-container-when-preview {
+  max-width: 400px !important;
+}
+
 #report-divider {
   min-width: 32px;
 }
 
 #report-container {
-  max-width: 100%;
+  width: 100%;
   min-width: 800px;
   overflow: hidden;
 }

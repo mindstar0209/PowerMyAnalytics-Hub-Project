@@ -1,7 +1,11 @@
 import {NotificationAction, NotificationModel} from '@pma/shared/types/notification';
 
 export class StreamNotifications {
-  static readonly type = '[Notifications] Stream';
+  static readonly type = '[Notifications] Stream Notifications For List';
+}
+
+export class StreamBannerNotifications {
+  static readonly type = '[Notifications] Stream Notifications For Banner';
 }
 
 export class GetNotificationsAll {
@@ -34,6 +38,13 @@ export class GetNotificationsByTypeForOrganization {
 
 export class PatchStreamedNotifications {
   static readonly type = '[Notifications] Patch Synced Data';
+
+  constructor(public notifications: NotificationModel[]) {
+  }
+}
+
+export class PatchStreamedBannerNotifications {
+  static readonly type = '[Notifications] Patch Banner Notifications';
 
   constructor(public notifications: NotificationModel[]) {
   }

@@ -26,6 +26,7 @@ import {AppState} from '@store/app/app.state';
 import {AngularFireStorageModule, BUCKET} from '@angular/fire/storage';
 import {AngularFireDatabaseModule} from '@angular/fire/database';
 import {OrganizationsState} from '@store/organizations/organizations.state';
+import {ConnectorsProvidersState} from '@store/providers/providers.state';
 
 @NgModule({
   declarations: [],
@@ -40,7 +41,7 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
     AngularFireAnalyticsModule,
     AngularFireDatabaseModule,
     AngularFireStorageModule,
-    NgxsModule.forRoot([AppState, AuthState, NotificationsState, LogsState, OrganizationsState], ngxsConfig),
+    NgxsModule.forRoot([AppState, AuthState, NotificationsState, LogsState, OrganizationsState, ConnectorsProvidersState], ngxsConfig),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),
     NgxsFormPluginModule.forRoot(),

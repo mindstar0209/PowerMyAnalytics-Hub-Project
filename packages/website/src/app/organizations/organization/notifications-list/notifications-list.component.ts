@@ -95,8 +95,18 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
       filter(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => Boolean(notificationState && notificationState.isInitialized && providersState && providersState.isInitialized)),
       tap(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => {
         this.notifications = [];
+        const accountsExpired = new Set<string>();
 
         notificationState.collection.forEach(notification => {
+          // Include only most recent instance of each AccountTokenExpired notification
+          if (notification.type === NotificationType.AccountTokenExpired) {
+            if (!accountsExpired.has(notification.accountId)) {
+              accountsExpired.add(notification.accountId);
+            } else {
+              return;
+            }
+          }
+
           // Add missing provider title to AccountTokenExpired notification
           if (notification.type === NotificationType.AccountTokenExpired && typeof notification.provider === 'string') {
             const providerType = notification.provider as string;

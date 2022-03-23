@@ -10,7 +10,7 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'sources'
+        redirectTo: 'overview'
       },
       {
         path: 'overview',

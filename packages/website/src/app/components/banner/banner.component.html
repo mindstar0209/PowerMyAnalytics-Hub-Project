@@ -15,7 +15,8 @@
           <ng-container *ngFor="let action of bannerNotification.actions">
             <div class="banner-separator">-</div>
             <a class="banner-link" (click)="dispatch(bannerNotification, action.value)">
-              {{ t(bannerNotification.type + '.link') }}
+              <span *ngIf="action.value === 'view'">{{ t(bannerNotification.type + '.link') }}</span>
+              <span *ngIf="action.value === 'viewAndDismiss'">{{ t('actions.viewAndDismiss') }}</span>
             </a>
           </ng-container>
         </div>

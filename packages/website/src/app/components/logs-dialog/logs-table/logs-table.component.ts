@@ -20,6 +20,13 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
   @Input() logs: EntityLogModel[];
 
   ngOnInit() {
+    // Transloco chokes on badly-formatted error:  Error: {\"response\":{\"error\":\"
+    this.logs.forEach(l => {
+      if (l.type === 'taskError' && 'error' in l.params) {
+        l.params.error = l.params.error.replace(/\\"/g, '').replace(/\{/g, '').replace(/\}/g, '');
+      }
+    });
+
     this.dataSource = new MatTableDataSource(this.logs);
     // console.log('Logs:', this.logs);
   }

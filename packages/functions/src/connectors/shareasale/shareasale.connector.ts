@@ -129,8 +129,8 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
 
           datum.ga_cost = Number(datum.NetSales) + Number(datum.Commissions); // TODO remove when support calculated fields in GA
 
-          daily.push(datum);
-          lifetime.push({date: datum.date, Affiliates_: datum.Affiliates, ActiveAffiliates_: datum.ActiveAffiliates});
+          daily.push({...datum, Affiliates_: datum.Affiliates, ActiveAffiliates_: datum.ActiveAffiliates}); // preserve old formulas names
+          lifetime.push({date: datum.date, Affiliates_Lifetime: datum.Affiliates, ActiveAffiliates_Lifetime: datum.ActiveAffiliates});
         });
 
         return new DataResponse({progress_daily: daily, progress_lifetime: lifetime});

@@ -197,7 +197,7 @@
     ],
     "label": "CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(conversion)/SUM(clicks) / 100",
+    "formula": "SUM(conversion)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

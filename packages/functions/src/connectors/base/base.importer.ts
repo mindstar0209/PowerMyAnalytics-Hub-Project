@@ -55,8 +55,28 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     };
   }
 
-  async getReport(report: any, accessToken: string) { // TODO replace any with REport Document
+  async getReport(report: ReportDocument, accessToken: string) {
+    // Simplify filters
+    let filtersSimple = {};
+    if (report.filters && report.filters.conditions) {
+      const conditions = report.filters.conditions
+        .map((f: any) => {
+          return {
+            field: f.field.name,
+            operator: f.operator,
+            value: f.value,
+            type: f.field.type
+          };
+        });
 
+      filtersSimple = {
+        behaviorIncludeExclude: report.filters.behaviorIncludeExclude,
+        behaviorAndOr: report.filters.behaviorAndOr,
+        conditions
+      };
+    }
+
+    // Build request params and body
     const urlParams = new URLSearchParams({
       organizationId: report.organization.id,
       accountId: report.accountId,
@@ -71,11 +91,13 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
       aggregate: '',
       source: `exports_${this.type}`
     });
+
     const body = {
-      filters: report.filters,
+      filters: filtersSimple,
       config: report.config
     };
 
+    // Make request
     const url = functionsURL + 'connectors-' + report.connector.replace('_', '-') + '-report?' + urlParams;
 
     return fetch(url, {

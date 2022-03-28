@@ -13,7 +13,7 @@ export interface SQLAccount extends ProviderAccountDocument {
   token: {
     type: 'MYSQL' | 'MSSQL';
     host: string;
-    port: number;
+    port: string;
     user: string;
     password: string;
     name: string;
@@ -86,10 +86,12 @@ export class MSSQLDatabase implements Database {
 
   async connect(token: SQLAccount['token']) {
     this.connection = await mssql.connect({
-      server: `${token.host},${token.port}`,
+      server: `${token.host}`,
+      port: Number(token.port),
       user: token.user,
       password: decrypt(token.password),
       parseJSON: true,
+      trustServerCertificate: true,
       ...this.config
     });
 

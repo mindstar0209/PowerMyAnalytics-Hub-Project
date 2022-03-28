@@ -106,7 +106,7 @@ export class MSSQLDatabase implements Database {
   }
 
   async query(rawSql: string): Promise<any[]> {
-    const res = await this.connection.query`${rawSql}`;
+    const res = await this.connection.query(rawSql);
     return res.recordset;
   }
 

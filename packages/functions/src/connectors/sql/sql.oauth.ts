@@ -125,7 +125,9 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
       type: 'INFO_LIST',
       name: 'sqlInstructions',
       displayName: 'Connect your SQL Server',
-      options: []
+      options: [
+        {label: 'PMA interacts with your database from the IP: 35.188.118.242', value: ''}
+      ]
     },
     {
       type: 'SELECT_SINGLE',

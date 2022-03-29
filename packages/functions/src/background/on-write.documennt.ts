@@ -3,6 +3,8 @@ import {Change, EventContext} from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {isEqual, omit, pick} from 'lodash';
 import {events} from '../services/events/events';
+import {admin} from '../firebase';
+import {wait} from '../../../shared/utils/wait/wait';
 
 interface UpdateTrigger {
   description: string;
@@ -92,5 +94,26 @@ export abstract class OnWriteDocument {
     }
 
     return Promise.resolve();
+  }
+
+  async lockEvent(eventType: string): Promise<boolean> {
+    // When there are simultaneous updates to the document, only handle the latest update of a given type
+    const documentId = this.snapshot.after.id;
+    const eventId = this.context.eventId;
+    let isLatestUpdate = true;
+
+    const eventRef = admin.database().ref().child(`events/${this.entity}/${eventType}/${documentId}`);
+    await eventRef.set(eventId);
+    await wait(2000);
+
+    const snapshot = await eventRef.once('value');
+    const eventIdLatest = snapshot.val();
+
+    if (eventIdLatest !== eventId) {
+      isLatestUpdate = false;
+      console.log('Skipped event handling:', eventType, documentId);
+    }
+
+    return isLatestUpdate;
   }
 }

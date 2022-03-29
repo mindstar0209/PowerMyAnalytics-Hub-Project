@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.41'; // PRODUCTION
+  version = '1.1.42'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -810,17 +810,18 @@ export class AppComponent implements OnInit, AfterViewInit {
       // Validate move to selected address
 
       const id = this.reportSelected.ID;
-      const fieldsCount = this.reportSelected.Fields.length;
 
       const rangeSelected = await this.reportsService.getSheetRange();
       const rangeSelectedParts = rangeSelected.split('!');
       const sheetName = rangeSelectedParts[0];
       const cellName = rangeSelectedParts[1];
 
-      // console.log('Move report validate:', sheetName, cellName, id, fieldsCount);
-      const messageValidation = await this.reportsService.validateReportMove(id, rangeSelected, fieldsCount);
+      const rowsCount = this.reportSelected.Limit + (this.reportSelected['Show Header'] ? 1 : 0) + (this.reportSelected['Show Header Columns'] ? 1 : 0);
+      console.log('Validating move report:', sheetName, cellName, this.reportSelected.Fields.length, rowsCount);
+
+      const messageValidation = await this.reportsService.validateReportMove(id, rangeSelected, this.reportSelected.Fields.length, rowsCount);
       if (messageValidation !== '') {
-        this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
+        this.snackbar.open(messageValidation, null, {duration: 5000, verticalPosition: 'top'});
         return;
       }
 
@@ -851,10 +852,12 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     try {
       // Validate
+      const rowsCount = this.reportSelected.Limit + (this.reportSelected['Show Header'] ? 1 : 0) + (this.reportSelected['Show Header Columns'] ? 1 : 0);
+      console.log('Validating duplicate report:', this.reportSelected.Fields.length, rowsCount);
 
-      const messageValidation = await this.reportsService.validateReportCreate(this.reportSelected.Fields.length);
+      const messageValidation = await this.reportsService.validateReportCreate(this.reportSelected.Fields.length, rowsCount);
       if (messageValidation !== '') {
-        this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
+        this.snackbar.open(messageValidation, null, {duration: 5000, verticalPosition: 'top'});
       } else {
         // Check integration status for report organization
 

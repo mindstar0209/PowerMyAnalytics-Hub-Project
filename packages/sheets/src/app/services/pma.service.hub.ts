@@ -133,6 +133,9 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
       if (message === '') {
         data = results.dataAmended;
+
+        // Truncate data to report limit
+        data = data.slice(0, options.limit);
       }
     }
 

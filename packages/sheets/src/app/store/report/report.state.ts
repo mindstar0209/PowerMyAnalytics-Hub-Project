@@ -354,11 +354,12 @@ export class ReportState {
 
     // Validate report
 
-    console.log('Validating new report with fields count:', fields.length);
+    const rowsCount = options.limit + (options.showHeader ? 1 : 0) + (options.showHeaderColumns ? 1 : 0);
+    console.log('Validating new report:', fields.length, rowsCount);
 
-    const messageValidation = await this.reportsService.validateReportCreate(fields.length);
+    const messageValidation = await this.reportsService.validateReportCreate(fields.length, rowsCount);
     if (messageValidation !== '') {
-      this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
+      this.snackbar.open(messageValidation, null, {duration: 5000, verticalPosition: 'top'});
       return;
     }
 
@@ -425,14 +426,14 @@ export class ReportState {
 
     // Validate report
 
-    // console.log('Validating updated report:', sheet, cell, id, fields.length);
-    // console.log('Validating updated report (fieldNames):', fieldNames);
+    const rowsCount = options.limit + (options.showHeader ? 1 : 0) + (options.showHeaderColumns ? 1 : 0);
+    console.log('Validating updated report:', fields.length, rowsCount);
 
     const reportAddress = sheet + '!' + cell;
-    const messageValidation = await this.reportsService.validateReportUpdate(id, reportAddress, fields.length);
+    const messageValidation = await this.reportsService.validateReportUpdate(id, reportAddress, fields.length, rowsCount);
 
     if (messageValidation !== '') {
-      this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
+      this.snackbar.open(messageValidation, null, {duration: 5000, verticalPosition: 'top'});
       return;
     }
 

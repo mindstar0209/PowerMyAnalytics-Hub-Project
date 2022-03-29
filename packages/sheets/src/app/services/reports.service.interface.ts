@@ -39,11 +39,11 @@ export abstract class ReportsService {
 
   abstract sheetExists(sheetName: string): Promise<boolean>;
 
-  abstract validateReportCreate(fieldsCount: number): Promise<string>;
+  abstract validateReportCreate(fieldsCount: number, rowsCount: number): Promise<string>;
 
-  abstract validateReportUpdate(id: string, reportAddress: string, fieldsCount: number): Promise<string>;
+  abstract validateReportUpdate(id: string, reportAddress: string, fieldsCount: number, rowsCount: number): Promise<string>;
 
-  abstract validateReportMove(id: string, reportAddress: string, fieldsCount: number): Promise<string>;
+  abstract validateReportMove(id: string, reportAddress: string, fieldsCount: number, rowsCount: number): Promise<string>;
 
   abstract validateReportLocation(sheetName: string, cellName: string): Promise<string>;
 
@@ -79,11 +79,13 @@ export abstract class ReportsService {
 
   abstract updateReportResult(id: string, executionId: string, error: string): Promise<void>;
 
-  abstract addReportIsOverlap(id: string, reportAddress: string, columnsCount: number): Promise<Report>;
+  abstract addReportIsOverlap(id: string, reportAddress: string, columnsCount: number, rowsCount: number): Promise<Report>;
 
   abstract addReportIsOverlapCompare(
     startColumn: number, endColumn: number,
-    startColumnExisting: number, endColumnExisting: number): boolean;
+    startColumnExisting: number, endColumnExisting: number,
+    startRow: number, endRow: number,
+    startRowExisting: number, endRowExisting: number): boolean;
 
   // Helper methods
 

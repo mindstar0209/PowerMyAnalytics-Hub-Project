@@ -332,55 +332,57 @@ class API extends OAuth {
         const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
         //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
 
-        // TODO: Remove old clearing behavior that caused use of more than 10M maximum usable cells
+        // Clear report range
         /*
-        let limit = options.limit;
-        const fullRangeLimit = sheet.getRange(row, column, limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
-        fullRangeLimit.clear();
+        If the report limit is very large, like 100K, then clearing the full report range can "consume" more than Google Sheets limit of 10M usable cells
+        In this case, clear the report range only up to the first empty cell after the data to avoid "consuming" more than necessary of the 10M usable cells
+        If the report range is small enough, then simply clear the full range
         */
-
-        // Clear the report range only up to the first empty cell after the data to avoid "consuming" more than necessary of the 10M maximum usable cells
-        // console.log('Sheets: ' + 'Clear start', new Date().toISOString());
-        let rowFirstEmpty = options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns
-        let rangeClear;
-        try {
-            // Find the first empty cell after the report data 
-            const rowMax = 100000;
-            const rowStep = 2000;
-            const rowStart = row + 2; // Start looking after 2 header rows
-
-            for (let i = rowStart; i <= rowMax; i += rowStep) {
-                let rangeCheck: any[] = sheet.getRange(i, column, 1, 1).getValues()[0];
-
-                // console.log('Sheets: ' + 'Clear test:', i, rangeCheck[0] === '', rangeCheck[0]);
-                if (rangeCheck[0] === '') {
-                    rowFirstEmpty = i;
-                    break;
-                }
-            }
-
-            // Clear report range
-            // console.log('Sheets: ' + 'Clear to first empty cell:', row, rowFirstEmpty - row + 1);
-            rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
+        if (options.limit <= 1000) {
+            const rangeClear = sheet.getRange(row, column, options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
             rangeClear.clear();
-        } catch(e: any) {
-            console.log('Sheets: ' + 'Clear exception:', e);
+        } else {
+            // console.log('Sheets: ' + 'Clear start', new Date().toISOString());
+            let rowFirstEmpty = options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns
+            let rangeClear;
+            try {
+                // Find the first empty cell after the report data 
+                const rowMax = 100000;
+                const rowStep = 2000;
+                const rowStart = row + 2; // Start looking after 2 header rows
 
-            if (e.message && e.message.indexOf('limit of 10000000') > -1) {
-                // Remove all report rows up to the last used row to fix a spreadsheet that has already consumed the 10M cells
-                const rowLast = sheet.getLastRow();
-                if (rowLast > row) {
-                    sheet.deleteRows(row, rowLast - row + 1);
-                    console.log('Sheets: ' + 'Clear up to last row:', rowLast);
+                for (let i = rowStart; i <= rowMax; i += rowStep) {
+                    let rangeCheck: any[] = sheet.getRange(i, column, 1, 1).getValues()[0];
+
+                    // console.log('Sheets: ' + 'Clear test:', i, rangeCheck[0] === '', rangeCheck[0]);
+                    if (rangeCheck[0] === '') {
+                        rowFirstEmpty = i;
+                        break;
+                    }
                 }
-            }
 
-            // Clear report range again
-            // console.log('Sheets: ' + 'Clear to first empty cell (again):', row, rowFirstEmpty - row + 1);
-            rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
-            rangeClear.clear();
+                // console.log('Sheets: ' + 'Clear to first empty cell:', row, rowFirstEmpty - row + 1);
+                rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
+                rangeClear.clear();
+            } catch(e: any) {
+                console.log('Sheets: ' + 'Clear exception:', e);
+
+                if (e.message && e.message.indexOf('limit of 10000000') > -1) {
+                    // Remove all report rows up to the last used row to fix a spreadsheet that has already consumed the 10M cells
+                    const rowLast = sheet.getLastRow();
+                    if (rowLast > row) {
+                        sheet.deleteRows(row, rowLast - row + 1);
+                        console.log('Sheets: ' + 'Clear up to last row:', rowLast);
+                    }
+                }
+
+                // Clear report range again
+                // console.log('Sheets: ' + 'Clear to first empty cell (again):', row, rowFirstEmpty - row + 1);
+                rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
+                rangeClear.clear();
+            }
+            // console.log('Sheets: ' + 'Clear done', new Date().toISOString());
         }
-        // console.log('Sheets: ' + 'Clear done', new Date().toISOString());
 
         // Set optional grid lines (including header columns)
 
@@ -744,6 +746,9 @@ class API extends OAuth {
                 if (message === '') {
                     showAllTimeWasApplied = true;
                     data = results.dataAmended;
+
+                    // Truncate data to report limit
+                    data = data.slice(0, options.limit);
                 }
             }
 
@@ -1281,5 +1286,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '153'; // PRODUCTION: Change to the next deployed version of apps script
+    return '154'; // PRODUCTION: Change to the next deployed version of apps script
 }

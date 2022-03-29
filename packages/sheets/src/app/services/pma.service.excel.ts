@@ -492,6 +492,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
       if (message === '') {
         data = results.dataAmended;
+
+        // Truncate data to report limit
+        data = data.slice(0, options.limit);
       }
     }
 

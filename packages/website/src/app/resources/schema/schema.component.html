@@ -217,6 +217,66 @@
           </td>
         </ng-container>
 
+        <!-- Faker for dummy data -->
+        <ng-container matColumnDef="faker">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.faker') }}</th>
+          <td *matCellDef="let imp" mat-cell class="field-padding">
+            <div *ngIf="fakerFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
+              <button mat-icon-button (click)="fakerEdit(imp)">
+                <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
+              </button>
+
+              <span *ngIf="!imp.faker">Default</span>
+              <span *ngIf="imp.faker && !imp.faker.customCsv">{{ imp.faker.class }} : {{ imp.faker.subclass }}</span>
+              <span *ngIf="imp.faker && imp.faker.customCsv">Custom: {{ imp.faker.customCsv }}</span>
+            </div>
+
+            <!-- Faker edit -->
+            <div *ngIf="isEditing && fakerFieldEdit == imp.name" class="faker-form">
+              <!-- Faker class -->
+              <mat-form-field appearance="outline" class="filter-input filter-input-xs">
+                <mat-label>{{t('columns.faker.class')}}</mat-label>
+                <mat-select [(ngModel)]="fakerClass" (selectionChange)="fakerSetClass()">
+                  <mat-option *ngFor="let fakerClass of fakerClasses" [value]="fakerClass">{{ fakerClass }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <!-- Faker subclass -->
+              <div *ngIf="fakerClass !== 'CUSTOM'" class="flex-row-start-nowrap flex-row-align-center">
+                <mat-form-field appearance="outline" class="filter-input filter-input-xs">
+                  <mat-label>{{t('columns.faker.subclass')}}</mat-label>
+                  <mat-select [(ngModel)]="fakerSubclass">
+                    <mat-option *ngFor="let fakerSubclass of fakerSubclasses" [value]="fakerSubclass">{{ fakerSubclass }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <button mat-icon-button (click)="fakerExample()" class="faker-test">
+                  <mat-icon fontSet="material-icons-outlined" class="color-blue">quiz</mat-icon>
+                </button>
+              </div>
+
+              <!-- Faker custom values -->
+              <div *ngIf="fakerClass == 'CUSTOM'" class="flex-row-start-nowrap flex-row-align-center">
+                <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                  <mat-label>{{ t('columns.faker.custom') }}</mat-label>
+                  <input matInput [(ngModel)]="fakerCustomCsv">
+                </mat-form-field>
+              </div>
+
+              <!-- Faker form save/cancel -->
+              <div class="flex-row-between flex-row-align-center">
+                <button mat-stroked-button class="button-warn button-large" (click)="fakerCancel()">
+                  {{ t('columns.faker.fakerCancel') }}
+                </button>
+
+                <button mat-flat-button class="button-standard button-large" (click)="fakerSave(imp)">
+                  <span>{{ t('columns.faker.fakerSave') }}</span>
+                </button>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
         <!-- Row definitions -->
         <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-columns"></tr>
         <tr *matRowDef="let imp; columns: displayedColumns;" mat-row></tr>

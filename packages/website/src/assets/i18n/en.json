@@ -1006,6 +1006,13 @@
   "resources.schema.columns.joins": "Table Blend",
   "resources.schema.columns.isAdvanced": "Advanced",
   "resources.schema.columns.isHidden": "Hidden",
+  "resources.schema.columns.faker": "Dummy Data",
+  "resources.schema.columns.faker.class": "Class",
+  "resources.schema.columns.faker.subclass": "Subclass",
+  "resources.schema.columns.faker.custom": "Custom values",
+  "resources.schema.columns.faker.fakerCancel": "Cancel",
+  "resources.schema.columns.faker.fakerSave": "Save",
+  
   "resources.templates.title": "Report Templates",
   "resources.templates.description": "Quickly create dashboards in Data Studio and Sheets using our pre-built report templates",
   "resources.templates.templatesList": "Templates",

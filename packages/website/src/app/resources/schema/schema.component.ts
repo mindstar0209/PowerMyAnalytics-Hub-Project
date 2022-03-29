@@ -14,6 +14,7 @@ import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ActivatedRoute, Router} from '@angular/router';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
@@ -44,6 +45,8 @@ function union(setA: Set<string>, setB: Set<string>) {
   }
   return unionSet;
 }
+
+const faker = require('faker/locale/en');
 
 @Component({
   selector: 'app-schema',
@@ -76,7 +79,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   isLoadingSchema = true;
   displayedColumns: string[];
   displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join'];
-  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden'];
+  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'faker'];
   dataSource: MatTableDataSource<ExtendedSchemaItem>;
   data: ExtendedSchemaItem[] = [];
 
@@ -91,7 +94,19 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   isAdmin = false;
   isEditing = false;
 
-  constructor(private store: Store, private activatedRoute: ActivatedRoute, private router: Router) {
+  // Faker for dummy data
+  fakerClassesExclude = ['locales', 'locale', 'localeFallback', 'definitions', 'fake', 'unique'];
+  fakerClasses: string[] = [];
+  fakerClass: string;
+  fakerSubclasses: string[] = [];
+  fakerSubclass: string;
+  fakerCustomCsv: string;
+  fakerFieldEdit = '';
+
+  constructor(private store: Store,
+              private activatedRoute: ActivatedRoute,
+              private router: Router,
+              private snackBar: MatSnackBar) {
     super();
 
     // Start with requested connector, or most popular connector
@@ -525,5 +540,82 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     }
 
     this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, item.name, field, value));
+  }
+
+  fakerEdit(field: any) {
+    this.fakerClasses = Object.keys(faker).filter(c => this.fakerClassesExclude.indexOf(c) === -1).sort((a, b) => a < b ? -1 : 1);
+    this.fakerClasses.unshift('CUSTOM');
+
+    this.fakerFieldEdit = field.name;
+
+    if (field.faker) {
+      this.fakerClass = field.faker.class;
+      this.fakerSubclass = field.faker.subclass;
+      this.fakerCustomCsv = field.faker.customCsv;
+
+      if (this.fakerClass !== 'CUSTOM') {
+        this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => a < b ? -1 : 1);
+      }
+    } else {
+      this.fakerClass = this.fakerClasses[0];
+      this.fakerCustomCsv = '';
+
+      if (this.fakerClass !== 'CUSTOM') {
+        this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => a < b ? -1 : 1);
+        this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
+      }
+    }
+  }
+
+  fakerSetClass() {
+    if (this.fakerClass !== 'CUSTOM') {
+      this.fakerSubclasses = Object.keys(faker[this.fakerClass]);
+      this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
+      this.fakerCustomCsv = '';
+    }
+  }
+
+  fakerCancel() {
+    this.fakerFieldEdit = '';
+  }
+
+  fakerExample() {
+    const examples = [];
+
+    for (let i = 0; i < 10; i++) {
+      examples.push(faker[this.fakerClass][this.fakerSubclass]());
+    }
+
+    this.snackBar.open(examples.join(', '), null, {duration: 3000});
+  }
+
+  fakerSave(field: any) {
+    if (this.fakerClass === 'CUSTOM' && this.fakerCustomCsv === '') {
+      this.snackBar.open('Provide custom values separated by commas', null, {duration: 3000});
+      return;
+    }
+
+    const fakerValue = {
+      class: this.fakerClass,
+      subclass: this.fakerSubclass || 'CUSTOM',
+      customCsv: this.fakerCustomCsv,
+      isManual: true
+    };
+
+    //  console.log('Faker save:', this.fakerFieldEdit, fakerValue);
+    this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, this.fakerFieldEdit, 'faker', fakerValue));
+    field.faker = fakerValue;
+
+    this.fakerFieldEdit = '';
+  }
+
+  fakerTest() {
+    console.log('Faker functions:', Object.keys(faker));
+    console.log('Faker functions animal:', Object.keys(faker.animal));
+
+    const randomName = faker.name.findName(); // Rowan Nikolaus
+    const randomEmail = faker.internet.email(); // Kassandra.Haley@erich.biz
+    const randomCard = faker.helpers.createCard(); // random contact card containing many properties
+    console.log('Faker test:', randomName, randomEmail, randomCard);
   }
 }

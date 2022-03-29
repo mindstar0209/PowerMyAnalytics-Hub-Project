@@ -211,3 +211,10 @@ export class SetIntegrationStatus {
   constructor(public type: OrganizationBillingStatus, public status: string) {
   }
 }
+
+export class SetAccountTimezone {
+  static readonly type = '[Organizations] Set Account Timezone';
+
+  constructor(public accountId: string, public timezone: string) {
+  }
+}

@@ -19,6 +19,9 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
 import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
+import {SetAccountTimezone} from '@core/store/organizations/organizations.actions';
+
+const moment = require('moment-timezone');
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   accountId: string;
@@ -51,7 +54,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   @ViewChild(MatSort, {static: false}) sort;
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   dataSource: MatTableDataSource<OrganizationModelConnection>;
-  displayedColumns: string[] = ['connections', 'lastUsed', 'empty', 'actions'];
+  displayedColumns: string[] = ['connections', 'lastUsed', 'timezone', 'actions'];
 
   // Connections table filtering
   filterSearch = '';
@@ -74,6 +77,12 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   accountUsageKey = '';
   account: OrganizationModelConnectionUsage;
 
+  // Account timezone selection
+  timezones: string[] = [];
+  timezoneDefault = 'UTC';
+  timezoneEditAccountId = '';
+  timezoneSelected = '';
+
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -86,6 +95,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   ngOnInit(): void {
     this.getData();
     this.onQueryParams();
+
+    this.timezones = moment.tz.names();
+    // console.log('Timezones:', this.timezones);
   }
 
   toggleAccountDetail(accountInfo: string[]) { // [accountId, accountUsageKey]
@@ -375,6 +387,40 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   private handleAccountRemovalError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
+  }
+
+  editTimezone(account: any) {
+    this.timezoneEditAccountId = account.id;
+    this.timezoneSelected = account.data.timezone || this.timezoneDefault;
+    // console.log('editTimezone:', this.timezoneEditAccountId, this.timezoneSelected);
+  }
+
+  editTimezoneCancel() {
+    this.timezoneEditAccountId = '';
+  }
+
+  setTimezone(account: any) {
+    // console.log('setTimezone:', this.timezoneEditAccountId, this.timezoneSelected);
+    this.store.dispatch(new SetAccountTimezone(this.timezoneEditAccountId, this.timezoneSelected)).pipe(
+      tap(() => {
+        account.data.timezone = this.timezoneSelected;
+        this.timezoneEditAccountId = '';
+
+        const message = this.transloco.translate('organizations.organization.sources.timezoneUpdated');
+        this.snackBar.open(message, null, {duration: 3000});
+      }),
+      catchError(this.handleError.bind(this)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'danger-background',
       duration: 5000

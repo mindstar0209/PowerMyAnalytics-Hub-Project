@@ -25,15 +25,28 @@ td.mat-column-connections {
   width: constants.$source-column-width-xl;
 }
 
-@media (max-width: constants.$large-breakpoint-width) {
+@media (max-width: constants.$source-column-breakpoint-width) {
   td.mat-column-connections {
     width: constants.$source-column-width-large;
   }
 }
 
-td.mat-column-lastUsed {
-  width: 200px;
+/* Remaining columns use fixed size to align with sub-accounts */
+
+.last-used {
+  width: 120px;
+  padding-right: 16px;
   white-space: nowrap;
+}
+
+.timezone {
+  width: 200px;
+  padding-right: 16px;
+  font-size: 12px;
+  color: #9e9e9e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 td.mat-column-actions {
@@ -65,7 +78,7 @@ app-accounts {
   align-items: center;
 }
 
-@media (max-width: constants.$large-breakpoint-width) {
+@media (max-width: constants.$source-column-breakpoint-width) {
   .account {
     width: constants.$source-column-width-large;
   }

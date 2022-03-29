@@ -40,6 +40,7 @@
     "faker": "5.5.3",
     "firebase": "^8.2.1",
     "lodash": "^4.17.21",
+    "moment-timezone": "^0.5.34",
     "proxy-polyfill": "^0.3.2",
     "rxjs": "~6.6.0",
     "tslib": "^2.0.0",

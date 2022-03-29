@@ -4203,6 +4203,7 @@ __metadata:
     karma-jasmine: ~4.0.0
     karma-jasmine-html-reporter: ^1.5.0
     lodash: ^4.17.21
+    moment-timezone: ^0.5.34
     ng-packagr: ^11.0.0
     open: ^7.0.3
     protractor: ~7.0.0
@@ -18218,7 +18219,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"moment-timezone@npm:*, moment-timezone@npm:^0.5.31":
+"moment-timezone@npm:*, moment-timezone@npm:^0.5.31, moment-timezone@npm:^0.5.34":
   version: 0.5.34
   resolution: "moment-timezone@npm:0.5.34"
   dependencies:

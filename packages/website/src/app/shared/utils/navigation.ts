@@ -92,14 +92,14 @@ export const menuGroups: NavItemGroup[] = [
       {
         titleKey: 'exports.sql',
         route: 'sql',
-        iconImage: 'sql.jpg',
+        iconImage: 'sql.png',
         image: 'export-sql.svg',
         textKey: 'sql'
       },
       {
         titleKey: 'exports.bigQuery',
         route: 'exports',
-        iconImage: 'bigquery.png',
+        iconImage: 'bigquery.svg',
         image: 'export-bigquery.svg',
         textKey: 'bigQuery'
       },

@@ -73,7 +73,7 @@ export interface ReportDataConfig {
 }
 
 export interface DataStudioConfig {
-  sourceName?: string;
+  sourceNames?: string[];
   appsScriptId?: string;
   deploymentId: string;
   templateId?: string;

@@ -192,7 +192,7 @@ export abstract class ReportsService {
           }
         });
 
-        fieldFound = apiData.schema.find(f => f.name === fieldOrder && f.semantics.conceptType === 'DIMENSION');
+        fieldFound = apiData.schema.find(f => f.name === fieldOrder);
         if (fieldFound) {
           fieldOrderBy = this.cleanFieldName(fieldFound);
         }
@@ -210,7 +210,7 @@ export abstract class ReportsService {
 
       const friendlyObject = {
         connector: connectorObject.title,
-        organization: organization.name,
+        organization: organization ? organization.name : 'Unknown',
         account: account.displayName,
         accountConfig: accountConfigLabel,
         fieldsMetric,

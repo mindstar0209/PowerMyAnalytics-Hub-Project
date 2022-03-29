@@ -1,14 +1,21 @@
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable} from 'rxjs';
-import {filter, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {Router} from '@angular/router';
-import {NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {AccountTokenExpiredNotificationModel, NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
-import {OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
+import {OrganizationModel} from '@pma/shared/types/organization';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
+import {PatchNotificationStatus} from '@core/store/notifications/notifications.actions';
+import {NotificationsStateModel} from '@core/store/notifications/notifications.state';
+import {isEqual} from 'lodash';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {MatDialog} from '@angular/material/dialog';
+import {TranslocoService} from '@ngneat/transloco';
 
 @Component({
   selector: 'app-banner',
@@ -16,86 +23,178 @@ import {ProvidersStateModel} from '@core/store/providers/providers.state';
   styleUrls: ['./banner.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BannerComponent implements OnInit {
+export class BannerComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
+  @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
   banner$: Observable<any>;
 
+  rawNotifications: NotificationModel[] = [];
   bannerNotifications: NotificationModel[] = [];
   bannerNotification: NotificationModel;
   bannerNotificationIndex = 0;
 
-  constructor(private store: Store, private router: Router) {
+  translationPathRoot = 'app.nav.auth.notifications.';
+  didPromptAccountDisconnected = false;
+
+  constructor(private store: Store,
+              private router: Router,
+              private transloco: TranslocoService,
+              private dialog: MatDialog) {
+    super();
   }
 
   ngOnInit() {
-    // Create banner notifications for current organization
-    this.banner$ = combineLatest([this.organization$, this.providersState$]).pipe(
-      filter(([organization, providersState]) => Boolean(organization && providersState && providersState.isInitialized)),
-      tap(([organization, providersState]) => {
+    // Get banner notifications
+    // NOTE: Providers state is neeed to add provider title to some notifications
+    this.banner$ = combineLatest([this.notificationsState$, this.providersState$]).pipe(
+      filter(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) =>
+        Boolean(notificationState && notificationState.isInitializedBanner && providersState && providersState.isInitialized)),
+      distinctUntilChanged((a: [NotificationsStateModel, ProvidersStateModel], b: [NotificationsStateModel, ProvidersStateModel]) =>
+        this.isBannerNotificationsChanged(a[0], b[0])),
+      tap(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => {
+        this.rawNotifications = notificationState.collectionBanner;
+        // console.log('Banner notifications raw:', this.rawNotifications);
+
+        // Get unique notifications for the banner which are not viewed (dismissed)
         this.bannerNotifications = [];
         this.bannerNotification = null;
+        const accountsExpired = new Set<string>();
 
-        // Add notification for invalid SQL connection
-        if (organization.sqlDatabase && organization.sqlDatabase.status && !organization.sqlDatabase.status.isValid) {
-          const notificationSql = {
-            type: NotificationType.SqlConnectionInvalid,
-            host: organization.sqlDatabase.host,
-            database: organization.sqlDatabase.database,
-            actions: [{value: 'view', primary: true}]
-          } as NotificationModel;
+        this.rawNotifications.forEach(notification => {
+          // Exclude viewed (dismissed) notifications
+          if (notification.status && notification.status === 'view') {
+            return;
+          }
 
-          this.bannerNotifications.push(notificationSql);
-        }
+          // Include only most recent instance of each AccountTokenExpired notification
+          if (notification.type === NotificationType.AccountTokenExpired && !accountsExpired.has(notification.accountId)) {
+            accountsExpired.add(notification.accountId);
+          } else {
+            return;
+          }
 
-        // Add notifications for connections with expired token
-        Array.from(organization.connections.values() as OrganizationModelConnection[])
-          .filter(c => c.data.isTokenValid !== undefined && !c.data.isTokenValid)
-          .forEach(connection => {
-            const provider = (providersState as ProvidersStateModel).collection.find(p => p.type === connection.type);
-            if (provider) {
-              this.bannerNotifications.push({
-                type: NotificationType.AccountTokenExpired,
-                name: connection.data.displayName,
-                provider: {
-                  type: provider.type,
-                  title: provider.title
-                },
-                accountId: connection.id,
-                actions: [{value: 'view', primary: true}]
-              } as NotificationModel);
-            }
-          });
+          // Add action to dismiss notification
+          const notificationAmended = Object.assign({}, notification);
+          notificationAmended.actions = Array.from(notification.actions);
+          notificationAmended.actions.push({value: NotificationAction.ViewAndDismiss, primary: false});
+
+          // Add missing provider title to AccountTokenExpired notification
+          if (notification.type === NotificationType.AccountTokenExpired && typeof notification.provider === 'string') {
+            const providerType = notification.provider as string;
+            const provider = providersState.collection.find(p => p.type === providerType);
+
+            notificationAmended.provider = {
+              type: notification.provider,
+              title: provider ? provider.title : notification.provider
+            };
+          }
+
+          this.bannerNotifications.push(notificationAmended);
+        });
+        // console.log('Banner notifications prepared:', this.bannerNotifications);
 
         // Show first notification
         if (this.bannerNotifications.length > 0) {
           this.bannerNotificationIndex = 0;
           this.bannerNotification = this.bannerNotifications[this.bannerNotificationIndex];
+
+          // Prompt user to address disconnected account
+          const notificationPrompt = this.bannerNotifications.find(n => n.type === NotificationType.AccountTokenExpired);
+          if (notificationPrompt && !this.didPromptAccountDisconnected) {
+            this.didPromptAccountDisconnected = true;
+            this.promptAccountDisconnected(notificationPrompt);
+          }
         }
       })
     );
   }
 
-  async dispatch(notification: NotificationModel, action: NotificationAction) {
-    // Handle notificaton action
-    if (notification.type === NotificationType.AccountTokenExpired) {
-      if (action === NotificationAction.View) {
-        // Navigate to Sources page with unique query params in order to refresh the Sources page
-        const organizationId = this.store.snapshot().organizations.selectedId;
-        await this.router.navigate(['organizations', organizationId, 'sources'], {
-          queryParams: {
-            notification: notification.name,
-            accountId: notification.accountId ? notification.accountId : null,
-            id: Math.floor(Math.random() * 10000)
-          }
-        });
+  isBannerNotificationsChanged(a: NotificationsStateModel, b: NotificationsStateModel): boolean {
+    return isEqual(a.collectionBanner, b.collectionBanner);
+  }
+
+  promptAccountDisconnected(notification: NotificationModel) {
+    const actions = [
+      {
+        primary: false,
+        value: 'reconnect',
+        callback: () => {
+          dialogRef.close();
+          this.dismissNotification(notification);
+          this.viewNotificationAccountDisconnected(notification as AccountTokenExpiredNotificationModel, true);
+        }
+      },
+      {
+        primary: true,
+        value: 'dismiss',
+        callback: () => {
+          dialogRef.close();
+          this.dismissNotification(notification);
+        }
       }
-    } else if (notification.type === NotificationType.SqlConnectionInvalid) {
-      if (action === NotificationAction.View) {
-        const organizationId = this.store.snapshot().organizations.selectedId;
-        await this.router.navigate(['organizations', organizationId, 'integrations', 'sql']);
+    ];
+
+    const title = this.transloco.translate(this.translationPathRoot + notification.type + '.title');
+    const content = this.transloco.translate(this.translationPathRoot + notification.type + '.contents', flatten(notification));
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, { data: { title, content, actions } });
+  }
+
+  async dispatch(notification: NotificationModel, action: NotificationAction) {
+    if (action === NotificationAction.ViewAndDismiss) {
+      this.dismissNotification(notification);
+    }
+
+    if (action === NotificationAction.View) {
+      if (notification.type === NotificationType.AccountTokenExpired) {
+        this.viewNotificationAccountDisconnected(notification, false);
+      } else if (notification.type === NotificationType.SqlConnectionInvalid) {
+        this.viewNotificationSqlInvalid();
       }
     }
+  }
+
+  dismissNotification(notification: NotificationModel) {
+    // Dimiss notification by setting it (and all similar notifications) as viewed
+    this.viewNotificationsSimilar(notification);
+  }
+
+  async viewNotificationAccountDisconnected(notification: AccountTokenExpiredNotificationModel, isReconnect: boolean) {
+    // Navigate to Sources page and highlight the account
+    const organizationId = this.store.snapshot().organizations.selectedId;
+
+    await this.router.navigate(['organizations', organizationId, 'sources'], {
+      queryParams: {
+        notification: notification.name,
+        accountId: notification.accountId ? notification.accountId : null,
+        reconnect: isReconnect ? 'yes' : 'no',
+        id: Math.floor(Math.random() * 10000) // Include unique query param value in order to refresh the page
+      }
+    });
+  }
+
+  async viewNotificationSqlInvalid() {
+    // Navigate to SQL integration page
+    const organizationId = this.store.snapshot().organizations.selectedId;
+    await this.router.navigate(['organizations', organizationId, 'integrations', 'sql']);
+  }
+
+  viewNotificationsSimilar(notification: NotificationModel) {
+    // Get similar notifications which are not already viewed and marked them as viewed
+    let notificationsSimilar = [];
+
+    if (notification.type === NotificationType.AccountTokenExpired) {
+      notificationsSimilar = this.rawNotifications.filter(n => n.type === notification.type && n.accountId === notification.accountId && !n.status);
+    } else if (notification.type === NotificationType.SqlConnectionInvalid) {
+      notificationsSimilar = this.rawNotifications.filter(n => n.type === notification.type && n.host === notification.host && !n.status);
+    }
+    // console.log('Notifications similar:', notificationsSimilar);
+
+    // Update status of similar notifications to 'view' to dismiss them from banner
+    notificationsSimilar.forEach(n => this.store.dispatch(new PatchNotificationStatus(n, NotificationAction.View)));
+
+    // Remove banner notification from the list
+    this.bannerNotifications = this.bannerNotifications.filter(n => n.id !== notification.id);
   }
 
   flatten(notification: NotificationModel): Dictionary {

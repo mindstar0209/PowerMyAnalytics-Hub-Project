@@ -15,29 +15,26 @@
     <ng-container *ngIf="!isShowingAccountDetail">
       <!-- Filter accounts and add account -->
       <div class="flex-row-between flex-row-align-center list-header">
-        <div class="flex-row-start flex-row-align-center">
-          <span class="list-title color-info">{{ t('accountList') }}</span>
+        <div>
+          <div *ngIf="!isSourcesLoaded" class="list-title color-info">{{ t('accountList') }}</div>
+          <div *ngIf="isSourcesLoaded" class="list-title color-info">{{ t('accountListCountConnected', {count: connectionsWithUsage.length}) }}</div>
+          <div *ngIf="isSourcesLoaded && connectionsErrorCount > 0" class="list-subtitle color-disconnected">{{ t('accountListCountDisconnected', {count: connectionsErrorCount}) }}</div>
         </div>
 
         <div class="flex-row-start flex-row-align-center filter-input-font">
           <!-- Clear all filters -->
           <button mat-icon-button (click)="clearFilters()"
-                  [matTooltip]="t('filterClear')" [matTooltipClass]="'explanation-tooltip'">
-            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
-          </button>
-          
-          <!-- Filter on search string -->
-          <mat-form-field appearance="outline" class="filter-input list-header-element">
-            <mat-label>{{ t('filterSearch') }}</mat-label>
-            <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()"/>
-
-            <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
-                    (click)="filterSearch = ''; updateDataSource()">
-              <mat-icon fontSet="material-icons-outlined">close</mat-icon>
-            </button>
-            <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
-              <mat-icon fontSet="material-icons-outlined">search</mat-icon>
-            </button>
+                [matTooltip]="t('filterClear')" [matTooltipClass]="'explanation-tooltip'">
+          <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+        </button>
+        
+          <!-- Filter on connected status -->
+          <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+            <mat-label>{{ t('filterStatus') }}</mat-label>
+            <mat-select [(ngModel)]="filterStatus"
+                        (selectionChange)="filterStatus = $event.value; updateDataSource()">
+              <mat-option *ngFor="let filterStatus of filterStatuses" [value]="filterStatus.value">{{ filterStatus.name }}</mat-option>
+            </mat-select>
           </mat-form-field>
 
           <!-- Filter on connector type -->
@@ -51,6 +48,20 @@
                 {{ connector.title }}
               </mat-option>
             </mat-select>
+          </mat-form-field>
+
+          <!-- Filter on search string -->
+          <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+            <mat-label>{{ t('filterSearch') }}</mat-label>
+            <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()"/>
+
+            <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                    (click)="filterSearch = ''; updateDataSource()">
+              <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+            </button>
+            <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+              <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+            </button>
           </mat-form-field>
 
           <!-- Add account -->
@@ -168,15 +179,8 @@
 
         <!-- Row definitions -->
         <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-columns"></tr>
-
-        <tr mat-row *matRowDef="let account; columns: displayedColumns;"
-            class="account-row"
-            [class.account-row-error]="account.isError"
-            [class.account-row-error-subaccounts]="account.usageDetail.length > 0"></tr>
-
-        <tr mat-row *matRowDef="let account; columns: ['subaccounts']"
-            [class.subaccount-row-empty]="account.usageDetail.length == 0"
-            [class.subaccount-row-error]="account.isError"></tr>
+        <tr mat-row *matRowDef="let account; columns: displayedColumns;" [class.account-row-subaccounts]="account.usageDetail.length > 0"></tr>
+        <tr mat-row *matRowDef="let account; columns: ['subaccounts']" [class.subaccount-row-empty]="account.usageDetail.length == 0"></tr>
       </table>
 
       <div *ngIf="dataSource.data.length == 0" class="account-list-empty color-nav">

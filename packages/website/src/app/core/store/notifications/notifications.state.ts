@@ -2,20 +2,25 @@ import {Injectable} from '@angular/core';
 import {NotificationsService} from '@core/services/notifications/notifications.service';
 import {Action, Selector, State, StateContext} from '@ngxs/store';
 import {NgxsOnInit} from '@ngxs/store/src/symbols';
-import {GetNotificationsAll, GetNotificationsByType, GetNotificationsByTypeForOrganization, GetNotificationsByTypeForUser, MarkNotificationsAsRead, PatchNotificationStatus, PatchStreamedNotifications, StreamNotifications} from '@store/notifications/notifications.actions';
-import {tap} from 'rxjs/operators';
+import {GetNotificationsAll, GetNotificationsByType, GetNotificationsByTypeForOrganization, GetNotificationsByTypeForUser, StreamBannerNotifications, MarkNotificationsAsRead, PatchNotificationStatus, PatchStreamedBannerNotifications, PatchStreamedNotifications, StreamNotifications} from '@store/notifications/notifications.actions';
+import {takeUntil, tap} from 'rxjs/operators';
 import {NotificationModel} from '@pma/shared/types/notification';
 import {DisplayError} from '@store/app/app.actions';
+import { Subject } from 'rxjs';
 
 export interface NotificationsStateModel {
   isInitialized: boolean;
+  isInitializedBanner: boolean;
   collection?: NotificationModel[];
+  collectionBanner?: NotificationModel[];
   unreadCount: number;
 }
 
 const initialState: NotificationsStateModel = {
   isInitialized: false,
+  isInitializedBanner: false,
   collection: undefined,
+  collectionBanner: undefined,
   unreadCount: 0,
 };
 
@@ -25,6 +30,7 @@ const initialState: NotificationsStateModel = {
   defaults: initialState,
 })
 export class NotificationsState implements NgxsOnInit {
+  static listCriteriaChanged = new Subject<void>();
 
   constructor(private service: NotificationsService) {
   }
@@ -43,11 +49,11 @@ export class NotificationsState implements NgxsOnInit {
   }
 
   ngxsOnInit({dispatch}: StateContext<NotificationsStateModel>): void {
-    dispatch(StreamNotifications);
+    dispatch([StreamNotifications, StreamBannerNotifications]);
   }
 
   /**
-   * TODO docs
+   * Stream notifications for current organization and user for the notifications list (and count intoolbar)
    */
   @Action(StreamNotifications)
   stream({dispatch}: StateContext<NotificationsStateModel>) {
@@ -56,36 +62,61 @@ export class NotificationsState implements NgxsOnInit {
     );
   }
 
+  /**
+   * Stream notifications for current organization (with specfic types) for the banner, into a separate collection
+   */
+   @Action(StreamBannerNotifications)
+   getNotificationsForBanner({dispatch}: StateContext<NotificationsStateModel>) {
+    return this.service.notificationsBanner$.pipe(
+       tap(notifications => dispatch(new PatchStreamedBannerNotifications(notifications))),
+     );
+   }
+
+  /**
+   * Stream notifications for the notifications list, handling different list criteria
+   */
   @Action(GetNotificationsAll)
   getNotificationsAll({dispatch}: StateContext<NotificationsStateModel>, {userId, organizationId}: GetNotificationsAll) {
+    NotificationsState.listCriteriaChanged.next();
+
     return this.service.getNotifications(userId, organizationId).pipe(
-      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+      tap(notifications => dispatch(new PatchStreamedNotifications(notifications))),
+      takeUntil(NotificationsState.listCriteriaChanged)
     );
   }
 
   @Action(GetNotificationsByType)
   getNotificationsByType({dispatch}: StateContext<NotificationsStateModel>, {userId, organizationId, type}: GetNotificationsByType) {
+    NotificationsState.listCriteriaChanged.next();
+
     return this.service.getNotificationsByType(userId, organizationId, type).pipe(
-      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+      tap(notifications => dispatch(new PatchStreamedNotifications(notifications))),
+      takeUntil(NotificationsState.listCriteriaChanged)
     );
   }
 
   @Action(GetNotificationsByTypeForUser)
   getNotificationsByTypeForUser({dispatch}: StateContext<NotificationsStateModel>, {userId, types}: GetNotificationsByTypeForUser) {
+    NotificationsState.listCriteriaChanged.next();
+
     return this.service.getNotificationsByTypeForUser(userId, types).pipe(
-      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+     tap(notifications => dispatch(new PatchStreamedNotifications(notifications))),
+     takeUntil(NotificationsState.listCriteriaChanged)
     );
   }
 
   @Action(GetNotificationsByTypeForOrganization)
   getNotificationsByTypeForOrganization({dispatch}: StateContext<NotificationsStateModel>, {organizationId, types}: GetNotificationsByTypeForOrganization) {
+    NotificationsState.listCriteriaChanged.next();
+
     return this.service.getNotificationsByTypeForOrganization(organizationId, types).pipe(
-      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+      tap(notifications => dispatch(new PatchStreamedNotifications(notifications))),
+      takeUntil(NotificationsState.listCriteriaChanged)
     );
   }
 
   /**
-   * TODO docs
+   * Mark all notifications in the notifications list collection as read
    */
   @Action(MarkNotificationsAsRead)
   async markAllAsRead({getState, dispatch}: StateContext<NotificationsStateModel>) {
@@ -97,7 +128,7 @@ export class NotificationsState implements NgxsOnInit {
   }
 
   /**
-   * TODO docs
+   * Update the status of a specfic notification
    */
   @Action(PatchNotificationStatus)
   async patchStatus({dispatch}: StateContext<NotificationsStateModel>, {notification, action}: PatchNotificationStatus) {
@@ -109,9 +140,7 @@ export class NotificationsState implements NgxsOnInit {
   }
 
   /**
-   * TODO docs
-   * @param patchState of the current state
-   * @param notifications from the stream
+   * Patch the collection for the notifications list
    */
   @Action(PatchStreamedNotifications)
   patchStreamed({patchState}: StateContext<NotificationsStateModel>, {notifications}: PatchStreamedNotifications) {
@@ -122,4 +151,14 @@ export class NotificationsState implements NgxsOnInit {
     });
   }
 
+  /**
+   * Patch the collection for the banner
+   */
+  @Action(PatchStreamedBannerNotifications)
+  patchStreamedBannerNotifications({patchState}: StateContext<NotificationsStateModel>, {notifications}: PatchStreamedBannerNotifications) {
+    patchState({
+      isInitializedBanner: true,
+      collectionBanner: notifications
+    });
+  }
 }

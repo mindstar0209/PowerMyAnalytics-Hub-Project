@@ -185,6 +185,34 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             }
             `,
   line_items: `
+            shippingLines 
+            {
+              edges {
+                node {
+                  id
+                  originalPriceSet {
+                    shopMoney {
+                      amount
+                    }
+                  }
+                  deliveryCategory
+                  discountAllocations {
+                    allocatedAmountSet {
+                      shopMoney {
+                        amount
+                      }
+                    }
+                  }  
+                  taxLines {
+                    priceSet {
+                      shopMoney {
+                        amount
+                      }
+                    }
+                  }
+                }
+              }
+            }
             lineItems
             {
               edges
@@ -213,6 +241,11 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                   {
                     shopMoney
                     {
+                      amount
+                    }
+                  }
+                  originalUnitPriceSet {
+                    shopMoney {
                       amount
                     }
                   }

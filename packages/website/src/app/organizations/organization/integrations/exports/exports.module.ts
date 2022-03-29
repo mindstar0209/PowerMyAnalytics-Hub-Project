@@ -27,8 +27,6 @@ import {ExportsComponent} from './exports.component';
 import {ExportConfigurationsComponent} from './export-configurations/export-configurations.component';
 import {ExportDialogComponent} from './components/export-dialog/export-dialog.component';
 
-import {ConnectorsProvidersState} from '@store/providers/providers.state';
-
 @NgModule({
   declarations: [
     ExportsComponent,
@@ -36,7 +34,7 @@ import {ConnectorsProvidersState} from '@store/providers/providers.state';
     ExportDialogComponent
   ],
   imports: [
-    NgxsModule.forFeature([ReportsState, ExportsState, ConnectorsProvidersState]),
+    NgxsModule.forFeature([ReportsState, ExportsState]),
     ExportRoutingModule,
     SharedModule,
     CommonModule,

@@ -288,11 +288,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
-        const orderDate: Dictionary = {}; // map of order and it create date
+        const orders: Dictionary = {}; // map of order and it create date & isOrder flag
         const data = Array.from(res);
 
         data.filter((line: any) => !line.__parentId).forEach((o: any) => {
-          orderDate[this.extractId(o.id)] = o.processedAt;
+          orders[this.extractId(o.id)] = {date: o.processedAt, isOrder: 1};
         });
 
         // filter only LineItems from JSONL
@@ -301,26 +301,57 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete datum.id;
           datum.order_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
-          datum.date = orderDate[datum.order_id];
+          datum.date = orders[datum.order_id].date;
 
-          if (datum.product) {
-            datum.product.id = this.extractId(datum.product.id);
-            if (datum.product.tags) {
-              datum.product.tags = datum.product.tags.join(',');
-            }
-          } else { // fallback for deleted products - get only title and vendor #1426
-            datum.product = {title: datum.title, vendor: datum.vendor};
-          }
-          delete datum.title;
-          delete datum.vendor;
+          datum.orders = orders[datum.order_id].isOrder;
+          delete orders[datum.order_id].isOrder; // for proper order counting, only one item from the order should be counted as one.
 
           datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;
 
-          datum.line_item_discount = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0) : 0;
+          const discounts = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0) : 0;
+          datum.line_item_discount = - discounts; // in the UI the discounts data displayed with a negative sign
           delete datum.discountAllocations;
-          datum.line_item_amount = Number(datum.originalTotalSet.shopMoney.amount);
-          delete datum.originalTotalSet;
+
+          const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
+          delete datum.deliveryCategory;
+          switch (lineType) {
+            // TODO add the title of the shipping line
+            case 'shipping':
+              datum.line_item_shipping = Number(datum.originalPriceSet.shopMoney.amount) + datum.line_item_discount;
+              delete datum.originalPriceSet;
+
+              datum.line_item_gross_amount = 0;
+              datum.line_item_net_amount = 0;
+
+              if (datum.line_item_shipping === 0) { // free shipping
+                datum.line_item_total_amount = 0;
+                datum.line_item_discount = 0;
+              } else {
+                datum.line_item_total_amount = datum.line_item_shipping + datum.line_item_taxes;
+              }
+              break;
+
+            case 'items':
+              if (datum.product) {
+                datum.product.id = this.extractId(datum.product.id);
+                if (datum.product.tags) {
+                  datum.product.tags = datum.product.tags.join(',');
+                }
+              } else { // fallback for deleted products - get only title and vendor #1426
+                datum.product = {title: datum.title, vendor: datum.vendor};
+              }
+              delete datum.title;
+              delete datum.vendor;
+
+              datum.line_item_amount = Number(datum.originalUnitPriceSet.shopMoney.amount);
+              datum.line_item_gross_amount = Number(datum.originalTotalSet.shopMoney.amount);
+              delete datum.originalUnitPriceSet;
+              delete datum.originalTotalSet;
+
+              datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
+              datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_taxes;
+          }
 
           return datum;
         });

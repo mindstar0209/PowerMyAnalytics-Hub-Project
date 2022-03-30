@@ -13,8 +13,8 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
-import {accountsService} from '../../services';
 import {dayTime} from '../../../../shared/utils/date/date';
+import {accountsService} from "../../services";
 
 export type BingType =
   'account'
@@ -45,7 +45,9 @@ export interface BingSubAccount {
   Id: string;
   Name: string;
   Number: string;
-  AccountLifeCycleStatus: 'Active' | string
+  AccountLifeCycleStatus: 'Active' | string;
+  timezone: string;
+  autoTagType: 'Inactive' | 'Preserve' | 'Replace'
 }
 
 const campaignsDimensionsJoin = {
@@ -213,15 +215,25 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
       throw new Error('Could not get Bing config');
     }
-    return result[0].AccountsInfo.AccountInfo;
+
+    const accounts = result[0].AccountsInfo.AccountInfo.filter((a: BingSubAccount) => Boolean(a.Id)); // Some accounts have no ID
+
+    return await Promise.all(accounts.map(async (a: BingSubAccount) => {
+      const res = await client.GetAccountAsync({AccountId: a.Id}, bingRequestOptions);
+      const account = res[0].Account;
+
+      a.timezone = account.TimeZone;
+      a.autoTagType = account.AutoTagType;
+
+      return a;
+    }));
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
     let activeAccounts: BingSubAccount[] = account.activeAccounts || [];
     try {
       const accounts = await this.getAccounts(account.token);
-      activeAccounts = accounts.filter(a => Boolean(a.Id)); // Some accounts have no ID
-      await accountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+      await accountsService.update(this.provider.id(account), {activeAccounts: accounts});
     } catch (e) {
       if (!account.activeAccounts) {
         throw e;

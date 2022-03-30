@@ -23,6 +23,7 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
     // Transloco chokes on badly-formatted error:  Error: {\"response\":{\"error\":\"
     this.logs.forEach(l => {
       if (l.type === 'taskError' && 'error' in l.params) {
+        l.params = Object.assign({}, l.params);
         l.params.error = l.params.error.replace(/\\"/g, '').replace(/\{/g, '').replace(/\}/g, '');
       }
     });

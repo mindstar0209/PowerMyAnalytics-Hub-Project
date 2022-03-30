@@ -245,16 +245,16 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           const rows = [d1];
           // Return rows
-          const returns = (r: any, refundTotalAmount: number, refundNetSales: number, orderStatus?: string) => ({
+          const buildReturn = (r: any, refundTotalAmount: number, refundNetSales: number, orderStatus?: string) => ({
             orders: {
               date: r.createdAt,
               order_id: orderId,
               entity_id: orderId + '_' + this.extractId(r.id),
               order_discount_amount: 0,
               order_total_discount_amount: 0,
-              order_shipping_amount: orderStatus === 'partialRefund' ? 0 : shippingAmount / totalAmount * refundTotalAmount,
+              order_shipping_amount: orderStatus === 'unpaidPartialRefund' ? 0 : shippingAmount / totalAmount * refundTotalAmount,
               order_total_amount: refundTotalAmount,
-              order_tax_amount: orderStatus === 'partialRefund' ? 0 : taxAmount / totalAmount * refundTotalAmount,
+              order_tax_amount: orderStatus === 'unpaidPartialRefund' ? 0 : taxAmount / totalAmount * refundTotalAmount,
               order_refunded_amount: -refundNetSales,
               order_gross_amount: 0,
               order_net_amount: -refundNetSales,
@@ -270,15 +270,15 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               if (receivedAmount !== 0) { // dealing with unpaid partial refund order, the refund amount is zero, some of the items in the order was canceled.
                 refundNetSales = netSales - receivedAmount + shippingAmount;
                 refundTotalAmount = -refundNetSales;
-                orderStatus = 'partialRefund';
+                orderStatus = 'unpaidPartialRefund';
               }
-              rows.push(returns(refunds[0], refundTotalAmount, refundNetSales, orderStatus));
+              rows.push(buildReturn(refunds[0], refundTotalAmount, refundNetSales, orderStatus));
 
             } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
               refunds.forEach((r: any) => {
                 refundTotalAmount = r.totalRefundedSet.shopMoney.amount;
                 refundNetSales = netSales / totalAmount * refundTotalAmount;
-                rows.push(returns(r, -refundTotalAmount, refundNetSales));
+                rows.push(buildReturn(r, -refundTotalAmount, refundNetSales));
               });
             }
           }

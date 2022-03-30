@@ -19,7 +19,7 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
     balance: ['date', [this.mainKey]]
   };
 
-  onlyLastDay: TypedDictionary<ShareASaleType, number> = {progress_lifetime: 1}; // do not have values for today
+  onlyLastDay: TypedDictionary<ShareASaleType, number> = {progress_lifetime: 2}; // do not have values for today and yesterday
 
   childTables: TypedDictionary<ShareASaleType, ShareASaleType[]> = {
     progress: ['progress_daily', 'progress_lifetime']

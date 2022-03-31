@@ -1277,34 +1277,40 @@ class Reports {
 
     async copySheet(spreadsheetIdSource: string, spreadsheetIdDestination: string, sheetsInclude: string[], sheetsExclude: string[]) {
         // Copy sheets from source to destination spreadsheet
-        const spreadsheetSource = SpreadsheetApp.openById(spreadsheetIdSource);
-        const spreadsheetDestination = SpreadsheetApp.openById(spreadsheetIdDestination);
-        const sheets: any = [];
 
-        if (spreadsheetSource && spreadsheetDestination) {
-            // Get sheets to copy, using inclusive list or exclusive list (for dashboards)
-            const sheetsAll = spreadsheetSource.getSheets();
+        try {
+            const spreadsheetSource = SpreadsheetApp.openById(spreadsheetIdSource);
+            const spreadsheetDestination = SpreadsheetApp.openById(spreadsheetIdDestination);
+            const sheets: any = [];
 
-            for (const sheetSource of sheetsAll) {
-                const sheetSourceName = sheetSource.getName();
+            if (spreadsheetSource && spreadsheetDestination) {
+                // Get sheets to copy, using inclusive list or exclusive list (for dashboards)
+                const sheetsAll = spreadsheetSource.getSheets();
 
-                if (sheetsInclude.length > 0) {
-                    if (sheetsInclude.indexOf(sheetSourceName) > -1) {
-                        sheets.push(sheetSource);
-                    }
-                } else {
-                    if (sheetSourceName !== REPORTS_SHEET && sheetsExclude.indexOf(sheetSourceName) === -1) {
-                        sheets.push(sheetSource);
+                for (const sheetSource of sheetsAll) {
+                    const sheetSourceName = sheetSource.getName();
+
+                    if (sheetsInclude.length > 0) {
+                        if (sheetsInclude.indexOf(sheetSourceName) > -1) {
+                            sheets.push(sheetSource);
+                        }
+                    } else {
+                        if (sheetSourceName !== REPORTS_SHEET && sheetsExclude.indexOf(sheetSourceName) === -1) {
+                            sheets.push(sheetSource);
+                        }
                     }
                 }
-            }
 
-            // Copy the sheets, renaming each sheet in the destination because the name was prepanded with 'Copy of '
-            for (const sheetSource of sheets) {
-                const sheetNameSource = sheetSource.getName();
-                const sheetDestination = sheetSource.copyTo(spreadsheetDestination);
-                sheetDestination.setName(sheetNameSource);
+                // Copy the sheets, renaming each sheet in the destination because the name was prepanded with 'Copy of '
+                for (const sheetSource of sheets) {
+                    const sheetNameSource = sheetSource.getName();
+                    const sheetDestination = sheetSource.copyTo(spreadsheetDestination);
+                    sheetDestination.setName(sheetNameSource);
+                }
             }
+        } catch(e) {
+            console.log('Sheets: ' + 'copySheet exception:', spreadsheetIdSource, spreadsheetIdDestination, getSpreadsheetOwner(), e);
+            throw e;
         }
     }
 

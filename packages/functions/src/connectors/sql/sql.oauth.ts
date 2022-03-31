@@ -13,7 +13,7 @@ export interface SQLAccount extends ProviderAccountDocument {
   token: {
     type: 'MYSQL' | 'MSSQL';
     host: string;
-    port: number;
+    port: string;
     user: string;
     password: string;
     name: string;
@@ -86,10 +86,12 @@ export class MSSQLDatabase implements Database {
 
   async connect(token: SQLAccount['token']) {
     this.connection = await mssql.connect({
-      server: `${token.host},${token.port}`,
+      server: `${token.host}`,
+      port: Number(token.port),
       user: token.user,
       password: decrypt(token.password),
       parseJSON: true,
+      trustServerCertificate: true,
       ...this.config
     });
 
@@ -104,7 +106,7 @@ export class MSSQLDatabase implements Database {
   }
 
   async query(rawSql: string): Promise<any[]> {
-    const res = await this.connection.query`${rawSql}`;
+    const res = await this.connection.query(rawSql);
     return res.recordset;
   }
 
@@ -123,7 +125,9 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
       type: 'INFO_LIST',
       name: 'sqlInstructions',
       displayName: 'Connect your SQL Server',
-      options: []
+      options: [
+        {label: 'PMA interacts with your database from the IP: 35.188.118.242', value: ''}
+      ]
     },
     {
       type: 'SELECT_SINGLE',

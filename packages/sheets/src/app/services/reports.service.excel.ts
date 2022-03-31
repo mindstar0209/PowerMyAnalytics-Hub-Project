@@ -45,6 +45,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
   }
 
   async initialize() {
+    this.isReportListLoading = true;
     await this.refreshReportsList();
 
     // Excel-specific initialization which expects the PMA config sheet to exist
@@ -159,7 +160,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
   async getReportsList(spreadsheetId: string = '') {
     // Get a list of reports in the PMA config sheet
 
-    this.isReportListLoading = true;
+    // this.isReportListLoading = true; // Only show loading progress on initial loading of report list
     const reports: Report[] = [];
 
     let isUpdateColumnsRequired = '';
@@ -476,7 +477,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     return Promise.resolve(sheetExists);
   }
 
-  async validateReportCreate(fieldsCount: number) {
+  async validateReportCreate(fieldsCount: number, rowsCount: number) {
     let validationMessage = '';
 
     try {
@@ -510,9 +511,9 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
         // Verify table does not overlap an existing table
 
-        const tableOverlapping = await this.addReportIsOverlap('', range.address, fieldsCount);
+        const tableOverlapping = await this.addReportIsOverlap('', range.address, fieldsCount, rowsCount);
         if (tableOverlapping) {
-          const error = 'The new report would overlap the existing report at ' +
+          const error = 'The new report which spans ' + rowsCount.toString() + ' rows would overlap the existing report at ' +
             tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
 
           throw new Error(error);
@@ -525,16 +526,18 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     return Promise.resolve(validationMessage);
   }
 
-  async validateReportUpdate(id: string, reportAddress: string, fieldsCount: number) {
+  async validateReportUpdate(id: string, reportAddress: string, fieldsCount: number, rowsCount: number) {
     let validationMessage = '';
 
     try {
       await Excel.run(async context => {
         // Verify updated report does not overlap an existing report
 
-        const tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount);
+        const tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount, rowsCount);
         if (tableOverlapping) {
-          const error = 'The report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+          const error = 'The report which spans ' + rowsCount.toString() + ' rows would overlap the existing report at '
+            + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+
           throw new Error(error);
         }
       });
@@ -545,7 +548,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     return Promise.resolve(validationMessage);
   }
 
-  async validateReportMove(id: string, reportAddress: string, fieldsCount: number) {
+  async validateReportMove(id: string, reportAddress: string, fieldsCount: number, rowsCount: number) {
     let validationMessage = '';
 
     try {
@@ -568,9 +571,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       await Excel.run(async context => {
         // Verify updated report does not overlap an existing report
 
-        const tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount);
+        const tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount, rowsCount);
         if (tableOverlapping) {
-          const error = 'The report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+          const error = 'The report which spans ' + rowsCount.toString() + ' rows would overlap the existing report at ' +
+            tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+
           throw new Error(error);
         }
       });
@@ -1029,13 +1034,14 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     await this.setReports(reportsUpdated);
   }
 
-  async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number) {
+  async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number, rowsCount: number) {
     // Check for overlap with existing report columns
 
     const sheet = this.pmaService.spreadsheetGetRangeComponent(reportAddress, 'sheet') as string;
     const startColumn = this.pmaService.spreadsheetGetRangeComponent(reportAddress, 'startColumn') as string;
+    const startRow = this.pmaService.spreadsheetGetRangeComponent(reportAddress, 'startRow') as number;
 
-    // console.log("Check report overlap for: ", sheet, startColumn, columnsCount);
+    console.log('Check report overlap:', sheet, startColumn, columnsCount, startRow, rowsCount);
 
     let overlapExists = false;
     let overlapReport: Report = {} as Report;
@@ -1048,15 +1054,19 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
         const reportAddressExisting = report.Sheet + '!' + report.Cell;
         const sheetExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'sheet') as string;
         const startColumnExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'startColumn') as string;
+        const startRowExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'startRow') as number;
         const columnsCountExisting = report.Fields.length;
+        const rowsCountExisting = report.Limit + (report['Show Header'] ? 1 : 0) + (report['Show Header Columns'] ? 1 : 0);
 
-        // console.log("Compare to report at: ", sheetExisting, startColumnExisting, columnsCountExisting);
+        console.log('Check report overlap, compare to report at:', sheetExisting, startColumnExisting, columnsCountExisting, startRowExisting, rowsCountExisting);
 
         if (report.Sheet === sheet && this.addReportIsOverlapCompare(
           this.pmaService.spreadsheetColumnLetterToNum(startColumn),
           this.pmaService.spreadsheetColumnLetterToNum(startColumn) + columnsCount - 1,
           this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting),
-          this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting) + columnsCountExisting - 1)) {
+          this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting) + columnsCountExisting - 1,
+          startRow, startRow + rowsCount - 1,
+          startRowExisting, startRowExisting + rowsCountExisting - 1)) {
           // Overlap exists
 
           overlapExists = true;
@@ -1074,17 +1084,24 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
   addReportIsOverlapCompare(
     startColumn: number, endColumn: number,
-    startColumnExisting: number, endColumnExisting: number): boolean {
+    startColumnExisting: number, endColumnExisting: number,
+    startRow: number, endRow: number,
+    startRowExisting: number, endRowExisting: number): boolean {
 
-    let isOverlap = false;
+    let isOverlapColumns = false;
+    let isOverlapRows = false;
 
-    if (
-      (startColumn >= startColumnExisting && startColumn <= endColumnExisting) ||
-      (endColumn >= startColumnExisting && endColumn <= endColumnExisting)) {
-      isOverlap = true;
+    if ((startColumn >= startColumnExisting && startColumn <= endColumnExisting) ||
+        (endColumn >= startColumnExisting && endColumn <= endColumnExisting)) {
+      isOverlapColumns = true;
     }
 
-    return isOverlap;
+    if ((startRow >= startRowExisting && startRow <= endRowExisting) ||
+        (endRow >= startRowExisting && endRow <= endRowExisting)) {
+      isOverlapRows = true;
+    }
+
+    return (isOverlapColumns && isOverlapRows);
   }
 
   // Excel-specfic methods

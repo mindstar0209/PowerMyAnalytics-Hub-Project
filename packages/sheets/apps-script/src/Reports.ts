@@ -970,7 +970,7 @@ class Reports {
         return sheetRange;
     }
 
-    validateReportCreate(fieldsCount: number): string {
+    validateReportCreate(fieldsCount: number, rowsCount: number): string {
         const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
         const sheet = spreadsheet.getActiveSheet();
 
@@ -990,27 +990,29 @@ class Reports {
         // Verify report range does not overlap an existing report
 
         let rangeFull = sheet.getName() + '!' + cell.getA1Notation();
-        let tableOverlapping = this.addReportIsOverlap('', rangeFull, fieldsCount);
+        let tableOverlapping = this.addReportIsOverlap('', rangeFull, fieldsCount, rowsCount);
 
         if (tableOverlapping) {
-            return 'The new report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+            return 'The new report which spans ' + rowsCount.toString() + ' rows would overlap the existing report at ' +
+                tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
         }
 
         return '';
     }
 
-    validateReportUpdate(id: string, reportRange: string, fieldsCount: number): string {
+    validateReportUpdate(id: string, reportRange: string, fieldsCount: number, rowsCount: number): string {
         // Verify updated report range does not overlap an existing report
 
-        let tableOverlapping = this.addReportIsOverlap(id, reportRange, fieldsCount);
+        let tableOverlapping = this.addReportIsOverlap(id, reportRange, fieldsCount, rowsCount);
         if (tableOverlapping) {
-            return 'The report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+            return 'The report which spans ' + rowsCount.toString() + ' rows would overlap the existing report at ' +
+                tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
         }
 
         return '';
     }
 
-    validateReportMove(id: string, reportRange: string, fieldsCount: number): string {
+    validateReportMove(id: string, reportRange: string, fieldsCount: number, rowsCount: number): string {
         const rangeParts = reportRange.split('!');
         const sheetName = rangeParts[0];
         const cellName = rangeParts[1];
@@ -1029,9 +1031,10 @@ class Reports {
 
         // Verify updated report range does not overlap an existing report
 
-        let tableOverlapping = this.addReportIsOverlap(id, reportRange, fieldsCount);
+        let tableOverlapping = this.addReportIsOverlap(id, reportRange, fieldsCount, rowsCount);
         if (tableOverlapping) {
-            return 'The report would overlap the existing report at ' + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
+            return 'The report which spans ' + rowsCount.toString() + ' row would overlap the existing report at ' +
+                tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
         }
 
         return '';
@@ -1056,12 +1059,15 @@ class Reports {
         return validationMessage;
     }
 
-    addReportIsOverlap(id: string, reportAddress: string, columnsCount: number) {
+    addReportIsOverlap(id: string, reportAddress: string, columnsCount: number, rowsCount: number) {
         // Check for overlap with existing reports (column-wise)
 
         const sheet = this.spreadsheetGetRangeComponent(reportAddress, 'sheet') as string;
         const startColumn = this.spreadsheetGetRangeComponent(reportAddress, 'startColumn') as string;
+        const startRow = this.spreadsheetGetRangeComponent(reportAddress, 'startRow') as number;
 
+        console.log('Sheets: ' + 'Check report overlap:', sheet, startColumn, columnsCount, rowsCount);
+ 
         let overlapExists: boolean = false;
         let overlapReport: Report = {} as Report;
 
@@ -1070,16 +1076,22 @@ class Reports {
             // Check for overlap with existing report, using count of fields to determine table columns
 
             if (report.ID != id) {
-                const reportAddressExisting = report.Sheet + '!' + report.Cell;
-                const startColumnExistingLetter = this.spreadsheetGetRangeComponent(reportAddressExisting, 'startColumn') as string;
+                const sheetExisting = report.Sheet + '!' + report.Cell;
+                const startColumnExistingLetter = this.spreadsheetGetRangeComponent(sheetExisting, 'startColumn') as string;
                 const startColumnExisting = this.spreadsheetColumnLetterToNum(startColumnExistingLetter);
                 const columnsCountExisting = report.Fields.length;
+                const startRowExisting = this.spreadsheetGetRangeComponent(sheetExisting, 'startRow') as number;
+                const rowsCountExisting = report.Limit + (report['Show Header'] ? 1 : 0) + (report['Show Header Columns'] ? 1 : 0);
+
+                console.log('Sheets: ' + 'Check report overlap, compare to report at:', sheetExisting, startColumnExisting, columnsCountExisting, startRowExisting, rowsCountExisting);
 
                 if (report.Sheet == sheet && this.addReportIsOverlapCompare(
                     this.spreadsheetColumnLetterToNum(startColumn),
                     this.spreadsheetColumnLetterToNum(startColumn) + columnsCount - 1,
                     startColumnExisting,
-                    startColumnExisting + columnsCountExisting - 1)) {
+                    startColumnExisting + columnsCountExisting - 1,
+                    startRow, startRow + rowsCount - 1,
+                    startRowExisting, startRowExisting + rowsCountExisting - 1)) {
                     // Overlap exists
 
                     overlapExists = true;
@@ -1098,18 +1110,26 @@ class Reports {
 
     addReportIsOverlapCompare(
         startColumn: number, endColumn: number,
-        startColumnExisting: number, endColumnExisting: number): boolean {
+        startColumnExisting: number, endColumnExisting: number,
+        startRow: number, endRow: number,
+        startRowExisting: number, endRowExisting: number): boolean {
 
-        let isOverlap = false;
+        let isOverlapColumns = false;
+        let isOverlapRows = false;
 
         if ((startColumn >= startColumnExisting && startColumn <= endColumnExisting) ||
             (endColumn >= startColumnExisting && endColumn <= endColumnExisting)) {
-            isOverlap = true;
+            isOverlapColumns = true;
         }
 
-        return isOverlap;
-    }
+        if ((startRow >= startRowExisting && startRow <= endRowExisting) ||
+            (endRow >= startRowExisting && endRow <= endRowExisting)) {
+            isOverlapRows = true;
+        }
 
+        return (isOverlapColumns && isOverlapRows);
+    }
+  
     // Helper methods (spreadsheet)
 
     spreadsheetColumnNumToLetter(column: number): string {
@@ -1257,34 +1277,40 @@ class Reports {
 
     async copySheet(spreadsheetIdSource: string, spreadsheetIdDestination: string, sheetsInclude: string[], sheetsExclude: string[]) {
         // Copy sheets from source to destination spreadsheet
-        const spreadsheetSource = SpreadsheetApp.openById(spreadsheetIdSource);
-        const spreadsheetDestination = SpreadsheetApp.openById(spreadsheetIdDestination);
-        const sheets: any = [];
 
-        if (spreadsheetSource && spreadsheetDestination) {
-            // Get sheets to copy, using inclusive list or exclusive list (for dashboards)
-            const sheetsAll = spreadsheetSource.getSheets();
+        try {
+            const spreadsheetSource = SpreadsheetApp.openById(spreadsheetIdSource);
+            const spreadsheetDestination = SpreadsheetApp.openById(spreadsheetIdDestination);
+            const sheets: any = [];
 
-            for (const sheetSource of sheetsAll) {
-                const sheetSourceName = sheetSource.getName();
+            if (spreadsheetSource && spreadsheetDestination) {
+                // Get sheets to copy, using inclusive list or exclusive list (for dashboards)
+                const sheetsAll = spreadsheetSource.getSheets();
 
-                if (sheetsInclude.length > 0) {
-                    if (sheetsInclude.indexOf(sheetSourceName) > -1) {
-                        sheets.push(sheetSource);
-                    }
-                } else {
-                    if (sheetSourceName !== REPORTS_SHEET && sheetsExclude.indexOf(sheetSourceName) === -1) {
-                        sheets.push(sheetSource);
+                for (const sheetSource of sheetsAll) {
+                    const sheetSourceName = sheetSource.getName();
+
+                    if (sheetsInclude.length > 0) {
+                        if (sheetsInclude.indexOf(sheetSourceName) > -1) {
+                            sheets.push(sheetSource);
+                        }
+                    } else {
+                        if (sheetSourceName !== REPORTS_SHEET && sheetsExclude.indexOf(sheetSourceName) === -1) {
+                            sheets.push(sheetSource);
+                        }
                     }
                 }
-            }
 
-            // Copy the sheets, renaming each sheet in the destination because the name was prepanded with 'Copy of '
-            for (const sheetSource of sheets) {
-                const sheetNameSource = sheetSource.getName();
-                const sheetDestination = sheetSource.copyTo(spreadsheetDestination);
-                sheetDestination.setName(sheetNameSource);
+                // Copy the sheets, renaming each sheet in the destination because the name was prepanded with 'Copy of '
+                for (const sheetSource of sheets) {
+                    const sheetNameSource = sheetSource.getName();
+                    const sheetDestination = sheetSource.copyTo(spreadsheetDestination);
+                    sheetDestination.setName(sheetNameSource);
+                }
             }
+        } catch(e) {
+            console.log('Sheets: ' + 'copySheet exception:', spreadsheetIdSource, spreadsheetIdDestination, getSpreadsheetOwner(), e);
+            throw e;
         }
     }
 
@@ -1396,16 +1422,16 @@ function getSheetRange() {
     return reports.getSheetRange();
 }
 
-function validateReportCreate(fieldsCount: number) {
-    return reports.validateReportCreate(fieldsCount);
+function validateReportCreate(fieldsCount: number, rowsCount: number) {
+    return reports.validateReportCreate(fieldsCount, rowsCount);
 }
 
-function validateReportUpdate(id: string, reportRange: string, fieldsCount: number) {
-    return reports.validateReportUpdate(id, reportRange, fieldsCount);
+function validateReportUpdate(id: string, reportRange: string, fieldsCount: number, rowsCount: number) {
+    return reports.validateReportUpdate(id, reportRange, fieldsCount, rowsCount);
 }
 
-function validateReportMove(id: string, reportRange: string, fieldsCount: number) {
-    return reports.validateReportMove(id, reportRange, fieldsCount);
+function validateReportMove(id: string, reportRange: string, fieldsCount: number, rowsCount: number) {
+    return reports.validateReportMove(id, reportRange, fieldsCount, rowsCount);
 }
 
 function validateReportLocation(sheetName: string, cellName: string) {

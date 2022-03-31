@@ -27,6 +27,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
   dateRangeSensitive = {data: Infinity};
 
   dataStudioConfig = {
+    sourceNames: ['MYSQL', 'MICROSOFT_SQL'],
     appsScriptId: '1XO2tul-WPqIztNyyO5d8J1T394FXsVHy_lRqoTtTTV_G6beT6n16LAr9',
     deploymentId: 'AKfycbxN1ZTagCV5oln9Zca99pJB-nG8_G5txur2tbw5Vzh5YX07h6VpFVVx9rGtpwovusUQ',
     templateId: '2d468b4d-792f-4fa7-a185-59aac13e3c1e'

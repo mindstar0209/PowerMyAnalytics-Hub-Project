@@ -19,6 +19,9 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
 import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
+import {SetAccountTimezone} from '@core/store/organizations/organizations.actions';
+
+const moment = require('moment-timezone');
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   accountId: string;
@@ -44,18 +47,26 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   // Connections with usage details
   connectionsWithUsage: OrganizationModelConnectionUsage[];
   isSourcesLoaded = false;
-  isAccountError = false;
+  isSortErrorsFirst = false;
+  connectionsErrorCount = 0;
 
   // Connections table
   @ViewChild(MatSort, {static: false}) sort;
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   dataSource: MatTableDataSource<OrganizationModelConnection>;
-  displayedColumns: string[] = ['connections', 'lastUsed', 'empty', 'actions'];
+  displayedColumns: string[] = ['connections', 'lastUsed', 'timezone', 'actions'];
 
   // Connections table filtering
   filterSearch = '';
   filterConnectorType = '';
   filterAccountId = '';
+  filterStatus = 'connected';
+  filterStatuses: any[] = [
+    {name: '-- ALL --', value: ''},
+    {name: 'Connected', value: 'connected'},
+    {name: 'Disconnected', value: 'disconnected'}
+  ];
+
   connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
   connectorsProvider = {};
@@ -65,6 +76,12 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   accountId = '';
   accountUsageKey = '';
   account: OrganizationModelConnectionUsage;
+
+  // Account timezone selection
+  timezones: string[] = [];
+  timezoneDefault = 'UTC';
+  timezoneEditAccountId = '';
+  timezoneSelected = '';
 
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
@@ -78,6 +95,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   ngOnInit(): void {
     this.getData();
     this.onQueryParams();
+
+    this.timezones = moment.tz.names();
+    // console.log('Timezones:', this.timezones);
   }
 
   toggleAccountDetail(accountInfo: string[]) { // [accountId, accountUsageKey]
@@ -112,14 +132,23 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       tap((params: any) => {
         if (this.isSourcesLoaded) {
           if (params.notification) {
-            // Clear filters and sort so that accounts with errors are at the top of the list
+            // Highlight the specific account
+            this.filterAccountId = params.accountId ? params.accountId : '';
             this.filterSearch = '';
             this.filterConnectorType = '';
-            this.filterAccountId = params.accountId ? params.accountId : '';
+            this.filterStatus = '';
 
             this.isShowingAccountDetail = false;
             this.updateDataSource();
             this.sortByInitial();
+
+            // Optionally reconnect the account
+            if (params.reconnect && params.reconnect === 'yes') {
+              const account = this.connectionsWithUsage.find(c => c.accountId === this.filterAccountId);
+              if (account) {
+                this.refreshToken(account.provider);
+              }
+            }
           }
 
           // Handle direct link to account detail
@@ -161,12 +190,13 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         // First get all account usage
         // const connectorUsage: ConnectorUsage[] = getAllAccountUsageOld(organization);
         const connectorUsage: ConnectorUsage[] = getAllAccountUsage(organization);
+        this.connectionsErrorCount = 0;
 
         // Then get unique connection each with its usage detail
         this.connectionsWithUsage = Array.from(organization.connections.values()).map(c => {
           // Determine if any account is in error
           if (c.data.isTokenValid !== undefined && !c.data.isTokenValid) {
-            this.isAccountError = true;
+            this.connectionsErrorCount++;
           }
 
           // Get usage for the unique connection
@@ -200,10 +230,11 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     // Filter on connector and search string
     const filterSearchClean = this.filterSearch.toLowerCase();
     // console.log('Filters connector:', this.filterConnectorType);
+    // console.log('Filter status:', this.filterStatus);
     // console.log('Filter account:', this.filterAccountId);
     // console.log('Filter search:', filterSearchClean);
 
-    if (this.filterConnectorType === '' && this.filterAccountId === '' && filterSearchClean === '') {
+    if (this.filterConnectorType === '' && this.filterStatus === '' && this.filterAccountId === '' && filterSearchClean === '') {
       // No filters to apply
       this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(this.connectionsWithUsage);
     } else {
@@ -217,10 +248,15 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
           connectionsFiltered.push(connection);
         }
       } else {
-        // Apply connector and search filters
         this.connectionsWithUsage.forEach(connection => {
           // console.log('Filter connection:', connection.id);
 
+          // Apply status filter
+          if ((this.filterStatus === 'connected' && connection.isError) || (this.filterStatus === 'disconnected' && !connection.isError)) {
+            return;
+          }
+
+          // Apply connector and search filters
           if (connection.usageDetail.length === 0) {
             // There is no usage for this connection so match on connector provider and user data
             // console.log('Filter connection:', connection.id, 'no subaccounts');
@@ -279,9 +315,10 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   sortByInitial() {
-    // Initially sort on connections with errors, otherwise sort by connections (user displayName)
+    // Optionally sort on connections with errors, otherwise sort by connections (user displayName)
     let sortColumn = 'connections';
-    if (this.isAccountError) {
+
+    if (this.connectionsErrorCount > 0 && this.isSortErrorsFirst) {
       sortColumn = 'actions';
     }
 
@@ -303,6 +340,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.filterSearch = '';
     this.filterAccountId = '';
     this.filterConnectorType = '';
+    this.filterStatus = '';
 
     this.updateDataSource();
     this.sortByInitial();
@@ -349,6 +387,40 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   private handleAccountRemovalError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
+  }
+
+  editTimezone(account: any) {
+    this.timezoneEditAccountId = account.id;
+    this.timezoneSelected = account.data.timezone || this.timezoneDefault;
+    // console.log('editTimezone:', this.timezoneEditAccountId, this.timezoneSelected);
+  }
+
+  editTimezoneCancel() {
+    this.timezoneEditAccountId = '';
+  }
+
+  setTimezone(account: any) {
+    // console.log('setTimezone:', this.timezoneEditAccountId, this.timezoneSelected);
+    this.store.dispatch(new SetAccountTimezone(this.timezoneEditAccountId, this.timezoneSelected)).pipe(
+      tap(() => {
+        account.data.timezone = this.timezoneSelected;
+        this.timezoneEditAccountId = '';
+
+        const message = this.transloco.translate('organizations.organization.sources.timezoneUpdated');
+        this.snackBar.open(message, null, {duration: 3000});
+      }),
+      catchError(this.handleError.bind(this)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'danger-background',
       duration: 5000

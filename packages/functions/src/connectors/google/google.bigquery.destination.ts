@@ -92,8 +92,22 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     }
   }
 
+  async tableGetRows(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<any> {
+    if (this.useRestAPI) {
+      try {
+        const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/data?startIndex=1&maxResults=2`, account.token, null);
+        return result;
+      } catch(e) {
+        throw new Error('Function tableGetRows() exception ' + e.message);
+      }
+    } else {
+      throw new Error('Function tableGetRows() is not implemented with BigQuery client library.');
+    }
+  }
+
   async tableDelete(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<void> {
     if (this.useRestAPI) {
+      console.log('Table delete:', projectId, datasetId, tableId);
       await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null, 'DELETE');
     } else {
       const bigquery = new BigQuery({
@@ -318,7 +332,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       tables[tableName] = data;
     }
 
-    console.log('Export tables:', reportDateFieldFirst, tables);
+    console.log('Export tables:', reportDateFieldFirst, Object.keys(tables));
     return tables;
   }
 
@@ -385,7 +399,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     reportSchema.forEach((f: any) => {
       if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') > -1) {
         for (const datum of tableData) {
-          datum[f.name] = datum[f.name].replace('Z', '');
+          if (datum[f.name]) {
+            datum[f.name] = datum[f.name].replace('Z', '');
+          }
         }
       }
     });
@@ -429,21 +445,21 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // https://cloud.google.com/bigquery/docs/error-messages#metadata-errors-for-streaming-inserts
       const waitDurationSecondsMax = 120;
       const waitDurationSeconds = 5;
-      await wait(waitDurationSeconds * 1000); // Initial wait
+      await wait(30 * 1000); // Initial wait
 
       for (const [tableName, tableData] of Object.entries(tablesData)) {
         tableIdFull = projectId + ':' + datasetId + '.' + tableName;
 
-        // Wait for table to exist before insterting data
+        // Wait for table to exist before inserting data
         let tableExists = false;
         let waitDuration = 0;
         const waitStart = Date.now();
-        console.log('Table insert data:', tableIdFull);
+        console.log('Table insert data begin:', tableIdFull);
 
         while (waitDuration < waitDurationSecondsMax) {
           console.log('Table existence check:', projectId, datasetId, tableName);
           const results = await this.tableGet(projectId, datasetId, tableName, account);
-          console.log('Table exists:', results.exists, results.metadata, waitDuration);
+          console.log('Table exists:', results.exists, waitDuration); // results.metadata
 
           tableExists = results.exists;
           if (tableExists) {

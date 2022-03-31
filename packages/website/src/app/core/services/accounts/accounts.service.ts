@@ -36,4 +36,7 @@ export class AccountsService extends BaseService {
     return combineLatest(accounts);
   }
 
+  async setTimezone(accountId: string, timezone: string): Promise<void> {
+    return this.ref(accountId).update({timezone});
+  }
 }

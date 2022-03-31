@@ -92,4 +92,15 @@ export class NotificationsService {
       updatedAt: new Date()
     });
   }
+
+  async notifySqlConnectionInvalid(host: string, database: string, organizations: FirebaseFirestore.DocumentReference[]) {
+    await admin.firestore().collection('notifications').add({
+      type: NotificationType.SqlConnectionInvalid,
+      to: organizations,
+      host,
+      database,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+  }
 }

@@ -175,12 +175,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           const shippingAmount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
           const totalAmount = Number(o.totalPriceSet.shopMoney.amount);
           const taxAmount = Number(o.totalTaxSet.shopMoney.amount);
+          const receivedAmount = Number(o.totalReceivedSet.shopMoney.amount);
           const subtotalLineItemsQuantity = o.subtotalLineItemsQuantity;
           delete o.cartDiscountAmountSet;
           delete o.totalDiscountsSet;
           delete o.totalShippingPriceSet;
           delete o.totalPriceSet;
           delete o.totalTaxSet;
+          delete o.totalReceivedSet;
           delete o.subtotalLineItemsQuantity;
 
           o.order_refund_created_at = undefined; // find latest refund date
@@ -230,6 +232,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               order_refunded_amount: 0,
               order_gross_amount: grossSales,
               order_net_amount: netSales,
+              order_received_amount: receivedAmount,
               subtotalLineItemsQuantity: subtotalLineItemsQuantity,
               orders: 1
             },
@@ -242,16 +245,16 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           const rows = [d1];
           // Return rows
-          const returns = (r: any, refundTotalAmount: number, refundNetSales: number) => ({
+          const buildReturn = (r: any, refundTotalAmount: number, refundNetSales: number, orderStatus?: string) => ({
             orders: {
               date: r.createdAt,
               order_id: orderId,
               entity_id: orderId + '_' + this.extractId(r.id),
               order_discount_amount: 0,
               order_total_discount_amount: 0,
-              order_shipping_amount: shippingAmount / totalAmount * refundTotalAmount,
+              order_shipping_amount: orderStatus === 'unpaidPartialRefund' ? 0 : shippingAmount / totalAmount * refundTotalAmount,
               order_total_amount: refundTotalAmount,
-              order_tax_amount: taxAmount / totalAmount * refundTotalAmount,
+              order_tax_amount: orderStatus === 'unpaidPartialRefund' ? 0 : taxAmount / totalAmount * refundTotalAmount,
               order_refunded_amount: -refundNetSales,
               order_gross_amount: 0,
               order_net_amount: -refundNetSales,
@@ -260,17 +263,22 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           });
 
           if (refunds.length) {
-            let refundTotalAmount, refundNetSales;
+            let refundTotalAmount, refundNetSales, orderStatus;
             if (refunds.length === 1 && Number(refunds[0].totalRefundedSet.shopMoney.amount) === 0) { // add a refund row that resets the order row when there is only one refund and the amount is zero.
               refundTotalAmount = -(netSales + shippingAmount + taxAmount);
               refundNetSales = netSales;
-              rows.push(returns(refunds[0], refundTotalAmount, refundNetSales));
+              if (receivedAmount !== 0) { // dealing with unpaid partial refund order, the refund amount is zero, some of the items in the order was canceled.
+                refundNetSales = netSales - receivedAmount + shippingAmount;
+                refundTotalAmount = -refundNetSales;
+                orderStatus = 'unpaidPartialRefund';
+              }
+              rows.push(buildReturn(refunds[0], refundTotalAmount, refundNetSales, orderStatus));
 
             } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
               refunds.forEach((r: any) => {
                 refundTotalAmount = r.totalRefundedSet.shopMoney.amount;
                 refundNetSales = netSales / totalAmount * refundTotalAmount;
-                rows.push(returns(r, -refundTotalAmount, refundNetSales));
+                rows.push(buildReturn(r, -refundTotalAmount, refundNetSales));
               });
             }
           }
@@ -280,11 +288,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
-        const orderDate: Dictionary = {}; // map of order and it create date
+        const orders: Dictionary = {}; // map of order and it create date & isOrder flag
         const data = Array.from(res);
 
         data.filter((line: any) => !line.__parentId).forEach((o: any) => {
-          orderDate[this.extractId(o.id)] = o.processedAt;
+          orders[this.extractId(o.id)] = {date: o.processedAt, isOrder: 1};
         });
 
         // filter only LineItems from JSONL
@@ -293,26 +301,57 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete datum.id;
           datum.order_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
-          datum.date = orderDate[datum.order_id];
+          datum.date = orders[datum.order_id].date;
 
-          if (datum.product) {
-            datum.product.id = this.extractId(datum.product.id);
-            if (datum.product.tags) {
-              datum.product.tags = datum.product.tags.join(',');
-            }
-          } else { // fallback for deleted products - get only title and vendor #1426
-            datum.product = {title: datum.title, vendor: datum.vendor};
-          }
-          delete datum.title;
-          delete datum.vendor;
+          datum.orders = orders[datum.order_id].isOrder;
+          delete orders[datum.order_id].isOrder; // for proper order counting, only one item from the order should be counted as one.
 
           datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;
 
-          datum.line_item_discount = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0) : 0;
+          const discounts = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0) : 0;
+          datum.line_item_discount = - discounts; // in the UI the discounts data displayed with a negative sign
           delete datum.discountAllocations;
-          datum.line_item_amount = Number(datum.originalTotalSet.shopMoney.amount);
-          delete datum.originalTotalSet;
+
+          const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
+          delete datum.deliveryCategory;
+          switch (lineType) {
+            // TODO add the title of the shipping line
+            case 'shipping':
+              datum.line_item_shipping = Number(datum.originalPriceSet.shopMoney.amount) + datum.line_item_discount;
+              delete datum.originalPriceSet;
+
+              datum.line_item_gross_amount = 0;
+              datum.line_item_net_amount = 0;
+
+              if (datum.line_item_shipping === 0) { // free shipping
+                datum.line_item_total_amount = 0;
+                datum.line_item_discount = 0;
+              } else {
+                datum.line_item_total_amount = datum.line_item_shipping + datum.line_item_taxes;
+              }
+              break;
+
+            case 'items':
+              if (datum.product) {
+                datum.product.id = this.extractId(datum.product.id);
+                if (datum.product.tags) {
+                  datum.product.tags = datum.product.tags.join(',');
+                }
+              } else { // fallback for deleted products - get only title and vendor #1426
+                datum.product = {title: datum.title, vendor: datum.vendor};
+              }
+              delete datum.title;
+              delete datum.vendor;
+
+              datum.line_item_amount = Number(datum.originalUnitPriceSet.shopMoney.amount);
+              datum.line_item_gross_amount = Number(datum.originalTotalSet.shopMoney.amount);
+              delete datum.originalUnitPriceSet;
+              delete datum.originalTotalSet;
+
+              datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
+              datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_taxes;
+          }
 
           return datum;
         });

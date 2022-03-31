@@ -888,10 +888,20 @@ function dateAdvance(date: Date, timeGranularity: string): Date {
 }
 
 function dateAdvanceTimezone(date: Date, timeGranularity: string, timezoneName: string): Date {
-  // Advance date and then use Momment to adjust timezone
-  const dateNext = dateAdvance(date, timeGranularity);
-  const dateString = formatDate(dateNext);
-  const dateNextTimezone = moment.tz(dateString, timezoneName).toDate();
+  // Advance date and then use Momment to adjust timezone to handle daylight-saving issues
+  let dateNext = dateAdvance(date, timeGranularity);
+  let dateString = formatDate(dateNext);
+  let dateNextTimezone = moment.tz(dateString, timezoneName).toDate();
+  // console.log('Sheets: ' + 'dateAdvanceTimezone:', date, dateNext, dateString, dateNextTimezone);
+
+  if (timeGranularity === 'YEAR_MONTH_DAY' && dateIsEqual(date, dateNextTimezone, timeGranularity)) {
+    // The date was not advanced. TODO: Re-write gap-filling code to avoid all of these timezone issues
+    dateNext = dateAdvance(date, timeGranularity);
+    dateNext = dateAdvance(dateNext, timeGranularity);
+    dateString = formatDate(dateNext);
+    dateNextTimezone = moment.tz(dateString, timezoneName).toDate();
+  }
+
   return dateNextTimezone;
 }
 

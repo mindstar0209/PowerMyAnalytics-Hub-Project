@@ -99,6 +99,12 @@ export class OnWriteOrganization extends OnWriteDocument {
     const organizationAfter = this.snapshot.after;
     const organizationId = organizationBefore.id;
 
+    // Handle only the latest update
+    const isLatestUpdate = await this.lockEvent('handleTagsChange');
+    if (!isLatestUpdate) {
+      return;
+    }
+
     const mailchimp = new MailchimpListService();
     mailchimp.setOrganizationId(organizationId);
     const oldTags = await this.stageMailchimpTags(organizationBefore, mailchimp);

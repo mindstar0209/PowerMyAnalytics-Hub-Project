@@ -12,22 +12,54 @@ interface PromptDialogData {
   styleUrls: ['./prompt-dialog.component.scss']
 })
 export class PromptDialogComponent {
-
   title: string;
   content: string;
+
+  // Extract link
+  contentBeforeLink: string;
+  contentAfterLink: string;
   url: string;
+  urlLabel: string;
 
   constructor(private dialogRef: MatDialogRef<PromptDialogComponent>,
               @Inject(MAT_DIALOG_DATA) private data: PromptDialogData) {
     this.title = data.title;
     this.content = data.content;
 
-    // Extract support link from content
-    const indexStart = this.content.indexOf('https://');
-    if (indexStart > -1) {
-      this.url = this.content.substring(indexStart);
-      this.content = this.content.replace(this.url, '').replace(' | ', '');
+    if (this.content.indexOf('https://') > -1) {
+      this.extractLink();
     }
+  }
+
+  extractLink() {
+    // Extract link from prompt content
+    const indexStart = this.content.indexOf('https://');
+    let indexEnd = this.content.indexOf(' ', indexStart);
+    if (indexEnd === -1) {
+      indexEnd = this.content.length;
+    }
+
+    // The link label will be 'Click here for more information' (for support links) or 'here' (for other links)
+    this.urlLabel = 'Click here for more information';
+    let urlLeadUp = '';
+    if (this.content.indexOf(' at https://') > -1) {
+      this.urlLabel = 'here';
+      urlLeadUp = ' at ';
+    } else if (this.content.indexOf(' to https://') > -1) {
+      this.urlLabel = 'here';
+      urlLeadUp = ' to ';
+    }
+
+    this.url = this.content.substring(indexStart, indexEnd);
+    this.contentBeforeLink = this.content.substring(0, indexStart).replace(' | ', ' ');
+    this.contentAfterLink = this.content.substring(indexEnd);
+
+    if (urlLeadUp !== '') {
+      this.contentBeforeLink = this.contentBeforeLink.replace(urlLeadUp, ' ');
+    }
+
+    // console.log('Content orginal:', this.content);
+    // console.log('Content, link extracted:', this.contentBeforeLink, this.contentAfterLink, this.url, this.urlLabel, urlLeadUp);
   }
 
   close() {

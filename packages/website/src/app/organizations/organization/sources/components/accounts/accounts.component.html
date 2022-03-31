@@ -37,7 +37,7 @@
     <ng-container matColumnDef="lastUsed">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('lastUsed') }}</th>
       <td *matCellDef="let usage" mat-cell>
-        <div class="flex-row-start-nowrap flex-row-align-center">
+        <div class="flex-row-start-nowrap flex-row-align-center last-used">
           <span>{{ usage.lastUsed | date }}&nbsp;&nbsp;</span>
           <mat-icon *ngIf="!usage.usageIsActive" fontSet="material-icons-outlined" class="color-warn"
                     [matTooltip]="t('blocked')"
@@ -50,6 +50,7 @@
     <ng-container matColumnDef="empty">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let account" mat-cell>
+        <div class="empty"></div>
       </td>
     </ng-container>
 

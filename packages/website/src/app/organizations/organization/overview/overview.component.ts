@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
@@ -15,6 +15,7 @@ import {getAllAccountUsage, getAllAccountUsageOld} from '@pma/shared/utils/usage
 interface Step {
   isCompleted: boolean;
   navigateKey: string;
+  navigateKeyAdditional?: string;
 }
 
 @Component({
@@ -46,6 +47,9 @@ export class OverviewComponent extends BaseComponent implements OnInit {
 
   trialDays = 14;
   trialDaysRemaining = 0;
+
+  isExtendedTrial = false;
+  urlTrialExtend = 'https://forms.powermyanalytics.com/powermyanalytics/form/TrialExtensionRequest/formperma/ulEeg0Pty6i5ZAU3MlFmiq_tVs1NpDZqVoEpZELWGtU';
 
   constructor(private router: Router) {
     super();
@@ -101,6 +105,12 @@ export class OverviewComponent extends BaseComponent implements OnInit {
         trialEndDate.setDate(trialEndDate.getDate() + this.trialDays);
         this.trialDaysRemaining = Math.ceil((trialEndDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
 
+        // Handle extended trial
+        // console.log('trialDaysRemaining:', this.trialDaysRemaining);
+        if (organization.billing.status === 'trial' && this.trialDaysRemaining < 0) {
+          this.isExtendedTrial = true;
+        }
+
         this.setSteps();
       }),
     ).subscribe();
@@ -134,13 +144,15 @@ export class OverviewComponent extends BaseComponent implements OnInit {
 
     this.steps.push({
       isCompleted: this.isBillingPaymentAdded,
-      navigateKey: 'payment'
+      navigateKey: 'payment',
+      navigateKeyAdditional: 'trialExtend'
     } as Step);
 
     // Progress
     this.stepsTotal = this.steps.length;
     this.stepsCompleted = this.steps.filter(s => s.isCompleted).length;
     this.progressValue = this.stepsCompleted * 100 / this.stepsTotal;
+    // console.log('Steps completed:', this.stepsCompleted, this.stepsTotal);
   }
 
   navigate(navigateKey: string) {
@@ -156,6 +168,9 @@ export class OverviewComponent extends BaseComponent implements OnInit {
         break;
       case 'payment':
         this.router.navigate(['organizations', this.organizationId, 'billing']);
+        break;
+      case 'trialExtend':
+        window.open(this.urlTrialExtend, '_blank');
         break;
       case 'billing':
         this.router.navigate(['organizations', this.organizationId, 'billing', 'explain']);

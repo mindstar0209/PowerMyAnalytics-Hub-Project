@@ -142,17 +142,17 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
     return sheetExists;
   }
 
-  async validateReportCreate(fieldsCount: number) {
+  async validateReportCreate(fieldsCount: number, rowsCount: number) {
     const validationMessage = '';
     return validationMessage;
   }
 
-  async validateReportUpdate(id: string, reportAddress: string, fieldsCount: number) {
+  async validateReportUpdate(id: string, reportAddress: string, fieldsCount: number, rowsCount: number) {
     const validationMessage = '';
     return validationMessage;
   }
 
-  async validateReportMove(id: string, reportAddress: string, fieldsCount: number) {
+  async validateReportMove(id: string, reportAddress: string, fieldsCount: number, rowsCount: number) {
     const validationMessage = '';
     return validationMessage;
   }
@@ -236,7 +236,7 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
   async moveReport(id: string, sheetName: string, cellName: string) {
   }
 
-  async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number) {
+  async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number, rowsCount: number) {
     return null;
   }
 

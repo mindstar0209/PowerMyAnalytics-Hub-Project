@@ -2,6 +2,8 @@ import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {SharedModule} from '@shared/shared.module';
 import {TranslocoModule} from '@ngneat/transloco';
+import {NgxsModule} from '@ngxs/store';
+import {ConnectorsState} from '@store/connectors/connectors.state';
 import {OverviewRoutingModule} from './overview-routing.module';
 import {OverviewComponent} from './overview.component';
 import {MatButtonModule} from '@angular/material/button';
@@ -15,6 +17,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
   imports: [
     CommonModule,
     OverviewRoutingModule,
+    NgxsModule.forFeature([ConnectorsState]),
     SharedModule,
     TranslocoModule,
     MatButtonModule,

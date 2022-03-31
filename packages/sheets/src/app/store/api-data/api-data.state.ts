@@ -15,6 +15,8 @@ export interface APIDataModel {
 }
 
 const connectorSort = [
+  'amazon_ads',
+  'amazonmws',
   'facebook_ads',
   'facebook_pages',
   'facebook_instagram_ads',
@@ -32,7 +34,6 @@ const connectorSort = [
   'hubspot',
   'mailchimp',
   'woocommerce',
-  'amazonmws',
   'bing',
   'pinterest_ads',
   'pinterest_lifetime',

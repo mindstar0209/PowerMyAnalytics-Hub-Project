@@ -17,7 +17,7 @@ export interface WalmartAccount extends ProviderAccountDocument {
 }
 
 export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<WalmartAccount, WalmartAuthenticationConfig> {
-  title = 'Walmart';
+  title = 'Walmart (US)';
   color = {base: '#DAA520', contrast: 'white'};
 
   credentialsInfo: ConfigItem[] = [

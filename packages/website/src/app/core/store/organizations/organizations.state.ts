@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of, Subject} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
@@ -12,6 +12,7 @@ import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {getFirstKey} from '@pma/shared/utils';
+import {AccountsService} from '@core/services/accounts/accounts.service';
 
 export interface OrganizationsInvoicesStateModel {
   list: ZohoInvoice[];
@@ -64,7 +65,10 @@ export class OrganizationsState implements NgxsOnInit {
   static organizationSelectedChanged = new Subject<void>();
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(private service: OrganizationsService, private store: Store, private httpErrorsService: HttpErrorsService) {
+  constructor(private service: OrganizationsService,
+              private accountsService: AccountsService,
+              private store: Store,
+              private httpErrorsService: HttpErrorsService) {
     (window as any).setLatestGATracker = (clientId) => store.dispatch(new SetTrackerGALatest(clientId));
     (window as any).setInitialGATracker = (clientId) => store.dispatch(new SetTrackerGAInitial(clientId));
   }
@@ -685,6 +689,15 @@ export class OrganizationsState implements NgxsOnInit {
 
     try {
       await this.service.setIntegrationStatus(selectedId, type, status);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(SetAccountTimezone)
+  async setAccountTimezone({dispatch}: StateContext<OrganizationsStateModel>, {accountId, timezone}) {
+    try {
+      await this.accountsService.setTimezone(accountId, timezone);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

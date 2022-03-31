@@ -27,6 +27,11 @@ export class OnWriteAccount extends OnWriteDocument {
       description: 'Token validity changed',
       fields: ['token.invalid'],
       handler: this.onTokenValidityChange.bind(this)
+    },
+    {
+      description: 'Timezone changed',
+      fields: ['timezone'],
+      handler: this.onTimezoneChanged.bind(this)
     }
   ];
 
@@ -132,7 +137,8 @@ export class OnWriteAccount extends OnWriteDocument {
             displayName: after.name,
             email: after.email,
             photoURL: after.photoURL,
-            isTokenValid: !after.token.invalid
+            isTokenValid: !after.token.invalid,
+            timezone: after.timezone || null
           },
           usage: {},
           createdAt: admin.firestore.Timestamp.fromDate(new Date())
@@ -141,6 +147,19 @@ export class OnWriteAccount extends OnWriteDocument {
         console.log(connection);
 
         return organizationsService.addConnection(organization.id, connection);
+      }));
+  }
+
+  /**
+   * When an account timezone is changed, propagate the timezone to the connection in all organizations
+   */
+  async onTimezoneChanged() {
+    const account = this.snapshot.after.data() as ProviderAccountDocument;
+    const path = `connections.${account.type}-${account.id}.data.timezone`;
+
+    return Promise.all((account.organizations || [])
+      .map(organizationRef => {
+        return organizationRef.update({[path]: account.timezone});
       }));
   }
 

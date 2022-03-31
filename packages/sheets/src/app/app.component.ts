@@ -63,38 +63,32 @@ export class AppComponent implements OnInit, AfterViewInit {
   @Select(state => state.template) template$: Observable<TemplateStateModel>;
 
   // App
-
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.41'; // PRODUCTION
+  version = '1.1.43'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
 
   // App state
-
   appState: AppState = AppState.None;
   appStateValue = AppState;
   isLoadingReport = false;
   isAllowTemplates = true;
 
   // Admins can override API key for testing with client data
-
   isAdmin = false;
   isAdminSettingApiKey = false;
   isShowingAdmin = false;
 
   // Selected range in Spreadsheet
-
   rangeSelected = 'Select a cell';
   rangeSelectedDefault = 'Select a cell';
 
   // API data model
-
   apiData: APIDataModel = null;
 
   // Report model being created or edited
-
   report: ReportModel;
   reportSelected: Report = null;
   reportPreview: any = null;
@@ -102,7 +96,6 @@ export class AppComponent implements OnInit, AfterViewInit {
   subTitles: any;
 
   // Report panels
-
   panels = [
     {
       id: 'connectors',
@@ -149,23 +142,19 @@ export class AppComponent implements OnInit, AfterViewInit {
   ];
 
   // Microsoft certification - provide option to login with API key
-
   isMicrosoftCertification = false; // PRODUCTION: Set to false after Microsoft certification
 
   // For contact-less approval by Microsoft, use API key method for login
-
   isDebugStateReports = false;
   isDebugStateApi = false;
   isDebugStateSubtitles = false;
   isDebugApi = false;
 
   // Controls
-
   apiKeyCtrl = new FormControl();
   dialogRef: any = null;
 
   // Bug report
-
   bugForm: FormGroup = null;
   bugSubject: string;
   bugDescription: string;
@@ -173,7 +162,6 @@ export class AppComponent implements OnInit, AfterViewInit {
   bugEndpoint = 'http-feedback/create-ticket';
 
   // Scheduled refresh schedule (hourly updates are limited to specific billing plans)
-
   spreadsheetTimezoneName = 'Unknown';
   scheduleFormatted = 'month=1:5';
   planCode = 'none';
@@ -203,8 +191,10 @@ export class AppComponent implements OnInit, AfterViewInit {
   };
 
   // Templates
-
   template: TemplateStateModel;
+
+  // Support links
+  supportLinkTimezone = 'https://support.powermyanalytics.com/portal/en/kb/articles/error-bad-value-unable-to-schedule-refresh-in-google-sheets';
 
   constructor(
     private store: Store,
@@ -810,17 +800,18 @@ export class AppComponent implements OnInit, AfterViewInit {
       // Validate move to selected address
 
       const id = this.reportSelected.ID;
-      const fieldsCount = this.reportSelected.Fields.length;
 
       const rangeSelected = await this.reportsService.getSheetRange();
       const rangeSelectedParts = rangeSelected.split('!');
       const sheetName = rangeSelectedParts[0];
       const cellName = rangeSelectedParts[1];
 
-      // console.log('Move report validate:', sheetName, cellName, id, fieldsCount);
-      const messageValidation = await this.reportsService.validateReportMove(id, rangeSelected, fieldsCount);
+      const rowsCount = this.reportSelected.Limit + (this.reportSelected['Show Header'] ? 1 : 0) + (this.reportSelected['Show Header Columns'] ? 1 : 0);
+      console.log('Validating move report:', sheetName, cellName, this.reportSelected.Fields.length, rowsCount);
+
+      const messageValidation = await this.reportsService.validateReportMove(id, rangeSelected, this.reportSelected.Fields.length, rowsCount);
       if (messageValidation !== '') {
-        this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
+        this.snackbar.open(messageValidation, null, {duration: 5000, verticalPosition: 'top'});
         return;
       }
 
@@ -851,10 +842,12 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     try {
       // Validate
+      const rowsCount = this.reportSelected.Limit + (this.reportSelected['Show Header'] ? 1 : 0) + (this.reportSelected['Show Header Columns'] ? 1 : 0);
+      console.log('Validating duplicate report:', this.reportSelected.Fields.length, rowsCount);
 
-      const messageValidation = await this.reportsService.validateReportCreate(this.reportSelected.Fields.length);
+      const messageValidation = await this.reportsService.validateReportCreate(this.reportSelected.Fields.length, rowsCount);
       if (messageValidation !== '') {
-        this.snackbar.open(messageValidation, 'Close', {verticalPosition: 'top'});
+        this.snackbar.open(messageValidation, null, {duration: 5000, verticalPosition: 'top'});
       } else {
         // Check integration status for report organization
 
@@ -1216,7 +1209,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       case 'excel': platformTicket = 'Microsoft Excel'; break;
       case 'hub': platformTicket = 'Data Explorer'; break;
     }
-    
+
     const ticketData = {
       platform: platformTicket,
       category: 'Technical',
@@ -1289,10 +1282,16 @@ export class AppComponent implements OnInit, AfterViewInit {
   // Scheduled refresh of reports
 
   async schedulePrepare() {
-    // Get schedule
+    // Verify timezone is set
+    if (!this.spreadsheetTimezoneName || this.spreadsheetTimezoneName === 'Unknown') {
+      const message = 'The spreadsheet timezone is not set. | ' + this.supportLinkTimezone;
+      this.pmaService.showAlert(message, true, 'top', 0, '', true, 'Click here for more information');
+      return;
+    }
 
     const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
+    // Get schedule
     try {
       const spreadsheetId = await this.reportsService.getSpreadsheetId();
       const spreadsheetData = await this.reportsService.getSchedledRefresh(spreadsheetId);
@@ -1311,7 +1310,6 @@ export class AppComponent implements OnInit, AfterViewInit {
     }
 
     // Begin editing configuration of scheduled refresh
-
     this.appState = AppState.SchedulingRefresh;
     this.reportPreview = null;
   }

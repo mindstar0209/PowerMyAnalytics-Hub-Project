@@ -27,15 +27,23 @@ td.mat-column-connector {
   width: constants.$source-column-width-xl;
 }
 
-@media (max-width: constants.$large-breakpoint-width) {
+@media (max-width: constants.$source-column-breakpoint-width) {
   td.mat-column-connector {
     width: constants.$source-column-width-large;
   }
 }
 
-td.mat-column-lastUsed {
-  width: 200px;
+/* Remaining columns use fixed size to align with sources table */
+
+.last-used {
+  width: 120px;
+  padding-right: 16px;
   white-space: nowrap;
+}
+
+.empty {
+  width: 200px; /* Match .timzeone class in Sources component */
+  padding-right: 16px;
 }
 
 td.mat-column-actions {
@@ -53,7 +61,7 @@ td.mat-column-actions {
   align-items: center;
 }
 
-@media (max-width: constants.$large-breakpoint-width) {
+@media (max-width: constants.$source-column-breakpoint-width) {
   .sub-account {
     width: constants.$source-column-width-large;
   }
@@ -114,7 +122,7 @@ td.mat-column-actions {
   width: constants.$source-column-width-xl - 170px;
 }
 
-@media (max-width: constants.$large-breakpoint-width) {
+@media (max-width: constants.$source-column-breakpoint-width) {
   .sub-account-name {
     width: constants.$source-column-width-large - 200px;
     text-align: left;

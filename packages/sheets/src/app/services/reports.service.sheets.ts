@@ -112,16 +112,16 @@ export class ReportsServiceGoogleSheets extends ReportsService {
     return this.scriptRunner.sheetExists(sheetName);
   }
 
-  async validateReportCreate(fieldsCount: number) {
-    return this.scriptRunner.validateReportCreate(fieldsCount);
+  async validateReportCreate(fieldsCount: number, rowsCount: number) {
+    return this.scriptRunner.validateReportCreate(fieldsCount, rowsCount);
   }
 
-  async validateReportUpdate(id: string, reportAddress: string, fieldsCount: number) {
-    return this.scriptRunner.validateReportUpdate(id, reportAddress, fieldsCount);
+  async validateReportUpdate(id: string, reportAddress: string, fieldsCount: number, rowsCount: number) {
+    return this.scriptRunner.validateReportUpdate(id, reportAddress, fieldsCount, rowsCount);
   }
 
-  async validateReportMove(id: string, reportAddress: string, fieldsCount: number) {
-    return this.scriptRunner.validateReportMove(id, reportAddress, fieldsCount);
+  async validateReportMove(id: string, reportAddress: string, fieldsCount: number, rowsCount: number) {
+    return this.scriptRunner.validateReportMove(id, reportAddress, fieldsCount, rowsCount);
   }
 
   async validateReportLocation(sheetName: string, cellName: string) {
@@ -214,13 +214,15 @@ export class ReportsServiceGoogleSheets extends ReportsService {
 
   // The following 2 methods are implemented and used only in apps script, so provide default implementations here
 
-  async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number): Promise<Report> {
+  async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number, rowsCount: number): Promise<Report> {
     return Promise.resolve({} as Report);
   }
 
   addReportIsOverlapCompare(
     startColumn: number, endColumn: number,
-    startColumnExisting: number, endColumnExisting: number): boolean {
+    startColumnExisting: number, endColumnExisting: number,
+    startRow: number, endRow: number,
+    startRowExisting: number, endRowExisting: number): boolean {
     return false;
   }
 

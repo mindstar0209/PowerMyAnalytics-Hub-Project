@@ -509,7 +509,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          this.buildCost(datum); // if exist
+          this.buildCost(datum);
 
           const d = datum.segments ? datum.segments.date ? datum.segments.date : datum.segments.month ? datum.segments.month : start : start; // month granularity handling #2485
           const fixed: any = {
@@ -713,14 +713,14 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          this.buildCost(datum); // if exist
+          this.buildCost(datum);
 
           const date = (datum.segments && datum.segments.date) || start;
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
             keyword_id: datum.adGroupCriterion.resourceName.split('~')[1],
-            date: date,
+            date,
             month: toShortISO(date, 'month').replace('-', ''),
             keyword_matchType: datum.adGroupCriterion.keyword.matchType,
             keyword: datum.adGroupCriterion.keyword.text,
@@ -748,13 +748,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          this.buildCost(datum); // if exist
+          this.buildCost(datum);
 
           const date = (datum.segments && datum.segments.date) || start;
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
-            date: date,
+            date,
             month: toShortISO(date, 'month').replace('-', ''),
             status: datum.searchTermView.status,
             search_term: datum.searchTermView.searchTerm,
@@ -790,7 +790,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          this.buildCost(datum); // if exist
+          this.buildCost(datum);
 
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
@@ -826,7 +826,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          this.buildCost(datum); // if exist
+          this.buildCost(datum);
 
           const criterionId = datum[googleAdsDemographicsView[config.type]].resourceName.split('~')[1];
           const criterionName = googleAdsDemographicsFormat[config.type][criterionId];
@@ -853,23 +853,24 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          this.buildCost(datum); // if exist
+          this.buildCost(datum);
 
           let date = start;
-          let countryId;
-          if (datum.segments) {
-            date = datum.segments.date || start;
+          if (datum.segments.date) {
+            date = datum.segments.date;
             delete datum.segments.date;
-            if (datum.segments.productCountry) {
-              countryId = datum.segments.productCountry.split('/')[1];
-              delete datum.segments.productCountry;
-            }
+          }
+
+          let countryId;
+          if (datum.segments.productCountry) {
+            countryId = datum.segments.productCountry.split('/')[1];
+            delete datum.segments.productCountry;
           }
 
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,
-            date: date,
+            date,
             month: toShortISO(date, 'month').replace('-', ''),
             country_id: countryId
           };

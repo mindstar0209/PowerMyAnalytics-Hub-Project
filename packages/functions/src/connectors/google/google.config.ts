@@ -101,7 +101,20 @@ export const googleAdsDimensions: Dictionary = {
   'conversionActionCategory': 'segments.conversion_action_category',
   'conversionActionName': 'segments.conversion_action_name',
   'click_type': 'segments.click_type',
-  'shipping': ['brand', 'channel', 'condition', 'country', 'item_id', 'language', 'merchant_id', 'store_id', 'title', 'type_l1', 'type_l2', 'type_l3', 'type_l4', 'type_l5']
+  'channel': 'segments.product_channel',
+  'brand': 'segments.product_brand',
+  'condition': 'segments.product_condition',
+  'country': 'segments.product_country',
+  'item_id': 'segments.product_item_id',
+  'language': 'segments.product_language',
+  'merchant_id': 'segments.product_merchant_id',
+  'store_id': 'segments.product_store_id',
+  'title': 'segments.product_title',
+  'type_l1': 'segments.product_type_l1',
+  'type_l2': 'segments.product_type_l2',
+  'type_l3': 'segments.product_type_l3',
+  'type_l4': 'segments.product_type_l4',
+  'type_l5': 'segments.product_type_l5'
 };
 
 export const googleAdsFields: Dictionary = {

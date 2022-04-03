@@ -7,16 +7,7 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {
-  googleAdsDemographicsFields,
-  googleAdsDemographicsFormat,
-  googleAdsDemographicsView,
-  googleAdsDimensions,
-  googleAdsFields,
-  googleAdsGeo,
-  googleAdsShoppingFields,
-  googleAdsSqlQueries
-} from './google.config';
+import {googleAdsDemographicsFields, googleAdsDemographicsFormat, googleAdsDemographicsView, googleAdsDimensions, googleAdsFields, googleAdsGeo, googleAdsShoppingFields, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -417,7 +408,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   rewriting(fields: string[]): string[] {
-    return fields.map((f: string) => (f in googleAdsDimensions) ? googleAdsDimensions[f] : (googleAdsDimensions['shipping'].indexOf(f) !== -1) ? 'segments.product_' + f : 'metrics.' + f);
+    return fields.map((f: string) => (f in googleAdsDimensions) ? googleAdsDimensions[f] : 'metrics.' + f);
   }
 
   // Priority by order in this dictionary
@@ -446,6 +437,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       labels.push(labelsResources[(label.split('/')[3])]);
     });
     return labels.join(', ');
+  }
+
+  buildCost(datum: any) {
+    if (datum.metrics && datum.metrics.costMicros) {
+      datum.metrics.cost = datum.metrics.costMicros / 1000000;
+      delete datum.metrics.costMicros;
+    }
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
@@ -511,10 +509,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          if (datum.metrics && datum.metrics.costMicros) {
-            datum.metrics.cost = datum.metrics.costMicros / 1000000;
-            delete datum.metrics.costMicros;
-          }
+          this.buildCost(datum); // if exist
 
           const d = datum.segments ? datum.segments.date ? datum.segments.date : datum.segments.month ? datum.segments.month : start : start; // month granularity handling #2485
           const fixed: any = {
@@ -718,16 +713,15 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          datum.metrics.cost = datum.metrics.costMicros / 1000000;
-          delete datum.metrics.costMicros;
+          this.buildCost(datum); // if exist
 
-          const d = (datum.segments && datum.segments.date) || null;
+          const date = (datum.segments && datum.segments.date) || start;
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
             keyword_id: datum.adGroupCriterion.resourceName.split('~')[1],
-            date: d, // null for live requests without date
-            month: toShortISO(d, 'month').replace('-', ''),
+            date: date,
+            month: toShortISO(date, 'month').replace('-', ''),
             keyword_matchType: datum.adGroupCriterion.keyword.matchType,
             keyword: datum.adGroupCriterion.keyword.text,
             approvalStatus: datum.adGroupCriterion.approvalStatus,
@@ -754,15 +748,14 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          datum.metrics.cost = datum.metrics.costMicros / 1000000;
-          delete datum.metrics.costMicros;
+          this.buildCost(datum); // if exist
 
-          const d = (datum.segments && datum.segments.date) || null; // null for live requests without date
+          const date = (datum.segments && datum.segments.date) || start;
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
-            date: d,
-            month: d ? toShortISO(d, 'month').replace('-', '') : null,
+            date: date,
+            month: toShortISO(date, 'month').replace('-', ''),
             status: datum.searchTermView.status,
             search_term: datum.searchTermView.searchTerm,
             search_term_match_type: datum.segments.searchTermMatchType,
@@ -797,10 +790,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          if (datum.metrics.costMicros) {
-            datum.metrics.cost = datum.metrics.costMicros / 1000000;
-            delete datum.metrics.costMicros;
-          }
+          this.buildCost(datum); // if exist
 
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
@@ -836,10 +826,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          if (datum.metrics.costMicros) {
-            datum.metrics.cost = datum.metrics.costMicros / 1000000;
-            delete datum.metrics.costMicros;
-          }
+          this.buildCost(datum); // if exist
 
           const criterionId = datum[googleAdsDemographicsView[config.type]].resourceName.split('~')[1];
           const criterionName = googleAdsDemographicsFormat[config.type][criterionId];
@@ -866,14 +853,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
-          if (datum.metrics && datum.metrics.costMicros) {
-            datum.metrics.cost = datum.metrics.costMicros / 1000000;
-            delete datum.metrics.costMicros;
-          }
+          this.buildCost(datum); // if exist
 
-          let d = start, countryId;
+          let date = start;
+          let countryId;
           if (datum.segments) {
-            d = datum.segments.date || start;
+            date = datum.segments.date || start;
             delete datum.segments.date;
             if (datum.segments.productCountry) {
               countryId = datum.segments.productCountry.split('/')[1];
@@ -884,8 +869,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,
-            date: d,
-            month: toShortISO(d, 'month').replace('-', ''),
+            date: date,
+            month: toShortISO(date, 'month').replace('-', ''),
             country_id: countryId
           };
 

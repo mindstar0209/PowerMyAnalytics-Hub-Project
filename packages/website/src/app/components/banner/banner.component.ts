@@ -4,7 +4,7 @@ import {combineLatest, Observable} from 'rxjs';
 import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {AccountTokenExpiredNotificationModel, NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
@@ -39,6 +39,7 @@ export class BannerComponent extends BaseComponent implements OnInit {
 
   constructor(private store: Store,
               private router: Router,
+              private route: ActivatedRoute,
               private transloco: TranslocoService,
               private dialog: MatDialog) {
     super();
@@ -103,7 +104,11 @@ export class BannerComponent extends BaseComponent implements OnInit {
           const notificationPrompt = this.bannerNotifications.find(n => n.type === NotificationType.AccountTokenExpired);
           if (notificationPrompt && !this.didPromptAccountDisconnected) {
             this.didPromptAccountDisconnected = true;
-            this.promptAccountDisconnected(notificationPrompt);
+
+            // Don't prompt when logging into sheets
+            if (!this.route.snapshot.queryParams.sheets) {
+              this.promptAccountDisconnected(notificationPrompt);
+            }
           }
         }
       })

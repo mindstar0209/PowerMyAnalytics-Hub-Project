@@ -74,10 +74,11 @@ class OAuth {
         const authorized = this.getOAuthService().handleCallback(request);
         if (authorized) {
             //return HtmlService.createHtmlOutput('Success! You can close this tab.' + autoClose);
-            // TESTING: http://localhost:4200/organizations?sheets=1 
+            // TESTING: http://localhost:4200/organizations?sheets=1
+            // PRODUCTION: https://hub.powermyanalytics.com/organizations?sheets=1
             return HtmlService.createHtmlOutput(
                 '<html>' +
-                '<head><meta http-equiv="refresh" content="1;url=https://hub.powermyanalytics.com/organizations?sheets=1" /><title>Login successful</title></head>' +
+                '<head><meta http-equiv="refresh" content="0;url=https://hub.powermyanalytics.com/organizations?sheets=1" /><title>Login successful</title></head>' +
                 '<body>Login successful</body>' +
                 '</html>');
         }
@@ -1286,5 +1287,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '154'; // PRODUCTION: Change to the next deployed version of apps script
+    return '156'; // PRODUCTION: Change to the next deployed version of apps script
 }

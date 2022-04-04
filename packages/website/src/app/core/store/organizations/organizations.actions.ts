@@ -208,7 +208,7 @@ export class RemoveSQLDatabase {
 export class SetIntegrationStatus {
   static readonly type = '[Organizations] Set Integration Status';
 
-  constructor(public type: OrganizationBillingStatus, public status: string) {
+  constructor(public type: OrganizationBillingStatus, public status: string, public isStartIntegration: boolean) {
   }
 }
 

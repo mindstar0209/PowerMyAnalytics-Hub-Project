@@ -64,6 +64,7 @@ const adGroupsDimensionsJoin = {
 };
 
 const adsDimensionsJoin = {
+  canUseQuery: true,
   keys: ['ad_id'],
   extra: {
     ad_groups_dimensions: adGroupsDimensionsJoin,

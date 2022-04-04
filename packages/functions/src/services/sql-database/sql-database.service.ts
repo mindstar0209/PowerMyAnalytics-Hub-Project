@@ -35,10 +35,14 @@ export class SQLDatabaseService {
       multipleStatements: true
     });
 
-    // End connections on process exit. Not clear if necessary, but keep for good sake.
-    process.on('exit', () => this.db.end());
+    this.manageOpenConnections();
+
 
     this.database = config.database;
+  }
+
+  private manageOpenConnections() {
+    process.on('exit', () => this.db.end());
   }
 
   static async fromOrganizationSQL(orgConfig: OrganizationDocumentSQLDatabase, organizationId: string, failOk = false) {
@@ -107,7 +111,7 @@ export class SQLDatabaseService {
           return col + ' IN ("' + obj[k].join('","') + '")';
         }
 
-        const val =  obj[k] instanceof Date ? obj[k].toISOString() : obj[k];
+        const val = obj[k] instanceof Date ? obj[k].toISOString() : obj[k];
         const mainWhere = col + '=' + (typeof val === 'string' ? '"' + val + '"' : val);
 
         if (!obj[k]) {

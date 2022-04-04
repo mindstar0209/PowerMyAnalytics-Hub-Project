@@ -37,6 +37,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   tablesJoin = {
     orders: {
       orders_dimensions: {
+        canUseQuery: true,
         keys: ['order_id', 'siteId'],
         extra: {
           customers: {

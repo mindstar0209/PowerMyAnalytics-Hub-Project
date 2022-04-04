@@ -550,7 +550,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           budget: datum.campaignBudget ? (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000 : null,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
           targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null,
-          labels: datum.campaign.labels ? this.buildLabels(datum.campaign.labels, labelsResources) : null
+          campaignLabels: datum.campaign.labels ? this.buildLabels(datum.campaign.labels, labelsResources) : null
         }));
         return new DataResponse(report, req.extras);
 
@@ -565,7 +565,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           adRotationMode: datum.adGroup.adRotationMode,
           adgroup_status: datum.adGroup.status,
           adgroup_type: datum.adGroup.type,
-          labels: datum.adGroup.labels ? this.buildLabels(datum.adGroup.labels, labelsResources) : null
+          adGroupLabels: datum.adGroup.labels ? this.buildLabels(datum.adGroup.labels, labelsResources) : null
         }));
 
         return new DataResponse(report, req.extras);
@@ -596,7 +596,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             adStrength: datum.adGroupAd.adStrength,
             finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
             displayUrl: datum.adGroupAd.ad.displayUrl,
-            labels: datum.adGroupAd.labels ? this.buildLabels(datum.adGroupAd.labels, labelsResources) : null
+            adLabels: datum.adGroupAd.labels ? this.buildLabels(datum.adGroupAd.labels, labelsResources) : null
           };
 
           this.utmUpdate(adData, adData.finalUrl);

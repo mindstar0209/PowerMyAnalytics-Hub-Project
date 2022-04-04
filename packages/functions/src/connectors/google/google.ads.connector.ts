@@ -856,15 +856,16 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           this.buildCost(datum);
 
           let date = start;
-          if (datum.segments.date) {
-            date = datum.segments.date;
-            delete datum.segments.date;
-          }
-
           let countryId;
-          if (datum.segments.productCountry) {
-            countryId = datum.segments.productCountry.split('/')[1];
-            delete datum.segments.productCountry;
+          if (datum.segments) {
+            if (datum.segments.date) {
+              date = datum.segments.date;
+              delete datum.segments.date;
+            }
+            if (datum.segments.productCountry) {
+              countryId = datum.segments.productCountry.split('/')[1];
+              delete datum.segments.productCountry;
+            }
           }
 
           const fixed: any = {

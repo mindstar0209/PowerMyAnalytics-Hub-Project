@@ -125,7 +125,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     templateId: 'ce06c8cd-d0db-4ebe-bb21-5943885aab3b' // owner: dev1@powermyanalytics.com
   };
 
-  reportTypes: AmazonAdsType[] = AmazonAdsSpAndSbTypes.concat(AmazonAdsSpTypes).concat(AmazonAdsSbTypes);
+  reportTypes: AmazonAdsType[] = AmazonAdsSpAndSbTypes.concat(AmazonAdsSpTypes,AmazonAdsSbTypes);
 
   constructor() {
     super('amazon', new AmazonAdsOAuthProvider());

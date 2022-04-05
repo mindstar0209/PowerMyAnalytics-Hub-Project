@@ -65,7 +65,7 @@ const adgroupsDimensionsJoin = {
 export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAdsOAuthProvider, AmazonAdsReportDataConfig> {
   configMainKey = 'profile_id';
 
-  dateRangeInvariant = new Set<AmazonAdsType>(['campaigns']);
+  dateRangeInvariant = new Set<AmazonAdsType>(['campaigns', "adGroups"]);
   dateRangeSensitive = {
     performance_campaigns: 1, // date range must be one day
     performance_adGroups: 1,

@@ -153,7 +153,7 @@ export class CleanupCron {
     const commands = [];
     for (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
-      const isFirebaseLongQuery = !isAsleepLong && Number(connection.Time) > 180;
+      const isFirebaseLongQuery = !isAsleepLong && connection.User == 'firebase' && Number(connection.Time) > 600;
       if (isFirebaseLongQuery) {
         await emailsService.sendFreeFormEmail(
           'amit.moryossef@powermyanalytics.com',
@@ -180,6 +180,10 @@ export class CleanupCron {
         .onRun(() => this.deleteTasksFiles()),
       deleteBrokenUsers: functions.runWith(opts).pubsub.schedule('0 0 * * *').timeZone('Europe/London')
         .onRun(() => this.deleteBrokenUsers()),
+      deleteOldOrganizations: functions.runWith(opts).pubsub.schedule('0 23 * * *').timeZone('Europe/London')
+        .onRun(() => this.deleteUnattachedAccounts()),
+      deleteUnattachedAccounts: functions.runWith(opts).pubsub.schedule('30 23 * * *').timeZone('Europe/London')
+        .onRun(() => this.deleteUnattachedAccounts()),
       killSleepingDatabaseConnections: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London')
         .onRun(() => this.killSleepingDatabaseConnections()),
     };

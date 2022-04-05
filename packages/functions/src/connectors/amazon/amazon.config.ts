@@ -1,6 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {AmazonAdsCampaignType} from './amazon.connector';
+import {AmazonAdsCampaignType, AmazonAdsType} from './amazon.connector';
 
 export interface AmazonAdsAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: {
@@ -58,4 +58,13 @@ export const amazonAdsMetrics: TypedDictionary<AmazonAdsCampaignType, string[]> 
   'sp': ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d', 'attributedConversions14dSameSKU', 'attributedConversions1d', 'attributedConversions1dSameSKU', 'attributedConversions30d', 'attributedConversions30dSameSKU', 'attributedConversions7d', 'attributedConversions7dSameSKU', 'attributedSales14d', 'attributedSales14dSameSKU', 'attributedSales1d', 'attributedSales1dSameSKU', 'attributedSales30d', 'attributedSales30dSameSKU', 'attributedSales7d', 'attributedSales7dSameSKU', 'attributedUnitsOrdered14d', 'attributedUnitsOrdered14dSameSKU', 'attributedUnitsOrdered1d', 'attributedUnitsOrdered1dSameSKU', 'attributedUnitsOrdered30d', 'attributedUnitsOrdered30dSameSKU', 'attributedUnitsOrdered7d', 'attributedUnitsOrdered7dSameSKU'],
   'sb': ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d', 'attributedConversions14dSameSKU', 'attributedDetailPageViewsClicks14d', 'attributedOrderRateNewToBrand14d', 'attributedOrdersNewToBrand14d', 'attributedOrdersNewToBrandPercentage14d', 'attributedSales14d', 'attributedSales14dSameSKU', 'attributedSalesNewToBrand14d', 'attributedSalesNewToBrandPercentage14d', 'attributedUnitsOrderedNewToBrand14d', 'attributedUnitsOrderedNewToBrandPercentage14d', 'unitsSold14d', 'dpv14d'],
   'sd': ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d', 'attributedConversions14dSameSKU', 'attributedConversions1d', 'attributedConversions1dSameSKU', 'attributedConversions30d', 'attributedConversions30dSameSKU', 'attributedConversions7d', 'attributedConversions7dSameSKU', 'attributedDetailPageView14d', 'attributedOrdersNewToBrand14d', 'attributedSales14d', 'attributedSales14dSameSKU', 'attributedSales1d', 'attributedSales1dSameSKU', 'attributedSales30d', 'attributedSales30dSameSKU', 'attributedSales7d', 'attributedSales7dSameSKU', 'attributedSalesNewToBrand14d', 'attributedUnitsOrdered14d', 'attributedUnitsOrdered1d', 'attributedUnitsOrdered30d', 'attributedUnitsOrdered7d', 'attributedUnitsOrderedNewToBrand14d', 'viewAttributedConversions14d', 'viewAttributedDetailPageView14d', 'viewAttributedSales14d', 'viewAttributedUnitsOrdered14d', 'viewImpressions'],
+};
+
+export const amazonAdsReportAdditionalMetrics: TypedDictionary<AmazonAdsType, string[]> = {
+  'performance_adGroups': ['adGroupId'],
+  'performance_keywords': ['adGroupId', 'keywordId', 'keywordText', 'matchType'],
+  'performance_productAds': ['adGroupId', 'asin', 'sku'],
+  'performance_ads': ['adGroupId', 'vctr', 'video5SecondViewRate', 'video5SecondViews', 'videoCompleteViews', 'videoFirstQuartileViews', 'videoMidpointViews', 'videoThirdQuartileViews', 'videoUnmutes', 'viewableImpressions', 'vtr'],
+  'performance_asins': ['campaignId', 'adGroupId', 'asin', 'otherAsin', 'keywordId', 'keywordText', 'matchType', 'attributedSales14dOtherSKU', 'attributedSales1dOtherSKU', 'attributedSales30dOtherSKU', 'attributedSales7dOtherSKU', 'attributedUnitsOrdered14d', 'attributedUnitsOrdered14dOtherSKU', 'attributedUnitsOrdered1d', 'attributedUnitsOrdered1dOtherSKU', 'attributedUnitsOrdered30d', 'attributedUnitsOrdered30dOtherSKU', 'attributedUnitsOrdered7d', 'attributedUnitsOrdered7dOtherSKU'],
+  'performance_targets': ['adGroupId', 'targetId', 'targetingExpression', 'targetingText', 'targetingType'],
 };

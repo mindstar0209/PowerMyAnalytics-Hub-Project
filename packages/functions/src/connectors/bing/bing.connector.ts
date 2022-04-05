@@ -1,5 +1,5 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, bingRequestOptions, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
+import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, bingRequestOptions, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables, utmDefault, utmFields, utmMapping} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -8,13 +8,14 @@ import {Token} from 'simple-oauth2';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
-import {accountsService} from '../../services';
 import {dayTime} from '../../../../shared/utils/date/date';
+import {accountsService} from '../../services';
+import * as express from 'express';
 
 export type BingType =
   'account'
@@ -45,7 +46,9 @@ export interface BingSubAccount {
   Id: string;
   Name: string;
   Number: string;
-  AccountLifeCycleStatus: 'Active' | string
+  AccountLifeCycleStatus: 'Active' | string;
+  timezone: string;
+  autoTagType: 'Inactive' | 'Preserve' | 'Replace'
 }
 
 const campaignsDimensionsJoin = {
@@ -185,6 +188,21 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     this.init();
   }
 
+  async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    // Create a dictionary
+    const schemaDict: Dictionary<SchemaItem> = {};
+    schema.forEach(item => schemaDict[item.name] = item);
+
+    // add UTM dependencies - for fixing UTM variables in formatReportData #2674
+    Object.entries(utmMapping).forEach(([key, value]) => {
+      schemaDict[key].dependencies = [value, this.configMainKey];
+    });
+
+    return Object.values(schemaDict);
+  }
+
   async getAccounts(token: Token): Promise<BingSubAccount[]> {
     console.info('getAccounts', token.access_token);
 
@@ -213,15 +231,25 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
       throw new Error('Could not get Bing config');
     }
-    return result[0].AccountsInfo.AccountInfo;
+
+    const accounts = result[0].AccountsInfo.AccountInfo.filter((a: BingSubAccount) => Boolean(a.Id)); // Some accounts have no ID
+
+    return await Promise.all(accounts.map(async (a: BingSubAccount) => {
+      const res = await client.GetAccountAsync({AccountId: a.Id}, bingRequestOptions);
+      const account = res[0].Account;
+
+      a.timezone = account.TimeZone;
+      a.autoTagType = account.AutoTagType;
+
+      return a;
+    }));
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    let activeAccounts: BingSubAccount[] = account.activeAccounts || [];
+    const activeAccounts: BingSubAccount[] = account.activeAccounts || [];
     try {
       const accounts = await this.getAccounts(account.token);
-      activeAccounts = accounts.filter(a => Boolean(a.Id)); // Some accounts have no ID
-      await accountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+      await accountsService.update(this.provider.id(account), {activeAccounts: accounts});
     } catch (e) {
       if (!account.activeAccounts) {
         throw e;
@@ -540,8 +568,52 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     }
   }
 
-  async formatReportData(data: Dictionary[]) {
-    return data.map(datum => this.attachUtmParameters(datum));
+  async formatReportData(data: Dictionary[], account?: BingAccount, config?: any) {
+    let formatted = data;
+    if (subsetFields(utmFields, config.fields).length) { // if report UTM's
+      // Build Auto Tagging Dictionary (in the sub-account level)
+      const autoTagByAccount: Dictionary = {};
+      if (account) {
+        config[this.configMainKey].forEach((a: string) => {
+          const subAccount = (account.activeAccounts || []).find(sub => sub.Id === a);
+          if (subAccount) {
+            autoTagByAccount[a] = subAccount.autoTagType;
+          }
+        });
+      }
+
+      formatted = data.map(datum => {
+        const autoTagType = autoTagByAccount[String(datum[this.configMainKey])];
+        switch (autoTagType) {
+          case 'Replace':
+            // Microsoft Advertising will automatically append the supported UTM tracking codes, and replace any of the existing and supported UTM tracking codes that you added to your ad or keyword's final URL.
+            Object.entries(utmDefault).forEach(([key, value]) => {
+              datum[key] = value;
+            });
+            Object.entries(utmMapping).forEach(([key, value]) => {
+              datum[key] = datum[value];
+            });
+
+            return datum;
+          case 'Preserve':
+            // Microsoft Advertising will automatically append the supported UTM tracking codes, and preserve any existing UTM tracking codes that you added to your ad or keyword's final URL.
+            const tmp = this.attachUtmParameters(datum);
+
+            Object.entries(utmDefault).forEach(([key, value]) => {
+              tmp[key] = datum[key] || value;
+            });
+            Object.entries(utmMapping).forEach(([key, value]) => {
+              tmp[key] = datum[key] || datum[value];
+            });
+
+            return tmp;
+          default:
+            return this.attachUtmParameters(datum);
+        }
+      });
+    }
+
+    return formatted;
   }
 
   async augmentReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {

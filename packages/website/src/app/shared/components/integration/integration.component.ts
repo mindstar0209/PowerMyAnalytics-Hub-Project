@@ -54,6 +54,7 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
         this.integrationStatus = 'none';
         this.integrationEnabled = false;
         this.integrationMessage = '';
+        this.integrationMessagePricing = false;
 
         if (organization.integrations && organization.integrations[this.type]) {
           // Integration exists
@@ -67,9 +68,10 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
           this.trialDaysRemaining = Math.ceil((this.trialEndDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
           this.isTrialPeriod = new Date().getTime() < this.trialEndDate.getTime();
         } else {
-          // Integration does not exist because a report was not created yet in the spreadsheet addon
+          // Integration does not exist
           this.integrationMessage = this.transloco.translate(this.translationPath + '.trialStart', {days: this.trialDays});
           this.integrationMessagePricing = true;
+          this.isTrialPeriod = true;
         }
 
         // Set slide toggle state
@@ -106,6 +108,7 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
     let messageConfirm;
     let messageNotify;
     let messageBilling;
+    let isStartIntegration = false;
 
     if (this.integrationStatus === 'trial' || this.integrationStatus === 'live') {
       // Disabling integration
@@ -121,9 +124,16 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
         statusNew = 'trial';
       }
 
-      messageConfirm = this.transloco.translate(this.translationPath + '.actionResumeConfirm', {integrationType: integrationTypeLabel});
-      messageBilling = this.transloco.translate(this.translationPath + '.actionResumeBilling', {integrationType: integrationTypeLabel});
-      messageNotify = this.transloco.translate(this.translationPath + '.actionResumed', {integrationType: integrationTypeLabel});
+      if (this.integrationStatus === 'none') {
+        isStartIntegration = true;
+        messageConfirm = this.transloco.translate(this.translationPath + '.actionStartConfirm', {integrationType: integrationTypeLabel});
+        messageBilling = this.transloco.translate(this.translationPath + '.actionStartBilling', {integrationType: integrationTypeLabel});
+        messageNotify = this.transloco.translate(this.translationPath + '.actionStarted', {integrationType: integrationTypeLabel});
+      } else {
+        messageConfirm = this.transloco.translate(this.translationPath + '.actionResumeConfirm', {integrationType: integrationTypeLabel});
+        messageBilling = this.transloco.translate(this.translationPath + '.actionResumeBilling', {integrationType: integrationTypeLabel});
+        messageNotify = this.transloco.translate(this.translationPath + '.actionResumed', {integrationType: integrationTypeLabel});
+      }
     }
 
     // console.log('Trial end date, status new:', this.trialEndDate, statusNew);
@@ -144,7 +154,7 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
       }),
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new SetIntegrationStatus(this.type as OrganizationBillingStatus, statusNew))),
+      switchMap(() => this.store.dispatch(new SetIntegrationStatus(this.type as OrganizationBillingStatus, statusNew, isStartIntegration))),
       tap(() => {
         this.integrationEnabled = statusNew === 'trial' || statusNew === 'live';
 

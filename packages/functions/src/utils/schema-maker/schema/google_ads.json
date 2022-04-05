@@ -127,7 +127,9 @@
       "insights",
       "keywords",
       "search",
-      "geo"
+      "geo",
+      "shopping"
+
     ],
     "label": "Avg. CPC",
     "description": "Average cost-per-click is the amount you've paid for your ad divided by its total clicks.",
@@ -348,7 +350,8 @@
       "insights",
       "keywords",
       "search",
-      "geo"
+      "geo",
+      "shopping"
     ],
     "label": "Cost/conv.",
     "description": "The average cost of a conversion. It's your cost divided by the number in the Conversions",
@@ -365,7 +368,8 @@
       "insights",
       "keywords",
       "search",
-      "geo"
+      "geo",
+      "shopping"
     ],
     "label": "Cost/all conv.",
     "description": "Shows the average cost of a conversion in All conversions. It's your total cost divided by All conversions.",

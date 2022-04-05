@@ -684,11 +684,11 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(SetIntegrationStatus)
-  async setIntegrationStatus({getState, dispatch}: StateContext<OrganizationsStateModel>, {type, status}) {
+  async setIntegrationStatus({getState, dispatch}: StateContext<OrganizationsStateModel>, {type, status, isStartIntegration}) {
     const {selectedId} = getState();
 
     try {
-      await this.service.setIntegrationStatus(selectedId, type, status);
+      await this.service.setIntegrationStatus(selectedId, type, status, isStartIntegration);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

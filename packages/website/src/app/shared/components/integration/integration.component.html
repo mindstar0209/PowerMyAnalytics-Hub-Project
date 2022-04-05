@@ -2,9 +2,7 @@
   <!-- Things to show in the page title area -->
   <div *ngIf="layout == 'title'" class="flex-row-start flex-row-align-center">
     <!-- Enable/disable integration -->
-    <mat-slide-toggle color="primary"
-                      (change)="integrationSetStatusSlider($event)"
-                      [disabled]="integrationStatus == 'none'"></mat-slide-toggle>
+    <mat-slide-toggle color="primary" (change)="integrationSetStatusSlider($event)"></mat-slide-toggle>
 
     <div class="integration-message color-info">
       {{ 'organizations.organization.billing.status.integration.' + integrationStatus | transloco }}

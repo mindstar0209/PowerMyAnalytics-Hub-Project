@@ -2,7 +2,9 @@
   {
     "name": "attributedOrdersNewToBrandPercentage14d",
     "tables": [
-      "performance_campaigns"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads"
     ],
     "label": "attributedOrdersNewToBrandPercentage14d",
     "description": "The percentage of total orders that are new-to-brand orders.",
@@ -17,7 +19,9 @@
   {
     "name": "attributedOrderRateNewToBrand14d",
     "tables": [
-      "performance_campaigns"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads"
     ],
     "label": "attributedOrderRateNewToBrand14d",
     "description": "The number of new-to-brand orders relative to the number of clicks. New-to-brand order rate = new-to-brand orders / clicks.",
@@ -32,7 +36,9 @@
   {
     "name": "attributedUnitsOrderedNewToBrandPercentage14d",
     "tables": [
-      "performance_campaigns"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads"
     ],
     "label": "attributedUnitsOrderedNewToBrandPercentage14d",
     "description": "Percentage of total attributed units ordered within 14 days of an ad click that are part of a new-to-brand purchase.",

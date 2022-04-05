@@ -14,7 +14,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 import {dayTime} from '../../../../shared/utils/date/date';
-import {accountsService} from "../../services";
+import {accountsService} from '../../services';
 
 export type BingType =
   'account'
@@ -230,7 +230,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    let activeAccounts: BingSubAccount[] = account.activeAccounts || [];
+    const activeAccounts: BingSubAccount[] = account.activeAccounts || [];
     try {
       const accounts = await this.getAccounts(account.token);
       await accountsService.update(this.provider.id(account), {activeAccounts: accounts});

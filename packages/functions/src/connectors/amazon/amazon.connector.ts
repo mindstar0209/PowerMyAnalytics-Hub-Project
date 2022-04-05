@@ -327,12 +327,11 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
         }
 
         const body: Dictionary = {};
-        let recordType = config.type.split('_')[1];
         const additionalMetrics = amazonAdsReportAdditionalMetrics[config.type] || [];
         let metrics: string[] = (amazonAdsMetrics[config.campaignType] as string[]).concat(additionalMetrics);
         switch (config.type) {
           case 'performance_ads':
-              body['creativeType'] = 'all';
+            body['creativeType'] = 'all';
             break;
           case 'performance_keywords':
             body['segment'] = 'query';
@@ -351,6 +350,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
         version = config.campaignType === 'sd' ? '' : 'v2/';
         type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
+        const recordType = config.type.split('_')[1];
         req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`, 'POST', {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
           'Amazon-Advertising-API-Scope': config.profile_id,

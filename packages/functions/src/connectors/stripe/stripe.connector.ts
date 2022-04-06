@@ -22,9 +22,11 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   tablesJoin = {
     charges: {
       transactions: {
+        isUnique: true,
         keys: ['charge_id']
       },
       customers: {
+        isUnique: true,
         keys: ['customer_id']
       }
     }

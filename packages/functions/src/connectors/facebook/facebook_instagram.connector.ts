@@ -47,11 +47,13 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   tablesJoin = {
     account_daily: {
       account_followers_daily: {
+        isUnique: true,
         keys: ['page_id', 'date']
       }
     },
     media: {
       media_insights: {
+        isUnique: true,
         keys: ['media_id']
       }
     }

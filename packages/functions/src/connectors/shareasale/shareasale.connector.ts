@@ -14,7 +14,6 @@ export interface ShareASaleReportDataConfig extends ReportDataConfig {
 }
 
 export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareASaleOAuthProvider, ShareASaleReportDataConfig> {
-
   lifetimeReporting: any = {
     balance: ['date', [this.mainKey]]
   };

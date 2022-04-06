@@ -51,20 +51,25 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   tablesJoin = {
     orders: {
       orders_dimensions: {
+        isUnique: true,
         keys: ['order_id'],
       }
     },
     line_items: {
       orders_dimensions: {
+        isUnique: true,
         keys: ['order_id'],
       },
       inventory: {
+        isUnique: true,
         keys: ['product_id']
       },
       inventory_variations: {
+        isUnique: true,
         keys: ['product_id', 'sku'],
         extra: {
           inventory: {
+            isUnique: true,
             keys: ['product_id']
           }
         }
@@ -72,6 +77,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     },
     inventory_variations: {
       inventory: {
+        isUnique: true,
         keys: ['product_id']
       }
     }

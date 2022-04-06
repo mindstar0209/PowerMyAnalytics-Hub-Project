@@ -38,9 +38,11 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     orders: {
       orders_dimensions: {
         canUseQuery: true,
+        isUnique: true,
         keys: ['order_id', 'siteId'],
         extra: {
           customers: {
+            isUnique: true,
             keys: ['customer_id', 'siteId']
           }
         }
@@ -48,19 +50,23 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     },
     orders_dimensions: {
       customers: {
+        isUnique: true,
         keys: ['customer_id', 'siteId'],
       }
     },
     line_items: {
       orders_dimensions: {
+        isUnique: true,
         keys: ['order_id', 'siteId'],
         extra: {
           customers: {
+            isUnique: true,
             keys: ['customer_id', 'siteId']
           }
         }
       },
       inventory: {
+        isUnique: true,
         keys: ['product_id', 'siteId']
       }
     }

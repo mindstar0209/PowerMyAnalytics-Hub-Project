@@ -35,11 +35,13 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
   tablesJoin = {
     summary_campaigns: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     top_content: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     }

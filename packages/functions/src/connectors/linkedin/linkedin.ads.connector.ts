@@ -77,10 +77,12 @@ export interface LinkedInAdsSubAccount {
 }
 
 const campaigngroupsDimensionsJoin = {
+  isUnique: true,
   keys: ['campaigngroup_urn'],
 };
 
 const campaignsDimensionsJoin = {
+  isUnique: true,
   keys: ['campaign_urn'],
   extra: {
     campaigngroups_dimensions: campaigngroupsDimensionsJoin
@@ -88,30 +90,37 @@ const campaignsDimensionsJoin = {
 };
 
 const creativesDimensionsJoin = {
+  isUnique: true,
   keys: ['creative_urn']
 };
 
 const conversionsDimensionsJoin = {
+  isUnique: true,
   keys: ['conversion_urn']
 };
 
 const geoResolver = {
+  isUnique: true,
   keys: ['geo_id']
 };
 
 const functionsJoin = {
+  isUnique: true,
   keys: ['member_job_function_id']
 };
 
 const industriesJoin = {
+  isUnique: true,
   keys: ['member_industry_id']
 };
 
 const senioritiesJoin = {
+  isUnique: true,
   keys: ['member_seniority_id']
 };
 
 const titlesJoin = {
+  isUnique: true,
   keys: ['member_job_title_id']
 };
 

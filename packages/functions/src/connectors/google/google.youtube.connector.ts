@@ -43,6 +43,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   tablesJoin = {
     insights: {
       videos: {
+        isUnique: true,
         keys: ['video']
       }
     }

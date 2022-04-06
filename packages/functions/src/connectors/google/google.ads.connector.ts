@@ -49,14 +49,17 @@ export interface GoogleAdsSubAccount {
 }
 
 const campaignsDimensionsJoin = {
+  isUnique: true,
   keys: ['campaign_id'],
 };
 
 const assetJoin = {
+  isUnique: true,
   keys: ['asset_id'],
 };
 
 const adGroupsDimensionsJoin = {
+  isUnique: true,
   keys: ['ad_group_id'],
   extra: {
     campaigns_dimensions: campaignsDimensionsJoin
@@ -65,6 +68,7 @@ const adGroupsDimensionsJoin = {
 
 const adsDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['ad_id'],
   extra: {
     ad_groups_dimensions: adGroupsDimensionsJoin,
@@ -73,18 +77,22 @@ const adsDimensionsJoin = {
 };
 
 const geoCountryJoin = {
+  isUnique: true,
   keys: ['country_id'],
 };
 
 const geoRegionJoin = {
+  isUnique: true,
   keys: ['region_id'],
 };
 
 const geoCityJoin = {
+  isUnique: true,
   keys: ['city_id'],
 };
 
 const geoPostalCodeJoin = {
+  isUnique: true,
   keys: ['postal_code_id'],
 };
 

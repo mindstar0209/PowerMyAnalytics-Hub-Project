@@ -59,6 +59,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   tablesJoin = {
     campaigns: {
       campaigns_dimensions: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     }

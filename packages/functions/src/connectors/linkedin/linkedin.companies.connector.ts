@@ -60,11 +60,13 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   tablesJoin = {
     posts: {
       lifetime_video: {
+        isUnique: true,
         keys: ['ugc_urn']
       }
     },
     video: {
       posts: {
+        isUnique: true,
         keys: ['ugc_urn']
       }
     }

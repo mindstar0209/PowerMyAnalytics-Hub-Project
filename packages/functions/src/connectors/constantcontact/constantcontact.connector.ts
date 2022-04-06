@@ -24,6 +24,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   tablesJoin = {
     campaigns: {
       campaigns_dimensions: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     }

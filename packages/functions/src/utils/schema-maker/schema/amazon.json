@@ -49,5 +49,50 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "vtr",
+    "tables": [
+      "performance_ads"
+    ],
+    "label": "vtr",
+    "description": "View-through rate (vtr). Views divided by impressions.",
+    "dataType": "NUMBER",
+    "formula": "SUM(viewableImpressions)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "vctr",
+    "tables": [
+      "performance_ads"
+    ],
+    "label": "vctr",
+    "description": "Click-through rate for views (clicks divided by views).",
+    "dataType": "NUMBER",
+    "formula": "SUM(clicks)/SUM(viewableImpressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "video5SecondViewRate",
+    "tables": [
+      "performance_ads"
+    ],
+    "label": "video5SecondViewRate",
+    "description": "The percentage of impressions where the customer watched the complete video or 5 seconds of the video (whichever is shorter).",
+    "dataType": "NUMBER",
+    "formula": "SUM(video5SecondViews)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

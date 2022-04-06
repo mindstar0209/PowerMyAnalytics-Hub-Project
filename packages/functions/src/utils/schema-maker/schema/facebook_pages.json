@@ -104,6 +104,21 @@
     }
   },
   {
+    "name": "post_engagements_total_include_clicks_lifetime",
+    "tables": [
+      "posts"
+    ],
+    "label": "Post Engagements Total (Include Clicks)",
+    "description": "Total engagements of a post (include clicks).",
+    "formula": "post_engagements_total_lifetime + post_clicks_lifetime",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
     "name": "on_post_engagements_total_lifetime",
     "tables": [
       "posts"
@@ -131,6 +146,21 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "post_engagement_rate",
+    "tables": [
+      "posts"
+    ],
+    "label": "Post Engagement Rate",
+    "description": "Total post total engagement divided by post reach.",
+    "dataType": "NUMBER",
+    "formula": "SUM(post_engagements_total_include_clicks_lifetime)/SUM(page_posts_impressions_unique_day)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
     }
   },
   {

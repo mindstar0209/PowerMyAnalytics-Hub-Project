@@ -153,15 +153,21 @@ export class CleanupCron {
     const commands = [];
     for (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
-      const isFirebaseLongQuery = !isAsleepLong && connection.User == 'firebase' && Number(connection.Time) > 600;
+      const isFirebaseLongQuery = !isAsleepLong && connection.User == 'firebase' && Number(connection.Time) > 50;
       if (isFirebaseLongQuery) {
         await emailsService.sendFreeFormEmail(
           'amit.moryossef@powermyanalytics.com',
           'Query running for long',
           JSON.stringify(connection)
         );
+
+        try {
+          await sql.query(`KILL ${connection.Id}`);
+        } catch (e) {
+          console.log('Failed to kill');
+        }
       }
-      if (isAsleepLong || isFirebaseLongQuery) {
+      if (isAsleepLong) {
         commands.push(`KILL ${connection.Id}`);
       }
     }

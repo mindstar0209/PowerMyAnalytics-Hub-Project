@@ -76,25 +76,31 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   tablesJoin = {
     campaign_insights: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     insights: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       },
       adsets: {
+        isUnique: true,
         keys: ['adset_id'],
         extra: {
           campaigns: {
+            isUnique: true,
             keys: ['campaign_id']
           },
         }
       },
       ads: {
+        isUnique: true,
         keys: ['ad_id'],
         extra: {
           creatives: {
+            isUnique: true,
             keys: ['creative_id'],
             extra: {
               images: {
@@ -103,9 +109,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             }
           },
           adsets: {
+            isUnique: true,
             keys: ['adset_id'],
             extra: {
               campaigns: {
+                isUnique: true,
                 keys: ['campaign_id']
               }
             }
@@ -115,22 +123,27 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     },
     adsets: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     ads: {
       creatives: {
+        isUnique: true,
         keys: ['creative_id'],
         extra: {
           images: {
+            isUnique: true,
             keys: ['image_hash']
           },
         }
       },
       adsets: {
+        isUnique: true,
         keys: ['adset_id'],
         extra: {
           campaigns: {
+            isUnique: true,
             keys: ['campaign_id']
           }
         }
@@ -138,12 +151,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     },
     creatives: {
       images: {
+        isUnique: true,
         keys: ['image_hash']
       },
       ads: {
+        isUnique: true,
         keys: ['creative_id'],
         extra: {
           adsets: {
+            isUnique: true,
             keys: ['adset_id']
           }
         }

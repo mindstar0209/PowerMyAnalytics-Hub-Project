@@ -184,7 +184,7 @@ export class ReportQuery {
     const query = this.buildQuery(this.getMainDataQuery(columns));
     console.log('Getting main data', query);
 
-    return this.report.sql.query(query);
+    return this.report.sql.query(query, undefined, true, {timeout: 60000});
   }
 
   async getLiveData(columns: string[]): Promise<any[]> {
@@ -327,7 +327,7 @@ export class ReportQuery {
     const query = this.buildQuery(mainQuery);
     console.log('getJoinedCachedData', query);
 
-    return this.report.sql.query(query);
+    return this.report.sql.query(query, undefined, true, {timeout: 60000});
   }
 
 
@@ -369,24 +369,27 @@ export class ReportQuery {
 
         const isUniqueJoin = tablesJoin.isUnique ? '' : ` GROUP BY ${joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(',')}`;
 
-        const rows = await this.report.sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} ${isUniqueJoin}`);
+        const rows = await this.report.sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} ${isUniqueJoin}`, undefined, true, {timeout: 60000});
 
         rows.forEach(row => index[indexKey(row)] = row);
 
+        let missingData = false; // Track whether data includes a valid index without data to join
         data.forEach(d => {
           const joined = index[indexKey(d)];
           if (joined) {
             Object.keys(joined).forEach(k => d[k] = joined[k]);
           } else {
-            // console.log("missing", d.KeywordId, d.TimePeriod)
+            if (joinKeysNames.some(k => d[k])) {
+              missingData = true;
+            }
           }
         });
+        console.log('Join missing data', missingData);
       }));
     }
 
     return data;
   }
-
 
   getOtherTables(join?: ExtraTablesJoin) {
     let arr: string[] = [];

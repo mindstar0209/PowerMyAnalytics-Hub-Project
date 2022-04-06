@@ -10,7 +10,7 @@ import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {NotificationsService} from '../notifications/notifications.service';
 
-const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
+const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
 const SCIENTIFIC_NUMBER = /^-?[1-9](?:\.\d+)?[Ee][-+]?\d+$/g;
 
@@ -146,7 +146,7 @@ export class SQLDatabaseService {
           if (retryErrors.has(err.code)) {
             // Retry query, hope that lock has lifted
             console.warn('Query', err.code);
-            setTimeout(() => that.query(rawSql, values).then(resolve).catch(reject), 2000);
+            setTimeout(() => that.query(rawSql, values, log, options).then(resolve).catch(reject), 2000);
           } else {
             reject(err);
           }

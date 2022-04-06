@@ -64,11 +64,13 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   tablesJoin = {
     insights: {
       locations: {
+        isUnique: true,
         keys: ['location_id']
       }
     },
     reviews: {
       locations: {
+        isUnique: true,
         keys: ['location_id']
       }
     }

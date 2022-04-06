@@ -156,7 +156,7 @@
     "label": "Post Engagement Rate",
     "description": "Total post total engagement divided by post reach.",
     "dataType": "NUMBER",
-    "formula": "SUM(post_engagements_total_include_clicks_lifetime)/SUM(page_posts_impressions_unique_day)",
+    "formula": "SUM(post_engagements_total_include_clicks_lifetime)/SUM(post_impressions_unique_lifetime)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",

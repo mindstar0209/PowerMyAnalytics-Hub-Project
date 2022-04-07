@@ -5,8 +5,8 @@ import {snapchatAuthenticationConfig, SnapchatAuthenticationConfig} from './snap
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {SnapchatSubAccount} from './snapchat.connector';
-import {admin} from "../../firebase";
-import {wait} from "../../../../shared/utils/wait/wait";
+import {admin} from '../../firebase';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 export interface SnapchatAccount extends ProviderAccountDocument {
   adAccounts?: SnapchatSubAccount[];

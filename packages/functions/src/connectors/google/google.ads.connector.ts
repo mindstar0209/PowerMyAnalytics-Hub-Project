@@ -801,10 +801,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         report = res.map((datum: any) => {
           this.buildCost(datum);
 
+          const date = (datum.segments && datum.segments.date) || start;
+
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
-            date: (datum.segments && datum.segments.date) || null,
-            month: toShortISO(start, 'month').replace('-', ''),
+            date,
+            month: toShortISO(date, 'month').replace('-', ''),
 
             city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,
             region_id: datum.segments ? datum.segments.geoTargetRegion ? datum.segments.geoTargetRegion.split('/')[1] : null : null,

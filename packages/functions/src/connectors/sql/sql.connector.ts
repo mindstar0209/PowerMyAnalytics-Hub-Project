@@ -141,7 +141,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
     }, {
       type: 'INFO',
       name: 'sqlQueryColumnsInstructions',
-      displayName: 'Data Studio support only English column names. if needed, please rename columns using "column name AS [column name in English]" in the query.',
+      displayName: 'Data Studio support only English column names. If needed, please rename columns using "column name AS [column name in English]" in the query.',
     }, {
       type: 'SELECT_SINGLE', // must be select single (if for some insane reason clients want select multiple - should handle it during schema).
       name: 'database',

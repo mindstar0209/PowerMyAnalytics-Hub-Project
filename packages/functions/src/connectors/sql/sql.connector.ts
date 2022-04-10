@@ -139,6 +139,10 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
       name: 'sqlQueryInstructions',
       displayName: 'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the report date range values.',
     }, {
+      type: 'INFO',
+      name: 'sqlQueryColumnsInstructions',
+      displayName: 'Data Studio support only English column names. if needed, please rename columns using "column name AS [column name in English]" in the query.',
+    }, {
       type: 'SELECT_SINGLE', // must be select single (if for some insane reason clients want select multiple - should handle it during schema).
       name: 'database',
       displayName: 'Database',

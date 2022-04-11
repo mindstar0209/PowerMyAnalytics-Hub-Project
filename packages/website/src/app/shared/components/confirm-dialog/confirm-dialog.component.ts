@@ -22,6 +22,7 @@ export class ConfirmDialogComponent extends BaseComponent implements OnInit {
   @Input() closeOnFalseyAction = true;
   @Input() title?: string;
   @Input() content?: string;
+  @Input() url?: string;
   @Output() action: Subject<boolean> = new Subject();
   @Input() actions?: ConfirmDialogActions[] = [
     {
@@ -42,6 +43,7 @@ export class ConfirmDialogComponent extends BaseComponent implements OnInit {
     this.title = (data && data.title) || this.title;
     this.content = (data && data.content) || this.content;
     this.actions = (data && data.actions) || this.actions;
+    this.url = (data && data.url) || this.url;
   }
 
   ngOnInit() {

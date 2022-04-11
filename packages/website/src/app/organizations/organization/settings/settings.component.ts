@@ -46,6 +46,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   translationPathRoot = 'organizations.organization.settings.';
   urlSupport = 'https://support.powermyanalytics.com/portal/en/newticket';
+  urlSupportCancel = 'https://support.powermyanalytics.com/portal/en/kb/articles/cancelling-your-account';
 
   // Currrent organiztion and user
   organizationId: string;
@@ -230,7 +231,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   }
 
   cancelSubscription(organizationId: string, title: string, message: string = '') {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message, url: this.urlSupportCancel}});
 
     dialogRef.componentInstance.action.pipe(
       filter(Boolean),

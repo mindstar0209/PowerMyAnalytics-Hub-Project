@@ -202,6 +202,24 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     apiUrl: 'mws-fe.amazonservices.com',
     unSupportedReports: new Set(['excess_inventory_FBA', 'estimated_fee_FBA', 'age_FBA'])
   },
+  'A2NODRKZP88ZB9': {
+    id: 'A2NODRKZP88ZB9',
+    name: 'Sweden',
+    region: 'eu',
+    format: 'XXYY-MM-DD',
+    apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.se',
+    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
+  },
+  'A1C3SOZRARQ6R3': {
+    id: 'A1C3SOZRARQ6R3',
+    name: 'Poland',
+    region: 'eu',
+    format: 'XXYY-MM-DD',
+    apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.pl',
+    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
+  }
 };
 
 export const amazonMWSReturnReason: Dictionary<string> = {

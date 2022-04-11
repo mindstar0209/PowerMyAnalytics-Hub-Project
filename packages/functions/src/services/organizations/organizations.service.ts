@@ -30,7 +30,7 @@ export class OrganizationsService {
 
 
   getPublicData(data: any) {
-    return pick(data, ['name']);
+    return pick(data, ['name', 'billing.status']);
   }
 
   getLookupData(doc: FirebaseFirestore.DocumentSnapshot) {

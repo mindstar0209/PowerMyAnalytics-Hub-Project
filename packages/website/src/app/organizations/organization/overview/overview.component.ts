@@ -32,6 +32,7 @@ export class OverviewComponent extends BaseComponent implements OnInit {
   organizationUsers: PublicUserData[] = [];
   organizationConnectors: string[];
   organizationConnectorUsage: ConnectorUsage[];
+  organizationBillingStatus = 'live';
   useOldUsage = false; // Use new usage format
 
   steps: Step[] = [];
@@ -63,6 +64,7 @@ export class OverviewComponent extends BaseComponent implements OnInit {
       tap((organization: OrganizationModel) => {
         // Reset status
         this.organizationId = organization.id;
+        this.organizationBillingStatus = organization.billing.status;
         this.resetOrganization();
 
         // Get status

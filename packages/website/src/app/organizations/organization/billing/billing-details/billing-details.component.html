@@ -20,7 +20,7 @@
                     <br/><br/>
                     <button mat-flat-button class="button-standard"
                             [disabled]="!billingService.canChangeBilling(organization, user)"
-                            (click)="collectInvoices(t('collectInvoicesConfirm'))">{{t('collectInvoices')}}</button>
+                            (click)="collectInvoices(t('collectInvoicesConfirm'), t('collectInvoicesConfirmWarning'))">{{t('collectInvoices')}}</button>
                   </mat-card-content>
                 </mat-card>
                 <br/>

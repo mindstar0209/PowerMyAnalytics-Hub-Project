@@ -14,7 +14,7 @@
     </div>
 
     <!-- Trial ended -->
-    <div *ngIf="trialDaysRemaining <= 0" class="flex-row-start flex-row-align-center trial-note">
+    <div *ngIf="trialDaysRemaining <= 0 && organizationBillingStatus === 'trial_expired'" class="flex-row-start flex-row-align-center trial-note">
       <mat-icon fontSet="material-icons-outlined" class="color-warn-yellow">warning</mat-icon>
       <span>{{ t('trialEnded') }}</span>
       <a href="{{urlTrialExtend}}" target="_blank" class="trial-note-extend">{{ t('trialExtensionRequest') }}</a>

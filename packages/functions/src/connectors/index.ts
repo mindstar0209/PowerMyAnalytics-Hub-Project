@@ -198,11 +198,14 @@ export const DestinationsList: DataImporter[] = [
   new GoogleBigQueryDestination()
 ];
 
+const staticVPCConnector: functions.RuntimeOptions = {
+  vpcConnector: 'pma-static-connector',
+  vpcConnectorEgressSettings: 'ALL_TRAFFIC'
+};
+
 const providerRuntimeOpts: Dictionary<functions.RuntimeOptions> = {
-  sql: {
-    vpcConnector: 'pma-static-connector',
-    vpcConnectorEgressSettings: 'ALL_TRAFFIC'
-  }
+  sql: staticVPCConnector,
+  ftp: staticVPCConnector
 };
 
 

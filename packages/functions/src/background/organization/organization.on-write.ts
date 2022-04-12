@@ -228,14 +228,8 @@ export class OnWriteOrganization extends OnWriteDocument {
         addonsNew.accountEnt += billing.addons.accounts;
         break;
     }
-
-    // Update billing addons in Firestore if they changed
+  
     const didAddonsChange = !isEqual(addonsNew, org.billing.addons);
-    if (didAddonsChange) {
-      const body = {'billing.addons': addonsNew};
-      console.log('Updating addons in Firestore', this.snapshot.after.id, body);
-      await organizationsService.update(this.snapshot.after.id, body);
-    }
 
     // For monthy plans update Zoho end-of-term if the plan code or addons changed.
     // For yearly plans update Zoho immediately if the plan code changed. Otherwise update Zoho end-of-term for addon changes.
@@ -244,6 +238,20 @@ export class OnWriteOrganization extends OnWriteDocument {
     const forceImmediateUpdate = isYearly && isPlanChanged;
 
     if (isPlanChanged || didAddonsChange) {
+      // Handle only the latest event
+      const isLatestUpdate = await this.lockEvent('zohoBillingUpdate');
+      if (!isLatestUpdate) {
+        return;
+      }
+
+      // Update billing addons in Firestore if they changed
+      if (didAddonsChange) {
+        const body = {'billing.addons': addonsNew};
+        console.log('Updating addons in Firestore', this.snapshot.after.id, body);
+        await organizationsService.update(this.snapshot.after.id, body);
+      }
+
+      // Update Zoho
       org.billing.addons = addonsNew;
       const addons = await organizationsService.getZohoAddons(org.billing);
       console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);

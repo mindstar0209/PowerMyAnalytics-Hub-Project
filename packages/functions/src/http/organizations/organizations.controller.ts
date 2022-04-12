@@ -235,7 +235,8 @@ export class OrganizationsController {
       return {
         type: usageData.type,
         accountId: usageData.accountId,
-        usageKey: escapeDBString(usageData.usageKey)
+        usageKey: escapeDBString(usageData.usageKey),
+        usageName: usageData.usageName
       };
     });
 

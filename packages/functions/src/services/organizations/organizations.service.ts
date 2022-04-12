@@ -118,11 +118,11 @@ export class OrganizationsService {
       updateObj[`usage.${type}.${accountId}.${k}`] = {date, name: (name === undefined) ? null : name, isActive: true};
     });
 
+    // Log usage changes
     const ref = this.organizationRef(id);
-
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date})
+      LogsService.log(ref, 'organization.usageUpdated', {type, accountId, usageNames, usageKeys, date, isActive: true})
     ]);
   }
 
@@ -131,6 +131,10 @@ export class OrganizationsService {
    */
   async removeUsage(id: string, usageData: any[]): Promise<any> {
     const updateObj: Dictionary<any> = {};
+    const usageKeys: string[] = [];
+    const usageNames: string[] = [];
+    let type;
+    let accountId;
 
     usageData.forEach((data: any) => {
       updateObj[`connections.${data.accountId}.usage.${data.type}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
@@ -138,14 +142,18 @@ export class OrganizationsService {
 
       // TODO remove the above usage updated on each connection level. Only keep org level
       updateObj[`usage.${data.type}.${data.accountId}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
+
+      type = data.type;
+      accountId = data.accountId;
+      usageKeys.push(data.usageKey);
+      usageNames.push(data.usageName);
     });
 
-    console.log('Remove usage:', updateObj);
+    // Log usage changes
     const ref = this.organizationRef(id);
-
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'organization.usageRemoved', {usageKeysCount: usageData.length})
+      LogsService.log(ref, 'organization.usageRemoved', {type, accountId, usageNames, usageKeys})
     ]);
   }
 
@@ -206,7 +214,8 @@ export class OrganizationsService {
       organizationRef.update({['connections.' + accountId]: admin.firestore.FieldValue.delete()}),
       LogsService.log(organizationRef, 'organization.connectionRemoved', {
         type: account.type,
-        name: account.name
+        name: account.name,
+        accountId
       })
     ]);
   }

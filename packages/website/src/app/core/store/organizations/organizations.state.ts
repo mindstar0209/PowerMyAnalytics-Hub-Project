@@ -395,11 +395,11 @@ export class OrganizationsState implements NgxsOnInit {
    * Remove account from provider
    */
   @Action(RemoveProviderAccount)
-  async removeConnection({getState, dispatch}: StateContext<OrganizationsStateModel>, {accountId}: RemoveProviderAccount) {
+  async removeConnection({getState, dispatch}: StateContext<OrganizationsStateModel>, {accountId, type, name}: RemoveProviderAccount) {
     const organization = OrganizationsState.selected(getState());
 
     try {
-      await this.service.removeConnection(organization.id, accountId);
+      await this.service.removeConnection(organization.id, accountId, type, name);
       return of(true);
     } catch (e) {
       return dispatch(new DisplayError(e));

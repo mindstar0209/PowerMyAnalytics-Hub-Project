@@ -19,6 +19,7 @@ import {ProviderCredentialsDialogComponent} from '@shared/components/provider-cr
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {TranslocoService} from '@ngneat/transloco';
 import {MatDialog} from '@angular/material/dialog';
+import {LogsService} from '@core/services/logs/logs.service';
 
 @Injectable({
   providedIn: 'root'
@@ -30,7 +31,8 @@ export class ConnectorsProvidersService extends BaseService {
               private organizations: OrganizationsService,
               private store: Store,
               private dialog: MatDialog,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              private logs: LogsService) {
     super();
   }
 
@@ -71,7 +73,7 @@ export class ConnectorsProvidersService extends BaseService {
     return this.http.get(requestUrl).pipe(first()).toPromise() as Promise<ConfigItem[]>;
   }
 
-  async removeUsage(organizationId: string, accountId: string, connector: string, usageKey: string): Promise<void> {
+  async removeUsage(organizationId: string, accountId: string, connector: string, usageKey: string, usageName: string): Promise<void> {
     const pathUsageKey = ['connections', accountId, 'usage', connector, usageKey].join('.');
     const pathUsageName = ['connections', accountId, 'usageNames', connector, usageKey].join('.');
 
@@ -80,12 +82,34 @@ export class ConnectorsProvidersService extends BaseService {
 
     // Remove usage in new format
     const pathUsage = ['usage', connector, accountId, usageKey].join('.');
-    return this.organizations.update(organizationId, {[pathUsage]: firebase.firestore.FieldValue.delete()});
+    await this.organizations.update(organizationId, {[pathUsage]: firebase.firestore.FieldValue.delete()});
+
+    const ref = this.logs.getLogRef('organizations', organizationId);
+    const params = {
+      type: connector,
+      accountId,
+      usageNames: [usageName],
+      usageKeys: [usageKey]
+    };
+    await this.logs.log(ref, 'organization.usageRemoved', params);
+    // console.log('organization.usageRemoved', params);
   }
 
-  async updateUsageActive(organizationId: string, accountId: string, connector: string, usageKey: string, isActive: boolean): Promise<void> {
+  async updateUsageActive(organizationId: string, accountId: string, connector: string, usageKey: string, usageName: string, isActive: boolean): Promise<void> {
     const pathUsageKey = ['usage', connector, accountId, usageKey, 'isActive'].join('.');
     await this.organizations.update(organizationId, {[pathUsageKey]: isActive});
+
+    const ref = this.logs.getLogRef('organizations', organizationId);
+    const params = {
+      type: connector,
+      accountId,
+      usageNames: [usageName],
+      usageKeys: [usageKey],
+      date: toShortISO(new Date()),
+      isActive
+    };
+    await this.logs.log(ref, 'organization.usageUpdated', params);
+    // console.log('organization.usageUpdated', params);
   }
 
   async addUsage(organizationId: string, accountId: string, connector: string, configType: string, usageKeys: string[], usageNames: string[]): Promise<any> {

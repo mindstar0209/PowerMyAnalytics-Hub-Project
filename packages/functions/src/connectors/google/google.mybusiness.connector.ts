@@ -396,7 +396,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
         const locationReviews = await this.client.request(this.buildLocationPath(config.account_id, config.location_id as any) + '/reviews?pageSize=50', account.token);
 
-        report = (locationReviews.reviews || []).map((datum: any) => {
+        report = (locationReviews.reviews || []).filter(Boolean).map((datum: any) => {
           datum.date = new Date(datum.createTime).toISOString().substr(0, 10);
 
           return datum;

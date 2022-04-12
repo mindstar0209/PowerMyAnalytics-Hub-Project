@@ -65,13 +65,13 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     insights: {
       locations: {
         isUnique: true,
-        keys: ['location_id']
+        keys: ['account_id', 'location_id']
       }
     },
     reviews: {
       locations: {
         isUnique: true,
-        keys: ['location_id']
+        keys: ['account_id', 'location_id']
       }
     }
   };

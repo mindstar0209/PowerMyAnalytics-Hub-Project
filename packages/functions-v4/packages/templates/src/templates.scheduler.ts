@@ -7,6 +7,8 @@ import {Template} from '@pma/shared/types/template/template.interface';
 import {GoogleSheetsTemplateTester} from './testers/google-sheets.tester';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
+import {LogsService} from '@pma-functions/logs/src/logs.service';
+import {FirebaseFirestore} from '@firebase/firestore-types';
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
@@ -16,8 +18,8 @@ export class TemplatesScheduler extends Scheduler {
     new GoogleSheetsTemplateTester()
   ];
 
-  constructor(rtdb: FirebaseDatabase, storage: FirebaseStorage | any) {
-    super(rtdb, storage,'templates');
+  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: FirebaseStorage | any) {
+    super('templates', rtdb, firestore, storage);
   }
 
   async run(task: Task, snapshot?: FirebaseFirestore.DocumentSnapshot<Template>): Promise<Task[]> {
@@ -32,23 +34,32 @@ export class TemplatesScheduler extends Scheduler {
 
     const template = snapshot.data() as Template;
     return tester.test(template, task);
+  }
 
-    // Update current status in RTDB for DataStudio templates
-    // if (!this.templateModel) {
-    //   await admin.database().ref().child('templateStatus').child(templateConnectorType).set(errorPages.length === 0 ? Date.now() : false);
-    //   // Update Log with error
-    //   if (errorPages.length > 0) {
-    //     const reference = admin.firestore().collection('connectors').doc(templateConnectorType);
-    //     await LogsService.log(reference, 'templateError', {
-    //       connector: templateConnectorType,
-    //       pages: errorPages,
-    //       messages: errorMessages
-    //     });
-    //   }
-    // }
+  async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
+    if (task.tracker && tracker === null) {
+      const isFailed = (task.failed || 0) >= Scheduler.FAILED_TOLERANCE;
 
+      const templateSnapshot = await this.getTaskEntity(task);
+      const connectors = templateSnapshot?.get('connectors') || [];
+      if (connectors.length === 1) {
+        const connector = connectors[0];
+        // Update current status in RTDB for DataStudio templates
+        await this.rtdb.ref().child('templateStatus').child(connector).set(isFailed ? false : Date.now());
 
-    return [];
+        if (isFailed) {
+          // Update Log with error
+          const reference = this.firestore.collection('connectors').doc(connector);
+          await LogsService.log(reference as any, 'templateError', {
+            connector,
+            pages: [task.page || 0],
+            messages: task.errors
+          });
+        }
+      }
+    }
+
+    return super.postRun(task, tracker);
   }
 
   currentMinute() {
@@ -61,12 +72,13 @@ export class TemplatesScheduler extends Scheduler {
 
   async periodicJobs(): Promise<Job[]> {
     // Every minute create a task for the templates for that minute
-    const minute = this.currentMinute();
+    // const minute = this.currentMinute();
 
     const collection = this.getTemplatesCollection();
     const templatesSnapshot = await collection.get();
     const templates = templatesSnapshot.docs;
-    const minuteTemplates = templates.filter((doc, i) => i % 60 === minute);
+    // const minuteTemplates = templates.filter((doc, i) => i % 60 === minute);
+    const minuteTemplates = templates.filter((doc, i) => doc.get('templateId') == '4e040a01-6eb8-4659-9049-d3763c8d09b6');
 
     return minuteTemplates.map(doc => {
       const platform = doc.data().platform;

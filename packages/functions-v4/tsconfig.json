@@ -2,24 +2,6 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@pma-functions/connectors-base": [
-        "./packages/connectors/base/src/index.ts"
-      ],
-      "@pma-functions/connectors-base/*": [
-        "./packages/connectors/base/*"
-      ],
-      "@pma-functions/connectors-dummy": [
-        "./packages/connectors/dummy/src/index.ts"
-      ],
-      "@pma-functions/connectors-dummy/*": [
-        "./packages/connectors/dummy/*"
-      ],
-      "@pma-functions/connectors-mailchimp": [
-        "./packages/connectors/mailchimp/src/index.ts"
-      ],
-      "@pma-functions/connectors-mailchimp/*": [
-        "./packages/connectors/mailchimp/*"
-      ],
       "@pma-functions/core": [
         "./packages/core/src/index.ts"
       ],
@@ -73,12 +55,6 @@
   "include": [
     "src/**/*",
     "src/**/*.json",
-    "./packages/connectors/base/**/*",
-    "./packages/connectors/base/**/*.json",
-    "./packages/connectors/dummy/**/*",
-    "./packages/connectors/dummy/**/*.json",
-    "./packages/connectors/mailchimp/**/*",
-    "./packages/connectors/mailchimp/**/*.json",
     "./packages/core/**/*",
     "./packages/core/**/*.json",
     "./packages/database/**/*",
@@ -102,16 +78,6 @@
     "**/*.online-spec.ts",
     "**/*.extend-online-spec.ts",
     "**/node_modules",
-    "../functions/**/*.ts",
-    "./packages/connectors/base/package.json",
-    "./packages/connectors/base/**/*.spec.ts",
-    "./packages/connectors/base/**/*.extend-spec.ts",
-    "./packages/connectors/dummy/package.json",
-    "./packages/connectors/dummy/**/*.spec.ts",
-    "./packages/connectors/dummy/**/*.extend-spec.ts",
-    "./packages/connectors/mailchimp/package.json",
-    "./packages/connectors/mailchimp/**/*.spec.ts",
-    "./packages/connectors/mailchimp/**/*.extend-spec.ts",
     "./packages/core/package.json",
     "./packages/core/**/*.spec.ts",
     "./packages/core/**/*.extend-spec.ts",

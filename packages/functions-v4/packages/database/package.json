@@ -7,14 +7,14 @@
   },
   "main": "lib/src/index.js",
   "dependencies": {
-    "@pma-functions/encryption": "workspace:*",
-    "@pma-functions/logs": "workspace:*",
-    "@pma/shared": "workspace:*",
+    "@pma-functions/encryption": "file:../encryption",
+    "@pma-functions/logs": "file:../logs",
+    "@pma/shared": "file:../../../shared",
     "mysql": "^2.18.1"
   },
   "devDependencies": {
-    "@databases/mysql-test": "^4.0.1",
-    "@types/mysql": "^2.15.15",
-    "typescript": "^4.5.2"
+    "@databases/mysql-test": "^4.0.2",
+    "@types/mysql": "^2.15.21",
+    "typescript": "^4.6.2"
   }
 }

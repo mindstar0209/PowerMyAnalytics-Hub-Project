@@ -13,7 +13,7 @@ describe('DbScheduler', () => {
 
   let scheduler: DbScheduler;
   beforeEach(async () => {
-    scheduler = new DbScheduler(testEnvironment.database, testEnvironment.storage);
+    scheduler = new DbScheduler(testEnvironment.database, testEnvironment.firestore, testEnvironment.storage);
 
     jest.spyOn(scheduler, 'getTrackerFiles').mockImplementation(() => Promise.resolve([]));
   });

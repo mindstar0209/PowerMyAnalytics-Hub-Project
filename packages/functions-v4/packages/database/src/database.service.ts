@@ -40,6 +40,15 @@ export class DatabaseService {
     this.database = config.database;
   }
 
+  static async getOrganizationDatabase(organizationId: string) {
+    const organization = await DatabaseService.organizationsService.organizationRef(organizationId).get();
+    const sqlDatabase = organization.get('sqlDatabase');
+    if (sqlDatabase) {
+      return DatabaseService.fromOrganizationSQL(sqlDatabase, organizationId);
+    }
+    return null;
+  }
+
   static async fromOrganizationSQL(orgConfig: OrganizationDocumentSQLDatabase, organizationId: string, failOk = false) {
     const destructor = (isConnected: boolean) => {
       if (!isConnected && failOk) {

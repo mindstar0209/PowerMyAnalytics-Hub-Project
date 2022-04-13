@@ -7,13 +7,13 @@
   },
   "main": "lib/src/index.js",
   "dependencies": {
-    "@pma-functions/core": "workspace:*",
-    "@pma-functions/database": "workspace:*",
-    "@pma-functions/shared": "workspace:*"
+    "@pma-functions/core": "file:../core",
+    "@pma-functions/database": "file:../database",
+    "@pma-functions/shared": "file:../shared"
   },
   "devDependencies": {
-    "@google-cloud/storage": "^5.18.0",
-    "@types/jest": "^27.4.0",
-    "typescript": "^4.5.2"
+    "@google-cloud/storage": "^5.18.2",
+    "@types/jest": "^27.4.1",
+    "typescript": "^4.6.2"
   }
 }

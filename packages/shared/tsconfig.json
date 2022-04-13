@@ -9,8 +9,7 @@
     "strict": true,
     "target": "es2017",
     "resolveJsonModule": true,
-    "useUnknownInCatchVariables": false,
-    "composite": true
+    "useUnknownInCatchVariables": false
   },
   "compileOnSave": true,
   "include": [
@@ -20,6 +19,5 @@
   ],
   "exclude": [
     "**/*.spec.ts"
-  ],
-  "references": []
+  ]
 }

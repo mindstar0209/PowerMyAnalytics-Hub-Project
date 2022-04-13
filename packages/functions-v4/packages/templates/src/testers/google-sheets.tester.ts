@@ -24,7 +24,7 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
   
       // Wait for sheet tabs
       await page.waitForSelector('.docs-sheet-tab-name', {visible: true});
-      let navPages = await page.$$('.docs-sheet-tab-name');
+      const navPages = await page.$$('.docs-sheet-tab-name');
       let pagesNames = await Promise.all(navPages.map(async pageEl => this.getInnerText(pageEl)));
 
       // Filter out unwanted sheets

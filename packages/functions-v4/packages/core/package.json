@@ -5,26 +5,26 @@
     "test": "jest --collect-coverage --watchAll"
   },
   "dependencies": {
-    "@google-cloud/storage": "^5.17.0",
-    "@pma-functions/database": "workspace:*",
-    "@pma-functions/logs": "workspace:*",
-    "@pma-functions/shared": "workspace:*",
-    "@pma/shared": "workspace:*",
-    "firebase": "^9.6.2",
-    "firebase-admin": "^10.0.1",
-    "firebase-functions": "^3.16.0",
+    "@google-cloud/storage": "^5.18.2",
+    "@pma-functions/database": "file:../database",
+    "@pma-functions/logs": "file:../logs",
+    "@pma-functions/shared": "file:../shared",
+    "@pma/shared": "file:../../../shared",
+    "firebase": "^9.6.9",
+    "firebase-admin": "^10.0.2",
+    "firebase-functions": "^3.19.0",
     "lodash": "^4.17.21",
-    "node-fetch": "^2.6.1",
+    "node-fetch": "^2.6.7",
     "uuid": "^8.3.2"
   },
   "devDependencies": {
-    "@firebase/database-types": "^0.9.4",
-    "@firebase/rules-unit-testing": "^2.0.1",
+    "@firebase/database-types": "^0.9.5",
+    "@firebase/rules-unit-testing": "^2.0.2",
     "@firebase/storage-types": "^0.6.0",
-    "@types/jest": "^27.4.0",
-    "@types/lodash": "^4.14.175",
-    "@types/node-fetch": "^2.5.11",
-    "@types/uuid": "^8.3.3",
-    "jest": "^27.4.7"
+    "@types/jest": "^27.4.1",
+    "@types/lodash": "^4.14.180",
+    "@types/node-fetch": "^2.6.1",
+    "@types/uuid": "^8.3.4",
+    "jest": "^27.5.1"
   }
 }

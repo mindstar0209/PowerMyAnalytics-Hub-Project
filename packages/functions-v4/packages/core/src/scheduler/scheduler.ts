@@ -12,9 +12,10 @@ import {retryPromise} from '@pma/shared/utils/retry/retry';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {sql} from '../services';
 import {DataSnapshot, FirebaseDatabase, Reference} from '@firebase/database-types';
+import {FirebaseStorage} from '@firebase/storage-types';
+import {FirebaseFirestore} from '@firebase/firestore-types';
 
 import {Bucket} from '@google-cloud/storage';
-import {FirebaseStorage} from '@firebase/storage-types';
 import {wait} from '@pma/shared/lib/utils/wait/wait';
 
 
@@ -52,6 +53,8 @@ export class QueueEmptyError extends Error {
 }
 
 export abstract class Scheduler {
+  static FAILED_TOLERANCE = 3;
+
   schedule: string | null = '0 * * * *'; // Run every hour
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler').child(this.path);
@@ -61,7 +64,7 @@ export abstract class Scheduler {
 
   readonly bucket!: Bucket;
 
-  protected constructor(private rtdb: FirebaseDatabase, private storage: FirebaseStorage | any, public path: string) {
+  protected constructor(public path: string, protected rtdb: FirebaseDatabase, protected firestore: FirebaseFirestore, private storage: FirebaseStorage | any) {
     if ('bucket' in this.storage) {
       this.bucket = this.storage.bucket('tasks-data-production') as unknown as Bucket;
     }
@@ -97,11 +100,11 @@ export abstract class Scheduler {
     console.log('[Memory]', name, currentTotalMemory());
   }
 
-  async getTaskEntity(task: Task): Promise<DocumentSnapshot | undefined> {
+  async getTaskEntity(task: Task): Promise<FirebaseFirestore.DocumentSnapshot | undefined> {
     if (!task.collection || !task.refId) {
       return undefined;
     }
-    const snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get() as unknown as DocumentSnapshot;
+    const snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
       throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
@@ -151,13 +154,14 @@ export abstract class Scheduler {
     console.log('Failed', task);
 
     const counter = (task.failed || 0) + 1;
-    if (counter >= 3) {
+    if (counter >= Scheduler.FAILED_TOLERANCE) {
       await this.updateTaskJob(task, {
         finishDate: mysqlDate(new Date()),
         error: task.lastError || 'Unknown'
       });
 
-      return taskRef.update({state: 'done'}); // Runs post-run, then deletes the failed task
+      // Runs post-run, then deletes the failed task
+      return taskRef.update({state: 'done', failed: counter});
     }
 
     const errors = task.errors || [];
@@ -234,7 +238,6 @@ export abstract class Scheduler {
 
   async addPeriodicJobs() {
     const tasks = await this.periodicJobs();
-
     return this.createTasks(tasks.filter(this.isValidTask.bind(this), true));
   }
 
@@ -425,7 +428,7 @@ export abstract class Scheduler {
   async runSync(task: Task, waitTime = 0): Promise<void> {
     let snapshot: FirebaseFirestore.DocumentSnapshot|undefined = undefined;
     if (task.collection && task.refId) {
-      snapshot = (await admin.firestore().collection(task.collection).doc(task.refId).get()) as unknown as DocumentSnapshot;
+      snapshot = (await admin.firestore().collection(task.collection).doc(task.refId).get());
     }
 
     try {
@@ -445,7 +448,7 @@ export abstract class Scheduler {
   async manageQueue() {
     let lock = false; // Lock to prevent simultaneous updates when queue changes
     try {
-      this.queueRef.on('value', async (snapshot) => {
+      await this.queueRef.on('value', async (snapshot) => {
         if (lock) {
           return;
         }

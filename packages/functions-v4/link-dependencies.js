@@ -100,9 +100,11 @@ exec('yarn workspaces list', (error, stdout, stderr) => {
             '**/node_modules'
         ]
     };
+
+
     for (const [_package, _path] of Object.entries(packages)) {
         const rel = pathLib.relative('.', _path);
-        if (rel !== '' && _package !== '@pma/functions') {
+        if (rel !== '' && _package !== '@pma/functions' && !_package.startsWith( '@pma-functions/connectors')) {
             _tsconfig.compilerOptions.paths[_package] = [linuxPath(pathLib.join(rel, 'src/index.ts'))];
             _tsconfig.compilerOptions.paths[_package + '/*'] = [linuxPath(pathLib.join(rel, '*'))];
 

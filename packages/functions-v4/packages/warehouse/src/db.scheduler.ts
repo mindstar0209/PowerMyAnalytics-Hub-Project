@@ -11,6 +11,7 @@ import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {DateRange} from '@pma/shared/lib/interfaces/date-range';
 import {mysqlDate} from '@pma/shared/lib/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
+import {FirebaseFirestore} from '@firebase/firestore-types';
 
 export interface DbTaskParams {
   table: string;
@@ -32,19 +33,17 @@ interface FileMetadata {
 export class DbScheduler extends Scheduler {
   schedule = null; // Database does not have a periodic schedule for new tasks
 
-  constructor(rtdb: FirebaseDatabase, storage: FirebaseStorage | any) {
-    super(rtdb, storage, 'db');
+  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: FirebaseStorage | any) {
+    super('db', rtdb, firestore, storage);
   }
 
   async getDatabase(task: Task): Promise<DatabaseService> {
     // Connect to custom database if refId is defined
     if (task.refId) {
-      // TODO customer database SQL
-      // const organization = await organizationsService.organizationRef(task.refId).get();
-      // const sqlDatabase = organization.get('sqlDatabase');
-      // if (sqlDatabase) {
-      //   return await DatabaseService.fromOrganizationSQL(sqlDatabase, task.refId);
-      // }
+      const organizationDatabase = await DatabaseService.getOrganizationDatabase(task.refId);
+      if (organizationDatabase) {
+        return organizationDatabase;
+      }
     }
     return sql;
   }

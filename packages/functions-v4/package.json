@@ -14,8 +14,7 @@
     "----": "",
     "link": "node link-dependencies.js link",
     "unlink": "node link-dependencies.js unlink",
-    "preinstall": "yarn run link",
-    "precommit": "yarn run link"
+    "precommit": "yarn link"
   },
   "workspaces": {
     "packages": [
@@ -28,26 +27,25 @@
   },
   "main": "lib/functions-v4/src/index.js",
   "dependencies": {
-    "@pma-functions/connectors-dummy": "workspace:*",
-    "@pma-functions/core": "workspace:*",
-    "@pma-functions/database": "workspace:*",
-    "@pma-functions/templates": "workspace:*",
-    "@pma/shared": "workspace:*"
+    "@pma-functions/core": "file:./packages/core",
+    "@pma-functions/database": "file:./packages/database",
+    "@pma-functions/templates": "file:./packages/templates",
+    "@pma/shared": "file:../shared"
   },
   "devDependencies": {
-    "@types/jest": "^27.4.0",
-    "@typescript-eslint/eslint-plugin": "^5.9.1",
-    "@typescript-eslint/parser": "^5.9.1",
-    "eslint": "^8.4.1",
-    "eslint-plugin-import": "^2.25.3",
-    "firebase-admin": "^10.0.1",
-    "firebase-functions": "^3.16.0",
-    "firebase-tools": "^10.0.1",
-    "jest": "^27.4.7",
+    "@types/jest": "^27.4.1",
+    "@typescript-eslint/eslint-plugin": "^5.16.0",
+    "@typescript-eslint/parser": "^5.16.0",
+    "eslint": "^8.11.0",
+    "eslint-plugin-import": "^2.25.4",
+    "firebase-admin": "^10.0.2",
+    "firebase-functions": "^3.19.0",
+    "firebase-tools": "^10.4.2",
+    "jest": "^27.5.1",
     "madge": "^5.0.1",
-    "ts-jest": "^27.1.1",
-    "ts-loader": "^9.2.6",
-    "tsc-alias": "^1.4.2",
-    "typescript": "^4.5.2"
+    "ts-jest": "^27.1.3",
+    "ts-loader": "^9.2.8",
+    "tsc-alias": "^1.6.4",
+    "typescript": "^4.6.2"
   }
 }

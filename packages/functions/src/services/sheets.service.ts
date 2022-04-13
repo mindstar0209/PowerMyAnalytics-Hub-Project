@@ -35,7 +35,7 @@ export class SheetsService {
       return {};
     }
 
-    data.organizations = data.organizations.map((org: any) => org.id);
+    data.organizations = data.organizations ? data.organizations.map((org: any) => org.id) : [];
     data.updatedAt = data.updatedAt ? data.updatedAt.toDate() : new Date();
     data.createdAt = data.createdAt ? data.createdAt.toDate() : new Date();
     data.accessedAt = data.accessedAt ? data.accessedAt.toDate() : new Date();

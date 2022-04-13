@@ -9,6 +9,7 @@ import {MailchimpListService} from '../../services/mailchimp.service';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
 import {accountsService, organizationsService, subscriptionService} from '../../services';
+import {Analytics} from '../../utils/ga/ga';
 
 export class OnWriteOrganization extends OnWriteDocument {
   entity = 'Organization';
@@ -256,6 +257,18 @@ export class OnWriteOrganization extends OnWriteDocument {
       const addons = await organizationsService.getZohoAddons(org.billing);
       console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);
       await subscriptionService.update(this.snapshot.after, addons, forceImmediateUpdate);
+    }
+
+    // Track plan changes in GA
+    if (isPlanChanged) {
+      const planChangeDescription = organizationsService.getBillingPlanChangeDescription(orgBefore.billing.planCode, org.billing.planCode) + ` (${orgBefore.billing.planCode} -> ${org.billing.planCode})`;
+
+      await Analytics.event(null, null, this.snapshot.after.id, {
+        category: 'Billing',
+        action: 'Plan change',
+        label: planChangeDescription,
+        value: billing.totalCost
+      });
     }
   }
 }

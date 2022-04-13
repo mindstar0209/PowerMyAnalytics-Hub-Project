@@ -1,5 +1,5 @@
 import {pick} from 'lodash';
-import {PublicUserData} from '../../../shared/types/user';
+import {PublicUserData, UserDocument} from '../../../shared/types/user';
 import {v4 as uuid} from 'uuid';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {admin} from '../firebase';
@@ -75,4 +75,34 @@ export class UsersService {
     });
   }
 
+  static async isSettingEnabled(userId: string, settingPath: string): Promise<boolean> {
+    // User settings are true by default
+    let isEnabled = true;
+
+    const users = await UsersService.getByIds([userId]);
+    if (users.length > 0) {
+      const user = users[0].data() as UserDocument;
+
+      if (user.settings) {
+        // Traverse setting path. E.G. 'notifications.email.billing'
+        let settingTraverse = user.settings;
+        let settingFound = true;
+
+        for (const path of settingPath.split('.')) {
+          settingTraverse = settingTraverse[path];
+
+          if (settingTraverse === undefined) {
+            settingFound = false;
+            break;
+          }
+        }
+
+        if (settingFound) {
+          isEnabled = Boolean(settingTraverse);
+        }
+      }
+    }
+
+    return isEnabled;
+  }
 }

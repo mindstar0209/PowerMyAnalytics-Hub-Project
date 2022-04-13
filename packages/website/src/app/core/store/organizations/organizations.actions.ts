@@ -218,3 +218,10 @@ export class SetAccountTimezone {
   constructor(public accountId: string, public timezone: string) {
   }
 }
+
+export class GetOverviewStats {
+  static readonly type = '[Organizations] Get Overview Stats';
+
+  constructor(public organizationId: string) {
+  }
+}

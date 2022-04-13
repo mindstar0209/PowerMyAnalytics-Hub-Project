@@ -411,6 +411,11 @@ export class OrganizationsService {
     }
   }
 
+  getOwnerUserId(organization: OrganizationDocument): string {
+    const owners = Object.entries(organization.users).filter(([_, role]) => role === UserRole.Owner);
+    return owners.length > 0 ? owners[0][0] : '';
+  }
+
   getOwnerEmails(organization: OrganizationDocument): string[] {
     const emails: string[] = [];
 
@@ -456,5 +461,36 @@ export class OrganizationsService {
       case 'ENT-YRLY': return 'Enterprise';
       default: return 'Unknown';
     }
+  }
+
+  getBillingPlanChangeDescription(planCodeBefore: string, planCodeAfter: string): string {
+    const planLevelBefore = this.getBillingPlanLevel(planCodeBefore);
+    const planLevelAfter = this.getBillingPlanLevel(planCodeAfter);
+    let planChangeDescription = '';
+    
+    if (planLevelBefore === planLevelAfter) {
+      planChangeDescription = 'period';
+    } else if (planLevelBefore < planLevelAfter) {
+      planChangeDescription = 'upgrade';
+    } else if (planLevelBefore > planLevelAfter) {
+      planChangeDescription = 'downgrade';
+    }
+
+    return planChangeDescription;
+  }
+
+  getBillingPlanLevel(planCode: string) {
+    if (planCode.indexOf('CART') > -1) {
+      return 1;
+    } else if (planCode.indexOf('BIZ') > -1) {
+      return 2;
+    } else if (planCode.indexOf('PRO') > -1) {
+      return 3;
+    } else if (planCode.indexOf('AGEN') > -1) {
+      return 4;
+    } else if (planCode.indexOf('ENT') > -1) {
+      return 5;
+    }
+    return 0;
   }
 }

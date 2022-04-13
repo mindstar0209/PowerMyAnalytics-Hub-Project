@@ -1,9 +1,9 @@
 import {Component, OnInit} from '@angular/core';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {Select} from '@ngxs/store';
+import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
-import {OrganizationsState} from '@core/store/organizations/organizations.state';
+import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
+import {OrganizationsState, OrganizationStats} from '@core/store/organizations/organizations.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
 import {GoogleAnalyticsStateModel} from '@core/store/google-analytics/google-analytics.state';
@@ -11,6 +11,10 @@ import {Router} from '@angular/router';
 import {PublicUserData} from '../../../../../../shared/types/user';
 import {uniq} from 'lodash';
 import {getAllAccountUsage, getAllAccountUsageOld} from '@pma/shared/utils/usage/usage';
+import { SyncTemplateStatuses } from '@core/store/connectors/connectors.actions';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {EntityLogModel} from '@pma/shared/types/logs';
+import { ConnectorModel } from '@pma/shared/types/connector/connector.model';
 
 interface Step {
   isCompleted: boolean;
@@ -25,39 +29,64 @@ interface Step {
 })
 export class OverviewComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(OrganizationsState.stats) organizationStats$: Observable<OrganizationStats>;
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
+  // Organization
   organizationId: string;
   organizationUsers: PublicUserData[] = [];
-  organizationConnectors: string[];
+
+  // Show top connectors used by the organization
+  connectorsCollection: ConnectorModel[] = [];
+  organizationConnectorsUnique: string[] = [];
+  organizationConnectorsTop: string[];
+  organizationConnectorsTopCount = 7;
+  organizationConnectorsTopCountOver = 0;
+
+  // Connector and account usage
   organizationConnectorUsage: ConnectorUsage[];
+
+  organizationStats: OrganizationStats = { jobsCount: 0, databaseSize: 0 };
+  organizationAccountsCount = 0;
   organizationBillingStatus = 'live';
   useOldUsage = false; // Use new usage format
 
+  // Getting started steps
   steps: Step[] = [];
   stepsTotal = 0;
   stepsCompleted = -1;
   progressValue = 50;
 
+  // Steps progress
   isDataSourceAdded: boolean;
   isMemberInvited: boolean;
   isBillingAddressAdded: boolean;
   isBillingPaymentAdded: boolean;
   isReportCreated: boolean;
 
+  // Trial
   trialDays = 14;
   trialDaysRemaining = 0;
-
   isExtendedTrial = false;
-  urlTrialExtend = 'https://forms.powermyanalytics.com/powermyanalytics/form/TrialExtensionRequest/formperma/ulEeg0Pty6i5ZAU3MlFmiq_tVs1NpDZqVoEpZELWGtU';
 
-  constructor(private router: Router) {
+  // External resources
+  urlTrialExtend = 'https://forms.powermyanalytics.com/powermyanalytics/form/TrialExtensionRequest/formperma/ulEeg0Pty6i5ZAU3MlFmiq_tVs1NpDZqVoEpZELWGtU';
+  urlSupport = 'https://support.powermyanalytics.com/portal/en/home';
+
+  // Connector outage
+  logBuckets: Dictionary<EntityLogModel[]> = {};
+  connectorsOutage: Dictionary<boolean> = {}; // Key is connection, value is whether the connector outage is caused by PMA
+  connectorsOutageCount = 0;
+  connectorsOutageTopCount = 2;
+
+  constructor(private router: Router, private store: Store) {
     super();
     this.resetOrganization();
   }
 
   ngOnInit(): void {
+    // Organization status
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged(),
@@ -85,7 +114,6 @@ export class OverviewComponent extends BaseComponent implements OnInit {
         }
 
         // Get connection usage
-
         this.organizationConnectorUsage = [];
         if (this.useOldUsage) {
           this.organizationConnectorUsage = getAllAccountUsageOld(organization);
@@ -99,7 +127,20 @@ export class OverviewComponent extends BaseComponent implements OnInit {
 
         // Widgets data
         this.organizationUsers = organization.usersData || [];
-        this.organizationConnectors = uniq(this.organizationConnectorUsage.map(conn => conn.connector));
+        this.organizationAccountsCount = organization.connections.size;
+
+        this.organizationConnectorsUnique = uniq(this.organizationConnectorUsage.map(conn => conn.connector))
+          .sort((a, b) => this.connectorsCollection.findIndex(c => c.type === a) < this.connectorsCollection.findIndex(c => c.type === b) ? -1 : 1);
+
+        if (this.organizationConnectorsUnique.length > this.organizationConnectorsTopCount) {
+          this.organizationConnectorsTop = this.organizationConnectorsUnique.slice(0, this.organizationConnectorsTopCount);
+          this.organizationConnectorsTopCountOver = this.organizationConnectorsUnique.length - this.organizationConnectorsTopCount;
+        } else {
+          this.organizationConnectorsTop = this.organizationConnectorsUnique;
+          this.organizationConnectorsTopCountOver = 0;
+        }
+
+        this.connectorsOutageCount = Object.keys(this.connectorsOutage).filter(c => this.organizationConnectorsUnique.indexOf(c) > -1).length;
 
         // Steps data
         const trialBeginDate = new Date(organization.createdAt.getTime());
@@ -116,6 +157,73 @@ export class OverviewComponent extends BaseComponent implements OnInit {
         this.setSteps();
       }),
     ).subscribe();
+
+    // Organization database stats
+    this.organizationStats$.pipe(
+      distinctUntilChanged(),
+      tap((organizationStats: OrganizationStats) => {
+        this.organizationStats = organizationStats;
+        // console.log('Stats:', this.organizationStats);
+      }),
+    ).subscribe();
+
+    // Organization connector outages
+    this.store.dispatch(new SyncTemplateStatuses());
+
+    this.connectors$.pipe(
+      distinctUntilChanged(),
+      filter(state => Boolean(state.historicStatuses)),
+      tap(({collection, templateStatus, historicStatuses}) => {
+        this.connectorsCollection = collection;
+        // console.log('Outage data', templateStatus, historicStatuses);
+
+        // Build log history for each connector
+        this.logBuckets = {};
+        collection.forEach(c => this.logBuckets[c.type] = []);
+
+        historicStatuses.forEach(log => {
+          if (log.params.connector in this.logBuckets) {
+            this.logBuckets[log.params.connector].push(log);
+          }
+        });
+
+        Object.keys(this.logBuckets).forEach(k => {
+          this.logBuckets[k] = this.logBuckets[k].sort((a, b) => a.createdAt > b.createdAt ? 1 : -1);
+        });
+
+        // Get current status for each connector that is having an outage
+        this.connectorsOutage = {};
+        let outageTopCount = 0;
+        collection.forEach(connnector => {
+          // A connector is experiencing outage when the template status is false and outage logs exist
+          const logsCount = this.logBuckets[connnector.type].length;
+
+          if (!templateStatus[connnector.type] && logsCount > 0 && outageTopCount < this.connectorsOutageTopCount) {
+            outageTopCount++;
+
+            // Determine type of outage from last log
+            let outageIsPma = false;
+            let message = '';
+            const logLast = this.logBuckets[connnector.type][logsCount - 1];
+
+            if (logLast.params.messages) {
+              message = logLast.params.messages.join('');
+              if (message.indexOf('"executionId"') > -1) {
+                outageIsPma = true;
+              }
+            }
+
+            this.connectorsOutage[connnector.type] = outageIsPma;
+          }
+          // console.log('Connector outage:', connnector.type, templateStatus[connnector.type], logsCount);
+        });
+
+        // Set a count of connector outages specfically for the organizations connections
+        this.connectorsOutageCount = Object.keys(this.connectorsOutage).filter(c => this.organizationConnectorsUnique.indexOf(c) > -1).length;
+        // console.log('Outage status', this.connectorsOutage);
+      }),
+      takeUntil(this.ngUnsubscribe),
+    ).subscribe();
   }
 
   resetOrganization() {
@@ -126,7 +234,7 @@ export class OverviewComponent extends BaseComponent implements OnInit {
     this.isReportCreated = false;
 
     this.organizationUsers = [];
-    this.organizationConnectors = [];
+    this.organizationConnectorsTop = [];
     this.organizationConnectorUsage = [];
   }
 
@@ -162,6 +270,9 @@ export class OverviewComponent extends BaseComponent implements OnInit {
       case 'reports':
         this.router.navigate(['/resources', 'navigation', 'reports']);
         break;
+      case 'outage':
+        this.router.navigate(['/resources', 'status']);
+        break;
       case 'sources':
         this.router.navigate(['organizations', this.organizationId, 'sources']);
         break;
@@ -176,6 +287,9 @@ export class OverviewComponent extends BaseComponent implements OnInit {
         break;
       case 'billing':
         this.router.navigate(['organizations', this.organizationId, 'billing', 'explain']);
+        break;
+      case 'support':
+        window.open(this.urlSupport, '_blank');
         break;
     }
   }

@@ -40,7 +40,7 @@
 
 .step-desc-short {
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 500;
 }
 
 .step-desc-long {
@@ -74,7 +74,6 @@ a {
 
 .widget {
   min-width: 300px;
-  min-height: 150px;
   border-radius: 6px;
   flex-grow: 1;
   margin: 24px;
@@ -83,26 +82,50 @@ a {
   box-shadow: 3px 3px 6px lightgray;
 }
 
+.widget-content {
+  height: 112px;
+}
+
+.widget-content-billing {
+  display: inline-block;
+  width: 100%;
+}
+
+.widget-size {
+  min-width: 550px;
+}
+
 .widget-blue {
   background-color: $color-blue-nav-active !important;
+}
+
+.widget-highlight {
+  background-color: #fff6ed;
 }
 
 .widget-title {
   font-size: 22px;
   font-weight: 500;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
-.widget-content {
-  margin-bottom: 48px;
+.widget-title-lg {
+  font-size: 28px;
+  font-weight: 500;
+  margin-bottom: 12px;
 }
 
-.widget-content-sm {
-  margin-bottom: 24px;
+.widget-message {
+  font-size: 18px;
+  font-weight: 400;
 }
 
 .widget-link {
   cursor: pointer;
+}
+
+.widget-spinner {
+  margin-bottom: 12px;
 }
 
 /* Widget members */
@@ -123,9 +146,9 @@ a {
   margin-left: -16px;
 }
 
-/* Widget sources */
+/* Widget connectors */
 
-.connector-logos {
+.connectors-container {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
@@ -136,8 +159,33 @@ a {
 .connector-logo {
   display: block;
   height: 48px;
-  overflow: hidden;
-  margin-left: -16px;
   background-color: white;
   border: 3px solid white;
+}
+
+.connectors-over {
+  font-size: 32px;
+  font-weight: 200;
+  margin-left: 32px;
+}
+
+/* Widget outage */
+
+.outage-connector-logo {
+  display: block;
+  height: 30px;
+}
+
+.outage {
+  height: 32px;
+}
+
+.outage-message {
+  margin: 0 12px;
+  font-weight: 500;
+}
+
+.outage-type {
+  margin-left: 42px;
+  margin-bottom: 8px;
 }

@@ -370,4 +370,11 @@ export class OrganizationsService extends BaseService {
     const url = this.endpoint + `/${organizationId}/inviteIsGoole?email=${emailEncoded}`;
     return this.http.get(url).pipe(first()).toPromise() as Promise<any>;
   }
+
+  /**
+   * Get stats for organization overview
+   */
+  getOverviewStats(organizationId: string): Promise<any> {
+    return this.http.get<any>(`${this.endpoint}/${organizationId}/stats`).pipe(first()).toPromise();
+  }
 }

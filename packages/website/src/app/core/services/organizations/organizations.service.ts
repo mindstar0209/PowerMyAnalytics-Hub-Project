@@ -294,7 +294,7 @@ export class OrganizationsService extends BaseService {
       return this.ref(organizationId).update({['integrations.' + integrationType]: {
         status: integrationStatus,
         usedFirst: new Date(),
-        usedlast: new Date()
+        usedLast: new Date()
       }});
     } else {
       return this.ref(organizationId).update({['integrations.' + integrationType + '.status']: integrationStatus});

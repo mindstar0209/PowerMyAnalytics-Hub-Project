@@ -285,13 +285,15 @@ export class OrganizationsController {
 
     // Get a count of jobs for the organization in the last week
     const connections = await req.organizationSnapshot.get('connections');
-    const accountIds = Object.keys(connections).map(id => `'${id}'`).join(',');
 
-    const query = 'SELECT SUM(jobsCount) as count FROM `pma-meta`.`jobs_count` WHERE date > DATE_SUB(DATE(NOW()), INTERVAL 2 DAY) and refId in (' + accountIds + ')';
-    const rows = await sql.query(query);
+    if (Object.keys(connections).length > 0) {
+      const accountIds = Object.keys(connections).map(id => `'${id}'`).join(',');
+      const query = 'SELECT SUM(jobsCount) as count FROM `pma-meta`.`jobs_count` WHERE date > DATE_SUB(DATE(NOW()), INTERVAL 2 DAY) and refId in (' + accountIds + ')';
+      const rows = await sql.query(query);
 
-    if (rows.length > 0) {
-      jobsCount = rows[0].count;
+      if (rows.length > 0) {
+        jobsCount = rows[0].count;
+      }
     }
 
     res.setHeader('Cache-control', 'public, max-age=600');

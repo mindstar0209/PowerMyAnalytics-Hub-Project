@@ -273,7 +273,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // Verify required scopes
     // https://www.googleapis.com/auth/bigquery	View and manage your data in Google BigQuery
     // https://www.googleapis.com/auth/bigquery.insertdata Insert data into Google BigQuery
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     // Get BigQuery datasets in all projects associated with the account
     const projectDatasets: any[] = [];

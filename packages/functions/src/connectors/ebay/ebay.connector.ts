@@ -37,6 +37,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
   tablesJoin = {
     item_variations: {
       items: {
+        isUnique: true,
         keys: ['ItemID']
       }
     }

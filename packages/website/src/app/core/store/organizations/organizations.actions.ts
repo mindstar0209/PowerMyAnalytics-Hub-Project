@@ -208,6 +208,20 @@ export class RemoveSQLDatabase {
 export class SetIntegrationStatus {
   static readonly type = '[Organizations] Set Integration Status';
 
-  constructor(public type: OrganizationBillingStatus, public status: string) {
+  constructor(public type: OrganizationBillingStatus, public status: string, public isStartIntegration: boolean) {
+  }
+}
+
+export class SetAccountTimezone {
+  static readonly type = '[Organizations] Set Account Timezone';
+
+  constructor(public accountId: string, public timezone: string) {
+  }
+}
+
+export class GetOverviewStats {
+  static readonly type = '[Organizations] Get Overview Stats';
+
+  constructor(public organizationId: string) {
   }
 }

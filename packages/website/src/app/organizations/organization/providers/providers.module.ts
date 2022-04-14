@@ -14,7 +14,6 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslocoModule} from '@ngneat/transloco';
 import {NgxsModule} from '@ngxs/store';
 import {SharedModule} from '@shared/shared.module';
-import {ConnectorsProvidersState} from '@store/providers/providers.state';
 import {ProviderAccountsComponent} from './components/provider-accounts/provider-accounts.component';
 import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
 import {ProviderAccountAddedComponent} from './components/provider-account-added/provider-account-added.component';
@@ -35,7 +34,7 @@ import {MatIconModule} from '@angular/material/icon';
   imports: [
     CommonModule,
     ProvidersRoutingModule,
-    NgxsModule.forFeature([ConnectorsProvidersState, ConnectorsState]),
+    NgxsModule.forFeature([ConnectorsState]),
     MatButtonModule,
     MatProgressBarModule,
     SharedModule,

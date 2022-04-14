@@ -18,7 +18,7 @@
       <div class="header-title color-nav">{{title}}</div>
       <div class="header-description color-info">{{description}}</div>
 
-      <!-- Page-specfic extras (Google Sheets) -->
+      <!-- Page-specfic extras (Google Sheets) 
       <div *ngIf="page == 'reportsGoogleSheets' && extras" class="header-description color-info">
         <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
           <span>
@@ -27,9 +27,9 @@
             {{ t('link3') }}
           </span>
         </ng-container>
-      </div>
+      </div>-->
 
-      <!-- Page-specfic extras (Excel) -->
+      <!-- Page-specfic extras (Excel)
       <div *ngIf="page == 'reportsExcel' && extras" class="header-description color-info">
         <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
           <span>
@@ -38,7 +38,7 @@
             {{ t('link3') }}
           </span>
         </ng-container>
-      </div>
+      </div> -->
 
       <!-- Page-specfic extras (API) -->
       <div *ngIf="page == 'api' && extras" class="header-description color-info">

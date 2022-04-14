@@ -36,6 +36,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
   tablesJoin = {
     tweets_organic: {
       tweets: {
+        isUnique: true,
         keys: ['tweet_id']
       }
     }

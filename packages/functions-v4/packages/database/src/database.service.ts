@@ -10,8 +10,7 @@ import {DatabaseServiceConfigModel} from './database.config';
 import {SQLGenerator} from './database.service.utils';
 import {decrypt} from '@pma-functions/encryption/src/encryption';
 
-
-const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
+const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
 const SCIENTIFIC_NUMBER = /^-?[1-9](?:\.\d+)?[Ee][-+]?\d+$/g;
 
@@ -20,9 +19,11 @@ export class DatabaseService {
   database: string;
 
   private static organizationsService: OrganizationsService;
+  private static notificationService: NotificationsService;
 
-  static init(organizationsService: OrganizationsService) {
-    DatabaseService.organizationsService = organizationsService;
+  static init(organizationsService: OrganizationsService, notificationService: NotificationsService) {
+      DatabaseService.organizationsService = organizationsService;
+      DatabaseService.notificationService = notificationService;
   }
 
   constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
@@ -34,10 +35,14 @@ export class DatabaseService {
       multipleStatements: true
     });
 
-    // End connections on process exit. Not clear if necessary, but keep for good sake.
-    process.on('exit', () => this.db.end());
+    this.manageOpenConnections();
+
 
     this.database = config.database;
+  }
+
+  private manageOpenConnections() {
+    process.on('exit', () => this.db.end());
   }
 
   static async getOrganizationDatabase(organizationId: string) {
@@ -50,7 +55,7 @@ export class DatabaseService {
   }
 
   static async fromOrganizationSQL(orgConfig: OrganizationDocumentSQLDatabase, organizationId: string, failOk = false) {
-    const destructor = (isConnected: boolean) => {
+    const destructor = async (isConnected: boolean) => {
       if (!isConnected && failOk) {
         return;
       }
@@ -58,6 +63,13 @@ export class DatabaseService {
       if (orgConfig.status) {
         const statusChanged = orgConfig.status.isValid !== isConnected;
         const dateDiff = toShortISO(orgConfig.status.lastCheck.toDate()) !== toShortISO(now);
+
+        // Notify organization when the connection becomes invalid
+        if (statusChanged && !orgConfig.status.isValid) {
+          const orgRef = this.organizationsService.organizationRef(organizationId);
+          await this.notificationService.notifySqlConnectionInvalid(orgConfig.host, orgConfig.database, [orgRef]);
+        }
+
         if (!statusChanged && !dateDiff) {
           return;
         }
@@ -143,7 +155,7 @@ export class DatabaseService {
           if (retryErrors.has(err.code)) {
             // Retry query, hope that lock has lifted
             console.warn('Query', err.code);
-            setTimeout(() => that.query(rawSql, values).then(resolve).catch(reject), 2000);
+            setTimeout(() => that.query(rawSql, values, log, options).then(resolve).catch(reject), 2000);
           } else {
             reject(err);
           }
@@ -167,7 +179,7 @@ export class DatabaseService {
     const keys = '`' + allKeys.join('`, `') + '`';
     const values = list.map(o => allKeys.map(k => k in o ? o[k] : null));
 
-    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, options);
+    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, {timeout: 540000, ...options});
   }
 
   update(table: string, obj: Dictionary, where: Dictionary) {

@@ -69,17 +69,21 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   tablesJoin = {
     stats: {
       ads: {
+        isUnique: true,
         keys: ['ad_id'],
         extra: {
           adsquads: {
+            isUnique: true,
             keys: ['ad_squad_id'],
             extra: {
               campaigns: {
+                isUnique: true,
                 keys: ['campaign_id']
               }
             }
           },
           creatives: {
+            isUnique: true,
             keys: ['creative_id']
           }
         }
@@ -87,34 +91,41 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     },
     ads: {
       adsquads: {
+        isUnique: true,
         keys: ['ad_squad_id'],
         extra: {
           campaigns: {
+            isUnique: true,
             keys: ['campaign_id']
           }
         }
       },
       creatives: {
+        isUnique: true,
         keys: ['creative_id']
       }
     },
     adsquads: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     stats_country: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     stats_region: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     stats_gender_age_bucket: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     }

@@ -46,6 +46,16 @@ table {
         color: green;
         font-size: 1.3em;
       }
+
+      .current-status-non-admin {
+        position: absolute;
+        transform: translate(-50%, -50%);
+
+        top: 50%;
+        right: 0;
+        color: green;
+        font-size: 1.3em;
+      }
     }
 
     &:not(:first-of-type) {
@@ -71,4 +81,8 @@ table {
   p {
     white-space: pre-line;
   }
+}
+
+.outage-message {
+  margin-left: 12px;
 }

@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import {dayTime, monthTime, yearTime} from '@pma/shared/utils/date/date';
 import {admin, tasksBucket} from '../firebase';
-import {organizationsService} from '../services';
+import {emailsService, organizationsService, sql} from '../services';
 
 
 export class CleanupCron {
@@ -67,7 +67,6 @@ export class CleanupCron {
       }
     }
   }
-
 
   async deleteUnattachedAccounts() {
     const organizationIds = new Set(await organizationsService.listAllIds());
@@ -149,6 +148,32 @@ export class CleanupCron {
     console.log('Delete', organizationsDeleteCounter, '/', organizationsCounter);
   }
 
+  async killSleepingDatabaseConnections() {
+    const connections = await sql.query('SHOW FULL PROCESSLIST');
+    const commands = [];
+    for (const connection of connections) {
+      const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
+      const isFirebaseLongQuery = !isAsleepLong && connection.User == 'firebase' && Number(connection.Time) > 50;
+      if (isFirebaseLongQuery) {
+        await emailsService.sendFreeFormEmail(
+          'amit.moryossef@powermyanalytics.com',
+          'Query running for long',
+          JSON.stringify(connection)
+        );
+
+        try {
+          await sql.query(`KILL ${connection.Id}`);
+        } catch (e) {
+          console.log('Failed to kill');
+        }
+      }
+      if (isAsleepLong) {
+        commands.push(`KILL ${connection.Id}`);
+      }
+    }
+    await sql.query(commands.join('; '));
+  }
+
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
@@ -161,6 +186,12 @@ export class CleanupCron {
         .onRun(() => this.deleteTasksFiles()),
       deleteBrokenUsers: functions.runWith(opts).pubsub.schedule('0 0 * * *').timeZone('Europe/London')
         .onRun(() => this.deleteBrokenUsers()),
+      deleteOldOrganizations: functions.runWith(opts).pubsub.schedule('0 23 * * *').timeZone('Europe/London')
+        .onRun(() => this.deleteUnattachedAccounts()),
+      deleteUnattachedAccounts: functions.runWith(opts).pubsub.schedule('30 23 * * *').timeZone('Europe/London')
+        .onRun(() => this.deleteUnattachedAccounts()),
+      killSleepingDatabaseConnections: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London')
+        .onRun(() => this.killSleepingDatabaseConnections()),
     };
   }
 }

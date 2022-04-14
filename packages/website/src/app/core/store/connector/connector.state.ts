@@ -6,11 +6,19 @@ import {HttpErrorsService} from '@core/services/http-errors/http-errors.service'
 import {SchemaItem} from '@pma/shared/types/connector';
 import {GetConnectorSchema, GetConnectorSchemaInformation, UpdateSchemaField} from './connector.actions';
 
+export interface FakerType {
+  class: string;
+  subclass: string;
+  customCsv: string; // Use when class == 'CUSTOM'
+  isManual: boolean;
+}
+
 export interface SchemaInfo {
   [key: string]: {
     [key: string]: {
-      label: string,
-      description: string
+      label: string;
+      description: string;
+      faker?: FakerType;
     }
   };
 }

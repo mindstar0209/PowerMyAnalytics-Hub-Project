@@ -2,11 +2,14 @@
   <h2 mat-dialog-title>{{ t("titles." + title) }}</h2>
 
   <mat-dialog-content>
-    <p>{{content}}</p>
+    <!-- Content without link -->
+    <p *ngIf="!url">{{content}}</p>
 
-    <!-- Support link -->
-    <div *ngIf="url" id="support-link">
-      <a href="{{url}}" target="_blank">{{ t('support.link') }}</a>
+    <!-- Content with link -->
+    <div *ngIf="url">
+      <span>{{ contentBeforeLink }}</span>
+      <a href="{{url}}" target="_blank">{{ urlLabel }}</a>
+      <span>{{ contentAfterLink }}</span>
     </div>
   </mat-dialog-content>
 

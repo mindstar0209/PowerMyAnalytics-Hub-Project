@@ -3,23 +3,32 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DataResponse} from '../base/data-response/data-response';
 import {ShareASaleAccount, ShareASaleOAuthProvider} from './shareasale.oauth';
+import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+
 const moment = require('moment-timezone');
 
-type ShareASaleType = 'transactions' | 'balance' | 'progress';
+type ShareASaleType = 'transactions' | 'balance' | 'progress' | 'progress_daily' | 'progress_lifetime';
 
 export interface ShareASaleReportDataConfig extends ReportDataConfig {
   type: ShareASaleType;
 }
 
 export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareASaleOAuthProvider, ShareASaleReportDataConfig> {
-
   lifetimeReporting: any = {
     balance: ['date', [this.mainKey]]
   };
 
+  onlyLastDay: TypedDictionary<ShareASaleType, number> = {progress_lifetime: 2}; // do not have values for today and yesterday
+
+  childTables: TypedDictionary<ShareASaleType, ShareASaleType[]> = {
+    progress: ['progress_daily', 'progress_lifetime']
+  };
+
   dateRangeSensitive = { // limit of 200 reports oer month. no limit on the date range
     transactions: Infinity,
-    progress: Infinity
+    progress: Infinity,
+    progress_daily: Infinity,
+    progress_lifetime: Infinity,
   };
 
   googleAnalyticsConfig = {
@@ -34,7 +43,7 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
     templateId: '7dae7143-f529-4d58-a361-755182b446b5'
   };
 
-  reportTypes: ShareASaleType[] = ['transactions', 'balance', 'progress'];
+  reportTypes: ShareASaleType[] = ['transactions', 'balance', 'progress', 'progress_daily', 'progress_lifetime'];
 
   constructor() {
     super('shareasale', new ShareASaleOAuthProvider());
@@ -88,6 +97,8 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
 
         return new DataResponse(res);
       case 'progress':
+      case 'progress_daily':
+      case 'progress_lifetime':
         const numOfDays = moment(new Date(end)).diff(moment(new Date(start)), 'days');
 
         req = await this.provider.request(account.token, {
@@ -100,7 +111,9 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
           format: 'csv'
         });
 
-        res = req.data.map((datum: any) => {
+        const daily: any[] = [];
+        const lifetime: any[] = [];
+        req.data.forEach((datum: any) => {
           const date = datum.RepDate.split('/');
           datum.date = `${date[2]}-${date[0]}-${date[1]}`;
           delete datum.RepDate;
@@ -115,10 +128,11 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
 
           datum.ga_cost = Number(datum.NetSales) + Number(datum.Commissions); // TODO remove when support calculated fields in GA
 
-          return datum;
+          daily.push({...datum, Affiliates_: datum.Affiliates, ActiveAffiliates_: datum.ActiveAffiliates}); // preserve old formulas names
+          lifetime.push({date: datum.date, Affiliates_Lifetime: datum.Affiliates, ActiveAffiliates_Lifetime: datum.ActiveAffiliates});
         });
 
-        return new DataResponse(res);
+        return new DataResponse({progress_daily: daily, progress_lifetime: lifetime});
       default:
         throw new Error('Must supply type');
     }

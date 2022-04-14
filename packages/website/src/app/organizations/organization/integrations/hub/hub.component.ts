@@ -1043,11 +1043,20 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.report.options.orderBy,
       this.report.filters);
 
+    // Keep orginal owner when editing
+    let reportUserId = this.user.uid;
+    if (this.reportEditState === 'edit') {
+      const reportDefinition = this.reports.find(r => r.id === this.reportEditId);
+      if (reportDefinition) {
+        reportUserId = reportDefinition.userId;
+      }
+    }
+
     // Get report
     const report = {
       groupId: this.groupMainId,
       organizationId: this.organizationId,
-      userId: this.user.uid,
+      userId: reportUserId,
       name: this.reportName,
       connector: this.report.connector,
       accountId: this.report.accountId,

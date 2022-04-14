@@ -57,14 +57,17 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
   tablesJoin = {
     analytics_campaigns: {
       campaigns: {
+        isUnique: true,
         keys: ['CAMPAIGN_ID']
       }
     },
     analytics_adgroups: {
       ad_groups: {
+        isUnique: true,
         keys: ['AD_GROUP_ID'],
         extra: {
           campaigns: {
+            isUnique: true,
             keys: ['CAMPAIGN_ID']
           }
         }
@@ -72,12 +75,15 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     },
     analytics: {
       ads: {
+        isUnique: true,
         keys: ['PIN_PROMOTION_ID'],
         extra: {
           ad_groups: {
+            isUnique: true,
             keys: ['AD_GROUP_ID'],
             extra: {
               campaigns: {
+                isUnique: true,
                 keys: ['CAMPAIGN_ID']
               }
             }
@@ -87,19 +93,23 @@ export class PinterestAdsConnector extends DataConnector<PinterestAccount, Pinte
     },
     ads: {
       ad_groups: {
+        isUnique: true,
         keys: ['AD_GROUP_ID'],
         extra: {
           campaigns: {
+            isUnique: true,
             keys: ['CAMPAIGN_ID']
           }
         }
       },
       campaigns: {
+        isUnique: true,
         keys: ['CAMPAIGN_ID']
       }
     },
     ad_groups: {
       campaigns: {
+        isUnique: true,
         keys: ['CAMPAIGN_ID']
       }
     }

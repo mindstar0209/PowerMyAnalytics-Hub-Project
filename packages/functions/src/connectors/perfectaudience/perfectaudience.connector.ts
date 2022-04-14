@@ -37,6 +37,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
   tablesJoin = {
     ads: {
       ad_data: {
+        isUnique: true,
         keys: ['ad_id'],
       }
     }

@@ -104,7 +104,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveAccountUsage(this.organizationId, usage.accountId, usage.connector, usage.usageKey))),
+      switchMap(() => this.store.dispatch(new RemoveAccountUsage(this.organizationId, usage.accountId, usage.connector, usage.usageKey, usage.usageName))),
       tap(() => this.notifyUsageRemoved(usage)),
       tap(() => dialogRef.close()),
       catchError(this.handleUsageRemovalError.bind(this)),
@@ -128,7 +128,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new UpdateAccountUsageActive(this.organizationId, usage.accountId, usage.connector, usage.usageKey, isActive))),
+      switchMap(() => this.store.dispatch(new UpdateAccountUsageActive(this.organizationId, usage.accountId, usage.connector, usage.usageKey, usage.usageName, isActive))),
       tap(() => this.notifyUsageActive(usage, isActive)),
       tap(() => dialogRef.close()),
       catchError(this.handleUsageRemovalError.bind(this)),

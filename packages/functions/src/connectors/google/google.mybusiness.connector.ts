@@ -64,12 +64,14 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   tablesJoin = {
     insights: {
       locations: {
-        keys: ['location_id']
+        isUnique: true,
+        keys: ['account_id', 'location_id']
       }
     },
     reviews: {
       locations: {
-        keys: ['location_id']
+        isUnique: true,
+        keys: ['account_id', 'location_id']
       }
     }
   };
@@ -96,7 +98,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     const accountsSize = [...config.account_id].filter(Boolean).length;
     const locationsSize = [...config.location_id].filter(Boolean).length;
-    if(accountsSize && locationsSize) {
+    if (accountsSize && locationsSize) {
       throw new BadRequestError('Community Connector Error: Conflicting selections in connector configuration | https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-conflicting-selections-in-connector-configuration'); // #2576
     }
 
@@ -392,27 +394,27 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           return new DataResponse([]);
         }
 
-        const reviewsReports = (await Promise.all(locations.map(async location => {
-          try {
-            // request and add the location info to the response
-            const locationReviews = await this.client.request(this.buildLocationPath(config.account_id, location) + '/reviews?pageSize=50', account.token);
-            return {...locationReviews, location};
-          } catch (e) { // deal with removed locations when config is not up to date - error "Requested entity was not found"
-            console.error(e);
-          }
-        }))).filter(Boolean).filter((r: any) => r.reviews);
+        const locationReviews = await this.client.request(this.buildLocationPath(config.account_id, config.location_id as any) + '/reviews?pageSize=50', account.token);
 
-        report = reviewsReports.map((r: any) => r.reviews.filter(Boolean).map((datum: any) => {
-          datum.location_id = r.location; // for join
+        report = (locationReviews.reviews || []).filter(Boolean).map((datum: any) => {
           datum.date = new Date(datum.createTime).toISOString().substr(0, 10);
 
           return datum;
-        })).reduce((a, b) => a.concat(b), []);
+        });
 
         return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  locationsConfigs(accounts: GoogleMyBusinessSubAccount[]) {
+    return accounts.map(a => {
+      return Object.keys(a.locations).map(l => ({
+        account_id: a.id,
+        location_id: l
+      }));
+    }).reduce((a, b) => a.concat(b), []);
   }
 
   queries(account: GoogleAccount): { [key: string]: { account_id: string }[] } {
@@ -425,6 +427,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);
+    tasks.reviews = this.locationsConfigs(accounts);
 
     return tasks;
   }
@@ -435,12 +438,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       return {};
     }
 
-    const configs = accounts.map(a => {
-      return Object.keys(a.locations).map(l => ({
-        account_id: a.id,
-        location_id: l
-      }));
-    }).reduce((a, b) => a.concat(b), []);
+    const configs = this.locationsConfigs(accounts);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

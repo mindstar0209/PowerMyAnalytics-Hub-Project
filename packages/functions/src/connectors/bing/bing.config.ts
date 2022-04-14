@@ -132,3 +132,14 @@ export const urlVariables = {
   Network: 'Network',
   KeywordId: 'KeywordId',
 };
+
+export const utmFields = ['DestinationUrl_utm_source', 'DestinationUrl_utm_medium',  'DestinationUrl_utm_campaign', 'DestinationUrl_utm_content', 'DestinationUrl_utm_term'];
+export const utmDefault: Dictionary = { // default value
+  DestinationUrl_utm_source: 'bing',
+  DestinationUrl_utm_medium: 'cpc',
+};
+export const utmMapping: Dictionary = { // fallback field
+  DestinationUrl_utm_campaign: 'CampaignName',
+  DestinationUrl_utm_content: 'AdGroupName',
+  DestinationUrl_utm_term: 'Keyword',
+};

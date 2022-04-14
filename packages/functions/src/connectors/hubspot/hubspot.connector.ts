@@ -84,16 +84,19 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   tablesJoin = {
     landing_pages: {
       landing_pages_dimensions: {
+        isUnique: true,
         keys: ['landing_page_id']
       }
     },
     contacts: {
       companies: {
+        isUnique: true,
         keys: ['company_hs_object_id']
       }
     },
     line_items: {
       deals: {
+        isUnique: true,
         keys: ['deal_hs_object_id']
       }
     }

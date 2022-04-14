@@ -184,7 +184,7 @@ export class ReportQuery {
     const query = this.buildQuery(this.getMainDataQuery(columns));
     console.log('Getting main data', query);
 
-    return this.report.sql.query(query);
+    return this.report.sql.query(query, undefined, true, {timeout: 60000});
   }
 
   async getLiveData(columns: string[]): Promise<any[]> {
@@ -301,8 +301,11 @@ export class ReportQuery {
 
     console.log('subRequests', subRequests);
 
+    // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
+    const isUniqueJoin = Object.keys(subRequests).map(t => (this.tablesJoin[t] as ExtraTablesJoinContent).isUnique).reduce((a, b) => a && b, true);
+
     Object.keys(subRequests).forEach(t => {
-      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], Object.keys(subRequests), false, true);
+      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], Object.keys(subRequests), false, !isUniqueJoin);
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
       const joinContent = (this.tablesJoin[t] as ExtraTablesJoinContent);
@@ -317,9 +320,6 @@ export class ReportQuery {
       mainQuery.join += ` LEFT JOIN ${joinTableName} ON ${keys} ${extraOn} ` + extraJoins;
     });
 
-
-    // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
-    const isUniqueJoin = Object.keys(subRequests).map(t => (this.tablesJoin[t] as ExtraTablesJoinContent).isUnique).reduce((a, b) => a && b, true);
     if (!isUniqueJoin) {
       mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
     }
@@ -327,7 +327,7 @@ export class ReportQuery {
     const query = this.buildQuery(mainQuery);
     console.log('getJoinedCachedData', query);
 
-    return this.report.sql.query(query);
+    return this.report.sql.query(query, undefined, true, {timeout: 60000});
   }
 
 
@@ -369,24 +369,27 @@ export class ReportQuery {
 
         const isUniqueJoin = tablesJoin.isUnique ? '' : ` GROUP BY ${joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(',')}`;
 
-        const rows = await this.report.sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} ${isUniqueJoin}`);
+        const rows = await this.report.sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} ${isUniqueJoin}`, undefined, true, {timeout: 60000});
 
         rows.forEach(row => index[indexKey(row)] = row);
 
+        let missingData = false; // Track whether data includes a valid index without data to join
         data.forEach(d => {
           const joined = index[indexKey(d)];
           if (joined) {
             Object.keys(joined).forEach(k => d[k] = joined[k]);
           } else {
-            // console.log("missing", d.KeywordId, d.TimePeriod)
+            if (joinKeysNames.some(k => d[k])) {
+              missingData = true;
+            }
           }
         });
+        console.log('Join missing data', missingData);
       }));
     }
 
     return data;
   }
-
 
   getOtherTables(join?: ExtraTablesJoin) {
     let arr: string[] = [];

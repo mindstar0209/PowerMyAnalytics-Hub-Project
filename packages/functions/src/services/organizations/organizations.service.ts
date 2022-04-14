@@ -30,7 +30,7 @@ export class OrganizationsService {
 
 
   getPublicData(data: any) {
-    return pick(data, ['name']);
+    return pick(data, ['name', 'billing.status']);
   }
 
   getLookupData(doc: FirebaseFirestore.DocumentSnapshot) {
@@ -118,11 +118,11 @@ export class OrganizationsService {
       updateObj[`usage.${type}.${accountId}.${k}`] = {date, name: (name === undefined) ? null : name, isActive: true};
     });
 
+    // Log usage changes
     const ref = this.organizationRef(id);
-
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date})
+      LogsService.log(ref, 'organization.usageUpdated', {type, accountId, usageNames, usageKeys, date, isActive: true})
     ]);
   }
 
@@ -131,6 +131,10 @@ export class OrganizationsService {
    */
   async removeUsage(id: string, usageData: any[]): Promise<any> {
     const updateObj: Dictionary<any> = {};
+    const usageKeys: string[] = [];
+    const usageNames: string[] = [];
+    let type;
+    let accountId;
 
     usageData.forEach((data: any) => {
       updateObj[`connections.${data.accountId}.usage.${data.type}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
@@ -138,14 +142,18 @@ export class OrganizationsService {
 
       // TODO remove the above usage updated on each connection level. Only keep org level
       updateObj[`usage.${data.type}.${data.accountId}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
+
+      type = data.type;
+      accountId = data.accountId;
+      usageKeys.push(data.usageKey);
+      usageNames.push(data.usageName);
     });
 
-    console.log('Remove usage:', updateObj);
+    // Log usage changes
     const ref = this.organizationRef(id);
-
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'organization.usageRemoved', {usageKeysCount: usageData.length})
+      LogsService.log(ref, 'organization.usageRemoved', {type, accountId, usageNames, usageKeys})
     ]);
   }
 
@@ -206,7 +214,8 @@ export class OrganizationsService {
       organizationRef.update({['connections.' + accountId]: admin.firestore.FieldValue.delete()}),
       LogsService.log(organizationRef, 'organization.connectionRemoved', {
         type: account.type,
-        name: account.name
+        name: account.name,
+        accountId
       })
     ]);
   }
@@ -402,6 +411,11 @@ export class OrganizationsService {
     }
   }
 
+  getOwnerUserId(organization: OrganizationDocument): string {
+    const owners = Object.entries(organization.users).filter(([_, role]) => role === UserRole.Owner);
+    return owners.length > 0 ? owners[0][0] : '';
+  }
+
   getOwnerEmails(organization: OrganizationDocument): string[] {
     const emails: string[] = [];
 
@@ -447,5 +461,36 @@ export class OrganizationsService {
       case 'ENT-YRLY': return 'Enterprise';
       default: return 'Unknown';
     }
+  }
+
+  getBillingPlanChangeDescription(planCodeBefore: string, planCodeAfter: string): string {
+    const planLevelBefore = this.getBillingPlanLevel(planCodeBefore);
+    const planLevelAfter = this.getBillingPlanLevel(planCodeAfter);
+    let planChangeDescription = '';
+    
+    if (planLevelBefore === planLevelAfter) {
+      planChangeDescription = 'period';
+    } else if (planLevelBefore < planLevelAfter) {
+      planChangeDescription = 'upgrade';
+    } else if (planLevelBefore > planLevelAfter) {
+      planChangeDescription = 'downgrade';
+    }
+
+    return planChangeDescription;
+  }
+
+  getBillingPlanLevel(planCode: string) {
+    if (planCode.indexOf('CART') > -1) {
+      return 1;
+    } else if (planCode.indexOf('BIZ') > -1) {
+      return 2;
+    } else if (planCode.indexOf('PRO') > -1) {
+      return 3;
+    } else if (planCode.indexOf('AGEN') > -1) {
+      return 4;
+    } else if (planCode.indexOf('ENT') > -1) {
+      return 5;
+    }
+    return 0;
   }
 }

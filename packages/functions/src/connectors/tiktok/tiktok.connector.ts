@@ -61,12 +61,15 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   tablesJoin = {
     ads: {
       ads_dimensions: {
+        isUnique: true,
         keys: ['ad_id'],
         extra: {
           adsgroups_dimensions: {
+            isUnique: true,
             keys: ['adgroup_id'],
             extra: {
               campaigns_dimensions: {
+                isUnique: true,
                 keys: ['campaign_id']
               }
             }
@@ -74,32 +77,39 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         }
       },
       adsgroups_dimensions: {
+        isUnique: true,
         keys: ['adgroup_id'],
         extra: {
           campaigns_dimensions: {
+            isUnique: true,
             keys: ['campaign_id']
           }
         }
       },
       campaigns_dimensions: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     ads_dimensions: {
       adsgroups_dimensions: {
+        isUnique: true,
         keys: ['adgroup_id'],
         extra: {
           campaigns_dimensions: {
+            isUnique: true,
             keys: ['campaign_id']
           }
         }
       },
       campaigns_dimensions: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     adsgroups_dimensions: {
       campaigns_dimensions: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     }

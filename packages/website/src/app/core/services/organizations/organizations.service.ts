@@ -12,6 +12,7 @@ import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, Or
 import {UserRole} from '@pma/shared/types/user';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
+import {LogsService} from '@core/services/logs/logs.service';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +25,8 @@ export class OrganizationsService extends BaseService {
               private auth: AuthService,
               private organizationPipe: OrganizationPipe,
               private http: HttpClient,
-              private storage: AngularFireStorage) {
+              private storage: AngularFireStorage,
+              private logs: LogsService) {
     super();
   }
 
@@ -137,10 +139,19 @@ export class OrganizationsService extends BaseService {
   /**
    * Update organization connections
    */
-  async removeConnection(organizationId: string, connectionId: string) {
-    return this.ref(organizationId).update({
+  async removeConnection(organizationId: string, connectionId: string, type: string, name: string) {
+    await this.ref(organizationId).update({
       [`connections.${connectionId}`]: firebase.firestore.FieldValue.delete()
     });
+
+    const ref = this.logs.getLogRef('organizations', organizationId);
+    const params = {
+      accountId: connectionId,
+      type,
+      name
+    };
+    await this.logs.log(ref, 'organization.connectionRemoved', params);
+    // console.log('organization.connectionRemoved', params);
   }
 
   /**
@@ -278,8 +289,16 @@ export class OrganizationsService extends BaseService {
   /**
    * Sets the status of an integration
    */
-  setIntegrationStatus(organizationId: string, integrationType: string, integrationStatus: string) {
-    return this.ref(organizationId).update({['integrations.' + integrationType + '.status']: integrationStatus});
+  async setIntegrationStatus(organizationId: string, integrationType: string, integrationStatus: string, isStartIntegration: boolean) {
+    if (isStartIntegration) {
+      return this.ref(organizationId).update({['integrations.' + integrationType]: {
+        status: integrationStatus,
+        usedFirst: new Date(),
+        usedLast: new Date()
+      }});
+    } else {
+      return this.ref(organizationId).update({['integrations.' + integrationType + '.status']: integrationStatus});
+    }
   }
 
   /**
@@ -350,5 +369,12 @@ export class OrganizationsService extends BaseService {
     const emailEncoded = encodeURIComponent(email);
     const url = this.endpoint + `/${organizationId}/inviteIsGoole?email=${emailEncoded}`;
     return this.http.get(url).pipe(first()).toPromise() as Promise<any>;
+  }
+
+  /**
+   * Get stats for organization overview
+   */
+  getOverviewStats(organizationId: string): Promise<any> {
+    return this.http.get<any>(`${this.endpoint}/${organizationId}/stats`).pipe(first()).toPromise();
   }
 }

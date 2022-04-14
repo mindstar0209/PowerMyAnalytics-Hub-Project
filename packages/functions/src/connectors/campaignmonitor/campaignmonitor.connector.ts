@@ -55,24 +55,29 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   tablesJoin = {
     lists: {
       lists_dimensions: {
+        isUnique: true,
         keys: ['list_id']
       }
     },
     segments: {
       segments_dimensions: {
+        isUnique: true,
         keys: ['segment_id']
       },
       lists_dimensions: {
+        isUnique: true,
         keys: ['list_id']
       }
     },
     campaigns: {
       campaigns_dimensions: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     automations: {
       automations_dimensions: {
+        isUnique: true,
         keys: ['journey_id']
       }
     }

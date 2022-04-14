@@ -42,6 +42,10 @@ export class OrganizationsHandlers {
     accountMiddleware
   ];
 
+  static organizationStats = [
+    organizationMiddleware
+  ];
+
   static updateUsage = [
     organizationMiddleware,
     accountMiddleware

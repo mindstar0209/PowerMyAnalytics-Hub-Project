@@ -95,6 +95,9 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
 
     if ('errors' in json) {
       console.error(json);
+      if (json.errors.indexOf('Invalid API key') > -1) {
+        throw new AuthorizationError(json.errors);
+      }
       throw new Error(json.errors);
     }
 

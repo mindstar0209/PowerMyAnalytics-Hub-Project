@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
-import {CodedError} from '../../utils/errors/errors';
+import {BadRequestError, CodedError} from '../../utils/errors/errors';
 import {wait} from '@pma/shared/utils/wait/wait';
 
 export class GoogleAPIClient {
@@ -57,6 +57,7 @@ export class GoogleAPIClient {
 
     if ('error' in json) {
       console.log('Errored in', url);
+      console.log(json.error);
       let shouldRetry = json.error.code === 429;
       if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {
         const reason = json.error.errors[0].reason;
@@ -71,7 +72,10 @@ export class GoogleAPIClient {
         return this.request(path, token, body, method, backoffPower + 1);
       }
 
-      console.log(json.error);
+      if (json.error.message === 'Request contains an invalid argument.') {
+        throw new BadRequestError(json.error.message);
+      }
+
       throw new CodedError(json.error.code, json.error.message);
     }
 

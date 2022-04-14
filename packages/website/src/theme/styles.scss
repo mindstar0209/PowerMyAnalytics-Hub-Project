@@ -154,6 +154,10 @@ h6 {
   color: $color-gray;
 }
 
+.color-info-light {
+  color: $color-gray-light;
+}
+
 .color-success {
   color: $color-success;
 }
@@ -198,6 +202,12 @@ h6 {
   flex-flow: row wrap;
   justify-content: flex-end;
   gap: 16px;
+}
+
+.flex-row-end-nogap {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-end;
 }
 
 .flex-row-align-center {
@@ -287,4 +297,11 @@ h6 {
 
 .button-large {
   height: 50px;
+}
+
+/* Links */
+
+.hyper-link {
+  color: $color-blue;
+  font-weight: 500;
 }

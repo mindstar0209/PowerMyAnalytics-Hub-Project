@@ -2,7 +2,9 @@
   {
     "name": "attributedOrdersNewToBrandPercentage14d",
     "tables": [
-      "performance_campaigns"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads"
     ],
     "label": "attributedOrdersNewToBrandPercentage14d",
     "description": "The percentage of total orders that are new-to-brand orders.",
@@ -17,7 +19,9 @@
   {
     "name": "attributedOrderRateNewToBrand14d",
     "tables": [
-      "performance_campaigns"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads"
     ],
     "label": "attributedOrderRateNewToBrand14d",
     "description": "The number of new-to-brand orders relative to the number of clicks. New-to-brand order rate = new-to-brand orders / clicks.",
@@ -32,12 +36,59 @@
   {
     "name": "attributedUnitsOrderedNewToBrandPercentage14d",
     "tables": [
-      "performance_campaigns"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads"
     ],
     "label": "attributedUnitsOrderedNewToBrandPercentage14d",
     "description": "Percentage of total attributed units ordered within 14 days of an ad click that are part of a new-to-brand purchase.",
     "dataType": "NUMBER",
     "formula": "SUM(attributedUnitsOrderedNewToBrand14d)/SUM(unitsSold14d)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "vtr",
+    "tables": [
+      "performance_ads"
+    ],
+    "label": "vtr",
+    "description": "View-through rate (vtr). Views divided by impressions.",
+    "dataType": "NUMBER",
+    "formula": "SUM(viewableImpressions)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "vctr",
+    "tables": [
+      "performance_ads"
+    ],
+    "label": "vctr",
+    "description": "Click-through rate for views (clicks divided by views).",
+    "dataType": "NUMBER",
+    "formula": "SUM(clicks)/SUM(viewableImpressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "video5SecondViewRate",
+    "tables": [
+      "performance_ads"
+    ],
+    "label": "video5SecondViewRate",
+    "description": "The percentage of impressions where the customer watched the complete video or 5 seconds of the video (whichever is shorter).",
+    "dataType": "NUMBER",
+    "formula": "SUM(video5SecondViews)/SUM(impressions)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",

@@ -13,16 +13,21 @@
          [alt]="template.templateReports[template.templateReportIndex].connector.title" width="30"/>
   </div>
 
-  <!-- Config instructions message -->
-  <div *ngIf="configMessage !== ''" class="layout_flex_row_start layout_flex_align_items_top">
-    <mat-icon class="color-gray font-18">info</mat-icon>
-    <div class="layout_spacer_small"></div>
-    <div class="font-14">{{configMessage}}</div>
-  </div>
-
-  <!-- Selectors -->
   <br/>
   <div *ngFor="let row of config" [ngSwitch]="row.type" class="layout_flex_row_start layout_flex_align_items_center">
+    <!-- Info -->
+    <div *ngSwitchCase="'INFO'" class="layout_flex_row_start layout_flex_align_items_top config-info">
+      <mat-icon class="color-gray font-16">info</mat-icon>
+      <div class="config-info-text">{{row.displayName}}</div>
+    </div>
+
+    <!-- Text input -->
+    <mat-form-field *ngSwitchCase="'TEXTINPUT'">
+      <mat-label>{{row.displayName}}</mat-label>
+      <input matInput [(ngModel)]="value[row.name]">
+    </mat-form-field>
+
+    <!-- Select single -->
     <mat-form-field *ngSwitchCase="'SELECT_SINGLE'">
       <mat-label>{{row.displayName}}</mat-label>
       <mat-select [(ngModel)]="value[row.name]" class="select-font-sm">
@@ -30,6 +35,7 @@
       </mat-select>
     </mat-form-field>
 
+    <!-- Select multiple -->
     <ng-container *ngSwitchCase="'SELECT_MULTIPLE'">
       <!-- A secondary multiple-select control without the ability to search -->
       <mat-form-field *ngIf="row.name != selectMultipleConfigName">
@@ -102,9 +108,11 @@
 
     </ng-container>
 
-    <!-- Selector help text-->
-    <div class="layout_spacer_small"></div>
-    <mat-icon class="color-gray font-16" matTooltip="{{row.helpText}}" matTooltipPosition="left">help</mat-icon>
+    <!-- Help text-->
+    <ng-container *ngIf="row.helpText">
+      <div class="layout_spacer_small"></div>
+      <mat-icon class="color-gray font-16" matTooltip="{{row.helpText}}" matTooltipPosition="left">help</mat-icon>
+    </ng-container>
   </div>
 
   <button mat-raised-button (click)="setConfig()" [disabled]="!isValid()" class="width-90">

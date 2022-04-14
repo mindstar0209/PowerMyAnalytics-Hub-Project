@@ -8,12 +8,13 @@ import {encrypt} from '../../../../functions-v4/packages/encryption/src/encrypti
 import {DatabaseService} from '../../../../functions-v4/packages/database/src/sql-database.service';
 import {encrypt} from '../../utils/encryption/encryption';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
-import {sql} from '../../services';
+import {accountsService, organizationsService, sql, subscriptionService} from '../../services';
 import {BadRequestError} from '../../utils/errors/errors';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {accountsService, organizationsService, subscriptionService} from '../../services';
+import {accountsService, organizationsService, sql, subscriptionService} from '../../services';
 import {tasker} from '../../connectors';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
+import {GoogleAccount} from '../../connectors/google/google.oauth';
 
 export class OrganizationsController {
 
@@ -65,7 +66,7 @@ export class OrganizationsController {
 
           if ('Status' in json && json.Status == 0 && 'Answer' in json && Array.isArray(json.Answer)) {
             const dnsGoogle = json.Answer.find((mx: any) => (mx.data as string).toLowerCase().indexOf('google') > -1);
-            isGoogle = dnsGoogle? true : false;
+            isGoogle = dnsGoogle ? true : false;
             // console.log('Google MX:', dnsGoogle);
           }
         }
@@ -237,7 +238,8 @@ export class OrganizationsController {
       return {
         type: usageData.type,
         accountId: usageData.accountId,
-        usageKey: escapeDBString(usageData.usageKey)
+        usageKey: escapeDBString(usageData.usageKey),
+        usageName: usageData.usageName
       };
     });
 
@@ -257,12 +259,47 @@ export class OrganizationsController {
   }
 
   static async accountJobs(req: Request, res: Response) {
-    const querySearch = `%${req.query.key}%`;
     const connector = req.query.connector;
     const accountId = req.accountSnapshot.id;
+
+    // Google My Business tasks are created in the account level, not the organization level;
+    let usageKey = req.query.key as string;
+    if (connector === 'google_mybusiness') {
+      const myBusinessAccounts = req.accountSnapshot.get('myBusinessAccounts') as GoogleAccount['myBusinessAccounts'] || [];
+      const relevantAccount = myBusinessAccounts.find((a: any) => usageKey in a.locations);
+      if (!relevantAccount) {
+        // This should not happen
+        throw new Error('Location does not belong to any account');
+      }
+      usageKey = relevantAccount.id;
+    }
+
+    const querySearch = `%${usageKey}%`;
     const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType != "config" AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
     const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
 
     res.json(rows);
+  }
+
+  static async organizationStats(req: Request, res: Response) {
+    // Get database stats for the organization
+    let jobsCount = 0;
+    const databaseSize = 0;
+
+    // Get a count of jobs for the organization in the last week
+    const connections = await req.organizationSnapshot.get('connections');
+
+    if (Object.keys(connections).length > 0) {
+      const accountIds = Object.keys(connections).map(id => `'${id}'`).join(',');
+      const query = 'SELECT SUM(jobsCount) as count FROM `pma-meta`.`jobs_count` WHERE date > DATE_SUB(DATE(NOW()), INTERVAL 2 DAY) and refId in (' + accountIds + ')';
+      const rows = await sql.query(query);
+
+      if (rows.length > 0) {
+        jobsCount = rows[0].count;
+      }
+    }
+
+    res.setHeader('Cache-control', 'public, max-age=600');
+    res.json({jobsCount, databaseSize});
   }
 }

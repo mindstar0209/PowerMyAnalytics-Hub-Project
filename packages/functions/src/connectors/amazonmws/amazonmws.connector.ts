@@ -82,6 +82,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   tablesJoin = {
     feedback: {
       orders: {
+        isUnique: true,
         keys: ['amazon_order_id']
       }
     },
@@ -111,6 +112,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     },
     excess_inventory_FBA: {
       inventory_FBA: {
+        isUnique: true,
         keys: ['sku', 'marketplace_id']
       }
     }

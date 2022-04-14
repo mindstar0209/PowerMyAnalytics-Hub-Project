@@ -27,6 +27,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
   dateRangeSensitive = {data: Infinity};
 
   dataStudioConfig = {
+    sourceNames: ['MYSQL', 'MICROSOFT_SQL'],
     appsScriptId: '1XO2tul-WPqIztNyyO5d8J1T394FXsVHy_lRqoTtTTV_G6beT6n16LAr9',
     deploymentId: 'AKfycbxN1ZTagCV5oln9Zca99pJB-nG8_G5txur2tbw5Vzh5YX07h6VpFVVx9rGtpwovusUQ',
     templateId: '2d468b4d-792f-4fa7-a185-59aac13e3c1e'
@@ -137,6 +138,10 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
       type: 'INFO',
       name: 'sqlQueryInstructions',
       displayName: 'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the report date range values.',
+    }, {
+      type: 'INFO',
+      name: 'sqlQueryColumnsInstructions',
+      displayName: 'Data Studio support only English column names. If needed, please rename columns using "column name AS [column name in English]" in the query.',
     }, {
       type: 'SELECT_SINGLE', // must be select single (if for some insane reason clients want select multiple - should handle it during schema).
       name: 'database',

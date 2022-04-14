@@ -16,6 +16,14 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
 
   providerDetails = new OAuthDetailsProvider(this, [
     {
+      type: 'INFO_LIST',
+      name: 'ftpInstructions',
+      displayName: 'Connect your FTP Server',
+      options: [
+        {label: 'PMA interacts with your FTP Server from the IP: 35.188.118.242', value: ''}
+      ]
+    },
+    {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Server Name',

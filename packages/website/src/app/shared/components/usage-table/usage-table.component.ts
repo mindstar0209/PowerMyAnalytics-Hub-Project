@@ -73,7 +73,7 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveAccountUsage(this.organizationId, usage.accountId, usage.connector, usage.usageKey))),
+      switchMap(() => this.store.dispatch(new RemoveAccountUsage(this.organizationId, usage.accountId, usage.connector, usage.usageKey, usage.usageName))),
       tap(() => this.notifyUsageRemoved(usage)),
       tap(() => dialogRef.close()),
       catchError(this.handleUsageRemovalError.bind(this)),
@@ -105,9 +105,9 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     return this.snackBar.open(translation, null, {duration: 3000});
   }
 
-  checkUsage(isChecked: boolean, accountId: string, type: string, usageKey: string) {
+  checkUsage(isChecked: boolean, accountId: string, type: string, usageKey: string, usageName: string) {
     if (isChecked) {
-      this.usageSelected.push({accountId, type, usageKey});
+      this.usageSelected.push({accountId, type, usageKey, usageName});
     } else {
       this.usageSelected = this.usageSelected.filter(u => u.accountId !== accountId && u.connctor !== type && u.usageKey !== usageKey);
     }

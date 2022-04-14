@@ -95,7 +95,7 @@
     ],
     "label": "Post Engagements Total",
     "description": "Total engagements of a post.",
-    "formula": "post_reactions_total_lifetime + comments_total + shares_total",
+    "formula": "post_reactions_total_lifetime + comments_total + shares_total + post_clicks_lifetime",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -131,6 +131,21 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "post_engagement_rate",
+    "tables": [
+      "posts"
+    ],
+    "label": "Post Engagement Rate",
+    "description": "Total post total engagement divided by post reach.",
+    "dataType": "NUMBER",
+    "formula": "SUM(post_engagements_total_lifetime)/SUM(post_impressions_unique_lifetime)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
     }
   },
   {

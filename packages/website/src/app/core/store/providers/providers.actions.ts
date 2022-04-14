@@ -20,11 +20,10 @@ export class AddProviderCredentialsAccount {
   }
 }
 
-
 export class RemoveProviderAccount {
   static readonly type = '[Providers] Remove Account from Provider';
 
-  constructor(public accountId: string) {
+  constructor(public accountId: string, public type: string, public name: string) {
   }
 }
 
@@ -38,14 +37,14 @@ export class FetchProviderCredentialsFields {
 export class RemoveAccountUsage {
   static readonly type = '[Providers] Remove Account Usage';
 
-  constructor(public organizationId: string, public accountId: string, public connector: string, public usageKey: string) {
+  constructor(public organizationId: string, public accountId: string, public connector: string, public usageKey: string, public usageName: string) {
   }
 }
 
 export class UpdateAccountUsageActive {
   static readonly type = '[Providers] Update Account Usage Active';
 
-  constructor(public organizationId: string, public accountId: string, public connector: string, public usageKey: string, public isActive: boolean) {
+  constructor(public organizationId: string, public accountId: string, public connector: string, public usageKey: string, public usageName: string, public isActive: boolean) {
   }
 }
 

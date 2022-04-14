@@ -73,5 +73,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "post_engagement_rate",
+    "tables": [
+      "media_insights"
+    ],
+    "label": "Post Engagement Rate",
+    "description": "Total post engagement divided by post reach.",
+    "dataType": "NUMBER",
+    "formula": "SUM(engagement_lifetime)/SUM(reach_lifetime)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

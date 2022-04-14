@@ -80,25 +80,31 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   tablesJoin = {
     campaign_insights: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     insights: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       },
       adsets: {
+        isUnique: true,
         keys: ['adset_id'],
         extra: {
           campaigns: {
+            isUnique: true,
             keys: ['campaign_id']
           },
         }
       },
       ads: {
+        isUnique: true,
         keys: ['ad_id'],
         extra: {
           creatives: {
+            isUnique: true,
             keys: ['creative_id'],
             extra: {
               images: {
@@ -107,9 +113,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             }
           },
           adsets: {
+            isUnique: true,
             keys: ['adset_id'],
             extra: {
               campaigns: {
+                isUnique: true,
                 keys: ['campaign_id']
               }
             }
@@ -119,22 +127,27 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     },
     adsets: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     ads: {
       creatives: {
+        isUnique: true,
         keys: ['creative_id'],
         extra: {
           images: {
+            isUnique: true,
             keys: ['image_hash']
           },
         }
       },
       adsets: {
+        isUnique: true,
         keys: ['adset_id'],
         extra: {
           campaigns: {
+            isUnique: true,
             keys: ['campaign_id']
           }
         }
@@ -142,12 +155,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     },
     creatives: {
       images: {
+        isUnique: true,
         keys: ['image_hash']
       },
       ads: {
+        isUnique: true,
         keys: ['creative_id'],
         extra: {
           adsets: {
+            isUnique: true,
             keys: ['adset_id']
           }
         }
@@ -653,8 +669,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         }
 
         // Ask for attribution windows if not "none"
-        const windows = config.action_attribution_windows === 'none' ? [] :
-          ['1d_click', '7d_click', '28d_click', '1d_view', '7d_view', '28d_view'];
+        // const windows = config.action_attribution_windows === 'none' ? [] :
+        //   ['1d_click', '7d_click', '28d_click', '1d_view', '7d_view', '28d_view'];
 
         console.log('insightsFields', config.fields);
 
@@ -686,7 +702,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         }
 
         const reqParams: Dictionary = {
-          action_attribution_windows: windows,
+          // action_attribution_windows: windows, // removed because it affect the reporting #2737
           level,
           time_increment: this.timeIncrement(config.fields || fields),
           time_range: {

@@ -53,26 +53,31 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   tablesJoin = {
     performance: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     performance_publishers: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     performance_platforms: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     performance_geo: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     },
     performance_content: {
       campaigns: {
+        isUnique: true,
         keys: ['campaign_id']
       }
     }

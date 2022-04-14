@@ -5,9 +5,10 @@
     "test": "jest --watchAll",
     "build": "tsc --build tsconfig.json"
   },
-  "main": "lib/src/index.js",
+  "main": "src/index.ts",
   "dependencies": {
     "@pma-functions/core": "workspace:*",
+    "@pma-functions/logs": "workspace:*",
     "@pma/shared": "workspace:*",
     "puppeteer": "^13.5.1",
     "uuid": "^8.3.2"

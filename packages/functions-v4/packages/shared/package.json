@@ -8,5 +8,8 @@
   "main": "lib/src/index.js",
   "devDependencies": {
     "typescript": "^4.6.2"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^5.18.2"
   }
 }

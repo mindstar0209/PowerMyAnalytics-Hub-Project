@@ -2,7 +2,6 @@ import {GoogleSheetsTemplateTester} from './google-sheets.tester';
 import {Template} from '../../../../../shared/types/template/template.interface';
 import {toMatchImageSnapshot} from 'jest-image-snapshot';
 import {Task} from '../../../core/src/scheduler/scheduler';
-import {expect} from '@jest/globals';
 
 expect.extend({toMatchImageSnapshot});
 

@@ -1,4 +1,3 @@
-import * as expect from 'expect';
 import {decrypt, encrypt} from './encryption';
 
 describe('Encryption', () => {

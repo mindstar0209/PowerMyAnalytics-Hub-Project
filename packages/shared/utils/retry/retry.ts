@@ -1,4 +1,4 @@
-import {wait} from '@pma/shared/utils/wait/wait';
+import {wait} from '../wait/wait';
 
 export async function retryPromise(callable: CallableFunction|Promise<any>, maxTries = 5, delay = 100) {
   let tries = 0;

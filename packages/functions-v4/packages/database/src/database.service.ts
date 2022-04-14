@@ -5,10 +5,13 @@ import {OrganizationDocumentSQLDatabase} from '@pma/shared/types/organization';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
 
-import {OrganizationsService} from '@pma/functions/src/services/organizations/organizations.service';
+// import {OrganizationsService} from '@pma/functions/src/services/organizations/organizations.service';
 import {DatabaseServiceConfigModel} from './database.config';
 import {SQLGenerator} from './database.service.utils';
 import {decrypt} from '@pma-functions/encryption/src/encryption';
+
+// TODO @AmitMY
+type OrganizationsService = any;
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 

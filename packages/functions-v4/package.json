@@ -3,49 +3,28 @@
   "version": "0.0.0",
   "scripts": {
     "lint": "eslint packages --fix",
-    "build": "tsc --build tsconfig.json && tsc-alias -p tsconfig.json",
-    "build:watch": "tsc -b --watch & tsc-alias -w",
+    "build": "vite build",
+    "build:watch": "vite",
+    "_tsc": "tsc --build tsconfig.json && tsc-alias -p tsconfig.json",
+    "_tsc:watch": "tsc -b --watch & tsc-alias -w",
     "playground": "node lib/functions-v4/src/playground.js",
     "test": "yarn workspaces foreach --parallel --interlaced run test",
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore,storage",
     "serve:functions": "firebase --project=power-my-analytics serve --only functions --debug",
-    "deploy": "firebase --project=power-my-analytics deploy --only=functions:templates",
-    "----": "",
-    "link": "node link-dependencies.js link",
-    "unlink": "node link-dependencies.js unlink",
-    "precommit": "yarn link"
-  },
-  "workspaces": {
-    "packages": [
-      "packages/**"
-    ]
+    "deploy": "firebase --project=power-my-analytics deploy --only=functions:templates"
   },
   "engines": {
     "node": "16",
     "npm": "8"
   },
-  "main": "lib/functions-v4/src/index.js",
-  "dependencies": {
-    "@pma-functions/core": "workspace:*",
-    "@pma-functions/database": "workspace:*",
-    "@pma-functions/templates": "workspace:*",
-    "@pma/shared": "workspace:*"
-  },
+  "main": "lib/pma.es.js",
   "devDependencies": {
-    "@types/jest": "^27.4.1",
     "@typescript-eslint/eslint-plugin": "^5.16.0",
     "@typescript-eslint/parser": "^5.16.0",
     "eslint": "^8.11.0",
     "eslint-plugin-import": "^2.25.4",
-    "firebase-admin": "^10.0.2",
-    "firebase-functions": "^3.19.0",
-    "firebase-tools": "^10.4.2",
-    "jest": "^27.5.1",
-    "madge": "^5.0.1",
-    "ts-jest": "^27.1.3",
-    "ts-loader": "^9.2.8",
-    "tsc-alias": "^1.6.4",
-    "typescript": "^4.6.2"
+    "typescript": "^4.6.2",
+    "vite": "2.9.4"
   }
 }

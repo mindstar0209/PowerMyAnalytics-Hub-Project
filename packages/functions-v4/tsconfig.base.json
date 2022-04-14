@@ -12,19 +12,6 @@
     "useUnknownInCatchVariables": false,
     "moduleResolution": "Node"
   },
-  "compileOnSave": true,
-  "include": [
-    "src/**/*",
-    "src/**/*.json"
-  ],
-  "exclude": [
-    "**/package.json",
-    "**/*.spec.ts",
-    "**/*.online-spec.ts",
-  ],
-  "files": [
-    "packages/core/src/http.type.d.ts"
-  ],
   "types": [
     "packages/core/src/http.type.d.ts"
   ]

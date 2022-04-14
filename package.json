@@ -4,12 +4,6 @@
   "scripts": {
     "postinstall": "node scripts/postinstall.js"
   },
-  "workspaces": {
-    "packages": [
-      "packages/**",
-      "packages/functions-v4/packages/**"
-    ]
-  },
   "engines": {
     "node": "16",
     "npm": "8"

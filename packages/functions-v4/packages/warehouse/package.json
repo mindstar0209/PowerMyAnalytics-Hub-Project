@@ -9,7 +9,8 @@
   "dependencies": {
     "@pma-functions/core": "workspace:*",
     "@pma-functions/database": "workspace:*",
-    "@pma-functions/shared": "workspace:*"
+    "@pma-functions/shared": "workspace:*",
+    "@pma/shared": "workspace:*"
   },
   "devDependencies": {
     "@google-cloud/storage": "^5.18.2",

@@ -275,8 +275,8 @@
 
   "organizations.organization.overview.widget.accounts": "{{accountsCount}} Accounts",
   "organizations.organization.overview.widget.accountsLabel": "Managed accounts",
-  "organizations.organization.overview.widget.stats.jobsCount": "{{jobsCount}} Jobs",
-  "organizations.organization.overview.widget.stats.jobsCountLabel": "Jobs completed in the last 2 days",
+  "organizations.organization.overview.widget.stats.jobsCount": "{{jobsCount}} Tasks",
+  "organizations.organization.overview.widget.stats.jobsCountLabel": "Completed in the last 2 days",
   "organizations.organization.overview.widget.stats.databaseSize": "{{databaseSize}} MB",
   "organizations.organization.overview.widget.stats.databaseSizeLabel": "Data warehoused",
 

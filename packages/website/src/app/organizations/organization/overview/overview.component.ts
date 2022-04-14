@@ -162,7 +162,8 @@ export class OverviewComponent extends BaseComponent implements OnInit {
     this.organizationStats$.pipe(
       distinctUntilChanged(),
       tap((organizationStats: OrganizationStats) => {
-        this.organizationStats = organizationStats;
+        this.organizationStats = Object.assign({}, organizationStats);
+        this.organizationStats.jobsCount = Math.floor(this.organizationStats.jobsCount / 5);
         // console.log('Stats:', this.organizationStats);
       }),
     ).subscribe();

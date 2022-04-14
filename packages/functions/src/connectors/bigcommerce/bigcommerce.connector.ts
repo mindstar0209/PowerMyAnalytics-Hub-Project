@@ -22,12 +22,13 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
 
   dateRangeInvariant = new Set<BigCommerceType>(['customers', 'inventory']);
   dateRangeExclusive = new Set<BigCommerceType>(['orders']);
+  noOverride = new Set<BigCommerceType>(['orders']); // do not delete by date range, replace by key. for updated entities.
 
   tablesJoin = {
     orders: {
       customers: {
         isUnique: true,
-        keys: ['customer_id']
+        keys: ['store_id', 'customer_id']
       }
     }
   };
@@ -35,7 +36,7 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
   dataStudioConfig = {
     appsScriptId: '1FDT7maZHA7xwbH5ObTZGYOqVfQqydHeOVTfA1kIBKySfYf4cHQqG1U-p',
     deploymentId: 'AKfycbwYXSH3pkYaxo6mLT5YGoTSZuD5_HbU7TNEOimK-T9yfWYYt9ntUX5wuptvDcK8_TY',
-    templateId: '48dee510-2b5f-4a45-b361-a6c3bbeef13b' // TODO
+    templateId: '98683cb2-7890-4d86-98e8-925123278c15'
   };
 
   reportTypes: BigCommerceType[] = ['orders', 'customers', 'inventory'];

@@ -99,7 +99,7 @@
               <!-- Account provider logo (when there is no usage) -->
               <ng-container *ngIf="account.connectors.length == 0">
                 <div *ngIf="providersState$ | async as providers" class="connector-logos">
-                  <app-picture *ngIf="providers.isInitialized" class="connector-logo"
+                  <app-picture *ngIf="providers.isInitialized && providers.entities[account.provider]" class="connector-logo"
                                [formats]="['png']"
                                [alt]="providers.entities[account.provider].title"
                                [matTooltip]="providers.entities[account.provider].title"

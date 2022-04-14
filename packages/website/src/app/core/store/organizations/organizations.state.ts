@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone, GetOverviewStats} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of, Subject} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
@@ -13,6 +13,11 @@ import {HttpErrorsService} from '@core/services/http-errors/http-errors.service'
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {getFirstKey} from '@pma/shared/utils';
 import {AccountsService} from '@core/services/accounts/accounts.service';
+
+export interface OrganizationStats {
+  jobsCount: number;
+  databaseSize: number;
+}
 
 export interface OrganizationsInvoicesStateModel {
   list: ZohoInvoice[];
@@ -35,6 +40,7 @@ export interface OrganizationsStateModel {
   billingUrl: string;
   invoices: OrganizationsInvoicesStateModel;
   transactions: OrganizationTransactionsStateModel;
+  stats: OrganizationStats;
 }
 
 const initialState: OrganizationsStateModel = {
@@ -53,7 +59,8 @@ const initialState: OrganizationsStateModel = {
     list: undefined,
     isLoadingInvoice: false,
     currentInvoiceUrl: undefined
-  }
+  },
+  stats: { jobsCount: 0, databaseSize: 0 } as OrganizationStats
 };
 
 @Injectable()
@@ -83,6 +90,14 @@ export class OrganizationsState implements NgxsOnInit {
     } else {
       return (state && state.entities) ? state.entities[state.selectedId] : undefined;
     }
+  }
+
+  /**
+   * Get the organization stats
+   */
+  @Selector()
+  static stats(state: OrganizationsStateModel) {
+    return state.stats;
   }
 
   /**
@@ -233,6 +248,9 @@ export class OrganizationsState implements NgxsOnInit {
     if (!entities || (entities && Object.keys(entities).indexOf(selectedId) > -1)) {
       OrganizationsState.organizationSelectedChanged.next();
 
+      // Get database stats for the organization overview
+      dispatch(new GetOverviewStats(selectedId));
+
       return patchState({
         selectedId,
         billingUrl: undefined,
@@ -247,6 +265,9 @@ export class OrganizationsState implements NgxsOnInit {
         console.log('SelectOrganization direct, get entity:', selectedId);
         OrganizationsState.organizationSelectedChanged.next();
         dispatch(new StreamOrganizationDirect(selectedId));
+
+        // Get database stats for the organization overview
+        dispatch(new GetOverviewStats(selectedId));
 
         // Do not set selectedId becuase it is not a key of entities
         return patchState({
@@ -698,6 +719,18 @@ export class OrganizationsState implements NgxsOnInit {
   async setAccountTimezone({dispatch}: StateContext<OrganizationsStateModel>, {accountId, timezone}) {
     try {
       await this.accountsService.setTimezone(accountId, timezone);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(GetOverviewStats)
+  async getOverviewStats({dispatch, patchState}: StateContext<OrganizationsStateModel>, {organizationId}) {
+    patchState({stats: { jobsCount: 0, databaseSize: 0 }});
+
+    try {
+      const stats = await this.service.getOverviewStats(organizationId);
+      patchState({stats});
     } catch (e) {
       dispatch(new DisplayError(e));
     }

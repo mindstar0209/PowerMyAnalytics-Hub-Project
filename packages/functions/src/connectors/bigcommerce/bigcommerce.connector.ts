@@ -20,9 +20,13 @@ export interface BigCommerceReportDataConfig extends ReportDataConfig {
 export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigCommerceOAuthProvider> {
   mainKey = 'store_id';
 
-  dateRangeInvariant = new Set<BigCommerceType>(['customers', 'inventory']);
+  dateRangeInvariant = new Set<BigCommerceType>(['inventory']);
   dateRangeExclusive = new Set<BigCommerceType>(['orders']);
   noOverride = new Set<BigCommerceType>(['orders']); // do not delete by date range, replace by key. for updated entities.
+
+  lifetimeReporting: any = {
+    customers: ['date_created', ['customer_id']]
+  };
 
   tablesJoin = {
     orders: {

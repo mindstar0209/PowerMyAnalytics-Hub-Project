@@ -98,7 +98,7 @@ import { Dictionary } from '../../../shared/interfaces/dictionary.interface';
 import * as functions from 'firebase-functions';
 import {AmazonAdsConnector} from './amazon/amazon.connector';
 import {BigCommerceOAuthProvider} from './bigcommerce/bigcommerce.oauth';
-import {BigCommerceConnector} from "./bigcommerce/bigcommerce.connector";
+import {BigCommerceConnector} from './bigcommerce/bigcommerce.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),

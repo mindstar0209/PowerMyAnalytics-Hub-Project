@@ -24781,12 +24781,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"src-1d50f7@workspace:packages/sheets/apps-script/src":
-  version: 0.0.0-use.local
-  resolution: "src-1d50f7@workspace:packages/sheets/apps-script/src"
-  languageName: unknown
-  linkType: soft
-
 "sshpk@npm:^1.7.0":
   version: 1.16.1
   resolution: "sshpk@npm:1.16.1"

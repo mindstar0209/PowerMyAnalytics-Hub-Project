@@ -8,8 +8,8 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {flatArrayList, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
-import {mysqlDate} from '@pma/shared/lib/utils/date/date';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {mysqlDate} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 

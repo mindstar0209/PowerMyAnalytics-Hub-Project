@@ -19,11 +19,9 @@ export class DatabaseService {
   database: string;
 
   private static organizationsService: OrganizationsService;
-  private static notificationService: NotificationsService;
 
-  static init(organizationsService: OrganizationsService, notificationService: NotificationsService) {
-      DatabaseService.organizationsService = organizationsService;
-      DatabaseService.notificationService = notificationService;
+  static init(organizationsService: OrganizationsService) {
+    DatabaseService.organizationsService = organizationsService;
   }
 
   constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
@@ -65,10 +63,10 @@ export class DatabaseService {
         const dateDiff = toShortISO(orgConfig.status.lastCheck.toDate()) !== toShortISO(now);
 
         // Notify organization when the connection becomes invalid
-        if (statusChanged && !orgConfig.status.isValid) {
-          const orgRef = this.organizationsService.organizationRef(organizationId);
-          await this.notificationService.notifySqlConnectionInvalid(orgConfig.host, orgConfig.database, [orgRef]);
-        }
+        // if (statusChanged && !orgConfig.status.isValid) {
+        //   const orgRef = this.organizationsService.organizationRef(organizationId);
+        //   await this.notificationService.notifySqlConnectionInvalid(orgConfig.host, orgConfig.database, [orgRef]); TODO
+        // }
 
         if (!statusChanged && !dateDiff) {
           return;

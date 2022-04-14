@@ -10,7 +10,7 @@
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore,storage",
     "serve:functions": "firebase --project=power-my-analytics serve --only functions --debug",
-    "deploy": "firebase deploy --only=functions:templates",
+    "deploy": "firebase --project=power-my-analytics deploy --only=functions:templates",
     "----": "",
     "link": "node link-dependencies.js link",
     "unlink": "node link-dependencies.js unlink",
@@ -27,10 +27,10 @@
   },
   "main": "lib/functions-v4/src/index.js",
   "dependencies": {
-    "@pma-functions/core": "file:./packages/core",
-    "@pma-functions/database": "file:./packages/database",
-    "@pma-functions/templates": "file:./packages/templates",
-    "@pma/shared": "file:../shared"
+    "@pma-functions/core": "workspace:*",
+    "@pma-functions/database": "workspace:*",
+    "@pma-functions/templates": "workspace:*",
+    "@pma/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/jest": "^27.4.1",

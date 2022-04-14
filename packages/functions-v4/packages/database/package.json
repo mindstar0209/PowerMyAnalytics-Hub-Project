@@ -7,9 +7,9 @@
   },
   "main": "lib/src/index.js",
   "dependencies": {
-    "@pma-functions/encryption": "file:../encryption",
-    "@pma-functions/logs": "file:../logs",
-    "@pma/shared": "file:../../../shared",
+    "@pma-functions/encryption": "workspace:*",
+    "@pma-functions/logs": "workspace:*",
+    "@pma/shared": "workspace:*",
     "mysql": "^2.18.1"
   },
   "devDependencies": {

@@ -7,8 +7,8 @@
   },
   "main": "lib/src/index.js",
   "dependencies": {
-    "@pma-functions/core": "file:../core",
-    "@pma/shared": "file:../../../shared",
+    "@pma-functions/core": "workspace:*",
+    "@pma/shared": "workspace:*",
     "puppeteer": "^13.5.1",
     "uuid": "^8.3.2"
   },

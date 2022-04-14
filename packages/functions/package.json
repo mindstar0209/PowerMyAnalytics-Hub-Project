@@ -31,7 +31,7 @@
     "@google-cloud/firestore": "^5.0.2",
     "@google-cloud/logging": "^9.6.6",
     "@google-cloud/storage": "^5.17.0",
-    "@pma/shared": "file:../shared",
+    "@pma/shared": "workspace:*",
     "@types/util.promisify": "^1.0.4",
     "amazon-mws": "0.0.26",
     "amazon-sp-api": "^0.4.0",

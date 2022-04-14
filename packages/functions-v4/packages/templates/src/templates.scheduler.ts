@@ -72,13 +72,12 @@ export class TemplatesScheduler extends Scheduler {
 
   async periodicJobs(): Promise<Job[]> {
     // Every minute create a task for the templates for that minute
-    // const minute = this.currentMinute();
+    const minute = this.currentMinute();
 
     const collection = this.getTemplatesCollection();
     const templatesSnapshot = await collection.get();
     const templates = templatesSnapshot.docs;
-    // const minuteTemplates = templates.filter((doc, i) => i % 60 === minute);
-    const minuteTemplates = templates.filter((doc, i) => doc.get('templateId') == '4e040a01-6eb8-4659-9049-d3763c8d09b6');
+    const minuteTemplates = templates.filter((doc, i) => i % 60 === minute);
 
     return minuteTemplates.map(doc => {
       const platform = doc.data().platform;

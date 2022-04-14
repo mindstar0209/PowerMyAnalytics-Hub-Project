@@ -16,7 +16,7 @@ import {FirebaseStorage} from '@firebase/storage-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 
 import {Bucket} from '@google-cloud/storage';
-import {wait} from '@pma/shared/lib/utils/wait/wait';
+import {wait} from '@pma/shared/utils/wait/wait';
 
 
 export interface Job {

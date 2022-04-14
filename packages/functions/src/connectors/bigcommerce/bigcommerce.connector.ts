@@ -8,6 +8,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {bigCommerceOrderStatuses} from './bigcommerce.config';
 import {ReportFilters} from '../base/report/base.report';
+import {ShopifyType} from "../shopify/shopify.connector";
 
 export type BigCommerceType = 'orders' | 'customers' | 'inventory';
 
@@ -22,12 +23,13 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
 
   dateRangeInvariant = new Set<BigCommerceType>(['customers', 'inventory']);
   dateRangeExclusive = new Set<BigCommerceType>(['orders']);
+  noOverride = new Set<ShopifyType>(['orders']); // do not delete by date range, replace by key. for updated entities.
 
   tablesJoin = {
     orders: {
       customers: {
         isUnique: true,
-        keys: ['customer_id']
+        keys: ['store_id', 'customer_id']
       }
     }
   };

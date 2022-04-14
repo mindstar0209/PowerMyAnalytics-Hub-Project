@@ -38,10 +38,10 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
     super('google', googleAuthenticationConfig);
   }
 
-  verifyScopes(account: GoogleAccount, type: string) {
+  verifyScopes(account: GoogleAccount, type: string, wwwConnectorId: string, title: string) {
     const scopes = CONNECTOR_AUTH_SCOPES[type];
     if (scopes.some(scope => !account.token.scope.includes(scope))) {
-      throw new BadRequestError('Missing Google Scope | https://support.powermyanalytics.com/portal/en/kb/articles/connector-error-missing-google-scope');
+      throw new BadRequestError(`Missing ${title} Scopes | https://support.powermyanalytics.com/portal/en/kb/articles/error-missing-${wwwConnectorId.replace(/_/g, '-')}-scopes`);
     }
   }
 

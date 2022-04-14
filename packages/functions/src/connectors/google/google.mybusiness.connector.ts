@@ -133,7 +133,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     let reducedAccounts;
     try {
@@ -234,7 +234,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     if (!account.myBusinessAccounts) {
       throw new BadRequestError('Account has no Google My Business accounts. Please reconnect. | ');

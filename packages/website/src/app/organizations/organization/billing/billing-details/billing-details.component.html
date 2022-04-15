@@ -137,7 +137,7 @@
                   <div class="flex-row-start flex-row-align-center billing-note">
                     <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
                     <span>{{t('paymentMethodHelpResume')}}&nbsp;</span>
-                    <a class="color-blue billing-link" (click)="navigateToSettings(organization.id)">Settings</a>
+                    <a class="hyperlink hyperlink-offset" (click)="navigateToSettings(organization.id)">Settings</a>
                   </div>
                 </mat-card-content>
               </mat-card>
@@ -148,7 +148,7 @@
                   <div class="flex-row-start flex-row-align-center billing-note">
                     <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
                     <span class="payment-note">{{t('paymentMethodHelpReactivate')}}e&nbsp;</span>
-                    <a class="color-blue billing-link" (click)="navigateToSettings(organization.id)">Settings</a>
+                    <a class="hyperlink hyperlink-offset" (click)="navigateToSettings(organization.id)">Settings</a>
                   </div>
                 </mat-card-content>
               </mat-card>
@@ -166,10 +166,10 @@
 
               <!-- Update payment via Zoho-hosted page -->
               <ng-container *ngIf="!billingService.isBillingPaused(billing) && billingService.canChangeBilling(organization, user)">
-                <div class="flex-row-start flex-row-align-center billing-note billing-note-margin">
+                <div class="flex-row-start flex-row-align-center billing-note note-margin">
                   <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
-                  <span>{{t('billingSupport')}}</span>
-                  <a class="color-blue billing-link" href="https://support.powermyanalytics.com/portal/en/kb/articles/problem-in-processing-payment" target="_blank">here.</a>
+                  <span>{{t('support')}}</span>
+                  <a class="hyperlink hyperlink-offset" href="{{ urlSupportBilling }}" target="_blank">here.</a>
                 </div>
 
                 <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">

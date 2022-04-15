@@ -282,6 +282,7 @@
 
   "organizations.organization.sources.title": "Sources",
   "organizations.organization.sources.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
+  "organizations.organization.sources.support": "Not seeing all of your accounts? Find solutions",
   "organizations.organization.sources.accountList": "Connected Accounts",
   "organizations.organization.sources.accountListCountConnected": "{{count}} Connected Accounts",
   "organizations.organization.sources.accountListCountDisconnected": "{{count}} Disconnected Accounts",
@@ -942,7 +943,7 @@
   "organizations.organization.billing.details.paymentMethodHelpResume": "To update the payment method, first resume the paused subscription in",
   "organizations.organization.billing.details.paymentMethodHelpReactivate": "To update the payment method, first re-activate the subscription in",
   "organizations.organization.billing.details.paymentMethodHelpPermission": "The hub owner must grant you permission to update the payment method.",
-  "organizations.organization.billing.details.billingSupport": "Having a payment problem? Find solutions",
+  "organizations.organization.billing.details.support": "Having a payment problem? Find solutions",
   "organizations.organization.billing.explain.titleExplain": "Explain My Bill",
   "organizations.organization.billing.explain.titlePlanName": "Plan",
   "organizations.organization.billing.explain.titleCostBreakdown": "Cost Breakdown",

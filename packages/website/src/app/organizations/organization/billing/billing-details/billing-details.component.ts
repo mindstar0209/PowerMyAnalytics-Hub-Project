@@ -32,6 +32,9 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   sanitizedBillingUrl$: Observable<SafeUrl>;
   translationPathRoot = 'organizations.organization.billing.details.';
 
+  // Support
+  urlSupportBilling = 'https://support.powermyanalytics.com/portal/en/kb/articles/problem-in-processing-payment';
+
   constructor(private router: Router,
               private route: ActivatedRoute,
               private store: Store,

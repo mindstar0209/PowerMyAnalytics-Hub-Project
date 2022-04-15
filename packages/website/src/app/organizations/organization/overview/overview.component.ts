@@ -70,7 +70,7 @@ export class OverviewComponent extends BaseComponent implements OnInit {
   trialDaysRemaining = 0;
   isExtendedTrial = false;
 
-  // External resources
+  // Support
   urlTrialExtend = 'https://forms.powermyanalytics.com/powermyanalytics/form/TrialExtensionRequest/formperma/ulEeg0Pty6i5ZAU3MlFmiq_tVs1NpDZqVoEpZELWGtU';
   urlSupport = 'https://support.powermyanalytics.com/portal/en/home';
 

@@ -4,9 +4,9 @@ import {ProviderAccountDocument} from '../account.document';
 import {Metadata} from '../metadata/metadata';
 import {ConnectorConfig} from './config/connector.config';
 import {functions} from '@pma-functions/core/src/firebase';
-import * as express from 'express';
-import * as cors from 'cors';
-import * as compression from 'compression';
+import express from 'express';
+import cors from 'cors';
+import compression from 'compression';
 import {errorMiddleware} from '@pma/functions/src/http/middlewares/error.middleware';
 import {anyAuthMiddleware, jwtAuthMiddleware} from '@pma/functions/src/http/middlewares/auth.middleware';
 import {organizationMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
@@ -15,11 +15,11 @@ import * as core from 'express-serve-static-core';
 import {accountMiddleware} from '@pma/functions/src/http/middlewares/account.middleware';
 import {optionalMiddleware} from '@pma/functions/src/http/middlewares/optional.middleware';
 import {ConnectorSchema} from './schema/connector.schema';
-import {BadRequestError} from '@pma/functions/src/utils/errors/errors';
 import {body, query} from 'express-validator';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReporter} from './reporter/connector.reporter';
+import {BadRequestError} from '@pma-functions/shared/src/errors';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;

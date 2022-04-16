@@ -3,11 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "lint": "eslint packages --fix",
-    "build": "vite build",
-    "build:watch": "vite",
+    "build": "node .esbuild.js",
+    "build:watch": "TODO",
+    "build:package": "rm -rf node_modules && rm package-lock.json && npm i && rm -rf node_modules && pnpm i",
+    "build:run": "node -r source-map-support/register lib/index.js",
     "_tsc": "tsc --build tsconfig.json && tsc-alias -p tsconfig.json",
     "_tsc:watch": "tsc -b --watch & tsc-alias -w",
-    "playground": "node lib/functions-v4/src/playground.js",
+    "playground": "node lib/playground.js",
     "test": "yarn workspaces foreach --parallel --interlaced run test",
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore,storage",
@@ -18,13 +20,23 @@
     "node": "16",
     "npm": "8"
   },
-  "main": "lib/pma.es.js",
+  "main": "lib/index.js",
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^5.16.0",
     "@typescript-eslint/parser": "^5.16.0",
+    "builtin-modules": "3.2.0",
+    "esbuild": "^0.14.36",
     "eslint": "^8.11.0",
     "eslint-plugin-import": "^2.25.4",
-    "typescript": "^4.6.2",
-    "vite": "2.9.4"
+    "source-map-support": "0.5.21",
+    "typescript": "^4.6.2"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^5.0.2",
+    "@google-cloud/storage": "^5.19.2",
+    "firebase-admin": "^10.0.2",
+    "firebase-functions": "^3.20.1",
+    "uuid": "^8.3.2",
+    "puppeteer": "13.5.2"
   }
 }

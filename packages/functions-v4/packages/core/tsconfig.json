@@ -9,7 +9,7 @@
     "src/**/*.json"
   ],
   "files": [
-    "src/http.type.d.ts"
+    "../http/src/http.type.d.ts"
   ],
   "types": [
     "src/http.type.d.ts"

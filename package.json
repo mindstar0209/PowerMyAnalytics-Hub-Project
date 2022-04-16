@@ -1,5 +1,6 @@
 {
   "name": "@pma/root",
+  "version": "0.0.0",
   "private": true,
   "scripts": {
     "postinstall": "node scripts/postinstall.js"
@@ -9,9 +10,7 @@
     "npm": "8"
   },
   "devDependencies": {
-    "glob": "7.2.0",
-    "typescript": "4.6.2"
-  },
-  "version": "0.0.0",
-  "packageManager": "yarn@3.1.1"
+    "glob": "8.0.1",
+    "typescript": "4.6.3"
+  }
 }

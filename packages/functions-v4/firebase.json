@@ -1,9 +1,7 @@
 {
   "functions": {
     "predeploy": [
-      "yarn run unlink",
-      "yarn run lint",
-      "yarn run build"
+      "pnpm build"
     ],
     "source": "."
   },

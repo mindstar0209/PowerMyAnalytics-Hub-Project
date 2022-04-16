@@ -10,21 +10,24 @@
     "@pma-functions/core": "workspace:*",
     "@pma-functions/logs": "workspace:*",
     "@pma/shared": "workspace:*",
-    "puppeteer": "^13.5.1",
+    "puppeteer": "13.5.2",
     "uuid": "^8.3.2"
   },
   "devDependencies": {
+    "@firebase/app-types": "^0.7.0",
+    "@firebase/firestore-types": "^2.5.0",
     "@firebase/rules-unit-testing": "^2.0.2",
+    "@firebase/storage-types": "^0.6.0",
+    "@firebase/util": "^1.5.2",
     "@types/jest": "^27.4.1",
     "@types/jest-image-snapshot": "^4.3.1",
     "@types/node": "^16.11.26",
     "@types/uuid": "^8.3.4",
     "firebase": "^9.6.9",
-    "firebase-functions": "^3.19.0",
-    "firebase-tools": "^10.4.2",
     "jest": "^27.5.1",
     "jest-image-snapshot": "^4.5.1",
     "jest-puppeteer": "^6.1.0",
+    "ts-jest": "^27.1.1",
     "typescript": "^4.6.2"
   }
 }

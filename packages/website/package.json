@@ -34,8 +34,8 @@
     "@pma/shared": "workspace:*",
     "@pma/sheets": "workspace:*",
     "ag-grid-angular": "^27.0.0",
-    "ag-grid-community": "27.0.0",
-    "ag-grid-enterprise": "27.0.0",
+    "ag-grid-community": "^27.0.0",
+    "ag-grid-enterprise": "^27.0.0",
     "core-js": "^3.8.1",
     "faker": "5.5.3",
     "firebase": "^8.2.1",
@@ -73,6 +73,6 @@
     "protractor": "~7.0.0",
     "ts-node": "~8.3.0",
     "tslint": "~6.1.0",
-    "typescript": "~4.5.2"
+    "typescript": "~4.1.0"
   }
 }

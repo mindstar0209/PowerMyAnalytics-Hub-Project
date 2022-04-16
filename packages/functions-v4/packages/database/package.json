@@ -5,7 +5,7 @@
     "test": "jest",
     "build": "tsc --build tsconfig.json"
   },
-  "main": "lib/src/index.js",
+  "main": "src/index.ts",
   "dependencies": {
     "@pma-functions/encryption": "workspace:*",
     "@pma-functions/logs": "workspace:*",
@@ -14,7 +14,9 @@
   },
   "devDependencies": {
     "@databases/mysql-test": "^4.0.2",
+    "@types/jest": "^27.4.1",
     "@types/mysql": "^2.15.21",
+    "jest": "^27.5.1",
     "typescript": "^4.6.2"
   }
 }

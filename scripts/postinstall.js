@@ -3,29 +3,34 @@
 const fs = require('fs');
 const glob = require('glob');
 
-console.log('Post install ...');
+const cwd = process.cwd();
+if (cwd.endsWith('sheets') || cwd.endsWith('website')) {
 
-glob('**/node_modules/@microsoft/office-js-helpers/dist/office.helpers.d.ts', (err, matches) => {
-  if (err) {
-    console.error(err);
-    return;
-  }
 
-  for (const f of matches) {
-    fs.readFile(f, 'utf8', function (err, data) {
-      if (err) {
-        return console.log(err);
-      }
+  console.log('Post install ...');
 
-      const result = data.replace('export default function stringify', 'export function stringify');
+  glob('**/node_modules/@microsoft/office-js-helpers/dist/office.helpers.d.ts', (err, matches) => {
+    if (err) {
+      console.error(err);
+      return;
+    }
 
-      fs.writeFile(f, result, 'utf8', function (err) {
+    for (const f of matches) {
+      fs.readFile(f, 'utf8', function (err, data) {
         if (err) {
           return console.log(err);
         }
-      });
-    });
-  }
 
-  console.log('Office JS Postinstall ran');
-});
+        const result = data.replace('export default function stringify', 'export function stringify');
+
+        fs.writeFile(f, result, 'utf8', function (err) {
+          if (err) {
+            return console.log(err);
+          }
+        });
+      });
+    }
+
+    console.log('Office JS Postinstall ran');
+  });
+}

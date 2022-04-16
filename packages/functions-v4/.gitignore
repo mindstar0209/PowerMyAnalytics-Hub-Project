@@ -4,7 +4,7 @@
 !link-dependencies.js
 
 **/*.d.ts
-!packages/core/src/http.type.d.ts
+!packages/http/src/http.type.d.ts
 
 # Except the ESLint config file
 !.eslintrc.js

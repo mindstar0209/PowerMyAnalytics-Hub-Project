@@ -6,14 +6,6 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
-  "functions": {
-    "predeploy": [
-      "cd packages/functions-v4 && yarn run unlink",
-      "cd packages/functions-v4 && yarn run lint",
-      "cd packages/functions-v4 && yarn run build"
-    ],
-    "source": "packages/functions-v4"
-  },
   "hosting": {
     "public": "packages/website/dist",
     "ignore": [

@@ -1,4 +1,3 @@
-import {sql} from '@pma/functions/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {ServerError} from '@pma-functions/shared/src/errors';
@@ -7,6 +6,7 @@ import * as fs from 'fs';
 import {admin} from '@pma-functions/core/src/firebase';
 import {isEqual} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+import {sql} from '@pma-functions/core/src/services';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);

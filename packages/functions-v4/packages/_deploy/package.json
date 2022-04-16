@@ -1,0 +1,9 @@
+{
+    "name": "@pma-functions/deploy",
+    "version": "1.0.0",
+    "scripts": {},
+    "dependencies": {
+        "@pma-functions/templates": "workspace:*",
+        "@pma-functions/connectors-dummy": "workspace:*"
+    }
+}

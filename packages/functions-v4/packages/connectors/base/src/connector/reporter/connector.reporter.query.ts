@@ -2,14 +2,14 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {ExtraTablesJoin, ExtraTablesJoinContent} from '@pma/functions/lib/src/connectors/base/base.connector';
-import {timeSplits} from '@pma/functions/lib/src/utils/cache-live-range/cache-live-range';
-import {escapeDBString} from '@pma/functions/lib/src/utils/escape-db-string/escape-db-string';
-import {accountsService, organizationsService} from '@pma/functions/lib/src/services';
-import {splitDateRange} from '@pma/functions/lib/src/utils/split-date-range/split-date-range';
-import {ServerError} from '@pma/functions/lib/src/utils/errors/errors';
+import {ExtraTablesJoin, ExtraTablesJoinContent} from '@pma/functions/src/connectors/base/base.connector';
+import {timeSplits} from '@pma/functions/src/utils/cache-live-range/cache-live-range';
+import {escapeDBString} from '@pma/functions/src/utils/escape-db-string/escape-db-string';
+import {accountsService, organizationsService} from '@pma/functions/src/services';
+import {splitDateRange} from '@pma/functions/src/utils/split-date-range/split-date-range';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {ConnectorReporter} from './connector.reporter';
+import { ServerError } from '@pma-functions/shared/src/errors';
 
 interface CachedDataQuery {
   select: string;

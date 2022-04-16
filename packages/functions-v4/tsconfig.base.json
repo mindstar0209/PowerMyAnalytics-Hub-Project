@@ -7,9 +7,10 @@
     "outDir": "lib",
     "sourceMap": true,
     "strict": true,
-    "target": "es2020",
+    "target": "es2017",
     "resolveJsonModule": true,
     "useUnknownInCatchVariables": false,
+    "esModuleInterop": true,
     "moduleResolution": "Node"
   },
   "types": [

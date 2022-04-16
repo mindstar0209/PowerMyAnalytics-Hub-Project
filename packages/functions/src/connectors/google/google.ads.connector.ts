@@ -360,7 +360,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     let accounts = account.adsAccounts || [];
     if (isTasker || !('adsAccounts' in account)) { // update config only in the daily task because of quota
@@ -456,7 +456,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     if (!account.adsAccounts) {
       throw new BadRequestError('Account has no Google Ads accounts. Please reconnect. | ');

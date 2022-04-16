@@ -83,6 +83,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   timezoneEditAccountId = '';
   timezoneSelected = '';
 
+  // Support
+  urlSupportAccounts = 'https://support.powermyanalytics.com/portal/en/kb/articles/why-can-t-i-see-all-of-my-accounts-in-my-hub';
+
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,

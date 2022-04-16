@@ -106,7 +106,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     const accounts = await this.accounts(account.token);
     await accountsService.update(this.provider.id(account), {searchConsoleSites: accounts});
@@ -133,7 +133,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleSearchConsoleReportDataConfig): Promise<DataResponse> {
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     if (!account.searchConsoleSites) {
       throw new BadRequestError('Account has no Google Search Console Sites');

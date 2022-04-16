@@ -60,6 +60,9 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   isLinearABTest = window.gaLinear || false;
   private importId: string;
 
+  // Support
+  urlSupportDataImport = 'https://support.powermyanalytics.com/portal/kb/articles/data-import-data-sets';
+
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
               private dialogRef: MatDialogRef<ImportDialogComponent>,
               private store: Store) {

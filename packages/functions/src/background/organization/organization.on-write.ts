@@ -76,7 +76,7 @@ export class OnWriteOrganization extends OnWriteDocument {
     });
 
     Object.values(connections).forEach((connection: any) => {
-      if (Object.keys(connection.usage).length > 0) {
+      if (connection.usage && Object.keys(connection.usage).length > 0) {
         tags['progress'] = ['report'];
         tags[connection.type] = ['report'];
         Object.keys(connection.usage).forEach(usageKey => tags[usageKey] = ['report']);

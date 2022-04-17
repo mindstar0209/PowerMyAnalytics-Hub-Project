@@ -71,6 +71,13 @@
         </div>
       </div>
 
+      <!-- Note about visibility of unused accounts -->
+      <div class="flex-row-start flex-row-align-center note-margin">
+        <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+        <span>{{t('support')}}</span>
+        <a class="hyperlink hyperlink-offset" href="{{ urlSupportAccounts }}" target="_blank">here.</a>
+      </div>
+
       <!-- Loading sources data -->
       <mat-progress-bar *ngIf="!isSourcesLoaded" mode="indeterminate"></mat-progress-bar>
 

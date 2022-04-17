@@ -301,7 +301,16 @@ h6 {
 
 /* Links */
 
-.hyper-link {
+.hyperlink {
   color: $color-blue;
   font-weight: 500;
+  cursor: pointer;
+}
+
+.hyperlink-offset {
+  margin-left: -10px;
+}
+
+.note-margin {
+  margin-bottom: 16px;
 }

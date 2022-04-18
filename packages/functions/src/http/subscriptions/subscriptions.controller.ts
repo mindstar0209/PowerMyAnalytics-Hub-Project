@@ -12,7 +12,7 @@ import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {emailsService, organizationsService, subscriptionService, notificationsService} from '../../services';
 import {SystemLogsService} from '../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {Analytics} from '../../utils/ga/ga';
+import {Analytics} from '../../../../functions-v4/packages/shared/src/ga/ga';
 
 export class SubscriptionsController {
   async webhook(req: express.Request, res: express.Response) {

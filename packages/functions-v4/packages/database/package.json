@@ -7,9 +7,9 @@
   },
   "main": "src/index.ts",
   "dependencies": {
-    "@pma-functions/encryption": "workspace:*",
-    "@pma-functions/logs": "workspace:*",
-    "@pma/shared": "workspace:*",
+    "@pma-functions/encryption": "file:../encryption",
+    "@pma-functions/logs": "file:../logs",
+    "@pma/shared": "file:../../../shared",
     "mysql": "^2.18.1"
   },
   "devDependencies": {
@@ -17,6 +17,6 @@
     "@types/jest": "^27.4.1",
     "@types/mysql": "^2.15.21",
     "jest": "^27.5.1",
-    "typescript": "^4.6.2"
+    "typescript": "^4.6.3"
   }
 }

@@ -31,11 +31,11 @@ jobs:
 
       - name: Build dependency libraries
         working-directory: packages/website
-        run: pnpm build:deps
+        run: npm build:deps
 
       - name: Build code
         working-directory: packages/website
-        run: pnpm build:prod
+        run: npm build:prod
 
       - name: Archive dist
         uses: actions/upload-artifact@v2
@@ -74,11 +74,11 @@ jobs:
   #      - uses: actions/checkout@v2
   #
   #      - name: Install Dependencies
-  #        run: pnpm install
+  #        run: npm install
   #
   #      - name: Run tests
   #        working-directory: packages/website
-  #        run: pnpm test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
+  #        run: npm test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
 
 
   website-lint:
@@ -91,4 +91,4 @@ jobs:
 
       - name: Analyze code style
         working-directory: packages/website
-        run: pnpm lint
+        run: npm lint

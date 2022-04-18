@@ -1,4 +1,4 @@
-import {Environment, environment} from '../../firebase';
+import {Environment, environment} from '../../../../../functions/src/firebase';
 
 const GoogleAnalyticsConfigProduction = {
   visitorOptions: {

@@ -11,16 +11,16 @@ import * as cors from 'cors';
 import {BadRequestError} from '@pma-functions/shared/src/errors';
 import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
 import {organizationsService} from '@pma/functions/src/services';
-import {NotFoundError, ServerError} from '@pma/functions/src/utils/errors/errors';
+import {NotFoundError, ServerError} from '@pma-functions/shared/src/errors';
 import {TempService} from '@pma/functions/src/services/temp.service';
-import {pageViewMiddleware} from '@pma/functions/src/http/middlewares/pageview.middleware';
-import {errorMiddleware} from '@pma/functions/src/http/middlewares/error.middleware';
 import * as cookieParser from 'cookie-parser';
-import {authMiddleware} from '@pma/functions/src/http/middlewares/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
 import {RoleAction} from '@pma/functions/src/utils/permission/role';
 import * as core from 'express-serve-static-core';
 import {encrypt, decrypt} from '@pma-functions/encryption/src/encryption';
+import {authMiddleware} from '@pma-functions/http/src/auth.middleware';
+import {organizationMiddleware, permissionMiddleware} from '@pma-functions/http/src/organization.middleware';
+import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
+import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 
 /**
  * Redirect URLs:

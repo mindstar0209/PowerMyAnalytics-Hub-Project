@@ -4,7 +4,7 @@ import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {AuthorizationError, CodedError, ServerError} from '../../utils/errors/errors';
-import {Analytics} from '../../utils/ga/ga';
+import {Analytics} from '../../../../functions-v4/packages/shared/src/ga/ga';
 import * as cookieParser from 'cookie-parser';
 import * as cors from 'cors';
 import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';

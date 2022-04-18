@@ -13,7 +13,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {accountsService, organizationsService, sql, subscriptionService} from '../../services';
 import {tasker} from '../../connectors';
-import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
+import {escapeDBString} from '../../../../functions-v4/packages/shared/src/escape-db-string/escape-db-string';
 import {GoogleAccount} from '../../connectors/google/google.oauth';
 
 export class OrganizationsController {

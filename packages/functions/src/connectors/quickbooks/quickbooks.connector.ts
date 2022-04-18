@@ -4,7 +4,7 @@ import {QuickBooksAccount, QuickBooksOAuthProvider} from './quickbooks.oauth';
 const md5 = require('js-md5');
 import {toShortISO} from '@pma/shared/utils/date/date';
 const moment = require('moment-timezone');
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {quickbooksDictionary, quickbooksInvoiceType} from './quickbooks.config';
 

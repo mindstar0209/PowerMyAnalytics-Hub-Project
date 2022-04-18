@@ -9,7 +9,7 @@ import {MailchimpListService} from '../../services/mailchimp.service';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {calculateBilling} from '@pma/shared/utils/billing/billing';
 import {accountsService, organizationsService, subscriptionService} from '../../services';
-import {Analytics} from '../../utils/ga/ga';
+import {Analytics} from '../../../../functions-v4/packages/shared/src/ga/ga';
 
 export class OnWriteOrganization extends OnWriteDocument {
   entity = 'Organization';

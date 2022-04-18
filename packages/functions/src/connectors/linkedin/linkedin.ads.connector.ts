@@ -9,7 +9,7 @@ import {DataResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
-import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {canSplitDateRange, equallySplitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsMetrics, LinkedInAdsNonDemographicMetrics, LinkedInAdsReportKey, LinkedInAdsRequiredFields, LinkedInAdsReverseDictionary, LinkedInAdsURNPrefix} from './linkedin.config';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {Request} from 'express';

@@ -4,7 +4,7 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {facebookAuthenticationConfig, FacebookAuthenticationConfig} from './facebook.config';
 import fetch from 'node-fetch';
 import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
-import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {canSplitDateRange, equallySplitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
 import {DateRange} from '@pma/shared/interfaces/date-range';

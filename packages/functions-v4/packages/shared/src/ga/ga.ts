@@ -1,4 +1,4 @@
-import * as ua from 'universal-analytics';
+import ua from 'universal-analytics';
 import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 

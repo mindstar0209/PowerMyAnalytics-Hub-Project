@@ -3,7 +3,7 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {NotificationAction, NotificationType} from '@pma/shared/types/notification';
 import {UserRole} from '@pma/shared/types/user';
 import {notificationsService, organizationsService} from '../../services';
-import {Analytics} from '../../utils/ga/ga';
+import {Analytics} from '../../../../functions-v4/packages/shared/src/ga/ga';
 
 class OnWriteNotification extends OnWriteDocument {
   entity = 'Notification';

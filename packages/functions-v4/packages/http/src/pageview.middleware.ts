@@ -1,5 +1,5 @@
 import {RequestHandler} from 'express';
-import {Analytics} from '../../utils/ga/ga';
+import {Analytics} from '@pma-functions/shared/src/ga/ga';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 
 /**

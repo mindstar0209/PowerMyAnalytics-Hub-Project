@@ -10,7 +10,7 @@ import {LinkedInAdsCompanySizeMap, LinkedInCompaniesFollower, LinkedInCompaniesP
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {accountsService} from '../../services';
 

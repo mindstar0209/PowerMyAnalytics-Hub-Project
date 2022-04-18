@@ -6,7 +6,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {OutbrainAccount, OutbrainOAuthProvider} from './outbrain.oauth';
 import * as url from 'url';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 const moment = require('moment-timezone');
 import {accountsService} from '../../services';

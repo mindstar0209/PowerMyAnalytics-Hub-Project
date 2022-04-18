@@ -1,11 +1,11 @@
 import {DatabaseService} from '../../../../../functions-v4/packages/database/src/sql-database.service';
-import {timeSplits} from '../../../utils/cache-live-range/cache-live-range';
+import {timeSplits} from '../../../../../functions-v4/packages/shared/src/cache-live-range/cache-live-range';
 import {DataConnectorReport} from './base.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {escapeDBString} from '../../../utils/escape-db-string/escape-db-string';
+import {escapeDBString} from '../../../../../functions-v4/packages/shared/src/escape-db-string/escape-db-string';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
-import {splitDateRange} from '../../../utils/split-date-range/split-date-range';
+import {splitDateRange} from '../../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {BadRequestError, ServerError} from '../../../utils/errors/errors';
 import {ExtraTablesJoin, ExtraTablesJoinContent} from '../base.connector';
 import {SchemaItem} from '@pma/shared/types/connector';

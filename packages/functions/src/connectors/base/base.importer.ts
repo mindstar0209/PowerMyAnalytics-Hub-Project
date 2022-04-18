@@ -2,7 +2,7 @@ import {ProviderAccountDocument} from './account.document';
 import {ConnectorOAuthProvider} from './base.oauth';
 import {DataConnector, ReportDataConfig} from './base.connector';
 import {AsyncDataResponse, DataResponse} from './data-response/data-response';
-import {DateRange} from '../../utils/cache-live-range/cache-live-range';
+import {DateRange} from '../../../../functions-v4/packages/shared/src/cache-live-range/cache-live-range';
 import {InitialTask, Task} from '../../background/tasker/tasker';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import * as parser from 'cron-parser';

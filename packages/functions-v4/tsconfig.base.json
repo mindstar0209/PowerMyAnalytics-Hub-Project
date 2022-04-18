@@ -7,13 +7,14 @@
     "outDir": "lib",
     "sourceMap": true,
     "strict": true,
-    "target": "es2017",
+    "target": "es2020",
+    "lib": ["es2020"],
     "resolveJsonModule": true,
     "useUnknownInCatchVariables": false,
     "esModuleInterop": true,
     "moduleResolution": "Node"
   },
   "types": [
-    "packages/core/src/http.type.d.ts"
+    "packages/http/src/type.d.ts"
   ]
 }

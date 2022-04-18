@@ -4,8 +4,8 @@
   "scripts": {
     "lint": "eslint packages --fix",
     "build": "node .esbuild.js",
-    "build:watch": "TODO",
-    "build:package": "rm -rf node_modules && rm package-lock.json && npm i && rm -rf node_modules && pnpm i",
+    "build:watch": "node .esbuild.js --watch",
+    "build:package": "rm -rf node_modules && rm package-lock.json && npm i && rm -rf node_modules && npm i",
     "build:run": "node -r source-map-support/register lib/index.js",
     "_tsc": "tsc --build tsconfig.json && tsc-alias -p tsconfig.json",
     "_tsc:watch": "tsc -b --watch & tsc-alias -w",
@@ -29,14 +29,14 @@
     "eslint": "^8.11.0",
     "eslint-plugin-import": "^2.25.4",
     "source-map-support": "0.5.21",
-    "typescript": "^4.6.2"
+    "typescript": "^4.6.3"
   },
   "dependencies": {
     "@google-cloud/firestore": "^5.0.2",
     "@google-cloud/storage": "^5.19.2",
     "firebase-admin": "^10.0.2",
     "firebase-functions": "^3.20.1",
-    "uuid": "^8.3.2",
-    "puppeteer": "13.5.2"
+    "puppeteer": "13.5.2",
+    "uuid": "^8.3.2"
   }
 }

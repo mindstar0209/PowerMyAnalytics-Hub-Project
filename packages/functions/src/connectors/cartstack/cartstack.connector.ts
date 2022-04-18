@@ -3,7 +3,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO, yearTime} from '@pma/shared/utils/date/date';
 import {DataResponse} from '../base/data-response/data-response';
 import {CartStackAccount, CartStackOAuthProvider} from './cartstack.oauth';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 
 type CartStackType = 'sites' | 'orders';

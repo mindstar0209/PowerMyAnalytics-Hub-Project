@@ -5,4 +5,4 @@
 - Connectors base
 
 
-- Must update website and sheets to angular 13 on Master, becasue of pnpm
+- Must update website and sheets to angular 13 on Master, becasue of npm

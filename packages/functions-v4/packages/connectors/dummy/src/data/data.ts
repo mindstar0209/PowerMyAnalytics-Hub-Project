@@ -1,6 +1,6 @@
 import {SchemaItem} from '@pma/shared/types/connector';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {splitDateRange} from '@pma/functions/src/utils/split-date-range/split-date-range';
+import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 const faker = require('faker');

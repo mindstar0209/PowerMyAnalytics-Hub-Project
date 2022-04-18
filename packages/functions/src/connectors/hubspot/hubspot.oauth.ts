@@ -8,7 +8,7 @@ import {HubSpotCustomProperty} from './hubspot.connector';
 import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {canSplitDateRange, canSplitTime, equallySplitDateRange, equallySplitTime} from '../../utils/split-date-range/split-date-range';
+import {canSplitDateRange, canSplitTime, equallySplitDateRange, equallySplitTime} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;

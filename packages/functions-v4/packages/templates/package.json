@@ -7,9 +7,9 @@
   },
   "main": "src/index.ts",
   "dependencies": {
-    "@pma-functions/core": "workspace:*",
-    "@pma-functions/logs": "workspace:*",
-    "@pma/shared": "workspace:*",
+    "@pma-functions/core": "file:../core",
+    "@pma-functions/logs": "file:../logs",
+    "@pma/shared": "file:../../../shared",
     "puppeteer": "13.5.2",
     "uuid": "^8.3.2"
   },
@@ -28,6 +28,6 @@
     "jest-image-snapshot": "^4.5.1",
     "jest-puppeteer": "^6.1.0",
     "ts-jest": "^27.1.1",
-    "typescript": "^4.6.2"
+    "typescript": "^4.6.3"
   }
 }

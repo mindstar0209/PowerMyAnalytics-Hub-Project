@@ -10,7 +10,7 @@ import {InitialTask} from '../tasker/tasker';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataConnector} from '../../connectors/base/base.connector';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {emailsService, organizationsService} from '../../services';
 import {ConnectorsList, tasker} from '../../connectors';
 

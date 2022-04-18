@@ -7,7 +7,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {YahooAccount, YahooOAuthProvider} from './yahoo.oauth';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {yahooReportTypeName, yahooReportTypes, yahooReportTypesRequiredFields} from './yahoo.config';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';

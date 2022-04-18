@@ -15,11 +15,11 @@ import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
-import {equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {equallySplitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {SchemaItem} from '../../../../shared/types/connector';
 import {filterGenerator, flatArray, mapGenerator} from '../../utils/flat-array/flat-array';
-import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {canSplitDateRange, equallySplitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import moment = require('moment-timezone');
 
 export type ShopifyType =

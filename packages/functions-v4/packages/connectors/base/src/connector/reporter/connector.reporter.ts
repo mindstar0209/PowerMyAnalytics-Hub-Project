@@ -4,16 +4,15 @@ import {ConnectorReport} from '../report/connector.report';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
-import {accountsService, organizationsService, sql} from '@pma/functions/src/services';
-import {BadRequestError} from '@pma/functions/src/utils/errors/errors';
-import {intersect} from '@pma/functions/src/utils/intersect/intersect';
+import {BadRequestError} from '@pma-functions/shared/src/errors';
 import {ReportQuery} from './connector.reporter.query';
 import {ServerError} from '@pma-functions/shared/src/errors';
 import {cloneDeep} from 'lodash';
-import express = require('express');
-import { DatabaseService } from '@pma-functions/database/src/database.service';
+import express from 'express';
+import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
-
+import {intersect} from '@pma-functions/shared/src/intersect/intersect';
+import {accountsService, organizationsService, sql } from '@pma-functions/core/src/services';
 
 export interface ReportDataConfig {
   type: string;
@@ -377,7 +376,7 @@ export class ConnectorReporter {
       data: [],
       schema: [],
       executionId: ''
-    }
+    };
   }
 
   async log() {
@@ -479,6 +478,7 @@ export interface ReportResponse {
   schema: SchemaItem[];
   executionId: string | null;
 }
+
 //
 // export class DataConnectorReport {
 //

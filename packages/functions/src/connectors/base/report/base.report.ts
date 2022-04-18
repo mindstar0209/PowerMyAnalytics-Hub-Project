@@ -3,7 +3,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import * as express from 'express';
 import {BadRequestError, ServerError} from '../../../utils/errors/errors';
 import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {intersect} from '../../../utils/intersect/intersect';
+import {intersect} from '../../../../../functions-v4/packages/shared/src/intersect/intersect';
 import {ProviderAccountDocument} from '../account.document';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {dmaName2Code} from '../../../utils/dma/dma';

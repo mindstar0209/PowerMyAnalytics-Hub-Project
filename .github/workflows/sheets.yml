@@ -28,7 +28,7 @@ jobs:
 
       - name: Build code
         working-directory: packages/sheets
-        run: pnpm build
+        run: npm build
 
       - name: Archive dist
         uses: actions/upload-artifact@v2
@@ -67,11 +67,11 @@ jobs:
 #      - uses: actions/checkout@v2
 #
 #      - name: Install Dependencies
-#        run: pnpm install
+#        run: npm install
 #
 #      - name: Run tests
 #        working-directory: packages/website
-#        run: pnpm test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
+#        run: npm test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
 
 
   sheets-lint:
@@ -84,4 +84,4 @@ jobs:
 
       - name: Analyze code style
         working-directory: packages/website
-        run: pnpm lint
+        run: npm lint

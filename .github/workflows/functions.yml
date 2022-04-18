@@ -27,7 +27,7 @@ jobs:
 
       - name: Build code
         working-directory: packages/functions
-        run: pnpm build
+        run: npm build
 
       - name: Archive lib
         uses: actions/upload-artifact@v2
@@ -50,11 +50,11 @@ jobs:
 
       - name: Install madge
         working-directory: packages/functions
-        run: pnpm i madge
+        run: npm i madge
 
       - name: Run madge
         working-directory: packages/functions
-        run: pnpm test:circular
+        run: npm test:circular
 
   functions-tests-static:
     name: Static Unit Tests
@@ -66,7 +66,7 @@ jobs:
 
       - name: Run static tests
         working-directory: packages/functions
-        run: pnpm test:others
+        run: npm test:others
         env:
           GCLOUD_PROJECT: power-my-analytics
 
@@ -88,7 +88,7 @@ jobs:
   #
   #      - name: Run static tests
   #        working-directory: packages/functions
-  #        run: pnpm test:connectors
+  #        run: npm test:connectors
   #        env:
   #          GCLOUD_PROJECT: power-my-analytics
   #          GOOGLE_APPLICATION_CREDENTIALS: /tmp/service-account.json
@@ -103,4 +103,4 @@ jobs:
 
       - name: Analyze code style
         working-directory: packages/functions
-        run: pnpm lint
+        run: npm lint

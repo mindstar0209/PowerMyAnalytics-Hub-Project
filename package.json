@@ -5,12 +5,16 @@
   "scripts": {
     "postinstall": "node scripts/postinstall.js"
   },
+  "workspaces": [
+    "packages/*",
+    "packages/functions-v4/packages/*"
+  ],
   "engines": {
     "node": "16",
     "npm": "8"
   },
   "devDependencies": {
     "glob": "8.0.1",
-    "typescript": "4.6.3"
+    "typescript": "^4.6.3"
   }
 }

@@ -1,7 +1,7 @@
 import {admin} from '../../firebase';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {canSplitDateRange, equallySplitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
 import * as express from 'express';

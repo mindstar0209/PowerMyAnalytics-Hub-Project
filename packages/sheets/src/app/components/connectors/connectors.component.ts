@@ -104,5 +104,6 @@ export class ConnectorsComponent implements OnInit {
 
   connectorImage(logoName: string) {
     return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.png`;
+    // return `http://localhost:4200/assets/images/providers/${logoName}.png`;
   }
 }

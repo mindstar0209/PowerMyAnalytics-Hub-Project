@@ -31,6 +31,7 @@ const connectorSort = [
   'linkedin_companies',
   'twitter_analytics',
   'shopify',
+  'bigcommerce',
   'hubspot',
   'mailchimp',
   'woocommerce',

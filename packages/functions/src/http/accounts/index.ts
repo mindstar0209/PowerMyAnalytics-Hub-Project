@@ -52,6 +52,7 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
     task.priority = true;
   }
 
+  // console.log('Backfill tasks:', connector, usageKey, start, end, tasks);
   await tasker.create(tasks);
 
   res.status(201).json({

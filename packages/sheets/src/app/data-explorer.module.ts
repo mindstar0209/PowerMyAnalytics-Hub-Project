@@ -24,6 +24,8 @@ import {OptionsComponent} from './components/options/options.component';
 import {ScheduleComponent} from './components/schedule/schedule.component';
 import {PreviewComponent} from './components/preview/preview.component';
 import {FiltersComponent} from './components/filters/filters.component';
+import {ProgressComponent} from './components/progress/progress.component';
+
 import {ArraySortPipe} from './services/pipe.sortby';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatInputModule} from '@angular/material/input';
@@ -61,6 +63,7 @@ import {CommonModule} from '@angular/common';
     ScheduleComponent,
     PreviewComponent,
     FiltersComponent,
+    ProgressComponent,
     ArraySortPipe
   ],
   imports: [
@@ -94,7 +97,7 @@ import {CommonModule} from '@angular/common';
     DatesComponent,
     ConfigComponent,
     FieldsComponent,
-    OptionsComponent,
+    OptionsComponent
   ],
   providers: [
     DatesService,

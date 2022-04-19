@@ -44,6 +44,7 @@ import {DragDropModule} from '@angular/cdk/drag-drop';
 import {MatIconModule} from '@angular/material/icon';
 import {MatListModule} from '@angular/material/list';
 import {MatMenuModule} from '@angular/material/menu';
+import {MatDialogModule} from '@angular/material/dialog';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {CommonModule} from '@angular/common';
 
@@ -86,6 +87,7 @@ import {CommonModule} from '@angular/common';
     MatTooltipModule,
     MatMenuModule,
     DragDropModule,
+    MatDialogModule
   ],
   entryComponents: [
     ConnectorsComponent,

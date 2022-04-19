@@ -19,6 +19,7 @@ function scriptRunPromise(): any {
           window.google.script.run
             .withSuccessHandler((...args) => {
               console.log('Success', k, args);
+              // @ts-ignore
               resolve(...args);
             })
             .withFailureHandler((...args) => {

@@ -3337,7 +3337,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@google-cloud/pubsub@npm:^2.7.0":
+"@google-cloud/pubsub@npm:^2.18.4, @google-cloud/pubsub@npm:^2.7.0":
   version: 2.19.0
   resolution: "@google-cloud/pubsub@npm:2.19.0"
   dependencies:
@@ -4357,11 +4357,11 @@ __metadata:
     express-async-errors: ^3.1.1
     express-firebase-middleware: ^3.0.0
     express-validator: ^6.6.1
-    firebase: ^9.4.1
-    firebase-admin: ^10.0.0
-    firebase-functions: ^3.16.0
+    firebase: ^9.6.11
+    firebase-admin: ^10.0.2
+    firebase-functions: ^3.20.1
     firebase-functions-test: ^0.2.3
-    firebase-tools: ^9.23.0
+    firebase-tools: ^10.7.0
     google-auth-library: ^7.0.2
     graphql-request: ^1.8.2
     install: ^0.13.0
@@ -4369,6 +4369,7 @@ __metadata:
     jest: ^27.4.3
     js-md5: ^0.7.3
     json2csv: ^4.5.4
+    jsonwebtoken: ^8.5.1
     lodash: ^4.17.20
     madge: ^4.0.2
     mailchimp-api-v3: ^1.14.0
@@ -6106,7 +6107,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ajv-formats@npm:2.1.1, ajv-formats@npm:^2.1.1":
+"ajv-formats@npm:2.1.1, ajv-formats@npm:^2.1.0, ajv-formats@npm:^2.1.1":
   version: 2.1.1
   resolution: "ajv-formats@npm:2.1.1"
   dependencies:
@@ -6176,7 +6177,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ajv@npm:^8.0.0, ajv@npm:^8.0.1, ajv@npm:^8.8.0":
+"ajv@npm:^8.0.0, ajv@npm:^8.0.1, ajv@npm:^8.3.0, ajv@npm:^8.8.0":
   version: 8.11.0
   resolution: "ajv@npm:8.11.0"
   dependencies:
@@ -9172,6 +9173,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"csv-parse@npm:^5.0.4":
+  version: 5.0.4
+  resolution: "csv-parse@npm:5.0.4"
+  checksum: e38b4fb8dec7a64b891d78ab3cf7f59b721e4027e3c773a2b0311dc538a82681f4f01aaa03c209ac47eb37e26c00a1134bf3844ade1685bf53ce85ffb17a63e3
+  languageName: node
+  linkType: hard
+
 "csv-streamify@npm:^3.0.4":
   version: 3.0.4
   resolution: "csv-streamify@npm:3.0.4"
@@ -11289,6 +11297,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"exegesis-express@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "exegesis-express@npm:4.0.0"
+  dependencies:
+    exegesis: ^4.1.0
+  checksum: 02f90c7b2022821d394c223d53b1de77d4c2854a102e5416142282ed7ba97e8f68cdf57a96171486d6fde1ec28aa09d9eea616fbe7ea8f638a5b72068bc40b50
+  languageName: node
+  linkType: hard
+
 "exegesis@npm:^2.5.7":
   version: 2.5.7
   resolution: "exegesis@npm:2.5.7"
@@ -11310,6 +11327,31 @@ __metadata:
     raw-body: ^2.3.3
     semver: ^7.0.0
   checksum: 0ac2a19fcfb5665096b23aacbe0d4adf848357166481004ca78d0acc771ae8c6f954f57fab023055d75246e99ae0d463951051436518e9e2a7bbad65f82e63b7
+  languageName: node
+  linkType: hard
+
+"exegesis@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "exegesis@npm:4.1.0"
+  dependencies:
+    "@apidevtools/json-schema-ref-parser": ^9.0.3
+    ajv: ^8.3.0
+    ajv-formats: ^2.1.0
+    body-parser: ^1.18.3
+    content-type: ^1.0.4
+    deep-freeze: 0.0.1
+    events-listener: ^1.1.0
+    glob: ^7.1.3
+    json-ptr: ^3.0.1
+    json-schema-traverse: ^1.0.0
+    lodash: ^4.17.11
+    openapi3-ts: ^2.0.1
+    promise-breaker: ^5.0.0
+    pump: ^3.0.0
+    qs: ^6.6.0
+    raw-body: ^2.3.3
+    semver: ^7.0.0
+  checksum: 435477c4dcefb523ef8f5d0fc996220d48472f0615c7413e98ca4db8b7f111effca80318b4a76faa18bef766ce797f1fde7ea4684aac3974dd389fa74ad685c0
   languageName: node
   linkType: hard
 
@@ -11952,7 +11994,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"firebase-admin@npm:^10.0.0":
+"firebase-admin@npm:^10.0.0, firebase-admin@npm:^10.0.2":
   version: 10.0.2
   resolution: "firebase-admin@npm:10.0.2"
   dependencies:
@@ -11996,6 +12038,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"firebase-frameworks@npm:^0.3.0":
+  version: 0.3.0
+  resolution: "firebase-frameworks@npm:0.3.0"
+  dependencies:
+    tslib: ^2.3.1
+  checksum: 9786a2355b00fe3b30f0549d2275c0f03600e259b689e2a35b0a14e95c7aa2bb980ed0617623b9d65bac4a264cc616e0ed6728962c57ea2f6946d6666ae326eb
+  languageName: node
+  linkType: hard
+
 "firebase-functions-test@npm:^0.2.3":
   version: 0.2.3
   resolution: "firebase-functions-test@npm:0.2.3"
@@ -12009,7 +12060,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"firebase-functions@npm:^3.16.0":
+"firebase-functions@npm:^3.16.0, firebase-functions@npm:^3.20.1":
   version: 3.20.1
   resolution: "firebase-functions@npm:3.20.1"
   dependencies:
@@ -12024,6 +12075,76 @@ __metadata:
   bin:
     firebase-functions: lib/bin/firebase-functions.js
   checksum: 77da8f322d08f3d0d29944515daf5e974fba471ad64fcadd2d5be4cab1fb4e86416c7b546768e73b6332ca250955a0a295a055c6aef39e642537a4237a64266d
+  languageName: node
+  linkType: hard
+
+"firebase-tools@npm:^10.7.0":
+  version: 10.7.0
+  resolution: "firebase-tools@npm:10.7.0"
+  dependencies:
+    "@google-cloud/pubsub": ^2.18.4
+    abort-controller: ^3.0.0
+    ajv: ^6.12.6
+    archiver: ^5.0.0
+    body-parser: ^1.19.0
+    chokidar: ^3.0.2
+    cjson: ^0.3.1
+    cli-color: ^1.2.0
+    cli-table: 0.3.11
+    commander: ^4.0.1
+    configstore: ^5.0.1
+    cors: ^2.8.5
+    cross-env: ^5.1.3
+    cross-spawn: ^7.0.1
+    csv-parse: ^5.0.4
+    dotenv: ^6.1.0
+    exegesis: ^4.1.0
+    exegesis-express: ^4.0.0
+    exit-code: ^1.0.2
+    express: ^4.16.4
+    filesize: ^6.1.0
+    firebase-frameworks: ^0.3.0
+    fs-extra: ^5.0.0
+    glob: ^7.1.2
+    google-auth-library: ^7.11.0
+    inquirer: ^8.2.0
+    js-yaml: ^3.13.1
+    jsonwebtoken: ^8.5.1
+    leven: ^3.1.0
+    lodash: ^4.17.21
+    marked: ^4.0.10
+    marked-terminal: ^3.3.0
+    mime: ^2.5.2
+    minimatch: ^3.0.4
+    morgan: ^1.10.0
+    node-fetch: ^2.6.7
+    open: ^6.3.0
+    ora: ^5.4.1
+    portfinder: ^1.0.23
+    progress: ^2.0.3
+    proxy-agent: ^5.0.0
+    request: ^2.87.0
+    retry: ^0.13.1
+    rimraf: ^3.0.0
+    semver: ^5.7.1
+    stream-chain: ^2.2.4
+    stream-json: ^1.7.3
+    superstatic: ^7.1.0
+    tar: ^6.1.11
+    tcp-port-used: ^1.0.1
+    tmp: 0.0.33
+    triple-beam: ^1.3.0
+    tweetsodium: 0.0.5
+    universal-analytics: ^0.5.3
+    unzipper: ^0.10.10
+    update-notifier: ^5.1.0
+    uuid: ^8.3.2
+    winston: ^3.0.0
+    winston-transport: ^4.4.0
+    ws: ^7.2.3
+  bin:
+    firebase: lib/bin/firebase.js
+  checksum: 36841a81b8dcfd1dd2a3f5d145299e51b3080ed2b33209c27f796bcae9047f13ac40526dfe45497de56accd3544c8f32852702ec9e3a1ae9b053b48c212323e8
   languageName: node
   linkType: hard
 
@@ -12182,7 +12303,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"firebase@npm:^9.4.1, firebase@npm:^9.5.0":
+"firebase@npm:^9.4.1, firebase@npm:^9.5.0, firebase@npm:^9.6.11":
   version: 9.6.11
   resolution: "firebase@npm:9.6.11"
   dependencies:
@@ -13170,7 +13291,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"google-auth-library@npm:^7.0.0, google-auth-library@npm:^7.0.2, google-auth-library@npm:^7.14.0, google-auth-library@npm:^7.14.1, google-auth-library@npm:^7.6.1":
+"google-auth-library@npm:^7.0.0, google-auth-library@npm:^7.0.2, google-auth-library@npm:^7.11.0, google-auth-library@npm:^7.14.0, google-auth-library@npm:^7.14.1, google-auth-library@npm:^7.6.1":
   version: 7.14.1
   resolution: "google-auth-library@npm:7.14.1"
   dependencies:
@@ -14182,7 +14303,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"inquirer@npm:^8.1.1":
+"inquirer@npm:^8.1.1, inquirer@npm:^8.2.0":
   version: 8.2.2
   resolution: "inquirer@npm:8.2.2"
   dependencies:
@@ -15989,6 +16110,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"json-ptr@npm:^3.0.1":
+  version: 3.1.0
+  resolution: "json-ptr@npm:3.1.0"
+  checksum: b64990594e77d562f5d6dfdf866d4dc338788ddfee6493ce09d2d0b373571dbafbc71364ab02b277c05f911ad4e1ec26e2a05ef899029d747153e51bf8a7de3b
+  languageName: node
+  linkType: hard
+
 "json-schema-traverse@npm:^0.4.1":
   version: 0.4.1
   resolution: "json-schema-traverse@npm:0.4.1"
@@ -17580,6 +17708,15 @@ __metadata:
   bin:
     marked: ./bin/marked
   checksum: 5965e990ee0497aceae1b63c479ad614773331e255c7c9feb00120813574370d03e104d062f3c52ca4d96e7c4ff726ad8ca7ef2debe53728fb73975677b6878e
+  languageName: node
+  linkType: hard
+
+"marked@npm:^4.0.10":
+  version: 4.0.14
+  resolution: "marked@npm:4.0.14"
+  bin:
+    marked: bin/marked.js
+  checksum: 778bc2fc94c51ae4fbafe5a08bc1f3917799c4dd39e9fccd972a97df4e5bc5aa78664b7143d12d4b4969608fb90c6a2de3f19811a2f9ccf6b7f207022f2842ba
   languageName: node
   linkType: hard
 
@@ -23464,6 +23601,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"stream-chain@npm:^2.2.4, stream-chain@npm:^2.2.5":
+  version: 2.2.5
+  resolution: "stream-chain@npm:2.2.5"
+  checksum: c83cbf504bd11e2bcbe761a92801295b3decac7ffa4092ceffca2eb1b5d0763bcc511fa22cd8044e8a18c21ca66794fd10c8d9cd1292a3e6c0d83a4194c6b8ed
+  languageName: node
+  linkType: hard
+
 "stream-each@npm:^1.1.0":
   version: 1.2.3
   resolution: "stream-each@npm:1.2.3"
@@ -23490,6 +23634,15 @@ __metadata:
     readable-stream: ^2.1.5
     stream-shift: ^1.0.0
   checksum: 55d3890d450e577351542f0c71f999e9c22c28ab38fccb8f26a63729dc87172fe23359140acac9f00ee73783e7611d4ce4a9fe24ecae23bd05e5e8ca2c54cddc
+  languageName: node
+  linkType: hard
+
+"stream-json@npm:^1.7.3":
+  version: 1.7.4
+  resolution: "stream-json@npm:1.7.4"
+  dependencies:
+    stream-chain: ^2.2.5
+  checksum: 50aca250cedde7b35fcc12b3f4936d28431f351392f25f1baa7898b618d363368f8049af07c486ce7c47ee19ea15fd31642df0819e62e514c6193f1e2b05d85e
   languageName: node
   linkType: hard
 
@@ -24575,7 +24728,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:2.3.1, tslib@npm:^2.0.0, tslib@npm:^2.0.1, tslib@npm:^2.1.0, tslib@npm:^2.2.0, tslib@npm:^2.3.0":
+"tslib@npm:2.3.1, tslib@npm:^2.0.0, tslib@npm:^2.0.1, tslib@npm:^2.1.0, tslib@npm:^2.2.0, tslib@npm:^2.3.0, tslib@npm:^2.3.1":
   version: 2.3.1
   resolution: "tslib@npm:2.3.1"
   checksum: de17a98d4614481f7fcb5cd53ffc1aaf8654313be0291e1bfaee4b4bb31a20494b7d218ff2e15017883e8ea9626599b3b0e0229c18383ba9dce89da2adf15cb9
@@ -24990,6 +25143,16 @@ __metadata:
     request: ^2.88.2
     uuid: ^3.0.0
   checksum: ca6b77ec782323ec8b52f90fc75c4c983cdb213cb7a2c77327026cff4ba6d4db6f92cd2e8bdb8236f60fe745ab8a18bf044679818deffdf561e311b1fb698c06
+  languageName: node
+  linkType: hard
+
+"universal-analytics@npm:^0.5.3":
+  version: 0.5.3
+  resolution: "universal-analytics@npm:0.5.3"
+  dependencies:
+    debug: ^4.3.1
+    uuid: ^8.0.0
+  checksum: 5a8d4d4206bcd2b1b64a6206b01f8fe597222e0d41623a1adf3e692038a32ab9377ca47c1c220f2eddd52ee1edc9ea82d44a80a8c5dc0247611f956b3f51dfdb
   languageName: node
   linkType: hard
 

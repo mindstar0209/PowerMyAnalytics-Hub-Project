@@ -5,7 +5,7 @@ import {AuthService} from '@core/services/auth/auth.service';
 import {BaseService} from '@core/services/base.service';
 import {environment} from '../../../../environments/environment';
 import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
-import firebase from 'firebase/app';
+import firebase from 'firebase/compat/app';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase} from '@pma/shared/types/organization';

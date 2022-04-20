@@ -8,7 +8,7 @@ import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/conne
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Observable, of} from 'rxjs';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
-import firebase from 'firebase/app';
+import firebase from 'firebase/compat/app';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {toShortISO} from '@pma/shared/utils/date/date';
 

@@ -13,7 +13,7 @@ import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
 import {DocumentChangeAction} from '@angular/fire/compat/firestore/interfaces';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import firebase from 'firebase/app';
+import firebase from 'firebase/compat/app';
 
 @Injectable({
   providedIn: 'root'

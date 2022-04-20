@@ -6,7 +6,7 @@ import {UserPipe} from '@shared/pipes/auth/user.pipe';
 import {Observable, of} from 'rxjs';
 import {filter, map, switchMap, tap} from 'rxjs/operators';
 import {UserDocument, UserModel} from '@pma/shared/types/user';
-import firebase from 'firebase/app';
+import firebase from 'firebase/compat/app';
 
 @Injectable({
   providedIn: 'root'
@@ -50,6 +50,7 @@ export class AuthService {
    * Signs in the user via Google Provider
    */
   signInWithGoogle(isPopup: boolean): Promise<any> {
+    console.log('signInWithGoogle');
     const googleAuth = new firebase.auth.GoogleAuthProvider();
 
     if (isPopup) {

@@ -7,7 +7,7 @@ import {BaseService} from '@core/services/base.service';
 import {ReportPipe} from '@shared/pipes/report/report.pipe';
 import {Report, ReportDocument, ReportGroupDocument, ReportGroupModel, ReportDefinitionModel, ReportDateRange, ReportExecution} from '@pma/shared/types/reports';
 import {PublicUserData} from '@pma/shared/types/user';
-import firebase from 'firebase/app';
+import firebase from 'firebase/compat/app';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {omit} from 'lodash';
 

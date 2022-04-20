@@ -10,7 +10,7 @@ import {AngularFireAuth} from '@angular/fire/compat/auth';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
-import firebase from 'firebase/app';
+import firebase from 'firebase/compat/app';
 
 export interface AuthStateModel {
   isInitialized: boolean;

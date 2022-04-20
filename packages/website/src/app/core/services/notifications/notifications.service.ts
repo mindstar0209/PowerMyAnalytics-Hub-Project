@@ -10,7 +10,7 @@ import {NotificationAction, NotificationDocument, NotificationModel} from '@pma/
 import {UserModel} from '@pma/shared/types/user';
 import {Select} from '@ngxs/store';
 import {orderBy} from 'lodash';
-import firebase from 'firebase/app';
+import firebase from 'firebase/compat/app';
 
 @Injectable({
   providedIn: 'root'

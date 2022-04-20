@@ -7,7 +7,7 @@ import {BaseService} from '@core/services/base.service';
 import {ExportPipe} from '@shared/pipes/export/export.pipe';
 import {Export, ExportDocument, ExportModel, ExportStatus} from '@pma/shared/types/exports';
 import {PublicUserData} from '@pma/shared/types/user';
-import firebase from 'firebase/app';
+import firebase from 'firebase/compat/app';
 import {HttpClient} from '@angular/common/http';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {AccountsService} from '../accounts/accounts.service';

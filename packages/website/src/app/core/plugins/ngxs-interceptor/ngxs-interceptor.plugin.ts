@@ -1,8 +1,8 @@
 import {Inject, Injectable, InjectionToken, ModuleWithProviders, NgModule} from '@angular/core';
-import {AngularFireAnalytics} from '@angular/fire/analytics';
+import {AngularFireAnalytics} from '@angular/fire/compat/analytics';
 import {NGXS_PLUGINS, NgxsPlugin} from '@ngxs/store';
 import {pick} from 'lodash';
-import {AngularFireAuth} from '@angular/fire/auth';
+import {AngularFireAuth} from '@angular/fire/compat/auth';
 
 export const NGXS_INTERCEPTOR_PLUGIN_OPTIONS = new InjectionToken('NGXS_INTERCEPTOR_PLUGIN_OPTIONS');
 

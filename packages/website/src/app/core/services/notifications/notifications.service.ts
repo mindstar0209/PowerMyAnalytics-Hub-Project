@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
-import {AngularFirestore} from '@angular/fire/firestore';
-import {CollectionReference} from '@angular/fire/firestore/interfaces';
+import {AngularFirestore} from '@angular/fire/compat/firestore';
+import {CollectionReference} from '@angular/fire/compat/firestore/interfaces';
 import {AuthService} from '@core/services/auth/auth.service';
 import {NotificationPipe} from '@shared/pipes/notification/notification.pipe';
 import {combineLatest, Observable} from 'rxjs';

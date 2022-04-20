@@ -1,8 +1,8 @@
 import {Injectable} from '@angular/core';
 import {Observable, of} from 'rxjs';
 import {first, map, tap} from 'rxjs/operators';
-import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
-import {DocumentChangeAction, QuerySnapshot} from '@angular/fire/firestore/interfaces';
+import {AngularFirestore, DocumentReference} from '@angular/fire/compat/firestore';
+import {DocumentChangeAction, QuerySnapshot} from '@angular/fire/compat/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
 import {ExportPipe} from '@shared/pipes/export/export.pipe';
 import {Export, ExportDocument, ExportModel, ExportStatus} from '@pma/shared/types/exports';

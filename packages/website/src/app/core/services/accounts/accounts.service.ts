@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {BaseService} from '@core/services/base.service';
 import {filter, map} from 'rxjs/operators';
-import {AngularFirestore} from '@angular/fire/firestore';
+import {AngularFirestore} from '@angular/fire/compat/firestore';
 import {ProviderAccountClientDocument} from '@pma/shared/types/account';
 import {combineLatest, of} from 'rxjs';
 import {AccountPipe} from '@shared/pipes/account/account.pipe';

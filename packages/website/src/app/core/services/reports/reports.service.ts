@@ -1,8 +1,8 @@
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
-import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
-import {DocumentChangeAction, QuerySnapshot} from '@angular/fire/firestore/interfaces';
+import {AngularFirestore, DocumentReference} from '@angular/fire/compat/firestore';
+import {DocumentChangeAction, QuerySnapshot} from '@angular/fire/compat/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
 import {ReportPipe} from '@shared/pipes/report/report.pipe';
 import {Report, ReportDocument, ReportGroupDocument, ReportGroupModel, ReportDefinitionModel, ReportDateRange, ReportExecution} from '@pma/shared/types/reports';

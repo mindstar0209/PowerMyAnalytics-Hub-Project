@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {BaseService} from '@core/services/base.service';
-import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
+import {AngularFirestore, DocumentReference} from '@angular/fire/compat/firestore';
 import {LogPipe} from '@shared/pipes/logs/log.pipe';
 import {map} from 'rxjs/operators';
 import {EntityLogDocument, EntityLogModel} from '@pma/shared/types/logs';

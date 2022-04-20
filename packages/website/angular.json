@@ -146,14 +146,17 @@
         "build": {
           "builder": "@angular-devkit/build-angular:ng-packagr",
           "options": {
-            "tsConfig": "../sheets/tsconfig.lib.json",
             "project": "../sheets/ng-package.json"
           },
           "configurations": {
             "production": {
               "tsConfig": "../sheets/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "../sheets/tsconfig.lib.json"
             }
-          }
+          },
+          "defaultConfiguration": "production"
         }
       }
     }

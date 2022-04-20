@@ -7,15 +7,16 @@ import {BaseService} from '@core/services/base.service';
 import {ExportPipe} from '@shared/pipes/export/export.pipe';
 import {Export, ExportDocument, ExportModel, ExportStatus} from '@pma/shared/types/exports';
 import {PublicUserData} from '@pma/shared/types/user';
-import firebase from 'firebase/compat/app';
 import {HttpClient} from '@angular/common/http';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {AccountsService} from '../accounts/accounts.service';
 import {ReportsService} from '../reports/reports.service';
 import {environment} from 'src/environments/environment';
 import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connectors-provider.pipe';
-import { ConnectorProvider, ConnectorProviderModel } from '@pma/shared/types/connector-provider';
-import { OAUTH_TYPES } from '@pma/shared/interfaces/oauth';
+import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/connector-provider';
+
+import firebase from 'firebase/compat/app';
+import {serverTimestamp} from 'firebase/firestore';
 
 @Injectable({
   providedIn: 'root'
@@ -131,8 +132,10 @@ export class ExportsService extends BaseService {
       organization: this.organizationsService.ref(organizationId).ref,
       destinationAccount: this.accountsService.ref(theExport.destinationAccount).ref,
       report: theExport.reportOrGroup === 'report' ? this.reportsService.ref(theExport.report).ref : this.reportsService.refGroup(theExport.report).ref,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      //createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      //updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
   }
 
@@ -141,7 +144,9 @@ export class ExportsService extends BaseService {
       ...theExport,
       destinationAccount: this.accountsService.ref(theExport.destinationAccount).ref,
       report: theExport.reportOrGroup === 'report' ? this.reportsService.ref(theExport.report).ref : this.reportsService.refGroup(theExport.report).ref,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      //updatedAt: firebase.firestore.FieldValue.serverTimestamp() // Error: Cannot read properties of undefined (reading 'FieldValue')
+      //updatedAt: serverTimestamp() // Error:  Function DocumentReference.update() called with invalid data.
+      updatedAt: new Date()
     });
   }
 

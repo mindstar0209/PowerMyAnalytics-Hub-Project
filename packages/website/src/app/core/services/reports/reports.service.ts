@@ -57,15 +57,19 @@ export class ReportsService extends BaseService {
     return this.afs.collection(this.dbPathReports).add({
       ...report,
       organization: this.organizationsService.ref(organizationId).ref,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      //createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      //updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
   }
 
   updateReportDefinition(id: string, report: Report): Promise<void> {
-    return this.ref(id).update({
+    //return this.ref(id).update({
+    return this.afs.collection(this.dbPathReports).doc(id).update({
       ...report,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp() as any
+      //updatedAt: firebase.firestore.FieldValue.serverTimestamp() as any
+      updatedAt: new Date()
     });
   }
 

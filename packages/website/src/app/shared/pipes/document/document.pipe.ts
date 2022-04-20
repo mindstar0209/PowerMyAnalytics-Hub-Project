@@ -14,7 +14,7 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
     if (typeof(doc) == 'object' && doc.seconds) {
     //if (doc instanceof Timestamp) { // Not an instance for some reason
     //if (doc instanceof firebase.firestore.Timestamp) { // Cannot read properties of undefined (reading 'Timestamp')
-      console.log('Transform timestamp:', doc, doc.toDate());
+      //console.log('Transform timestamp:', doc, doc.toDate());
       return doc.toDate();
     }
 

@@ -108,7 +108,8 @@ export class NotificationsService {
   patchStatus(notification: NotificationModel, action: NotificationAction) {
     return this.afs.collection('notifications').doc(notification.id).update({
       status: action,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      //updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: new Date()
     });
   }
 

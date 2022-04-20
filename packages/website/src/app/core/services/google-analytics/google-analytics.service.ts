@@ -65,8 +65,10 @@ export class GoogleAnalyticsService extends BaseService {
       ...gaImport,
       account: this.accountsService.ref(gaImport.account).ref,
       organization: this.organizationsService.ref(organizationId).ref,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      //createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      //updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
   }
 
@@ -77,7 +79,8 @@ export class GoogleAnalyticsService extends BaseService {
     return this.afs.collection('gaImports').doc(importId).update({
       ...gaImport,
       account: this.accountsService.ref(gaImport.account).ref,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      //updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: new Date()
     });
   }
 

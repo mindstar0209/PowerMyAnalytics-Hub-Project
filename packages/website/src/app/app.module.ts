@@ -14,6 +14,7 @@ import {NotificationsComponent} from './components/nav/notifications/notificatio
 import {BannerComponent} from './components/banner/banner.component';
 import {StaticNavItemsComponent} from './components/nav/static-nav-items/static-nav-items.component';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
+import {ProgressComponent} from './components/progress/progress.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
@@ -36,6 +37,7 @@ import {MatListModule} from '@angular/material/list';
     NotificationsComponent,
     BannerComponent,
     LogsDialogComponent,
+    ProgressComponent,
     GetStartedComponent,
     NavSideComponent
   ],

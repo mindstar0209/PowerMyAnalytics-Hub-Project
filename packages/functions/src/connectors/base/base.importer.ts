@@ -137,6 +137,9 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
       throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
 
+    // Mark the export as running
+    await snapshot.ref.update({isRunning: true});
+
     // Get export
     const exportData = snapshot.data() as ExportDocument;
     exportData.id = snapshot.id;
@@ -191,6 +194,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
 
     try {
       await this.exportReports(account, exportData, reportsData);
+      await LogsService.log(snapshot.ref, 'successExecution', {});
     } catch(e) {
       if (e instanceof ExportError) {
         // Log export errors
@@ -206,7 +210,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     }
 
     // Update export status
-    await snapshot.ref.update({status: exportStatus});
+    await snapshot.ref.update({status: exportStatus, isRunning: false});
     
     return [];
   }

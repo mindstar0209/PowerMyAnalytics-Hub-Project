@@ -20,6 +20,7 @@ export interface Export {
   status: ExportStatus;
   statusMessage?: string;
   logs?: ExportExecution<Date>[];
+  isRunning: boolean;
 }
 
 export interface ExportDestination {

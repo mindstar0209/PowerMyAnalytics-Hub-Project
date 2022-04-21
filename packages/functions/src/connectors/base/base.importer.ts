@@ -194,7 +194,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
 
     try {
       await this.exportReports(account, exportData, reportsData);
-      await LogsService.log(snapshot.ref, 'successExecution', {});
+      await LogsService.log(snapshot.ref, 'exports.successExecution', {});
     } catch(e) {
       if (e instanceof ExportError) {
         // Log export errors

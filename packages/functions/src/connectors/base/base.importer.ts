@@ -225,8 +225,8 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     let exports = await exportsService.listByDestination(this.type) as ExportDocument[];
     console.log('Got all exports', currentTotalMemory(), exports.length);
 
-    // Filter exports that are paused
-    exports = exports.filter(e => e.status !== 'paused');
+    // Filter exports that are paused or already running
+    exports = exports.filter(e => e.status !== 'paused' && (e.isRunning === undefined || !e.isRunning));
 
     // Filter exports to active organizations
     exports = exports.filter(e => organizations.has(e.organization.id));

@@ -83,6 +83,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   timezoneEditAccountId = '';
   timezoneSelected = '';
 
+  // Support
+  urlSupportAccounts = 'https://support.powermyanalytics.com/portal/en/kb/articles/why-can-t-i-see-all-of-my-accounts-in-my-hub';
+
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -364,7 +367,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveProviderAccount(account.id))),
+      switchMap(() => this.store.dispatch(new RemoveProviderAccount(account.id, account.type, account.data.displayName))),
       tap(() => this.notifyAccountRemoved(account)),
       tap(() => dialogRef.close()),
       catchError(this.handleAccountRemovalError.bind(this)),

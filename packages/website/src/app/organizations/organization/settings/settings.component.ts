@@ -21,13 +21,13 @@ interface SettingItem {
   itemType: 'radio' | 'slider';
   itemIsSubtitle: boolean; // Whether to show a subtitle
   itemIsDescription: boolean; // Whether to show a description
-  itemIsHubOwner: boolean; // Only the hub owner can modify this item
+  itemIsHubOwner: boolean; // Only the hub owner can see and modify this item
   itemOptions: { optionKey: string, optionValue: string }[];
   itemOptionValue: string | boolean;
 }
 
 interface SettingGroup {
-  groupTarget: 'user' | 'organization' | 'other';
+  groupTarget: 'user' | 'organization' | 'other'; // Setting is applied to
   groupKey: string;
   groupIsHubOwner: boolean; // Only the hub owner can modify this group
   groupItems: SettingItem[];
@@ -45,7 +45,10 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState) organizationsState$: Observable<OrganizationsStateModel>;
 
   translationPathRoot = 'organizations.organization.settings.';
+
+  // Support
   urlSupport = 'https://support.powermyanalytics.com/portal/en/newticket';
+  urlSupportCancel = 'https://support.powermyanalytics.com/portal/en/kb/articles/cancelling-your-account';
 
   // Currrent organiztion and user
   organizationId: string;
@@ -113,7 +116,16 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemIsSubtitle: false,
           itemIsDescription: true,
           itemIsHubOwner: true,
-          itemOptions: [{optionKey: 'hub', optionValue: ''}],
+          itemOptions: [{optionKey: 'billing', optionValue: ''}], // plan allowance exceeded, plan price increase
+          itemOptionValue: false
+        },
+        {
+          itemKey: 'email',
+          itemType: 'slider',
+          itemIsSubtitle: false,
+          itemIsDescription: true,
+          itemIsHubOwner: true,
+          itemOptions: [{optionKey: 'hub', optionValue: ''}], // hub feature updates, outage notifications
           itemOptionValue: false
         },
         {
@@ -122,7 +134,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemIsSubtitle: false,
           itemIsDescription: true,
           itemIsHubOwner: false,
-          itemOptions: [{optionKey: 'product', optionValue: ''}],
+          itemOptions: [{optionKey: 'product', optionValue: ''}], // product news
           itemOptionValue: false
         }
       ]
@@ -230,7 +242,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   }
 
   cancelSubscription(organizationId: string, title: string, message: string = '') {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message, url: this.urlSupportCancel}});
 
     dialogRef.componentInstance.action.pipe(
       filter(Boolean),

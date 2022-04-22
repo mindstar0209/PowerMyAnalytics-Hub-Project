@@ -14,10 +14,10 @@
     </div>
 
     <!-- Trial ended -->
-    <div *ngIf="trialDaysRemaining <= 0" class="flex-row-start flex-row-align-center trial-note">
+    <div *ngIf="trialDaysRemaining <= 0 && organizationBillingStatus === 'trial_expired'" class="flex-row-start flex-row-align-center trial-note">
       <mat-icon fontSet="material-icons-outlined" class="color-warn-yellow">warning</mat-icon>
       <span>{{ t('trialEnded') }}</span>
-      <a href="{{urlTrialExtend}}" target="_blank" class="trial-note-extend">{{ t('trialExtensionRequest') }}</a>
+      <a href="{{urlTrialExtend}}" target="_blank" class="trial-note-extend" class="hyperlink">{{ t('trialExtensionRequest') }}</a>
     </div>
 
     <div class="flex-row-between flex-row-align-end">
@@ -38,7 +38,7 @@
             <span *ngIf="i == 2 && trialDaysRemaining > 0">{{ t('step' + i + '.long', {days: trialDaysRemaining}) }}</span>
 
             <!-- Step link -->
-            <a *ngIf="step.isCompleted" (click)="navigate(step.navigateKey)">&nbsp;&nbsp;{{ t('step' + i + '.go') }}</a>
+            <a *ngIf="step.isCompleted" (click)="navigate(step.navigateKey)" class="hyperlink">&nbsp;&nbsp;{{ t('step' + i + '.go') }}</a>
           </div>
 
           <!-- Step action button -->
@@ -65,68 +65,173 @@
   </div>
 
   <!-- Widgets -->
-  <div *ngIf="stepsCompleted == stepsTotal || isExtendedTrial" class="flex-row-between flex-row-align-start">
-    <!-- Account status -->
-    <div class="widget">
-      <div class="widget-title color-nav">
-        {{ t('widget.billing') }}
-      </div>
+  <ng-container *ngIf="stepsCompleted == stepsTotal || isExtendedTrial">
 
-      <ng-container *ngIf="organization$ | async as organization">
-        <div *ngIf="organization?.billing as billing" class="widget-content-sm">
-          <app-billing-status [organizationId]="organizationId" [billing]="billing"
-                              [isBillingRoute]="false"></app-billing-status>
+    <!-- Widgets row 1 -->
+    <div class="flex-row-between flex-row-align-start">
+      <!-- Account stats and jobs stats-->
+      <div>
+        <!-- Accounts -->
+        <div class="widget widget-highlight">
+          <div class="widget-title-lg color-nav">
+            {{ t('widget.accounts', {accountsCount: organizationAccountsCount}) }}
+          </div>
+          <div class="widget-message color-nav">
+            {{ t('widget.accountsLabel') }}
+          </div>
         </div>
-      </ng-container>
+        
+        <!-- Stats, jobs -->
+        <div class="widget widget-blue">
+          <div *ngIf="organizationStats.jobsCount > 0" class="widget-title-lg color-nav">
+            {{ t('widget.stats.jobsCount', {jobsCount: organizationStats.jobsCount | number }) }}
+          </div>
+          <mat-spinner *ngIf="organizationStats.jobsCount == 0" diameter="32" class="widget-spinner"></mat-spinner>
+          <div class="widget-message color-nav">
+            {{ t('widget.stats.jobsCountLabel') }}
+          </div>
+        </div>
 
-      <div class="flex-row-end">
-        <a (click)="navigate('billing')">&nbsp;&nbsp;{{ t('widget.billing.go') }}</a>
-        &nbsp;<mat-icon fontSet="material-icons" class="color-blue widget-link">chevron_right</mat-icon>
+        <!-- Stats, database size 
+        <div class="widget widget-blue">
+          <div class="widget-title-lg color-nav">
+            {{ t('widget.stats.databaseSize', {databaseSize: organizationStats.databaseSize}) }}
+          </div>
+          <div class="widget-message color-nav">
+            {{ t('widget.stats.databaseSizeLabel') }}
+          </div>
+        </div>
+        -->
+      </div>
+
+      <!-- Members -->
+      <div class="widget widget-blue">
+        <div class="widget-title color-nav">
+          {{ t('widget.members', {members: organizationUsers.length}) }}
+        </div>
+
+        <div class="widget-content users-container">
+          <ng-container *ngFor="let user of organizationUsers">
+            <img [src]="user.photoURL" alt="avatar" class="user-photo"
+                [matTooltip]="user.displayName"
+                [matTooltipClass]="'explanation-tooltip'"/>
+          </ng-container>
+        </div>
+
+        <div class="flex-row-end-nogap flex-row-align-center">
+          <a (click)="navigate('members')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.members.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="color-blue hyperlink">chevron_right</mat-icon>
+        </div>
       </div>
     </div>
 
-    <!-- Members -->
-    <div class="widget widget-blue">
-      <div class="widget-title color-nav">
-        {{ t('widget.members', {members: organizationUsers.length}) }}
-      </div>
+    <!-- Widgets row 2 -->
+    <div class="flex-row-between flex-row-align-start">
+      <!-- Account status -->
+      <div class="widget widget-size">
+        <div class="widget-title color-nav">
+          {{ t('widget.billing') }}
+        </div>
 
-      <div class="widget-content users-container">
-        <ng-container *ngFor="let user of organizationUsers">
-          <img [src]="user.photoURL" alt="avatar" class="user-photo"
-               [matTooltip]="user.displayName"
-               [matTooltipClass]="'explanation-tooltip'"/>
+        <ng-container *ngIf="organization$ | async as organization">
+          <div *ngIf="organization?.billing as billing" class="widget-content widget-content-billing">
+            <app-billing-status [organizationId]="organizationId" [billing]="billing"
+                                [isBillingRoute]="false"></app-billing-status>
+          </div>
         </ng-container>
+
+        <div class="flex-row-end-nogap flex-row-align-center">
+          <a (click)="navigate('billing')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.billing.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
+        </div>
       </div>
 
-      <div class="flex-row-end">
-        <a (click)="navigate('members')">&nbsp;&nbsp;{{ t('widget.members.go') }}</a>
-        &nbsp;<mat-icon fontSet="material-icons" class="color-blue widget-link">chevron_right</mat-icon>
+      <!-- Connectors -->
+      <div class="widget widget-size">
+        <div class="widget-title color-nav">
+          {{ t('widget.sources', {sources: organizationConnectorsUnique.length}) }}
+        </div>
+
+        <div *ngIf="connectors$ | async as connectors" class="widget-content connectors-container">
+          <ng-container *ngFor="let connector of organizationConnectorsTop; index as i">
+            <app-picture class="connector-logo"
+                        [formats]="['png']"
+                        [alt]="connectors.entities[connector]?.title"
+                        [matTooltip]="connectors.entities[connector]?.title"
+                        [matTooltipClass]="'explanation-tooltip'"
+                        [srcset]="connectors.entities[connector]?.logoPath"
+                        [encapsulate]="'height'"></app-picture>
+          </ng-container>
+
+          <span *ngIf="organizationConnectorsTopCountOver > 0" class="connectors-over"> + {{ organizationConnectorsTopCountOver }}</span>
+        </div>
+
+        <div class="flex-row-end-nogap flex-row-align-center">
+          <a (click)="navigate('sources')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.sources.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
+        </div>
+      </div>
+
+      <!-- Outage monitor, hidden until V4 -->
+      <div *ngIf="false" class="widget">
+        <div class="widget-title color-nav">
+          {{ t('widget.outage') }}
+        </div>
+
+        <div class="widget-content">
+          <!-- No outages -->
+          <div *ngIf="connectorsOutageCount == 0" class="flex-row-start flex-row-align-center">
+            <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
+            <span class="widget-message color-nav">{{ t('widget.outage.noOutages') }}</span>
+          </div>
+
+          <!-- Top connector outages -->
+          <ng-container *ngIf="connectors$ | async as connectors">
+            <ng-container *ngFor="let connector of organizationConnectorsUnique; index as i">
+              <div *ngIf="connectorsOutage[connector] !== undefined" class="flex-row-start-nowrap flex-row-align-center outage">
+                <app-picture class="outage-connector-logo"
+                            [formats]="['png']"
+                            [alt]="connectors.entities[connector]?.title"
+                            [matTooltip]="connectors.entities[connector]?.title"
+                            [matTooltipClass]="'explanation-tooltip'"
+                            [srcset]="connectors.entities[connector]?.logoPath"
+                            [encapsulate]="'height'"></app-picture>
+
+                <span class="outage-message">{{ connectors.entities[connector]?.title }}</span>
+                <span>&nbsp;{{ t('widget.outage.isOutage') }}</span>
+              </div>
+              <div *ngIf="connectorsOutage[connector] !== undefined" class="outage-type">
+                <span *ngIf="connectorsOutage[connector]" class="color-warn">{{ t('widget.outage.isOutagePma') }}</span>
+                <span *ngIf="!connectorsOutage[connector]" class="color-warn-yellow">{{ t('widget.outage.isOutageNotPma') }}</span>
+              </div>
+            </ng-container>
+          </ng-container>
+        </div>
+
+        <div class="flex-row-end-nogap flex-row-align-center">
+          <a (click)="navigate('outage')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.outage.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
+        </div>
+      </div>
+
+      <!-- Support -->
+      <div class="widget">
+        <div class="widget-title color-nav">
+          {{ t('widget.support') }}
+        </div>
+
+        <div class="widget-content flex-row-start flex-row-align-center">
+          <div class="flex-row-start flex-row-align-center">
+            <mat-icon fontSet="material-icons-outlined" class="color-blue">help</mat-icon>
+            <span class="widget-message color-nav">{{ t('widget.support.message') }}</span>
+          </div>
+        </div>
+
+        <div class="flex-row-end-nogap flex-row-align-center">
+          <a (click)="navigate('support')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.support.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
+        </div>
       </div>
     </div>
-
-    <!-- Connections -->
-    <div class="widget">
-      <div class="widget-title color-nav">
-        {{ t('widget.sources', {sources: organizationConnectors.length}) }}
-      </div>
-
-      <div *ngIf="connectors$ | async as connectors" class="widget-content connector-logos">
-        <ng-container *ngFor="let connector of organizationConnectors; index as i">
-          <app-picture class="connector-logo"
-                       [formats]="['png']"
-                       [alt]="connectors.entities[connector]?.title"
-                       [matTooltip]="connectors.entities[connector]?.title"
-                       [matTooltipClass]="'explanation-tooltip'"
-                       [srcset]="connectors.entities[connector]?.logoPath"
-                       [encapsulate]="'height'"></app-picture>
-        </ng-container>
-      </div>
-
-      <div class="flex-row-end">
-        <a (click)="navigate('sources')">&nbsp;&nbsp;{{ t('widget.sources.go') }}</a>
-        &nbsp;<mat-icon fontSet="material-icons" class="color-blue widget-link">chevron_right</mat-icon>
-      </div>
-    </div>
-  </div>
+  </ng-container>
 </ng-container>

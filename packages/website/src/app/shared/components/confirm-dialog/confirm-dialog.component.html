@@ -3,6 +3,10 @@
 
   <mat-dialog-content *ngIf="content">
     <p>{{ content }}</p>
+
+    <div *ngIf="url">
+      <a href="{{url}}" target="_blank">Click here for more information</a>
+    </div>
   </mat-dialog-content>
 
   <mat-dialog-actions class="align-end">

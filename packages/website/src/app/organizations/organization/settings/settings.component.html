@@ -67,7 +67,7 @@
               <button mat-stroked-button class="button-warn"
                       *ngIf="billingService.canCancel(organization, user)"
                       [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
-                      (click)="cancelSubscription(organization.id, t('cancelSubscriptionConfirm'))">
+                      (click)="cancelSubscription(organization.id, t('cancelSubscriptionConfirm'), t('cancelSubscriptionConfirmContent'))">
                 <mat-icon class="button-icon">logout</mat-icon>
                 {{ t('cancelSubscription') }}
               </button>

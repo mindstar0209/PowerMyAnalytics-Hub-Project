@@ -128,8 +128,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
   }
 
   getConfigName(account: TaboolaAccount, config: any) {
-    const accounts = Object.keys(account.accounts || {});
-    const adAccount = accounts.find(a => a === config[this.configMainKey]);
+    const adAccount = config[this.configMainKey];
     if (!adAccount) {
       return super.getConfigName(account, config);
     }

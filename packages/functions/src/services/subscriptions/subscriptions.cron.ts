@@ -7,6 +7,7 @@ import {SystemLogsService} from '../system-logs/system-logs.service';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {emailsService, notificationsService, organizationsService, subscriptionService} from '../index';
 import {uniq} from 'lodash';
+import {UsersService} from '../users.service';
 
 export async function billingCron() {
   const organizations = await organizationsService.listActive();
@@ -154,6 +155,7 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
 
           const isOverage = Object.values(overageCounts).find(v => v > 0) !== undefined;
 
+          // Send notification about plan overages OR warning about plan cost increase
           if (isOverage || (organization.billing.warning && organization.billing.warning.isWarn)) {
             // Get emails for hub owners and billing contacts
             const emailsOwners = organizationsService.getOwnerEmails(organization);
@@ -161,8 +163,10 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
             const emails = uniq(emailsOwners.concat(emailsBillingContacts));
             emails.push('brian.diloreto@powermyanalytics.com');
             
-            // Warn about overages, except for Agency and À La Carte plans
-            if (isOverage && organization.billing.planCode.indexOf('CART') === -1 && organization.billing.planCode.indexOf('AGEN') === -1) {
+            // Warn about plan overages, except for Agency and À La Carte plans
+            const ownerUserId = organizationsService.getOwnerUserId(organization);
+            const isNotifyBilling = await UsersService.isSettingEnabled(ownerUserId, 'notifications.email.billing');
+            if (isOverage && isNotifyBilling && organization.billing.planCode.indexOf('CART') === -1 && organization.billing.planCode.indexOf('AGEN') === -1) {
               const planName = organizationsService.getBillingPlanName(organization.billing.planCode);
 
               const emailSubstitutions = {
@@ -181,7 +185,7 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
               }
             }
 
-            // Warn about cost increase
+            // Warn about plan cost increase
             if (organization.billing.warning && organization.billing.warning.isWarn) {
               const emailSubstitutions = {
                 'ORG-ID': orgSnapshot.id,
@@ -224,7 +228,7 @@ async function updateAddonsZoho(updates: [FirebaseFirestore.QueryDocumentSnapsho
 }
 
 const opts: functions.RuntimeOptions = {
-  memory: '2GB'
+  memory: '4GB'
 };
 
 export const cronBilling = functions.runWith(opts).pubsub.schedule('0 0 * * *').onRun(() => billingCron());

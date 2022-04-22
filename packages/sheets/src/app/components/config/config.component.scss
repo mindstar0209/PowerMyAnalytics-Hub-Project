@@ -4,9 +4,18 @@ mat-form-field {
 
 .additional-selection {
   opacity: 0.75;
-  font-size: 0.75em;
+  font-size: 12px;
 }
 
 .select-container {
   margin-top: 10px;
+}
+
+.config-info {
+  margin-bottom: 12px;
+}
+
+.config-info-text {
+  font-size: 14px;
+  margin-left: 8px;
 }

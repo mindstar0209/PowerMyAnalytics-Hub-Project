@@ -2,15 +2,13 @@
   <!-- Status: Cancelled -->
 
   <ng-container *ngIf="billingService.isBillingCancelled(billing)">
-    <div [class.widget-margin]="!isBillingRoute">
-      <div class="title">{{ t('cancelledTitle') }}</div>
-    </div>
+    <div class="title">{{ t('cancelledTitle') }}</div>
   </ng-container>
 
   <!-- Status: Trial -->
 
   <ng-container *ngIf="billing.status == 'trial' && billing['nextBilling'] as billingPeriod">
-    <div class="flex-row-between" [class.widget-margin]="!isBillingRoute">
+    <div class="flex-row-between">
       <div>
         <div class="title">{{ t('trialTitle') }}</div>
         <p>
@@ -35,7 +33,7 @@
 
   <ng-container
     *ngIf="(billing.status == 'live' || billing.status == 'paused' || billingService.isBillingExpired(billing) || billingService.isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
-    <div class="flex-row-between" [class.widget-margin]="!isBillingRoute">
+    <div class="flex-row-between">
       <!-- Left side -->
       <div>
         <!-- Status: Live -->

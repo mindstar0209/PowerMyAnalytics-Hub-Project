@@ -38,6 +38,10 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
   trialDaysRemaining = 0;
   isTrialPeriod = false;
 
+  linkAddonSheets = 'https://workspace.google.com/marketplace/app/data_connnector/606653648723';
+  linkAddonExcel = 'https://appsource.microsoft.com/en-us/product/office/WA200002101';
+
+
   constructor(private store: Store,
               private transloco: TranslocoService,
               private snackBar: MatSnackBar,

@@ -4,8 +4,12 @@
     <!-- Enable/disable integration -->
     <mat-slide-toggle color="primary" (change)="integrationSetStatusSlider($event)"></mat-slide-toggle>
 
-    <div class="integration-message color-info">
-      {{ 'organizations.organization.billing.status.integration.' + integrationStatus | transloco }}
+    <div class="flex-row-start flex-row-align-center integration-message color-info">
+      <span>{{ 'organizations.organization.billing.status.integration.' + integrationStatus | transloco }}</span>
+
+      <ng-container *ngIf="integrationMessagePricing">
+        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink">Pricing info</a>
+      </ng-container>
     </div>
   </div>
 
@@ -17,11 +21,29 @@
 
       <!-- Message -->
       <div class="integration-message color-info">
-        <span *ngIf="integrationMessage !== ''">{{integrationMessage}}</span>
-        <ng-container *ngIf="integrationMessagePricing">
-          <span>&nbsp;See pricing on my&nbsp;</span>
-          <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']">Billing Page</a>
-        </ng-container>
+        <!--<span *ngIf="integrationMessage !== ''">{{ integrationMessage }}</span>-->
+        
+        <!-- Google Sheets -->
+        <div *ngIf="type == 'sheets' && integrationMessage !== ''" class="header-description color-info">
+          <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
+            <span>
+              {{ t('link1') }}
+              <a [href]="linkAddonSheets" target="_blank" class="hyperlink">{{ t('link2') }}</a>
+              {{ t('link3') }}
+            </span>
+          </ng-container>
+        </div>
+
+        <!-- Excel -->
+        <div *ngIf="type == 'excel' && integrationMessage !== ''" class="header-description color-info">
+          <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
+            <span>
+              {{ t('link1') }}
+              <a [href]="linkAddonExcel" target="_blank" class="hyperlink">{{ t('link2') }}</a>
+              {{ t('link3') }}
+            </span>
+          </ng-container>
+        </div>
 
         <ng-container *ngIf="isTrialPeriod && integrationStatus == 'trial'">
           <span>{{ t('trialEnd') }}</span>

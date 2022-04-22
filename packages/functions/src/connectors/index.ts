@@ -97,6 +97,8 @@ import {SQLConnector} from './sql/sql.connector';
 import { Dictionary } from '../../../shared/interfaces/dictionary.interface';
 import * as functions from 'firebase-functions';
 import {AmazonAdsConnector} from './amazon/amazon.connector';
+import {BigCommerceOAuthProvider} from './bigcommerce/bigcommerce.oauth';
+import {BigCommerceConnector} from './bigcommerce/bigcommerce.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -131,6 +133,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new FTPOAuthProvider(),
   new SQLOAuthProvider(),
   new AmazonAdsOAuthProvider(),
+  new BigCommerceOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -175,6 +178,7 @@ export const ConnectorsList: DataConnector[] = [
   new WooCommerceConnector(),
   new SQLConnector(),
   new AmazonAdsConnector(),
+  new BigCommerceConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),
@@ -198,11 +202,14 @@ export const DestinationsList: DataImporter[] = [
   new GoogleBigQueryDestination()
 ];
 
+const staticVPCConnector: functions.RuntimeOptions = {
+  vpcConnector: 'pma-static-connector',
+  vpcConnectorEgressSettings: 'ALL_TRAFFIC'
+};
+
 const providerRuntimeOpts: Dictionary<functions.RuntimeOptions> = {
-  sql: {
-    vpcConnector: 'pma-static-connector',
-    vpcConnectorEgressSettings: 'ALL_TRAFFIC'
-  }
+  sql: staticVPCConnector,
+  ftp: staticVPCConnector
 };
 
 

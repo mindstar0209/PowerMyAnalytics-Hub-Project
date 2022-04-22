@@ -8,8 +8,5 @@ export interface UserDocument extends BaseDocument {
   apiToken: string;
   isAdmin?: boolean;
   organizations: Array<AdminDocumentReference>;
-  settings?: {
-    email: any,
-    defaultOrganization: string;
-  };
+  settings?: any;
 }

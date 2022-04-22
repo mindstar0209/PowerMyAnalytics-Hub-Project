@@ -360,7 +360,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     let accounts = account.adsAccounts || [];
     if (isTasker || !('adsAccounts' in account)) { // update config only in the daily task because of quota
@@ -456,7 +456,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
-    this.provider.verifyScopes(account, this.type);
+    this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     if (!account.adsAccounts) {
       throw new BadRequestError('Account has no Google Ads accounts. Please reconnect. | ');
@@ -801,10 +801,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         report = res.map((datum: any) => {
           this.buildCost(datum);
 
+          const date = (datum.segments && datum.segments.date) || start;
+
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
-            date: (datum.segments && datum.segments.date) || null,
-            month: toShortISO(start, 'month').replace('-', ''),
+            date,
+            month: toShortISO(date, 'month').replace('-', ''),
 
             city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,
             region_id: datum.segments ? datum.segments.geoTargetRegion ? datum.segments.geoTargetRegion.split('/')[1] : null : null,

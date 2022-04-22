@@ -170,7 +170,7 @@ export class SQLDatabaseService {
     const keys = '`' + allKeys.join('`, `') + '`';
     const values = list.map(o => allKeys.map(k => k in o ? o[k] : null));
 
-    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, options);
+    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, {timeout: 540000, ...options});
   }
 
   update(table: string, obj: Dictionary, where: Dictionary) {

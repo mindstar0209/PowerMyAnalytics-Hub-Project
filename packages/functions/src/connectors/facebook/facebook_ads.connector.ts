@@ -665,8 +665,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         }
 
         // Ask for attribution windows if not "none"
-        const windows = config.action_attribution_windows === 'none' ? [] :
-          ['1d_click', '7d_click', '28d_click', '1d_view', '7d_view', '28d_view'];
+        // const windows = config.action_attribution_windows === 'none' ? [] :
+        //   ['1d_click', '7d_click', '28d_click', '1d_view', '7d_view', '28d_view'];
 
         console.log('insightsFields', config.fields);
 
@@ -698,7 +698,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         }
 
         const reqParams: Dictionary = {
-          action_attribution_windows: windows,
+          // action_attribution_windows: windows, // removed because it affect the reporting #2737
           level,
           time_increment: this.timeIncrement(config.fields || fields),
           time_range: {

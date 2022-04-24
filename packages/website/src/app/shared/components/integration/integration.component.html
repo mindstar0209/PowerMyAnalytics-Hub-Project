@@ -8,7 +8,7 @@
       <span>{{ 'organizations.organization.billing.status.integration.' + integrationStatus | transloco }}</span>
 
       <ng-container *ngIf="integrationMessagePricing">
-        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyper-link">Pricing info</a>
+        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink">Pricing info</a>
       </ng-container>
     </div>
   </div>
@@ -28,7 +28,7 @@
           <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
             <span>
               {{ t('link1') }}
-              <a [href]="linkAddonSheets" target="_blank" class="hyper-link">{{ t('link2') }}</a>
+              <a [href]="linkAddonSheets" target="_blank" class="hyperlink">{{ t('link2') }}</a>
               {{ t('link3') }}
             </span>
           </ng-container>
@@ -39,7 +39,7 @@
           <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
             <span>
               {{ t('link1') }}
-              <a [href]="linkAddonExcel" target="_blank" class="hyper-link">{{ t('link2') }}</a>
+              <a [href]="linkAddonExcel" target="_blank" class="hyperlink">{{ t('link2') }}</a>
               {{ t('link3') }}
             </span>
           </ng-container>

@@ -17,7 +17,7 @@
     <div *ngIf="trialDaysRemaining <= 0 && organizationBillingStatus === 'trial_expired'" class="flex-row-start flex-row-align-center trial-note">
       <mat-icon fontSet="material-icons-outlined" class="color-warn-yellow">warning</mat-icon>
       <span>{{ t('trialEnded') }}</span>
-      <a href="{{urlTrialExtend}}" target="_blank" class="trial-note-extend" class="hyper-link">{{ t('trialExtensionRequest') }}</a>
+      <a href="{{urlTrialExtend}}" target="_blank" class="trial-note-extend" class="hyperlink">{{ t('trialExtensionRequest') }}</a>
     </div>
 
     <div class="flex-row-between flex-row-align-end">
@@ -38,7 +38,7 @@
             <span *ngIf="i == 2 && trialDaysRemaining > 0">{{ t('step' + i + '.long', {days: trialDaysRemaining}) }}</span>
 
             <!-- Step link -->
-            <a *ngIf="step.isCompleted" (click)="navigate(step.navigateKey)" class="hyper-link">&nbsp;&nbsp;{{ t('step' + i + '.go') }}</a>
+            <a *ngIf="step.isCompleted" (click)="navigate(step.navigateKey)" class="hyperlink">&nbsp;&nbsp;{{ t('step' + i + '.go') }}</a>
           </div>
 
           <!-- Step action button -->
@@ -119,8 +119,8 @@
         </div>
 
         <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('members')" class="hyper-link">&nbsp;&nbsp;{{ t('widget.members.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="color-blue widget-link">chevron_right</mat-icon>
+          <a (click)="navigate('members')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.members.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="color-blue hyperlink">chevron_right</mat-icon>
         </div>
       </div>
     </div>
@@ -141,8 +141,8 @@
         </ng-container>
 
         <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('billing')" class="hyper-link">&nbsp;&nbsp;{{ t('widget.billing.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="color-blue widget-link">chevron_right</mat-icon>
+          <a (click)="navigate('billing')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.billing.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
         </div>
       </div>
 
@@ -167,8 +167,8 @@
         </div>
 
         <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('sources')" class="hyper-link">&nbsp;&nbsp;{{ t('widget.sources.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="color-blue widget-link">chevron_right</mat-icon>
+          <a (click)="navigate('sources')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.sources.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
         </div>
       </div>
 
@@ -209,8 +209,8 @@
         </div>
 
         <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('outage')" class="hyper-link">&nbsp;&nbsp;{{ t('widget.outage.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="color-blue widget-link">chevron_right</mat-icon>
+          <a (click)="navigate('outage')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.outage.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
         </div>
       </div>
 
@@ -228,8 +228,8 @@
         </div>
 
         <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('support')" class="hyper-link">&nbsp;&nbsp;{{ t('widget.support.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="color-blue widget-link">chevron_right</mat-icon>
+          <a (click)="navigate('support')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.support.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
         </div>
       </div>
     </div>

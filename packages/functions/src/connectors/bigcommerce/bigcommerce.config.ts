@@ -11,7 +11,7 @@ export const bigCommerceAuthenticationConfig: BigCommerceAuthenticationConfig = 
 };
 
 export const bigCommerceOrderStatuses = [
-  'pending', 'awaitingPayment', 'awaitingFulfillment', 'awaitingShipment', 'awaitingPickup', 'partiallyShipped', 'completed',
-  'shipped', 'cancelled', 'declined', 'refunded', 'disputed', 'manualVerificationRequired', 'partiallyRefunded'
+  'Pending', 'Awaiting Payment', 'Awaiting Fulfillment', 'Awaiting Shipment', 'Awaiting Pickup', 'Partially Shipped', 'Completed',
+  'Shipped', 'Cancelled', 'Declined', 'Refunded', 'Disputed', 'Manual Verification Required', 'Partially Refunded'
 ];
 

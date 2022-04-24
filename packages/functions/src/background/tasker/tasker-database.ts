@@ -12,6 +12,7 @@ import {mysqlDate} from '../../../../shared/utils/date/date';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
@@ -102,10 +103,17 @@ export class TaskerSQLDatabase implements TaskManager {
       }
     }
 
-    const metadata: { start: string, end: string, size: string }[] = (await Promise.all(trackerFiles.map(f => f.getMetadata()))).map(m => ({
-      ...m[0].metadata,
-      size: m[0].size
-    }));
+    // Getting all files metadata at once can fail
+    const metadata: { start: string, end: string, size: string }[] = [];
+    for(const trackerFilesChunk of chunkArray(trackerFiles, 200)) {
+      for (const m of await Promise.all(trackerFilesChunk.map(f => f.getMetadata()))) {
+        metadata.push({
+          ...m[0].metadata,
+          size: m[0].size
+        });
+      }
+      console.log('trackerFilesChunk');
+    }
 
     const deletionDateRange: DateRange = {
       start: new Date(metadata.map(r => r.start).reduce((a, b) => a < b ? a : b, 'z')),

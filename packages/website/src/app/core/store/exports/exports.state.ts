@@ -7,8 +7,8 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ExportModel} from '@pma/shared/types/exports';
 import {ExportsService} from '@core/services/exports/exports.service';
-import {StreamExports, GetDestinationConfig, InitializeDestinationConfig, UpdateExportReportsDeleted} from '@store/exports/exports.actions';
-import {AddExport, UpdateExport,  UpdateExportStatus, RemoveExport} from '@store/exports/exports.actions';
+import {StreamExports, GetDestinationConfig, InitializeDestinationConfig, UpdateExportReportsDeleted, RunExportTask} from '@store/exports/exports.actions';
+import {AddExport, UpdateExport, UpdateExportStatus, RemoveExport} from '@store/exports/exports.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {LogsService} from '@core/services/logs/logs.service';
 
@@ -160,5 +160,21 @@ export class ExportsState implements NgxsOnInit {
     } catch (e) {
       dispatch(new DisplayError(e));
     }
+  }
+
+  @Action(RunExportTask)
+  async runExportTask({dispatch}: StateContext<ExportsStateModel>, {id}: RunExportTask) {
+    dispatch(StartLoading);
+
+    let exportTask;
+    try {
+      exportTask = await this.service.runExportTask(id);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    dispatch(StopLoading);
+
+    return of(exportTask);
   }
 }

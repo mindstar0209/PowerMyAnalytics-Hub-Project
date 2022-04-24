@@ -5,6 +5,7 @@ import {MatSort} from '@angular/material/sort';
 import {BackfillJobItem} from '@store/connectors/connectors.state';
 import {groupBy} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 interface BackfillJobGroup extends BackfillJobItem {
   status: string;
@@ -45,8 +46,8 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
 
       this.dataGroupedByDate.push({
         date,
-        start: startMin,
-        end: endMax,
+        start: toShortISO(startMin),
+        end: toShortISO(endMax),
         finishDate: jobLastFinished ? jobLastFinished.finishDate : null,
         status: jobsFinished.length === jobs.length ? 'finished' : 'notFinished',
         jobsCount: jobs.length,
@@ -57,6 +58,7 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
 
       this.dataSource = new MatTableDataSource(this.dataGroupedByDate);
     });
+    // console.log('Data grouped with stats:', this.dataGroupedByDate);
   }
 
   ngAfterViewInit() {

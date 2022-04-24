@@ -69,7 +69,7 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
         name: 'status',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
-        options: [{label: '>> Completed and Pending (Recommended)', value: 'completed,pending'}]
+        options: [{label: '>> Completed and Pending (Recommended)', value: 'Completed,Pending'}]
           .concat(bigCommerceOrderStatuses.map(s => ({label: readableName(s), value: s})))
       }
     ];

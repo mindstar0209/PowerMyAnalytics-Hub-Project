@@ -45,6 +45,8 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState) organizationsState$: Observable<OrganizationsStateModel>;
 
   translationPathRoot = 'organizations.organization.settings.';
+
+  // Support
   urlSupport = 'https://support.powermyanalytics.com/portal/en/newticket';
   urlSupportCancel = 'https://support.powermyanalytics.com/portal/en/kb/articles/cancelling-your-account';
 

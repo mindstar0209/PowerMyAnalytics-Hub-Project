@@ -153,7 +153,9 @@ export class CleanupCron {
     const commands = [];
     for (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
-      const isFirebaseLongQuery = !isAsleepLong && connection.User == 'firebase' && Number(connection.Time) > 50;
+      const isFirebaseLongQuery = connection.Command !== 'Sleep' &&
+        connection.State !== 'Waiting for table metadata lock' && !connection.Info.startsWith('ALTER TABLE') &&
+        connection.User == 'firebase' && Number(connection.Time) > 600;
       if (isFirebaseLongQuery) {
         await emailsService.sendFreeFormEmail(
           'amit.moryossef@powermyanalytics.com',

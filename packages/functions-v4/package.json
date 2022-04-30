@@ -16,6 +16,9 @@
     "serve:functions": "firebase --project=power-my-analytics serve --only functions --debug",
     "deploy": "firebase --project=power-my-analytics deploy --only=functions:templates"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "node": "16",
     "npm": "8"

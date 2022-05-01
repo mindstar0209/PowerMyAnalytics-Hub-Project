@@ -75,6 +75,15 @@ export function fromShortISO(date: string) {
   return new Date(`${year}-${month}-${day}T00:00:00`);
 }
 
+export function toShortISOFromUnhyphenated(date: string) {
+  // Convert '20220428' to '2022-04-28T00:00:00'
+  const year = date.substr(0, 4);
+  const month = date.substr(4, 2);
+  const day = date.substr(6, 2);
+  
+  return `${year}-${month}-${day}T00:00:00`;
+}
+
 export function getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeToday: boolean): any {
   // Get date range for predefined range name
   let start = new Date();

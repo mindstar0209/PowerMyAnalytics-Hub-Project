@@ -35,21 +35,21 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
     return data;
   }
 
-  async waitTime(): Promise<number> {
+  async APILockRetryTime(): Promise<number> {
     return new Promise<number>(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
+        const currentSec = Math.floor(Date.now() / 1000);
         if (lock) {
-          const diff = Date.now() - new Date(lock.time).getTime();
-          if (diff < 1000) {
+          if (currentSec === lock.sec) {
             if (lock.count < 100) {
-              return {time: lock.time, count: ++lock.count};
+              return {sec: lock.sec, count: ++lock.count};
             } else {
-              resolve(diff);
+              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
               return; // Abort transaction
             }
           }
         }
-        return {time: Date.now(), count: 1};
+        return {sec: currentSec, count: 1};
       });
       resolve(0);
     });
@@ -59,7 +59,7 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
     // lock, app rate limit is 100 requests per second.
     let timeToWait;
     do {
-      timeToWait = await this.waitTime();
+      timeToWait = await this.APILockRetryTime();
       await wait(timeToWait);
     } while (timeToWait);
 

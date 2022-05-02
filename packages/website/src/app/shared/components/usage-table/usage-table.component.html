@@ -6,7 +6,7 @@
       <td *matCellDef="let usage" mat-cell>
         <div class="flex-row-start flex-row-align-center">
           <div *ngIf="isSelectionAllowed">
-            <mat-checkbox (change)="checkUsage($event.checked, usage.accountId, usage.connector, usage.usageKey)"
+            <mat-checkbox (change)="checkUsage($event.checked, usage.accountId, usage.connector, usage.usageKey, usage.usageName)"
                           class="usage-checkbox"></mat-checkbox>
           </div>
 

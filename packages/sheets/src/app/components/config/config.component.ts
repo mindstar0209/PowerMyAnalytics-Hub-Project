@@ -19,8 +19,6 @@ export class ConfigComponent implements OnInit {
   @Select(state => state.template) template$: Observable<any>;
 
   config: any[] = null;
-  configOriginal: any[] = null; // Original config info before removing INFO items
-
   value: any = {};
   template: TemplateStateModel;
 
@@ -32,9 +30,6 @@ export class ConfigComponent implements OnInit {
   selectMultipleControl = new FormControl();
   selectMultipleControlSearch = new FormControl();
   @ViewChild('search') selectMultipleSearchElement: ElementRef;
-
-  // Config instructions message
-  configMessage = '';
 
   constructor(private store: Store) {
   }
@@ -67,14 +62,6 @@ export class ConfigComponent implements OnInit {
 
       if (config) {
         this.config = Array.from(config); // Copy the read-only state object
-        this.configOriginal = this.config;
-
-        // Prepare config instructions mesage
-        const configInstructions = this.config.find(c => c.type === 'INFO');
-        if (configInstructions) {
-          this.configMessage = configInstructions.displayName.replace(/\*/g, '');
-          this.config = this.config.filter(c => c.type !== 'INFO');
-        }
 
         // The first multiple-select configuration item will have the ability to search and select/unselect all
         this.selectMultipleOptionsAll = [];
@@ -231,7 +218,7 @@ export class ConfigComponent implements OnInit {
     // Handle either-or requirement. E.G. For GMB: "Select Accounts **OR** Individual Locations"
     let selectedCountRequired = 0; // Required number of config items (excluding optional ones)
     let selectedCount = 0;
-    this.configOriginal.forEach(row => {
+    this.config.forEach(row => {
       if (row.type === 'INFO' && row.displayName.indexOf('**OR**') > -1) {
         selectedCountRequired = 1;
       }
@@ -240,7 +227,11 @@ export class ConfigComponent implements OnInit {
     this.config.forEach(row => {
       // Some configuration items are optional
       if (row.displayName.toLowerCase().indexOf('optional') === -1) {
-        if (row.type === 'SELECT_SINGLE') {
+        if (row.type === 'TEXTINPUT') {
+          if (!(row.name in this.value)) {
+            valid = false;
+          }
+        } else if (row.type === 'SELECT_SINGLE') {
           if (!(row.name in this.value)) {
             valid = false;
           } else {

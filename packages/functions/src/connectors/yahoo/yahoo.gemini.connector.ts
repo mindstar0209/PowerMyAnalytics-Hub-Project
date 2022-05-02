@@ -43,8 +43,6 @@ export interface YahooGeminiSubAccount {
 }
 
 export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuthProvider, YahooGeminiReportDataConfig> {
-  title = 'Verizon Media Native Ads';
-
   configMainKey = 'account_id';
   dateColumn = 'Day';
 

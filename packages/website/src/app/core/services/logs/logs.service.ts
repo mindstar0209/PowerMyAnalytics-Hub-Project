@@ -33,4 +33,17 @@ export class LogsService extends BaseService {
       map((logs: EntityLogDocument[]) => logs.map(this.transformer.transform))
     );
   }
+
+  log(ref: DocumentReference, type: string, params: any = {}): Promise<DocumentReference> {
+    return this.afs.collection('logs').add({
+      ref,
+      type,
+      params,
+      createdAt: new Date(),
+    });
+  }
+
+  getLogRef(collectionId: string, docId: string): DocumentReference {
+    return this.afs.collection(collectionId).doc(docId).ref;
+  }
 }

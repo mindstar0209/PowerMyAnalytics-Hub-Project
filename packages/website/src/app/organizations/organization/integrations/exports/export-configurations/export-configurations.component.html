@@ -145,6 +145,17 @@
                     [matTooltip]="t('exportDelete')" [matTooltipClass]="'explanation-tooltip'">
                   <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
                 </button>
+
+                <!-- Run export on demand -->
+                <button mat-icon-button *ngIf="export.isRunning !== undefined && export.isRunning"
+                    [matTooltip]="t('exportTaskRunning')" [matTooltipClass]="'explanation-tooltip'">
+                  <mat-icon fontSet="material-icons-outlined" class="color-info">pending</mat-icon>
+                </button>
+
+                <button mat-icon-button *ngIf="export.isRunning == undefined || (export.isRunning !== undefined && !export.isRunning)" (click)="exportTaskRun(export)"
+                    [matTooltip]="t('exportTaskRun')" [matTooltipClass]="'explanation-tooltip'">
+                  <mat-icon fontSet="material-icons-outlined" class="color-success">play_circle</mat-icon>
+                </button>
               </div>
             </td>
           </ng-container>

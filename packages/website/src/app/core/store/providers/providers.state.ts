@@ -135,16 +135,16 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Remove usage for given path
    */
   @Action(RemoveAccountUsage)
-  removeUsage({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId, connector, usageKey}: RemoveAccountUsage) {
-    return of(this.service.removeUsage(organizationId, accountId, connector, usageKey));
+  removeUsage({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId, connector, usageKey, usageName}: RemoveAccountUsage) {
+    return of(this.service.removeUsage(organizationId, accountId, connector, usageKey, usageName));
   }
 
   /**
    * Block usage for given path
    */
   @Action(UpdateAccountUsageActive)
-  updateAccountUsageActive({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId, connector, usageKey, isActive}: UpdateAccountUsageActive) {
-    return of(this.service.updateUsageActive(organizationId, accountId, connector, usageKey, isActive));
+  updateAccountUsageActive({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId, connector, usageKey, usageName, isActive}: UpdateAccountUsageActive) {
+    return of(this.service.updateUsageActive(organizationId, accountId, connector, usageKey, usageName, isActive));
   }
 
   /**

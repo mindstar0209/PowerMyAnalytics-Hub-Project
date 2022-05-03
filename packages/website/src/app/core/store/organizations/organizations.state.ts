@@ -299,10 +299,10 @@ export class OrganizationsState implements NgxsOnInit {
    * TODO docs
    */
   @Action(InviteOrganizationMember)
-  async inviteMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {email, role}: InviteOrganizationMember) {
+  async inviteMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId, email, role}: InviteOrganizationMember) {
     let invite;
     try {
-      invite = await this.service.inviteMember(getState().selectedId, email, role);
+      invite = await this.service.inviteMember(organizationId, email, role);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
@@ -329,27 +329,20 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(RemoveOrganizationMember)
   async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, organizationId}: RemoveOrganizationMember) {
     try {
-      if (organizationId) {
-        // When called from the profile page (outside the organization route)
-        return of(await this.service.removeMember(organizationId, uid));
-      } else {
-        // When called from the organization members page
-        return of(await this.service.removeMember(getState().selectedId, uid));
-      }
+      return of(await this.service.removeMember(organizationId, uid));
     } catch (e) {
       return dispatch(new DisplayError(e));
     }
   }
 
   @Action(ChangeOrganizationMemberRole)
-  async changeMemberRole({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, role}: ChangeOrganizationMemberRole) {
+  async changeMemberRole({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, role, organizationId}: ChangeOrganizationMemberRole) {
     try {
-      return await this.service.changeRole(getState().selectedId, uid, role);
+      return await this.service.changeRole(organizationId, uid, role);
     } catch (e) {
       dispatch(new DisplayError(e));
     }
   }
-
 
   @Action(ChangeOrganizationBillingCode)
   async changeOrganizationBillingCode({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {planCode}: ChangeOrganizationBillingCode) {

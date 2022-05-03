@@ -133,6 +133,42 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return subsetFields(marketplacesRes.map((m: any) => m.marketplace.id), Object.keys(amazonMWSMarketplaces));
   }
 
+  // support regular pagination for non-report entities
+  async requestSyncSP(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
+    const started = Date.now();
+
+    let data: any[] = [];
+    while (pagination) {
+      if (pagination.page) {
+        otherParams.query.NextToken = pagination.page;
+      }
+
+      let req: DataResponse;
+      try {
+        if ((Date.now() - started) / 1000 / 60 > 6) { // run sync 6 minutes and then create new run
+          console.log('in before timeout');
+          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
+        }
+
+        req = await this.requestSP(account, type, method, otherParams);
+
+      } catch (e) {
+        if (e instanceof TryAgainSoonError) {
+          console.log('in tryAgainSoon');
+          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
+        }
+        throw e;
+      }
+
+      data = data.concat(req.data);
+
+      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return new DataResponse(data);
+  }
+
   // TODO remove type and method if not required
   async requestSP(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
     if (account.token.keys) { // #1663 added 2021-05-06
@@ -178,7 +214,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     switch (type) {
       case 'finances': // fees request (only shipment events)
         nextToken = json.NextToken;
-        data = json.FinancialEvents.ShipmentEventList.ShipmentEvent;
+        data = json.FinancialEvents.ShipmentEventList;
         json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
 
         if (nextToken) { // fees pagination
@@ -187,7 +223,6 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
         break;
     }
 
-    console.log(json)
     return new DataResponse(json, extras);
   }
 

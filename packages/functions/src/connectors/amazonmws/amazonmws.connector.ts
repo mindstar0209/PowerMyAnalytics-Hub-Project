@@ -196,7 +196,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     res.filter(Boolean).forEach(order => {
       // if one item in order it is an object. more - it is an array.
-      const items = Array.isArray(order.ShipmentItemList.ShipmentItem) ? order.ShipmentItemList.ShipmentItem : [order.ShipmentItemList.ShipmentItem];
+      const items = Array.isArray(order.ShipmentItemList) ? order.ShipmentItemList : [order.ShipmentItemList];
 
       items.forEach((item: any) => {
         const data = {
@@ -208,8 +208,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         // Charges
         if (item.ItemChargeList) {
-          item.ItemChargeList.ChargeComponent.forEach((e: any) => {
-            if (e.ChargeAmount.CurrencyAmount !== '0.0') {
+          item.ItemChargeList.forEach((e: any) => {
+            if (e.ChargeAmount.CurrencyAmount !== 0) {
               report.push({
                 ...data,
                 category: 'ItemCharges',
@@ -223,9 +223,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         // Fees
         if (item.ItemFeeList) {
-          const feeArray = Array.isArray(item.ItemFeeList.FeeComponent) ? item.ItemFeeList.FeeComponent : [item.ItemFeeList.FeeComponent];
+          const feeArray = Array.isArray(item.ItemFeeList) ? item.ItemFeeList : [item.ItemFeeList];
           feeArray.forEach((e: any) => {
-            if (e.FeeAmount.CurrencyAmount !== '0.0') {
+            if (e.FeeAmount.CurrencyAmount !== 0) {
               report.push({
                 ...data,
                 category: 'ItemFees',
@@ -239,8 +239,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         // Promotions
         if (item.PromotionList) {
-          item.PromotionList.Promotion.forEach((e: any) => {
-            if (e.PromotionAmount.CurrencyAmount !== '0.0') {
+          item.PromotionList.forEach((e: any) => {
+            if (e.PromotionAmount.CurrencyAmount !== 0) {
               report.push({
                 ...data,
                 category: 'ItemPromotions',
@@ -653,14 +653,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
         dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
 
-        const otherParams = config.page ? {NextToken: config.page} : {
-          PostedAfter: toShortISO(dateRange.start),
-          PostedBefore: toShortISO(dateRange.end)
+        const otherParams = config.page ? {query: {NextToken: config.page}} : {
+          query: {
+            PostedAfter: toShortISO(dateRange.start),
+            PostedBefore: toShortISO(dateRange.end)
+          }
         };
 
-        req = await this.provider.requestSync(account, 'finances', 'search', {
-          Version: '2015-05-01',
-          Action: config.page ? 'ListFinancialEventsByNextToken' : 'ListFinancialEvents',
+        req = await this.provider.requestSyncSP(account, 'finances', 'search', {
+          operation: 'finances.listFinancialEvents',
           ...otherParams
         });
         res = req.data;

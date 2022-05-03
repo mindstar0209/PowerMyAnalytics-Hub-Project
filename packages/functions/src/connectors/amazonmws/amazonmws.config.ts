@@ -40,7 +40,7 @@ export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
 export interface AmazonMWSMarketplace {
   id: string;
   name: string;
-  region: string;
+  region: 'na' | 'eu' | 'fe';
   format: string;
   apiUrl: string;
   sales_channel?: string;

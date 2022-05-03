@@ -33,7 +33,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
     orders_line_items: ['orders', 'line_items']
   };
 
-  tablesPriority: ShipStationType[] = ['orders'];
+  tablesPriority: ShipStationType[] = ['orders', 'line_items', 'products'];
 
   tablesJoin = {
     orders: {
@@ -52,13 +52,17 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
             keys: ['customer_id', 'store_id']
           }
         }
+      },
+      products: {
+        isUnique: true,
+        keys: ['product_id', 'store_id']
       }
     }
   };
 
   dataStudioConfig = {
-    appsScriptId: '', // TODO
-    deploymentId: '', // TODO
+    appsScriptId: '1V3G0Da8jdMtsROcbyAWfB2LuQRIOTfVs2bzo3uRUdhF5QjCtZFHwdWQM',
+    deploymentId: 'AKfycbz4aq5dPRscW1px2LA6MvyZ7j7qO33cKeiuF6HcPc0TD_ATSOTlofwPBLUZRGGztiM',
     templateId: '98683cb2-7890-4d86-98e8-925123278c15' // TODO
   };
 
@@ -174,7 +178,6 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
           ]);
 
           productData.product_id = datum.productId;
-          // productData.stock_quantity = datum.;
           return productData;
         });
 

@@ -12,7 +12,7 @@ export type ShipStationAccount = ProviderAccountDocument;
 
 export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<ShipStationAccount, shipStationAuthenticationConfig> {
   title = 'ShipStation';
-  color = {base: '#273a8a', contrast: 'white'};
+  color = {base: '#000000', contrast: 'white'};
 
   providerDetails = new OAuthDetailsProvider(this, [
     {
@@ -107,5 +107,3 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
     };
   }
 }
-
-

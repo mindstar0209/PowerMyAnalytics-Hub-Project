@@ -11,14 +11,11 @@ export interface TransactionDialogData {
   templateUrl: './transaction-dialog.component.html',
   styleUrls: ['./transaction-dialog.component.scss']
 })
-export class TransactionDialogComponent extends BaseComponent implements OnInit {
+export class TransactionDialogComponent extends BaseComponent {
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: TransactionDialogData,
               private dialogRef: MatDialogRef<TransactionDialogComponent>) {
     super();
-  }
-
-  ngOnInit() {
   }
 
   close() {

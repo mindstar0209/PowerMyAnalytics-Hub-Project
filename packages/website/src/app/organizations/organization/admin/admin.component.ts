@@ -17,7 +17,9 @@ export class AdminComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(state => state.organizations.entityLookup) entityLookup$: Observable<OrganizationLookup[]>;
 
+  isEntitiesLoading = false;
   isEntitiesLoaded = false;
+  isEntitiesExtendedList = false;
   entities: OrganizationLookup[];
 
   search = '';
@@ -29,19 +31,24 @@ export class AdminComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Fetch organizations for lookup
-    this.store.dispatch(new FetchOrganizationsLookup());
-
     // Get list of organizations for lookup
     this.entityLookup$.pipe(
       filter(Boolean),
       tap((entities: OrganizationLookup[]) => {
         this.entities = entities;
+        this.isEntitiesLoading = false;
         this.isEntitiesLoaded = true;
         // console.log('Organizations for lookup:', this.entities.length, this.entities.slice(0,20));
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  fetchOrganizationsLookup() {
+    // Fetch organizations for lookup
+    this.isEntitiesLoading = true;
+    this.isEntitiesLoaded = false;
+    this.store.dispatch(new FetchOrganizationsLookup(this.isEntitiesExtendedList ? 'extended' : 'standard'));
   }
 
   lookup() {

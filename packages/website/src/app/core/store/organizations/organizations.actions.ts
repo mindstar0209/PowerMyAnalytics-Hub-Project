@@ -18,7 +18,10 @@ export class RemoveOrganizationDirect {
 }
 
 export class FetchOrganizationsLookup {
-  static readonly type = '[Organizations] Fetch Organizations Minimal';
+  static readonly type = '[Organizations] Fetch Organizations Lookup';
+
+  constructor(public group: string) {
+  }
 }
 
 export class PatchStreamedOrganizations {

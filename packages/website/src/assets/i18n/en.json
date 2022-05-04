@@ -624,7 +624,9 @@
 
   "organizations.organization.admin.title": "Aministrator Tools",
   "organizations.organization.admin.titleLookup": "Organization Lookup",
-  "organizations.organization.admin.lookupCount": "organizations in lookup",
+  "organizations.organization.admin.fetchExtended": "Cancelled and Expired Trials",
+  "organizations.organization.admin.fetchOrganizationsLookup": "Fetch Organizations",
+  "organizations.organization.admin.lookupCount": "organizations",
   "organizations.organization.admin.search": "Search",
   "organizations.organization.admin.resultsFound": "Found",
   "organizations.organization.admin.resultsFoundOrg": "organizations",

@@ -221,15 +221,14 @@ export class OrganizationsState implements NgxsOnInit {
    * Get organization lookup
    */
   @Action(FetchOrganizationsLookup)
-  async fetchOrganizationsLookup({getState, dispatch, patchState}: StateContext<OrganizationsStateModel>) {
+  async fetchOrganizationsLookup({getState, dispatch, patchState}: StateContext<OrganizationsStateModel>, {group}: FetchOrganizationsLookup) {
     const lookup = getState().entityLookup;
-    if (!lookup) {
-      try {
-        const list = await this.service.getListLookup();
-        patchState({entityLookup: list});
-      } catch (e) {
-        dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
-      }
+
+    try {
+      const list = await this.service.getListLookup(group);
+      patchState({entityLookup: list});
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
   }
 

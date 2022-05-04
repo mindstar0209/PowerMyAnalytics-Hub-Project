@@ -139,19 +139,21 @@ export class OrganizationsState implements NgxsOnInit {
       distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => prev && prev.id === curr.id),
       tap((organization: OrganizationModel) => {
         // @ts-ignore
-        const [ga] = window.ga.getAll();
-        if (!ga) {
-          return;
-        }
-        const currentClientId = ga.get('clientId');
-        if (!organization.trackers || !organization.trackers.ga) {
-          dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
-        } else {
-          if (!organization.trackers.ga.initialClientId) {
-            dispatch(new SetTrackerGAInitial(currentClientId));
+        if ((window as any).ga) {
+          const [ga] = (window as any).ga.getAll();
+          if (!ga) {
+            return;
           }
-          if (organization.trackers.ga.latestClientId !== currentClientId) {
-            dispatch(new SetTrackerGALatest(currentClientId));
+          const currentClientId = ga.get('clientId');
+          if (!organization.trackers || !organization.trackers.ga) {
+            dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
+          } else {
+            if (!organization.trackers.ga.initialClientId) {
+              dispatch(new SetTrackerGAInitial(currentClientId));
+            }
+            if (organization.trackers.ga.latestClientId !== currentClientId) {
+              dispatch(new SetTrackerGALatest(currentClientId));
+            }
           }
         }
       })

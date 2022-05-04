@@ -49,6 +49,11 @@ export class AdminComponent extends BaseComponent implements OnInit {
     this.isEntitiesLoading = true;
     this.isEntitiesLoaded = false;
     this.store.dispatch(new FetchOrganizationsLookup(this.isEntitiesExtendedList ? 'extended' : 'standard'));
+
+    // Clear search
+    this.search = '';
+    this.searchResults = [];
+    this.searchResultsCount = 0;
   }
 
   lookup() {

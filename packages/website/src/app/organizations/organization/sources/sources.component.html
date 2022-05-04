@@ -186,7 +186,7 @@
           <td *matCellDef="let account" mat-cell>
             <!-- View logs -->
             <button mat-icon-button
-                    [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'" [routerLink]=""
+                    [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'" [routerLink]="[]"
                     [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"
                     (click)="$event.stopPropagation()">
               <mat-icon fontSet="material-icons-outlined">description</mat-icon>

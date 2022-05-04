@@ -6,7 +6,6 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {amazonmwsAuthenticationConfig, AmazonMWSAuthenticationConfig, amazonMWSMarketplaces} from './amazonmws.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {AuthorizationError, BadRequestError, ServerError, TryAgainSoonError} from '../../utils/errors/errors';
-import * as MwsApi from 'amazon-mws';
 import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -125,7 +124,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
   }
 
   async userMarketplaces(account: AmazonMWSAccount) {
-    const marketplacesReq: DataResponse = await this.requestSP(account, 'sellers', 'search', {
+    const marketplacesReq: DataResponse = await this.request(account, 'sellers', 'search', {
       operation: 'sellers.getMarketplaceParticipations'
     });
     const marketplacesRes = marketplacesReq.data;
@@ -133,53 +132,10 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return subsetFields(marketplacesRes.map((m: any) => m.marketplace.id), Object.keys(amazonMWSMarketplaces));
   }
 
-  // support regular pagination for non-report entities
-  async requestSyncSP(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
-    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
-    const started = Date.now();
-
-    let data: any[] = [];
-    while (pagination) {
-      if (pagination.page) {
-        otherParams.query.NextToken = pagination.page;
-      }
-
-      let req: DataResponse;
-      try {
-        if ((Date.now() - started) / 1000 / 60 > 6) { // run sync 6 minutes and then create new run
-          console.log('in before timeout');
-          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
-        }
-
-        req = await this.requestSP(account, type, method, otherParams);
-
-      } catch (e) {
-        if (e instanceof TryAgainSoonError) {
-          console.log('in tryAgainSoon');
-          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
-        }
-        throw e;
-      }
-
-      data = data.concat(req.data);
-
-      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
-    }
-
-    return new DataResponse(data);
-  }
-
-  // TODO remove type and method if not required
-  async requestSP(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
-    if (account.token.keys) { // #1663 added 2021-05-06
-      throw new AuthorizationError('Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.');
-    }
-
-    console.info('requesting Amazon SP', account.token, type, method, otherParams);
-
+  client(account: AmazonMWSAccount) {
     const marketplace = account.marketplace || account.token.marketplace; // default marketplace
 
-    let sellingPartner = new SellingPartnerAPI({
+    return new SellingPartnerAPI({
       region: amazonMWSMarketplaces[marketplace].region,
       refresh_token: account.token.refresh_token,
       access_token: account.token.access_token,
@@ -191,39 +147,6 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
         AWS_SELLING_PARTNER_ROLE: this.config.aws_selling_partner_role
       }
     });
-
-    let json, data;
-    try {
-      json = await sellingPartner.callAPI(otherParams);
-    } catch (e) { // TODO check errors new structure
-      if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
-        (type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1)) || // creating report failed because of throttling
-        (type === 'finances' && method === 'search' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1)) ||
-        e.Message.indexOf('An error occurred with our connection to AmazonMws') > -1) {
-        throw new TryAgainSoonError(e.Message);
-      }
-      console.error(e);
-      if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') {
-        throw new AuthorizationError('PMA Error - Please ensure you have minimum required access to the Amazon Account to get data. See this article: https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws'); // readable authorization error #2499
-      }
-      throw new Error(e.Message);
-    }
-
-    const extras = [];
-    let nextToken;
-    switch (type) {
-      case 'finances': // fees request (only shipment events)
-        nextToken = json.NextToken;
-        data = json.FinancialEvents.ShipmentEventList;
-        json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
-
-        if (nextToken) { // fees pagination
-          extras.push(new PaginationComplexResponse(nextToken));
-        }
-        break;
-    }
-
-    return new DataResponse(json, extras);
   }
 
   // support regular pagination for non-report entities
@@ -234,12 +157,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     let data: any[] = [];
     while (pagination) {
       if (pagination.page) {
-        switch (type) {
-          case 'finances':
-            otherParams.Action = 'ListFinancialEventsByNextToken';
-            break;
-        }
-        otherParams.NextToken = pagination.page;
+        otherParams.query.NextToken = pagination.page;
       }
 
       let req: DataResponse;
@@ -267,32 +185,20 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return new DataResponse(data);
   }
 
+  // TODO remove type and method if not required
   async request(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
-    const marketplace = account.marketplace || account.token.marketplace; // default marketplace
-    const keys: any = {};
     if (account.token.keys) { // #1663 added 2021-05-06
       throw new AuthorizationError('Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.');
-    } else { // use pma keys by region
-      keys.id = this.config.pmaKeys[amazonMWSMarketplaces[marketplace].region].id;
-      keys.secret = this.config.pmaKeys[amazonMWSMarketplaces[marketplace].region].secret;
     }
 
-    const host = amazonMWSMarketplaces[marketplace].apiUrl;
+    console.info('requesting Amazon SP', account.token, type, method, otherParams);
 
-    const amazonMws: any = new MwsApi();
-    amazonMws.setApiKey(keys.id, keys.secret);
-    amazonMws.setHost(host); // set apiURL by marketplace
-
-    console.info('requesting Amazon MWS', host, account.token, type, method, otherParams, keys);
+    let sellingPartner = this.client(account);
 
     let json, data;
     try {
-      json = await amazonMws[type][method]({
-        SellerId: account.token.seller_id,
-        MWSAuthToken: account.token.mws_auth_token,
-        ...otherParams
-      });
-    } catch (e) {
+      json = await sellingPartner.callAPI(otherParams);
+    } catch (e) { // TODO check errors new structure
       if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
         (type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1)) || // creating report failed because of throttling
         (type === 'finances' && method === 'search' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1)) ||
@@ -311,16 +217,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     switch (type) {
       case 'finances': // fees request (only shipment events)
         nextToken = json.NextToken;
-        data = json.FinancialEvents.ShipmentEventList.ShipmentEvent;
-        json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
-
-        if (nextToken) { // fees pagination
-          extras.push(new PaginationComplexResponse(nextToken));
-        }
-        break;
-      case 'sellers':
-        nextToken = json.NextToken;
-        data = json.ListMarketplaces.Marketplace;
+        data = json.FinancialEvents.ShipmentEventList;
         json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
 
         if (nextToken) { // fees pagination

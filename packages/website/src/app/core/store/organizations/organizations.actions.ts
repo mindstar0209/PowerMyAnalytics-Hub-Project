@@ -130,7 +130,7 @@ export class ModifyAddonQuantity {
 export class FetchOrganizationBillingUrl {
   static readonly type = '[Organizations] Fetch billing URL';
 
-  constructor() {
+  constructor(public organizationId: string) {
   }
 }
 

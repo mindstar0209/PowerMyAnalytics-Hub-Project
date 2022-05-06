@@ -315,9 +315,9 @@ export class OrganizationsState implements NgxsOnInit {
    * TODO docs
    */
   @Action(FetchOrganizationBillingUrl)
-  async fetchBillingUrl({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
+  async fetchBillingUrl({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}: FetchOrganizationBillingUrl) {
     try {
-      const {url} = await this.service.getBillingUrl(getState().selectedId);
+      const {url} = await this.service.getBillingUrl(organizationId);
       patchState({billingUrl: url});
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));

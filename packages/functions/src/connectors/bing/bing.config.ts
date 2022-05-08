@@ -99,7 +99,7 @@ export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   AdPerformanceReport: ['AdId', 'Clicks'], // Minimal dimension to drill down
   GoalsAndFunnelsReport: ['Goal', 'AllConversions', 'AllRevenue'], // **Important** must use 'AllConversions', 'AllRevenue' because of changing the fields names and subsetFields handling
   ProductDimensionPerformanceReport: ['MerchantProductId', 'Conversions'],
-  AdExtensionDetailReport: ['AdExtensionId', 'Conversions'],
+  AdExtensionDetailReport: ['AdExtensionId', 'AdExtensionPropertyValue', 'AdExtensionType', 'AdExtensionTypeId', 'Conversions'],
   DSAAutoTargetPerformanceReport: ['DynamicAdTarget', 'Conversions'],
   CampaignPerformanceReport: ['CampaignId', 'Clicks'],
 

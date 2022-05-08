@@ -63,7 +63,7 @@ export class InviteMemberDialogComponent extends BaseComponent {
       this.form.controls.email.setErrors({emailNotGoogle: true});
       this.isLoading = false;
     } else {
-      this.store.dispatch(new InviteOrganizationMember(email, role)).pipe(
+      this.store.dispatch(new InviteOrganizationMember(this.data.organizationId, email, role)).pipe(
         tap(this.handleInvitationSuccess.bind(this)),
         tap(() => this.isLoading = false),
         takeUntil(this.ngUnsubscribe)

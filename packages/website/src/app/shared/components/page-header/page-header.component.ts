@@ -1,6 +1,11 @@
 import {Component, Input, OnInit} from '@angular/core';
 import {TranslocoService} from '@ngneat/transloco';
 import {BaseComponent} from '@shared/components/base/base.component';
+import {Select} from '@ngxs/store';
+import {Observable} from 'rxjs';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {OrganizationModel} from '@pma/shared/types/organization';
 
 @Component({
   selector: 'app-page-header',
@@ -8,8 +13,13 @@ import {BaseComponent} from '@shared/components/base/base.component';
   styleUrls: ['./page-header.component.scss']
 })
 export class PageHeaderComponent extends BaseComponent implements OnInit {
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+
   @Input() page: string;
   translationPathRoot = 'app.page.header.';
+
+  organizationId;
+  isPlanEnterprise = false;
 
   title: string;
   description: string;
@@ -67,5 +77,15 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
       this.extras = this.pageExtras[this.page];
       // console.log('Header extras:', this.extras);
     }
+
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+      tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 }

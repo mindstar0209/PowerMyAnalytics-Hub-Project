@@ -1,10 +1,21 @@
 <ng-container *transloco="let t; read: 'app.page.header'">
 
-  <!-- Page-specfic extras (spreadsheet integration controls positioned in page title) -->
-  <div *ngIf="page == 'reportsGoogleSheets' || page == 'reportsExcel'" class="layout-title-container">
-    <div class="layout-title">
+  <!-- Page-specfic extras positioned relatively in the page title area-->
+  <div class="layout-title-container">
+    <div class="layout-title"
+          [class.layout-title-sm]="page == 'api'"
+          [class.layout-title-md]="page == 'sql' || page == 'reportsGoogleSheets' || page == 'reportsExcel'"
+          [class.layout-title-lg]="page == 'exports'">
+      <!-- Spreadsheets integration -->
       <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="title"></app-integration>
       <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="title"></app-integration>
+
+      <!-- Enterprise plan requirement -->
+      <div *ngIf="!isPlanEnterprise && (page == 'sql' || page == 'api' || page == 'exports')" class="flex-row-start flex-row-align-center color-info">
+        <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>
+        <span>{{ 'organizations.organization.billing.enterprise.' + page | transloco }}</span>
+        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink">Pricing info</a>
+      </div>
     </div>
   </div>
 
@@ -40,7 +51,7 @@
         </ng-container>
       </div> -->
 
-      <!-- Page-specfic extras (API) -->
+      <!-- Page-specfic extras (API) 
       <div *ngIf="page == 'api' && extras" class="header-description color-info">
         <ng-container *transloco="let t; read: 'app.page.header.api'">
           <span>
@@ -48,7 +59,7 @@
             <a [href]="extras['linkAPI']" target="_blank">{{ t('link2') }}</a>
           </span>
         </ng-container>
-      </div>
+      </div>-->
 
     </div>
   </div>

@@ -3,6 +3,14 @@
   <app-page-header [page]="'api'"></app-page-header>
 
   <div class="container-vertical">
+    <!-- Link to API documentation -->
+    <div class="flex-row-start flex-row-align-center">
+      <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
+      <span>{{ t('apiDocumentation') }}</span>
+      <a [href]="urlAPI" target="_blank" class="hyperlink hyperlink-offset">here.</a>
+    </div>
+
+    <!-- User API key -->
     <div *ngIf="userState$ | async as user">
       <h2 class="text-center">{{ t('yourKey') }}</h2>
       <h1 class="text-center color-nav">{{user.apiToken}}</h1>

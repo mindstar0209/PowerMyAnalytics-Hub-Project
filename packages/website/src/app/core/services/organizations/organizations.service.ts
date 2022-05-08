@@ -331,8 +331,8 @@ export class OrganizationsService extends BaseService {
   /**
    * Get organization list for lookup
    */
-  getListLookup(): Promise<OrganizationLookup[]> {
-    return this.http.get<OrganizationLookup[]>(`${this.endpoint}/lookup`).pipe(first()).toPromise();
+  getListLookup(group: string): Promise<OrganizationLookup[]> {
+    return this.http.get<OrganizationLookup[]>(`${this.endpoint}/lookup/${group}`).pipe(first()).toPromise();
   }
 
   /**

@@ -139,19 +139,21 @@ export class OrganizationsState implements NgxsOnInit {
       distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => prev && prev.id === curr.id),
       tap((organization: OrganizationModel) => {
         // @ts-ignore
-        const [ga] = window.ga.getAll();
-        if (!ga) {
-          return;
-        }
-        const currentClientId = ga.get('clientId');
-        if (!organization.trackers || !organization.trackers.ga) {
-          dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
-        } else {
-          if (!organization.trackers.ga.initialClientId) {
-            dispatch(new SetTrackerGAInitial(currentClientId));
+        if ((window as any).ga) {
+          const [ga] = (window as any).ga.getAll();
+          if (!ga) {
+            return;
           }
-          if (organization.trackers.ga.latestClientId !== currentClientId) {
-            dispatch(new SetTrackerGALatest(currentClientId));
+          const currentClientId = ga.get('clientId');
+          if (!organization.trackers || !organization.trackers.ga) {
+            dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
+          } else {
+            if (!organization.trackers.ga.initialClientId) {
+              dispatch(new SetTrackerGAInitial(currentClientId));
+            }
+            if (organization.trackers.ga.latestClientId !== currentClientId) {
+              dispatch(new SetTrackerGALatest(currentClientId));
+            }
           }
         }
       })
@@ -221,15 +223,14 @@ export class OrganizationsState implements NgxsOnInit {
    * Get organization lookup
    */
   @Action(FetchOrganizationsLookup)
-  async fetchOrganizationsLookup({getState, dispatch, patchState}: StateContext<OrganizationsStateModel>) {
+  async fetchOrganizationsLookup({getState, dispatch, patchState}: StateContext<OrganizationsStateModel>, {group}: FetchOrganizationsLookup) {
     const lookup = getState().entityLookup;
-    if (!lookup) {
-      try {
-        const list = await this.service.getListLookup();
-        patchState({entityLookup: list});
-      } catch (e) {
-        dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
-      }
+
+    try {
+      const list = await this.service.getListLookup(group);
+      patchState({entityLookup: list});
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
   }
 
@@ -299,10 +300,10 @@ export class OrganizationsState implements NgxsOnInit {
    * TODO docs
    */
   @Action(InviteOrganizationMember)
-  async inviteMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {email, role}: InviteOrganizationMember) {
+  async inviteMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId, email, role}: InviteOrganizationMember) {
     let invite;
     try {
-      invite = await this.service.inviteMember(getState().selectedId, email, role);
+      invite = await this.service.inviteMember(organizationId, email, role);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
@@ -314,9 +315,9 @@ export class OrganizationsState implements NgxsOnInit {
    * TODO docs
    */
   @Action(FetchOrganizationBillingUrl)
-  async fetchBillingUrl({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
+  async fetchBillingUrl({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}: FetchOrganizationBillingUrl) {
     try {
-      const {url} = await this.service.getBillingUrl(getState().selectedId);
+      const {url} = await this.service.getBillingUrl(organizationId);
       patchState({billingUrl: url});
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
@@ -329,27 +330,20 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(RemoveOrganizationMember)
   async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, organizationId}: RemoveOrganizationMember) {
     try {
-      if (organizationId) {
-        // When called from the profile page (outside the organization route)
-        return of(await this.service.removeMember(organizationId, uid));
-      } else {
-        // When called from the organization members page
-        return of(await this.service.removeMember(getState().selectedId, uid));
-      }
+      return of(await this.service.removeMember(organizationId, uid));
     } catch (e) {
       return dispatch(new DisplayError(e));
     }
   }
 
   @Action(ChangeOrganizationMemberRole)
-  async changeMemberRole({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, role}: ChangeOrganizationMemberRole) {
+  async changeMemberRole({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, role, organizationId}: ChangeOrganizationMemberRole) {
     try {
-      return await this.service.changeRole(getState().selectedId, uid, role);
+      return await this.service.changeRole(organizationId, uid, role);
     } catch (e) {
       dispatch(new DisplayError(e));
     }
   }
-
 
   @Action(ChangeOrganizationBillingCode)
   async changeOrganizationBillingCode({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {planCode}: ChangeOrganizationBillingCode) {

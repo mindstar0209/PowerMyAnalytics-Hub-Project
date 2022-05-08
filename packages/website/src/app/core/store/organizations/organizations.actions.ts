@@ -18,7 +18,10 @@ export class RemoveOrganizationDirect {
 }
 
 export class FetchOrganizationsLookup {
-  static readonly type = '[Organizations] Fetch Organizations Minimal';
+  static readonly type = '[Organizations] Fetch Organizations Lookup';
+
+  constructor(public group: string) {
+  }
 }
 
 export class PatchStreamedOrganizations {
@@ -55,7 +58,7 @@ export class InviteOrganizationMember {
   static readonly type = '[Organizations] Invite Member';
   static readonly eventParams = ['email'];
 
-  constructor(public email: string, public role: UserRole) {
+  constructor(public organizationId: string, public email: string, public role: UserRole) {
   }
 }
 
@@ -63,14 +66,14 @@ export class RemoveOrganizationMember {
   static readonly type = '[Organizations] Remove Member';
   static readonly eventParams = ['emailAddress'];
 
-  constructor(public uid: string, public organizationId?: string) {
+  constructor(public uid: string, public organizationId: string) {
   }
 }
 
 export class ChangeOrganizationMemberRole {
   static readonly type = '[Organizations] Change Role';
 
-  constructor(public uid: string, public role: UserRole) {
+  constructor(public uid: string, public role: UserRole, public organizationId: string) {
   }
 }
 
@@ -127,7 +130,7 @@ export class ModifyAddonQuantity {
 export class FetchOrganizationBillingUrl {
   static readonly type = '[Organizations] Fetch billing URL';
 
-  constructor() {
+  constructor(public organizationId: string) {
   }
 }
 

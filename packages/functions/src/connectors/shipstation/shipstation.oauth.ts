@@ -7,8 +7,11 @@ import {AuthorizationError} from '../../utils/errors/errors';
 import {ProviderAccountDocument} from '../base/account.document';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {base64encode} from '../../utils/base64/base64';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-export type ShipStationAccount = ProviderAccountDocument;
+export interface ShipStationAccount extends ProviderAccountDocument {
+  stores?: Dictionary
+}
 
 export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<ShipStationAccount, shipStationAuthenticationConfig> {
   title = 'ShipStation';
@@ -96,14 +99,15 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
   }
 
   async account(token: oauth2.Token) {
-    const req = await this.request('stores', token);
-    const store = req.data[0] as any;
+    const req = await this.request('users', token);
+    const user = req.data[0] as any;
 
     return {
-      id: store.storeId,
-      name: store.storeName,
-      email: store.email,
-      photoURL: null
+      id: user.userId,
+      name: user.name,
+      email: null,
+      photoURL: null,
+      userName: user.userName
     };
   }
 }

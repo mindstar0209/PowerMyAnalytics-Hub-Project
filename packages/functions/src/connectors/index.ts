@@ -100,6 +100,7 @@ import {AmazonAdsConnector} from './amazon/amazon.connector';
 import {BigCommerceOAuthProvider} from './bigcommerce/bigcommerce.oauth';
 import {BigCommerceConnector} from './bigcommerce/bigcommerce.connector';
 import {ShipStationOAuthProvider} from './shipstation/shipstation.oauth';
+import {ShipStationConnector} from "./shipstation/shipstation.connector";
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -181,6 +182,7 @@ export const ConnectorsList: DataConnector[] = [
   new SQLConnector(),
   new AmazonAdsConnector(),
   new BigCommerceConnector(),
+  new ShipStationConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),

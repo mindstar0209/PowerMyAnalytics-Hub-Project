@@ -195,7 +195,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
 
     console.info('requesting Amazon SP', account.token, type, method, otherParams);
 
-    let sellingPartner = this.client(account);
+    const sellingPartner = this.client(account);
 
     let json, data;
     try {

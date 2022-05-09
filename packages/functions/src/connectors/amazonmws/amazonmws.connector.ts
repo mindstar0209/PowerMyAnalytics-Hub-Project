@@ -510,8 +510,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           fixed.marketplace_name = marketplaceName;
 
           // remove currency from fields that type should be Number ('EUR 0.0' to 0.0)
-          fixed.sales_price = fixed.sales_price ? fixed.sales_price.indexOf(' ') > 0 ? fixed.sales_price.split(' ')[1] : fixed.sales_price : null;
-          fixed.your_price = fixed.your_price ? fixed.your_price.indexOf(' ') > 0 ? fixed.your_price.split(' ')[1] : fixed.your_price : null;
+          fixed.sales_price = fixed.sales_price ? (fixed.sales_price.indexOf(' ') > 0 ? fixed.sales_price.split(' ')[1] : fixed.sales_price) : null;
+          fixed.your_price = fixed.your_price ? (fixed.your_price.indexOf(' ') > 0 ? fixed.your_price.split(' ')[1] : fixed.your_price) : null;
 
           fixed.inventory_age = JSON.stringify({
             '0 to 90 days': fixed.inv_age_0_to_90_days || 0,

@@ -137,14 +137,17 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
 
     return new SellingPartnerAPI({
       region: amazonMWSMarketplaces[marketplace].region,
-      refresh_token: account.token.refresh_token,
+      refresh_token: 'Mock', // our system refresh tokens, do not want to share this for nothing
       access_token: account.token.access_token,
       credentials: {
         SELLING_PARTNER_APP_CLIENT_ID: this.config.clientId,
-        SELLING_PARTNER_APP_CLIENT_SECRET: this.config.clientSecret,
+        SELLING_PARTNER_APP_CLIENT_SECRET: 'Mock',
         AWS_ACCESS_KEY_ID: this.config.aws_access_key_id,
         AWS_SECRET_ACCESS_KEY: this.config.aws_secret_access_key,
         AWS_SELLING_PARTNER_ROLE: this.config.aws_selling_partner_role
+      },
+      options: {
+        auto_request_throttled: false,
       }
     });
   }
@@ -185,7 +188,6 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return new DataResponse(data);
   }
 
-  // TODO remove type and method if not required
   async request(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
     if (account.token.keys) { // #1663 added 2021-05-06
       throw new AuthorizationError('Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.');
@@ -198,18 +200,17 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     let json, data;
     try {
       json = await sellingPartner.callAPI(otherParams);
-    } catch (e) { // TODO check errors new structure
-      if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
-        (type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1)) || // creating report failed because of throttling
-        (type === 'finances' && method === 'search' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1)) ||
-        e.Message.indexOf('An error occurred with our connection to AmazonMws') > -1) {
-        throw new TryAgainSoonError(e.Message);
-      }
+    } catch (e) {
       console.error(e);
-      if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') {
+      if (e.message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
+        (type === 'reports' && method === 'submit' && (e.code === 'RequestThrottled' || e.message === 'Request is throttled' || e.message.indexOf('You exceeded your quota') > -1)) || // creating report failed because of throttling
+        (type === 'finances' && method === 'search' && (e.code === 'RequestThrottled' || e.message === 'Request is throttled' || e.message.indexOf('You exceeded your quota') > -1))) {
+        throw new TryAgainSoonError(e.message);
+      }
+      if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') { // TODO old MWS API error structure, will update when seeing it again
         throw new AuthorizationError('PMA Error - Please ensure you have minimum required access to the Amazon Account to get data. See this article: https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws'); // readable authorization error #2499
       }
-      throw new Error(e.Message);
+      throw new Error(e.message);
     }
 
     const extras = [];

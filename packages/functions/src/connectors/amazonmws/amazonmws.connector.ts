@@ -574,9 +574,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           reportId: reportInfo
         }
       });
-    } catch (error) { // TODO error handling
+    } catch (error) {
       console.error(error);
-      if (error.Code === 'RequestThrottled'
+      if (error.code === 'RequestThrottled'
         || error.message.indexOf('RequestThrottled') > -1
         || error.message.indexOf('Request is throttled') > -1
         || error.message.indexOf('You exceeded your quota') > -1) {

@@ -462,7 +462,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // https://cloud.google.com/bigquery/docs/error-messages#metadata-errors-for-streaming-inserts
       const waitDurationSecondsMax = 120;
       const waitDurationSeconds = 5;
-      await wait(60 * 1000); // Initial wait
+      await wait(90 * 1000); // Initial wait
 
       for (const [tableName, tableData] of Object.entries(tablesData)) {
         tableIdFull = projectId + ':' + datasetId + '.' + tableName;

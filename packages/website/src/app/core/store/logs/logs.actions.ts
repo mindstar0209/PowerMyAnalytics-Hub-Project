@@ -1,9 +1,9 @@
-import firebase from 'firebase/compat/app';
+import { serverTimestamp, DocumentReference } from "firebase/firestore";
 
 export class ShowLogsDialog {
   static readonly type = '[Logs] Show Logs Dialog';
 
-  constructor(public ref: firebase.firestore.DocumentReference) {
+  constructor(public ref: DocumentReference) {
   }
 }
 

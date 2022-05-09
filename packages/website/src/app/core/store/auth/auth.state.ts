@@ -10,7 +10,8 @@ import {AngularFireAuth} from '@angular/fire/compat/auth';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
-import firebase from 'firebase/compat/app';
+import { serverTimestamp } from "firebase/firestore";
+import {getAuth, User, GoogleAuthProvider} from "firebase/auth";
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -77,7 +78,7 @@ export class AuthState implements NgxsOnInit {
       await this.auth.signInWithGoogle(isPopup);
 
       // Check if this is a sign up event
-      const firebaseUser = firebase.auth().currentUser;
+      const firebaseUser = getAuth().currentUser;
       if (firebaseUser && firebaseUser.metadata.creationTime === firebaseUser.metadata.lastSignInTime) {
         dispatch(UserSignUp);
       }

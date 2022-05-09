@@ -7,7 +7,7 @@ import {BaseService} from '@core/services/base.service';
 import {ReportPipe} from '@shared/pipes/report/report.pipe';
 import {Report, ReportDocument, ReportGroupDocument, ReportGroupModel, ReportDefinitionModel, ReportDateRange, ReportExecution} from '@pma/shared/types/reports';
 import {PublicUserData} from '@pma/shared/types/user';
-import firebase from 'firebase/compat/app';
+import { serverTimestamp } from "firebase/firestore";
 import {OrganizationsService} from '../organizations/organizations.service';
 import {omit} from 'lodash';
 
@@ -57,19 +57,15 @@ export class ReportsService extends BaseService {
     return this.afs.collection(this.dbPathReports).add({
       ...report,
       organization: this.organizationsService.ref(organizationId).ref,
-      //createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      //updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      createdAt: new Date(),
-      updatedAt: new Date()
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
   }
 
   updateReportDefinition(id: string, report: Report): Promise<void> {
-    //return this.ref(id).update({
     return this.afs.collection(this.dbPathReports).doc(id).update({
       ...report,
-      //updatedAt: firebase.firestore.FieldValue.serverTimestamp() as any
-      updatedAt: new Date()
+      updatedAt: serverTimestamp()
     });
   }
 

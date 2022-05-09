@@ -13,7 +13,7 @@ import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
 import {DocumentChangeAction} from '@angular/fire/compat/firestore/interfaces';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import firebase from 'firebase/compat/app';
+import { serverTimestamp } from "firebase/firestore";
 
 @Injectable({
   providedIn: 'root'
@@ -65,10 +65,8 @@ export class GoogleAnalyticsService extends BaseService {
       ...gaImport,
       account: this.accountsService.ref(gaImport.account).ref,
       organization: this.organizationsService.ref(organizationId).ref,
-      //createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      //updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      createdAt: new Date(),
-      updatedAt: new Date()
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
   }
 
@@ -76,11 +74,12 @@ export class GoogleAnalyticsService extends BaseService {
    * Update ga import
    */
   update(importId: string, gaImport: Partial<GoogleAnalyticsImportModel>): Promise<void> {
+    console.log('Update Import');
+
     return this.afs.collection('gaImports').doc(importId).update({
       ...gaImport,
       account: this.accountsService.ref(gaImport.account).ref,
-      //updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: new Date()
+      updatedAt: serverTimestamp()
     });
   }
 

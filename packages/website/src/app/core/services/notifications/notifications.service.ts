@@ -10,7 +10,7 @@ import {NotificationAction, NotificationDocument, NotificationModel} from '@pma/
 import {UserModel} from '@pma/shared/types/user';
 import {Select} from '@ngxs/store';
 import {orderBy} from 'lodash';
-import firebase from 'firebase/compat/app';
+import { serverTimestamp } from "firebase/firestore";
 
 @Injectable({
   providedIn: 'root'
@@ -108,8 +108,7 @@ export class NotificationsService {
   patchStatus(notification: NotificationModel, action: NotificationAction) {
     return this.afs.collection('notifications').doc(notification.id).update({
       status: action,
-      //updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: new Date()
+      updatedAt: serverTimestamp()
     });
   }
 

@@ -6,7 +6,8 @@ import {UserPipe} from '@shared/pipes/auth/user.pipe';
 import {Observable, of} from 'rxjs';
 import {filter, map, switchMap, tap} from 'rxjs/operators';
 import {UserDocument, UserModel} from '@pma/shared/types/user';
-import firebase from 'firebase/compat/app';
+import { serverTimestamp } from "firebase/firestore";
+import {getAuth, User, GoogleAuthProvider} from "firebase/auth";
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +21,7 @@ export class AuthService {
   }
 
   get uid(): string | undefined {
-    return firebase.auth().currentUser?.uid;
+    return getAuth().currentUser?.uid;
   }
 
   /**
@@ -28,7 +29,7 @@ export class AuthService {
    */
   get user$(): Observable<UserModel | null> {
     return this.afAuth.authState.pipe(
-      switchMap((firebaseUser: firebase.User | null) => {
+      switchMap((firebaseUser: User | null) => {
         return !firebaseUser
           ? of(null)
           : this.getDoc$(firebaseUser).pipe(
@@ -51,7 +52,7 @@ export class AuthService {
    */
   signInWithGoogle(isPopup: boolean): Promise<any> {
     console.log('signInWithGoogle');
-    const googleAuth = new firebase.auth.GoogleAuthProvider();
+    const googleAuth = new GoogleAuthProvider();
 
     if (isPopup) {
       return this.afAuth.signInWithPopup(googleAuth);
@@ -70,14 +71,14 @@ export class AuthService {
   /**
    * Get the document of the current active user
    */
-  private getDoc$(firebaseUser: firebase.User): Observable<UserDocument | undefined> {
+  private getDoc$(firebaseUser: User): Observable<UserDocument | undefined> {
     return this.afs.doc<UserDocument>(`users/${firebaseUser.uid}`).valueChanges();
   }
 
   /**
    * Map `UserDocument` and `User` to `UserModel`
    */
-  private mapToModel(doc: UserDocument, firebaseUser: firebase.User): UserModel {
+  private mapToModel(doc: UserDocument, firebaseUser: User): UserModel {
     return this.userPipe.transform({firebaseUser, doc});
   }
 

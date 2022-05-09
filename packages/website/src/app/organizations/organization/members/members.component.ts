@@ -9,7 +9,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {MatDialog} from '@angular/material/dialog';
 import {InviteMemberDialogComponent} from './invite-member-dialog/invite-member-dialog.component';
-import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import { BillingService } from '@core/services/billing/billing.service';
@@ -29,6 +29,7 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   filterSearch = '';
 
   userCurrent: UserModel;
+  isAdmin = false;
   organization: OrganizationModel;
   usersBilling: any = {};
 
@@ -81,6 +82,7 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
       distinctUntilChanged(),
       tap((user: UserModel) => {
         this.userCurrent = user;
+        this.isAdmin = Boolean(user.isAdmin);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -107,9 +109,9 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
           });
         }
 
-        // Show table columns appropriate to the user's role
+        // Show actions column for owners and admins
         this.displayedColumns = this.displayedColumnsEditor;
-        if (this.userCurrent && this.billingService.isOwner(organization, this.userCurrent)) {
+        if (this.userCurrent && (this.isAdmin || this.billingService.isOwner(organization, this.userCurrent))) {
           this.displayedColumns = this.displayedColumnsOwner;
         }
       }),

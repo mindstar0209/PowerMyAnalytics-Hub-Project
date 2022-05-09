@@ -99,6 +99,17 @@ export class NotificationPipe extends DocumentPipe<NotificationDocument, Notific
           }
         }];
 
+      case 'enterpriseRequired':
+        return [{
+          value: NotificationAction.View,
+          primary: true,
+          actionCustom: {
+            type: 'route',
+            route: ['organizations', 'billing', 'plans', 'all'],
+            label: 'Upgrade Now'
+          }
+        }];
+
       case 'custom':
         return [{
           value: NotificationAction.View,

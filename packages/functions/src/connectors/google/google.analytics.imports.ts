@@ -32,6 +32,7 @@ import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
 import {accountsService} from '../../services';
 import {applyFilters} from '../../utils/filter/filter';
+import {defaultBucket} from '../../firebase';
 
 export interface GoogleAnalyticsAccounts {
   id: string;
@@ -285,7 +286,13 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       throw new Error(json.error.message);
     }
 
-    return json;
+    // Save the file to storage
+    const filePath = `ga_imports/${config.id}/${metadata.title}`;
+    const file = defaultBucket.file(filePath);
+    console.log('Saving GA import file:', config.id, filePath);
+    await file.save(utf8, {contentType: 'text/csv'});
+
+    return {...json, fileName: metadata.title, filePath};
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig): Promise<DataResponse> {
@@ -359,6 +366,14 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const groupedData = sumObjectsMetrics(resetData.concat(gaData), GAMetricFields.map(m => 'ga:' + m), new Set());
     const uploadRes = await this.uploadData(connector, config, dateRange, groupedData, account.token);
+
+    // Log info about file uploaded
+    // console.log('GA import data length:', groupedData.length);
+    // console.log('GA import upload response:', uploadRes);
+    const file = uploadRes.fileName;
+    const link = 'https://storage.cloud.google.com/power-my-analytics.appspot.com/' + encodeURIComponent(uploadRes.filePath);
+    const time = uploadRes.uploadTime.substr(0,16).replace('T', ' ');
+    await LogsService.log(GaImportsService.importRef(config.id), 'gaImport.taskUploadedFile', {file, link, time});
 
     return new AsyncDataResponse(uploadRes.id);
   }
@@ -434,7 +449,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null) {
     if (tracker === 0) {
-      await LogsService.log(GaImportsService.importRef(task.refId), 'importSuccess');
+      await LogsService.log(GaImportsService.importRef(task.refId), 'gaImport.taskSuccess');
     }
 
     return [];

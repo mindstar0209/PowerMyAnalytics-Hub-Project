@@ -1,5 +1,7 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.exports'">
-  <app-page-header [page]="'exportConfigurations'"></app-page-header>
+  <app-page-title *ngIf="destinationType == 'ftp'" [title]="t('titleFtp')" [info]="t('description')" [iconImage]="'ftp.png'"></app-page-title>
+  <app-page-title *ngIf="destinationType == 'google_bigquery'" [title]="t('titleBigQuery')" [info]="t('description')" [iconImage]="'bigquery.svg'"></app-page-title>
+  <app-page-header [page]="'exports'"></app-page-header>
 
   <div class="container-vertical">
     <div *ngIf="exportsData$ | async as exportsData">
@@ -32,8 +34,8 @@
                 </button>
               </mat-form-field>
 
-              <!-- Add Export -->
-              <button mat-flat-button class="button-standard button-large" (click)="exportEdit()">
+              <!-- Add Export TODO: [disabled]="!isPlanEnterprise" -->
+              <button mat-flat-button class="button-standard button-large" (click)="exportEdit()" [disabled]="false">
                 <mat-icon class="button-icon">add</mat-icon>
                 {{ t('exportCreate') }}
               </button>

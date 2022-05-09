@@ -19,12 +19,18 @@
             <mat-icon fontSet="material-icons-outlined">close</mat-icon>
           </button>
         </mat-form-field>
+
+        <!-- Fetch ogranizations list -->
+        <mat-checkbox [(ngModel)]="isEntitiesExtendedList">{{ t('fetchExtended') }}</mat-checkbox>
+        <button mat-flat-button class="button-standard" (click)="fetchOrganizationsLookup()" [disabled]="isEntitiesLoading">
+          {{ t('fetchOrganizationsLookup') }}
+        </button>
       </div>
     </div>
 
     <!-- Loading lookup data -->
     <br/>
-    <mat-progress-bar *ngIf="!isEntitiesLoaded" mode="indeterminate"></mat-progress-bar>
+    <mat-progress-bar *ngIf="isEntitiesLoading" mode="indeterminate"></mat-progress-bar>
 
     <!-- Organizations in lookup -->
     <div *ngIf="isEntitiesLoaded && search == ''" class="lookup-results color-blue-nav">

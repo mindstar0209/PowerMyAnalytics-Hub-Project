@@ -60,8 +60,9 @@ export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
   next();
 };
 
+
 /**
- * Authentication middleware that tries both jwt and firebase
+ * Authentication middleware that tries both jwt, firebase, and API tokens
  */
 export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
   try {

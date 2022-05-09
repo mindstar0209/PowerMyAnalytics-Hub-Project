@@ -317,7 +317,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       schema.forEach((field: any) => {
         const dataType = this.getFieldTypeBigQuery(field.dataType, field.semantics);
         if (dataType === 'DATETIME') {
-          if (data[0][field.name].length === 8) {
+          if (data[0][field.name] && data[0][field.name].length === 8) {
             data.forEach(row => {
               row[field.name] = toShortISOFromUnhyphenated(row[field.name]);
             });

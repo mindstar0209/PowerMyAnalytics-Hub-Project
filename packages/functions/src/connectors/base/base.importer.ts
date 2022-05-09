@@ -145,6 +145,10 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     exportData.id = snapshot.id;
     console.log('Export destination:', exportData.id, exportData.destination);
 
+    if (!exportData.destinationAccount) {
+      throw new Error('Destination account is not defined for export' + exportData.id);
+    }
+
     const accountSnapshot = await exportData.destinationAccount.get();
     if (!accountSnapshot.exists) {
       throw new Error('Destination account does not exist');

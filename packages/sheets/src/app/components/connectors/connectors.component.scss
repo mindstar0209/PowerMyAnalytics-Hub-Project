@@ -3,6 +3,15 @@
   overflow-y: auto;
 }
 
+.connector-search {
+  margin: -12px 0 12px 24px;
+  width: 80%;
+}
+
+.connector-search-none {
+  margin: 0 0 12px 24px;
+}
+
 mat-action-list {
   padding: 0;
 

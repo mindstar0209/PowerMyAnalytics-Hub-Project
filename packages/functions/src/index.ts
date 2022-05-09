@@ -20,6 +20,7 @@ import {emailsHttp} from './http/emails';
 import {subscriptionsController} from './http/subscriptions/subscriptions.controller';
 import {cronUpdateGoogleAdsGeotargets} from './background/scheduled/update-google-ads-geotargets';
 import {destinationsHttp} from './http/destinations';
+import {exportsHttp} from './http/exports';
 
 module.exports = {
   auth: {
@@ -46,7 +47,8 @@ module.exports = {
     feedback: feedbackHttp,
     sheets: sheetsHttp,
     gaImports: gaImportsHttp,
-    emails: emailsHttp
+    emails: emailsHttp,
+    exports: exportsHttp
   },
   connectors: connectorsFunctions,
   destinations: destinationsFunctions,

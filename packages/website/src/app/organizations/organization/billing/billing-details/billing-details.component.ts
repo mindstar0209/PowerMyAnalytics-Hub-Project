@@ -29,6 +29,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   form: FormGroup = new FormGroup({});
   fields = ['companyName', 'streetAddress', 'city', 'state', 'country', 'zip', 'phoneNumber', 'VAT', 'customerDisplayName'];
 
+  organizationId: string;
   sanitizedBillingUrl$: Observable<SafeUrl>;
   translationPathRoot = 'organizations.organization.billing.details.';
 
@@ -46,7 +47,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     super();
 
     // Billing address form
-
     this.fields.forEach(field => {
       this.form.registerControl(field, new FormControl('', [Validators.maxLength(200)]));
     });
@@ -54,7 +54,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     // Billing address form
-
     this.organization$.pipe(
       filter(Boolean),
       map((organization: OrganizationModel) => organization.details),
@@ -71,13 +70,14 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     ).subscribe();
 
     // Billing payment
-
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged(),
       tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+
         if (organization.billing.status !== 'paused') {
-          this.store.dispatch(new FetchOrganizationBillingUrl());
+          this.store.dispatch(new FetchOrganizationBillingUrl(this.organizationId));
         }
       }),
       takeUntil(this.ngUnsubscribe)
@@ -132,7 +132,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
         this.form.reset();
 
         // Update billing iFrame
-        this.store.dispatch(FetchOrganizationBillingUrl);
+        this.store.dispatch(new FetchOrganizationBillingUrl(this.organizationId));
       }),
       catchError(this.handleError.bind(this)),
       tap(() => dialogRef.close()),

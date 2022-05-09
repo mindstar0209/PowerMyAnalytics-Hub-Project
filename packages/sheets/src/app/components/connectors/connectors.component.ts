@@ -1,10 +1,12 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
+import {map, startWith} from 'rxjs/operators';
 import {SetConnectorAction} from '../../store/report/report.actions';
 import {TemplateStateModel} from '../../store/template/template.state';
 import {SetTemplateConnectorsAction} from '../../store/template/template.actions';
 import {ReportsService} from '../../services/reports.service.interface';
+import {FormControl} from '@angular/forms';
 
 @Component({
   selector: 'app-connectors',
@@ -18,6 +20,11 @@ export class ConnectorsComponent implements OnInit {
   connectors: any[]; // Full list of connectors
   connectorsTemplate: any[]; // Reduced list of connectors for a multi-connector template
 
+  // Connector search
+  @ViewChild('search') connectorSearchElement: ElementRef;
+  connectorsSearch = new FormControl();
+  connectorsFiltered: Observable<any[]>;
+
   template: TemplateStateModel;
   templateConnectorsSelected: string[] = [];
 
@@ -30,7 +37,6 @@ export class ConnectorsComponent implements OnInit {
       this.connectors = connectors;
 
       // Set template connectors
-
       if (this.template) {
         let connectorsTemplateTypes = [];
         const templateInfoSelected = this.template.templateInfo.find(t => t.id === this.template.templateId);
@@ -54,11 +60,16 @@ export class ConnectorsComponent implements OnInit {
         this.connectorsTemplate = this.connectors.filter(c => connectorsTemplateTypes.indexOf(c.type) > -1);
       }
     });
+
+    // Handle connector search
+    this.connectorsFiltered = this.connectorsSearch.valueChanges.pipe(
+      startWith<string>(''),
+      map(search => this.connectors.filter(c => c.title.toLowerCase().indexOf(search.toLowerCase()) > -1))
+    );
   }
 
   ngOnInit() {
     // For single-connector template immediatley select the connector
-
     if (this.template && this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add')) {
       const templateInfoSelected = this.template.templateInfo.find(t => t.id === this.template.templateId);
 
@@ -74,13 +85,33 @@ export class ConnectorsComponent implements OnInit {
     }
   }
 
+  isMultiConnector(): boolean {
+    if (this.template && !this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add')) {
+      return true;
+    }
+    return false;
+  }
+
+  isSingleConnector(): boolean {
+    if (!this.template ||
+      (this.template.action === 'none' || this.template.action === 'edit') ||
+      (this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add'))) {
+      return true;
+    }
+    return false;
+  }
+
+  clearSearch(event) {
+    event.stopPropagation();
+    this.connectorsSearch.patchValue('');
+  }
+
   selectConnector(connector) {
     this.store.dispatch(new SetConnectorAction(connector));
   }
 
   setConnectors() {
     // Multi-connector template
-
     const connectorObjects = this.templateConnectorsSelected.map((connectorType) => {
       return this.connectors.find(c => c.type === connectorType);
     });
@@ -88,7 +119,6 @@ export class ConnectorsComponent implements OnInit {
     this.store.dispatch(new SetTemplateConnectorsAction(connectorObjects));
 
     // Set first connector in template
-
     if (connectorObjects.length > 0) {
       this.store.dispatch(new SetConnectorAction(connectorObjects[0]));
     }

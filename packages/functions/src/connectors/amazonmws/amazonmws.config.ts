@@ -9,6 +9,7 @@ export interface AmazonMWSAuthenticationConfig extends GrantAuthenticationConfig
   pmaKeys: Dictionary<{ id: string, secret: string }>;
 }
 
+// https://sellercentral.amazon.com/sellingpartner/developerconsole/ref=xx_DevCon_dnav_xx (under contactus@powermyanalytics.com login)
 export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
   clientId: 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e',
   clientSecret: 'b67335a2eb6f74887ade99fb04bfbeada341df260010e143bcb8c2a932fd37d8',

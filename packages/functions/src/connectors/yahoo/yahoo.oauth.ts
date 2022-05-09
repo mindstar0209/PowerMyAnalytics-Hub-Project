@@ -10,7 +10,7 @@ export interface YahooAccount extends ProviderAccountDocument {
 }
 
 export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount, YahooAuthenticationConfig> {
-  title = 'Verizon Media';
+  title = 'Yahoo Native Ads';
   color = {base: '#111111', contrast: 'white'};
 
   additionalRedirectAuthFields = {};

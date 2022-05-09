@@ -137,10 +137,17 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
       throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
 
+    // Mark the export as running
+    await snapshot.ref.update({isRunning: true});
+
     // Get export
     const exportData = snapshot.data() as ExportDocument;
     exportData.id = snapshot.id;
     console.log('Export destination:', exportData.id, exportData.destination);
+
+    if (!exportData.destinationAccount) {
+      throw new Error('Destination account is not defined for export' + exportData.id);
+    }
 
     const accountSnapshot = await exportData.destinationAccount.get();
     if (!accountSnapshot.exists) {
@@ -191,6 +198,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
 
     try {
       await this.exportReports(account, exportData, reportsData);
+      await LogsService.log(snapshot.ref, 'exports.successExecution', {});
     } catch(e) {
       if (e instanceof ExportError) {
         // Log export errors
@@ -206,7 +214,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     }
 
     // Update export status
-    await snapshot.ref.update({status: exportStatus});
+    await snapshot.ref.update({status: exportStatus, isRunning: false});
     
     return [];
   }
@@ -221,8 +229,8 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     let exports = await exportsService.listByDestination(this.type) as ExportDocument[];
     console.log('Got all exports', currentTotalMemory(), exports.length);
 
-    // Filter exports that are paused
-    exports = exports.filter(e => e.status !== 'paused');
+    // Filter exports that are paused or already running
+    exports = exports.filter(e => e.status !== 'paused' && (e.isRunning === undefined || !e.isRunning));
 
     // Filter exports to active organizations
     exports = exports.filter(e => organizations.has(e.organization.id));

@@ -8,7 +8,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {MailchimpListService} from '../../services/mailchimp.service';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
-import {accountsService, organizationsService, subscriptionService} from '../../services';
+import {accountsService, organizationsService, subscriptionService, emailsService} from '../../services';
 import {Analytics} from '../../utils/ga/ga';
 
 export class OnWriteOrganization extends OnWriteDocument {
@@ -257,6 +257,16 @@ export class OnWriteOrganization extends OnWriteDocument {
       const addons = await organizationsService.getZohoAddons(org.billing);
       console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);
       await subscriptionService.update(this.snapshot.after, addons, forceImmediateUpdate);
+    }
+
+    // Notify support when a customer switches to Enterprise
+    if (isPlanChanged && org.billing.planCode.indexOf('ENT') > -1) {
+      const emailsEnterprise = ['support@powermyanalytics.com,morgan.jones@powermyanalytics.com,brian.diloreto@powermyanalytics.com'];
+      const emailSubstitutions = {
+        'ORG-ID': this.snapshot.after.id,
+        'ORG-NAME': org.name || 'Unnamed'
+      };
+      await emailsService.sendEmails('hub', 'enterprisePlan', emailsEnterprise, emailSubstitutions);
     }
 
     // Track plan changes in GA

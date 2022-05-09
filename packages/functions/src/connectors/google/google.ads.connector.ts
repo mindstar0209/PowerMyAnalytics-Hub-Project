@@ -908,6 +908,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   private adAccountName(adAccount: GoogleAdsSubAccount) {
-    return `${adAccount.name} (${adAccount.id})`;
+    return adAccount.name;
   }
 }

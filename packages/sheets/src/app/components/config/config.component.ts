@@ -19,8 +19,6 @@ export class ConfigComponent implements OnInit {
   @Select(state => state.template) template$: Observable<any>;
 
   config: any[] = null;
-  //configOriginal: any[] = null; // Original config info before removing INFO items
-
   value: any = {};
   template: TemplateStateModel;
 

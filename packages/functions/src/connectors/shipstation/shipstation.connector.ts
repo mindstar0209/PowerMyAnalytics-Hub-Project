@@ -94,7 +94,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
         });
 
         res = req.data.orders;
-        
+
         report = {};
         report.orders = res.map((datum: any) => {
           const orderData: any = pick(datum, [

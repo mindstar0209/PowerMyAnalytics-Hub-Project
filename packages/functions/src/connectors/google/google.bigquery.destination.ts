@@ -489,7 +489,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
         // If any table in the set doesn't exist, then stop loading data into the set of tables
         if (!tableExists) {
-          throw new Error('Table does not exist');
+          throw new Error('was not found');
         }
 
         // Prepare data for BigQuery
@@ -507,7 +507,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       }
     } catch(e) {
       // Log error with table ID
-      error = `Table ${tableIdFull}: ` + e.message;
+      error = `table '${tableIdFull}' ` + e.message;
     }
 
     return error;
@@ -536,7 +536,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // Export all reports
     const promises: any = [];
     for (const [reportId, reportData] of Object.entries(reportsData)) {
-      const errorPrefix = `Report '${reportData.report.name}': `;
+      const errorPrefix = `Exporting report '${reportData.report.name}', `;
 
       promises.push(reportData.request.then(async (res) => {
         if (res.status !== 200) {

@@ -1,4 +1,4 @@
-import {createPool as mysqlCreatePool, MysqlError, Pool, QueryOptions} from 'mysql';
+import {createPool as mysqlCreatePool, MysqlError, Pool, PoolConnection, QueryOptions} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -129,31 +129,44 @@ export class SQLDatabaseService {
   query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}): Promise<any[]> {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
+
     return new Promise((resolve, reject) => {
       const now = Date.now();
-      this.db.query({...options, sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
-        if (log) {
-          // @ts-ignore
-          const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
-          console.info('SQL Executed', {
-            seconds: (Date.now() - now) / 1000,
-            truncated: executedSql,
-            config: {database: that.config.database, host: that.config.host},
-          });
+      this.db.getConnection((err: MysqlError, connection: PoolConnection) => {
+        if(log) {
+          console.info('SQL Executing', rawSql.slice(0, 1000));
         }
-
-        if (err) {
-          if (retryErrors.has(err.code)) {
-            // Retry query, hope that lock has lifted
-            console.warn('Query', err.code);
-            setTimeout(() => that.query(rawSql, values, log, options).then(resolve).catch(reject), 2000);
-          } else {
-            reject(err);
+        connection.query({...options, sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+          if (log) {
+            // @ts-ignore
+            const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
+            console.info('SQL Executed', {
+              seconds: (Date.now() - now) / 1000,
+              truncated: executedSql,
+              config: {database: that.config.database, host: that.config.host},
+            });
           }
-        } else {
-          resolve(res);
-        }
+
+          if (err) {
+            if(err.code === 'PROTOCOL_SEQUENCE_TIMEOUT') {
+              that.db.query(`KILL ${connection.threadId}`);
+            }
+
+            if (retryErrors.has(err.code)) {
+              // Retry query, hope that lock has lifted
+              console.warn('Query', err.code);
+              setTimeout(() => that.query(rawSql, values, log, options).then(resolve).catch(reject), 2000);
+            } else {
+              reject(err);
+            }
+          } else {
+            resolve(res);
+          }
+        });
+
+        connection.release();
       });
+
     });
   }
 

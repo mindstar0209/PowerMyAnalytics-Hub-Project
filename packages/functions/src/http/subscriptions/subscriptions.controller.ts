@@ -143,7 +143,8 @@ export class SubscriptionsController {
           'billing.paymentMethod': {
             type: paymentType,
             id: paymentId
-          }
+          },
+          'billing.paymentMethodWarnDate': null
         };
       }
 

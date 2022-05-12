@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
-import {dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, monthTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {wait} from '../../../../shared/utils/wait/wait';
@@ -23,6 +23,10 @@ export async function billingCron() {
   // Handle billing cost warnings
   console.log('handleBillingWarning ...');
   await handleBillingWarning(organizations);
+
+  // Handle subscriptions without a payment method
+  console.log('handleSubscriptionsWithoutPayment ...');
+  await handleSubscriptionsWithoutPayment(organizations);
 }
 
 async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
@@ -219,11 +223,94 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
   }));
 }
 
+export async function handleSubscriptionsWithoutPayment(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
+  // Pause subscriptions which have no payment method and where this is an Overdue invoice
+  const toUpdate: FirebaseFirestore.QueryDocumentSnapshot[] = [];
+
+  for (const orgSnapshot of organizations) {
+    const organization = orgSnapshot.data() as OrganizationDocument;
+
+    if (organization.billing.status === 'live' && !organization.billing.paymentMethod) {
+      toUpdate.push(orgSnapshot);
+    }
+  }
+
+  // Update Zoho subscriptions
+  console.log('Live subscriptions with no payment:', toUpdate.length);
+  await updateForMissingPaymentMethod(toUpdate);
+}
+
 async function updateAddonsZoho(updates: [FirebaseFirestore.QueryDocumentSnapshot, any[]][], forceImmediateUpdate = false) {
   // Update Zoho, max 100 API calls per minute
   for (const orgUpdates of chunkArray(updates, 10)) {
     await Promise.all(orgUpdates.map(([orgSnapshot, addons]) => subscriptionService.update(orgSnapshot, addons, forceImmediateUpdate)));
     await wait(10000);
+  }
+}
+
+async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDocumentSnapshot[]) {
+  const now = new Date();
+
+  for (const orgSnapshot of updates) {
+    const organization = orgSnapshot.data() as OrganizationDocument;
+
+    // Get subscription from Zoho and update the payment method if it exists
+    const subscription = await subscriptionService.get(organization.billing.subscriptionId, orgSnapshot);
+
+    const paymentMethod = subscriptionService.createPaymentMethod(subscription, null);
+    if (paymentMethod) {
+      await organizationsService.update(orgSnapshot.id, { 'billing.paymentMethod': paymentMethod });
+      console.log('Updated organization with missing payment method:', orgSnapshot.id);
+    } else {
+      // If the latest invoice is Overdue, then email the hub owner that the subscription will be cancelled
+      const transactions: any[] = await subscriptionService.getCustomerTransactions(organization.billing.customerId, 'INVOICE');
+      if (transactions.length > 0 && transactions[0].status === 'overdue') {
+        const invoiceDate = new Date(transactions[0].date);
+        let isCancel = true;
+
+        // For subscriptions that pay offline via wire trasfer, the property 'billing.paymentMethodIsOffline' is manually set to true
+        // Cancel these subscriptions only if it has been more than 30 days since the invoice date
+        if (organization.billing.paymentMethodIsOffline && (now.getTime() - invoiceDate.getTime()) > monthTime) {  
+          isCancel = false;
+        }
+        
+        if (isCancel) {
+          // First warn the organization that a payment method must be provided. Then X days after the warning, cancel the subscription.
+          const cancelAfterDays = 3;
+          const cancelDate = new Date(now.getTime());
+          cancelDate.setDate(cancelDate.getDate() + cancelAfterDays);
+
+          if (organization.billing.paymentMethodWarnDate) {
+            const warnDate = organization.billing.paymentMethodWarnDate.toDate();
+
+            if (now.getTime() - warnDate.getTime() > dayTime * cancelAfterDays) {
+              // Cancel subscription
+              await subscriptionService.cancelSubscription(organization.billing.subscriptionId);
+              console.log('Cancelled organization with no payment method and overdue invoices:', orgSnapshot.id, invoiceDate, organization.billing.paymentMethodIsOffline);
+            }
+          } else {
+            // Send warning email
+            const emails = organizationsService.getOwnerEmails(organization);
+            const emailSubstitutions = {
+              'ORG-ID': orgSnapshot.id,
+              'ORG-NAME': organization.name,
+              'CANCEL-DAYS': cancelAfterDays,
+              'CANCEL-DATE': toShortISO(cancelDate)
+            };
+            await emailsService.sendEmails('hub', 'paymentRequired', emails, emailSubstitutions);
+
+            // Hub notification
+            await notificationsService.notifyGeneric(orgSnapshot.ref, 'Payment method required', 'trialEnded'); // Re-use 'trialEnded' action
+
+            // Set payment warning date
+            const updateBody = { 'billing.paymentMethodWarnDate': new Date() };
+            await organizationsService.update(orgSnapshot.id, updateBody);
+          }
+        }
+      }
+    }
+
+    await wait(1000);
   }
 }
 

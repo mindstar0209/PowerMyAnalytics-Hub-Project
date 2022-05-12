@@ -239,7 +239,7 @@ export class SubscriptionsService {
   }
 
   async get(subscriptionId: string, organization: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
-    console.log('Get subscription');
+    // console.log('Get subscription');
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId);
 
     // Update organization status if different
@@ -435,7 +435,7 @@ export class SubscriptionsService {
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
   }
 
-  pauseToggleSubscription(subscriptionId: string, statusNew: string) {
+  pauseToggleSubscription(subscriptionId: string, statusNew: string, reason = 'Client request') {
     // Pause or resume subscription with effective date of today.  "Pause date cannot be earlier than today!"
 
     const dateEffective = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})); // Use current date in Zoho timezone
@@ -445,18 +445,18 @@ export class SubscriptionsService {
       const payloadPause = {
         pause_at: dateString,
         resume_at: '',
-        reason: 'Client request'
+        reason
       };
 
-      console.log('pauseToggleSubscription request:', payloadPause);
+      // console.log('pauseToggleSubscription request:', payloadPause);
       return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/pause`, 'POST', payloadPause);
     } else {
       const payloadResume = {
         resume_at: dateString,
-        reason: 'Client request'
+        reason
       };
 
-      console.log('pauseToggleSubscription request:', payloadResume);
+      // console.log('pauseToggleSubscription request:', payloadResume);
       return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/resume`, 'POST', payloadResume);
     }
   }
@@ -655,7 +655,7 @@ export class SubscriptionsService {
     };
   }
 
-  private createPaymentMethod(subscription: ZohoSubscription, currentPaymentMethod: any | null): any | null {
+  public createPaymentMethod(subscription: ZohoSubscription, currentPaymentMethod: any | null): any | null {
     // Credit card
     if (subscription.card && subscription.card.card_id) {
       return {

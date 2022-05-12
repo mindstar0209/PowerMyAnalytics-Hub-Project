@@ -26,10 +26,6 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
         {
           label: 'In your site Go To Settings -> Account -> API Settings -> Generate API Keys',
           value: 'https://www.shipstation.com/docs/api/requirements/#authentication'
-        },
-        {
-          label: 'Copy the API Key and the API Secret',
-          value: ''
         }
       ]
     },
@@ -53,10 +49,7 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
     console.info('apiKey', code.apiKey);
     console.info('apiSecret', code.apiSecret);
 
-    const token = {
-      apiKey: code.apiKey,
-      apiSecret: code.apiSecret
-    };
+    const token = {authorization: base64encode(code.apiKey + ':' + code.apiSecret)};
 
     return this.simpleOAuth2Client.accessToken.create(token);
   }
@@ -67,15 +60,12 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
   }
 
   async request(path: string, token: oauth2.Token, type?: string, otherParams: any = {}) {
-    const url = 'https://' + this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting ShipStation', url, token, otherParams);
 
-    const authorization = base64encode(token.apiKey + ':' + token.apiSecret);
     const res = await fetch(url, {
-      headers: {
-        'Authorization': `Basic ${authorization}`
-      }
+      headers: {'Authorization': `Basic ${token.authorization}`}
     });
 
     if (res.status === 401) {
@@ -83,9 +73,9 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
     }
     const json = await res.json();
 
-    if ('errors' in json) {
-      console.error(json);
-      throw new Error(json.errors);
+    if (json.Message && json.Message.indexOf('error') !== -1) {
+      console.error(`${json.Message} - ${json.ExceptionMessage}`);
+      throw new Error(json.Message);
     }
 
     // pagination

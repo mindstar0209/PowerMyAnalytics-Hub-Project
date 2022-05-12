@@ -7,7 +7,7 @@ export interface shipStationAuthenticationConfig extends CredentialsAuthenticati
 export const shipStationAuthenticationConfig: shipStationAuthenticationConfig = {
   tokenHost: 'https://host',
   tokenPath: '-',
-  apiUrl: 'ssapi.shipstation.com/'
+  apiUrl: 'https://ssapi.shipstation.com/'
 };
 
 export const shipstationOrderStatuses = ['awaiting_payment', 'awaiting_shipment', 'pending_fulfillment', 'shipped', 'on_hold', 'cancelled'];

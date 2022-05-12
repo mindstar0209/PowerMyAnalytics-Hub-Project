@@ -5,7 +5,7 @@ import {AuthService} from '@core/services/auth/auth.service';
 import {BaseService} from '@core/services/base.service';
 import {environment} from '../../../../environments/environment';
 import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
-import { deleteField, serverTimestamp } from "firebase/firestore";
+import {deleteField} from '@angular/fire/firestore'
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase} from '@pma/shared/types/organization';
@@ -13,7 +13,7 @@ import {UserRole} from '@pma/shared/types/user';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {LogsService} from '@core/services/logs/logs.service';
-import {getAuth, User, GoogleAuthProvider} from "firebase/auth";
+import {User} from "firebase/auth";
 
 @Injectable({
   providedIn: 'root'

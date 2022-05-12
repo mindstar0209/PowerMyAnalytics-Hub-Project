@@ -1,5 +1,5 @@
 import {Pipe, PipeTransform} from '@angular/core';
-import { serverTimestamp, Timestamp } from "firebase/firestore";
+import {Timestamp} from '@angular/fire/firestore'
 
 @Pipe({
   name: 'document'
@@ -10,15 +10,9 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
       return doc;
     }
 
-    if (typeof(doc) === 'object' && doc.seconds) {
-      return doc.toDate();
-    }
-    
-    /*
     if (doc instanceof Timestamp) {
       return doc.toDate();
     }
-    */
 
     if (Array.isArray(doc)) {
       return doc.map(av => DocumentPipe.deepTransform(av, cache));

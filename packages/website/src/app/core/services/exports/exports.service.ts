@@ -14,7 +14,7 @@ import {ReportsService} from '../reports/reports.service';
 import {environment} from 'src/environments/environment';
 import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connectors-provider.pipe';
 import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/connector-provider';
-import { serverTimestamp } from "firebase/firestore";
+import {serverTimestamp} from '@angular/fire/firestore'
 
 @Injectable({
   providedIn: 'root'

@@ -6,7 +6,6 @@ import {UserPipe} from '@shared/pipes/auth/user.pipe';
 import {Observable, of} from 'rxjs';
 import {filter, map, switchMap, tap} from 'rxjs/operators';
 import {UserDocument, UserModel} from '@pma/shared/types/user';
-import { serverTimestamp } from "firebase/firestore";
 import {getAuth, User, GoogleAuthProvider} from "firebase/auth";
 
 @Injectable({

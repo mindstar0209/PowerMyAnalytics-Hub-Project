@@ -7,7 +7,7 @@ import {BaseService} from '@core/services/base.service';
 import {ReportPipe} from '@shared/pipes/report/report.pipe';
 import {Report, ReportDocument, ReportGroupDocument, ReportGroupModel, ReportDefinitionModel, ReportDateRange, ReportExecution} from '@pma/shared/types/reports';
 import {PublicUserData} from '@pma/shared/types/user';
-import { serverTimestamp } from "firebase/firestore";
+import {serverTimestamp} from '@angular/fire/firestore'
 import {OrganizationsService} from '../organizations/organizations.service';
 import {omit} from 'lodash';
 

@@ -10,8 +10,8 @@ import {AngularFireAuth} from '@angular/fire/compat/auth';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
-import { serverTimestamp } from "firebase/firestore";
-import {getAuth, User, GoogleAuthProvider} from "firebase/auth";
+import {serverTimestamp} from '@angular/fire/firestore'
+import {getAuth} from "firebase/auth";
 
 export interface AuthStateModel {
   isInitialized: boolean;

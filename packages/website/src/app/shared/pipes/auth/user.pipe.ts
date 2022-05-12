@@ -1,7 +1,6 @@
 import {Pipe, PipeTransform} from '@angular/core';
-import { serverTimestamp } from "firebase/firestore";
 import {UserDocument, UserModel} from '@pma/shared/types/user';
-import {getAuth, User, GoogleAuthProvider} from "firebase/auth";
+import {User} from "firebase/auth";
 
 @Pipe({
   name: 'user'

@@ -10,7 +10,7 @@ import {NotificationAction, NotificationDocument, NotificationModel} from '@pma/
 import {UserModel} from '@pma/shared/types/user';
 import {Select} from '@ngxs/store';
 import {orderBy} from 'lodash';
-import { serverTimestamp } from "firebase/firestore";
+import {serverTimestamp} from '@angular/fire/firestore'
 
 @Injectable({
   providedIn: 'root'

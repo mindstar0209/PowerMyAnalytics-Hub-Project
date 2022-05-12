@@ -13,7 +13,7 @@ import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
 import {DocumentChangeAction} from '@angular/fire/compat/firestore/interfaces';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import { serverTimestamp } from "firebase/firestore";
+import {serverTimestamp} from '@angular/fire/firestore'
 
 @Injectable({
   providedIn: 'root'

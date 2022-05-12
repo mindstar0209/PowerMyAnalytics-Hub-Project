@@ -8,7 +8,7 @@ import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/conne
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Observable, of} from 'rxjs';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
-import { deleteField, serverTimestamp } from "firebase/firestore";
+import {deleteField} from '@angular/fire/firestore'
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {toShortISO} from '@pma/shared/utils/date/date';
 

@@ -173,14 +173,14 @@ export class SQLDatabaseService {
     return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, {timeout: 540000, ...options});
   }
 
-  update(table: string, obj: Dictionary, where: Dictionary) {
+  update(table: string, obj: Dictionary, where: Dictionary, options: Partial<QueryOptions> = {}) {
     const whereStr = SQLDatabaseService.buildWhere(where);
 
 
     const values = Object.values(obj);
     const set = Object.keys(obj).map(k => '`' + k + '` = ?').join(', ');
 
-    return this.query('UPDATE `' + table + '` SET ' + set + ' WHERE ' + whereStr, values);
+    return this.query('UPDATE `' + table + '` SET ' + set + ' WHERE ' + whereStr, values, true, options);
   }
 
   remove(table: string, obj: Dictionary, additionalWhere?: string) {

@@ -232,6 +232,30 @@ describe('Calculated Formulas', () => {
     expect(calc[0].fees).toEqual(10);
   });
 
+  it('Should calculate case formula with "and" operator', () => {
+    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const dimensions: any = {profileType: 'seller', campaignType: 'sp', attributedSales7d: 5, attributedSales14d: 10};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('5');
+  });
+
+  it('Should calculate case formula with falsy "and" operator - first condition falsy', () => {
+    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const dimensions: any = {profileType: 'vendor', campaignType: 'sp', attributedSales7d: 5, attributedSales14d: 10};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('10');
+  });
+
+  it('Should calculate case formula with falsy "and" operator - second condition falsy', () => {
+    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const dimensions: any = {profileType: 'seller', campaignType: 'sd', attributedSales7d: 5, attributedSales14d: 10};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('10');
+  });
+
   it('Should calculate aggregated sum formula - regression 1493', () => {
     const formulas = {cpc: 'SUM(cost)/SUM(clicks)'};
     const data = [

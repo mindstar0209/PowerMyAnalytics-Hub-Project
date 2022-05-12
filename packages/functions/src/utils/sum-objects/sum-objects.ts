@@ -216,37 +216,41 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     const defaultValue = match[2];
     const whens = match[1].split('WHEN').map(s => s.trim()).filter(s => s.length > 0);
     for (const when of whens) {
-      const [condition, result] = when.split('THEN').map(s => s.trim());
-      const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
+      const [conditionsString, result] = when.split('THEN').map(s => s.trim());
 
-      const leftVal = calcFormula(dimensions, data, sum, left, false);
-      const rightVal = calcFormula(dimensions, data, sum, right, false);
+      const conditions = conditionsString.split('AND').map(s => s.trim());
+      const isCond  = conditions.map(condition => {
+          const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
 
-      let isCond = false;
-      switch (type) {
-        case '=':
-          if (leftVal === rightVal) {
-            isCond = true;
+          const leftVal = calcFormula(dimensions, data, sum, left, false);
+          const rightVal = calcFormula(dimensions, data, sum, right, false);
+
+          switch (type) {
+            case '=':
+              if (leftVal === rightVal) {
+                return true;
+              }
+              break;
+            case '!=':
+              if (leftVal !== rightVal) {
+                return true;
+              }
+              break;
+            case '>':
+              if (leftVal > rightVal) {
+                return true;
+              }
+              break;
+            case '<':
+              if (leftVal < rightVal) {
+                return true;
+              }
+              break;
+            default:
+              throw new Error('Unknown condition type');
           }
-          break;
-        case '!=':
-          if (leftVal !== rightVal) {
-            isCond = true;
-          }
-          break;
-        case '>':
-          if (leftVal > rightVal) {
-            isCond = true;
-          }
-          break;
-        case '<':
-          if (leftVal < rightVal) {
-            isCond = true;
-          }
-          break;
-        default:
-          throw new Error('Unknown condition type');
-      }
+          return false;
+      }).reduce((a, b) => a && b, true);
 
       if (isCond) {
         return f.replace(match[0], calcFormula(dimensions, data, sum, result));

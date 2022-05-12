@@ -37,7 +37,7 @@ export class EmailsService {
   }
 
   async sendEmails(emailTemplateGroup: string, emailTemplateName: string, emailAddresses: string[], emailSubstitutions: any, language = 'en') {
-    console.log('sendEmails', {emailTemplateGroup, emailTemplateName, emailAddresses, emailSubstitutions, language});
+    // console.log('sendEmails', {emailTemplateGroup, emailTemplateName, emailAddresses, emailSubstitutions, language});
 
     // Get email templates from realtime database
     if (!this.emailTemplates) {
@@ -93,7 +93,7 @@ export class EmailsService {
   }
 
   async sendEmailTemplate(templateName: string, templateContent: any, templateVariables: any, email: string, subject: string) {
-    console.log('sendEmailTemplate', {templateName, templateVariables, email, subject});
+    // console.log('sendEmailTemplate', {templateName, templateVariables, email, subject});
     // Send an email using a Mandrill template
     // NOTE: The template_content parameter of sendTemplate() is not used. Instead global_merge_vars are used.
 

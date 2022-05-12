@@ -550,7 +550,6 @@ export class SubscriptionsService {
 
   async getCustomerTransactions(customerId: string, transactionType: TransactionType): Promise<ZohoCustomerTransaction[]> {
     const endpoint = 'transactions?customer_id=' + customerId + '&filter_by=TransactionType.' + transactionType.toString() + '&response_option=1';
-    console.log('getCustomerTransactions endpoint:', endpoint);
 
     const {transactions} = await this.request<ZohoCustomerTransactionsResponse>(endpoint, 'GET');
     return transactions;

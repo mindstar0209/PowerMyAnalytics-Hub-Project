@@ -260,7 +260,7 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
     const paymentMethod = subscriptionService.createPaymentMethod(subscription, null);
     if (paymentMethod) {
       await organizationsService.update(orgSnapshot.id, { 'billing.paymentMethod': paymentMethod });
-      console.log('Updated organization with missing payment method:', orgSnapshot.id);
+      console.log('Updated organization with missing payment method:', orgSnapshot.id, organization.billing.subscriptionId);
     } else {
       // If the latest invoice is Overdue, then email the hub owner that the subscription will be cancelled
       const transactions: any[] = await subscriptionService.getCustomerTransactions(organization.billing.customerId, 'INVOICE');
@@ -286,7 +286,7 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
             if (now.getTime() - warnDate.getTime() > dayTime * cancelAfterDays) {
               // Cancel subscription
               await subscriptionService.cancelSubscription(organization.billing.subscriptionId);
-              console.log('Cancelled organization with no payment method and overdue invoices:', orgSnapshot.id, invoiceDate, organization.billing.paymentMethodIsOffline);
+              console.log('Cancelled organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline);
             }
           } else {
             // Send warning email
@@ -305,6 +305,8 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
             // Set payment warning date
             const updateBody = { 'billing.paymentMethodWarnDate': new Date() };
             await organizationsService.update(orgSnapshot.id, updateBody);
+
+            console.log('Warned organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline);
           }
         }
       }

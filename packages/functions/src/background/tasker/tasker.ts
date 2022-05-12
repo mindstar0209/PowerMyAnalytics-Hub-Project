@@ -13,7 +13,7 @@ import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../utils/retry/retry';
 import {currentTotalMemory} from '../../utils/inspect/memory';
-import {SystemLogsService} from '../../services/system-logs/system-logs.service';
+import {SystemLogEntry, SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
 import {wait} from '../../../../shared/utils/wait/wait';
@@ -492,6 +492,13 @@ export class Tasker {
             permanent: Boolean(e.permanent),
             error: String(e)
           });
+        }
+
+        // Log failed jobs
+        if(e.permanent || task.failed >= 3) {
+          const jobLogEntry = new SystemLogEntry(sql, 'jobs');
+          jobLogEntry.insertId = task.jobId;
+          await jobLogEntry.update({finishDate: mysqlDate(new Date()), status: 'failed'});
         }
 
         if (e.permanent) {

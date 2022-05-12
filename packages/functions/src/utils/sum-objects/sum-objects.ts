@@ -220,36 +220,36 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
 
       const conditions = conditionsString.split('AND').map(s => s.trim());
       const isCond  = conditions.map(condition => {
-          const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
+        const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
 
-          const leftVal = calcFormula(dimensions, data, sum, left, false);
-          const rightVal = calcFormula(dimensions, data, sum, right, false);
+        const leftVal = calcFormula(dimensions, data, sum, left, false);
+        const rightVal = calcFormula(dimensions, data, sum, right, false);
 
-          switch (type) {
-            case '=':
-              if (leftVal === rightVal) {
-                return true;
-              }
-              break;
-            case '!=':
-              if (leftVal !== rightVal) {
-                return true;
-              }
-              break;
-            case '>':
-              if (leftVal > rightVal) {
-                return true;
-              }
-              break;
-            case '<':
-              if (leftVal < rightVal) {
-                return true;
-              }
-              break;
-            default:
-              throw new Error('Unknown condition type');
-          }
-          return false;
+        switch (type) {
+          case '=':
+            if (leftVal === rightVal) {
+              return true;
+            }
+            break;
+          case '!=':
+            if (leftVal !== rightVal) {
+              return true;
+            }
+            break;
+          case '>':
+            if (leftVal > rightVal) {
+              return true;
+            }
+            break;
+          case '<':
+            if (leftVal < rightVal) {
+              return true;
+            }
+            break;
+          default:
+            throw new Error('Unknown condition type');
+        }
+        return false;
       }).reduce((a, b) => a && b, true);
 
       if (isCond) {

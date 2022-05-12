@@ -29,7 +29,12 @@
       <ng-container matColumnDef="status">
         <th *matHeaderCellDef mat-header-cell>{{ t('status') }}</th>
         <td *matCellDef="let datum" mat-cell>
-          <span *ngIf="datum.status === 'finished'">{{ t('statusFinished') }}</span>
+          <div *ngIf="datum.status === 'finished'" class="flex-row-start-nowrap flex-row-align-center">
+            <span>{{ t('statusFinished') }}</span>
+            <!-- Count of jobs with error status -->
+            <mat-icon *ngIf="datum.jobsCountFinishedWithError > 0" fontSet="material-icons-outlined" class="color-warn"
+              [matTooltip]="datum.jobsCountFinishedWithError" [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
+          </div>
           <span *ngIf="datum.status === 'notFinished'">{{ t('statusNotFinished') }}</span>
         </td>
       </ng-container>

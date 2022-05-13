@@ -42,7 +42,7 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   @Select(state => state.exports) exports$: Observable<ExportsStateModel>;
   @Select(state => state.reports) reportsData$: Observable<ReportsStateModel>;
-  destinations$: Observable<ConnectorProviderModel[]>;
+  destinations$: Observable<ExportDestination[]>;
 
   translationPathRoot = 'organizations.organization.integrations.exports.dialog.';
 
@@ -120,14 +120,9 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
     this.destinations$ = this.exportsService.listDestinations().pipe(
       filter(Boolean),
       distinctUntilChanged(),
-      tap((destinations: ConnectorProviderModel[]) => {
-        this.destinationTypes = [];
-
-        destinations.map(destination => {
-          this.destinationTypes.push(Object.assign({}, destination as any as ExportDestination));
-        });
-        // console.log('Destinations:', this.destinationTypes);
-
+      tap((destinations: ExportDestination[]) => {
+        this.destinationTypes = destinations;
+        
         // Set destination type
         if (this.destinationType) {
           this.form.get('destination.destinationType').patchValue(this.destinationType, { emitEvent: true });
@@ -216,7 +211,7 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
       // When editing, patch the form state after the destination accounts and reports are loaded
       combineLatest([this.organization$, this.reportsData$, this.destinations$]).pipe(
         filter(([organization, reportState, destinations]) => Boolean(organization && reportState && reportState.isInitialized && reportState.isInitializedGroups && destinations)),
-        tap(([organization, reportState, destinations]: [OrganizationModel, ReportsStateModel, ConnectorProviderModel[]]) => {
+        tap(([organization, reportState, destinations]: [OrganizationModel, ReportsStateModel, ExportDestination[]]) => {
           // Patch form values except for destination config which will be patched later
           // console.log('Patch form, core');
 

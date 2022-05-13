@@ -5,7 +5,7 @@ import {AngularFirestore, DocumentReference} from '@angular/fire/compat/firestor
 import {DocumentChangeAction, QuerySnapshot} from '@angular/fire/compat/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
 import {ExportPipe} from '@shared/pipes/export/export.pipe';
-import {Export, ExportDocument, ExportModel, ExportStatus} from '@pma/shared/types/exports';
+import {Export, ExportDestination, ExportDocument, ExportModel, ExportStatus} from '@pma/shared/types/exports';
 import {PublicUserData} from '@pma/shared/types/user';
 import {HttpClient} from '@angular/common/http';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -56,10 +56,8 @@ export class ExportsService extends BaseService {
       );
   }
 
-  listDestinations(): Observable<ConnectorProviderModel[]> {
-    return this.http.get(environment.apiEndpoint + '/http-destinations').pipe(
-      map((providers: ConnectorProvider[]) => providers.map(this.transformer.transform))
-    );
+  listDestinations(): Observable<ExportDestination[]> {
+    return this.http.get(environment.apiEndpoint + '/http-destinations') as Observable<ExportDestination[]>
   }
 
   listDestinationsMock(): Observable<ConnectorProviderModel[]> {

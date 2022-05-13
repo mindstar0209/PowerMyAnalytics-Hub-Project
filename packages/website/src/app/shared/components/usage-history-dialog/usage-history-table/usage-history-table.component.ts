@@ -11,6 +11,7 @@ interface BackfillJobGroup extends BackfillJobItem {
   status: string;
   jobsCount: number;
   jobsCountFinished: number;
+  jobsCountFinishedWithError: number;
   jobTypesFinished: string;
   jobTypesNotFinished: string;
 }
@@ -39,6 +40,7 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
     this.dataGroupedByDate = [];
     Object.entries(groupByDate).forEach(([date, jobs]: [string, BackfillJobItem[]]) => {
       const jobsFinished = jobs.filter(j => j.finishDate !== null);
+      const jobsFinishedWithError = jobs.filter(j => j.finishDate !== null && j.status === 'failed');
       const jobsNotFinished = jobs.filter(j => j.finishDate === null);
       const jobLastFinished = jobs.find(j => j.finishDate !== null);
       const startMin = jobs.reduce((min, j) => j.start < min ? j.start : min, jobs[0].start);
@@ -52,6 +54,7 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
         status: jobsFinished.length === jobs.length ? 'finished' : 'notFinished',
         jobsCount: jobs.length,
         jobsCountFinished: jobsFinished.length,
+        jobsCountFinishedWithError: jobsFinishedWithError.length,
         jobTypesFinished: 'Tables finished: ' + jobsFinished.map(j => readableName(j.subType)).join(', '),
         jobTypesNotFinished: jobsNotFinished.length === 0 ? '' : 'Tables not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', ')
       } as BackfillJobGroup);

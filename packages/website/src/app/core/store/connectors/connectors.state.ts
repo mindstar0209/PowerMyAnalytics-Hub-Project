@@ -18,6 +18,7 @@ export interface BackfillJobItem {
   end: string;
   subType: string;
   finishDate: string;
+  status?: string;
 }
 
 export interface ConnectorsStateModel {

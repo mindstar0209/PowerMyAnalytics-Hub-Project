@@ -278,7 +278,7 @@ export class OrganizationsController {
     }
 
     const querySearch = `%${usageKey}%`;
-    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType != "config" AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
+    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType != "config" AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
     const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
 
     res.json(rows);

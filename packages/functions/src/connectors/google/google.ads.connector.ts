@@ -793,6 +793,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         if (config.fields.indexOf('country_id') !== -1) {
           geoBreakdown.push('geographic_view.country_criterion_id');
         }
+        if (config.fields.indexOf('month') !== -1) {
+          geoFields.push('segments.date');
+        }
         const fields = (geoBreakdown.concat(geoFields)).join(', ');
 
         req = await reportQuery(`SELECT ${fields} FROM geographic_view WHERE segments.date BETWEEN '${start}' AND '${end}'`);

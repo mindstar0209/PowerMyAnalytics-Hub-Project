@@ -65,7 +65,7 @@ export const amazonAdsMetrics: TypedDictionary<AmazonAdsCampaignType, string[]> 
 export const amazonAdsReportAdditionalMetrics: TypedDictionary<AmazonAdsType, string[]> = {
   'performance_adGroups': ['adGroupId'],
   'performance_keywords': ['adGroupId', 'keywordId', 'keywordText', 'matchType'],
-  'performance_productAds': ['adGroupId', 'asin', 'sku'],
+  'performance_productAds': ['adGroupId', 'asin'],
   'performance_ads': ['adGroupId'],
   'performance_targets': ['adGroupId', 'targetId', 'targetingExpression', 'targetingText', 'targetingType'],
 };

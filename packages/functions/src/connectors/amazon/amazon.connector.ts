@@ -351,6 +351,11 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
           case 'performance_targets':
             body['segment'] = 'query';
             break;
+          case 'performance_productAds':
+            if (profile.type === 'seller') {
+              metrics.push('sku'); // sku field supported only for sellers (not for vendors)
+            }
+            break;
           case 'performance_asins':
             if (config.campaignType === 'sp') {
               body['campaignType'] = 'sponsoredProducts';

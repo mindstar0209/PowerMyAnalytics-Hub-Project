@@ -57,6 +57,8 @@ export interface OrganizationBilling<Time = Date> {
     type: 'creditCard' | 'paypal';
     id: string
   };
+  paymentMethodIsOffline?: boolean; // Manually set to true for organizations paying offline via wire-transfer
+  paymentMethodWarnDate?: Time | null; // Date when the organization was warned to provide a payment method
   coupon?: OrganizationBillingCoupon;
   users: string[];
   trialExtendedCount?: number;

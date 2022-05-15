@@ -24,7 +24,7 @@ export class ApiComponent extends BaseComponent implements OnInit {
 
   organizationId;
   isPlanEnterprise = false;
-  urlAPI = 'https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.0';
+  urlAPI = 'https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.1';
 
   constructor() {
     super();

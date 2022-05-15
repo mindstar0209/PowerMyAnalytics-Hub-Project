@@ -109,7 +109,7 @@
 
               <!-- Remove payment method -->
 
-              <ng-container *ngIf="false && billingService.canRemovePayment(organization, user)">
+              <ng-container *ngIf="billingService.canRemovePayment(organization, user)">
                 <br/>
                 <mat-card class="billing-card">
                   <mat-card-content>

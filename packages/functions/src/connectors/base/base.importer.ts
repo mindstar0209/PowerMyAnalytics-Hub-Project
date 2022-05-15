@@ -146,7 +146,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     console.log('Export destination:', exportData.id, exportData.destination);
 
     if (!exportData.destinationAccount) {
-      throw new Error('Destination account is not defined for export' + exportData.id);
+      throw new Error('Destination account is not defined for export: ' + exportData.id);
     }
 
     const accountSnapshot = await exportData.destinationAccount.get();
@@ -205,7 +205,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
         exportStatus = 'error';
         console.log('Export errors:', e.messages);
         await Promise.all(e.messages.map(async error => {
-          return LogsService.log(snapshot.ref, 'exports.errorExecution', {error});
+          return LogsService.log(snapshot.ref, 'exports.errorExecution.' + exportData.destination, {error});
         }));
       } else {
         console.log(e);

@@ -393,7 +393,13 @@ export class DataConnectorTest {
           indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
 
           if (this.queries && this.queries[type].length > 0) {
-            fields = Object.keys(this.queries[type][0]);
+            const fieldsSet: Set<string> = new Set<string>();
+            this.queries[type].forEach(t => {
+              Object.keys(t).forEach(f=> {
+                fieldsSet.add(f);
+              })
+            });
+            fields = Array.from(fieldsSet);
           }
         });
 

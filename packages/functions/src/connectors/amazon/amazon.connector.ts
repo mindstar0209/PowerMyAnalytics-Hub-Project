@@ -360,7 +360,11 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
             if (config.campaignType === 'sp') {
               body['campaignType'] = 'sponsoredProducts';
             }
+
             metrics = amazonAdsAsinsReportMetrics[config.campaignType] as string[];
+            if (profile.type === 'seller') {
+              metrics.push('sku'); // sku field supported only for sellers (not for vendors)
+            }
             break;
         }
 
@@ -368,7 +372,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
           body['creativeType'] = 'all';
         }
 
-        if (config.tactic) {
+        if (config.tactic) { // for Sponsored Display reports
           body['tactic'] = config.tactic;
         }
 

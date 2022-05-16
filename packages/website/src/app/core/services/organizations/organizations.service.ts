@@ -13,7 +13,7 @@ import {UserRole} from '@pma/shared/types/user';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {LogsService} from '@core/services/logs/logs.service';
-import {User} from "firebase/auth";
+import {User} from "@angular/fire/auth";
 
 @Injectable({
   providedIn: 'root'

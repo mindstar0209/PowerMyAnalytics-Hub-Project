@@ -6,7 +6,8 @@ import {UserPipe} from '@shared/pipes/auth/user.pipe';
 import {Observable, of} from 'rxjs';
 import {filter, map, switchMap, tap} from 'rxjs/operators';
 import {UserDocument, UserModel} from '@pma/shared/types/user';
-import {getAuth, User, GoogleAuthProvider} from "firebase/auth";
+import {User} from "@angular/fire/auth";
+import {GoogleAuthProvider} from "firebase/auth";
 
 @Injectable({
   providedIn: 'root'
@@ -19,9 +20,9 @@ export class AuthService {
               private analytics: AngularFireAnalytics) {
   }
 
-  get uid(): string | undefined {
-    return getAuth().currentUser?.uid;
-  }
+  // get uid(): string | undefined {
+  //   return this.afAuth.currentUser;//getAuth().currentUser?.uid;
+  // }
 
   /**
    * Get the current logged in authenticated user

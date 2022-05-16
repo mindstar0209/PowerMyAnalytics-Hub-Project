@@ -261,7 +261,7 @@ export class OnWriteOrganization extends OnWriteDocument {
 
     // Notify support when a customer switches to Enterprise
     if (isPlanChanged && org.billing.planCode.indexOf('ENT') > -1) {
-      const emailsEnterprise = ['support@powermyanalytics.com,morgan.jones@powermyanalytics.com,brian.diloreto@powermyanalytics.com'];
+      const emailsEnterprise = ['support@powermyanalytics.com','morgan.jones@powermyanalytics.com','brian.diloreto@powermyanalytics.com'];
       const emailSubstitutions = {
         'ORG-ID': this.snapshot.after.id,
         'ORG-NAME': org.name || 'Unnamed'

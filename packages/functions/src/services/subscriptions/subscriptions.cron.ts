@@ -317,6 +317,7 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
 }
 
 const opts: functions.RuntimeOptions = {
+  timeoutSeconds: 540,
   memory: '4GB'
 };
 

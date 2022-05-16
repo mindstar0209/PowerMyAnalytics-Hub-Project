@@ -62,6 +62,7 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
   async connect(token: oauth2.Token) {
     const client = new ftp.Client();
     // client.ftp.verbose = true
+    console.log('FTP connect:', token.host, token.user);
     await client.access({
       host: token.host,
       user: token.user,

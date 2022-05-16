@@ -773,7 +773,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           }, false, after);
         } catch (e) {
           // Ads can fail if requesting preview link.
-          if (fields.includes('preview_shareable_link')) { // https://github.com/Power-My-Analytics/issues/issues/2787
+          if (fields.includes('preview_shareable_link')) { // https://github.com/Power-My-Analytics/issues/issues/2401
             if (limit === 1) {
               fields = fields.filter(f => f !== 'preview_shareable_link');
               ads = await this.provider.request(config.account + '/ads', account.token, fields, {

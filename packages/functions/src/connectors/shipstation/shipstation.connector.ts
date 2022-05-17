@@ -1,0 +1,200 @@
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {ShipStationAccount, ShipStationOAuthProvider} from './shipstation.oauth';
+import {pick} from 'lodash';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
+import {shipstationOrderStatuses} from './shipstation.config';
+import {ReportFilters} from '../base/report/base.report';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {accountsService} from '../../services';
+import {Token} from 'simple-oauth2';
+import {toShortISO} from '../../../../shared/utils/date/date';
+
+export type ShipStationType = 'orders_and_dimensions' | 'orders' | 'orders_dimensions' | 'shipments';
+
+export interface ShipStationReportDataConfig extends ReportDataConfig {
+  type: ShipStationType;
+  page?: number;
+  filter?: 'orderDate' | 'modifyDate' | 'shipDate' | 'createDate';
+}
+
+export class ShipStationConnector extends DataConnector<ShipStationAccount, ShipStationOAuthProvider> {
+
+  dateRangeExclusive = new Set<ShipStationType>(['orders_and_dimensions']);
+  noOverride = new Set<ShipStationType>(['orders', 'orders_dimensions', 'shipments']); // do not delete by date range, replace by key. for updated entities.
+
+  childTables: TypedDictionary<ShipStationType, ShipStationType[]> = {
+    orders_and_dimensions: ['orders', 'orders_dimensions']
+  };
+
+  tablesJoin = {
+    orders: {
+      orders_dimensions: {
+        isUnique: true,
+        keys: ['orderId', this.mainKey]
+      }
+    },
+    shipments: {
+      orders_dimensions: {
+        isUnique: true,
+        keys: ['orderId', this.mainKey]
+      }
+    }
+  };
+
+  dataStudioConfig = {
+    appsScriptId: '1V3G0Da8jdMtsROcbyAWfB2LuQRIOTfVs2bzo3uRUdhF5QjCtZFHwdWQM',
+    deploymentId: 'AKfycbz4aq5dPRscW1px2LA6MvyZ7j7qO33cKeiuF6HcPc0TD_ATSOTlofwPBLUZRGGztiM',
+    templateId: '98683cb2-7890-4d86-98e8-925123278c15' // TODO
+  };
+
+  reportTypes: ShipStationType[] = ['orders_and_dimensions', 'orders', 'orders_dimensions', 'shipments'];
+
+  constructor() {
+    super('shipstation', new ShipStationOAuthProvider());
+    this.init();
+  }
+
+  async stores(token: Token): Promise<Dictionary> {
+    const req = await this.provider.request('stores', token);
+    const res = req.data;
+
+    const stores: Dictionary = {};
+    res.map((datum: any) => {
+      stores[datum.storeId] = datum.storeName;
+    });
+
+    return stores;
+  }
+
+  async accountConfig(account: ShipStationAccount): Promise<ConfigItem[]> {
+    const stores = await this.stores(account.token);
+    await accountsService.update(this.provider.id(account), stores);
+
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'status',
+        displayName: 'Optional - Order Status Filter',
+        helpText: 'Select the order statuses you want to report on',
+        options: shipstationOrderStatuses.map(s => ({label: readableName(s), value: s}))
+      }
+    ];
+  }
+
+  async reportData(account: ShipStationAccount, dateRange: DateRange, config: ShipStationReportDataConfig): Promise<AsyncDataResponse> {
+    if (config.fields) {
+      return new DataResponse([]);
+    }
+
+    let req, res: any, report: any;
+    const otherParams: any = {
+      pageSize: 500,
+      page: config.page || 1
+    };
+
+    switch (config.type) {
+      case 'orders_and_dimensions':
+      case 'orders':
+      case 'orders_dimensions':
+        req = await this.provider.request('orders', account.token, config.type, {
+          [config.filter + 'Start']: toShortISO(dateRange.start),
+          [config.filter + 'End']: toShortISO(dateRange.end),
+          ...otherParams
+        });
+
+        res = req.data.orders;
+
+        report = {};
+        report.orders = res.map((datum: any) => {
+          const orderData: any = pick(datum, [
+            'orderId', 'orderTotal', 'amountPaid', 'taxAmount', 'shippingAmount'
+          ]);
+
+          orderData.date = datum.orderDate;
+          return orderData;
+        });
+
+        report.orders_dimensions = res.map((datum: any) => {
+          const orderDimensionsData: any = pick(datum, [
+            'orderId', 'createDate', 'modifyDate', 'paymentDate', 'shipByDate', 'orderKey', 'orderStatus', 'customerUsername',
+            'customerEmail', 'customerNotes', 'gift', 'giftMessage', 'paymentMethod', 'requestedShippingService', 'carrierCode',
+            'serviceCode', 'packageCode', 'confirmation'
+          ]);
+
+          orderDimensionsData.date = datum.orderDate;
+          orderDimensionsData.storeName = account.stores && datum.advancedOptions ? account.stores[datum.advancedOptions.storeId] : null; // resolve order related store (endpoint fetch all stores orders)
+          return orderDimensionsData;
+
+        }).reduce((a: any[], b: any[]) => a.concat(b), []);
+
+        return new DataResponse(report, req.extras);
+
+      case 'shipments':
+        req = await this.provider.request('shipments', account.token, config.type, {
+          [config.filter + 'Start']: toShortISO(dateRange.start),
+          [config.filter + 'End']:  toShortISO(dateRange.end),
+          ...otherParams
+        });
+
+        res = req.data.shipments;
+        report = res.map((datum: any) => {
+          const shipmentData: any = pick(datum, [
+            'shipmentId', 'createDate', 'shipDate', 'shipmentCost', 'insuranceCost', 'trackingNumber', 'isReturnLabel',
+            'batchNumber', 'shipTo', 'packageCode', 'carrierCode', 'serviceCode', 'confirmation'
+          ]);
+
+          return {
+            date: datum.shipDate,
+            orderId: datum.orderId,
+            shipment: shipmentData
+          };
+        });
+        return new DataResponse(report, req.extras);
+
+      default:
+        throw new Error('Must supply type');
+    }
+  }
+
+  reportTypeFilter(type: ShipStationType, config: any): ReportFilters | null {
+    if (type !== 'orders') {
+      return null;
+
+    } else {
+      // config could be an array (Sheets) or a string (DS)
+      const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
+      if (!status) {
+        return null;
+      }
+      const statuses = new Set(status.split(','));
+      return {
+        behaviorIncludeExclude: 'include',
+        behaviorAndOr: 'and',
+        conditions: [
+          {
+            field: 'status',
+            operator: 'in',
+            value: [...statuses]
+          }
+        ]
+      };
+    }
+  }
+
+  queries(account: ShipStationAccount) {
+    const tasks = super.queries(account);
+    tasks['orders_and_dimensions'] = [  // TODO consider to add the createDate
+      {[this.mainKey]: account.id, filter: 'orderDate'},
+      {[this.mainKey]: account.id, filter: 'modifyDate'}
+    ];
+    tasks['shipments'] = [
+      {[this.mainKey]: account.id, filter: 'createDate'},
+      {[this.mainKey]: account.id, filter: 'shipDate'}
+    ];
+
+    return tasks;
+  }
+}

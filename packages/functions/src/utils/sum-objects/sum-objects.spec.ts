@@ -353,6 +353,17 @@ describe('Calculated Formulas', () => {
     expect(calc).toEqual('432');
   });
 
+  it('Should calculate linkedin URN convert to ID - regression 2777', () => {
+    const formula = `REGEXP_EXTRACT(account_urn, 'urn:li:sponsoredAccount:(.*)')`;
+
+    const dimensions: any = {
+      account_urn: 'urn:li:sponsoredAccount:507148816',
+    };
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('507148816');
+  });
+
   it('Should calculate full facebook custom field - regression 1815', () => {
     const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(custom, 'action_values_offsite_conversion.custom.1821559674522891":"(.*?)"') AS NUMBER), 0)`;
 

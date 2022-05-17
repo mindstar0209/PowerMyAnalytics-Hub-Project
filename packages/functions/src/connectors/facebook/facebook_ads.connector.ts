@@ -512,6 +512,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       schemaDict[f].dependencies = Object.values(utmVariableMapping);
     });
 
+    // for creatives that not contain image_hash - use image url value in formatReportData #2786
+    schemaDict['image_url'].dependencies = ['image_url_old'];
+
     const newSchema = Object.values(schemaDict);
     this.fixSchemaCurrency(newSchema, req);
 
@@ -748,6 +751,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
               if (d.asset_feed_spec.images) {
                 d.image_hash = d.asset_feed_spec.images[0].hash;
               }
+
+              if (d.asset_feed_spec.videos) { // #2786
+                d.image_url_old = d.asset_feed_spec.videos[0].thumbnail_url;
+              }
             }
           }
 
@@ -967,6 +974,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // explicit Attribution Setting value for Support team debug https://github.com/Power-My-Analytics/issues/issues/2506#issuecomment-1028862898
     if ('action_attribution_setting' in filteredData[0] && filteredData[0].action_attribution_setting === null) {
       filteredData.forEach(datum => datum.action_attribution_setting = 'adset');
+    }
+
+    // use image_url_old for creatives that doesn't have image_hash #2786
+    if ('image_url' in filteredData[0]) {
+      filteredData.forEach(datum => datum.image_url = datum.image_url || datum.image_url_old);
     }
 
     return filteredData;

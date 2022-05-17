@@ -22,7 +22,6 @@ export interface ShipStationReportDataConfig extends ReportDataConfig {
 
 export class ShipStationConnector extends DataConnector<ShipStationAccount, ShipStationOAuthProvider> {
 
-  mainKey = 'store_id';
   dateRangeExclusive = new Set<ShipStationType>(['orders', 'orders_dimensions']);
   noOverride = new Set<ShipStationType>(['orders', 'orders_dimensions', 'shipments']); // do not delete by date range, replace by key. for updated entities.
 
@@ -34,13 +33,13 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
     orders: {
       orders_dimensions: {
         isUnique: true,
-        keys: ['orderId', 'store_id']
+        keys: ['orderId', this.mainKey]
       }
     },
     shipments: {
       orders_dimensions: {
         isUnique: true,
-        keys: ['orderId', 'store_id']
+        keys: ['orderId', this.mainKey]
       }
     }
   };
@@ -143,20 +142,14 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
         res = req.data.shipments;
         report = res.map((datum: any) => {
           const shipmentData: any = pick(datum, [
-            'shipmentId', 'orderId', 'createDate', 'shipDate', 'shipmentCost', 'insuranceCost', 'trackingNumber', 'isReturnLabel',
-            'batchNumber', 'shipTo'
+            'shipmentId', 'createDate', 'shipDate', 'shipmentCost', 'insuranceCost', 'trackingNumber', 'isReturnLabel',
+            'batchNumber', 'shipTo', 'packageCode', 'carrierCode', 'serviceCode', 'confirmation'
           ]);
-
-          shipmentData.shipments = {
-            packageCode: datum.packageCode,
-            carrierCode: datum.carrierCode,
-            serviceCode: datum.serviceCode,
-            confirmation: datum.confirmation
-          };
 
           return {
             date: datum.shipDate,
-            ...shipmentData
+            orderId: datum.orderId,
+            shipments: shipmentData
           };
         });
         return new DataResponse(report, req.extras);

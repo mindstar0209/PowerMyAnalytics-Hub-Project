@@ -22,7 +22,7 @@ export interface ShipStationReportDataConfig extends ReportDataConfig {
 
 export class ShipStationConnector extends DataConnector<ShipStationAccount, ShipStationOAuthProvider> {
 
-  dateRangeExclusive = new Set<ShipStationType>(['orders', 'orders_dimensions']);
+  dateRangeExclusive = new Set<ShipStationType>(['orders_and_dimensions']);
   noOverride = new Set<ShipStationType>(['orders', 'orders_dimensions', 'shipments']); // do not delete by date range, replace by key. for updated entities.
 
   childTables: TypedDictionary<ShipStationType, ShipStationType[]> = {
@@ -149,7 +149,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
           return {
             date: datum.shipDate,
             orderId: datum.orderId,
-            shipments: shipmentData
+            shipment: shipmentData
           };
         });
         return new DataResponse(report, req.extras);

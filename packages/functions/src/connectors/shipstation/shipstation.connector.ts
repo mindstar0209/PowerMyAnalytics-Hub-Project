@@ -10,6 +10,7 @@ import {ReportFilters} from '../base/report/base.report';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {Token} from 'simple-oauth2';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 export type ShipStationType = 'orders_and_dimensions' | 'orders' | 'orders_dimensions' | 'shipments';
 
@@ -21,8 +22,8 @@ export interface ShipStationReportDataConfig extends ReportDataConfig {
 
 export class ShipStationConnector extends DataConnector<ShipStationAccount, ShipStationOAuthProvider> {
 
-  configMainKey = 'store_id';
-  dateRangeExclusive = new Set<ShipStationType>(['orders', 'orders_dimensions', 'shipments']);  // TODO check if the shipments report are also dateRangeExclusive on beta tester
+  mainKey = 'store_id';
+  dateRangeExclusive = new Set<ShipStationType>(['orders', 'orders_dimensions']);
   noOverride = new Set<ShipStationType>(['orders', 'orders_dimensions', 'shipments']); // do not delete by date range, replace by key. for updated entities.
 
   childTables: TypedDictionary<ShipStationType, ShipStationType[]> = {
@@ -100,8 +101,8 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
       case 'orders':
       case 'orders_dimensions':
         req = await this.provider.request('orders', account.token, config.type, {
-          [config.filter + 'Start']: dateRange.start.toISOString(),
-          [config.filter + 'End']: dateRange.end.toISOString(),
+          [config.filter + 'Start']: toShortISO(dateRange.start),
+          [config.filter + 'End']: toShortISO(dateRange.end),
           ...otherParams
         });
 
@@ -132,28 +133,33 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
 
         return new DataResponse(report, req.extras);
 
-      case 'shipments': // TODO check on beta tester
+      case 'shipments':
         req = await this.provider.request('shipments', account.token, config.type, {
-          [config.filter + 'Start']: dateRange.start.toISOString(),
-          [config.filter + 'End']: dateRange.end.toISOString(),
+          [config.filter + 'Start']: toShortISO(dateRange.start),
+          [config.filter + 'End']:  toShortISO(dateRange.end),
           ...otherParams
         });
 
         res = req.data.shipments;
-        res.map((datum: any) => {
+        report = res.map((datum: any) => {
           const shipmentData: any = pick(datum, [
             'shipmentId', 'orderId', 'createDate', 'shipDate', 'shipmentCost', 'insuranceCost', 'trackingNumber', 'isReturnLabel',
             'batchNumber', 'shipTo'
           ]);
 
-          shipmentData.date = datum.shipDate;
-          shipmentData.shipments_packageCode = datum.packageCode;
-          shipmentData.shipments_carrierCode = datum.carrierCode;
-          shipmentData.shipments_serviceCode = datum.serviceCode;
-          shipmentData.shipments_confirmation = datum.confirmation;
-          return shipmentData;
+          shipmentData.shipments = {
+            packageCode: datum.packageCode,
+            carrierCode: datum.carrierCode,
+            serviceCode: datum.serviceCode,
+            confirmation: datum.confirmation
+          };
+
+          return {
+            date: datum.shipDate,
+            ...shipmentData
+          };
         });
-        return new DataResponse(res, req.extras);
+        return new DataResponse(report, req.extras);
 
       default:
         throw new Error('Must supply type');

@@ -47,7 +47,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
   dataStudioConfig = {
     appsScriptId: '1V3G0Da8jdMtsROcbyAWfB2LuQRIOTfVs2bzo3uRUdhF5QjCtZFHwdWQM',
     deploymentId: 'AKfycbz4aq5dPRscW1px2LA6MvyZ7j7qO33cKeiuF6HcPc0TD_ATSOTlofwPBLUZRGGztiM',
-    templateId: '98683cb2-7890-4d86-98e8-925123278c15' // TODO
+    templateId: 'b7a4057a-741b-4f59-88db-8982e822f7f4'
   };
 
   reportTypes: ShipStationType[] = ['orders_and_dimensions', 'orders', 'orders_dimensions', 'shipments'];

@@ -360,6 +360,7 @@ export class DataConnectorTest {
   }
 
   testQueryIndexes() {
+    flatArrayList(Object.values(this.connector.childTables)).forEach(t => this.connector.dontFetch.delete(t)); // child tables should also have indexes
     const TablesWithIndexes = this.connector.reportTypes.filter(t => !this.connector.dontFetch.has(t) && !(t in this.connector.childTables));
 
     TablesWithIndexes.forEach(type => {

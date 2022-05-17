@@ -15,7 +15,7 @@ export interface ShipStationAccount extends ProviderAccountDocument {
 
 export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<ShipStationAccount, shipStationAuthenticationConfig> {
   title = 'ShipStation';
-  color = {base: '#000000', contrast: 'white'};
+  color = {base: '#111111', contrast: 'white'};
 
   providerDetails = new OAuthDetailsProvider(this, [
     {

@@ -7,7 +7,6 @@
           <div class="flex-row-start flex-row-align-start">
             <div id="billing-details">
               <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
-
               <ng-container *ngIf="billingService.canPayNow(organization, user)">
                 <mat-card class="billing-card">
                   <mat-card-content>
@@ -27,7 +26,6 @@
               </ng-container>
 
               <!-- Billing status -->
-
               <mat-card class="billing-card billing-highlight">
                 <mat-card-content>
                   <app-billing-status [organizationId]="organization.id" [billing]="billing"
@@ -36,7 +34,6 @@
               </mat-card>
 
               <!-- Billing address -->
-
               <br/>
               <mat-card>
                 <mat-card-content [formGroup]="form">
@@ -108,7 +105,6 @@
               </mat-card>
 
               <!-- Remove payment method -->
-
               <ng-container *ngIf="billingService.canRemovePayment(organization, user)">
                 <br/>
                 <mat-card class="billing-card">
@@ -126,12 +122,12 @@
               </ng-container>
             </div>
 
-            <!-- Billing payment -->
+            <!-- Billing Zoho-hosted page -->
             <div id="billing-iframe-container"
                 [class.billing-iframe-height-trial]="billing.status === 'trial'"
                 [class.billing-iframe-height-expired]="billingService.isBillingExpired(billing) || billingService.isBillingUnpaid(billing)">
 
-              <!-- The subscription cannot be paused -->
+              <!-- Zoho does allow update of payment on a Paused subscription
               <mat-card class="billing-card billing-highlight" *ngIf="billingService.isBillingPaused(billing)">
                 <mat-card-content>
                   <div class="flex-row-start flex-row-align-center billing-note">
@@ -140,9 +136,9 @@
                     <a class="hyperlink hyperlink-offset" (click)="navigateToSettings(organization.id)">Settings</a>
                   </div>
                 </mat-card-content>
-              </mat-card>
+              </mat-card>-->
 
-              <!-- I believe there is still a case where Zoho allows update of payment on a Cancelled subscription, so comment this code until this is proven incorrect
+              <!-- Zoho does allow update of payment on a Cancelled subscription
               <mat-card class="billing-card billing-highlight" *ngIf="billingService.isBillingCancelled(billing)">
                 <mat-card-content>
                   <div class="flex-row-start flex-row-align-center billing-note">
@@ -151,11 +147,10 @@
                     <a class="hyperlink hyperlink-offset" (click)="navigateToSettings(organization.id)">Settings</a>
                   </div>
                 </mat-card-content>
-              </mat-card>
-              -->
+              </mat-card>-->
 
               <!-- The user does not have permission to update billing -->
-              <mat-card class="billing-card billing-highlight" *ngIf="!billingService.isBillingPaused(billing) && !billingService.canChangeBilling(organization, user)">
+              <mat-card class="billing-card billing-highlight" *ngIf="!billingService.canChangeBilling(organization, user)">
                 <mat-card-content>
                   <div class="flex-row-start flex-row-align-center billing-note">
                     <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
@@ -164,8 +159,8 @@
                 </mat-card-content>
               </mat-card>
 
-              <!-- Update payment via Zoho-hosted page -->
-              <ng-container *ngIf="!billingService.isBillingPaused(billing) && billingService.canChangeBilling(organization, user)">
+              <!-- Update subscription or payment via Zoho-hosted page -->
+              <ng-container *ngIf="billingService.canChangeBilling(organization, user)">
                 <div class="flex-row-start flex-row-align-center billing-note note-margin">
                   <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
                   <span>{{t('support')}}</span>

@@ -263,8 +263,8 @@ export class SubscriptionsService {
     const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
 
     try {
-      if (zohoSubscription.status === 'live') {
-        throw new CodedError(107410, 'Subscription downgrades aren\'t permitted through Hosted pages.');
+      if (zohoSubscription.status === 'live' || zohoSubscription.status === 'paused') {
+        throw new CodedError(107410, 'Subscription live or paused, allow update of payment method');
       } else if (zohoSubscription.status === 'cancelled' || zohoSubscription.status === 'cancelled_from_dunning') {
         throw new CodedError(107410, 'Subscription cancelled, allow update of payment method');
       }
@@ -290,18 +290,13 @@ export class SubscriptionsService {
           auto_collect: true,
           redirect_url: billingUrl
         });
+
+        // console.log('Zoho hosted page:', zohoSubscription.status, billing.subscriptionId, hostedpage.url);
         return hostedpage.url;
       }
 
       throw e;
     }
-
-    // const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
-    //   subscription_id: billing.subscriptionId,
-    //   auto_collect: true,
-    //   redirect_url: billingUrl
-    // });
-    // return hostedpage.url;
   }
 
   async update(organization: admin.firestore.DocumentSnapshot, addons: any, forceImmediateUpdate = false): Promise<any> {

@@ -312,7 +312,7 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
       }
     }
 
-    await wait(1000);
+    await wait(500);
   }
 }
 

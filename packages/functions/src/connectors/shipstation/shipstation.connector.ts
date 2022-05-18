@@ -141,13 +141,15 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
           const orderId = order.orderId;
           return order.items.map((item: any) => {
             const itemData: any = pick(item, [
-              'orderItemId', 'lineItemKey', 'sku', 'name', 'imageUrl', 'quantity', 'productId', 'unitPrice', 'taxAmount',
-              'shippingAmount', 'warehouseLocation', 'fulfillmentSku'
+              'orderItemId', 'lineItemKey', 'sku', 'name', 'imageUrl', 'quantity', 'productId', 'unitPrice',
+              'warehouseLocation', 'fulfillmentSku'
             ]);
 
             itemData.date = date;
             itemData.orderId = orderId;
 
+            itemData.line_item_tax = item.taxAmount;
+            itemData.line_item_shipping = item.shippingAmount;
             return itemData;
           });
         }).reduce((a: any[], b: any[]) => a.concat(b), []);

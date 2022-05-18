@@ -12,7 +12,7 @@ import {accountsService} from '../../services';
 import {Token} from 'simple-oauth2';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
-export type ShipStationType = 'orders_and_dimensions' | 'orders' | 'orders_dimensions' | 'shipments';
+export type ShipStationType = 'orders_line_items' | 'orders' | 'orders_dimensions' | 'line_items' | 'shipments';
 
 export interface ShipStationReportDataConfig extends ReportDataConfig {
   type: ShipStationType;
@@ -22,15 +22,21 @@ export interface ShipStationReportDataConfig extends ReportDataConfig {
 
 export class ShipStationConnector extends DataConnector<ShipStationAccount, ShipStationOAuthProvider> {
 
-  dateRangeExclusive = new Set<ShipStationType>(['orders_and_dimensions']);
-  noOverride = new Set<ShipStationType>(['orders', 'orders_dimensions', 'shipments']); // do not delete by date range, replace by key. for updated entities.
+  dateRangeExclusive = new Set<ShipStationType>(['orders_line_items']);
+  noOverride = new Set<ShipStationType>(['orders', 'orders_dimensions', 'line_items', 'shipments']); // do not delete by date range, replace by key. for updated entities.
 
   childTables: TypedDictionary<ShipStationType, ShipStationType[]> = {
-    orders_and_dimensions: ['orders', 'orders_dimensions']
+    orders_line_items: ['orders', 'orders_dimensions', 'line_items']
   };
 
   tablesJoin = {
     orders: {
+      orders_dimensions: {
+        isUnique: true,
+        keys: ['orderId', this.mainKey]
+      }
+    },
+    line_items: {
       orders_dimensions: {
         isUnique: true,
         keys: ['orderId', this.mainKey]
@@ -50,7 +56,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
     templateId: 'b7a4057a-741b-4f59-88db-8982e822f7f4'
   };
 
-  reportTypes: ShipStationType[] = ['orders_and_dimensions', 'orders', 'orders_dimensions', 'shipments'];
+  reportTypes: ShipStationType[] = ['orders_line_items', 'orders', 'orders_dimensions', 'line_items', 'shipments'];
 
   constructor() {
     super('shipstation', new ShipStationOAuthProvider());
@@ -71,7 +77,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
 
   async accountConfig(account: ShipStationAccount): Promise<ConfigItem[]> {
     const stores = await this.stores(account.token);
-    await accountsService.update(this.provider.id(account), stores);
+    await accountsService.update(this.provider.id(account), {stores});
 
     return [
       {
@@ -96,9 +102,10 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
     };
 
     switch (config.type) {
-      case 'orders_and_dimensions':
+      case 'orders_line_items':
       case 'orders':
       case 'orders_dimensions':
+      case 'line_items':
         req = await this.provider.request('orders', account.token, config.type, {
           [config.filter + 'Start']: toShortISO(dateRange.start),
           [config.filter + 'End']: toShortISO(dateRange.end),
@@ -127,15 +134,29 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
           orderDimensionsData.date = datum.orderDate;
           orderDimensionsData.storeName = account.stores && datum.advancedOptions ? account.stores[datum.advancedOptions.storeId] : null; // resolve order related store (endpoint fetch all stores orders)
           return orderDimensionsData;
+        });
 
+        report.line_items = res.map((order: any) => {
+          const date = order.orderDate;
+          const orderId = order.orderId;
+          return order.items.map((item: any) => {
+            const itemData: any = pick(item, [
+              'orderItemId', 'lineItemKey', 'sku', 'name', 'imageUrl', 'quantity', 'productId', 'unitPrice', 'taxAmount',
+              'shippingAmount', 'warehouseLocation', 'fulfillmentSku'
+            ]);
+
+            itemData.date = date;
+            itemData.orderId = orderId;
+
+            return itemData;
+          });
         }).reduce((a: any[], b: any[]) => a.concat(b), []);
 
         return new DataResponse(report, req.extras);
-
       case 'shipments':
         req = await this.provider.request('shipments', account.token, config.type, {
           [config.filter + 'Start']: toShortISO(dateRange.start),
-          [config.filter + 'End']:  toShortISO(dateRange.end),
+          [config.filter + 'End']: toShortISO(dateRange.end),
           ...otherParams
         });
 
@@ -160,9 +181,8 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
   }
 
   reportTypeFilter(type: ShipStationType, config: any): ReportFilters | null {
-    if (type !== 'orders') {
+    if (type !== 'orders' && type !== 'line_items') {
       return null;
-
     } else {
       // config could be an array (Sheets) or a string (DS)
       const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
@@ -186,7 +206,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
 
   queries(account: ShipStationAccount) {
     const tasks = super.queries(account);
-    tasks['orders_and_dimensions'] = [  // TODO consider to add the createDate
+    tasks['orders_line_items'] = [
       {[this.mainKey]: account.id, filter: 'orderDate'},
       {[this.mainKey]: account.id, filter: 'modifyDate'}
     ];

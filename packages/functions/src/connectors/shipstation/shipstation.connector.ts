@@ -121,6 +121,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
           ]);
 
           orderData.date = datum.orderDate;
+          orderData.total_quantity = datum.items.map((item: any) => item.quantity).reduce((a: number, b: number) => a + b, 0);
           return orderData;
         });
 
@@ -133,6 +134,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
 
           orderDimensionsData.date = datum.orderDate;
           orderDimensionsData.storeName = account.stores && datum.advancedOptions ? account.stores[datum.advancedOptions.storeId] : null; // resolve order related store (endpoint fetch all stores orders)
+          orderDimensionsData.recipient = datum.shipTo.name;
           return orderDimensionsData;
         });
 

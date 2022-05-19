@@ -205,7 +205,9 @@ export const GoogleSearchConsoleSearchTypes: Dictionary<string> = {
   'web': 'WEB',
   'image': 'IMAGE',
   'video': 'VIDEO',
-  'news': 'NEWS'
+  'news': 'NEWS',
+  'discover': 'DISCOVER',
+  'google news': 'GOOGLE_NEWS',
 };
 
 export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country', 'device', 'search_appearance'];

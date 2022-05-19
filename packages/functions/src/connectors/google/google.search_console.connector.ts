@@ -144,6 +144,10 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
       throw new BadRequestError('Site not found');
     }
 
+    if (config.aggregationType === 'BY_PROPERTY' && (config.searchType === 'DISCOVER' || config.searchType === 'GOOGLE_NEWS')) {
+      throw new BadRequestError(`${config.searchType} search type cannot be requested along with Site Impression as report settings table`);
+    }
+
     let req: any, report: any[], res: any;
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
@@ -151,8 +155,8 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     switch (config.type) {
       case 'insights':
         const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
-        if (dimensions.includes('page') && config.aggregationType === 'BY_PROPERTY') {
-          throw new BadRequestError('Landing Page dimension cannot be requested along with Site Impression as report settings table');
+        if (config.aggregationType === 'BY_PROPERTY' && (dimensions.includes('page') || dimensions.includes('search_appearance'))) {
+          throw new BadRequestError(`Landing Page and Search Appearance dimensions cannot be requested along with Site Impression as report settings table`);
         }
 
         req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`, account.token, {
@@ -160,7 +164,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
           endDate: end,
           dimensions: dimensions.map(d => d.toUpperCase()),
           aggregationType: config.aggregationType,
-          searchType: config.searchType,
+          type: config.searchType,
           startRow: config.page || 0,
           rowLimit: 25000,
           dataState: 'all'

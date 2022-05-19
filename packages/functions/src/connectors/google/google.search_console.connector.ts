@@ -156,7 +156,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
       case 'insights':
         const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
         if (config.aggregationType === 'BY_PROPERTY' && (dimensions.includes('page') || dimensions.includes('search_appearance'))) {
-          throw new BadRequestError(`Landing Page and Search Appearance dimensions cannot be requested along with Site Impression as report settings table`);
+          throw new BadRequestError('Landing Page and Search Appearance dimensions cannot be requested along with Site Impression as report settings table');
         }
 
         req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`, account.token, {

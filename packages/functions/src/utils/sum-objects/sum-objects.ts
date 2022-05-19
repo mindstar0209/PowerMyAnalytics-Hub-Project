@@ -94,7 +94,7 @@ const formulaRegex: Dictionary<RegExp> = {
   CAST: /CAST\((.*) AS (.*)\)/g,
 };
 
-const DEBUG = true;
+const DEBUG = false;
 
 export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
   if (DEBUG) {

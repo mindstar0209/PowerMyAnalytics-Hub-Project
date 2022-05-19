@@ -256,6 +256,15 @@ describe('Calculated Formulas', () => {
     expect(calc).toEqual('10');
   });
 
+  it('Should calculate case formula with "AND" that is not an AND operator', () => {
+    const formula = 'CASE WHEN objective = \"BRAND_AWARENESS\" THEN impressions ELSE 0 END';
+    const dimensions: any = {objective: 'BRAND_AWARENESS', impressions: 5};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('5');
+  });
+
+
   it('Should calculate aggregated sum formula - regression 1493', () => {
     const formulas = {cpc: 'SUM(cost)/SUM(clicks)'};
     const data = [

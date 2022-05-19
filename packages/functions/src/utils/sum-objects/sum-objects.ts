@@ -214,11 +214,11 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   formulaRegex.CASE.lastIndex = 0; // Reset Regex
   if (match) {
     const defaultValue = match[2];
-    const whens = match[1].split('WHEN').map(s => s.trim()).filter(s => s.length > 0);
+    const whens = match[1].split('WHEN ').map(s => s.trim()).filter(s => s.length > 0);
     for (const when of whens) {
-      const [conditionsString, result] = when.split('THEN').map(s => s.trim());
+      const [conditionsString, result] = when.split(' THEN ').map(s => s.trim());
 
-      const conditions = conditionsString.split('AND').map(s => s.trim());
+      const conditions = conditionsString.split(' AND ').map(s => s.trim());
       const isCond  = conditions.map(condition => {
         const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
 

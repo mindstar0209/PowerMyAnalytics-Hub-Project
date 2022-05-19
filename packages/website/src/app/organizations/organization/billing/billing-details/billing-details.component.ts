@@ -75,10 +75,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
       distinctUntilChanged(),
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
-
-        if (organization.billing.status !== 'paused') {
-          this.store.dispatch(new FetchOrganizationBillingUrl(this.organizationId));
-        }
+        this.store.dispatch(new FetchOrganizationBillingUrl(this.organizationId));
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

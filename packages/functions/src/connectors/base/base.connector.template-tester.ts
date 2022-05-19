@@ -1,5 +1,5 @@
 import {DataConnector} from './base.connector';
-import {BoundingBox, Browser, ElementHandle, JSHandle, launch, Page, Viewport} from 'puppeteer';
+import {BoundingBox, Browser, ElementHandle, JSHandle, Page, Viewport} from 'puppeteer';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {admin, defaultBucket, environment, Environment} from '../../firebase';
 import * as functions from 'firebase-functions';
@@ -8,6 +8,8 @@ import {LogsService} from '../../services/logs/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
 import {notificationsService} from '../../services';
 import {TemplateModel} from '../../../../shared/types/template';
+
+const puppeteer = require('puppeteer'); // Must be imported this way, otherwise `launch` does not work
 
 class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {
@@ -45,7 +47,9 @@ export class DataConnectorTemplateTester {
   openBrowser(): Promise<Browser> {
     console.log('Open Browser');
 
-    return launch({
+    // Using `puppeteer.launch` is mandatory for it to work in Cloud Functions
+    // https://stackoverflow.com/questions/69494700/puppeteer-launcher-error-results-with-undefined
+    return puppeteer.launch({
       headless: true,
       args: [
         `--window-size=${this.pageDim},${this.pageDim}`,

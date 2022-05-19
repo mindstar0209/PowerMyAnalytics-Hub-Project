@@ -132,7 +132,8 @@ export class BillingService extends BaseService {
   }
 
   canUnpause(organization: OrganizationModel, user: UserModel): boolean {
-    if (organization.billing.status === 'paused') {
+    // Require a payment method to exist
+    if (organization.billing.status === 'paused' && organization.billing.paymentMethod) {
       return true;
     }
 

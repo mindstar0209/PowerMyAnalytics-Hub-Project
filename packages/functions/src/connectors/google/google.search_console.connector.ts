@@ -163,7 +163,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
         const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
         if (config.aggregationType === 'BY_PROPERTY' && (dimensions.includes('page') || dimensions.includes('search_appearance'))) {
-          throw new BadRequestError('Landing Page and Search Appearance dimensions cannot be requested along with Site Impression as report settings table');
+          throw new BadRequestError('Selected Dimension can only be requested with URL Impression tables | https://support.powermyanalytics.com/portal/en/kb/articles/pma-error-selected-dimensions-can-only-be-requested-with-url-impression'); // #2802
         }
 
         req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`, account.token, {

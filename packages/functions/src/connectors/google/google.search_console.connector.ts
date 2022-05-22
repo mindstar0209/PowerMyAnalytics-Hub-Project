@@ -216,10 +216,10 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
           datum.submitted = datum.indexed = 0;
           datum.contents.forEach((c: any) => { // build metrics for each content type
-            [`submitted`, 'indexed'].forEach(metric => {
+            ['submitted', 'indexed'].forEach(metric => {
               datum[`${metric}_${c.type}`] = c[metric];
               datum[metric] += Number(c[metric]);
-            })
+            });
           });
           delete datum.contents;
 

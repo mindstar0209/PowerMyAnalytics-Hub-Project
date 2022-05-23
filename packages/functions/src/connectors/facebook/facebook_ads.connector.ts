@@ -944,7 +944,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         filteredData.push({
           ...cmk,
           account_name: this.getConfigName(account, cmk)
-        })
+        });
       });
     }
 

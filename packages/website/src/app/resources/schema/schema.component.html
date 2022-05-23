@@ -22,7 +22,7 @@
         <mat-form-field appearance="outline" class="list-header-element input-connector"
                         *ngIf="connectors$ | async as connectors">
           <mat-label>Connector</mat-label>
-          <mat-select (selectionChange)="connectorChanged($event.value)" [value]="connector.value">
+          <mat-select (selectionChange)="connectorChanged($event.value)" [value]="connector.value" [disabled]="isLoadingSchema">
             <mat-option *ngFor="let connectorObject of connectorsFiltered" [value]="connectorObject.type">
               {{ connectorObject.title }}
             </mat-option>
@@ -32,7 +32,7 @@
         <!-- Language select -->
         <mat-form-field appearance="outline" class="list-header-element input-language">
           <mat-label>Language</mat-label>
-          <mat-select (selectionChange)="language.next($event.value)" [value]="language.value">
+          <mat-select (selectionChange)="language.next($event.value)" [value]="language.value" [disabled]="isLoadingSchema">
             <mat-option *ngFor="let lang of languages" [value]="lang">
               {{ 'languages.' + lang | transloco }}
             </mat-option>

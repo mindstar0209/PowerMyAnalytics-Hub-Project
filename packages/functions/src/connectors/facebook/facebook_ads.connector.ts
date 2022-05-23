@@ -929,10 +929,23 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   async formatReportData(data: Dictionary[], account?: ProviderAccountDocument, config?: any) {
     // Filter out padding data
-    let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && d[k]));
+    let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && k !== 'dataFreshness' && k !== 'action_attribution_setting' && d[k]));
 
     if (filteredData.length === 0) {
       return [];
+    }
+
+    // if account report level, returns a single empty row for each account that have no data #2798
+    if (account && config && config.type === 'account_insights') {
+      const reportedAccounts = new Set(filteredData.map((datum => datum[this.configMainKey])));
+      const missingAccounts = [...config.account].filter(a => !reportedAccounts.has(a));
+      missingAccounts.forEach(a => {
+        const cmk = {[this.configMainKey]: a};
+        filteredData.push({
+          ...cmk,
+          account_name: this.getConfigName(account, cmk)
+        })
+      });
     }
 
     // Fix UTM variables like {{campaign.name}}

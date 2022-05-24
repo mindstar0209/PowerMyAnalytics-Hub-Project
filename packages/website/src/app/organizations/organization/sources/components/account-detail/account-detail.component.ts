@@ -73,16 +73,20 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
       filter((state: LogsStateModel) => state && state.isInitialized),
       tap((state: LogsStateModel) => {
         const logs = state.collection.filter(l => this.logTypes.indexOf(l.type) !== -1);
+        // console.log('Logs raw:', logs);
 
-        // Modify task errors to remove the HTML content that transloco is choking on
+        // Modify task errors to fix the HTML content that transloco is choking on
         this.logsFiltered = [];
         logs.forEach(l => {
-          const removeHtml = '<!DOCTYPE html>';
+          const removeHtml = '<title>';
           const log = Object.assign({}, l);
 
           if (l.params && 'error' in l.params && l.params.error.indexOf(removeHtml) > -1) {
             log.params = Object.assign({}, l.params);
-            log.params.error = log.params.error.substr(0, log.params.error.indexOf(removeHtml));
+
+            // Extract title from HTML as the error message
+            const startIndex = log.params.error.indexOf(removeHtml) + removeHtml.length;
+            log.params.error = ': ' + log.params.error.substr(startIndex, log.params.error.indexOf('</title>') - startIndex);
           }
 
           this.logsFiltered.push(log);

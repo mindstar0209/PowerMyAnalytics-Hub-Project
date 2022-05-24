@@ -241,7 +241,7 @@ export class SQLDatabaseService {
         let type = tableSchema[cLower];
         if (!(c in datum)) {
           // Do nothing
-        } else if (!value) {
+        } else if (value === undefined || value === null || value === '') {
           delete datum[c];
         } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof value === 'string') {
           const noComma = value.replace(',', '').trim();

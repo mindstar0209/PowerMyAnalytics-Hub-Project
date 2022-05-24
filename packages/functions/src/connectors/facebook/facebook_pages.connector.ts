@@ -188,17 +188,21 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         }
 
         let period = 'day';
-        if (config.fields && config.fields.some(f => f.endsWith('_unique_day')) && !(config.fields.includes(this.dateColumn))) { // #2795
-          const dateRangeLength = moment(end).diff(start, 'days') + 1;
-          switch (dateRangeLength) {
-            case 7:
-              period = 'week';
-              break;
-            case 28:
-              period = 'days_28';
-              break;
-            default:
-              throw new BadRequestError('Unique metrics can be requested only in 1/7/28 days intervals'); // TODO asking Heather to wright a manual
+        if (config.fields) {
+          const isUniqueField = config.fields.some(f => f.endsWith('_unique_day'));
+          const isDateField = config.fields.includes(this.dateColumn);
+          if (isUniqueField && !isDateField) { // #2795
+            const dateRangeLength = moment(end).diff(start, 'days') + 1;
+            switch (dateRangeLength) {
+              case 7:
+                period = 'week';
+                break;
+              case 28:
+                period = 'days_28';
+                break;
+              default:
+                throw new BadRequestError('Unique metrics can be requested only in 1/7/28 days intervals'); // TODO asking Heather to wright a manual
+            }
           }
         }
 

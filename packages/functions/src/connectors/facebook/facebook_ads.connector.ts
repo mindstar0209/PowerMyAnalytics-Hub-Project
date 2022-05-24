@@ -943,7 +943,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const cmk = {[this.configMainKey]: a};
         filteredData.push({
           ...cmk,
-          account_name: this.getConfigName(account, cmk)
+          account_name: this.getConfigName(account, cmk),
+          spend: 0
         });
       });
     }

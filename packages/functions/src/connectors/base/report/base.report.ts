@@ -18,7 +18,7 @@ import {SQLDatabaseService} from '../../../services/sql-database/sql-database.se
 import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 import {organizationsService, sql} from '../../../services';
 import {applyFilters} from '../../../utils/filter/filter';
-import {isRedundant} from "../../../utils/is-redundent/is-redundant";
+import {isRedundant} from '../../../utils/is-redundent/is-redundant';
 
 export interface ReportRequestParams {
   source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics' | 'exports_ftp' | 'exports_google_bigquery',

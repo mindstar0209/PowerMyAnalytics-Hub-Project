@@ -1,3 +1,3 @@
-export function isRedundant(value: any): Boolean {
+export function isRedundant(value: any): boolean {
   return value === undefined || value === null || value === '';
 }

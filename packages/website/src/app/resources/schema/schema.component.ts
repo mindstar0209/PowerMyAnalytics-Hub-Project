@@ -148,6 +148,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         this.isLoadingSchema = true;
         this.clearAll();
 
+        console.log('Get schema:', this.type);
         this.store.dispatch([
           new GetConnectorSchema(this.type),
           new GetConnectorSchemaInformation(this.type),

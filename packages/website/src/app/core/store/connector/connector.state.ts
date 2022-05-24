@@ -44,7 +44,7 @@ export class ConnectorState {
     //
   }
 
-  @Action(GetConnectorSchema)
+  @Action(GetConnectorSchema, { cancelUncompleted: true })
   async getSchema({patchState, dispatch}: StateContext<ConnectorStateModel>, {type}: GetConnectorSchema) {
     patchState({schema: null});
 
@@ -58,7 +58,7 @@ export class ConnectorState {
     return patchState({schema});
   }
 
-  @Action(GetConnectorSchemaInformation)
+  @Action(GetConnectorSchemaInformation, { cancelUncompleted: true })
   async getSchemaInformation({patchState, dispatch}: StateContext<ConnectorStateModel>, {type}: GetConnectorSchemaInformation) {
     patchState({schemaInfo: null});
 

@@ -522,4 +522,12 @@ describe('Calculated Formulas', () => {
 
     expect(aggregated[0].num_of_customers).toEqual(2);
   });
+
+  it('Should calculate concat with multiple values', () => {
+    const formula = `CONCAT("https://business.facebook.com/adsmanager/manage/adsets?act=", account_id, "&selected_campaign_ids=", campaign_id)`;
+    const dimensions: any = {account_id: '123', campaign_id: '456'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('https://business.facebook.com/adsmanager/manage/adsets?act=123&selected_campaign_ids=456');
+  });
 });

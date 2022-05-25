@@ -94,7 +94,7 @@ const formulaRegex: Dictionary<RegExp> = {
   CAST: /CAST\((.*) AS (.*)\)/g,
 };
 
-const DEBUG = false;
+const DEBUG = true;
 
 export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
   if (DEBUG) {
@@ -112,7 +112,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     COUNT_DISTINCT: (res: any[]) => Array.isArray(res) ? new Set(res.filter(Boolean)).size : 1,
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
-    CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
+    CONCAT: (...args :string[]) => '"' + args.reduce((a, b) => a + b, '') + '"',
     LENGTH: (arg: string | null) => arg ? String(arg).length : 0,
     QUARTER: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('Q') : null,
     YEARWEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('GGGGWW') : null,

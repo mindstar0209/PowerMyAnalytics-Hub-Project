@@ -292,7 +292,7 @@
 
   "organizations.organization.sources.title": "Sources",
   "organizations.organization.sources.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
-  "organizations.organization.sources.support": "Not seeing all of your accounts? Find solutions",
+  "organizations.organization.sources.support": "Not seeing all of your accounts? Only accounts used in reports are shown. Find additional information",
   "organizations.organization.sources.accountList": "Connected Accounts",
   "organizations.organization.sources.accountListCountConnected": "{{count}} Connected Accounts",
   "organizations.organization.sources.accountListCountDisconnected": "{{count}} Disconnected Accounts",

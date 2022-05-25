@@ -121,6 +121,10 @@ td.mat-column-join {
   color: mat-color($app-primary, 500);
 }
 
+.color-dimmed {
+  background-color: #efefef;
+}
+
 /* Edit toggle */
 
 ::ng-deep .mat-slide-toggle-thumb {

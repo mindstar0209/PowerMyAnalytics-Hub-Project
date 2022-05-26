@@ -1287,5 +1287,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '156'; // PRODUCTION: Change to the next deployed version of apps script
+    return '157'; // PRODUCTION: Change to the next deployed version of apps script
 }

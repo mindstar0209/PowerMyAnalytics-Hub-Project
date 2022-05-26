@@ -201,7 +201,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
                 period = 'days_28';
                 break;
               default:
-                throw new BadRequestError('Unique metrics can be requested only in 1/7/28 days intervals'); // TODO asking Heather to wright a manual
+                throw new BadRequestError('Unique metrics can only be requested in 1/7/28 day intervals | https://support.powermyanalytics.com/portal/en/kb/articles/error-unique-metrics-can-only-be-requested-in-1-7-28-day-intervals#Solution');
             }
           }
         }

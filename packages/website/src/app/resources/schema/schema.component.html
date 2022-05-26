@@ -279,7 +279,7 @@
 
         <!-- Row definitions -->
         <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-columns"></tr>
-        <tr *matRowDef="let imp; columns: displayedColumns;" mat-row></tr>
+        <tr *matRowDef="let imp; columns: displayedColumns;" mat-row [class.color-dimmed]="imp.isCommon"></tr>
       </table>
 
       <mat-paginator [pageSizeOptions]="[100, 200]"></mat-paginator>

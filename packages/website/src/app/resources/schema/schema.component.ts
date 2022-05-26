@@ -26,6 +26,7 @@ interface ExtendedSchemaItem extends SchemaItem {
   joinsList: string;
   isSelected: boolean;
   isAvailable: boolean;
+  isCommon: boolean;
 }
 
 function intersection(setA: Set<string>, setB: Set<string>) {
@@ -176,7 +177,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
           tablesList: originalItem.tables ? originalItem.tables.map(t => readableName(t)).join(', ') : '',
           joinsList: originalItem.join ? originalItem.join.map(t => readableName(t)).join(', ') : '',
           isSelected: false,
-          isAvailable: true
+          isAvailable: true,
+          isCommon: this.isCommonField(originalItem)
         }));
         this.addDependees();
 
@@ -212,6 +214,23 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  isCommonField(item: SchemaItem): boolean {
+    // PMA fields and date fields are considered common fields
+    if (item.semantics && item.semantics.semanticGroup && item.semantics.semanticGroup === 'DATETIME') {
+      return true;
+    }
+
+    if (item.label.indexOf('PMA') > -1) {
+      return true;
+    }
+
+    if (item.label === 'Data Source') {
+      return true;
+    }
+
+    return false;
   }
 
   getDependents(item: SchemaItem): Set<string> {

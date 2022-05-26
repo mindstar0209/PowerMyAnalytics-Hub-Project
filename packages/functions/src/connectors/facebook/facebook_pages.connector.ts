@@ -217,7 +217,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         const data = this.buildMetricsResponse(insights.data, config.page_id, 'day');
 
         if (period != 'day') { // when total by date range, return only the last day values (represent 7/28 days back of aggregated data)
-          return new DataResponse([data[data.length - 1]]);
+          return new DataResponse(data.length ? [data[data.length - 1]] : []);
         }
 
         data.push({date: toShortISO(start)}); // Add zero row for start date

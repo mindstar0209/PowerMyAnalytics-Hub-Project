@@ -218,7 +218,22 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   isCommonField(item: SchemaItem): boolean {
     // PMA fields and date fields are considered common fields
-    if (item.semantics && item.semantics.semanticGroup && item.semantics.semanticGroup === 'DATETIME') {
+    const commonDateFields = [
+      'year',
+      'year_quarter',
+      'month',
+      'year_week',
+      'quarter',
+      'month_only',
+      'week',
+      'month_day',
+      'day_of_week',
+      'day_of_month',
+      'date_actual',
+      'hour'
+    ];
+
+    if (commonDateFields.indexOf(item.name) > -1) {
       return true;
     }
 

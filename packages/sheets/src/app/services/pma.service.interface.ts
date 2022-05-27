@@ -491,28 +491,20 @@ export abstract class PMAService {
     switch (component) {
       case 'sheet':
         return sheeName;
-        break;
       case 'range':
         return cellRange;
-        break;
       case 'start':
         return cellStart;
-        break;
       case 'end':
         return cellEnd;
-        break;
       case 'startRow':
         return cellStartRow;
-        break;
       case 'startColumn':
         return cellStartColumn;
-        break;
       case 'endRow':
         return cellEndRow;
-        break;
       case 'endColumn':
         return cellEndColumn;
-        break;
       default:
         return cellRange;
     }

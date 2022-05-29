@@ -163,7 +163,7 @@ export class DatesComponent {
           this.predefinedRange.title !== 'This month to date' &&
           this.predefinedRange.title !== 'This year to date' &&
           this.predefinedRange.title !== 'Last 13 months' &&
-          this.predefinedRange.title !== 'Last X months') {
+          this.predefinedRangeName.indexOf('Last X months') === -1) {
         this.startDate.setDate(this.startDate.getDate() - 1);
       }
     }

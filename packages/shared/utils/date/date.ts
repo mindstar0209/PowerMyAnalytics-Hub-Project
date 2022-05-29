@@ -102,7 +102,7 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
 
     switch (rangeName) {
       case 'Last X days':
-        start.setDate(start.getDate() - periods);
+        start.setDate(start.getDate() - periods + 1);
         break;
 
       case 'Last X weeks (Sun-Sat)':
@@ -120,7 +120,7 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
         break;
 
       case 'Last X months':
-        start.setMonth(start.getMonth() - periods, 1);
+        start.setMonth(start.getMonth() - periods + 1, 1);
         break;
     }
   } else {
@@ -214,21 +214,26 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
   // Handle option 'Include Today'
   let isIncludeTodayRelevant = true;
 
-  if (['Custom', 'Today', 'Last month'].indexOf(predefinedRangeName) !== -1 ||
-    predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1 ||
-    predefinedRangeName.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
-    predefinedRangeName.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
-    predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1) { // Weeks is complicated
+  if (['Custom', 'Today', 'Last month', 'This month to date'].indexOf(predefinedRangeName) !== -1 ||
+    predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1  ||
+    predefinedRangeName.toLowerCase().indexOf('this week') !== -1  || // Weeks is complicated
+    predefinedRangeName.toLowerCase().indexOf('last week') !== -1  || // Weeks is complicated
+    predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1 || // Weeks is complicated
+    predefinedRangeName.toLowerCase().indexOf('ago') !== -1 ||
+    predefinedRangeName.toLowerCase().indexOf('excluding') !== -1) {
     isIncludeTodayRelevant = false;
   }
 
   if (isIncludeTodayRelevant && !isIncludeToday) {
+    // Adjust end date
     end.setDate(end.getDate() - 1);
 
     // Also adjust start date unless the start date should be fixed
     if (predefinedRangeName !== 'Custom start to date' &&
       predefinedRangeName !== 'This month to date' &&
-      predefinedRangeName !== 'This year to date') {
+      predefinedRangeName !== 'This year to date' &&
+      predefinedRangeName !== 'Last 13 months' &&
+      predefinedRangeName.indexOf('Last X months') === -1) {
       start.setDate(start.getDate() - 1);
     }
   }

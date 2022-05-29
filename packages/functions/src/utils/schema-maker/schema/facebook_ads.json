@@ -190,5 +190,53 @@
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
     }
+  },
+  {
+    "name": "edit_link_account",
+    "tables": [
+      "account_insights",
+      "adsets",
+      "campaign_insights",
+      "insights"
+    ],
+    "label": "Account Edit Link",
+    "description": "Ads Manager account edit link",
+    "dataType": "STRING",
+    "formula": "CONCAT(\"https://business.facebook.com/adsmanager/manage/campaigns?act=\", account_id)",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "URL"
+    }
+  },
+  {
+    "name": "edit_link_campaign",
+    "tables": [
+      "adsets",
+      "campaign_insights",
+      "insights"
+    ],
+    "label": "Campaign Edit Link",
+    "description": "Ads Manager campaign edit link",
+    "dataType": "STRING",
+    "formula": "CONCAT(\"https://business.facebook.com/adsmanager/manage/adsets?act=\", account_id, \"&selected_campaign_ids=\", campaign_id)",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "URL"
+    }
+  },
+  {
+    "name": "edit_link_adset",
+    "tables": [
+      "adsets",
+      "insights"
+    ],
+    "label": "Adset Edit Link",
+    "description": "Ads Manager adset edit link",
+    "dataType": "STRING",
+    "formula": "CONCAT(\"https://business.facebook.com/adsmanager/manage/ads?act=\", account_id, \"&selected_campaign_ids=\", campaign_id, \"&selected_adset_ids=\", adset_id)",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "URL"
+    }
   }
 ]

@@ -175,7 +175,6 @@ function getStringFromDate(date: Date): string {
 
 function getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeToday: boolean, timezoneName: string): any {
     // Return date range
-
     let start = new Date();
     let end = new Date();
     
@@ -201,7 +200,7 @@ function getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeT
 
       switch (rangeName) {
         case 'Last X days':
-          start.setDate(start.getDate() - (periods -1));
+          start.setDate(start.getDate() - periods + 1);
           break;
 
         case 'Last X weeks (Sun-Sat)':
@@ -233,11 +232,11 @@ function getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeT
           break;
 
         case 'Last X months':
-          start.setMonth(start.getMonth() - periods, 1);
+          start.setMonth(start.getMonth() - periods + 1, 1);
           break;
 
         case 'Last X months, excluding current':
-          start.setMonth(start.getMonth() - periods, 1);
+          start.setMonth(start.getMonth() - periods + 1, 1);
           end.setDate(0);
           break;
 
@@ -372,7 +371,7 @@ function getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeT
           predefinedRangeName !== 'This month to date' &&
           predefinedRangeName !== 'This year to date' &&
           predefinedRangeName !== 'Last 13 months' &&
-          predefinedRangeName !== 'Last X months') {
+          predefinedRangeName.indexOf('Last X months') === -1) {
         start.setDate(start.getDate() - 1);
       }
     }

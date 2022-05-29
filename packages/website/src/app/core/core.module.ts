@@ -1,11 +1,6 @@
 import {CommonModule} from '@angular/common';
 import {HTTP_INTERCEPTORS, HttpClientModule} from '@angular/common/http';
 import {NgModule} from '@angular/core';
-import {AngularFireModule} from '@angular/fire/compat';
-import {AngularFireAnalyticsModule} from '@angular/fire/compat/analytics';
-import {AngularFireAuthModule} from '@angular/fire/compat/auth';
-import {AngularFirestoreModule} from '@angular/fire/compat/firestore';
-import {AngularFirePerformanceModule} from '@angular/fire/compat/performance';
 import {BrowserModule} from '@angular/platform-browser';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {TokenInterceptor} from '@core/interceptors/token.interceptor';
@@ -23,10 +18,21 @@ import {customTranslocoMissingHandler, translocoLoader} from '../transloco.loade
 import {LogsState} from '@store/logs/logs.state';
 import {LogsService} from '@core/services/logs/logs.service';
 import {AppState} from '@store/app/app.state';
-import {AngularFireStorageModule, BUCKET} from '@angular/fire/compat/storage';
-import {AngularFireDatabaseModule} from '@angular/fire/compat/database';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {ConnectorsProvidersState} from '@store/providers/providers.state';
+
+
+import {AngularFireModule} from '@angular/fire/compat';
+import {AngularFireAnalyticsModule} from '@angular/fire/compat/analytics';
+import {AngularFireDatabaseModule} from '@angular/fire/compat/database';
+import {AngularFireStorageModule, BUCKET} from '@angular/fire/compat/storage';
+import {AngularFirestoreModule} from '@angular/fire/compat/firestore';
+import {AngularFireAuthModule} from '@angular/fire/compat/auth';
+import {AngularFirePerformanceModule} from '@angular/fire/compat/performance';
+import {AngularFireAuthGuardModule} from '@angular/fire/compat/auth-guard';
+
+import {initializeApp, provideFirebaseApp} from '@angular/fire/app';
+
 
 @NgModule({
   declarations: [],
@@ -34,18 +40,23 @@ import {ConnectorsProvidersState} from '@store/providers/providers.state';
     CommonModule,
     BrowserAnimationsModule,
     HttpClientModule,
-    AngularFireModule.initializeApp(environment.firebase),
-    AngularFireAuthModule,
-    AngularFirestoreModule,
-    AngularFirePerformanceModule,
-    AngularFireAnalyticsModule,
-    AngularFireDatabaseModule,
-    AngularFireStorageModule,
     NgxsModule.forRoot([AppState, AuthState, NotificationsState, LogsState, OrganizationsState, ConnectorsProvidersState], ngxsConfig),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),
     NgxsFormPluginModule.forRoot(),
     TranslocoMessageFormatModule.init(),
+
+
+    AngularFireModule.initializeApp(environment.firebase),
+    AngularFireStorageModule,
+    AngularFireDatabaseModule,
+    AngularFirestoreModule.enablePersistence({synchronizeTabs: true}),
+    AngularFireAuthModule,
+    AngularFireAuthGuardModule,
+    AngularFireAnalyticsModule,
+    AngularFirePerformanceModule,
+    // provide modular style for AppCheck, see app.browser/server
+    provideFirebaseApp(() => initializeApp(environment.firebase)),
   ],
   exports: [
     BrowserModule,

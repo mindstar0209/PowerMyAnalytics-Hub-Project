@@ -101,6 +101,7 @@ import {BigCommerceOAuthProvider} from './bigcommerce/bigcommerce.oauth';
 import {BigCommerceConnector} from './bigcommerce/bigcommerce.connector';
 import {ShipStationOAuthProvider} from './shipstation/shipstation.oauth';
 import {ShipStationConnector} from './shipstation/shipstation.connector';
+import {TwitterAdsOAuthProvider} from "./twitterads/twitterads.oauth";
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -137,6 +138,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new AmazonAdsOAuthProvider(),
   new BigCommerceOAuthProvider(),
   new ShipStationOAuthProvider(),
+  new TwitterAdsOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

@@ -1,4 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {TypedDictionary} from "../../../../shared/interfaces/dictionary.interface";
+import {TwitterAdsType} from "./twitterads.connector";
 
 export interface TwitterAdsAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -14,4 +16,9 @@ export const twitteradsAuthenticationConfig: TwitterAdsAuthenticationConfig = {
   authorizationPath: 'authorize',
   apiUrl: 'https://twitter.com/',
   reqPath: 'request_token'
+};
+
+export const TwitterAdsMicroCurrencyFields: TypedDictionary<TwitterAdsType, string[]> = {
+  line_items: ['bid_amount_local_micro', 'target_cpa_local_micro', 'daily_budget_amount_local_micro', 'total_budget_amount_local_micro'],
+  funding_instruments: ['credit_limit_local_micro', 'funded_amount_local_micro', 'credit_remaining_local_micro'],
 };

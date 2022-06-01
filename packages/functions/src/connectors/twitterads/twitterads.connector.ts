@@ -5,9 +5,24 @@ import {TwitterAdsAccount, TwitterAdsOAuthProvider} from "./twitterads.oauth";
 import {Token} from "simple-oauth2";
 import {ConfigItem} from "../../../../shared/types/connector";
 import {accountsService} from "../../services";
+import {TwitterAdsMicroCurrencyFields} from "./twitterads.config";
+import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
 
 // 'account_analytics', 'campaign_analytics' deprecated
-type TwitterAdsType = 'campaigns'| 'line_items'| 'promoted_tweets'| 'funding_instruments'| 'analytics'| 'analytics_platforms'| 'analytics_age'| 'analytics_gender'| 'analytics_languages'| 'analytics_locations'| 'promoted_tweet_analytics'| 'creative_analytics'| 'funding_analytics';
+export type TwitterAdsType =
+  'campaigns'
+  | 'line_items'
+  | 'promoted_tweets'
+  | 'funding_instruments'
+  | 'analytics'
+  | 'analytics_platforms'
+  | 'analytics_age'
+  | 'analytics_gender'
+  | 'analytics_languages'
+  | 'analytics_locations'
+  | 'promoted_tweet_analytics'
+  | 'creative_analytics'
+  | 'funding_analytics';
 
 export interface TwitterAdsReportDataConfig extends ReportDataConfig {
   type: TwitterAdsType;
@@ -167,11 +182,111 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
 
 
   async reportData(account: TwitterAdsAccount, dateRange: DateRange, config: TwitterAdsReportDataConfig) {
-    // let req: DataResponse, res: any[] | any, report: any[];
+    let req: DataResponse, res: any[] | any, report: any[];
     // switch (config.type) {
     //   default:
     //     throw new Error('Must supply type');
     // }
+
+    // Dimensions reports
+    switch (config.type) {
+      case 'campaigns':
+        req = await this.provider.request(`accounts/${config.account_id}/campaigns`, account.token, 'get', {count: 1000, ...config.page});
+        res = req.data;
+
+        report = res.map((datum: any) => {
+          datum.campaign_id = datum.id;
+          delete datum.id;
+          datum.campaign_name = datum.name;
+          delete datum.name;
+
+          datum.reasons_not_servable = datum.reasons_not_servable ? datum.reasons_not_servable.join(',') : null;
+
+          return datum;
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'line_items':
+        req = await this.provider.request(`accounts/${config.account_id}/line_items`, account.token, 'get', {count: 1000, ...config.page});
+        res = req.data;
+
+        report = res.map((datum: any) => {
+          datum.line_item_id = datum.id;
+          delete datum.id;
+          datum.line_item_name = datum.name;
+          delete datum.name;
+
+          datum.placements = datum.placements.join(',');
+          datum.categories = datum.categories.join(',');
+
+          (TwitterAdsMicroCurrencyFields[config.type] as string[]).forEach(f => {
+            datum[f] = datum[f] / 1000000;
+          });
+
+          return datum;
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'promoted_tweets':
+        req = await this.provider.request(`accounts/${config.account_id}/promoted_tweets`, account.token, 'get', {
+          count: 100, // count must be 100 because of te next request of getting the actual tweets
+          ...config.page
+        });
+        res = req.data;
+
+        report = res.map((datum: any) => {
+          datum.promoted_tweet_id = datum.id;
+          delete datum.id;
+
+          return datum;
+        });
+
+        // get tweets
+        const tweetsReq = await this.provider.request('statuses/lookup', account.token, 'regularAPI', {
+          id: report.map(t => t.tweet_id).join(','),
+          trim_user: true,
+          include_entities: false,
+        });
+        const tweetsRes = tweetsReq.data;
+
+        // map tweet_id -> tweet.text
+        const tweets: Dictionary = {};
+        tweetsRes.forEach((t: any) => {
+          tweets[t.id_str] = t.text;
+        });
+
+        // add tweet text to promoted tweet dimensions
+        report.forEach((datum: any) => {
+          datum.text = tweets[datum.tweet_id];
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'funding_instruments':
+        req = await this.provider.request(`accounts/${config.account_id}/funding_instruments`, account.token, 'get', {count: 1000, ...config.page});
+        res = req.data;
+
+        report = res.map((datum: any) => {
+          datum.funding_instrument_id = datum.id;
+          delete datum.id;
+          datum.funding_instrument_name = datum.description;
+          delete datum.description;
+
+          datum.reasons_not_able_to_fund = datum.reasons_not_able_to_fund.join(',');
+
+          (TwitterAdsMicroCurrencyFields[config.type] as string[]).forEach(f => {
+            datum[f] = datum[f] / 1000000;
+          });
+
+          return datum;
+        });
+
+        return new DataResponse(report, req.extras);
+
+      // // TODO GET 'media_creative' info - we don't have an example for 'media_creative' in all users
+      // // GET media_creative.account_media_id https://developer.twitter.com/en/docs/ads/campaign-management/api-reference/media-creatives
+      // // GET account_media_id info https://developer.twitter.com/en/docs/ads/creatives/api-reference/account-media
+    }
+
     return new DataResponse([]);
   }
 

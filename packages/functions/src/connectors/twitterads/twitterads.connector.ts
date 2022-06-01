@@ -1,14 +1,18 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {TwitterAdsAccount, TwitterAdsOAuthProvider} from "./twitterads.oauth";
 import {Token} from "simple-oauth2";
 import {ConfigItem} from "../../../../shared/types/connector";
 import {accountsService} from "../../services";
-import {TwitterAdsMicroCurrencyFields} from "./twitterads.config";
+import {TwitterAdsMicroCurrencyFields, TwitterAdsReportBreakdown, TwitterAdsReportType} from "./twitterads.config";
 import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
+import {toShortISO} from "../../../../shared/utils/date/date";
+import {chunkArray} from "../../utils/chunk-array/chunk-array";
+import {RemoteUnZipper} from "../../utils/remote-zip/remote-zip";
+import {splitDateRange} from "../../utils/split-date-range/split-date-range";
 
-// 'account_analytics', 'campaign_analytics' deprecated
+// 'account_analytics', 'campaign_analytics' deprecated, see old code in pma-auth project
 export type TwitterAdsType =
   'campaigns'
   | 'line_items'
@@ -20,13 +24,18 @@ export type TwitterAdsType =
   | 'analytics_gender'
   | 'analytics_languages'
   | 'analytics_locations'
-  | 'promoted_tweet_analytics'
-  | 'creative_analytics'
-  | 'funding_analytics';
+  | 'analytics_promoted_tweet'
+  | 'analytics_creative'
+  | 'analytics_funding'
+  | 'analytics_regions';
+
+const TwitterAdsDimensionsTypes: TwitterAdsType[] = ['campaigns', 'line_items', 'promoted_tweets', 'funding_instruments'];
+const TwitterAdsAnalyticsTypes: TwitterAdsType[] = ['analytics', 'analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding', 'analytics_regions'];
 
 export interface TwitterAdsReportDataConfig extends ReportDataConfig {
   type: TwitterAdsType;
   account_id: string,
+  placement?: string,
   country_id?: string,
   page?: any;
 }
@@ -67,18 +76,20 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     analytics_gender: 44,
     analytics_languages: 44,
     analytics_locations: 44,
-    promoted_tweet_analytics: 44,
-    creative_analytics: 44,
-    funding_analytics: 44,
+    analytics_promoted_tweet: 44,
+    analytics_creative: 44,
+    analytics_funding: 44,
+    analytics_regions: 44,
   };
 
-  dateRangeExclusive = new Set<TwitterAdsType>(['analytics', 'analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'promoted_tweet_analytics', 'creative_analytics', 'funding_analytics']);
+  dateRangeExclusive = new Set<TwitterAdsType>(TwitterAdsAnalyticsTypes);
   // TODO active dontFetch after getting all fields in schema
   // dontFetch = new Set(['analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'analytics_regions']);
-  dateRangeInvariant = new Set<TwitterAdsType>(['campaigns', 'line_items', 'promoted_tweets', 'funding_instruments']);
+  dateRangeInvariant = new Set<TwitterAdsType>(TwitterAdsDimensionsTypes);
 
-  tablesPriority = ['analytics', 'promoted_tweet_analytics', 'creative_analytics', 'funding_analytics'];
+  tablesPriority = ['analytics', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding'];
 
+  // TODO
   tablesJoin = {
     analytics: analyticsJoin,
     analytics_platforms: analyticsJoin,
@@ -87,7 +98,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     analytics_languages: analyticsJoin,
     analytics_locations: analyticsJoin,
     analytics_regions: analyticsJoin,
-    promoted_tweet_analytics: {
+    analytics_promoted_tweet: {
       promoted_tweets: {
         isUnique: true,
         keys: ['promoted_tweet_id'],
@@ -109,7 +120,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     templateId: 'a0afda86-b7dc-4448-9f9d-cc13358f307f' // TODO
   };
 
-  reportTypes: TwitterAdsType[] = ['campaigns', 'line_items', 'promoted_tweets', 'funding_instruments', 'analytics', 'analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'promoted_tweet_analytics', 'creative_analytics', 'funding_analytics'];
+  reportTypes: TwitterAdsType[] = TwitterAdsDimensionsTypes.concat(TwitterAdsAnalyticsTypes);
 
   constructor() {
     super('twitterads', new TwitterAdsOAuthProvider());
@@ -180,13 +191,84 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     ];
   }
 
+  // input - object of arrays. returns array of objects
+  buildData(metrics: { [key: string]: any[] }, numOfDays: number): any[] {
+    const rows: any = new Array(numOfDays).fill(null).map(() => ({}));
+    Object.keys(metrics).map(key => {
+      if (!metrics[key]) { // if null
+        return;
+      }
+
+      if (!Array.isArray(metrics[key])) { // if object - recursive call
+        metrics[key] = this.buildData(metrics[key] as any, numOfDays)
+      }
+
+      // if array
+      metrics[key].forEach((value, index) => rows[index][key] = value);
+    });
+    return rows;
+  }
+
+  buildReportData(report: any, reportStatus: any): any [] {
+    const start = new Date(reportStatus.start_time);
+    const end = new Date(reportStatus.end_time);
+    end.setDate(end.getDate() - 1);
+
+    const dates = splitDateRange({start, end}, 1);
+
+    const entity = report.request.params.entity.toLowerCase();
+    const segmentation_type = report.request.params.segmentation_type ? report.request.params.segmentation_type.toLowerCase() : null;
+
+    return report.data.map((e: any) => { // for each entity
+      return e.id_data.map((segmentData: any) => { // for each segment
+        const metrics = segmentData.metrics; // segment metrics
+        const segmentName = segmentData.segment ? segmentData.segment.segment_name : null;
+
+        // build array of metrics for each day
+        return this.buildData(metrics, dates.length).map((datum, index) => {
+          const entityData: any = {};
+          entityData[entity + '_id'] = e.id;
+          if (segmentName) {
+            entityData['segmentation_type_' + segmentation_type] = segmentName;
+          }
+
+          return {
+            date: dates[index].start,
+            placement: report.request.params.placement,
+            ...entityData,
+            ...datum,
+          }
+        });
+      }).reduce((a: any[], b: any[]) => a.concat(b), []);
+    }).reduce((a: any[], b: any[]) => a.concat(b), []);
+  }
+
+  async asyncReportStatus(account: TwitterAdsAccount, dateRange: DateRange, config: any, reportInfo: any) {
+    const req = await this.provider.request(`stats/jobs/accounts/${config.account_id}`, account.token, 'get', {
+      job_ids: reportInfo
+    });
+
+    const reportStatus = req.data[0];
+    console.log('reportStatus', reportStatus);
+
+    if (reportStatus.status === 'SUCCESS') {
+      return reportStatus;
+    }
+    return false;
+  }
+
+  async asyncReportData(account: TwitterAdsAccount, dateRange: DateRange, config: TwitterAdsReportDataConfig, reportInfo: any, reportStatus: any) {
+    const res: string = await new RemoteUnZipper(reportStatus.url, 'gz').load() as string;
+    const content = JSON.parse(res);
+    console.info('done downloading');
+
+    const report = this.buildReportData(content, reportStatus);
+
+    return new DataResponse(report);
+  }
 
   async reportData(account: TwitterAdsAccount, dateRange: DateRange, config: TwitterAdsReportDataConfig) {
     let req: DataResponse, res: any[] | any, report: any[];
-    // switch (config.type) {
-    //   default:
-    //     throw new Error('Must supply type');
-    // }
 
     // Dimensions reports
     switch (config.type) {
@@ -287,7 +369,86 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
       // // GET account_media_id info https://developer.twitter.com/en/docs/ads/creatives/api-reference/account-media
     }
 
-    return new DataResponse([]);
+    // Analytics reports
+    if (!(config.type in TwitterAdsReportType)) {
+      throw new Error('Report type: ' + config.type + ' is unknown');
+    }
+
+//     // TODO remove when Amit will support dateSensitive in LiveData
+//     // enforce limit of 45 days date range for breakdowns and 90 days for the others
+//     const gap = config.type in breakdowns ? 45 : 90;
+//     const earliest = new Date(dateRange.end.getTime() - gap * dayTime);
+//     if (dateRange.start < earliest) {
+//       throw new Error(`Date Range must be under ${gap} days`);
+//     }
+
+    // for report by regions, default US
+    const country: any = {};
+    if (config.type === 'analytics_regions') {
+      if (config.country_id === '') {
+        country.country = '96683cc9126741d1';
+      } else if (config.country_id) {
+        country.country = config.country_id;
+      }
+    }
+
+    const jobs: string[] = [];
+    const entity = (TwitterAdsReportType[config.type] as any).toUpperCase();
+
+    // get active entities - in date range of 90, controlled by dateSensitivity
+    const entities = await this.provider.request(`stats/accounts/${config.account_id}/active_entities`, account.token, 'get', {
+      entity: entity,
+      start_time: toShortISO(dateRange.start) + 'T00:00:00Z',
+      end_time: toShortISO(dateRange.end) + 'T00:00:00Z'
+    });
+
+    const entitiesByPlacement = entities.data
+      .filter((e: any) => e.placements.find((p: string) => p === config.placement))
+      .map((e: any) => e.entity_id);
+
+    // case no active entities - return empty array
+    if (!entitiesByPlacement.length) {
+      return new DataResponse([]);
+    }
+
+    // allow 20 entities per report
+    await Promise.all(chunkArray(entitiesByPlacement, 20).map(async reportEntitiesChunk => {
+      const jobReq: any = await this.provider.request(`stats/jobs/accounts/${config.account_id}`, account.token, 'post', {
+        entity: entity, // TODO explore reporting ORGANIC_TWEET
+        entity_ids: reportEntitiesChunk.join(','),
+        start_time: toShortISO(dateRange.start),
+        end_time: toShortISO(dateRange.end),
+        granularity: 'DAY', // TODO explore supporting TOTAL for live requests
+        metric_groups: 'ENGAGEMENT,BILLING,VIDEO,MEDIA,WEB_CONVERSION,MOBILE_CONVERSION',
+        placement: config.placement,
+        segmentation_type: TwitterAdsReportBreakdown[config.type],
+        ...country
+      });
+      const job = jobReq.data;
+
+      jobs.push(job.id);
+    }));
+
+    return new AsyncDataResponse(jobs);
+  }
+
+  queries(account: TwitterAdsAccount) {
+    const adAccounts: TwitterAdsSubAccount[] = account.accounts || [];
+
+    const configs: any = adAccounts.map(a => ({account_id: a.id}));
+    const analyticsConfigs: any = adAccounts
+      .map(a => ([
+        {account_id: a.id, placement: 'ALL_ON_TWITTER'},
+        {account_id: a.id, placement: 'PUBLISHER_NETWORK'}
+      ])).reduce((a, b) => a.concat(b), []);
+
+    const tasks: Dictionary<Omit<TwitterAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
+    TwitterAdsDimensionsTypes.forEach(t => tasks[t] = configs);
+    TwitterAdsAnalyticsTypes.forEach(t => tasks[t] = analyticsConfigs);
+
+    tasks.analytics_regions = tasks.analytics_regions.map(t => ({...t, country_id: ''}));
+
+    return tasks;
   }
 
   private adAccountName(adAccount: TwitterAdsSubAccount) {

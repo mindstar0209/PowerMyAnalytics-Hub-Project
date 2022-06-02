@@ -246,7 +246,11 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     }).reduce((a: any[], b: any[]) => a.concat(b), []);
 
     // fix micro currency
-    report.forEach((datum: any) => datum.billed_charge_local_micro = datum.billed_charge_local_micro / 1000000);
+    report.forEach((datum: any) => {
+      if (datum.billed_charge_local_micro) {
+        datum.billed_charge_local_micro = datum.billed_charge_local_micro / 1000000;
+      }
+    });
 
     return report;
   }

@@ -117,7 +117,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
 
   dataStudioConfig = {
     appsScriptId: '1N1VPPhjH8KA2GtGeC8xmqoSKOOdGY91WCuADq_XWxrKM-AGC1IgQd_Sd',
-    deploymentId: 'AKfycbyuHGP0JwDlevtwlwY-jI_dHqEokgcyG3l_ejBC8_cSY78UrbB8i17c', // TODO
+    deploymentId: 'AKfycbx1C4cgZUTuV8TEaHoG9lH6kBsy7eznfPuzK0sye7MG-S8TLDW1Z1GzZ1J9_EVcKWzg',
     templateId: 'a0afda86-b7dc-4448-9f9d-cc13358f307f' // TODO
   };
 

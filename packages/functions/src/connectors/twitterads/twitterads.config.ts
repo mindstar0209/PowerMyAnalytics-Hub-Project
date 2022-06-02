@@ -1,6 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary, TypedDictionary} from "../../../../shared/interfaces/dictionary.interface";
-import {TwitterAdsType} from "./twitterads.connector";
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {TwitterAdsType} from './twitterads.connector';
 
 export interface TwitterAdsAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;

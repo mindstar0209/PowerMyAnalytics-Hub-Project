@@ -1,18 +1,18 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
-import {TwitterAdsAccount, TwitterAdsOAuthProvider} from "./twitterads.oauth";
-import {Token} from "simple-oauth2";
-import {ConfigItem} from "../../../../shared/types/connector";
-import {accountsService} from "../../services";
-import {TwitterAdsMetricGroups, TwitterAdsMicroCurrencyFields, TwitterAdsReportBreakdown, TwitterAdsReportType} from "./twitterads.config";
-import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
-import {toShortISO} from "../../../../shared/utils/date/date";
-import {chunkArray} from "../../utils/chunk-array/chunk-array";
-import {RemoteUnZipper} from "../../utils/remote-zip/remote-zip";
-import {splitDateRange} from "../../utils/split-date-range/split-date-range";
-import {ServerError} from "../../utils/errors/errors";
-import {subsetFields} from "../../utils/subset-fields/subset-fields";
+import {TwitterAdsAccount, TwitterAdsOAuthProvider} from './twitterads.oauth';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {accountsService} from '../../services';
+import {TwitterAdsMetricGroups, TwitterAdsMicroCurrencyFields, TwitterAdsReportBreakdown, TwitterAdsReportType} from './twitterads.config';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {ServerError} from '../../utils/errors/errors';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 // 'account_analytics', 'campaign_analytics' deprecated, see old code in pma-auth project
 export type TwitterAdsType =
@@ -217,7 +217,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
       }
 
       if (!Array.isArray(metrics[key])) { // if object - recursive call
-        metrics[key] = this.buildData(metrics[key] as any, numOfDays)
+        metrics[key] = this.buildData(metrics[key] as any, numOfDays);
       }
 
       // if array
@@ -258,7 +258,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
             placement: content.request.params.placement,
             ...entityData,
             ...datum,
-          }
+          };
         });
       }).reduce((a: any[], b: any[]) => a.concat(b), []);
     }).reduce((a: any[], b: any[]) => a.concat(b), []);

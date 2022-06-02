@@ -7,7 +7,7 @@ import {TwitterAdsAuthenticationConfig, twitteradsAuthenticationConfig} from './
 import {OAuth} from 'oauth';
 import * as express from 'express';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {TwitterAdsSubAccount} from "./twitterads.connector";
+import {TwitterAdsSubAccount} from './twitterads.connector';
 
 // @ts-ignore
 import * as TwitterRequest from 'twitter-lite/dist/twitter';
@@ -117,7 +117,7 @@ export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<Twitter
             throw error.allErrors[0].message;
           }
 
-          let json = res.data;
+          const json = res.data;
 
           // pagination
           const extras = [];

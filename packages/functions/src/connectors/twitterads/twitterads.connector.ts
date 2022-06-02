@@ -71,15 +71,15 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   configMainKey = 'account_id';
 
   dateRangeSensitive = {
-    analytics: 44, // Can only query 45 day at a time
+    analytics: 89, // 90 days is allowed for non-segmented queries. For segmented queries, the maximum time range is 45 days.
+    analytics_promoted_tweet: 89,
+    analytics_creative: 89,
+    analytics_funding: 89,
     analytics_platforms: 44,
     analytics_age: 44,
     analytics_gender: 44,
     analytics_languages: 44,
     analytics_locations: 44,
-    analytics_promoted_tweet: 44,
-    analytics_creative: 44,
-    analytics_funding: 44,
     analytics_regions: 44,
   };
 
@@ -416,14 +416,6 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     if (config.fields && !config.fields.includes('date')) {
       granularity = 'TOTAL';
     }
-
-//     // TODO remove when Amit will support dateSensitive in LiveData
-//     // enforce limit of 45 days date range for breakdowns and 90 days for the others
-//     const gap = config.type in breakdowns ? 45 : 90;
-//     const earliest = new Date(dateRange.end.getTime() - gap * dayTime);
-//     if (dateRange.start < earliest) {
-//       throw new Error(`Date Range must be under ${gap} days`);
-//     }
 
     // for report by regions, default US
     const country: any = {};

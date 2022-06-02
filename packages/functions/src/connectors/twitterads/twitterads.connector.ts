@@ -53,17 +53,17 @@ export interface TwitterAdsCountry {
   name: string;
 }
 
+const campaignsJoin = {
+  isUnique: true,
+  keys: ['campaign_id']
+};
+
 // for line item level analytics report
-const analyticsJoin = {
-  line_items: {
-    isUnique: true,
-    keys: ['line_item_id'],
-    extra: {
-      campaigns: {
-        isUnique: true,
-        keys: ['campaign_id']
-      }
-    }
+const lineItemsJoin = {
+  isUnique: true,
+  keys: ['line_item_id'],
+  extra: {
+    campaigns: campaignsJoin
   }
 };
 
@@ -90,29 +90,43 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
 
   tablesPriority = ['analytics', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding'];
 
-  // TODO
   tablesJoin = {
-    analytics: analyticsJoin,
-    analytics_platforms: analyticsJoin,
-    analytics_age: analyticsJoin,
-    analytics_gender: analyticsJoin,
-    analytics_languages: analyticsJoin,
-    analytics_locations: analyticsJoin,
-    analytics_regions: analyticsJoin,
+    analytics: {
+      line_items: lineItemsJoin
+    },
+    analytics_platforms: {
+      line_items: lineItemsJoin
+    },
+    analytics_age: {
+      line_items: lineItemsJoin
+    },
+    analytics_gender: {
+      line_items: lineItemsJoin
+    },
+    analytics_languages: {
+      line_items: lineItemsJoin
+    },
+    analytics_locations: {
+      line_items: lineItemsJoin
+    },
+    analytics_regions: {
+      line_items: lineItemsJoin
+    },
     analytics_promoted_tweet: {
       promoted_tweets: {
         isUnique: true,
         keys: ['promoted_tweet_id'],
-        extra: analyticsJoin
+        extra: {
+          line_items: lineItemsJoin
+        }
       }
     },
     line_items: {
-      campaigns: {
-        isUnique: true,
-        keys: ['campaign_id']
-      }
+      campaigns: campaignsJoin
     },
-    promoted_tweets: analyticsJoin
+    promoted_tweets: {
+      line_items: lineItemsJoin
+    }
   };
 
   dataStudioConfig = {

@@ -5,13 +5,14 @@ import {TwitterAdsAccount, TwitterAdsOAuthProvider} from "./twitterads.oauth";
 import {Token} from "simple-oauth2";
 import {ConfigItem} from "../../../../shared/types/connector";
 import {accountsService} from "../../services";
-import {TwitterAdsMicroCurrencyFields, TwitterAdsReportBreakdown, TwitterAdsReportType} from "./twitterads.config";
+import {TwitterAdsMetricGroups, TwitterAdsMicroCurrencyFields, TwitterAdsReportBreakdown, TwitterAdsReportType} from "./twitterads.config";
 import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
 import {toShortISO} from "../../../../shared/utils/date/date";
 import {chunkArray} from "../../utils/chunk-array/chunk-array";
 import {RemoteUnZipper} from "../../utils/remote-zip/remote-zip";
 import {splitDateRange} from "../../utils/split-date-range/split-date-range";
 import {ServerError} from "../../utils/errors/errors";
+import {subsetFields} from "../../utils/subset-fields/subset-fields";
 
 // 'account_analytics', 'campaign_analytics' deprecated, see old code in pma-auth project
 export type TwitterAdsType =
@@ -413,8 +414,14 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     }
 
     let granularity = 'DAY';
-    if (config.fields && !config.fields.includes('date')) {
-      granularity = 'TOTAL';
+    let metricsGroups = Object.keys(TwitterAdsMetricGroups);
+    if (config.fields) {
+      if (!config.fields.includes('date')) {
+        granularity = 'TOTAL';
+      }
+
+      // query only the metrics groups that have metrics in config fields
+      metricsGroups = metricsGroups.filter(group => subsetFields(TwitterAdsMetricGroups[group],config.fields).length);
     }
 
     // for report by regions, default US
@@ -454,7 +461,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
         start_time: toShortISO(dateRange.start),
         end_time: toShortISO(dateRange.end),
         granularity,
-        metric_groups: 'ENGAGEMENT,BILLING,VIDEO,MEDIA,WEB_CONVERSION,MOBILE_CONVERSION', // TODO subsetFields
+        metric_groups: metricsGroups.join(','),
         placement: config.placement,
         segmentation_type: TwitterAdsReportBreakdown[config.type],
         ...country

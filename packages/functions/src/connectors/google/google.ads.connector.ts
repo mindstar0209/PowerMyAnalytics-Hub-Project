@@ -311,7 +311,33 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
+    schema.push({
+      name: 'currency',
+      tables: this.reportTypes,
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: [this.configMainKey],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT'
+      }
+    });
+
     return schema;
+  }
+
+  async formatReportData(data: Dictionary[], account?: GoogleAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: GoogleAdsSubAccount[] = account.adsAccounts || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => currencies[a.id] = a.currency);
+
+      data.forEach(datum => datum['currency'] = currencies[datum[this.configMainKey]]);
+    }
+
+    return data;
   }
 
   async accounts(token: Token): Promise<GoogleAdsSubAccount[]> {

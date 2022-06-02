@@ -925,8 +925,15 @@ class API extends OAuth {
 
             while ((options.descending && i >= 0) || (!options.descending && i < data.length)) {
                 const datum = data[i];
-                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amending.  Data date:', datum[fieldNameDate]); }
+                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amending. Data date:', datum[fieldNameDate]); }
     
+                // Handle null date
+                if (datum[fieldNameDate] === null) {
+                    console.log('Sheets: ' + 'Amending. Data date is null. Skipping.');
+                    (options.descending) ? i-- : i++;
+                    continue;
+                }
+
                 let date;
                 if (timeGranularity === 'YEAR_MONTH_DAY') {
                     date = moment.tz(getProperDateString(datum[fieldNameDate]), timezoneName).toDate();
@@ -1287,5 +1294,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '157'; // PRODUCTION: Change to the next deployed version of apps script
+    return '160'; // PRODUCTION: Change to the next deployed version of apps script
 }

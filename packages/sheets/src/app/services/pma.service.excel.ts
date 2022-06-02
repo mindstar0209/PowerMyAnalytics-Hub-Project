@@ -1066,6 +1066,12 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         const datum = data[i];
         let date;
 
+        // Handle null date
+        if (datum[fieldNameDate] === null) {
+          (options.descending) ? i-- : i++;
+          continue;
+        }
+
         if (timeGranularity === 'YEAR_MONTH_DAY') {
           date = this.getDateFromStringData(datum[fieldNameDate], false);
         } else if (timeGranularity === 'YEAR_MONTH') { // '202109' using months 1-12

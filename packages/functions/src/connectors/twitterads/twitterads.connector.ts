@@ -11,6 +11,7 @@ import {toShortISO} from "../../../../shared/utils/date/date";
 import {chunkArray} from "../../utils/chunk-array/chunk-array";
 import {RemoteUnZipper} from "../../utils/remote-zip/remote-zip";
 import {splitDateRange} from "../../utils/split-date-range/split-date-range";
+import {ServerError} from "../../utils/errors/errors";
 
 // 'account_analytics', 'campaign_analytics' deprecated, see old code in pma-auth project
 export type TwitterAdsType =
@@ -194,6 +195,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   // input - object of arrays. returns array of objects
   buildData(metrics: { [key: string]: any[] }, numOfDays: number): any[] {
     const rows: any = new Array(numOfDays).fill(null).map(() => ({}));
+
     Object.keys(metrics).map(key => {
       if (!metrics[key]) { // if null
         return;
@@ -206,20 +208,21 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
       // if array
       metrics[key].forEach((value, index) => rows[index][key] = value);
     });
+
     return rows;
   }
 
-  buildReportData(report: any, reportStatus: any): any [] {
+  buildReportData(content: any, reportStatus: any): any [] {
     const start = new Date(reportStatus.start_time);
     const end = new Date(reportStatus.end_time);
     end.setDate(end.getDate() - 1);
 
     const dates = splitDateRange({start, end}, 1);
 
-    const entity = report.request.params.entity.toLowerCase();
-    const segmentation_type = report.request.params.segmentation_type ? report.request.params.segmentation_type.toLowerCase() : null;
+    const entity = content.request.params.entity.toLowerCase();
+    const segmentation_type = content.request.params.segmentation_type ? content.request.params.segmentation_type.toLowerCase() : null;
 
-    return report.data.map((e: any) => { // for each entity
+    const report = content.data.map((e: any) => { // for each entity
       return e.id_data.map((segmentData: any) => { // for each segment
         const metrics = segmentData.metrics; // segment metrics
         const segmentName = segmentData.segment ? segmentData.segment.segment_name : null;
@@ -233,14 +236,19 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
           }
 
           return {
-            date: dates[index].start,
-            placement: report.request.params.placement,
+            date: dates[dates.length - 1 - index].start, // dates array is backwards
+            placement: content.request.params.placement,
             ...entityData,
             ...datum,
           }
         });
       }).reduce((a: any[], b: any[]) => a.concat(b), []);
     }).reduce((a: any[], b: any[]) => a.concat(b), []);
+
+    // fix micro currency
+    report.forEach((datum: any) => datum.billed_charge_local_micro = datum.billed_charge_local_micro / 1000000);
+
+    return report;
   }
 
   async asyncReportStatus(account: TwitterAdsAccount, dateRange: DateRange, config: any, reportInfo: any) {
@@ -254,7 +262,16 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     if (reportStatus.status === 'SUCCESS') {
       return reportStatus;
     }
-    return false;
+
+    if (reportStatus.status === 'PROCESSING') {
+      return false;
+    }
+
+    if (reportStatus.status === 'FAILED') {
+      throw new Error('report status - FAILED');
+    }
+
+    throw new ServerError(`Explore report status - ${reportStatus.status}`);
   }
 
   async asyncReportData(account: TwitterAdsAccount, dateRange: DateRange, config: TwitterAdsReportDataConfig, reportInfo: any, reportStatus: any) {

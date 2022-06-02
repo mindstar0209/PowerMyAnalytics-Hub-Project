@@ -112,7 +112,13 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     const actualBody = body ? {body: JSON.stringify(body)} : {};
 
     const res = await fetch(url, {headers, ...actualBody, method});
-    const json = await res.json();
+    const text = await res.text();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      throw new Error('invalid json response: ' + text);
+    }
 
     if (!res.ok) {
       console.error('json', json);

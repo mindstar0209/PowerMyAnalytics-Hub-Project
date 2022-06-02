@@ -12,7 +12,6 @@ import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../bas
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
-import {ProviderAccountDocument} from '../base/account.document';
 import {ReportFilters} from '../base/report/base.report';
 import {accountsService} from '../../services';
 
@@ -335,6 +334,20 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           extractFormulas.push({field: key, name, ...f, tables: attributionTables});
         }
       });
+    });
+
+    // add account status field #2820
+    schema.push({
+      name: 'account_status',
+      tables: this.reportTypes,
+      label: 'Account Status',
+      description: 'The account status.',
+      dependencies: [this.configMainKey],
+      dataType: 'STRING',
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT'
+      }
     });
 
     // Add custom conversions
@@ -927,7 +940,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     }
   }
 
-  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument, config?: any) {
+  async formatReportData(data: Dictionary[], account?: FacebookAccount, config?: any) {
     // Filter out padding data
     let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && k !== 'dataFreshness' && k !== 'action_attribution_setting' && d[k]));
 
@@ -993,6 +1006,16 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // use image_url_old for creatives that doesn't have image_hash #2786
     if ('image_url' in filteredData[0]) {
       filteredData.forEach(datum => datum.image_url = datum.image_url || datum.image_url_old);
+    }
+
+    // add account status #2820
+    if (account && config && config.fields.includes('account_status')) {
+      // build account -> account status dictionary
+      const statuses: Dictionary = {};
+      const accounts = account.accounts || [];
+      accounts.forEach(a=> statuses[a.id] = String(a.account_status));
+
+      filteredData.forEach(datum => datum.account_status = accountStatus[statuses[datum[this.configMainKey]]]);
     }
 
     return filteredData;

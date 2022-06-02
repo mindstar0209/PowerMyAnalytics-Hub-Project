@@ -4019,7 +4019,6 @@ __metadata:
     expect: ^26.6.2
     express: ^4.17.1
     express-async-errors: ^3.1.1
-    express-firebase-middleware: ^3.0.0
     express-validator: ^6.6.1
     firebase: ^9.4.1
     firebase-admin: ^10.0.0
@@ -4086,7 +4085,7 @@ __metadata:
     "@types/mocha": ^9.0.0
     expect: ^27.3.1
     firebase: ^8.2.1
-    firebase-admin: ^9.3.0
+    firebase-admin: ^10.0.0
     lodash: ^4.17.21
     mocha: ^8.2.1
     ts-mocha: ^8.0.0
@@ -11254,16 +11253,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"express-firebase-middleware@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "express-firebase-middleware@npm:3.0.0"
-  peerDependencies:
-    express: ^4.17.1
-    firebase-admin: ^8.5.0
-  checksum: 7e29fe8ab2fe683250e62baf2509a5782263f6626f4e2e89a6454e4e922d8a3644ec5c2941ad65062d932683590ba7ab51834397784c552565b218b7945dcef5
-  languageName: node
-  linkType: hard
-
 "express-validator@npm:^6.12.2, express-validator@npm:^6.6.1":
   version: 6.14.0
   resolution: "express-validator@npm:6.14.0"
@@ -11853,28 +11842,6 @@ __metadata:
     "@google-cloud/storage":
       optional: true
   checksum: c623902e8ae47a36d6bf14b3be30c36e34439646510cf268e1b9f03594e205fc726133f8b4b7fd5ecfc753af5f7d249d5d47b958e5833e307becd615d2da812a
-  languageName: node
-  linkType: hard
-
-"firebase-admin@npm:^9.3.0":
-  version: 9.12.0
-  resolution: "firebase-admin@npm:9.12.0"
-  dependencies:
-    "@firebase/database-compat": ^0.1.1
-    "@firebase/database-types": ^0.7.2
-    "@google-cloud/firestore": ^4.5.0
-    "@google-cloud/storage": ^5.3.0
-    "@types/node": ">=12.12.47"
-    dicer: ^0.3.0
-    jsonwebtoken: ^8.5.1
-    jwks-rsa: ^2.0.2
-    node-forge: ^0.10.0
-  dependenciesMeta:
-    "@google-cloud/firestore":
-      optional: true
-    "@google-cloud/storage":
-      optional: true
-  checksum: e8f1393f2bd869d60647a1297c3662510feb2bad20a14d2ea322e6ed48ae5faa8b5fa202db372a13dda62ec597236edcbbf2137965bc56ed79c2d6214773b2d3
   languageName: node
   linkType: hard
 

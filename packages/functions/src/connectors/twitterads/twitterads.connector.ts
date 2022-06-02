@@ -231,7 +231,10 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     const end = new Date(reportStatus.end_time);
     end.setDate(end.getDate() - 1);
 
-    const dates = splitDateRange({start, end}, 1);
+    let dates: DateRange[] = [{start, end}]; // 'TOTAL'
+    if (reportStatus.granularity === 'DAY') {
+      dates = splitDateRange({start, end}, 1);
+    }
 
     const entity = content.request.params.entity.toLowerCase();
     const segmentation_type = content.request.params.segmentation_type ? content.request.params.segmentation_type.toLowerCase() : null;
@@ -409,6 +412,11 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
+    let granularity = 'DAY';
+    if (config.fields && !config.fields.includes('date')) {
+      granularity = 'TOTAL';
+    }
+
 //     // TODO remove when Amit will support dateSensitive in LiveData
 //     // enforce limit of 45 days date range for breakdowns and 90 days for the others
 //     const gap = config.type in breakdowns ? 45 : 90;
@@ -453,8 +461,8 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
         entity_ids: reportEntitiesChunk.join(','),
         start_time: toShortISO(dateRange.start),
         end_time: toShortISO(dateRange.end),
-        granularity: 'DAY', // TODO explore supporting TOTAL for live requests
-        metric_groups: 'ENGAGEMENT,BILLING,VIDEO,MEDIA,WEB_CONVERSION,MOBILE_CONVERSION',
+        granularity,
+        metric_groups: 'ENGAGEMENT,BILLING,VIDEO,MEDIA,WEB_CONVERSION,MOBILE_CONVERSION', // TODO subsetFields
         placement: config.placement,
         segmentation_type: TwitterAdsReportBreakdown[config.type],
         ...country

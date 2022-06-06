@@ -137,6 +137,11 @@ export interface OrganizationLookup {
   emails: string[];
 }
 
+export interface OrganizationToken {
+  apiToken: string;
+  requestCount: number;
+}
+
 export interface ConnectorUsage {
   accountId: string;
   account: PublicOrganizationConnectionData;

@@ -222,6 +222,24 @@ export class SetAccountTimezone {
   }
 }
 
+export class StreamApiTokens {
+  static readonly type = '[Organizations] Stream Organization API Tokens';
+}
+
+export class CreateApiToken {
+  static readonly type = '[Organizations] Create Organization API Token';
+
+  constructor(public organizationId: string, public apiToken: string) {
+  }
+}
+
+export class DeleteApiToken {
+  static readonly type = '[Organizations] Delete Organization API Token';
+
+  constructor(public tokenId: string) {
+  }
+}
+
 export class GetOverviewStats {
   static readonly type = '[Organizations] Get Overview Stats';
 

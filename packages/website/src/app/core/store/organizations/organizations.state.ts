@@ -1,12 +1,12 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone, GetOverviewStats} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone, GetOverviewStats, StreamApiTokens, CreateApiToken, DeleteApiToken} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of, Subject} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {OrganizationLookup, OrganizationModel} from '@pma/shared/types/organization';
+import {OrganizationLookup, OrganizationModel, OrganizationTokenModel} from '@pma/shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
@@ -40,6 +40,7 @@ export interface OrganizationsStateModel {
   billingUrl: string;
   invoices: OrganizationsInvoicesStateModel;
   transactions: OrganizationTransactionsStateModel;
+  tokens: OrganizationTokenModel[];
   stats: OrganizationStats;
 }
 
@@ -60,6 +61,7 @@ const initialState: OrganizationsStateModel = {
     isLoadingInvoice: false,
     currentInvoiceUrl: undefined
   },
+  tokens: undefined,
   stats: { jobsCount: 0, databaseSize: 0 } as OrganizationStats
 };
 
@@ -209,6 +211,42 @@ export class OrganizationsState implements NgxsOnInit {
       catchError(e => dispatch(new DisplayError(e))),
       takeUntil(OrganizationsState.organizationSelectedChanged)
     );
+  }
+
+  /**
+   * Stream organization API tokens
+   */
+  @Action(StreamApiTokens)
+  streamApiTokens({dispatch, patchState}: StateContext<OrganizationsStateModel>) {
+    return this.organization$.pipe(
+      map((organization: OrganizationModel) => organization ? organization.id : null),
+      distinctUntilChanged(),
+      tap(() => patchState({tokens: undefined})),
+      filter(Boolean),
+      switchMap((organizationId: string) => this.service.getApiTokens(organizationId)),
+      tap(tokens => {
+        patchState({tokens});
+      }),
+      catchError(e => dispatch(new DisplayError(e)))
+    );
+  }
+
+  @Action(CreateApiToken)
+  async createApiToken({dispatch}: StateContext<OrganizationsStateModel>, {organizationId, apiToken}: CreateApiToken) {
+    try {
+      return await this.service.createApiToken(organizationId, apiToken);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(DeleteApiToken)
+  async deleteApiToken({dispatch}: StateContext<OrganizationsStateModel>, {tokenId}: DeleteApiToken) {
+    try {
+      return await this.service.deleteApiToken(tokenId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 
   /**

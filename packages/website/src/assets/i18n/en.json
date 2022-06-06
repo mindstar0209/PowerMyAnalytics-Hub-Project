@@ -711,7 +711,16 @@
   "organizations.organization.integrations.api": {
     "title": "API",
     "description": "With our Power My Analytics API, developers can easily get data for every data source we support with a unified interface, instead of integrating every data source by themselves. If you feel like anything is missing, please contact our support staff, and we will consider supporting it.",
-    "yourKey": "Your API Key",
+    "yourKey": "Your user API key",
+    "tokenCreate": "Create API key",
+    "tokenDelete": "Delete API key",
+    "tokenDeleteConfirm": "Are you sure you want to delete the API key?",
+    "tokenDeleteDone": "API key deleted",
+    "headerList": "Organization API keys",
+    "noTokensFound": "No API keys found",
+    "columns.token": "API key",
+    "columns.createdAt": "Created",
+    "columns.actions": "Actions",
     "apiDocumentation": "The API documentation can be found"
   },
   "organizations.organization.integrations.status": {

@@ -1,4 +1,4 @@
-import * as Puppeteer from 'puppeteer';
+import Puppeteer from 'puppeteer';
 import {BoundingBox, Browser, ElementHandle, JSHandle, Page} from 'puppeteer';
 
 import {defaultBucket} from '@pma-functions/core/src/firebase';
@@ -27,6 +27,7 @@ export abstract class TemplateTester {
     if (!TemplateTester.browser) {
       const args = [
         `--window-size=${this.pageDim},${this.pageDim}`,
+        '--lang=en-US,en', // set browser language
         '--disable-gpu',
         '--disable-dev-shm-usage',
         '--no-sandbox',
@@ -41,7 +42,11 @@ export abstract class TemplateTester {
 
       // Using `Puppeteer.launch` is mandatory for it to work in Cloud Functions
       // https://stackoverflow.com/questions/69494700/puppeteer-launcher-error-results-with-undefined
-      TemplateTester.browser = await Puppeteer.launch({headless: true, args});
+      TemplateTester.browser = await Puppeteer.launch({
+        headless: true,
+        env: { LANGUAGE: 'en_US' },
+        args
+      });
     }
 
     return TemplateTester.browser;

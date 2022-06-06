@@ -5,7 +5,7 @@ import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {GoogleAPIClient} from './google.helper';
 import {googleAuthenticationConfig} from './google.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO, toShortISOFromUnhyphenated} from '../../../../shared/utils/date/date';
 import {wait} from '../../../../shared/utils/wait/wait';
 
 const {BigQuery} = require('@google-cloud/bigquery');
@@ -95,7 +95,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   async tableGetRows(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<any> {
     if (this.useRestAPI) {
       try {
-        const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/data?startIndex=1&maxResults=2`, account.token, null);
+        const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/data?startIndex=0&maxResults=2`, account.token, null);
         return result;
       } catch(e) {
         throw new Error('Function tableGetRows() exception ' + e.message);
@@ -148,8 +148,11 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       console.log('Table insert data:', projectId, datasetId, tableId);
       const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/insertAll`, account.token, body, 'POST');
       // console.log('Table insert data result:', result);
-      if (result.error) {
-        errors.push('Insert error');
+
+      if (result.insertErrors && result.insertErrors.length > 0 && result.insertErrors[0].errors.length > 0) {
+        // Log first insert error
+        const error = result.insertErrors[0].errors[0].message;
+        errors.push('Insert error:' + error);
       }
     } else {
       const bigquery = new BigQuery({
@@ -304,10 +307,24 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       }];
   }
 
-  chunkDataIntoTables(data: any[], report: any, tableNamePrefix: string): Dictionary<any> {
+  chunkDataIntoTables(schema: any[], data: any[], report: any, tableNamePrefix: string): Dictionary<any> {
     // Define table(s) to contain the report data
     const tables: Dictionary<any> = {};
     const dateFields = ['date', 'date_actual'];
+
+    // Ensure dates have a hypenated format for BigQuery
+    if (data.length > 0) {
+      schema.forEach((field: any) => {
+        const dataType = this.getFieldTypeBigQuery(field.dataType, field.semantics);
+        if (dataType === 'DATETIME') {
+          if (data[0][field.name] && data[0][field.name].length === 8) {
+            data.forEach(row => {
+              row[field.name] = toShortISOFromUnhyphenated(row[field.name]);
+            });
+          }
+        }
+      });
+    }
 
     // If report includes a date field then chunk data into multiple tables by date. Otherwise export data in 1 table.
     const reportDateFields = report.fields.filter((field: string) => dateFields.includes(field));
@@ -323,7 +340,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         if (!(tableName in tables)) { 
           tables[tableName] = [];
         }
-
+        
         tables[tableName].push(d);
       });
     } else {
@@ -445,7 +462,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // https://cloud.google.com/bigquery/docs/error-messages#metadata-errors-for-streaming-inserts
       const waitDurationSecondsMax = 120;
       const waitDurationSeconds = 5;
-      await wait(30 * 1000); // Initial wait
+      await wait(90 * 1000); // Initial wait
 
       for (const [tableName, tableData] of Object.entries(tablesData)) {
         tableIdFull = projectId + ':' + datasetId + '.' + tableName;
@@ -472,7 +489,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
         // If any table in the set doesn't exist, then stop loading data into the set of tables
         if (!tableExists) {
-          throw new Error('Table does not exist');
+          throw new Error('was not found');
         }
 
         // Prepare data for BigQuery
@@ -490,7 +507,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       }
     } catch(e) {
       // Log error with table ID
-      error = `Table ${tableIdFull}: ` + e.message;
+      error = `table '${tableIdFull}' ` + e.message;
     }
 
     return error;
@@ -519,7 +536,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // Export all reports
     const promises: any = [];
     for (const [reportId, reportData] of Object.entries(reportsData)) {
-      const errorPrefix = `Report '${reportData.report.name}': `;
+      const errorPrefix = `Exporting report '${reportData.report.name}', `;
 
       promises.push(reportData.request.then(async (res) => {
         if (res.status !== 200) {
@@ -534,7 +551,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           const json = await res.json();
 
           // Define export tables
-          const tables: Dictionary<any> = this.chunkDataIntoTables(json.data, reportData.report, exportData.destinationConfig.table);
+          const tables: Dictionary<any> = this.chunkDataIntoTables(json.schema, json.data, reportData.report, exportData.destinationConfig.table);
 
           // Export data into tables, returning a single error for the set of tables
           const error = await this.exportReportData(account, projectId, datasetId, tables, json.schema, existingTables);

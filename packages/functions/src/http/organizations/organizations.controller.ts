@@ -136,7 +136,7 @@ export class OrganizationsController {
     const docsLookupTrialExpired: OrganizationLookup[] = orgsTrialExpired.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
     const docsLookup = docsLookupActive.concat(docsLookupTrialExpired);
 
-    res.set('Cache-Control', 'public, max-age=86400'); // one day
+    // res.set('Cache-Control', 'public, max-age=86400'); // one day
     return res.json(docsLookup);
   }
 

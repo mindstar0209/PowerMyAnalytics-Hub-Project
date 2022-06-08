@@ -1,6 +1,6 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
-import {AngularFirestore, QueryFn} from '@angular/fire/firestore';
+import {AngularFirestore, DocumentChangeAction, DocumentReference, QueryFn} from '@angular/fire/firestore';
 import {AuthService} from '@core/services/auth/auth.service';
 import {BaseService} from '@core/services/base.service';
 import {environment} from '../../../../environments/environment';
@@ -8,10 +8,11 @@ import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import firebase from 'firebase/app';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase, OrganizationTokenDocument, OrganizationTokenModel} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
+import {omit} from 'lodash';
 import {LogsService} from '@core/services/logs/logs.service';
 
 @Injectable({
@@ -369,6 +370,40 @@ export class OrganizationsService extends BaseService {
     const emailEncoded = encodeURIComponent(email);
     const url = this.endpoint + `/${organizationId}/inviteIsGoole?email=${emailEncoded}`;
     return this.http.get(url).pipe(first()).toPromise() as Promise<any>;
+  }
+
+  /**
+   * Get organization API tokens
+   */
+  getApiTokens(organizationId: string): Observable<OrganizationTokenModel[]> {
+    const organizationRef = this.afs.collection('organizations').doc(organizationId).ref;
+
+    return this.afs.collection('tokens', ref => {
+      let q: any = ref;
+      q = q.where('organization', '==', organizationRef);
+      return q;
+    })
+      .snapshotChanges()
+      .pipe(
+        map((documents: DocumentChangeAction<OrganizationTokenDocument>[]) => documents.map(s => {
+          const data = s.payload.doc.data();
+          const id = s.payload.doc.id;
+          const createdAt = data.createdAt ? data.createdAt.toDate() : new Date();
+          return {...omit(data, ['organization', 'createdAt']), createdAt, id} as OrganizationTokenModel;
+        }))
+      );
+  }
+
+  createApiToken(organizationId: string, apiToken: string): Promise<DocumentReference> {
+    return this.afs.collection('tokens').add({
+      apiToken,
+      organization: this.ref(organizationId).ref,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+
+  deleteApiToken(id: string): Promise<void> {
+    return this.afs.collection('tokens').doc(id).delete();
   }
 
   /**

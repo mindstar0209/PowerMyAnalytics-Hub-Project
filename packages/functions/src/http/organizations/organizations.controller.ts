@@ -136,7 +136,7 @@ export class OrganizationsController {
     const docsLookupTrialExpired: OrganizationLookup[] = orgsTrialExpired.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
     const docsLookup = docsLookupActive.concat(docsLookupTrialExpired);
 
-    res.set('Cache-Control', 'public, max-age=86400'); // one day
+    // res.set('Cache-Control', 'public, max-age=86400'); // one day
     return res.json(docsLookup);
   }
 
@@ -278,7 +278,7 @@ export class OrganizationsController {
     }
 
     const querySearch = `%${usageKey}%`;
-    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType != "config" AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
+    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType NOT IN ("config", "converage", "report") AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
     const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
 
     res.json(rows);

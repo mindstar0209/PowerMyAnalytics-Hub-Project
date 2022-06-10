@@ -42,6 +42,20 @@
 
       <!-- Right side -->
       <div class="flex-row-end flex-row-align-center">
+        <!-- Competitor field search -->
+        <button mat-icon-button *ngIf="!isCompetitorMapping && isAdmin" (click)="isCompetitorMapping = true;"
+                [matTooltip]="t('searchCompetitors')" [matTooltipClass]="'explanation-tooltip'">
+          <mat-icon fontSet="material-icons-outlined">travel_explore</mat-icon>
+        </button>
+
+        <mat-form-field *ngIf="isCompetitorMapping" appearance="outline" class="list-header-element input-3rd-party">
+          <mat-label>{{t('filter.competitor')}}</mat-label>
+          <mat-select [(ngModel)]="competitorSelected" (selectionChange)="competitorChanged($event.value)">
+            <mat-option [value]="'NONE'">NONE</mat-option>
+            <mat-option *ngFor="let competitor of competitors" [value]="competitor.value">{{ competitor.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
         <!-- Field search -->
         <mat-form-field appearance="outline" class="list-header-element input-field-search">
           <mat-label>{{ t('filter.search') }}</mat-label>
@@ -71,8 +85,7 @@
           <mat-label>{{t('filter.table')}}</mat-label>
           <mat-select [(ngModel)]="filterTable" (selectionChange)="updateTable()">
             <mat-option [value]="'all'">All tables</mat-option>
-            <mat-option *ngFor="let table of tables" [value]="table.value">{{ table.label }} ({{ table.fieldCount }} fields)
-            </mat-option>
+            <mat-option *ngFor="let table of tables" [value]="table.value">{{ table.label }} ({{ table.fieldCount }} fields)</mat-option>
           </mat-select>
         </mat-form-field>
 
@@ -90,8 +103,14 @@
       </div>
     </div>
 
-    <!-- Field counts -->
+    <!-- 3rd party schema note -->
     <br/>
+    <div *ngIf="isCompetitorMapping && competitorSelected !== 'NONE' && competitorFields.length == 0" class="flex-row-start flex-row-align-center competitor-schema-note">
+      <mat-icon fontSet="material-icons-outlined" class="color-warn">error</mat-icon>
+      <span>{{t('message3rdPartySchema')}}</span>
+    </div>
+
+    <!-- Field counts -->
     <ul>
       <li id="li-field-counts">
         <span>{{t('messageFilteredFields')}}:</span>&nbsp;&nbsp;
@@ -271,6 +290,63 @@
 
                 <button mat-flat-button class="button-standard button-large" (click)="fakerSave(imp)">
                   <span>{{ t('columns.faker.fakerSave') }}</span>
+                </button>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Competitor field mapping -->
+        <ng-container matColumnDef="competitor">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.competitor') }}</th>
+          <td *matCellDef="let imp" mat-cell class="field-padding">
+            <!-- Not editing -->
+            <div *ngIf="competitorFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
+              <button mat-icon-button *ngIf="isEditing && isAdmin" (click)="competitorEdit(imp)">
+                <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
+              </button>
+
+              <span *ngIf="!imp.competitorInfoSelected"></span>
+              <span *ngIf="imp.competitorInfoSelected" [matTooltip]="competitorTooltip(imp)" [matTooltipClass]="'explanation-tooltip-break-newline'">
+                  {{ imp.competitorInfoSelected.label }}
+              </span>
+            </div>
+
+            <!-- Editing -->
+            <div *ngIf="isEditing && competitorFieldEdit == imp.name" class="faker-form">
+              <!-- Competitor field name -->
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                <mat-label>{{t('columns.competitor.name')}}</mat-label>
+                <mat-select [(ngModel)]="competitorFieldName" (selectionChange)="competitorFieldSelected()">
+                  <mat-option [value]="'NONE'">NONE</mat-option>
+                  <mat-option *ngFor="let competitorField of competitorFields" [value]="competitorField.name"
+                              matTooltip="{{competitorField.description}}" [matTooltipClass]="'explanation-tooltip'">{{ competitorField.label }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <!-- Competitor field description -->
+              <div class="competitor-description">{{ competitorFieldDescription }}</div>
+
+              <!-- Competitor field notes (public)-->
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                <mat-label>{{ t('columns.competitor.notesPublic') }}</mat-label>
+                <input matInput [(ngModel)]="competitorFieldNotesPublic">
+              </mat-form-field>
+
+              <!-- Competitor field notes (private)-->
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                <mat-label>{{ t('columns.competitor.notesPrivate') }}</mat-label>
+                <input matInput [(ngModel)]="competitorFieldNotesPrivate">
+              </mat-form-field>
+
+              <!-- Save/cancel -->
+              <div class="flex-row-between flex-row-align-center">
+                <button mat-stroked-button class="button-warn button-large" (click)="competitorCancel()">
+                  {{ t('columns.competitor.competitorCancel') }}
+                </button>
+
+                <button mat-flat-button class="button-standard button-large" (click)="competitorSave(imp)">
+                  <span>{{ t('columns.competitor.competitorSave') }}</span>
                 </button>
               </div>
             </div>

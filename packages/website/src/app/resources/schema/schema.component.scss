@@ -47,6 +47,11 @@
   width: 200px;
 }
 
+.input-3rd-party {
+  width: 150px;
+}
+
+
 /* Field counts */
 
 ul {
@@ -66,6 +71,10 @@ ul {
   text-overflow: ellipsis;
 }
 
+.competitor-schema-note {
+  margin-bottom: 24px;
+}
+
 td.mat-cell {
   padding-right: 6px;
   padding-top: 4px;
@@ -83,6 +92,10 @@ td.mat-column-label {
 
 td.mat-column-description {
   width: 50%;
+}
+
+td.mat-column-competitor {
+  width: 20%;
 }
 
 td.mat-column-fieldType {
@@ -142,10 +155,25 @@ td.mat-column-join {
 /* Faker */
 
 .faker-form {
+  border: 1px solid lightgray;
+  border-radius: 6px;
+  padding: 12px;
   margin: 12px;
 }
 
 .faker-test {
   margin-bottom: 16px;
   margin-left: 12px;
+}
+
+/* Competitor field mapping */
+
+.competitor-description {
+  margin-bottom: 12px;
+}
+
+/* Allow multiple lines in tooltip */
+
+::ng-deep .cdk-overlay-container, .cdk-global-overlay-wrapper {
+  white-space: pre-line;
 }

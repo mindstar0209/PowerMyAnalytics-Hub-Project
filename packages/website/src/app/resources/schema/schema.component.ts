@@ -116,6 +116,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   competitors = [{ value: 'supermetrics', label: 'Supermetrics' }];
   competitorSelected = 'NONE';
   competitorFields: any[] = [];
+  competitorFieldsAvailable: any[] = [];
 
   // Competitor field editing
   competitorFieldEdit = '';
@@ -280,6 +281,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
         // Filter schema
         this.updateTable();
+        this.updateAvailableFieldsCompetitor();
 
         // Show schema
         this.isLoadingSchema = false;
@@ -816,6 +818,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       field.competitorsInfo = this.competitorFieldEditCompetitors;
     }
 
+    this.updateAvailableFieldsCompetitor();
+
     // Done editing
     this.competitorFieldEdit = '';
   }
@@ -829,5 +833,15 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       return item.competitorInfoSelected.description +
         '\n\nNotes: ' + item.competitorInfoSelected.notesPublic;
     }
+  }
+
+  updateAvailableFieldsCompetitor() {
+    // Update set of competitor fields not already mapped to PMA fields
+    this.competitorFieldsAvailable = this.competitorFields.filter(f =>
+      this.data.findIndex(d => d.competitorInfoSelected && d.competitorInfoSelected.name === f.name) === -1);
+  }
+
+  competitorFieldIsAvailable(name: string): boolean {
+    return this.competitorFieldsAvailable.findIndex(f => f.name === name) !== -1;
   }
 }

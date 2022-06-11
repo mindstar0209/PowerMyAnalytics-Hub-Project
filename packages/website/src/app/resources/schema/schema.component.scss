@@ -171,9 +171,3 @@ td.mat-column-join {
 .competitor-description {
   margin-bottom: 12px;
 }
-
-/* Allow multiple lines in tooltip */
-
-::ng-deep .cdk-overlay-container, .cdk-global-overlay-wrapper {
-  white-space: pre-line;
-}

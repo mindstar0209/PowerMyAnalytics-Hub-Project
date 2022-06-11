@@ -105,45 +105,47 @@
 
     <!-- 3rd party schema note -->
     <br/>
-    <div *ngIf="isCompetitorMapping && competitorSelected !== 'NONE' && competitorFields.length == 0" class="flex-row-start flex-row-align-center competitor-schema-note">
-      <mat-icon fontSet="material-icons-outlined" class="color-warn">error</mat-icon>
-      <span>{{t('message3rdPartySchema')}}</span>
-    </div>
+    <ng-container *ngIf="!isLoadingSchema">
+      <div *ngIf="isCompetitorMapping && competitorSelected !== 'NONE' && competitorFields.length == 0" class="flex-row-start flex-row-align-center competitor-schema-note">
+        <mat-icon fontSet="material-icons-outlined" class="color-warn">error</mat-icon>
+        <span>{{t('message3rdPartySchema')}}</span>
+      </div>
 
-    <!-- Field counts -->
-    <ul>
-      <li id="li-field-counts">
-        <span>{{t('messageFilteredFields')}}:</span>&nbsp;&nbsp;
-        <span class="field-count">{{ fieldsCountFilters }}</span>
-        &nbsp;of&nbsp;
-        <span class="field-count">{{ fieldsCountTotal }}</span>
-      </li>
-      <li *ngIf="fieldsCountSelected > 0">
-        <span>{{t('messageCompatibleFields')}}:&nbsp;&nbsp;</span>
-        <span *ngIf="fieldsCountAvailable > 0" class="field-count">{{ fieldsCountAvailable }}</span>
-        &nbsp;of&nbsp;
-        <span class="field-count">{{ fieldsCountTotal }}</span>
-      </li>
-    </ul>
+      <!-- Field counts -->
+      <ul>
+        <li id="li-field-counts">
+          <span>{{t('messageFilteredFields')}}:</span>&nbsp;&nbsp;
+          <span class="field-count">{{ fieldsCountFilters }}</span>
+          &nbsp;of&nbsp;
+          <span class="field-count">{{ fieldsCountTotal }}</span>
+        </li>
+        <li *ngIf="fieldsCountSelected > 0">
+          <span>{{t('messageCompatibleFields')}}:&nbsp;&nbsp;</span>
+          <span *ngIf="fieldsCountAvailable > 0" class="field-count">{{ fieldsCountAvailable }}</span>
+          &nbsp;of&nbsp;
+          <span class="field-count">{{ fieldsCountTotal }}</span>
+        </li>
+      </ul>
 
-    <!-- Selected fields -->
-    <ul>
-      <li *ngIf="fieldsCountSelected == 0">
-        <span>{{t('messageSelectFields')}}</span>
-      </li>
-      <li *ngIf="fieldsCountSelected > 0">
-        <div id="fields-selected" class="flex-row-start flex-row-align-center">
-          <div>{{t('messageSelectedFields')}}:&nbsp;&nbsp;</div>
-          <div class="field-count">{{fieldsCountSelected}}&nbsp;&nbsp;</div>
-          <button mat-icon-button aria-label="Clear" (click)="clearSelectedFields()"
-                  [matTooltipPosition]="'right'" [matTooltip]="t('clearFields')"
-                  [matTooltipClass]="'explanation-tooltip'">
-            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
-          </button>
-          <div class="field-count">{{fieldsSelected}}</div>
-        </div>
-      </li>
-    </ul>
+      <!-- Selected fields -->
+      <ul>
+        <li *ngIf="fieldsCountSelected == 0">
+          <span>{{t('messageSelectFields')}}</span>
+        </li>
+        <li *ngIf="fieldsCountSelected > 0">
+          <div id="fields-selected" class="flex-row-start flex-row-align-center">
+            <div>{{t('messageSelectedFields')}}:&nbsp;&nbsp;</div>
+            <div class="field-count">{{fieldsCountSelected}}&nbsp;&nbsp;</div>
+            <button mat-icon-button aria-label="Clear" (click)="clearSelectedFields()"
+                    [matTooltipPosition]="'right'" [matTooltip]="t('clearFields')"
+                    [matTooltipClass]="'explanation-tooltip'">
+              <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+            </button>
+            <div class="field-count">{{fieldsSelected}}</div>
+          </div>
+        </li>
+      </ul>
+    </ng-container>
 
     <!-- Loading -->
     <div *ngIf="isLoadingSchema">
@@ -307,7 +309,7 @@
               </button>
 
               <span *ngIf="!imp.competitorInfoSelected"></span>
-              <span *ngIf="imp.competitorInfoSelected" [matTooltip]="competitorTooltip(imp)" [matTooltipClass]="'explanation-tooltip-break-newline'">
+              <span *ngIf="imp.competitorInfoSelected" [matTooltip]="competitorTooltip(imp)" [matTooltipClass]="'explanation-tooltip-multiline'">
                   {{ imp.competitorInfoSelected.label }}
               </span>
             </div>
@@ -320,6 +322,7 @@
                 <mat-select [(ngModel)]="competitorFieldName" (selectionChange)="competitorFieldSelected()">
                   <mat-option [value]="'NONE'">NONE</mat-option>
                   <mat-option *ngFor="let competitorField of competitorFields" [value]="competitorField.name"
+                              [disabled]="!competitorFieldIsAvailable(competitorField.name)"
                               matTooltip="{{competitorField.description}}" [matTooltipClass]="'explanation-tooltip'">{{ competitorField.label }}</mat-option>
                 </mat-select>
               </mat-form-field>

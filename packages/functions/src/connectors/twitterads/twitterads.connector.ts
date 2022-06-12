@@ -323,6 +323,10 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
 
           datum.reasons_not_servable = datum.reasons_not_servable ? datum.reasons_not_servable.join(',') : null;
 
+          (TwitterAdsMicroCurrencyFields[config.type] as string[]).forEach(f => {
+            datum[f] = datum[f] / 1000000;
+          });
+
           return datum;
         });
 

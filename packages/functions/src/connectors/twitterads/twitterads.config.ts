@@ -41,6 +41,7 @@ export const TwitterAdsReportBreakdown: TypedDictionary<TwitterAdsType, string> 
 };
 
 export const TwitterAdsMicroCurrencyFields: TypedDictionary<TwitterAdsType, string[]> = {
+  campaigns: ['daily_budget_amount_local_micro', 'total_budget_amount_local_micro'],
   line_items: ['bid_amount_local_micro', 'target_cpa_local_micro', 'daily_budget_amount_local_micro', 'total_budget_amount_local_micro'],
   funding_instruments: ['credit_limit_local_micro', 'funded_amount_local_micro', 'credit_remaining_local_micro'],
 };

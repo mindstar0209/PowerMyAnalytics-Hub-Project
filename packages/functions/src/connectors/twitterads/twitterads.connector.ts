@@ -89,7 +89,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   // dontFetch = new Set(['analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'analytics_regions']);
   dateRangeInvariant = new Set<TwitterAdsType>(TwitterAdsDimensionsTypes);
 
-  tablesPriority = ['analytics', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding'];
+  tablesPriority = ['analytics', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding', 'campaigns', 'line_items', 'promoted_tweets'];
 
   tablesJoin = {
     analytics: {

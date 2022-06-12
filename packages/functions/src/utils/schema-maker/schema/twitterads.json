@@ -2,7 +2,15 @@
   {
     "name": "results",
     "tables": [
-      "line_items"
+      "analytics",
+      "analytics_platforms",
+      "analytics_age",
+      "analytics_gender",
+      "analytics_languages",
+      "analytics_locations",
+      "analytics_promoted_tweet",
+      "analytics_funding",
+      "analytics_regions"
     ],
     "label": "Key Results",
     "description": "Results is calculated depending on the objective",
@@ -11,52 +19,6 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC"
-    }
-  },
-  {
-    "name": "cost_per_result",
-    "tables": [
-      "analytics",
-      "analytics_age",
-      "analytics_gender",
-      "analytics_languages",
-      "analytics_locations",
-      "analytics_platforms",
-      "analytics_regions",
-      "funding_analytics",
-      "promoted_tweet_analytics"
-    ],
-    "label": "Cost per Result",
-    "description": "Amount Spent / Results",
-    "dataType": "NUMBER",
-    "formula": "SUM(billed_charge_local_micro)/SUM(results)",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD"
-    }
-  },
-  {
-    "name": "results_rate",
-    "tables": [
-      "analytics",
-      "analytics_age",
-      "analytics_gender",
-      "analytics_languages",
-      "analytics_locations",
-      "analytics_platforms",
-      "analytics_regions",
-      "funding_analytics",
-      "promoted_tweet_analytics"
-    ],
-    "label": "Results Rate",
-    "description": "The number of Results divided by the number Impressions.",
-    "formula": "SUM(results)/SUM(impressions)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
     }
   }
 ]

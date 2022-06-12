@@ -21,6 +21,7 @@ export interface TwitterAdsAccount extends ProviderAccountDocument {
 export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAdsAccount, TwitterAdsAuthenticationConfig> {
   title = 'Twitter Ads';
   color = {base: '#00aced', contrast: 'white'};
+  logoName = 'twittera_ds/twittera_ds'; // Because of adblockers...
 
   client: OAuth;
 

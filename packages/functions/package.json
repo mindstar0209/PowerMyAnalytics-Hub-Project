@@ -71,6 +71,7 @@
     "simple-oauth2": "^3.4.0",
     "soap": "^0.30.0",
     "stripe": "^8.118.0",
+    "twitter-ads": "^0.2.1",
     "twitter-lite": "git+https://github.com/draftbit/twitter-lite.git#8c016a3f9a09a447b92a7d7fb271dc097963c47b",
     "universal-analytics": "^0.4.23",
     "util.promisify": "^1.0.1",

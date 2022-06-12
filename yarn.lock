@@ -4057,6 +4057,7 @@ __metadata:
     stripe: ^8.118.0
     ts-jest: ^27.0.7
     ts-mocha: ^8.0.0
+    twitter-ads: ^0.2.1
     twitter-lite: "git+https://github.com/draftbit/twitter-lite.git#8c016a3f9a09a447b92a7d7fb271dc097963c47b"
     typescript: ^4.1.3
     universal-analytics: ^0.4.23
@@ -6460,6 +6461,15 @@ __metadata:
   version: 1.5.2
   resolution: "async@npm:1.5.2"
   checksum: fe5d6214d8f15bd51eee5ae8ec5079b228b86d2d595f47b16369dec2e11b3ff75a567bb5f70d12d79006665fbbb7ee0a7ec0e388524eefd454ecbe651c124ebd
+  languageName: node
+  linkType: hard
+
+"async@npm:^2.5.0":
+  version: 2.6.4
+  resolution: "async@npm:2.6.4"
+  dependencies:
+    lodash: ^4.17.14
+  checksum: a52083fb32e1ebe1d63e5c5624038bb30be68ff07a6c8d7dfe35e47c93fc144bd8652cbec869e0ac07d57dde387aa5f1386be3559cdee799cb1f789678d88e19
   languageName: node
   linkType: hard
 
@@ -18234,6 +18244,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"moment@npm:^2.18.1":
+  version: 2.29.3
+  resolution: "moment@npm:2.29.3"
+  checksum: 2e780e36d9a1823c08a1b6313cbb08bd01ecbb2a9062095820a34f42c878991ccba53abaa6abb103fd5c01e763724f295162a8c50b7e95b4f1c992ef0772d3f0
+  languageName: node
+  linkType: hard
+
 "morgan@npm:^1.10.0, morgan@npm:^1.8.2":
   version: 1.10.0
   resolution: "morgan@npm:1.10.0"
@@ -22425,7 +22442,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"request@npm:>=2.9.0, request@npm:^2.86.0, request@npm:^2.87.0, request@npm:^2.88.0, request@npm:^2.88.2":
+"request@npm:>=2.9.0, request@npm:^2.81.0, request@npm:^2.86.0, request@npm:^2.87.0, request@npm:^2.88.0, request@npm:^2.88.2":
   version: 2.88.2
   resolution: "request@npm:2.88.2"
   dependencies:
@@ -25518,6 +25535,17 @@ __metadata:
     blakejs: ^1.1.0
     tweetnacl: ^1.0.1
   checksum: 4088e5ff46ea913eb46f6c726ff21574e9ac6484b6b778aeafd890499ab1a1133935d1e067e907af1a9b086a92fed716a8e0fda2009bba0928092a6fea250363
+  languageName: node
+  linkType: hard
+
+"twitter-ads@npm:^0.2.1":
+  version: 0.2.1
+  resolution: "twitter-ads@npm:0.2.1"
+  dependencies:
+    async: ^2.5.0
+    moment: ^2.18.1
+    request: ^2.81.0
+  checksum: 8d4d7f60d33d7b6d1a7d09a41355261699dff50f5de49f155d34c6ea2a5b972ceac5b81a8efc02961198127bad155e1480c18f89582c6508bbf9329989923fa0
   languageName: node
   linkType: hard
 

@@ -1,55 +1,5 @@
 [
   {
-    "name": "billed_charge_local_micro_USD",
-    "tables": [
-      "analytics",
-      "analytics_age",
-      "analytics_gender",
-      "analytics_languages",
-      "analytics_locations",
-      "analytics_platforms",
-      "analytics_regions",
-      "funding_analytics",
-      "promoted_tweet_analytics"
-    ],
-    "label": "Billed Charge Local Micro USD",
-    "description": "convert from long to USD",
-    "dataType": "NUMBER",
-    "formula": "billed_charge_local_micro/1000000",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC"
-    }
-  },
-  {
-    "name": "total_budget_amount_local_micro_USD",
-    "tables": [
-      "campaigns"
-    ],
-    "label": "Total Budget Amount Local Micro USD",
-    "description": "convert from long to USD",
-    "dataType": "NUMBER",
-    "formula": "total_budget_amount_local_micro/1000000",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "TEXT"
-    }
-  },
-  {
-    "name": "daily_budget_amount_local_micro_USD",
-    "tables": [
-      "campaigns"
-    ],
-    "label": "Daily Budget Amount Local Micro USD",
-    "description": "convert from long to USD",
-    "dataType": "NUMBER",
-    "formula": "daily_budget_amount_local_micro/1000000",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "TEXT"
-    }
-  },
-  {
     "name": "results",
     "tables": [
       "line_items"
@@ -79,7 +29,7 @@
     "label": "Cost per Result",
     "description": "Amount Spent / Results",
     "dataType": "NUMBER",
-    "formula": "SUM(billed_charge_local_micro_USD)/SUM(results)",
+    "formula": "SUM(billed_charge_local_micro)/SUM(results)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",

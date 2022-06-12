@@ -8,7 +8,7 @@ import {ShopifyAccount} from '../shopify/shopify.oauth';
 import {AmazonAdsAccount, AmazonAdsOAuthProvider} from './amazon.oauth';
 import {amazonMWSMarketplaces} from '../amazonmws/amazonmws.config';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {BadRequestError, ServerError} from '../../utils/errors/errors';
+import {BadRequestError, ServerError, TryAgainSoonError} from '../../utils/errors/errors';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import fetch from 'node-fetch';
 import {amazonAdsAsinsReportMetrics, amazonAdsMetrics, amazonAdsRegions, amazonAdsReportAdditionalMetrics, amazonAdsSBVideoMetrics} from './amazon.config';
@@ -208,11 +208,21 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   }
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
-    const req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}v2/reports/${reportInfo}`, 'GET', {
-      'Amazon-Advertising-API-ClientId': account.token.clientId,
-      'Amazon-Advertising-API-Scope': config.profile_id,
-      'Authorization': 'Bearer ' + account.token.access_token
-    });
+    let req;
+    try {
+      req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}v2/reports/${reportInfo}`, 'GET', {
+        'Amazon-Advertising-API-ClientId': account.token.clientId,
+        'Amazon-Advertising-API-Scope': config.profile_id,
+        'Authorization': 'Bearer ' + account.token.access_token
+      });
+    } catch (e) {
+      if (e instanceof TryAgainSoonError) {
+        return false;
+      }
+
+      throw e;
+    }
+
     const reportStatus = req.data;
 
     console.log('reportStatus', reportStatus);

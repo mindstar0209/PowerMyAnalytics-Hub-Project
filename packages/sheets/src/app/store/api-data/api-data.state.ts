@@ -91,7 +91,7 @@ export class APIDataState {
       .sort((a, b) => a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1);
       // .sort((a, b) => connectorSort.indexOf(a.type) < connectorSort.indexOf(b.type) ? -1 : 1); // Explicit sort order
 
-    // console.log('Connectors all:', connectorsAll);
+    // console.log('Connectors all:', connectors);
     // console.log('Connectors filtered:', connectors.map(c => { return {provider: c.provider, type: c.type}} ));
     patchState({connectors});
   }

@@ -186,8 +186,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         exceptionMessage = e.message;
         console.log('Request exception:', exceptionMessage, resCode, text);
 
-        if ((!resCode || resCode === 408) && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
-          // The synchronous report request timed out so use async method
+        if ((!resCode || resCode === 408 || resCode === 504) && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
+          // The synchronous report request timed out so use async method. A 504 timeout can be caused by Angular service worker
           url += '&async';
           requestStart = Date.now();
           tries = 0;
@@ -212,7 +212,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         } else {
           errorMessage = errorAuth;
         }
-      } else if (resCode === 408 || (resCode === 202 && asyncTimeout)) {
+      } else if (resCode === 408 || resCode === 504 || (resCode === 202 && asyncTimeout)) {
         errorMessage = errorServerTimout;
       } else if (resCode === 502 || text.indexOf('could not handle the request') > -1) {
         errorMessage = errorServerUnable;

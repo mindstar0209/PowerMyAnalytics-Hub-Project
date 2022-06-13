@@ -72,6 +72,8 @@ const lineItemsJoin = {
 
 export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, TwitterAdsOAuthProvider, TwitterAdsReportDataConfig> {
   configMainKey = 'account_id';
+  wwwConnectorId = 'twitter-ads';
+
   isCurrencySupported = true;
 
   dateRangeSensitive = {

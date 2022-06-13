@@ -30,10 +30,12 @@ import {APIDataModel, ReportModel, SubTitlesModel} from '@sheets';
 import {GetConnectorsAction, GetOrganizationsAction} from '@sheets';
 import {ClearReportAction, ClearSubTitlesAction, ClearDataAction} from '@sheets';
 import {SetActiveTab, SetConnectorAction, SetOrganizationAction, SetAccountAction, SetDateRangeAction, SetConfigAction, SetFieldsAction, SetFiltersAction, SetOptionsAction} from '@sheets';
-import { ExportsStateModel } from '@core/store/exports/exports.state';
-import { ExportModel } from '@pma/shared/types/exports';
-import { UpdateExportReportsDeleted, UpdateExportStatus } from '@core/store/exports/exports.actions';
-import { omit } from 'lodash';
+import {ExportsStateModel} from '@core/store/exports/exports.state';
+import {ExportModel} from '@pma/shared/types/exports';
+import {UpdateExportReportsDeleted} from '@core/store/exports/exports.actions';
+import {omit} from 'lodash';
+import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
+
 import 'ag-grid-enterprise';
 
 type PageState = 'reportList' | 'reportGroups' | 'reportSummary' | 'reportEdit';
@@ -120,7 +122,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   filterGroupId = '';
 
   filterConnectorType = '';
-  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
 
   filterUser = 'organization';
@@ -380,7 +381,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       map(state => state.collection),
       tap((connectors: ConnectorModel[]) => {
         this.connectorsFiltered = connectors
-          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
           .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
       }),
       takeUntil(this.ngUnsubscribe)

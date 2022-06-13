@@ -85,7 +85,7 @@ export class APIDataState {
     }
 
     // Omit unsupported Google connectors and sort connectors by popularity
-    const connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube', 'google_analytics4'];
+    const connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_analytics4', 'google_searchconsole', 'google_youtube'];
     const connectors = connectorsAll
       .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
       .sort((a, b) => a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1);

@@ -15,6 +15,7 @@ import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
@@ -67,7 +68,6 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   // Filter options
-  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
   languages: string[] = [];
   tables: any[] = [];
@@ -157,7 +157,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       tap((connectors: ConnectorModel[]) => {
         // console.log('Connectors:', connectors);
         this.connectorsFiltered = connectors
-          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
           .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
       }),
       takeUntil(this.ngUnsubscribe)

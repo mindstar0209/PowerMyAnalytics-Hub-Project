@@ -393,7 +393,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
             text: t.full_text,
             link: `https://twitter.com/${account.id}/status/${t.id_str}`,
             name: t.name // https://twittercommunity.com/t/ads-api-tweets-returned-with-missing-ad-name-tweet-name/168944
-          }
+          };
         });
 
         // add the tweet dimensions to promoted tweet

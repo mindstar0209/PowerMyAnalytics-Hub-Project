@@ -14,12 +14,13 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {ServerError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
-// 'account_analytics', 'campaign_analytics' deprecated, see old code in pma-auth project
+// 'account_analytics' is deprecated, see old code in pma-auth project
 export type TwitterAdsType =
   'campaigns'
   | 'line_items'
   | 'promoted_tweets'
   | 'funding_instruments'
+  | 'analytics_campaigns'
   | 'analytics'
   | 'analytics_platforms'
   | 'analytics_age'
@@ -32,7 +33,7 @@ export type TwitterAdsType =
   | 'analytics_regions';
 
 const TwitterAdsDimensionsTypes: TwitterAdsType[] = ['campaigns', 'line_items', 'promoted_tweets', 'funding_instruments'];
-const TwitterAdsAnalyticsTypes: TwitterAdsType[] = ['analytics', 'analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding', 'analytics_regions'];
+const TwitterAdsAnalyticsTypes: TwitterAdsType[] = ['analytics_campaigns', 'analytics', 'analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding', 'analytics_regions'];
 
 export interface TwitterAdsReportDataConfig extends ReportDataConfig {
   type: TwitterAdsType;
@@ -72,6 +73,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   configMainKey = 'account_id';
 
   dateRangeSensitive = {
+    analytics_campaigns: 89,
     analytics: 89, // 90 days is allowed for non-segmented queries. For segmented queries, the maximum time range is 45 days.
     analytics_promoted_tweet: 89,
     analytics_creative: 89,
@@ -89,9 +91,12 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   // dontFetch = new Set(['analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'analytics_regions']);
   dateRangeInvariant = new Set<TwitterAdsType>(TwitterAdsDimensionsTypes);
 
-  tablesPriority = ['analytics', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding', 'campaigns', 'line_items', 'promoted_tweets'];
+  tablesPriority = ['analytics_campaigns', 'analytics', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding', 'campaigns', 'line_items', 'promoted_tweets'];
 
   tablesJoin = {
+    analytics_campaigns: {
+      campaigns: campaignsJoin
+    },
     analytics: {
       line_items: lineItemsJoin
     },
@@ -312,6 +317,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     // Dimensions reports
     switch (config.type) {
       case 'campaigns':
+        // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/campaigns
         req = await this.provider.request(`accounts/${config.account_id}/campaigns`, account.token, 'get', {count: 1000, ...config.page});
         res = req.data;
 
@@ -332,6 +338,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
 
         return new DataResponse(report, req.extras);
       case 'line_items':
+        // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/line-items
         req = await this.provider.request(`accounts/${config.account_id}/line_items`, account.token, 'get', {count: 1000, ...config.page});
         res = req.data;
 
@@ -353,8 +360,9 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
 
         return new DataResponse(report, req.extras);
       case 'promoted_tweets':
+        // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/promoted-tweets
         req = await this.provider.request(`accounts/${config.account_id}/promoted_tweets`, account.token, 'get', {
-          count: 100, // count must be 100 because of te next request of getting the actual tweets
+          count: 1000,
           ...config.page
         });
         res = req.data;
@@ -366,27 +374,34 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
           return datum;
         });
 
-        // get tweets
-        const tweetsReq = await this.provider.request('statuses/lookup', account.token, 'regularAPI', {
-          id: report.map(t => t.tweet_id).join(','),
+        // get tweets - https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
+        const tweetsReq = await this.provider.request(`accounts/${config.account_id}/tweets`, account.token, 'get', {
+          tweet_ids: report.map(t => t.tweet_id).join(','),
+          tweet_type: 'PUBLISHED',
+          count: 1000,
           trim_user: true,
-          include_entities: false,
+          timeline_type: 'ALL',
         });
         const tweetsRes = tweetsReq.data;
 
-        // map tweet_id -> tweet.text
+        // map tweet_id -> tweet dimensions
         const tweets: Dictionary = {};
         tweetsRes.forEach((t: any) => {
-          tweets[t.id_str] = t.text;
+          tweets[t.id_str] = {
+            text: t.full_text,
+            link: `https://twitter.com/${account.id}/status/${t.id_str}`,
+            name: t.name // https://twittercommunity.com/t/ads-api-tweets-returned-with-missing-ad-name-tweet-name/168944
+          }
         });
 
-        // add tweet text to promoted tweet dimensions
+        // add the tweet dimensions to promoted tweet
         report.forEach((datum: any) => {
-          datum.text = tweets[datum.tweet_id];
+          datum.tweet = tweets[datum.tweet_id];
         });
 
         return new DataResponse(report, req.extras);
       case 'funding_instruments':
+        // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/funding-instruments
         req = await this.provider.request(`accounts/${config.account_id}/funding_instruments`, account.token, 'get', {count: 1000, ...config.page});
         res = req.data;
 
@@ -425,7 +440,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
       }
 
       // query only the metrics groups that have metrics in config fields
-      metricsGroups = metricsGroups.filter(group => subsetFields(TwitterAdsMetricGroups[group],config.fields).length);
+      metricsGroups = metricsGroups.filter(group => subsetFields(TwitterAdsMetricGroups[group], config.fields).length);
     }
 
     // for report by regions, default US
@@ -442,8 +457,9 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     const entity = (TwitterAdsReportType[config.type] as any).toUpperCase();
 
     // get active entities - in date range of 90, controlled by dateSensitivity
+    // https://developer.twitter.com/en/docs/twitter-ads-api/analytics/api-reference/active-entities
     const entities = await this.provider.request(`stats/accounts/${config.account_id}/active_entities`, account.token, 'get', {
-      entity: entity,
+      entity,
       start_time: toShortISO(dateRange.start) + 'T00:00:00Z',
       end_time: toShortISO(dateRange.end) + 'T00:00:00Z'
     });
@@ -459,6 +475,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
 
     // allow 20 entities per report
     await Promise.all(chunkArray(entitiesByPlacement, 20).map(async reportEntitiesChunk => {
+      // https://developer.twitter.com/en/docs/twitter-ads-api/analytics/api-reference/asynchronous
       const jobReq: any = await this.provider.request(`stats/jobs/accounts/${config.account_id}`, account.token, 'post', {
         entity: entity, // TODO explore reporting ORGANIC_TWEET
         entity_ids: reportEntitiesChunk.join(','),

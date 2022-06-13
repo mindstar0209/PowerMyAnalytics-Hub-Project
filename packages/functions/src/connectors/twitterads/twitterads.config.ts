@@ -7,7 +7,7 @@ export interface TwitterAdsAuthenticationConfig extends GrantAuthenticationConfi
   reqPath: string;
 }
 
-// https://developer.twitter.com/en/apps/15885211
+// https://developer.twitter.com/en/portal/apps/15886780/settings
 export const twitteradsAuthenticationConfig: TwitterAdsAuthenticationConfig = {
   clientId: '2zB1TzZ1ZIXhq2r7egSglM9nZ',
   clientSecret: 'yK7EHt3e6A24c6i8uoVl4ek97Ks0G31JjNgUJN70gKTPY4KkKI',
@@ -19,6 +19,7 @@ export const twitteradsAuthenticationConfig: TwitterAdsAuthenticationConfig = {
 };
 
 export const TwitterAdsReportType: TypedDictionary<TwitterAdsType, string> = {
+  analytics_campaigns: 'campaign',
   analytics: 'line_item',
   analytics_platforms: 'line_item',
   analytics_age: 'line_item',

@@ -14,6 +14,8 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {ServerError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
+// TODO add cost per and rate formulas
+
 // 'account_analytics' is deprecated, see old code in pma-auth project
 export type TwitterAdsType =
   'campaigns'

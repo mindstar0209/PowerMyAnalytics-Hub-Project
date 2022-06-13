@@ -66,5 +66,29 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "cpm",
+    "tables": [
+      "analytics_campaigns",
+      "analytics",
+      "analytics_platforms",
+      "analytics_age",
+      "analytics_gender",
+      "analytics_languages",
+      "analytics_locations",
+      "analytics_promoted_tweet",
+      "analytics_funding",
+      "analytics_regions"
+    ],
+    "label": "Cost per 1k impressions",
+    "description": "Total spend divided by the number (in thousands) of impressions.",
+    "dataType": "NUMBER",
+    "formula": "1000 * SUM(billed_charge_local_micro)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
   }
 ]

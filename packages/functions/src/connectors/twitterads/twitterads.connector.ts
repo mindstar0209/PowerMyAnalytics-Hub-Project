@@ -13,7 +13,7 @@ import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {ServerError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import * as express from "express";
+import * as express from 'express';
 
 // 'account_analytics' is deprecated, see old code in pma-auth project
 export type TwitterAdsType =

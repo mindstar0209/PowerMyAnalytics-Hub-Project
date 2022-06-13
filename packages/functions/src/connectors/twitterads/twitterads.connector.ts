@@ -3,9 +3,9 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {TwitterAdsAccount, TwitterAdsOAuthProvider} from './twitterads.oauth';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {accountsService} from '../../services';
-import {TwitterAdsMetricGroups, TwitterAdsMicroCurrencyFields, TwitterAdsReportBreakdown, TwitterAdsReportType} from './twitterads.config';
+import {TwitterAdsFormulaFields, TwitterAdsMetricGroups, TwitterAdsMicroCurrencyFields, TwitterAdsReportBreakdown, TwitterAdsReportType} from './twitterads.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
@@ -13,8 +13,7 @@ import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {ServerError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-
-// TODO add cost per and rate formulas
+import * as express from "express";
 
 // 'account_analytics' is deprecated, see old code in pma-auth project
 export type TwitterAdsType =
@@ -73,6 +72,7 @@ const lineItemsJoin = {
 
 export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, TwitterAdsOAuthProvider, TwitterAdsReportDataConfig> {
   configMainKey = 'account_id';
+  isCurrencySupported = true;
 
   dateRangeSensitive = {
     analytics_campaigns: 89,
@@ -148,6 +148,61 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   constructor() {
     super('twitterads', new TwitterAdsOAuthProvider());
     this.init();
+  }
+
+  async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    // Create a dictionary
+    const schemaDict: Dictionary<SchemaItem> = {};
+    schema.forEach(item => schemaDict[item.name] = item);
+
+    const addCostPerItem = (item: SchemaItem) => {
+      const name = `cost_per_${item.name}`;
+      schemaDict[name] = {
+        name,
+        tables: item.tables,
+        label: 'Cost per ' + item.label,
+        description: 'Cost per ' + item.description,
+        dataType: 'NUMBER',
+        formula: `SUM(billed_charge_local_micro)/SUM(${item.name})`,
+        dependencies: item.dependencies,
+        semantics: {
+          conceptType: 'METRIC',
+          semanticGroup: 'CURRENCY',
+          semanticType: 'CURRENCY_USD'
+        }
+      };
+    };
+
+    const addRateItem = (item: SchemaItem) => {
+      const name = `${item.name}_rate`;
+      schemaDict[name] = {
+        name,
+        tables: item.tables,
+        label: item.label + ' Rate',
+        description: item.description + ' Rate',
+        dataType: 'NUMBER',
+        formula: `SUM(${item.name})/SUM(impressions)`,
+        dependencies: item.dependencies,
+        semantics: {
+          conceptType: 'METRIC',
+          semanticGroup: 'NUMERIC',
+          semanticType: 'PERCENT'
+        }
+      };
+    };
+
+    // Add "cost per"/"rate" formulas
+    TwitterAdsFormulaFields.forEach(name => {
+      addCostPerItem(schemaDict[name]);
+      addRateItem(schemaDict[name]);
+    });
+
+    const newSchema = Object.values(schemaDict);
+    this.fixSchemaCurrency(newSchema, req);
+
+    return newSchema;
   }
 
   async accounts(token: Token): Promise<TwitterAdsSubAccount[]> {

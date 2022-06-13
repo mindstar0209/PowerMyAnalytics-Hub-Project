@@ -55,3 +55,5 @@ export const TwitterAdsMetricGroups: Dictionary<string[]> = {
   WEB_CONVERSION: ['conversion_purchases', 'conversion_sign_ups', 'conversion_site_visits', 'conversion_downloads', 'conversion_custom'],
   MOBILE_CONVERSION: ['mobile_conversion_spent_credits','mobile_conversion_installs','mobile_conversion_content_views','mobile_conversion_add_to_wishlists','mobile_conversion_checkouts_initiated','mobile_conversion_reservations','mobile_conversion_tutorials_completed','mobile_conversion_achievements_unlocked','mobile_conversion_searches','mobile_conversion_add_to_carts','mobile_conversion_payment_info_additions','mobile_conversion_re_engages','mobile_conversion_shares','mobile_conversion_rates','mobile_conversion_logins','mobile_conversion_updates','mobile_conversion_levels_achieved','mobile_conversion_invites','mobile_conversion_key_page_views','mobile_conversion_downloads','mobile_conversion_purchases','mobile_conversion_sign_ups','mobile_conversion_site_visits']
 };
+
+export const TwitterAdsFormulaFields: string[] = ['engagements', 'follows', 'clicks', 'app_clicks', 'url_clicks'];

@@ -12,13 +12,59 @@
       "analytics_funding",
       "analytics_regions"
     ],
-    "label": "Key Results",
-    "description": "Results is calculated depending on the objective",
+    "label": "Results",
+    "description": "The number of actions that fulfill your campaign objective, e.g. views in a promoted video views campaign.",
     "dataType": "NUMBER",
-    "formula": "CASE  WHEN objective = \"FOLLOWERS\" THEN follows WHEN objective = \"WEBSITE_CLICKS\" THEN clicks  WHEN objective = \"WEBSITE_CONVERSIONS\" THEN clicks WHEN objective = \"TWEET_ENGAGEMENTS\" THEN engagements WHEN objective = \"APP_INSTALLS\" THEN 0 WHEN objective = \"APP_ENGAGEMENTS\" THEN 0 WHEN objective = \"LEAD_GENERATION\" THEN 0 WHEN objective = \"VIDEO_VIEWS\" THEN 0 WHEN objective = \"VIDEO_VIEWS_PREROLL\" THEN 0 ELSE 0 END",
+    "formula": "CASE  WHEN objective = \"FOLLOWERS\" THEN follows WHEN objective = \"WEBSITE_CLICKS\" THEN clicks  WHEN objective = \"ENGAGEMENTS\" THEN engagements WHEN objective = \"APP_INSTALLS\" THEN 0 WHEN objective = \"APP_ENGAGEMENTS\" THEN 0 WHEN objective = \"REACH\" THEN 0 WHEN objective = \"VIDEO_VIEWS\" THEN 0 WHEN objective = \"PREROLL_VIEWS\" THEN 0 ELSE 0 END",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC"
+    }
+  },
+  {
+    "name": "cost_per_result",
+    "tables": [
+      "analytics",
+      "analytics_platforms",
+      "analytics_age",
+      "analytics_gender",
+      "analytics_languages",
+      "analytics_locations",
+      "analytics_promoted_tweet",
+      "analytics_funding",
+      "analytics_regions"
+    ],
+    "label": "Cost per Result",
+    "description": "Total spend divided by the number of results, including earned.",
+    "dataType": "NUMBER",
+    "formula": "SUM(billed_charge_local_micro)/SUM(results)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "results_rate",
+    "tables": [
+      "analytics",
+      "analytics_platforms",
+      "analytics_age",
+      "analytics_gender",
+      "analytics_languages",
+      "analytics_locations",
+      "analytics_promoted_tweet",
+      "analytics_funding",
+      "analytics_regions"
+    ],
+    "label": "Results Rate",
+    "description": "Most objectives: the number of results you received divided by impressions. In-stream video only: the number of results you received divided by video starts.",
+    "formula": "SUM(results)/SUM(impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
     }
   }
 ]

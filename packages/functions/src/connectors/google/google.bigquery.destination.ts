@@ -73,6 +73,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
   async tableGet(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<any> {
     if (this.useRestAPI) {
+      // This method can return information about an existing table even though it is not yet available for streaming inserts
       try {
         const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null);
         return {'metadata': result, 'exists': true};
@@ -145,14 +146,15 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const errors = [];
     
     if (this.useRestAPI) {
-      console.log('Table insert data:', projectId, datasetId, tableId);
+      console.log('Table insert data:', projectId, datasetId, tableId, body.rows.length);
       const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/insertAll`, account.token, body, 'POST');
       // console.log('Table insert data result:', result);
 
       if (result.insertErrors && result.insertErrors.length > 0 && result.insertErrors[0].errors.length > 0) {
         // Log first insert error
         const error = result.insertErrors[0].errors[0].message;
-        errors.push('Insert error:' + error);
+        errors.push('Insert error: ' + error);
+        console.log('Insert error:', error, result.insertErrors[0].errors);
       }
     } else {
       const bigquery = new BigQuery({
@@ -315,7 +317,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // Ensure dates have a hypenated format for BigQuery
     if (data.length > 0) {
       schema.forEach((field: any) => {
-        const dataType = this.getFieldTypeBigQuery(field.dataType, field.semantics);
+        const dataType = this.getFieldTypeBigQuery(field, data, false);
+        
         if (dataType === 'DATETIME') {
           if (data[0][field.name] && data[0][field.name].length === 8) {
             data.forEach(row => {
@@ -358,7 +361,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     return nameBq.replace(/[_]+/g, '_');
   }
 
-  getFieldTypeBigQuery(dataType: string, semantics: any) {
+  getFieldTypeBigQuery(field: any, data: any[], isCheckDecimal = true) {
     // Get appropriate BigQuery data type:
     // 
     // INT64       Numeric values without fractional components
@@ -375,20 +378,35 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
     let typeBq = 'STRING';
 
-    if (dataType === 'BOOLEAN') {
+    if (field.dataType === 'BOOLEAN') {
       typeBq = 'BOOL';
-    } else if (semantics && semantics.semanticGroup === 'DATETIME') {
+    } else if (field.semantics && field.semantics.semanticGroup === 'DATETIME') {
       typeBq = 'DATETIME';
-    } else if (semantics && semantics.semanticGroup === 'CURRENCY') {
+    } else if (field.semantics && field.semantics.semanticGroup === 'CURRENCY') {
       typeBq = 'NUMERIC';
-    } else if (semantics && semantics.semanticGroup === 'NUMERIC') {
-      // Inspect formula to decide if the field is integer or decimal
+    } else if (field.semantics && field.semantics.semanticGroup === 'NUMERIC') {
+      // Decide if the field is integer or numeric
       typeBq = 'INT64';
 
-      if (semantics.semanticGroup === 'PERCENT') {
+      if (field.semantics.semanticGroup === 'PERCENT') {
         typeBq = 'NUMERIC';
-      } else if (semantics.semanticGroup === 'NUMBER' && semantics.formula && semantics.formula.indexOf('/') > -1) { // Formula uses division
+      } else if (field.semantics.semanticGroup === 'NUMBER' && field.semantics.formula && field.semantics.formula.indexOf('/') > -1) { // Formula uses division
         typeBq = 'NUMERIC';
+      } else if (isCheckDecimal) {
+        // Inspect data to determine if the field has decimal values
+        let isDecimal = false;
+        for (let i = 0; i < data.length; i++) {
+          if (data[i][field.name] !== null && !Number.isInteger(data[i][field.name])) {
+            isDecimal = true;
+            break;
+          }
+        }
+
+        if (isDecimal) {
+          typeBq = 'NUMERIC';
+        }
+
+        console.log('BQ field is INT64 or NUMERIC:', field.name, typeBq); // data.slice(0,40).map(d => d[field.name]));
       }
     }
 
@@ -396,13 +414,13 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     return typeBq;
   }
 
-  buildTableSchema(reportSchema: any[]): any {
+  buildTableSchema(reportSchema: any[], tableData: any[]): any {
     const fieldsBigQuery: any[] = [];
 
     reportSchema.forEach((field: any) => {
       fieldsBigQuery.push({
         'name': field.name,
-        'type': this.getFieldTypeBigQuery(field.dataType, field.semantics),
+        'type': this.getFieldTypeBigQuery(field, tableData, true),
         'description': field.description,
         'mode': 'NULLABLE'
       });
@@ -424,12 +442,12 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     });
   }
 
-  async exportReportData(account: GoogleAccount, projectId: string, datasetId: string, tablesData: Dictionary<any>, reportSchema: any[], existingTables: any[]): Promise<any>{
+  async exportReportData(account: GoogleAccount, projectId: string, datasetId: string, tablesData: Dictionary<any>, reportSchema: any[], bqSchema: any, existingTables: any[]): Promise<any>{
     let error;
     let tableIdFull = '';
 
     try {
-      // First create tables
+      // Create tables
       for (const tableName of Object.keys(tablesData)) {
         // Delete table if it exists
         tableIdFull = projectId + ':' + datasetId + '.' + tableName;
@@ -438,13 +456,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           await this.tableDelete(projectId, datasetId, tableName, account);
         }
 
-        // Define table schema
-        const schema = this.buildTableSchema(reportSchema);
-        // console.log('Define table schema:', schema);
-
         // Create table
         const tableDefinition = {
-          schema,
+          schema: bqSchema,
           'kind': 'bigquery#table',
           'friendlyName': tableName,
           'description': tableName,
@@ -460,9 +474,11 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // Insert data into tables after they actually exist, or else BigQuery complains that the table doesn't exist
       // https://github.com/googleapis/google-cloud-go/issues/975
       // https://cloud.google.com/bigquery/docs/error-messages#metadata-errors-for-streaming-inserts
-      const waitDurationSecondsMax = 120;
-      const waitDurationSeconds = 5;
-      await wait(90 * 1000); // Initial wait
+      const waitDurationSecondsInitial = 120;
+      const waitDurationSecondsMax = 240;
+      const waitDurationSeconds = 10;
+      console.log('Wait after table creation:', waitDurationSecondsInitial);
+      await wait(waitDurationSecondsInitial * 1000);
 
       for (const [tableName, tableData] of Object.entries(tablesData)) {
         tableIdFull = projectId + ':' + datasetId + '.' + tableName;
@@ -474,9 +490,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         console.log('Table insert data begin:', tableIdFull);
 
         while (waitDuration < waitDurationSecondsMax) {
-          console.log('Table existence check:', projectId, datasetId, tableName);
+          // console.log('Table existence check:', projectId, datasetId, tableName);
           const results = await this.tableGet(projectId, datasetId, tableName, account);
-          console.log('Table exists:', results.exists, waitDuration); // results.metadata
+          // console.log('Table exists:', results.exists, waitDuration); // results.metadata
 
           tableExists = results.exists;
           if (tableExists) {
@@ -503,11 +519,37 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           'ignoreUnknownValues': false,
           'rows': rowsBigQuery
         };
-        await this.tableInsertData(projectId, datasetId, tableName, tableInsert, account);
+
+        // Insert data into table
+        const retriesMax = 4;
+        let retries = 0;
+        let waitSeconds = 5;
+        let isSuccessfulInsert = false;
+
+        while (!isSuccessfulInsert && retries <= retriesMax) {
+          const insertErrors = await this.tableInsertData(projectId, datasetId, tableName, tableInsert, account);
+
+          if (insertErrors.length === 0) {
+            isSuccessfulInsert = true;
+          } else {
+            // Retry when BigQuery erroneously says the table is "not found"
+            const firstError = insertErrors[0];
+
+            if (firstError.indexOf('not found') > 0 && retries < retriesMax) {
+              retries++;
+              waitSeconds *= 2;
+              console.log('Retry table insert after delay:', retries, waitSeconds);
+              await wait(waitSeconds * 1000);
+            } else {
+              throw new Error(firstError);
+            }
+          }
+        }
       }
     } catch(e) {
       // Log error with table ID
       error = `table '${tableIdFull}' ` + e.message;
+      console.log('Export exception:', e);
     }
 
     return error;
@@ -553,8 +595,12 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           // Define export tables
           const tables: Dictionary<any> = this.chunkDataIntoTables(json.schema, json.data, reportData.report, exportData.destinationConfig.table);
 
+          // Define table schema for all export tables for the current report
+          const bqSchema = this.buildTableSchema(json.schema, json.data);
+          console.log('BQ table schema:', bqSchema);
+
           // Export data into tables, returning a single error for the set of tables
-          const error = await this.exportReportData(account, projectId, datasetId, tables, json.schema, existingTables);
+          const error = await this.exportReportData(account, projectId, datasetId, tables, json.schema, bqSchema, existingTables);
           if (error) {
             return errorPrefix + error;
           } else {

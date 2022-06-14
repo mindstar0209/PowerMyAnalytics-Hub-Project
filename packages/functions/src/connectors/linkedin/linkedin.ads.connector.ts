@@ -298,7 +298,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           {
             ...urn,
             name: `${k}_id`,
-            requestColumn: `${k}_id`,
             label: urn.label.replace('URN','ID'),
             formula: `REGEXP_EXTRACT(${k}_urn, '${v}(.*)')`
           }

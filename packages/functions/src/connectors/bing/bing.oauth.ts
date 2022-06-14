@@ -4,7 +4,7 @@ import {BingAuthenticationConfig, bingAuthenticationConfig, bingRequestOptions} 
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {BingSubAccount} from './bing.connector';
-import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface BingAccount extends ProviderAccountDocument {
   activeAccounts?: BingSubAccount[];
@@ -58,7 +58,7 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
     const account = await this.accountRequest(token.access_token);
     console.info('Bing account', account);
 
-    let additionalInfo: Dictionary = {};
+    const additionalInfo: Dictionary = {};
     let name = account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName;
     if (account.CustomerId) { // try get company name as account name
       name = `${await this.companyNameRequest(token.access_token, account.CustomerId)} - ${name}`;

@@ -213,7 +213,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
-    let body: Dictionary = {};
+    const body: Dictionary = {};
     if (account.CustomerId) { // must send optional parameter because of #2778
       body.CustomerId = account.CustomerId;
     }

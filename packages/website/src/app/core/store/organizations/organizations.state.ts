@@ -193,8 +193,10 @@ export class OrganizationsState implements NgxsOnInit {
             organizationId = user.settings.defaultOrganization;
           }
 
-          // console.log('Select organization in StreamOrganizations:', organizationId);
-          dispatch(new SelectOrganization(organizationId));
+          if (organizationId) {
+            // console.log('Select organization in StreamOrganizations:', organizationId);
+            dispatch(new SelectOrganization(organizationId));
+          }
         }
       }),
       catchError(e => dispatch(new DisplayError(e)))

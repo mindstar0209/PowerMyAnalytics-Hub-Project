@@ -72,14 +72,21 @@ export class UsageHistoryChartComponent extends BaseComponent implements OnInit 
       const tooltipString = 'Job created on ' + dateCreated + '\n' + toShortISO(d.start) + ' to ' + toShortISO(d.end);
 
       const isFinished = d.finishDate || new Date(d.date) < cutoffDate;
-      if (!isFinished) {
-        // console.log(isFinished, d.date, new Date(d.date));
+      const isFailed = isFinished && d.status === 'failed';
+
+      let color = 'gray';
+      if (isFinished) {
+        if (isFailed) {
+          color = 'red';
+        } else {
+          color = 'green';
+        }
       }
 
       return {
         ...d,
         style: {
-          backgroundColor: isFinished ? 'green' : 'orange',
+          backgroundColor: color,
           height: `${h}px`,
           top: `${daysAgoY * h}px`,
           width: `${width}px`,

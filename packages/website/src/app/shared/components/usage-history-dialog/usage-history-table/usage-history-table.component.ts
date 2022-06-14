@@ -14,6 +14,7 @@ interface BackfillJobGroup extends BackfillJobItem {
   jobsCountFinishedWithError: number;
   jobTypesFinished: string;
   jobTypesNotFinished: string;
+  jobTypesFailed: string;
 }
 
 @Component({
@@ -46,17 +47,27 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
       const startMin = jobs.reduce((min, j) => j.start < min ? j.start : min, jobs[0].start);
       const endMax = jobs.reduce((max, j) => j.start > max ? j.end : max, jobs[0].end);
 
+      let status = 'notFinished';
+      if (jobsFinished.length === jobs.length) {
+        // All jobs in the group completed, but some may have failed
+        if (jobsFinishedWithError.length > 0) {
+          status = 'finishedWithErrors';
+        } else {
+          status = 'finished';
+        }
+      }
       this.dataGroupedByDate.push({
         date,
         start: toShortISO(startMin),
         end: toShortISO(endMax),
         finishDate: jobLastFinished ? jobLastFinished.finishDate : null,
-        status: jobsFinished.length === jobs.length ? 'finished' : 'notFinished',
+        status,
         jobsCount: jobs.length,
         jobsCountFinished: jobsFinished.length,
         jobsCountFinishedWithError: jobsFinishedWithError.length,
-        jobTypesFinished: 'Tables finished: ' + jobsFinished.map(j => readableName(j.subType)).join(', '),
-        jobTypesNotFinished: jobsNotFinished.length === 0 ? '' : 'Tables not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', ')
+        jobTypesFinished: 'Finished: ' + jobsFinished.map(j => readableName(j.subType)).join(', '),
+        jobTypesNotFinished: jobsNotFinished.length === 0 ? '' : 'Not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', '),
+        jobTypesFailed: 'Failed (' + jobsFinishedWithError.length.toString() + '): ' + jobsFinishedWithError.map(j => readableName(j.subType)).join(', '),
       } as BackfillJobGroup);
 
       this.dataSource = new MatTableDataSource(this.dataGroupedByDate);

@@ -61,7 +61,7 @@ export class UsageHistoryGapsComponent extends BaseComponent implements OnInit {
     const cutoffDate = new Date('2021-03-13');
 
     this.displayData = this.data
-      .filter(d => d.finishDate || new Date(d.date) < cutoffDate)
+      .filter(d => (d.finishDate || new Date(d.date) < cutoffDate) && d.status !== 'failed')
       .map(d => {
         const typeIndex = this.availableTypes.indexOf(d.subType);
         const daysAgoX = (Date.now() - new Date(d.end).getTime()) / dayTime;

@@ -480,6 +480,7 @@ export class ConnectorSchema {
     const newMetadata: Dictionary<{ label: string, description: string, isHidden: boolean, isAdvanced: boolean }> = {};
     columns.forEach((c: any) => {
       newMetadata[c.name] = {
+        ...metadata[c.name],
         label: c.label,
         description: c.description || '',
         isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,

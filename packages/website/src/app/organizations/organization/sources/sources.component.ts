@@ -20,6 +20,7 @@ import {ConnectorModel} from '../../../../../../shared/types/connector/connector
 import {ActivatedRoute, Router} from '@angular/router';
 import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
 import {SetAccountTimezone} from '@core/store/organizations/organizations.actions';
+import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 
 const moment = require('moment-timezone');
 
@@ -67,7 +68,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     {name: 'Disconnected', value: 'disconnected'}
   ];
 
-  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
   connectorsProvider = {};
 
@@ -172,7 +172,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       tap((connectors: ConnectorModel[]) => {
         // Get active connectors sorted alphabetically
         this.connectorsFiltered = connectors
-          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
           .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
 
         connectors.forEach(c => {

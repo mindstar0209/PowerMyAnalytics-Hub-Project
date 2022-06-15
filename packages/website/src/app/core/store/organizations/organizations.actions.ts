@@ -120,6 +120,20 @@ export class GetCustomerTransaction {
   }
 }
 
+export class ListSubscriptionActivities {
+  static readonly type = '[Organizations] List Subscription Zoho Activities';
+
+  constructor(public organizationId: string) {
+  }
+}
+
+export class ListSubscriptionZohoRequests {
+  static readonly type = '[Organizations] List Subscription Zoho Requests';
+
+  constructor(public organizationId: string) {
+  }
+}
+
 export class ModifyAddonQuantity {
   static readonly type = '[Organizations] Modify Addon Quantity';
 

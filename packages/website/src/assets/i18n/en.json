@@ -937,6 +937,7 @@
   "organizations.organization.billing.nav.plans": "My Plan",
   "organizations.organization.billing.nav.explain": "Explain My Bill",
   "organizations.organization.billing.nav.invoices": "Invoices",
+  "organizations.organization.billing.nav.activities": "History",
   "organizations.organization.billing.details.title": "Billing Information",
   "organizations.organization.billing.details.titlePayment": "Details",
   "organizations.organization.billing.details.titleAddress": "Billing Address",
@@ -1045,6 +1046,14 @@
   "organizations.organization.billing.invoices.columnTransactionStatus": "Transaction Status",
   "organizations.organization.billing.invoices.columnTransactionTotal": "Total",
   "organizations.organization.billing.invoices.columnTransactionActions": "Actions",
+
+  "organizations.organization.billing.activities.title": "Subscription History",
+  "organizations.organization.billing.activities.noActivities": "No activities found.",
+  "organizations.organization.billing.activities.description": "Recent billing acitivities for your subscription",
+  "organizations.organization.billing.activities.columnDate": "Date",
+  "organizations.organization.billing.activities.columnSource": "Source",
+  "organizations.organization.billing.activities.columnDescription": "Action",
+  "organizations.organization.billing.activities.columnContext": "Context",
 
   "organizations.organization.exports.nav.title": "Exports",
   "organizations.organization.exports.nav.reports": "Reports",

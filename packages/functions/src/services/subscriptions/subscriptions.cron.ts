@@ -72,7 +72,7 @@ async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocum
 
   // Update Zoho
   console.log('Subscription addon updates to make (billing mismatch):', toUpdate.length);
-  await updateAddonsZoho(toUpdate, false);
+  await updateAddonsZoho(toUpdate, false, 'Automated - Billing mismatch');
 }
 
 export async function handleProrating(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
@@ -121,7 +121,7 @@ export async function handleProrating(organizations: FirebaseFirestore.QueryDocu
 
   // Update Zoho, forcing immediate update
   console.log('Subscription addon updates to make (prorating yearly):', toUpdate.length);
-  await updateAddonsZoho(toUpdate, true);
+  await updateAddonsZoho(toUpdate, true, 'Automated - Prorate yearly subscription by making monthly update to addons');
 }
 
 export async function handleBillingWarning(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
@@ -240,10 +240,10 @@ export async function handleSubscriptionsWithoutPayment(organizations: FirebaseF
   await updateForMissingPaymentMethod(toUpdate);
 }
 
-async function updateAddonsZoho(updates: [FirebaseFirestore.QueryDocumentSnapshot, any[]][], forceImmediateUpdate = false) {
+async function updateAddonsZoho(updates: [FirebaseFirestore.QueryDocumentSnapshot, any[]][], forceImmediateUpdate = false, updateSource = '') {
   // Update Zoho, max 100 API calls per minute
   for (const orgUpdates of chunkArray(updates, 10)) {
-    await Promise.all(orgUpdates.map(([orgSnapshot, addons]) => subscriptionService.update(orgSnapshot, addons, forceImmediateUpdate)));
+    await Promise.all(orgUpdates.map(([orgSnapshot, addons]) => subscriptionService.update(orgSnapshot, addons, forceImmediateUpdate, updateSource)));
     await wait(10000);
   }
 }
@@ -279,9 +279,26 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
         if (isUpdate) {
           // Cancel or pause the subscription
           if (!isCancel) {
-            // Pause subscription
-            await subscriptionService.pauseToggleSubscription(organization.billing.subscriptionId, 'paused', 'Overdue invoices');
-            console.log('Paused organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline, new Date().toISOString());
+            // Log Zoho interaction
+            const payload = {pmaContext: {
+              action: 'Pause/Unpause subscription: ' + 'paused',
+              source: 'Automated - Overdue invoices'
+            }};
+            const log = await SystemLogsService.log('zoho', {
+              date: mysqlDate(new Date()),
+              organizationId: orgSnapshot.id,
+              subscriptionId: organization.billing.subscriptionId,
+              updateType: 'to-zoho',
+              payload: JSON.stringify(payload)
+            });
+
+            try {
+              await subscriptionService.pauseToggleSubscription(organization.billing.subscriptionId, 'paused', 'Overdue invoices');
+              console.log('Paused organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline, new Date().toISOString());
+            } catch (e) {
+              await log.update({error: e.message});
+              // throw e;
+            }
           } else {
             // X days before cancelling the subscription, warn the organization that a payment method must be provided
             const cancelAfterDays = 3;
@@ -292,9 +309,30 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
               const warnDate = organization.billing.paymentMethodWarnDate.toDate();
 
               if (now.getTime() - warnDate.getTime() > dayTime * cancelAfterDays) {
-                // Cancel subscription
-                await subscriptionService.cancelSubscription(organization.billing.subscriptionId);
-                console.log('Cancelled organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline, new Date().toISOString());
+                // Log Zoho interaction
+                const pmaContext = {pmaContext: {
+                  action: 'Cancel subscription',
+                  source: 'Automated - No payment method',
+                  paymentMethodIsOffline: organization.billing.paymentMethodIsOffline,
+                  invoiceDate
+                }};
+                const payload = {...pmaContext, ...subscription};
+                const log = await SystemLogsService.log('zoho', {
+                  date: mysqlDate(new Date()),
+                  organizationId: orgSnapshot.id,
+                  subscriptionId: organization.billing.subscriptionId,
+                  updateType: 'to-zoho',
+                  payload: JSON.stringify(payload)
+                });
+
+                try {
+                  // Cancel subscription
+                  await subscriptionService.cancelSubscription(organization.billing.subscriptionId);
+                  console.log('Cancelled organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline, new Date().toISOString());
+                } catch (e) {
+                  await log.update({error: e.message});
+                  // throw e;
+                }
               }
             } else {
               // Send warning email

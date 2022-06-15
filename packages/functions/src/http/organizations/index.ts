@@ -22,10 +22,13 @@ app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscrip
 app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoice.bind(subscriptionService));
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
 app.get('/:organizationId/jobs', OrganizationsHandlers.accountJobs, OrganizationsController.accountJobs);
-app.get('/:organizationId/stats', OrganizationsHandlers.organizationStats, OrganizationsController.organizationStats);
+app.get('/:organizationId/stats', OrganizationsHandlers.organizationStats, OrganizationsController.getOrganizationStats);
 app.get('/:organizationId/integration/:integrationType', OrganizationsHandlers.manageBilling, OrganizationsController.getIntegrationStatus);
 app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subscriptionsController.getTransactions.bind(subscriptionService));
 app.get('/:organizationId/transactions/:transactionId/:transactionType', OrganizationsHandlers.getInvoices, subscriptionsController.getTransaction.bind(subscriptionService));
+
+app.get('/:organizationId/zohoActivities', OrganizationsHandlers.getZohoActivities, subscriptionsController.getZohoActivities.bind(subscriptionService));
+app.get('/:organizationId/zohoRequests', OrganizationsHandlers.getZohoRequests, OrganizationsController.getZohoRequests);
 
 app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
 app.post('/:organizationId/update-usage', OrganizationsHandlers.updateUsage, OrganizationsController.updateUsage);

@@ -10,7 +10,7 @@ import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase, OrganizationTokenDocument, OrganizationTokenModel} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
-import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
 import {omit} from 'lodash';
 import {LogsService} from '@core/services/logs/logs.service';
@@ -124,6 +124,24 @@ export class OrganizationsService extends BaseService {
     const {path} = await this.http.get<{ path: string }>(`${this.endpoint}/${organizationId}/invoices/${invoiceId}`).pipe(first()).toPromise();
 
     return this.storage.storage.ref(path).getDownloadURL();
+  }
+
+  /**
+   * Get Zoho activities for the subscription
+   * @param organizationId the id of the organization
+   */
+   getSubscriptionActivities(organizationId: string): Promise<ZohoSubscriptionActivity[]> {
+    const url = `${this.endpoint}/${organizationId}/zohoActivities`;
+    return this.http.get<ZohoSubscriptionActivity[]>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get Zoho requests for the subscription
+   * @param organizationId the id of the organization
+   */
+  getSubscriptionZohoRequests(organizationId: string): Promise<ZohoSubscriptionActivity[]> {
+    const url = `${this.endpoint}/${organizationId}/zohoRequests`;
+    return this.http.get<any[]>(url).pipe(first()).toPromise();
   }
 
   /**

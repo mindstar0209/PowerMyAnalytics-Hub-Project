@@ -1,7 +1,14 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveSQLDatabaseUsage, SelectOrganization, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone, GetOverviewStats, StreamApiTokens, CreateApiToken, DeleteApiToken} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, UpdateOrganizationBillingDetails, ModifyAddonQuantity, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl} from '@store/organizations/organizations.actions';
+import {PauseTogglePlan, ReactivateSubscription, RemovePaymentMethod} from '@store/organizations/organizations.actions';
+import {ListOrganizationInvoices, ListCustomerTransactions, GetCustomerTransaction, GetOrganizationInvoice, ListSubscriptionActivities, ListSubscriptionZohoRequests} from '@store/organizations/organizations.actions';
+import {InviteOrganizationMember, ChangeOrganizationMemberRole, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
+import {SelectOrganization, StreamOrganizations, PatchStreamedOrganizations, StreamOrganizationDirect, RemoveOrganizationDirect, FetchOrganizationsLookup} from '@store/organizations/organizations.actions';
+import {RemoveSQLDatabase, RemoveSQLDatabaseUsage, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest} from '@store/organizations/organizations.actions';
+import {UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone, GetOverviewStats} from '@store/organizations/organizations.actions';
+import {StreamApiTokens, CreateApiToken, DeleteApiToken} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of, Subject} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
@@ -10,7 +17,7 @@ import {OrganizationLookup, OrganizationModel, OrganizationTokenModel} from '@pm
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {getFirstKey} from '@pma/shared/utils';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 
@@ -42,6 +49,8 @@ export interface OrganizationsStateModel {
   transactions: OrganizationTransactionsStateModel;
   tokens: OrganizationTokenModel[];
   stats: OrganizationStats;
+  zohoActivities: ZohoSubscriptionActivity[];
+  zohoRequests: any[];
 }
 
 const initialState: OrganizationsStateModel = {
@@ -62,7 +71,9 @@ const initialState: OrganizationsStateModel = {
     currentInvoiceUrl: undefined
   },
   tokens: undefined,
-  stats: { jobsCount: 0, databaseSize: 0 } as OrganizationStats
+  stats: { jobsCount: 0, databaseSize: 0 } as OrganizationStats,
+  zohoActivities: undefined,
+  zohoRequests: undefined
 };
 
 @Injectable()
@@ -533,6 +544,36 @@ export class OrganizationsState implements NgxsOnInit {
           currentInvoiceUrl: currentInvoice
         }
       });
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  /**
+   * List subscription activities
+   */
+  @Action(ListSubscriptionActivities)
+  async listSubscriptionActivities({patchState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}: ListSubscriptionActivities) {
+    patchState({zohoActivities: undefined});
+
+    try {
+      const list = await this.service.getSubscriptionActivities(organizationId);
+      patchState({zohoActivities: list});
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  /**
+   * List subscription Zoho requests
+   */
+  @Action(ListSubscriptionZohoRequests)
+  async listSubscriptionZohoRequests({patchState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}: ListSubscriptionZohoRequests) {
+    patchState({zohoRequests: undefined});
+
+    try {
+      const list = await this.service.getSubscriptionZohoRequests(organizationId);
+      patchState({zohoRequests: list});
     } catch (e) {
       dispatch(new DisplayError(e));
     }

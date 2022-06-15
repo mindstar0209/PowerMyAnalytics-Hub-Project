@@ -256,7 +256,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       org.billing.addons = addonsNew;
       const addons = await organizationsService.getZohoAddons(org.billing);
       console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);
-      await subscriptionService.update(this.snapshot.after, addons, forceImmediateUpdate);
+      await subscriptionService.update(this.snapshot.after, addons, forceImmediateUpdate, 'Automated - Plan or addons changed');
     }
 
     // Notify support when a customer switches to Enterprise

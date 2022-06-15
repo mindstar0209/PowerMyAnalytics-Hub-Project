@@ -6,6 +6,7 @@ import {BackfillJobItem} from '@store/connectors/connectors.state';
 import {groupBy} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {dayTime} from '@pma/shared/utils/date/date';
 
 interface BackfillJobGroup extends BackfillJobItem {
   status: string;
@@ -37,12 +38,21 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
     // console.log('Data:', this.data);
     // console.log('Data grouped:', groupByDate);
 
-    // Group jobs by creation date
+    // Group jobs by creation date. Jobs not finished within 24 hours after they start are considered finished and failed
+    const now = new Date();
     this.dataGroupedByDate = [];
     Object.entries(groupByDate).forEach(([date, jobs]: [string, BackfillJobItem[]]) => {
-      const jobsFinished = jobs.filter(j => j.finishDate !== null);
-      const jobsFinishedWithError = jobs.filter(j => j.finishDate !== null && j.status === 'failed');
-      const jobsNotFinished = jobs.filter(j => j.finishDate === null);
+      const jobsFinished = jobs.filter(j =>
+        j.finishDate !== null ||
+        (j.finishDate == null && (now.getTime() - new Date(date).getTime()) > dayTime));
+
+      const jobsFinishedWithError = jobs.filter(j =>
+        (j.finishDate !== null && j.status === 'failed') ||
+        (j.finishDate == null && (now.getTime() - new Date(date).getTime()) > dayTime));
+
+      const jobsNotFinished = jobs.filter(j =>
+        j.finishDate === null && (now.getTime() - new Date(date).getTime()) <= dayTime);
+
       const jobLastFinished = jobs.find(j => j.finishDate !== null);
       const startMin = jobs.reduce((min, j) => j.start < min ? j.start : min, jobs[0].start);
       const endMax = jobs.reduce((max, j) => j.start > max ? j.end : max, jobs[0].end);

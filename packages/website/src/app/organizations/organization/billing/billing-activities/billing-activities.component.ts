@@ -6,6 +6,8 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {ListSubscriptionActivities, ListSubscriptionZohoRequests} from '@store/organizations/organizations.actions';
 import {ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {MatTableDataSource} from '@angular/material/table';
+import {OrganizationModel} from '@pma/shared/types/organization';
+import {OrganizationsState} from '@core/store/organizations/organizations.state';
 
 const moment = require('moment-timezone');
 
@@ -22,7 +24,7 @@ interface HistoryItem {
   styleUrls: ['./billing-activities.component.scss']
 })
 export class BillingActivitiesComponent extends BaseComponent implements OnInit {
-  @Select(state => state.organizations.selectedId) organizationId$: Observable<string>;
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.organizations.zohoActivities) zohoActivities$: Observable<ZohoSubscriptionActivity[]>;
   @Select(state => state.organizations.zohoRequests) zohoRequests$: Observable<any[]>;
 
@@ -38,9 +40,12 @@ export class BillingActivitiesComponent extends BaseComponent implements OnInit 
   }
 
   ngOnInit() {
-    this.organizationId$.pipe(
-      tap(organizationId => {
-        this.organizationId = organizationId;
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+        this.isLoading = true;
         this.store.dispatch([new ListSubscriptionActivities(this.organizationId), new ListSubscriptionZohoRequests(this.organizationId)]);
       }),
       takeUntil(this.ngUnsubscribe)
@@ -110,8 +115,12 @@ export class BillingActivitiesComponent extends BaseComponent implements OnInit 
                 }
               });
 
+              // Subtract 1 minute from Zoho request date to be consistent with Zoho activity logs
+              const requestDate = new Date(request.date);
+              requestDate.setMinutes(requestDate.getMinutes() - 1);
+
               const historyItem = {
-                date: request.date,
+                date: requestDate.toISOString(),
                 description: pmaContext[keyPmaContextAction],
                 source: pmaContext[keyPmaContextSource],
                 context

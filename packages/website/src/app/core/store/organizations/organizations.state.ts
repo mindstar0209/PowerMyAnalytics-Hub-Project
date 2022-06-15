@@ -510,8 +510,8 @@ export class OrganizationsState implements NgxsOnInit {
    * List customer transactions
    */
   @Action(ListCustomerTransactions)
-  async listOrganizationTransactions({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
-    const {transactions, selectedId} = getState();
+  async listOrganizationTransactions({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}: ListCustomerTransactions) {
+    const {transactions} = getState();
 
     patchState({transactions: {...transactions, currentInvoiceUrl: undefined}});
     if (transactions.list) {
@@ -519,7 +519,7 @@ export class OrganizationsState implements NgxsOnInit {
     }
 
     try {
-      const list = await this.service.getCustomerTransactions(selectedId);
+      const list = await this.service.getCustomerTransactions(organizationId);
       patchState({transactions: {...transactions, list}});
     } catch (e) {
       dispatch(new DisplayError(e));
@@ -530,12 +530,12 @@ export class OrganizationsState implements NgxsOnInit {
    * Get customer transaction
    */
   @Action(GetCustomerTransaction)
-  async getCustomerTransaction({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {transactionId, transactionType}: GetCustomerTransaction) {
-    const {selectedId, transactions} = getState();
+  async getCustomerTransaction({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId, transactionId, transactionType}: GetCustomerTransaction) {
+    const {transactions} = getState();
     patchState({transactions: {...transactions, isLoadingInvoice: true, currentInvoiceUrl: undefined}});
 
     try {
-      const currentInvoice = await this.service.getTransactionUrl(selectedId, transactionId, transactionType);
+      const currentInvoice = await this.service.getTransactionUrl(organizationId, transactionId, transactionType);
       const state = getState(); // Get updated state since the list of transactions may have been patched in the meantime (when a URL directly to a transaction is used)
       patchState({
         transactions: {

@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {BaseService} from '@core/services/base.service';
 import {first} from 'rxjs/operators';
-import {AngularFireDatabase} from '@angular/fire/database';
+import {AngularFireDatabase} from '@angular/fire/compat/database';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../../environments/environment';
 

@@ -7,6 +7,7 @@ import {PMAService} from '../../services/pma.service.interface';
 import {ReportsService} from '../../services/reports.service.interface';
 import {DatesService} from '../../services/dates.service';
 import {TrackingService} from '../../services/tracking.service';
+import {ProgressComponent} from '../../components/progress/progress.component';
 
 import {ClearDataAction, GetConfigAction, GetOrganizationAccountsAction, GetSchemaAction} from '../api-data/api-data.actions';
 import {APIDataModel} from '../api-data/api-data.state';
@@ -18,7 +19,7 @@ import {SetTemplateEditing, SetTemplateNextConnector} from '../../store/template
 
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSpinner} from '@angular/material/progress-spinner';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
 export type ReportTab = 'connectors' | 'account' | 'dateRange' | 'config' | 'fields' | 'filters' | 'options';
 
@@ -365,8 +366,8 @@ export class ReportState {
 
     // Start creating report
 
-    this.ngZone.run(async () => { // The MatSpinner does not render in Excel desktop:  https://github.com/ngxs/store/issues/1401
-      const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    this.ngZone.run(async () => { // The ProgressComponent does not render in Excel desktop:  https://github.com/ngxs/store/issues/1401
+      const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
       try {
         const sheetName = await this.reportsService.getSheetName();
@@ -439,8 +440,8 @@ export class ReportState {
 
     // Start updating report
 
-    this.ngZone.run(async () => { // The MatSpinner does not render in Excel desktop:  https://github.com/ngxs/store/issues/1401
-      const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    this.ngZone.run(async () => { // The ProgressComponent does not render in Excel desktop:  https://github.com/ngxs/store/issues/1401
+      const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
       try {
         // Get report data and add it to the sheet

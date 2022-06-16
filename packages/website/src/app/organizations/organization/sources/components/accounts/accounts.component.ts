@@ -20,7 +20,7 @@ import {Router} from '@angular/router';
   templateUrl: './accounts.component.html',
   styleUrls: ['./accounts.component.scss']
 })
-export class AccountsComponent extends BaseComponent implements OnInit, AfterViewInit {
+export class AccountsComponent extends BaseComponent implements AfterViewInit {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
   displayedColumns: string[] = ['connector', 'lastUsed', 'empty', 'actions'];
@@ -51,9 +51,6 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
 
   @Input() isMultipleConnectors: boolean;
   @Output() toggleAccountDetail = new EventEmitter<string[]>();
-
-  ngOnInit() {
-  }
 
   ngAfterViewInit() {
     this.updateDataSource();

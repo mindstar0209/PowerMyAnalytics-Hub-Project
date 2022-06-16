@@ -16,6 +16,7 @@ export * from './app/components/config/config.component';
 export * from './app/components/fields/fields.component';
 export * from './app/components/filters/filters.component';
 export * from './app/components/options/options.component';
+export * from './app/components/progress/progress.component';
 
 export * from './app/services/reports.service.interface';
 export * from './app/services/reports.service.hub';

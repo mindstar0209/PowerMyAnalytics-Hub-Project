@@ -6,14 +6,11 @@ import {ReportPreview} from '@pma/shared/types/reports';
   templateUrl: './preview.component.html',
   styleUrls: ['./preview.component.scss']
 })
-export class ReportPreviewComponent implements OnInit {
+export class ReportPreviewComponent {
 
   @Input() preview: ReportPreview;
 
   constructor() { }
-
-  ngOnInit(): void {
-  }
 
   getBooleanFriendly(value: boolean): string {
     if (value) {

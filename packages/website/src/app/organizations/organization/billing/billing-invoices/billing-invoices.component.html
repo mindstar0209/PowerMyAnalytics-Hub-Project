@@ -112,7 +112,7 @@
                   <mat-icon fontSet="material-icons-outlined" class="icon-action"
                             *ngIf="transaction.type != 'refund'"
                             [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
-                            [routerLink]="">visibility
+                            [routerLink]="[]">visibility
                   </mat-icon>
                 </td>
               </ng-container>

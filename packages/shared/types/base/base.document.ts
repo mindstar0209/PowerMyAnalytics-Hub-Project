@@ -1,6 +1,6 @@
-import firebase from 'firebase';
+import {Timestamp} from 'firebase/firestore';
 
 export interface BaseDocument {
-  createdAt: firebase.firestore.Timestamp;
-  updatedAt: firebase.firestore.Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
 }

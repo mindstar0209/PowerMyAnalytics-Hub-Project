@@ -5,15 +5,15 @@ import {first, map} from 'rxjs/operators';
 import {GAAccount, GADataSource, GAProfile} from '@pma/shared/interfaces/google-analytics.interface';
 import {environment} from '../../../../environments/environment';
 import {GoogleAnalyticsImportDocument, GoogleAnalyticsImportModel} from '@pma/shared/types/import';
-import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
+import {AngularFirestore, DocumentReference} from '@angular/fire/compat/firestore';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Observable} from 'rxjs';
 import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
-import {DocumentChangeAction} from '@angular/fire/firestore/interfaces';
+import {DocumentChangeAction} from '@angular/fire/compat/firestore/interfaces';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import firebase from 'firebase/app';
+import {serverTimestamp} from '@angular/fire/firestore'
 
 @Injectable({
   providedIn: 'root'
@@ -65,8 +65,8 @@ export class GoogleAnalyticsService extends BaseService {
       ...gaImport,
       account: this.accountsService.ref(gaImport.account).ref,
       organization: this.organizationsService.ref(organizationId).ref,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
   }
 
@@ -74,10 +74,12 @@ export class GoogleAnalyticsService extends BaseService {
    * Update ga import
    */
   update(importId: string, gaImport: Partial<GoogleAnalyticsImportModel>): Promise<void> {
+    console.log('Update Import');
+
     return this.afs.collection('gaImports').doc(importId).update({
       ...gaImport,
       account: this.accountsService.ref(gaImport.account).ref,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
   }
 

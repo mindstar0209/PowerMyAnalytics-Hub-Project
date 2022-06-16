@@ -25,6 +25,7 @@ import {ReportsStateModel} from '@core/store/reports/reports.state';
 import {AssignReportGroup,  AssignReportGroupMultiple,  CreateReportGroup, DeleteReportGroup, RenameReportGroup} from '@core/store/reports/reports.actions';
 import {AddReport, UpdateReport, RemoveReport, UpdateReportDateRange, LogReportExecution} from '@core/store/reports/reports.actions';
 import {ConnectorsComponent, AccountComponent, ConfigComponent, DatesComponent, FieldsComponent, FiltersComponent, OptionsComponent, PMAServiceHub} from '@sheets';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {ReportsService, PMAService} from '@sheets';
 import {APIDataModel, ReportModel, SubTitlesModel} from '@sheets';
 import {GetConnectorsAction, GetOrganizationsAction} from '@sheets';
@@ -81,7 +82,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   @ViewChild('inputGroupName', {static: false}) input: ElementRef;
 
-  loaderDialog: MatDialogRef<MatProgressSpinner>;
+  loaderDialog: MatDialogRef<ProgressComponent>;
   translationPathRoot = 'organizations.organization.integrations.hub.';
 
   // Page state
@@ -920,8 +921,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.isReportLoadingEdit = true;
     this.reportEditState = 'edit';
     this.reportEditId = report.id;
-    this.loaderDialog = this.dialog.open(MatSpinner, {disableClose: true});
-
+    this.loaderDialog = this.dialog.open(ProgressComponent, {disableClose: true});
+ 
     this.store.dispatch(new SetConnectorAction(connector)).pipe(
       switchMap(() => this.store.dispatch(new SetOrganizationAction(report.organizationId))),
       switchMap(() => this.store.dispatch(new SetAccountAction(report.accountId))),

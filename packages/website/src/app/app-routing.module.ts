@@ -1,6 +1,6 @@
 import {NgModule} from '@angular/core';
 import {ActivatedRouteSnapshot, ExtraOptions, RouterModule, Routes} from '@angular/router';
-import {AngularFireAuthGuard, AngularFireAuthGuardModule, loggedIn, redirectLoggedInTo} from '@angular/fire/auth-guard';
+import {AngularFireAuthGuard, AngularFireAuthGuardModule, loggedIn, redirectLoggedInTo} from '@angular/fire/compat/auth-guard';
 import {pipe} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 

@@ -1,18 +1,19 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
-import {AngularFirestore, QueryFn} from '@angular/fire/firestore';
+import {AngularFirestore, QueryFn} from '@angular/fire/compat/firestore';
 import {AuthService} from '@core/services/auth/auth.service';
 import {BaseService} from '@core/services/base.service';
 import {environment} from '../../../../environments/environment';
 import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
-import firebase from 'firebase/app';
+import {deleteField} from '@angular/fire/firestore'
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
-import {AngularFireStorage} from '@angular/fire/storage';
+import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {LogsService} from '@core/services/logs/logs.service';
+import {User} from "@angular/fire/auth";
 
 @Injectable({
   providedIn: 'root'
@@ -132,7 +133,7 @@ export class OrganizationsService extends BaseService {
    */
   async removeMember(organizationId: string, uid: string) {
     return this.ref(organizationId).update({
-      [`users.${uid}`]: firebase.firestore.FieldValue.delete()
+      [`users.${uid}`]: deleteField()
     });
   }
 
@@ -141,7 +142,7 @@ export class OrganizationsService extends BaseService {
    */
   async removeConnection(organizationId: string, connectionId: string, type: string, name: string) {
     await this.ref(organizationId).update({
-      [`connections.${connectionId}`]: firebase.firestore.FieldValue.delete()
+      [`connections.${connectionId}`]: deleteField()
     });
 
     const ref = this.logs.getLogRef('organizations', organizationId);
@@ -305,7 +306,7 @@ export class OrganizationsService extends BaseService {
    * Get a stream of documents of user's organizations
    * @param user the user to be queried for
    */
-  private getByUser(user: firebase.User) {
+  private getByUser(user: User) {
     return this.afs
       .collection<OrganizationDocument>('organizations', this.queryByUser(user))
       .valueChanges({idField: OrganizationsService.primaryKey}).pipe(

@@ -54,7 +54,7 @@ export class EmailsComponent extends BaseComponent implements OnInit {
     // Get email templates
     this.emailsState$.pipe(
       filter(Boolean),
-      tap((emailsData: EmailTemplates) => {
+      tap((emailsData: EmailsStateModel) => {
         // console.log('Email template data received', emailsData);
 
         this.data = [];

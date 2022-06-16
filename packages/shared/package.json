@@ -9,17 +9,17 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@types/lodash": "^4.14.178",
-    "expect": "^27.3.1",
-    "firebase": "^8.2.1",
-    "firebase-admin": "^9.3.0",
+    "@types/lodash": "^4.14.182",
+    "expect": "^28.1.1",
+    "firebase": "^9.8.3",
+    "firebase-admin": "^10.3.0",
     "lodash": "^4.17.21",
-    "tslib": "^2.0.0"
+    "tslib": "^2.4.0"
   },
   "devDependencies": {
-    "@types/mocha": "^9.0.0",
-    "mocha": "^8.2.1",
-    "ts-mocha": "^8.0.0",
-    "typescript": "^4.1.3"
+    "@types/mocha": "^9.1.1",
+    "mocha": "^10.0.0",
+    "ts-mocha": "^10.0.0",
+    "typescript": "^4.7.3"
   }
 }

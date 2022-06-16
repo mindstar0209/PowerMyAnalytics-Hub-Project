@@ -1,7 +1,7 @@
 import {ConnectorUsage, Organization, SubscriptionPlan} from '../../types/organization';
 import {PricingInterface} from '../../interfaces/zoho-subscriptions.interface';
 import {Dictionary} from '../../interfaces/dictionary.interface';
-import firebase from 'firebase';
+import {Timestamp} from 'firebase/firestore';
 import {getAllAccountUsage, getAllAccountUsageOld} from '../usage/usage';
 
 export function calculateBilling(organization: Organization, pricing: PricingInterface, useOldUsage: boolean = false) {
@@ -47,7 +47,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     let integrationUsedLast = organization.integrations.sheets.usedLast;
 
     if (!(integrationUsedLast instanceof Date)) {
-      integrationUsedLast = (integrationUsedLast as firebase.firestore.Timestamp).toDate();
+      integrationUsedLast = (integrationUsedLast as Timestamp).toDate();
     }
 
     if (integrationStatus === 'live') {
@@ -56,7 +56,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
         lastPeriodEnd = organization.billing.lastBilling.date;
 
         if (!(lastPeriodEnd instanceof Date)) {
-          lastPeriodEnd = (lastPeriodEnd as firebase.firestore.Timestamp).toDate();
+          lastPeriodEnd = (lastPeriodEnd as Timestamp).toDate();
         }
       }
 

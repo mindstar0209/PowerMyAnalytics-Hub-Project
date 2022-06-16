@@ -1,20 +1,19 @@
 import {Injectable} from '@angular/core';
 import {AngularFireAnalytics} from '@angular/fire/compat/analytics';
-import {AngularFireAuth} from '@angular/fire/compat/auth';
 import {AngularFirestore} from '@angular/fire/compat/firestore';
 import {UserPipe} from '@shared/pipes/auth/user.pipe';
 import {Observable, of} from 'rxjs';
 import {filter, map, switchMap, tap} from 'rxjs/operators';
 import {UserDocument, UserModel} from '@pma/shared/types/user';
-import {User} from "@angular/fire/auth";
-import {GoogleAuthProvider} from "firebase/auth";
+import {GoogleAuthProvider} from 'firebase/auth';
+import {Auth, authState, signInWithPopup, signInWithRedirect, User} from '@angular/fire/auth';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  constructor(private afAuth: AngularFireAuth,
+  constructor(private auth: Auth,
               private userPipe: UserPipe,
               private afs: AngularFirestore,
               private analytics: AngularFireAnalytics) {
@@ -28,7 +27,7 @@ export class AuthService {
    * Get the current logged in authenticated user
    */
   get user$(): Observable<UserModel | null> {
-    return this.afAuth.authState.pipe(
+    return authState(this.auth).pipe(
       switchMap((firebaseUser: User | null) => {
         return !firebaseUser
           ? of(null)
@@ -42,7 +41,7 @@ export class AuthService {
   }
 
   isAuthenticated(): Observable<boolean> {
-    return this.afAuth.authState.pipe(
+    return authState(this.auth).pipe(
       map(firebaseUser => Boolean(firebaseUser))
     );
   }
@@ -55,17 +54,17 @@ export class AuthService {
     const googleAuth = new GoogleAuthProvider();
 
     if (isPopup) {
-      return this.afAuth.signInWithPopup(googleAuth);
+      return signInWithPopup(this.auth, googleAuth);
     }
 
-    return this.afAuth.signInWithRedirect(googleAuth);
+    return signInWithRedirect(this.auth, googleAuth);
   }
 
   /**
    * Logs the user out
    */
   signOut(): Promise<void> {
-    return this.afAuth.signOut();
+    return this.auth.signOut();
   }
 
   /**

@@ -1,4 +1,4 @@
-import {DocumentReference} from '@angular/fire/firestore'
+import {DocumentReference} from '@angular/fire/firestore';
 
 export class ShowLogsDialog {
   static readonly type = '[Logs] Show Logs Dialog';

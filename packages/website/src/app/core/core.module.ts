@@ -27,11 +27,15 @@ import {AngularFireAnalyticsModule} from '@angular/fire/compat/analytics';
 import {AngularFireDatabaseModule} from '@angular/fire/compat/database';
 import {AngularFireStorageModule, BUCKET} from '@angular/fire/compat/storage';
 import {AngularFirestoreModule} from '@angular/fire/compat/firestore';
-import {AngularFireAuthModule} from '@angular/fire/compat/auth';
 import {AngularFirePerformanceModule} from '@angular/fire/compat/performance';
 import {AngularFireAuthGuardModule} from '@angular/fire/compat/auth-guard';
 
 import {initializeApp, provideFirebaseApp} from '@angular/fire/app';
+import {getAuth, provideAuth} from '@angular/fire/auth';
+import {getFirestore, provideFirestore} from '@angular/fire/firestore';
+import {getStorage, provideStorage} from '@angular/fire/storage';
+import {getAnalytics, provideAnalytics} from '@angular/fire/analytics';
+import {AngularFireAuthModule} from '@angular/fire/compat/auth';
 
 
 @NgModule({
@@ -44,19 +48,22 @@ import {initializeApp, provideFirebaseApp} from '@angular/fire/app';
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),
     NgxsFormPluginModule.forRoot(),
-    TranslocoMessageFormatModule.init(),
-
+    TranslocoMessageFormatModule.forRoot(),
 
     AngularFireModule.initializeApp(environment.firebase),
     AngularFireStorageModule,
     AngularFireDatabaseModule,
     AngularFirestoreModule.enablePersistence({synchronizeTabs: true}),
-    AngularFireAuthModule,
     AngularFireAuthGuardModule,
+    AngularFireAuthModule,
     AngularFireAnalyticsModule,
     AngularFirePerformanceModule,
     // provide modular style for AppCheck, see app.browser/server
     provideFirebaseApp(() => initializeApp(environment.firebase)),
+    provideAnalytics(() => getAnalytics()),
+    provideFirestore(() => getFirestore()),
+    provideAuth(() => getAuth()),
+    provideStorage(() => getStorage())
   ],
   exports: [
     BrowserModule,

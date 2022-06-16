@@ -5,13 +5,11 @@ import {Action, NgxsOnInit, State, StateContext, Store} from '@ngxs/store';
 import {PatchStreamedAuth, RedirectAfterSignIn, RedirectThirdParty, SignInWithGoogle, SignOut, StreamAuth, UserSignUp} from '@store/auth/auth.actions';
 import {filter, first, map, tap} from 'rxjs/operators';
 import {UserModel} from '@pma/shared/types/user';
-import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
+import {DisplayError, StartLoading} from '@store/app/app.actions';
 import {AngularFireAuth} from '@angular/fire/compat/auth';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
-import {serverTimestamp} from '@angular/fire/firestore'
-//import {Auth} from "@angular/fire/compat/auth";
 
 export interface AuthStateModel {
   isInitialized: boolean;

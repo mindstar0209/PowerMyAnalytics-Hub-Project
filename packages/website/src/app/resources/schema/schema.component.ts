@@ -472,7 +472,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         data = data.filter(d =>
           (
             d.competitorInfoSelected &&
-            [d.competitorInfoSelected.label, d.competitorInfoSelected.description].some(s => s.toLowerCase().indexOf(cleanFilter) > -1)
+            [d.competitorInfoSelected.label || '', d.competitorInfoSelected.description || ''].some(s => s.toLowerCase().indexOf(cleanFilter) > -1)
           ) ||
           (
             d.isSelected ||
@@ -483,7 +483,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         if (this.competitorSelected !== 'NONE') {
           data = data.filter(d =>
             d.competitorInfoSelected &&
-            [d.competitorInfoSelected.label, d.competitorInfoSelected.description].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
+            [d.competitorInfoSelected.label || '', d.competitorInfoSelected.description || ''].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
         } else {
           data = data.filter(d =>
             d.isSelected ||

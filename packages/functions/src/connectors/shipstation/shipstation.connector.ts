@@ -185,11 +185,11 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
   }
 
   reportTypeFilter(type: ShipStationType, config: any): ReportFilters | null {
-    if (type !== 'orders' && type !== 'line_items') {
+    if (type !== 'orders' && type !== 'line_items' && type !== 'shipments') {
       return null;
     } else {
       // config could be an array (Sheets) or a string (DS)
-      const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
+      const status = Array.isArray(config.orderStatus) ? config.orderStatus.join(',') : config.orderStatus;
       if (!status) {
         return null;
       }
@@ -199,7 +199,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
         behaviorAndOr: 'and',
         conditions: [
           {
-            field: 'status',
+            field: 'orderStatus',
             operator: 'in',
             value: [...statuses]
           }

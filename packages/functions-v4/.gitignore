@@ -5,6 +5,7 @@
 
 **/*.d.ts
 !packages/http/src/http.type.d.ts
+!.esbuild.js
 
 # Except the ESLint config file
 !.eslintrc.js

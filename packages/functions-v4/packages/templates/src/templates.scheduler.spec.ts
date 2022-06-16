@@ -65,6 +65,4 @@ describe('TemplatesScheduler', () => {
       expect(tasks[0].type).toEqual(platform);
     });
   }
-
-
 });

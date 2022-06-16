@@ -467,15 +467,28 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     if (this.filterSearch !== '') {
       const cleanFilter = this.filterSearch.toLowerCase();
 
-      // Search 3rd party fields when a competitor is selected
-      if (this.competitorSelected !== 'NONE') {
+      if (this.isAdmin) {
+        // Search both PMA and competitor fields for Admins
         data = data.filter(d =>
-          d.competitorInfoSelected &&
-          [d.competitorInfoSelected.label, d.competitorInfoSelected.description].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
+          (
+            d.competitorInfoSelected &&
+            [d.competitorInfoSelected.label, d.competitorInfoSelected.description].some(s => s.toLowerCase().indexOf(cleanFilter) > -1)
+          ) ||
+          (
+            d.isSelected ||
+            [d.name, d.label, d.description, d.tables.join(',')].some(s => s.toLowerCase().indexOf(cleanFilter) > -1)
+          ));
       } else {
-        data = data.filter(d =>
-          d.isSelected ||
-          [d.name, d.label, d.description, d.tables.join(',')].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
+        // Search either competitor fields or PMA fields
+        if (this.competitorSelected !== 'NONE') {
+          data = data.filter(d =>
+            d.competitorInfoSelected &&
+            [d.competitorInfoSelected.label, d.competitorInfoSelected.description].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
+        } else {
+          data = data.filter(d =>
+            d.isSelected ||
+            [d.name, d.label, d.description, d.tables.join(',')].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
+        }
       }
     }
 
@@ -826,12 +839,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   competitorTooltip(item: any) {
     if (this.isAdmin) {
-      return item.competitorInfoSelected.description +
-        '\n\nNotes public: ' + item.competitorInfoSelected.notesPublic +
-        '\n\nNotes private: ' + item.competitorInfoSelected.notesPrivate;
+      return 'Notes public: ' + item.competitorInfoSelected.notesPublic + '\n\nNotes private: ' + item.competitorInfoSelected.notesPrivate;
     } else {
-      return item.competitorInfoSelected.description +
-        '\n\nNotes: ' + item.competitorInfoSelected.notesPublic;
+      return 'Notes: ' + item.competitorInfoSelected.notesPublic;
     }
   }
 

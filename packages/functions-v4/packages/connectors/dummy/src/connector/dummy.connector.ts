@@ -27,7 +27,7 @@ export class DummyConnector extends Connector {
   }
 
   // Dummy account has nothing on it
-  async getAccount(req: express.Request): Promise<any> {
+  async getAccount(res: express.Response): Promise<any> {
     return {};
   }
 

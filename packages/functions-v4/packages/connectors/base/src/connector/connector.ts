@@ -3,7 +3,7 @@ import {ConnectorReport} from './report/connector.report';
 import {ProviderAccountDocument} from '../account.document';
 import {Metadata} from '../metadata/metadata';
 import {ConnectorConfig} from './config/connector.config';
-import {functions} from '@pma-functions/core/src/firebase';
+import {auth, firestore, functions} from '@pma-functions/core/src/firebase';
 import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
@@ -57,8 +57,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
   }
 
-  async getAccount(req: express.Request): Promise<T> {
-    return this.provider.auth.getAccount(req.accountSnapshot);
+  async getAccount(res: express.Response): Promise<T> {
+    return this.provider.auth.getAccount(res.locals.accountSnapshot);
   }
 
   reqConfig(req: express.Request) {
@@ -80,7 +80,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   /** Config **/
   async configRequest(req: express.Request, res: express.Response) {
-    const account = await this.getAccount(req);
+    const account = await this.getAccount(res);
 
     // Start with the base config, shared between all reports
     const config = await this.config.get(account);
@@ -98,7 +98,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   exportConfigEndpoint(app: core.Express): void {
     app.get('/config', [
-      anyAuthMiddleware,
+      anyAuthMiddleware(firestore(), auth()),
       organizationMiddleware,
       pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
       accountMiddleware,
@@ -148,7 +148,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   async schemaRequest(req: express.Request, res: express.Response) {
     const lang = req && req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : undefined;
-    const isAdmin = req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false;
+    const isAdmin = req && res.locals.userSnapshot ? Boolean(res.locals.userSnapshot.get('isAdmin')) : false;
     const config = this.reqConfig(req);
     const schema = await this.getSchema(config, !isAdmin, lang);
     res.json(schema);
@@ -156,11 +156,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   exportSchemaEndpoint(app: core.Express): void {
     app.get('/schema', [
-      optionalMiddleware(anyAuthMiddleware),
+      optionalMiddleware(anyAuthMiddleware(firestore(), auth())),
       optionalMiddleware(organizationMiddleware),
-      optionalMiddleware(accountMiddleware),
+      optionalMiddleware(accountMiddleware(firestore())),
       pageViewMiddleware(this.type, 'schema', 'Schema ' + this.metadata.title),
-      accountMiddleware,
     ], this.schemaRequest.bind(this));
   }
 
@@ -170,13 +169,13 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const schema = await this.getSchema(config, false);
     const params = ConnectorReporter.reportRequestParams(req, config);
     const reqParams = {
-      uid: req.uid,
+      uid: res.locals.uid,
       executionId: req.header('function-execution-id'),
       source: (req.query.source as any) || null
     };
 
-    const organization = req.organizationSnapshot;
-    const account = await this.getAccount(req);
+    const organization = res.locals.organizationSnapshot;
+    const account = await this.getAccount(res);
 
     const report = new ConnectorReporter(this.type, organization, account, params, reqParams, schema, this.reports, this.config.mainKeys);
     await report.log();
@@ -210,10 +209,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   exportReportEndpoint(app: core.Express): void {
     const middleware = [
       compression(),
-      jwtAuthMiddleware,
+      jwtAuthMiddleware(firestore()),
       organizationMiddleware,
       pageViewMiddleware(this.type, 'report', 'Report ' + this.metadata.title),
-      accountMiddleware,
+      accountMiddleware(firestore()),
     ];
 
     const reportMiddleware = [

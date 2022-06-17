@@ -5,7 +5,8 @@ import {functions} from '@pma-functions/core/src/firebase';
 import {AuthorizationError, CodedError, ServerError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {wait} from '@pma/shared/utils/wait/wait';
-import {accountsService, notificationsService, organizationsService} from '@pma/functions/src/services';
+import {accountsService, notificationsService, organizationsService} from '@pma-functions/core/src/services';
+
 import {ProviderAccountDocument} from '../account.document';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {Analytics} from '@pma/functions/src/utils/ga/ga';

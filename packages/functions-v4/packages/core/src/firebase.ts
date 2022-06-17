@@ -2,6 +2,8 @@ import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {overrideConsoleWithLogger} from './firebase-utils/logger/logger';
 import {Bucket} from '@google-cloud/storage';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseAuth} from '@firebase/auth-types';
 
 const PROJECT_ID = 'power-my-analytics';
 
@@ -24,5 +26,8 @@ if (admin.apps.length === 0) {
 
 export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 
-export {admin, functions};
+const firestore = () => admin.firestore() as any as FirebaseFirestore;
+const auth = () => admin.auth() as any as FirebaseAuth;
+
+export {admin, firestore, auth, functions};
 

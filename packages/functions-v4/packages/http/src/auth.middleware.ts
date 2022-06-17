@@ -21,14 +21,14 @@ export function authMiddleware(auth: FirebaseAuth, firestore: FirebaseFirestore)
     const token = getAuthToken(req);
 
     try {
-      req.authId = await (auth as any).verifyIdToken(token);
-      req.uid = req.authId.uid;
+      res.locals.authId = await (auth as any).verifyIdToken(token);
+      res.locals.uid = res.locals.authId.uid;
     } catch (e) {
       throw new AuthorizationError('Firebase ID token is invalid');
     }
 
     try {
-      req.userSnapshot = await firestore.collection('users').doc(req.uid).get() as any;
+      res.locals.userSnapshot = await firestore.collection('users').doc(res.locals.uid).get() as any;
     } catch (e) {
       throw new NotFoundError('user');
     }
@@ -58,8 +58,8 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
       throw new AuthorizationError('Failed while verifying OAuth ID token');
     }
 
-    req.userSnapshot = collection.docs[0] as any;
-    req.uid = req.userSnapshot.ref.id;
+    res.locals.userSnapshot = collection.docs[0] as any;
+    res.locals.uid = res.locals.userSnapshot.ref.id;
 
     next();
   };

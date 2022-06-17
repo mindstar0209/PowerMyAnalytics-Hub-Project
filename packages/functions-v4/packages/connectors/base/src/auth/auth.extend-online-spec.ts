@@ -1,11 +1,11 @@
-import {accountsService} from '@pma/functions/src/services';
+import {accountsService} from '@pma-functions/core/src/services';
 import {ProviderAccountDocument} from '../account.document';
 import {Auth} from './base.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export function testAuthAccountOnline(context: { auth: Auth, accountId: string } & Dictionary) {
   it('Should get account from account ID', async () => {
-    const accountSnapshot = await accountsService.accountRef(context.accountId).get();
+    const accountSnapshot = await accountsService.get(context.accountId);
     context.account = await context.auth.getAccount(accountSnapshot);
   });
 }

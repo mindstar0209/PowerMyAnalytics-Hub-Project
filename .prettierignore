@@ -1,0 +1,6 @@
+packages/sheets/.angular
+packages/website/.angular
+packages/sheets/dist
+packages/website/dist
+packages/functions/lib
+**/*.js

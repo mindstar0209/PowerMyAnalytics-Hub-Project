@@ -1,11 +1,11 @@
 import firebase from 'firebase/compat';
 import {TemplatesScheduler} from './templates.scheduler';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-
+import {CollectionReference} from '@firebase/firestore-types';
 
 describe('TemplatesScheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
-  let collection: firebase.firestore.CollectionReference;
+  let collection: CollectionReference;
   let ref: firebase.database.Reference;
 
   beforeAll(async () => {

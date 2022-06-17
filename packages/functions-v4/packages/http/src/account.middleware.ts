@@ -5,7 +5,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 
 export function accountMiddleware(firestore: FirebaseFirestore): RequestHandler {
   return async (req, res, next) => {
-    if (!req.organizationSnapshot) {
+    if (!res.locals.organizationSnapshot) {
       throw new ServerError('Must use organizationMiddleware before accountMiddleware');
     }
 
@@ -31,11 +31,11 @@ export function accountMiddleware(firestore: FirebaseFirestore): RequestHandler 
 
     if (!snapshot.exists) {
       const type = accountId.split('-')[0];
-      const link = `https://hub.powermyanalytics.com/organizations/${req.organizationSnapshot.id}/providers?provider=${type}`;
+      const link = `https://hub.powermyanalytics.com/organizations/${res.locals.organizationSnapshot.id}/providers?provider=${type}`;
       throw new NotFoundError(`Account doesn't exist. Please reconnect at ${link}`);
     }
 
-    req.accountSnapshot = snapshot as any;
+    res.locals.accountSnapshot = snapshot as any;
 
     next();
   };

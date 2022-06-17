@@ -10,7 +10,7 @@
     "@pma-functions/core": "file:../core",
     "@pma-functions/logs": "file:../logs",
     "@pma/shared": "file:../../../shared",
-    "puppeteer": "14.4.0",
+    "puppeteer": "14.4.1",
     "uuid": "^8.3.2"
   },
   "devDependencies": {
@@ -20,7 +20,7 @@
     "@firebase/storage-types": "^0.6.0",
     "@firebase/util": "^1.6.1",
     "@types/jest": "^28.1.1",
-    "@types/jest-image-snapshot": "^4.3.1",
+    "@types/jest-image-snapshot": "^4.3.2",
     "@types/node": "^18.0.0",
     "@types/uuid": "^8.3.4",
     "firebase": "^9.8.3",

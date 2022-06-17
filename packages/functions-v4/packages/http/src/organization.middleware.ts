@@ -2,13 +2,13 @@ import {RequestHandler} from 'express';
 
 
 import {organizationsService} from '@pma-functions/core/src/services';
-import {EntityNotFoundError, MissingParamError, ServerError} from '@pma-functions/shared/src/errors';
+import {MissingParamError, ServerError} from '@pma-functions/shared/src/errors';
 
 /**
  * Organization middleware when passing organization ID
  */
 export const organizationMiddleware: RequestHandler = async (req, res, next, checkSubscription = true) => {
-  if (!req.uid) {
+  if (!res.locals.uid) {
     throw new ServerError('Must use an authMiddleware before accountMiddleware');
   }
 
@@ -20,14 +20,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   }
 
   console.log('organizationId', organizationId);
-
-  const snapshot = await organizationsService.organizationRef(organizationId).get();
-
-  if (!snapshot.exists) {
-    throw new EntityNotFoundError('organization');
-  }
-
-  req.organizationSnapshot = snapshot;
+  res.locals.organizationSnapshot = await organizationsService.get(organizationId);
 
   // Check if billing is active
   if (checkSubscription) {
@@ -36,7 +29,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     // import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
     // const billing = snapshot.get('billing') as OrganizationDocumentBilling;
     // if (!SubscriptionsService.isActive(billing.status)) {
-    //   throw new SubscriptionExpiredError(billing.subscriptionId, organizationId, req.userSnapshot.get('email'));
+    //   throw new SubscriptionExpiredError(billing.subscriptionId, organizationId, res.locals.userSnapshot.get('email'));
     // }
   }
 
@@ -59,8 +52,8 @@ export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, r
 //       return;
 //     }
 //
-//     const userRole: UserRole = req.organizationSnapshot.get('users')[req.uid];
-//     const userIsAdmin = req.userSnapshot.get('isAdmin') || false;
+//     const userRole: UserRole = res.locals.organizationSnapshot.get('users')[req.uid];
+//     const userIsAdmin = res.locals.userSnapshot.get('isAdmin') || false;
 //
 //     if (!Role.can(action, userRole) && !userIsAdmin) {
 //       res.sendStatus(403);

@@ -2,10 +2,10 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {ExtraTablesJoin, ExtraTablesJoinContent} from '@pma/functions/src/connectors/base/base.connector';
 import {timeSplits} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {escapeDBString} from '@pma-functions/shared/src/escape-db-string/escape-db-string';
-import {accountsService, organizationsService} from '@pma/functions/src/services';
+import {accountsService, organizationsService} from '@pma-functions/core/src/services';
+
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {ConnectorReporter} from './connector.reporter';

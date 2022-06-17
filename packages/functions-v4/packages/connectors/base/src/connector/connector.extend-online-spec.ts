@@ -3,10 +3,10 @@ import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {calcFormula} from '@pma/functions/src/utils/sum-objects/sum-objects';
-import {sql} from '@pma/functions/src/services';
 import {DateInvariantConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
+import {sql} from '@pma-functions/core/src/services';
 
 type AdditionalContext = { config: ConfigItem[], schema: SchemaItem[] } & Dictionary;
 

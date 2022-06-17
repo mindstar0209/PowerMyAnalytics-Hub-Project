@@ -1,7 +1,9 @@
 import {QueueEmptyError, Scheduler, Task} from './scheduler';
-import firebase from 'firebase/compat';
 import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
 import {v4 as uuid} from 'uuid';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {FirebaseStorage} from '@firebase/storage-types';
+import {FirebaseFirestore} from '@firebase/firestore-types';
 
 
 
@@ -9,16 +11,18 @@ const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 
 describe('Scheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
-  let db: firebase.database.Database;
-  let storage: firebase.storage.Storage;
+  let db: FirebaseDatabase;
+  let storage: FirebaseStorage;
+  let firestore: FirebaseFirestore;
   beforeAll(async () => {
     db = testEnvironment.database;
     storage = testEnvironment.storage;
+    firestore = testEnvironment.firestore;
   });
 
   class MockSchedulerBase extends Scheduler {
     constructor() {
-      super(db, storage, 'test');
+      super('test', db, firestore, storage);
     }
 
 

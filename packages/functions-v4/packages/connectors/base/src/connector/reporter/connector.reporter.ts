@@ -8,11 +8,13 @@ import {BadRequestError} from '@pma-functions/shared/src/errors';
 import {ReportQuery} from './connector.reporter.query';
 import {ServerError} from '@pma-functions/shared/src/errors';
 import {cloneDeep} from 'lodash';
+import {DocumentSnapshot} from '@firebase/firestore-types';
 import express from 'express';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {intersect} from '@pma-functions/shared/src/intersect/intersect';
-import {accountsService, organizationsService, sql } from '@pma-functions/core/src/services';
+import {accountsService, organizationsService, sql} from '@pma-functions/core/src/services';
+import {OrganizationDocument} from '@pma/shared/lib/types/organization';
 
 export interface ReportDataConfig {
   type: string;
@@ -56,11 +58,11 @@ export class ConnectorReporter {
   logEntry!: SystemLogEntry;
 
   constructor(public connector: string,
-              private organization: FirebaseFirestore.DocumentSnapshot,
+              public organization: DocumentSnapshot<OrganizationDocument>,
               public account: ProviderAccountDocument,
               public params: ReportParams,
               private reqParams: RequestParams,
-              private schema: SchemaItem[],
+              public schema: SchemaItem[],
               private reports: ConnectorReport[],
               private configKeys: string[]) {
   }
@@ -674,11 +676,11 @@ export interface ReportResponse {
 //   extraReportParameters(): Dictionary<string | number> {
 //     const extra: Dictionary<string | number> = {};
 //
-//     if (this.req && this.req.organizationSnapshot) {
-//       const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
+//     if (this.req && this.res.locals.organizationSnapshot) {
+//       const billing = this.res.locals.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
 //       extra.Subscription = billing.subscriptionId.slice(-8);
 //       extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
-//       extra.Payment = SubscriptionsService.paymentURL(this.req.organizationSnapshot);
+//       extra.Payment = SubscriptionsService.paymentURL(this.res.locals.organizationSnapshot);
 //     }
 //
 //     // Filter out extra fields that weren't requested

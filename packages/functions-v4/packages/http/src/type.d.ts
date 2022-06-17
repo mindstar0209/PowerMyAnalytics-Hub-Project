@@ -1,17 +1,24 @@
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
+import {DocumentSnapshot} from '@firebase/firestore-types';
+import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {UserDocument} from '@pma/shared/lib/types/user';
+import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
+
 declare namespace Express {
   export interface Request {
-    userSnapshot: FirebaseFirestore.DocumentSnapshot;
-    organizationSnapshot: FirebaseFirestore.DocumentSnapshot;
+    userSnapshot: FirebaseFirestore.DocumentSnapshot<UserDocument>;
     applicationSnapshot: boolean;
-    accountSnapshot: FirebaseFirestore.DocumentSnapshot;
+    accountSnapshot: FirebaseFirestore.DocumentSnapshot<ProviderAccountDocument>;
     authToken: string;
     authId: import('firebase-admin').auth.DecodedIdToken;
-    uid: string;
   }
 
   export interface Response {
-    authToken: any
+    uid: string;
+    authToken: any;
+    locals: {
+      organizationSnapshot: FirebaseFirestore.DocumentSnapshot<OrganizationDocument>;
+    }
   }
 }

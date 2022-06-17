@@ -64,6 +64,7 @@ export interface SchemaItem {
   };
   dummy?: {
     mean?: number;
+    round?: boolean;
     type?: string;
   }
 }

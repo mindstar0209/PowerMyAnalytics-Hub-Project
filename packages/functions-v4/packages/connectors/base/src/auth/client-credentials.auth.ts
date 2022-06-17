@@ -5,14 +5,14 @@ import {Auth, oAuth2Config} from './base.auth';
 import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {ProviderAccountDocument} from '../account.document';
 import * as core from 'express-serve-static-core';
-import {pageViewMiddleware} from '@pma/functions/src/http/middlewares/pageview.middleware';
 import * as cors from 'cors';
-import {authMiddleware} from '@pma/functions/src/http/middlewares/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
+import {authMiddleware} from '@pma-functions/http/src/auth.middleware';
+import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
+import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
+import {organizationMiddleware, permissionMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {RoleAction} from '@pma/functions/src/utils/permission/role';
 import * as cookieParser from 'cookie-parser';
-import {errorMiddleware} from '@pma/functions/src/http/middlewares/error.middleware';
-import {functions} from '@pma-functions/core/src/firebase';
+import {auth, firestore, functions} from '@pma-functions/core/src/firebase';
 
 
 export const defaultCredentialsFields: ConfigItem[] = [
@@ -91,7 +91,7 @@ export abstract class ClientCredentialsAuth<T extends ProviderAccountDocument = 
     app.get('/token', [
       pageViewMiddleware(this.type, 'token', 'Token ' + this.type),
       cookieParser(),
-      app.use(authMiddleware),
+      app.use(authMiddleware(auth(), firestore())),
       app.use(organizationMiddleware),
       app.use(permissionMiddleware(RoleAction.AddAccount)),
     ], this.tokenRequest.bind(this));

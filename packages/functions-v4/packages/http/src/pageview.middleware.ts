@@ -1,19 +1,18 @@
 import {RequestHandler} from 'express';
 import {Analytics} from '@pma-functions/shared/src/ga/ga';
-import {OrganizationDocument} from '@pma/shared/types/organization';
 
 /**
  * Track virtual Pageviews
  */
 export const pageViewMiddleware = (type: string, action: string, title: string): RequestHandler => {
   return async (req, res, next) => {
-    const userId = req.uid || null;
+    const userId = res.locals.uid || null;
 
     let organizationId = null;
     let latestClientId: string | null = null;
-    if (req.organizationSnapshot) {
-      const organization: OrganizationDocument = req.organizationSnapshot.data() as OrganizationDocument;
-      organizationId = req.organizationSnapshot.ref.id;
+    if (res.locals.organizationSnapshot) {
+      const organization = res.locals.organizationSnapshot.data();
+      organizationId = res.locals.organizationSnapshot.ref.id;
       latestClientId = organization.trackers && organization.trackers.ga ? organization.trackers.ga.latestClientId || null : null;
     }
 

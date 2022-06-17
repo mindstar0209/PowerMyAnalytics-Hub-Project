@@ -15,6 +15,6 @@ export const applicationMiddleware: RequestHandler = async (req, res, next) => {
     throw new ServerError('Invalid appSecret');
   }
 
-  req.applicationSnapshot = true;
+  res.locals.applicationSnapshot = true;
   next();
 };

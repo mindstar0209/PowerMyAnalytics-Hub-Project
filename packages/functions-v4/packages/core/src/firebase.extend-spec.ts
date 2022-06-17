@@ -2,6 +2,9 @@ import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {RulesTestContext, RulesTestEnvironment} from '@firebase/rules-unit-testing/dist/src/public_types';
 import firebase from 'firebase/compat';
 import {SystemLogEntry, SystemLogsService} from './services/system-logs/system-logs.service';
+import {servicesInitFirebase} from './services';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseStorage} from '@firebase/storage-types';
 
 const rules = `
 service cloud.firestore {
@@ -16,8 +19,8 @@ interface TestEnvironmentContext {
   env: RulesTestEnvironment;
   context: RulesTestContext;
   database: firebase.database.Database;
-  firestore: firebase.firestore.Firestore;
-  storage: firebase.storage.Storage;
+  firestore: FirebaseFirestore;
+  storage: FirebaseStorage;
 }
 
 export function setupFirebaseTestEnvironment() {
@@ -35,6 +38,7 @@ export function setupFirebaseTestEnvironment() {
     testEnvironmentContext.firestore = context.firestore();
     testEnvironmentContext.storage = context.storage();
 
+    servicesInitFirebase(testEnvironmentContext.firestore);
 
     // Disable logs during testing
     const logEntry = {insert: () => null, update: () => null} as unknown as SystemLogEntry;

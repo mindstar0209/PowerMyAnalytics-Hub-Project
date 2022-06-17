@@ -8,24 +8,30 @@
 //
 // export const subscriptionService = new SubscriptionsService(SubscriptionsServiceConfig);
 // export const notificationsService = new NotificationsService();
-// export const organizationsService = new OrganizationsService();
-// export const emailsService = new EmailsService();
-// export const accountsService = new AccountsService();
 
 
 import {SystemLogsService} from './system-logs/system-logs.service';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {DatabaseServiceConfig} from '@pma-functions/database/src/database.config';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
-import {admin} from '../firebase';
+import {OrganizationsService} from './organizations/organizations.service';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {AccountsService} from './accounts/accounts.service';
 
-export const logsService = new LogsService();
-LogsService.init(admin.firestore());
+export const organizationsService = new OrganizationsService();
+// export const emailsService = new EmailsService();
+export const accountsService = new AccountsService();
 
 // DatabaseService.init(organizationsService, logsService);
 
 export const sql = new DatabaseService(DatabaseServiceConfig);
 SystemLogsService.init(sql);
+
+export function servicesInitFirebase(firestore: FirebaseFirestore) {
+  organizationsService.initFirebase(firestore);
+  accountsService.initFirebase(firestore);
+  LogsService.initFirebase(firestore);
+}
 
 // subscriptionService.init(organizationsService);
 // notificationsService.init(organizationsService);

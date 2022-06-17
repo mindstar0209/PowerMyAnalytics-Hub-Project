@@ -2,7 +2,7 @@ import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {Connector} from '../connector/connector';
 import {admin} from '@pma-functions/core/src/firebase';
 import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
-import {accountsService} from '@pma/functions/src/services';
+import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList, isIterable} from '@pma/functions/src/utils/flat-array/flat-array';
 import {tasksBucket} from '@pma/functions/src/firebase';

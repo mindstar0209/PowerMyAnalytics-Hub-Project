@@ -4,7 +4,7 @@ import {admin} from '@pma-functions/core/src/firebase';
 import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {flatArrayList, isIterable} from '@pma/functions/src/utils/flat-array/flat-array';
+import {flatArrayList, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {tasksBucket} from '@pma/functions/src/firebase';
 import {ProviderAccountDocument} from '../account.document';
 import {ConnectorReport} from '../connector/report/connector.report';
@@ -14,6 +14,7 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
+import {FirebaseFirestore} from '@firebase/firestore-types';
 
 
 export interface ConnectorReportTask extends Task {
@@ -25,8 +26,8 @@ export interface ConnectorReportTask extends Task {
 export class ConnectorScheduler extends Scheduler {
   protected readonly accountParallelCounter: number | null = null;
 
-  constructor(rtdb: FirebaseDatabase, storage: FirebaseStorage | any, private connector: Connector) {
-    super(rtdb, storage,'connectors/' + connector.type);
+  constructor(private connector: Connector, rtdb: FirebaseDatabase, storage: FirebaseStorage, firestore: FirebaseFirestore) {
+    super('connectors/' + connector.type, rtdb, firestore, storage);
   }
 
   canRun(task: ConnectorReportTask, management: any): boolean {
@@ -164,8 +165,6 @@ export class ConnectorScheduler extends Scheduler {
 
     return reporter.report(account, dates, dataConfig);
   }
-
-
 
 
   async postRun(task: ConnectorReportTask, tracker?: number | null): Promise<Task[]> {

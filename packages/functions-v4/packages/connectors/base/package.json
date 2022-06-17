@@ -18,7 +18,7 @@
     "lodash": "^4.17.21",
     "moment-timezone": "^0.5.34",
     "oauth": "^0.9.15",
-    "simple-oauth2": "^4.3.0",
+    "simple-oauth2": "^3.4.0",
     "uuid": "^8.3.2"
   },
   "devDependencies": {
@@ -30,7 +30,7 @@
     "@types/lodash": "^4.14.182",
     "@types/moment-timezone": "^0.5.30",
     "@types/oauth": "^0.9.1",
-    "@types/simple-oauth2": "^4.1.1",
+    "@types/simple-oauth2": "2.5.4",
     "@types/uuid": "^8.3.4"
   }
 }

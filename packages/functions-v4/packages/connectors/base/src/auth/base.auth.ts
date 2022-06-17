@@ -9,7 +9,7 @@ import {accountsService, notificationsService, organizationsService} from '@pma-
 
 import {ProviderAccountDocument} from '../account.document';
 import {ProviderAccount} from '@pma/shared/types/account';
-import {Analytics} from '@pma/functions/src/utils/ga/ga';
+import {Analytics} from '@pma-functions/shared/src/ga/ga';
 const md5 = require('js-md5');
 import * as express from 'express';
 import {LogsService} from '@pma-functions/logs/src/logs.service';

@@ -10,8 +10,8 @@ import * as express from 'express';
 import * as cors from 'cors';
 import {BadRequestError} from '@pma-functions/shared/src/errors';
 import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
-import {organizationsService} from '@pma/functions/src/services';
-import {NotFoundError, ServerError} from '@pma-functions/shared/src/errors';
+import {organizationsService} from '@pma-functions/core/src/services';
+import {ServerError} from '@pma-functions/shared/src/errors';
 import {TempService} from '@pma/functions/src/services/temp.service';
 import * as cookieParser from 'cookie-parser';
 import {RoleAction} from '@pma/functions/src/utils/permission/role';
@@ -69,11 +69,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     // Try to decrypt the organization ID from the state cookie
     const organizationId = decrypt(req.cookies.state.split(':')[0]);
 
-    const snapshot = await organizationsService.organizationRef(organizationId).get();
-    if (!snapshot.exists) {
-      throw new NotFoundError('organization');
-    }
-
+    const snapshot = await organizationsService.get(organizationId);
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
     let extra;

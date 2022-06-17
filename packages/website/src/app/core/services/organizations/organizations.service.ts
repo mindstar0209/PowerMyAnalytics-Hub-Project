@@ -1,19 +1,19 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
-import {AngularFirestore, QueryFn} from '@angular/fire/compat/firestore';
+import {AngularFirestore, DocumentChangeAction, DocumentReference, QueryFn} from '@angular/fire/firestore';
 import {AuthService} from '@core/services/auth/auth.service';
 import {BaseService} from '@core/services/base.service';
 import {environment} from '../../../../environments/environment';
 import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
-import {deleteField} from '@angular/fire/firestore'
+import firebase from 'firebase/app';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase, OrganizationTokenDocument, OrganizationTokenModel} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
-import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
-import {AngularFireStorage} from '@angular/fire/compat/storage';
+import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
+import {AngularFireStorage} from '@angular/fire/storage';
+import {omit} from 'lodash';
 import {LogsService} from '@core/services/logs/logs.service';
-import {User} from "@angular/fire/auth";
 
 @Injectable({
   providedIn: 'root'
@@ -127,13 +127,31 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Get Zoho activities for the subscription
+   * @param organizationId the id of the organization
+   */
+   getSubscriptionActivities(organizationId: string): Promise<ZohoSubscriptionActivity[]> {
+    const url = `${this.endpoint}/${organizationId}/zohoActivities`;
+    return this.http.get<ZohoSubscriptionActivity[]>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get Zoho requests for the subscription
+   * @param organizationId the id of the organization
+   */
+  getSubscriptionZohoRequests(organizationId: string): Promise<ZohoSubscriptionActivity[]> {
+    const url = `${this.endpoint}/${organizationId}/zohoRequests`;
+    return this.http.get<any[]>(url).pipe(first()).toPromise();
+  }
+
+  /**
    * Remove a member from an organization
    * @param organizationId string
    * @param uid string
    */
   async removeMember(organizationId: string, uid: string) {
     return this.ref(organizationId).update({
-      [`users.${uid}`]: deleteField()
+      [`users.${uid}`]: firebase.firestore.FieldValue.delete()
     });
   }
 
@@ -142,7 +160,7 @@ export class OrganizationsService extends BaseService {
    */
   async removeConnection(organizationId: string, connectionId: string, type: string, name: string) {
     await this.ref(organizationId).update({
-      [`connections.${connectionId}`]: deleteField()
+      [`connections.${connectionId}`]: firebase.firestore.FieldValue.delete()
     });
 
     const ref = this.logs.getLogRef('organizations', organizationId);
@@ -306,7 +324,7 @@ export class OrganizationsService extends BaseService {
    * Get a stream of documents of user's organizations
    * @param user the user to be queried for
    */
-  private getByUser(user: User) {
+  private getByUser(user: firebase.User) {
     return this.afs
       .collection<OrganizationDocument>('organizations', this.queryByUser(user))
       .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
@@ -332,8 +350,8 @@ export class OrganizationsService extends BaseService {
   /**
    * Get organization list for lookup
    */
-  getListLookup(): Promise<OrganizationLookup[]> {
-    return this.http.get<OrganizationLookup[]>(`${this.endpoint}/lookup`).pipe(first()).toPromise();
+  getListLookup(group: string): Promise<OrganizationLookup[]> {
+    return this.http.get<OrganizationLookup[]>(`${this.endpoint}/lookup/${group}`).pipe(first()).toPromise();
   }
 
   /**
@@ -370,6 +388,40 @@ export class OrganizationsService extends BaseService {
     const emailEncoded = encodeURIComponent(email);
     const url = this.endpoint + `/${organizationId}/inviteIsGoole?email=${emailEncoded}`;
     return this.http.get(url).pipe(first()).toPromise() as Promise<any>;
+  }
+
+  /**
+   * Get organization API tokens
+   */
+  getApiTokens(organizationId: string): Observable<OrganizationTokenModel[]> {
+    const organizationRef = this.afs.collection('organizations').doc(organizationId).ref;
+
+    return this.afs.collection('tokens', ref => {
+      let q: any = ref;
+      q = q.where('organization', '==', organizationRef);
+      return q;
+    })
+      .snapshotChanges()
+      .pipe(
+        map((documents: DocumentChangeAction<OrganizationTokenDocument>[]) => documents.map(s => {
+          const data = s.payload.doc.data();
+          const id = s.payload.doc.id;
+          const createdAt = data.createdAt ? data.createdAt.toDate() : new Date();
+          return {...omit(data, ['organization', 'createdAt']), createdAt, id} as OrganizationTokenModel;
+        }))
+      );
+  }
+
+  createApiToken(organizationId: string, apiToken: string): Promise<DocumentReference> {
+    return this.afs.collection('tokens').add({
+      apiToken,
+      organization: this.ref(organizationId).ref,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+
+  deleteApiToken(id: string): Promise<void> {
+    return this.afs.collection('tokens').doc(id).delete();
   }
 
   /**

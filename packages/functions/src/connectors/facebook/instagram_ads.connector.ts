@@ -5,6 +5,9 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {InitialTask} from '../../background/tasker/tasker';
 import {ServerError} from '../../utils/errors/errors';
 import * as functions from 'firebase-functions';
+import * as express from 'express';
+import * as cors from 'cors';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
 
 export class InstagramAdsConnector extends FacebookAdsConnector {
   title = 'Instagram Ads';
@@ -35,8 +38,23 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
     return [];
   }
 
+  redirectExpress(endpointName: string) {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      const baseUrl = 'https://us-central1-power-my-analytics.cloudfunctions.net/connectors-facebook-ads';
+
+      res.redirect(`${baseUrl}-${endpointName}?${new URLSearchParams(req.query as any)}`);
+    });
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
   exports(runTimeOpts: functions.RuntimeOptions) {
     return {
+      config: this.redirectExpress('config'),
+      schema: this.redirectExpress('schema'),
+      report: this.redirectExpress('report'),
       template: this.templateTester.exports(runTimeOpts)
     };
   }

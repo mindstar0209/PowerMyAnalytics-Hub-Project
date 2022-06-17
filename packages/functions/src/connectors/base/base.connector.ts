@@ -1,24 +1,24 @@
 import {InitialTask, Task, Tasker, TaskManager} from '../../background/tasker/tasker';
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {wait} from '@pma/shared/utils/wait/wait';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {wait} from '../../../../shared/utils/wait/wait';
 import {ConnectorOAuthProvider} from './base.oauth';
 import {ProviderAccountDocument} from './account.document';
-import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
-import express from 'express';
-import compression from 'compression';
-import cors from 'cors';
-import {anyAuthMiddleware, jwtAuthMiddleware} from '../../http/middlewares/auth.middleware';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import * as express from 'express';
+import * as compression from 'compression';
+import * as cors from 'cors';
+import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
 import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
-import {dayOffset, dayTime, hourTime, toShortISO} from '@pma/shared/utils/date/date';
-import {splitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
-import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {dayOffset, dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, CodedError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportFilters, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, ComplexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
@@ -26,25 +26,19 @@ import {v4 as uuid} from 'uuid';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
-import {escapeDBString} from '../../../../functions-v4/packages/shared/src/escape-db-string/escape-db-string';
-import {ConnectorColor} from '@pma/shared/interfaces/connector-color';
-import {chunkArrayIterator} from '../../../../shared/utils/chunk-array/chunk-array';
+import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
+import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
+import {chunkArrayIterator} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
-import {currencies} from '@pma/shared/utils/currencies/currencies';
+import {currencies} from '../../../../shared/utils/currencies/currencies';
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
-import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
+import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService, organizationsService} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
-
-class InvalidConfigRequestError extends BadRequestError {
-  constructor(message: string) {
-    super(`You must select a valid config when connecting to the data-source - ${message}`);
-  }
-}
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -388,8 +382,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     schema.forEach(f => {
       if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-        f.semantics.semanticGroup = semanticGroup as any;
-        f.semantics.semanticType = semanticType as any;
+        (f.semantics as any).semanticGroup = semanticGroup;
+        (f.semantics as any).semanticType = semanticType;
       }
     });
   }
@@ -494,6 +488,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async reportRequest(req: express.Request, res: express.Response) {
+    // Require an organization-level token for API access
+    const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
+
+    if (req.userSnapshot && !req.query.source) {
+      throw new BadRequestError('API requests are no longer supported using a user access token. Please create an organization access token here. | ' + urlTokenGeneration);
+    }
+
     // If a report was initiated, get it from the storage if done
     if (req.query.asyncId) {
       try {
@@ -1086,7 +1087,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(compression()); // Compress the report output
-    app.use(jwtAuthMiddleware); // Add authorization
+    app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account

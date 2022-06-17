@@ -1,4 +1,4 @@
-import {Organization, OrganizationBilling, OrganizationBillingEvent, OrganizationConnection, OrganizationIntegration, OrganizationSQLDatabase} from './organization.interface';
+import {Organization, OrganizationBilling, OrganizationBillingEvent, OrganizationConnection, OrganizationIntegration, OrganizationSQLDatabase, OrganizationToken} from './organization.interface';
 import {BaseDocument} from '../base';
 import {AdminDocumentReference} from '../document-reference';
 import {Timestamp} from 'firebase/firestore';
@@ -21,4 +21,7 @@ export interface OrganizationDocumentIntegrationUsage extends OrganizationIntegr
 }
 
 export interface OrganizationDocument extends BaseDocument, Organization<Timestamp> {
+}
+
+export interface OrganizationTokenDocument extends BaseDocument, OrganizationToken {
 }

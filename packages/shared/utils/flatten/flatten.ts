@@ -1,11 +1,12 @@
 import {Dictionary} from '../../interfaces/dictionary.interface';
+import {isRedundant} from "../../../functions/src/utils/is-redundent/is-redundant";
 
 export function flatten(obj: Dictionary, includeArrays = false): Dictionary<string | number | Date> {
   const newObj: Dictionary = {};
   Object.keys(obj).forEach(k => {
     const v = obj[k];
 
-    if (!v) {
+    if (isRedundant(v)) {
       return;
     }
 

@@ -281,7 +281,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_country_code':
       case 'ads_platform':
       case 'ads_placement':
-
         let dimensions: string[] = [];
         let granularity: string | null = 'stat_time_day';
         let metrics: string[] = [];
@@ -348,7 +347,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           Object.keys(tiktokAudience).forEach(d => {
             if (dimensions.includes(d.split('_')[0])) { // placement is actually placement_id
               report.forEach(datum => {
-                datum[d] = tiktokAudience[d][datum[d]];
+                datum[d] = tiktokAudience[d][datum[d]] || readableName(datum[d]);
               });
             }
           });

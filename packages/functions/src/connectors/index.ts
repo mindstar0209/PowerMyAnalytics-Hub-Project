@@ -99,12 +99,17 @@ import * as functions from 'firebase-functions';
 import {AmazonAdsConnector} from './amazon/amazon.connector';
 import {BigCommerceOAuthProvider} from './bigcommerce/bigcommerce.oauth';
 import {BigCommerceConnector} from './bigcommerce/bigcommerce.connector';
+import {ShipStationOAuthProvider} from './shipstation/shipstation.oauth';
+import {ShipStationConnector} from './shipstation/shipstation.connector';
+import {TwitterAdsOAuthProvider} from './twitterads/twitterads.oauth';
+import {TwitterAdsConnector} from './twitterads/twitterads.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
   new GoogleOAuthProvider(),
   new LinkedInOAuthProvider(),
   new TwitterOAuthProvider(),
+  new TwitterAdsOAuthProvider(),
   new ShopifyOAuthProvider(),
   new HubSpotOAuthProvider(),
   new MailChimpOAuthProvider(),
@@ -134,6 +139,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new SQLOAuthProvider(),
   new AmazonAdsOAuthProvider(),
   new BigCommerceOAuthProvider(),
+  new ShipStationOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -154,6 +160,7 @@ export const ConnectorsList: DataConnector[] = [
   new AdRollConnector(),
   new MailChimpConnector(),
   new TwitterConnector(),
+  new TwitterAdsConnector(),
   new HubSpotConnector(),
   new CriteoConnector(),
   new PinterestLifetimeConnector(),
@@ -179,6 +186,7 @@ export const ConnectorsList: DataConnector[] = [
   new SQLConnector(),
   new AmazonAdsConnector(),
   new BigCommerceConnector(),
+  new ShipStationConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),

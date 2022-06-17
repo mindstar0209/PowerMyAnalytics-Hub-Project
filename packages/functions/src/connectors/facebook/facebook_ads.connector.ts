@@ -11,7 +11,7 @@ import {accountStatus, adsetsCurrencyFields, adsetsFields, adsFields, attributio
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
-import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {accountsService} from '../../services';
@@ -341,6 +341,20 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       });
     });
 
+    // add account status field #2820
+    schema.push({
+      name: 'account_status',
+      tables: this.reportTypes,
+      label: 'Account Status',
+      description: 'The account status.',
+      dependencies: [this.configMainKey],
+      dataType: 'STRING',
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT'
+      }
+    });
+
     // Add custom conversions
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -515,6 +529,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     utmFields.forEach(f => {
       schemaDict[f].dependencies = Object.values(utmVariableMapping);
     });
+
+    // for creatives that not contain image_hash - use image url value in formatReportData #2786
+    schemaDict['image_url'].dependencies = ['image_url_old'];
 
     const newSchema = Object.values(schemaDict);
     this.fixSchemaCurrency(newSchema, req);
@@ -752,6 +769,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
               if (d.asset_feed_spec.images) {
                 d.image_hash = d.asset_feed_spec.images[0].hash;
               }
+
+              if (d.asset_feed_spec.videos) { // #2786
+                d.image_url_old = d.asset_feed_spec.videos[0].thumbnail_url;
+              }
             }
           }
 
@@ -777,12 +798,21 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           }, false, after);
         } catch (e) {
           // Ads can fail if requesting preview link.
-          if (fields.includes('preview_shareable_link')) {
-            fields = fields.filter(f => f !== 'preview_shareable_link');
-            ads = await this.provider.request(config.account + '/ads', account.token, fields, {
-              effective_status: effectiveStatus,
-              limit
-            }, false, after);
+          if (fields.includes('preview_shareable_link')) { // https://github.com/Power-My-Analytics/issues/issues/2401
+            if (limit === 1) {
+              fields = fields.filter(f => f !== 'preview_shareable_link');
+              ads = await this.provider.request(config.account + '/ads', account.token, fields, {
+                effective_status: effectiveStatus,
+                limit
+              }, false, after);
+            } else { // split until got into a single ad that errored with preview_shareable_link
+              return new DataResponse([], [
+                new PaginationComplexResponse({
+                  ...config.page,
+                  limit: Math.floor(limit / 2),
+                })
+              ]);
+            }
           } else {
             throw e;
           }
@@ -915,12 +945,26 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     }
   }
 
-  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument, config?: any) {
+  async formatReportData(data: Dictionary[], account?: FacebookAccount, config?: any) {
     // Filter out padding data
-    let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && d[k]));
+    let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && k !== 'dataFreshness' && k !== 'action_attribution_setting' && d[k]));
 
     if (filteredData.length === 0) {
       return [];
+    }
+
+    // if account report level, returns a single empty row for each account that have no data #2798
+    if (account && config && config.type === 'account_insights') {
+      const reportedAccounts = new Set(filteredData.map((datum => datum[this.configMainKey])));
+      const missingAccounts = [...config.account].filter(a => !reportedAccounts.has(a));
+      missingAccounts.forEach(a => {
+        const cmk = {[this.configMainKey]: a};
+        filteredData.push({
+          ...cmk,
+          account_name: this.getConfigName(account, cmk),
+          spend: 0
+        });
+      });
     }
 
     // Fix UTM variables like {{campaign.name}}
@@ -962,6 +1006,21 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // explicit Attribution Setting value for Support team debug https://github.com/Power-My-Analytics/issues/issues/2506#issuecomment-1028862898
     if ('action_attribution_setting' in filteredData[0] && filteredData[0].action_attribution_setting === null) {
       filteredData.forEach(datum => datum.action_attribution_setting = 'adset');
+    }
+
+    // use image_url_old for creatives that doesn't have image_hash #2786
+    if ('image_url' in filteredData[0]) {
+      filteredData.forEach(datum => datum.image_url = datum.image_url || datum.image_url_old);
+    }
+
+    // add account status #2820
+    if (account && config && config.fields.includes('account_status')) {
+      // build account -> account status dictionary
+      const statuses: Dictionary = {};
+      const accounts = account.accounts || [];
+      accounts.forEach(a=> statuses[a.id] = String(a.account_status));
+
+      filteredData.forEach(datum => datum.account_status = accountStatus[statuses[datum[this.configMainKey]]]);
     }
 
     return filteredData;

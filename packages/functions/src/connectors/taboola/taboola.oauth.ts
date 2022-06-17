@@ -20,7 +20,7 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
     {
       type: 'INFO_LIST',
       name: 'taboolaInstructions',
-      displayName: 'Obtain your Client ID and Client Secret from your Taboola contact person',
+      displayName: 'Ask your Taboola Account Manager for your Client ID and Client Secret.',
     }
   ];
 

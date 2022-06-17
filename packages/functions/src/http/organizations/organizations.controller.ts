@@ -118,11 +118,16 @@ export class OrganizationsController {
    * @param res
    */
   static async listLookup(req: Request, res: Response) {
+    const group = req.params.group || 'standard'; // 'standard' | 'extended'
+    const statusStandard = ['live', 'trial', 'paused', 'unpaid', 'dunning'];
+    const statusCancelled = ['cancelled', 'cancelled_from_dunning'];
+
     const recent = new Date();
-    recent.setDate(recent.getDate() - 30);
+    const recentDays = group === 'standard' ? 30 : 90;
+    recent.setDate(recent.getDate() - recentDays);
 
     const [orgsActive, orgsTrialExpired] = await Promise.all([
-      admin.firestore().collection('organizations').where('billing.status', 'in', ['live', 'trial', 'paused', 'unpaid', 'dunning']).get(),
+      admin.firestore().collection('organizations').where('billing.status', 'in', group === 'standard' ? statusStandard : statusCancelled).get(),
       admin.firestore().collection('organizations').where('billing.status', '==', 'trial_expired').where('createdAt', '>', recent).get()
     ]);
 
@@ -134,6 +139,7 @@ export class OrganizationsController {
     const docsLookupTrialExpired: OrganizationLookup[] = orgsTrialExpired.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
     const docsLookup = docsLookupActive.concat(docsLookupTrialExpired);
 
+    // res.set('Cache-Control', 'public, max-age=86400'); // one day
     return res.json(docsLookup);
   }
 
@@ -275,13 +281,13 @@ export class OrganizationsController {
     }
 
     const querySearch = `%${usageKey}%`;
-    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType != "config" AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
+    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType NOT IN ("config", "converage", "report") AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
     const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
 
     res.json(rows);
   }
 
-  static async organizationStats(req: Request, res: Response) {
+  static async getOrganizationStats(req: Request, res: Response) {
     // Get database stats for the organization
     let jobsCount = 0;
     const databaseSize = 0;
@@ -299,7 +305,14 @@ export class OrganizationsController {
       }
     }
 
-    res.setHeader('Cache-control', 'public, max-age=600');
+    res.set('Cache-Control', 'public, max-age=600');
     res.json({jobsCount, databaseSize});
+  }
+
+  static async getZohoRequests(req: Request, res: Response) {
+    // Get Zoho requests for the organization
+    const query = 'SELECT * FROM `pma-meta`.`zoho` WHERE updateType = "to-zoho" and organizationId LIKE ? ORDER BY id DESC LIMIT 200';
+    const rows = await sql.query(query, [[req.organizationSnapshot.id]]);
+    res.json(rows);
   }
 }

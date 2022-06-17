@@ -403,7 +403,8 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
       schedule,
       timezone: this.timezoneName,
       status,
-      statusMessage
+      statusMessage,
+      isRunning: false
     };
 
     // Add or update export

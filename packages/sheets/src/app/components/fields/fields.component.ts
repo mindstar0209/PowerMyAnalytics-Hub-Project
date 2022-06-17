@@ -198,13 +198,10 @@ export class FieldsComponent {
     switch (this.fieldsType) {
       case 'all':
         return this.availableSchemaNoTables.filter(f => search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1);
-        break;
       case 'metrics':
         return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'METRIC' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1));
-        break;
       case 'dimensions':
         return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'DIMENSION' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1));
-        break;
     }
   }
 

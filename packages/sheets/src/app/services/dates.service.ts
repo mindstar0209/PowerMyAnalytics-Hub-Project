@@ -63,7 +63,7 @@ export class DatesService {
     this.last30days.startDate.setDate(this.last30days.startDate.getDate() - 29);
 
     this.lastXdays = {title: 'Last X days', startDate: new Date(), endDate: new Date()};
-    this.lastXdays.startDate.setDate(this.lastXdays.startDate.getDate() - 1);
+    this.lastXdays.startDate.setDate(this.lastXdays.startDate.getDate() - 0);
 
     // Weeks
     const prevMonday = new Date();
@@ -124,10 +124,10 @@ export class DatesService {
     this.last13months.startDate.setMonth(this.last13months.startDate.getMonth() - 13, 1);
 
     this.lastXmonths = {title: 'Last X months', startDate: new Date(), endDate: new Date()};
-    this.lastXmonths.startDate.setMonth(this.lastXmonths.startDate.getMonth() - 1, 1);
+    this.lastXmonths.startDate.setMonth(this.lastXmonths.startDate.getMonth() - 0, 1);
 
     this.lastXmonthsExcludeCurrent = {title: 'Last X months, excluding current', startDate: new Date(), endDate: new Date()};
-    this.lastXmonthsExcludeCurrent.startDate.setMonth(this.lastXmonths.startDate.getMonth() - 1, 1);
+    this.lastXmonthsExcludeCurrent.startDate.setMonth(this.lastXmonths.startDate.getMonth() - 0, 1);
 
     this.xMonthsAgo = {title: 'X months ago', startDate: new Date(), endDate: new Date()};
     this.xMonthsAgo.startDate.setMonth(this.xMonthsAgo.startDate.getMonth() - 1, 1);
@@ -150,7 +150,7 @@ export class DatesService {
 
   getLastDays(days: number) {
     this.lastXdays = {title: 'Last X days', startDate: new Date(), endDate: new Date()};
-    this.lastXdays.startDate.setDate(this.lastXdays.startDate.getDate() - days);
+    this.lastXdays.startDate.setDate(this.lastXdays.startDate.getDate() - days + 1);
     return this.lastXdays;
   }
 
@@ -188,12 +188,12 @@ export class DatesService {
   getLastMonths(months: number, isExcludeCurrent: boolean) {
     if (isExcludeCurrent) {
       this.lastXmonthsExcludeCurrent = {title: 'Last X months, excluding current', startDate: new Date(), endDate: new Date()};
-      this.lastXmonthsExcludeCurrent.startDate.setMonth(this.lastXmonths.startDate.getMonth() - months, 1);
+      this.lastXmonthsExcludeCurrent.startDate.setMonth(this.lastXmonths.startDate.getMonth() - months + 1, 1);
       this.lastXmonthsExcludeCurrent.endDate.setDate(0);
       return this.lastXmonthsExcludeCurrent;
     } else {
       this.lastXmonths = {title: 'Last X months', startDate: new Date(), endDate: new Date()};
-      this.lastXmonths.startDate.setMonth(this.lastXmonths.startDate.getMonth() - months, 1);
+      this.lastXmonths.startDate.setMonth(this.lastXmonths.startDate.getMonth() - months + 1, 1);
       return this.lastXmonths;
     }
   }

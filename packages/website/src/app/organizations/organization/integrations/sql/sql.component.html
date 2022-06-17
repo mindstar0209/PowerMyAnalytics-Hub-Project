@@ -3,25 +3,9 @@
   <app-page-header [page]="'sql'"></app-page-header>
 
   <div class="container-vertical">
-    <!-- Message beta testing -->
-    <mat-card id="card-beta">
-      <mat-card-content>
-        <div class="flex-row-start flex-row-align-center">
-          <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
-          <span>{{t('message.beta')}}</span>
-          <span>{{t('message.pricing')}}</span>
-          <a href="https://www.powermyanalytics.com/contact/" target="_blank" class="hyperlink hyperlink-offset">here.</a>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
     <!-- Header -->
-    <div class="flex-row-between flex-row-align-baseline">
+    <div class="flex-row-between flex-row-align-center">
       <!-- Status message -->
-      <div *ngIf="!isPlanEnterprise" class="flex-row-between flex-row-align-center">
-        <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
-        <span class="message">{{t('message.configureEnterprise')}}</span>
-      </div>
       <div *ngIf="isPlanEnterprise && !isConnectionDefined" class="flex-row-between flex-row-align-center">
         <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
         <span class="message">{{t('message.configureHost')}}</span>
@@ -38,8 +22,7 @@
       </div>
 
       <!-- Toggle connection settings -->
-      <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button
-              [disabled]="!isPlanEnterprise">
+      <button mat-raised-button *ngIf="isPlanEnterprise" (click)="isConnectionEditing = !isConnectionEditing">
         <mat-icon class="button-icon icon-settings">settings</mat-icon>
         {{t('button.configureConnection')}}
       </button>
@@ -98,7 +81,7 @@
 
     <!-- Accounts usage -->
     <br/>
-    <ng-container *ngIf="isConnectionConfigured">
+    <ng-container *ngIf="!isConnectionEditing && isConnectionConfigured">
       <ng-container *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
         <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
 

@@ -18,7 +18,10 @@ export class RemoveOrganizationDirect {
 }
 
 export class FetchOrganizationsLookup {
-  static readonly type = '[Organizations] Fetch Organizations Minimal';
+  static readonly type = '[Organizations] Fetch Organizations Lookup';
+
+  constructor(public group: string) {
+  }
 }
 
 export class PatchStreamedOrganizations {
@@ -55,7 +58,7 @@ export class InviteOrganizationMember {
   static readonly type = '[Organizations] Invite Member';
   static readonly eventParams = ['email'];
 
-  constructor(public email: string, public role: UserRole) {
+  constructor(public organizationId: string, public email: string, public role: UserRole) {
   }
 }
 
@@ -63,14 +66,14 @@ export class RemoveOrganizationMember {
   static readonly type = '[Organizations] Remove Member';
   static readonly eventParams = ['emailAddress'];
 
-  constructor(public uid: string, public organizationId?: string) {
+  constructor(public uid: string, public organizationId: string) {
   }
 }
 
 export class ChangeOrganizationMemberRole {
   static readonly type = '[Organizations] Change Role';
 
-  constructor(public uid: string, public role: UserRole) {
+  constructor(public uid: string, public role: UserRole, public organizationId: string) {
   }
 }
 
@@ -95,6 +98,7 @@ export class UpdateOrganizationBillingDetails {
   }
 }
 
+// The invoices list is superceded by the transaction list, and is not used
 export class ListOrganizationInvoices {
   static readonly type = '[Organizations] List Invoices';
 }
@@ -108,12 +112,29 @@ export class GetOrganizationInvoice {
 
 export class ListCustomerTransactions {
   static readonly type = '[Organizations] List Customer Transactions';
+
+  constructor(public organizationId: string) {
+  }
 }
 
 export class GetCustomerTransaction {
   static readonly type = '[Organizations] Get Customer Transaction';
 
-  constructor(public transactionId: string, public transactionType: string) {
+  constructor(public organizationId: string, public transactionId: string, public transactionType: string) {
+  }
+}
+
+export class ListSubscriptionActivities {
+  static readonly type = '[Organizations] List Subscription Zoho Activities';
+
+  constructor(public organizationId: string) {
+  }
+}
+
+export class ListSubscriptionZohoRequests {
+  static readonly type = '[Organizations] List Subscription Zoho Requests';
+
+  constructor(public organizationId: string) {
   }
 }
 
@@ -127,7 +148,7 @@ export class ModifyAddonQuantity {
 export class FetchOrganizationBillingUrl {
   static readonly type = '[Organizations] Fetch billing URL';
 
-  constructor() {
+  constructor(public organizationId: string) {
   }
 }
 
@@ -216,6 +237,24 @@ export class SetAccountTimezone {
   static readonly type = '[Organizations] Set Account Timezone';
 
   constructor(public accountId: string, public timezone: string) {
+  }
+}
+
+export class StreamApiTokens {
+  static readonly type = '[Organizations] Stream Organization API Tokens';
+}
+
+export class CreateApiToken {
+  static readonly type = '[Organizations] Create Organization API Token';
+
+  constructor(public organizationId: string, public apiToken: string) {
+  }
+}
+
+export class DeleteApiToken {
+  static readonly type = '[Organizations] Delete Organization API Token';
+
+  constructor(public tokenId: string) {
   }
 }
 

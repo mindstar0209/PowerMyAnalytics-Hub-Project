@@ -1,0 +1,100 @@
+import {Request, RequestHandler} from 'express';
+import {admin} from '../../firebase';
+import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
+import {UsersService} from '../../services/users.service';
+
+const getAuthToken = (req: Request) => {
+  const authHeader = req.headers.authorization;
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return authHeader.split(' ')[1];
+  }
+
+  throw new AuthorizationError('No valid authorization header');
+};
+
+/**
+ * Authentication middleware when using firebase id tokens
+ */
+export const authMiddleware: RequestHandler = async (req, res, next) => {
+  const token = getAuthToken(req);
+
+  try {
+    req.authId = await admin.auth().verifyIdToken(token);
+    req.uid = req.authId.uid;
+  } catch (e) {
+    throw new AuthorizationError('Firebase ID token is invalid');
+  }
+
+  try {
+    req.userSnapshot = await UsersService.userRef(req.uid).get();
+  } catch (e) {
+    throw new NotFoundError('user');
+  }
+
+
+  next();
+};
+
+/**
+ * Authentication middleware when using our own jwt tokens
+ */
+export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
+  console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
+
+  const token = getAuthToken(req);
+
+  const collection = await admin.firestore()
+    .collection('users')
+    .where('apiToken', '==', token)
+    .limit(1)
+    .get();
+
+  if (collection.docs.length === 0) {
+    throw new AuthorizationError('Failed while verifying OAuth ID token');
+  }
+
+  req.userSnapshot = collection.docs[0];
+  req.uid = req.userSnapshot.ref.id;
+
+  next();
+};
+
+
+/**
+ * Authentication middleware when using organization-level access tokens for API
+ */
+export const apiAuthMiddleware: RequestHandler = async (req, res, next) => {
+  console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
+
+  const token = getAuthToken(req);
+
+  const collection = await admin.firestore()
+    .collection('tokens')
+    .where('apiToken', '==', token)
+    .limit(1)
+    .get();
+
+  if (collection.docs.length === 0) {
+    throw new AuthorizationError('API access token is invalid');
+  }
+
+  req.tokenSnapshot = collection.docs[0];
+
+  next();
+};
+
+/**
+ * Authentication middleware that tries both jwt, firebase, and API tokens
+ */
+export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
+  try {
+    await jwtAuthMiddleware(req, res, next);
+  } catch (e) {
+    try {
+      await authMiddleware(req, res, next);
+    } catch (e) {
+      await apiAuthMiddleware(req, res, next);
+    }
+  }
+};

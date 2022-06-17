@@ -153,4 +153,11 @@ export class ExportsService extends BaseService {
   deleteExport(id: string): Promise<void> {
     return this.ref(id).delete();
   }
+
+  async runExportTask(id: string): Promise<void> {
+    const path = `/http-exports/export-run/${id}`;
+    const result: any = await this.http.post(environment.apiEndpoint + path, {}).pipe(first()).toPromise();
+    console.log('runExportTask:', result);
+    return;
+  }
 }

@@ -44,6 +44,7 @@
     "proxy-polyfill": "^0.3.2",
     "rxjs": "~7.5.5",
     "tslib": "^2.4.0",
+    "uuid": "^8.3.2",
     "whatwg-fetch": "^3.6.2",
     "zone.js": "~0.11.6"
   },

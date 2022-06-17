@@ -15,13 +15,16 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 
 const iso = require('iso-3166-1');
 
-export type GoogleSearchConsoleType = 'insights';
+export type GoogleSearchConsoleType = 'insights' | 'sitemaps';
+
+const GoogleSearchConsoleCommonTypes: GoogleSearchConsoleType[] = ['sitemaps'];
+const GoogleSearchConsoleInsightsTypes: GoogleSearchConsoleType[] = ['insights'];
 
 export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
   type: GoogleSearchConsoleType;
   siteUrl: string;
-  aggregationType: string;
-  searchType: string;
+  aggregationType?: string;
+  searchType?: string;
   page?: number;
 }
 
@@ -33,7 +36,11 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   configMainKey = 'siteUrl';
   queriesGroupKeys = ['siteUrl'];
 
-  dontFetch = new Set<GoogleSearchConsoleType>(['insights']);
+  lifetimeReporting: any = {
+    sitemaps: ['date', ['path', 'siteUrl']],
+  };
+
+  dontFetch = new Set<GoogleSearchConsoleType>(GoogleSearchConsoleInsightsTypes);
 
   dataStudioConfig = {
     appsScriptId: '1-rl6LwV1kUP__eL_h2-nVu7afshy6Aj23IFzkrBFOLGY1XxoUQNMudav',
@@ -41,7 +48,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     templateId: '27ce8dd3-4720-458d-b4a4-b72d27359d4a'
   };
 
-  reportTypes: GoogleSearchConsoleType[] = ['insights'];
+  reportTypes: GoogleSearchConsoleType[] = GoogleSearchConsoleCommonTypes.concat(GoogleSearchConsoleInsightsTypes);
 
   constructor() {
     super('google_searchconsole', new GoogleOAuthProvider());
@@ -150,9 +157,13 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
     switch (config.type) {
       case 'insights':
+        if (config.aggregationType === 'BY_PROPERTY' && (config.searchType === 'DISCOVER' || config.searchType === 'GOOGLE_NEWS')) {
+          throw new BadRequestError(`${config.searchType} search type cannot be requested along with Site Impression as report settings table`);
+        }
+
         const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
-        if (dimensions.includes('page') && config.aggregationType === 'BY_PROPERTY') {
-          throw new BadRequestError('Landing Page dimension cannot be requested along with Site Impression as report settings table');
+        if (config.aggregationType === 'BY_PROPERTY' && (dimensions.includes('page') || dimensions.includes('search_appearance'))) {
+          throw new BadRequestError('Selected Dimension can only be requested with URL Impression tables | https://support.powermyanalytics.com/portal/en/kb/articles/pma-error-selected-dimensions-can-only-be-requested-with-url-impression'); // #2802
         }
 
         req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`, account.token, {
@@ -160,7 +171,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
           endDate: end,
           dimensions: dimensions.map(d => d.toUpperCase()),
           aggregationType: config.aggregationType,
-          searchType: config.searchType,
+          type: config.searchType,
           startRow: config.page || 0,
           rowLimit: 25000,
           dataState: 'all'
@@ -195,6 +206,27 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
         }
 
         return new DataResponse(report, req.extras);
+      case 'sitemaps':
+        // https://developers.google.com/webmaster-tools/v1/sitemaps#resource
+        req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/sitemaps`, account.token);
+        res = req.data.sitemap || [];
+
+        report = res.map((datum: any) => {
+          datum.date = new Date();
+
+          datum.submitted = datum.indexed = 0;
+          datum.contents.forEach((c: any) => { // build metrics for each content type
+            ['submitted', 'indexed'].forEach(metric => {
+              datum[`${metric}_${c.type}`] = c[metric];
+              datum[metric] += Number(c[metric]);
+            });
+          });
+          delete datum.contents;
+
+          return datum;
+        });
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }
@@ -203,12 +235,15 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   queries(account: GoogleAccount) {
     const accounts = account.searchConsoleSites || [];
 
-    const configs = flatArrayList(Object.values(GoogleSearchConsoleAggregationTypes).map(aggregationType =>
+    const configs = accounts.map(a => ({siteUrl: a}));
+
+    const insightsConfigs = flatArrayList(Object.values(GoogleSearchConsoleAggregationTypes).map(aggregationType =>
       Object.values(GoogleSearchConsoleSearchTypes).map(searchType =>
         accounts.map(a => ({siteUrl: a, aggregationType, searchType})))), Infinity);
 
     const tasks: Dictionary<Omit<GoogleSearchConsoleReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    GoogleSearchConsoleCommonTypes.forEach(t => tasks[t] = configs);
+    GoogleSearchConsoleInsightsTypes.forEach(t => tasks[t] = insightsConfigs);
 
     return tasks;
   }

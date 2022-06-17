@@ -289,10 +289,26 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
+    // Add ID fields (converted from URN) #2777
+    Object.entries(LinkedInAdsURNPrefix).forEach(([k, v]) => {
+      const urn = schema.find(f => f.name === `${k}_urn`);
+
+      if (urn) {
+        schema.push(
+          {
+            ...urn,
+            name: `${k}_id`,
+            label: urn.label.replace('URN','ID'),
+            formula: `REGEXP_EXTRACT(${k}_urn, '${v}(.*)')`
+          }
+        );
+      }
+    });
+
     return schema;
   }
 
-  buildURN(type: LinkedInAdsType, id: any) {
+  buildURN(type: string, id: any) {
     return `${LinkedInAdsURNPrefix[type]}${id}`;
   }
 
@@ -819,7 +835,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         const campaigngroupsReq = await this.campaigngroups(account.token, adAccount.id);
         const campaigngroups = campaigngroupsReq.map(c => ({
           campaigngroup: {
-            urn: this.buildURN('campaign_group', c.id),
+            urn: this.buildURN('campaigngroup', c.id),
             name: c.name,
 
             start_date: new Date(c.runSchedule.start),

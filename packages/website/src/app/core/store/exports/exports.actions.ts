@@ -52,3 +52,10 @@ export class RemoveExport {
   constructor(public id: string) {
   }
 }
+
+export class RunExportTask {
+  static readonly type = '[Exports] Run Export Task';
+
+  constructor(public id: string) {
+  }
+}

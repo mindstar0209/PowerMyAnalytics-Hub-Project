@@ -1,19 +1,19 @@
 import {admin} from '../../firebase';
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {canSplitDateRange, equallySplitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
-import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
 import * as express from 'express';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
-import {LogsService} from '../../../../functions-v4/packages/logs/src/logs.service';
+import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
-import {retry} from '../../../../shared/utils/retry/retry';
-import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
-import {SystemLogsService} from '../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
+import {retry} from '../../utils/retry/retry';
+import {currentTotalMemory} from '../../utils/inspect/memory';
+import {SystemLogEntry, SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
 import {wait} from '../../../../shared/utils/wait/wait';
@@ -494,6 +494,13 @@ export class Tasker {
           });
         }
 
+        // Log failed jobs
+        if(e.permanent || task.failed >= 3) {
+          const jobLogEntry = new SystemLogEntry(sql, 'jobs');
+          jobLogEntry.insertId = task.jobId;
+          await jobLogEntry.update({finishDate: mysqlDate(new Date()), status: 'failed'});
+        }
+
         if (e.permanent) {
           console.log('Error, send to unrecoverable');
           updatePayload.errorType = 'unrecoverable';
@@ -841,7 +848,7 @@ export class Tasker {
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
-      memory: '4GB',
+      memory: '2GB',
       maxInstances: 150
     };
 

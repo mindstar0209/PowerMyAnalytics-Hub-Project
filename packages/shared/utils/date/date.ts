@@ -75,6 +75,25 @@ export function fromShortISO(date: string) {
   return new Date(`${year}-${month}-${day}T00:00:00`);
 }
 
+export function toShortISOFromUnhyphenated(date: string) {
+  // Convert '20220428' to '2022-04-28T00:00:00'
+  const year = date.substr(0, 4);
+  const month = date.substr(4, 2);
+  const day = date.substr(6, 2);
+  
+  return `${year}-${month}-${day}T00:00:00`;
+}
+
+export function toShortString(date: Date) {
+  let day = String(date.getDate());
+  day = day.length === 1 ? '0' + day : day;
+  
+  let month = String(date.getMonth() + 1);
+  month = month.length === 1 ? '0' + month : month;
+
+  return [date.getFullYear(), month, day].join('-');
+}
+
 export function getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeToday: boolean): any {
   // Get date range for predefined range name
   let start = new Date();
@@ -93,7 +112,7 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
 
     switch (rangeName) {
       case 'Last X days':
-        start.setDate(start.getDate() - periods);
+        start.setDate(start.getDate() - periods + 1);
         break;
 
       case 'Last X weeks (Sun-Sat)':
@@ -111,7 +130,7 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
         break;
 
       case 'Last X months':
-        start.setMonth(start.getMonth() - periods, 1);
+        start.setMonth(start.getMonth() - periods + 1, 1);
         break;
     }
   } else {
@@ -205,21 +224,26 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
   // Handle option 'Include Today'
   let isIncludeTodayRelevant = true;
 
-  if (['Custom', 'Today', 'Last month'].indexOf(predefinedRangeName) !== -1 ||
-    predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1 ||
-    predefinedRangeName.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
-    predefinedRangeName.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
-    predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1) { // Weeks is complicated
+  if (['Custom', 'Today', 'Last month', 'This month to date'].indexOf(predefinedRangeName) !== -1 ||
+    predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1  ||
+    predefinedRangeName.toLowerCase().indexOf('this week') !== -1  || // Weeks is complicated
+    predefinedRangeName.toLowerCase().indexOf('last week') !== -1  || // Weeks is complicated
+    predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1 || // Weeks is complicated
+    predefinedRangeName.toLowerCase().indexOf('ago') !== -1 ||
+    predefinedRangeName.toLowerCase().indexOf('excluding') !== -1) {
     isIncludeTodayRelevant = false;
   }
 
   if (isIncludeTodayRelevant && !isIncludeToday) {
+    // Adjust end date
     end.setDate(end.getDate() - 1);
 
     // Also adjust start date unless the start date should be fixed
     if (predefinedRangeName !== 'Custom start to date' &&
       predefinedRangeName !== 'This month to date' &&
-      predefinedRangeName !== 'This year to date') {
+      predefinedRangeName !== 'This year to date' &&
+      predefinedRangeName !== 'Last 13 months' &&
+      predefinedRangeName.indexOf('Last X months') === -1) {
       start.setDate(start.getDate() - 1);
     }
   }

@@ -320,9 +320,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;
 
-          const discounts = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0) : 0;
-          datum.line_item_discount = - discounts; // in the UI the discounts data displayed with a negative sign
-          delete datum.discountAllocations;
+          const discounts = datum.totalDiscountSet ? Number(datum.totalDiscountSet.shopMoney.amount) : 0;
+          datum.line_item_discount = -discounts; // in the UI the discounts data displayed with a negative sign
+          delete datum.totalDiscountSet;
 
           const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
           delete datum.deliveryCategory;

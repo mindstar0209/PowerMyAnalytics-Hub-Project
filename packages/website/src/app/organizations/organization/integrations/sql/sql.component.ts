@@ -96,6 +96,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
       distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
+        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
 
         this.isConnectionDefined = false;
         this.isConnectionConfigured = false;
@@ -109,16 +110,6 @@ export class SqlComponent extends BaseComponent implements OnInit {
             this.isConnectionConfigured = true;
           }
         }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    // Require Enterprise plan to configure SQL hosting
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
-      tap((organization: OrganizationModel) => {
-        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

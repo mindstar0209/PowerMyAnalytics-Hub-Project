@@ -14,6 +14,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {cloneDeep} from 'lodash';
 import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
+import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 
 @Component({
   selector: 'app-templates',
@@ -39,7 +40,6 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
 
   // Filter on connector
   filterConnectorType = '';
-  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
   connectorTypes: string[] = [];
 
@@ -91,7 +91,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
       tap((connectors: ConnectorModel[]) => {
         // Get active connectors sorted alphabetically
         this.connectorsFiltered = connectors
-          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
           .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
 
         // Get template images from storage

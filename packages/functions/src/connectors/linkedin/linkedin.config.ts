@@ -54,11 +54,11 @@ export const LinkedInAdsReportKey: TypedDictionary<LinkedInAdsType, string> = {
   member_job_title_campaigns: 'member_job_title_id',
 };
 
-export const LinkedInAdsURNPrefix: TypedDictionary<LinkedInAdsType, string> = {
+export const LinkedInAdsURNPrefix: TypedDictionary<string, string> = {
   account: 'urn:li:sponsoredAccount:',
   campaign: 'urn:li:sponsoredCampaign:',
   creative: 'urn:li:sponsoredCreative:',
-  campaign_group: 'urn:li:sponsoredCampaignGroup:',
+  campaigngroup: 'urn:li:sponsoredCampaignGroup:',
   conversion: 'urn:lla:llaPartnerConversion:',
 };
 

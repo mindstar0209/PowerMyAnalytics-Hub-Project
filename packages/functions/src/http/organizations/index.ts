@@ -14,7 +14,7 @@ app.use(cors({origin: true, credentials: true})); // Automatically allow cross-o
 app.use(anyAuthMiddleware); // Add authorization
 
 app.get('/', OrganizationsController.list);
-app.get('/lookup', OrganizationsHandlers.organizationLookup, OrganizationsController.listLookup);
+app.get('/lookup/:group', OrganizationsHandlers.organizationLookup, OrganizationsController.listLookup);
 app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
 app.get('/:organizationId/inviteIsGoole', OrganizationsHandlers.inviteIsGoole, OrganizationsController.inviteIsGoole);
 app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, OrganizationsController.manageBilling);
@@ -22,10 +22,13 @@ app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscrip
 app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoice.bind(subscriptionService));
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
 app.get('/:organizationId/jobs', OrganizationsHandlers.accountJobs, OrganizationsController.accountJobs);
-app.get('/:organizationId/stats', OrganizationsHandlers.organizationStats, OrganizationsController.organizationStats);
+app.get('/:organizationId/stats', OrganizationsHandlers.organizationStats, OrganizationsController.getOrganizationStats);
 app.get('/:organizationId/integration/:integrationType', OrganizationsHandlers.manageBilling, OrganizationsController.getIntegrationStatus);
 app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subscriptionsController.getTransactions.bind(subscriptionService));
 app.get('/:organizationId/transactions/:transactionId/:transactionType', OrganizationsHandlers.getInvoices, subscriptionsController.getTransaction.bind(subscriptionService));
+
+app.get('/:organizationId/zohoActivities', OrganizationsHandlers.getZohoActivities, subscriptionsController.getZohoActivities.bind(subscriptionService));
+app.get('/:organizationId/zohoRequests', OrganizationsHandlers.getZohoRequests, OrganizationsController.getZohoRequests);
 
 app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
 app.post('/:organizationId/update-usage', OrganizationsHandlers.updateUsage, OrganizationsController.updateUsage);

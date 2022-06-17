@@ -61,7 +61,7 @@ export const tiktokAudience: Dictionary = {
     'PLACEMENT_PANGLE': 'Pangle'
   },
   'platform': {
-    'ANDROID': 'android',
+    'ANDROID': 'Android',
     'IOS': 'iOS',
     'PC': 'PC'
   }

@@ -3,7 +3,11 @@ import {CommonModule} from '@angular/common';
 import {ApiComponent} from './api.component';
 import {RouterModule} from '@angular/router';
 import {TranslocoModule} from '@ngneat/transloco';
-import {SharedModule} from '@pma/shared/shared.module';
+import {SharedModule} from '../../../../shared/shared.module';
+import {MatButtonModule} from '@angular/material/button';
+import {MatSortModule} from '@angular/material/sort';
+import {MatTableModule} from '@angular/material/table';
+import {MatTooltipModule} from '@angular/material/tooltip';
 
 @NgModule({
   declarations: [ApiComponent],
@@ -14,7 +18,11 @@ import {SharedModule} from '@pma/shared/shared.module';
       path: '',
       component: ApiComponent
     }]),
-    TranslocoModule
+    TranslocoModule,
+    MatButtonModule,
+    MatSortModule,
+    MatTableModule,
+    MatTooltipModule
   ]
 })
 export class ApiModule {

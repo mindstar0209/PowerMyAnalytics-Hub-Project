@@ -18,7 +18,7 @@ import {ExportsStateModel} from '@core/store/exports/exports.state';
 import {ExportModel} from '@pma/shared/types/exports';
 import {ExportDialogComponent} from '../components/export-dialog/export-dialog.component';
 import {ReportsStateModel} from '@core/store/reports/reports.state';
-import {RemoveExport, UpdateExportStatus} from '@core/store/exports/exports.actions';
+import {RemoveExport, UpdateExportStatus, RunExportTask} from '@core/store/exports/exports.actions';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ExportScheduleParsed, parseExportSchedule} from '@shared/utils/schedule';
 
@@ -37,6 +37,7 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
 
   // Organization and user
   organizationId;
+  isPlanEnterprise = false;
   user: UserModel;
   userIsOwner = false;
 
@@ -91,9 +92,10 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
     // Get organization info
     this.organization$.pipe(
       filter(Boolean),
-      distinctUntilChanged(),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
+        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
 
         if (this.user && this.user.uid in organization.users) {
           if (organization.users[this.user.uid] === 'owner') {
@@ -309,6 +311,18 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
       tap(() => dialogRef.close()),
       takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
+  }
+
+  exportTaskRun(e: ExportModel) {
+    return this.store.dispatch(new RunExportTask(e.id)).pipe(
+      tap(this.handleSuccess.bind(this)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleSuccess() {
+    const messageNotify = this.transloco.translate(this.translationPathRoot + 'exportTaskRunning');
+    this.snackBar.open(messageNotify, null, { duration: 3000 });
   }
 
   private handleError(e: Error) {

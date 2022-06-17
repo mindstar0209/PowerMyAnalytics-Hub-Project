@@ -14,9 +14,9 @@
   },
   "devDependencies": {
     "@databases/mysql-test": "^4.0.2",
-    "@types/jest": "^27.4.1",
+    "@types/jest": "^28.1.1",
     "@types/mysql": "^2.15.21",
-    "jest": "^27.5.1",
-    "typescript": "^4.6.3"
+    "jest": "^28.1.1",
+    "typescript": "^4.7.3"
   }
 }

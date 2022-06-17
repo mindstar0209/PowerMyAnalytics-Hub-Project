@@ -10,7 +10,7 @@
     "@pma-functions/core": "file:../core",
     "@pma-functions/logs": "file:../logs",
     "@pma/shared": "file:../../../shared",
-    "puppeteer": "13.5.2",
+    "puppeteer": "14.4.0",
     "uuid": "^8.3.2"
   },
   "devDependencies": {
@@ -18,16 +18,16 @@
     "@firebase/firestore-types": "^2.5.0",
     "@firebase/rules-unit-testing": "^2.0.2",
     "@firebase/storage-types": "^0.6.0",
-    "@firebase/util": "^1.5.2",
-    "@types/jest": "^27.4.1",
+    "@firebase/util": "^1.6.1",
+    "@types/jest": "^28.1.1",
     "@types/jest-image-snapshot": "^4.3.1",
-    "@types/node": "^16.11.26",
+    "@types/node": "^18.0.0",
     "@types/uuid": "^8.3.4",
-    "firebase": "^9.6.9",
-    "jest": "^27.5.1",
-    "jest-image-snapshot": "^4.5.1",
+    "firebase": "^9.8.3",
+    "jest": "^28.1.1",
+    "jest-image-snapshot": "^5.1.0",
     "jest-puppeteer": "^6.1.0",
-    "ts-jest": "^27.1.1",
-    "typescript": "^4.6.3"
+    "ts-jest": "^28.0.5",
+    "typescript": "^4.7.3"
   }
 }

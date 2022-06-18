@@ -1,5 +1,5 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import moment = require('moment-timezone');
+import moment from 'moment-timezone';
 
 function balancedParenthesis(str: string) {
   let startIndex = null;

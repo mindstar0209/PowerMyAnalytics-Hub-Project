@@ -3,24 +3,23 @@ import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
-import {functions, functionsURL} from '@pma-functions/core/src/firebase';
+import {auth, firestore, functions, functionsURL} from '@pma-functions/core/src/firebase';
 // @ts-ignore
 import {v4 as uuid} from 'uuid';
 import * as express from 'express';
 import * as cors from 'cors';
 import {BadRequestError} from '@pma-functions/shared/src/errors';
-import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
 import {organizationsService} from '@pma-functions/core/src/services';
 import {ServerError} from '@pma-functions/shared/src/errors';
-import {TempService} from '@pma/functions/src/services/temp.service';
+import {TempService} from '@pma-functions/core/src/services/temp/temp.service';
 import * as cookieParser from 'cookie-parser';
-import {RoleAction} from '@pma/functions/src/utils/permission/role';
 import * as core from 'express-serve-static-core';
 import {encrypt, decrypt} from '@pma-functions/encryption/src/encryption';
 import {authMiddleware} from '@pma-functions/http/src/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '@pma-functions/http/src/organization.middleware';
+import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
+import {ProviderAccountDocument} from '../account.document';
 
 /**
  * Redirect URLs:
@@ -141,10 +140,9 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
 
   exportEndpoints(app: core.Express) {
     app.get('/redirect', [
-      authMiddleware,
+      authMiddleware(auth(), firestore()),
       organizationMiddleware,
       pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type),
-      permissionMiddleware(RoleAction.AddAccount),
       cookieParser(),
     ], this.redirect.bind(this));
 

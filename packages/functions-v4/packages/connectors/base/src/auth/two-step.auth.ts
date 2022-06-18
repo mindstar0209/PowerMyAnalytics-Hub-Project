@@ -3,8 +3,8 @@ import {UserGrantAuth} from './user-grant.auth';
 import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {AuthDetails} from './client-credentials.auth';
 import * as express from 'express';
-import {TempService} from '@pma/functions/src/services/temp.service';
 import * as core from 'express-serve-static-core';
+import {TempService} from '@pma-functions/core/src/services/temp/temp.service';
 
 export abstract class TwoStepAuth<T extends ProviderAccountDocument = ProviderAccountDocument> extends UserGrantAuth<T> {
   oAuthType = OAUTH_TYPES.TWO_STEP;

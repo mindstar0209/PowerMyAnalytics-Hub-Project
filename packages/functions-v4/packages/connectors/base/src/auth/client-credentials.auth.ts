@@ -9,8 +9,7 @@ import * as cors from 'cors';
 import {authMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
-import {organizationMiddleware, permissionMiddleware} from '@pma-functions/http/src/organization.middleware';
-import {RoleAction} from '@pma/functions/src/utils/permission/role';
+import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import * as cookieParser from 'cookie-parser';
 import {auth, firestore, functions} from '@pma-functions/core/src/firebase';
 
@@ -93,7 +92,6 @@ export abstract class ClientCredentialsAuth<T extends ProviderAccountDocument = 
       cookieParser(),
       app.use(authMiddleware(auth(), firestore())),
       app.use(organizationMiddleware),
-      app.use(permissionMiddleware(RoleAction.AddAccount)),
     ], this.tokenRequest.bind(this));
 
     app.use(errorMiddleware); // Handle errors

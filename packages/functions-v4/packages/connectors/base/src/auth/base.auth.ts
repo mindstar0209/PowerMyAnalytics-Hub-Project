@@ -13,6 +13,8 @@ import {Analytics} from '@pma-functions/shared/src/ga/ga';
 const md5 = require('js-md5');
 import * as express from 'express';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
+import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {DocumentReference} from '@firebase/firestore-types';
 
 export interface AuthenticationConfig {
   tokenHost: string;
@@ -138,12 +140,11 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     await wait(0);
 
     // Get profile
-    const organizationReference = await organizationsService.organizationRef(organizationId);
-    const account = (await this.account(token, organizationReference, extra)) as unknown as T;
+    const organizationSnapshot = await organizationsService.get(organizationId);
+    const account = (await this.account(token, organizationSnapshot.ref, extra)) as unknown as T;
     account.type = this.type; // Add provider type
 
     // Create GA Page view
-    const organizationSnapshot = await organizationReference.get();
     const clientId = (organizationSnapshot.exists) ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
     const extraParams = {cd7: account.type};
     await Analytics.pageView(clientId, null, organizationId, {
@@ -221,16 +222,15 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
         // Wait 5 seconds to check if a parallel process refreshed token successfully
         await wait(5000);
 
-        const newAccountRef = accountsService.accountRef(accountsService.id(account));
-        const newAccountSnapshot = await newAccountRef.get();
+        const newAccountSnapshot = await accountsService.get(accountsService.id(account));
         const newAccount = newAccountSnapshot.data() as T;
         Auth.formatExpiresAt(newAccount.token);
 
         token = this.simpleOAuth2Client.accessToken.create(newAccount.token);
 
         if (Auth.isTokenExpired(token)) {
-          await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await notificationsService.notifyAccountTokenExpired(newAccountRef, this.type, account.name, account.organizations || []);
+          await LogsService.log(newAccountSnapshot.ref, 'tokenRefreshFailed');
+          await notificationsService.notifyAccountTokenExpired(newAccountSnapshot.ref, this.type, account.name, account.organizations || []);
           throw new AuthorizationError('Access Token Expired, please disconnect and reconnect | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
         }
       }
@@ -241,7 +241,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference, extra?: Dictionary): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
+  abstract account(tokenObj: oauth2.Token, organizationRef?: DocumentReference<OrganizationDocument>, extra?: Dictionary): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   abstract exports(): functions.HttpsFunction;
 }

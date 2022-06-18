@@ -17,6 +17,7 @@ import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {OrganizationsService} from './organizations/organizations.service';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {AccountsService} from './accounts/accounts.service';
+import {TempService} from './temp/temp.service';
 
 export const organizationsService = new OrganizationsService();
 // export const emailsService = new EmailsService();
@@ -31,6 +32,7 @@ export function servicesInitFirebase(firestore: FirebaseFirestore) {
   organizationsService.initFirebase(firestore);
   accountsService.initFirebase(firestore);
   LogsService.initFirebase(firestore);
+  TempService.initFirebase(firestore);
 }
 
 // subscriptionService.init(organizationsService);

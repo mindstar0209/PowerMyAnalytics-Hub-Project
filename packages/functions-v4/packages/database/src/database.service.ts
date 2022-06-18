@@ -74,7 +74,7 @@ export class DatabaseService {
         }
       }
 
-      return DatabaseService.organizationsService.update(organizationId, {
+      return DatabaseService.organizationsService.update<any>(organizationId, {
         'sqlDatabase.status': {
           isValid: isConnected,
           lastCheck: now

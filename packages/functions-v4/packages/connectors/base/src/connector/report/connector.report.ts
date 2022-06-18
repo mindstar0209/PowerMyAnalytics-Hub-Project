@@ -9,7 +9,7 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {NotImplementedError} from '@pma-functions/shared/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
 const md5 = require('js-md5');
-import {ReportFilters} from '@pma/functions/src/connectors/base/report/base.report';
+// import {ReportFilters} from '@pma/functions/src/connectors/base/report/base.report';
 import {ReportParams} from '../reporter/connector.reporter';
 
 export interface ConnectorReportJoin {

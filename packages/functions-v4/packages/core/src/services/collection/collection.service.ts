@@ -30,7 +30,11 @@ export class CollectionService<T=any> {
     return snapshot;
   }
 
-  update(id: string, doc: Partial<T>) {
+  update<R=Partial<T>>(id: string, doc: R) {
     return this.collection.doc(id).update(doc);
+  }
+
+  create<R=Partial<T>>(id: string, doc: R) {
+    return this.collection.doc(id).set(doc as any);
   }
 }

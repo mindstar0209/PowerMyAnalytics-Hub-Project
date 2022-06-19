@@ -82,7 +82,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
     return [
       {
         type: 'SELECT_MULTIPLE',
-        name: 'status',
+        name: 'orderStatus',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
         options: shipstationOrderStatuses.map(s => ({label: readableName(s), value: s}))

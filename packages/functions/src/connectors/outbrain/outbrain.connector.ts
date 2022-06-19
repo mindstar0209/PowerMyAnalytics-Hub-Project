@@ -8,13 +8,14 @@ import {OutbrainAccount, OutbrainOAuthProvider} from './outbrain.oauth';
 import * as url from 'url';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
-const moment = require('moment-timezone');
 import {accountsService} from '../../services';
 import {readableName, validDBName} from '../../../../shared/utils/snake-to-camel/readable-name';
-import {outbrainCustomMetrics, outbrainFormulas} from './outbrain.config';
+import {outbrainConversionTypeOptions, outbrainCustomMetrics, outbrainFormulas} from './outbrain.config';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {ProviderAccountDocument} from '../base/account.document';
+
+const moment = require('moment-timezone');
 
 export type OutbrainType =
   'campaigns'
@@ -31,6 +32,7 @@ export interface OutbrainReportDataConfig extends ReportDataConfig {
   type: OutbrainType;
   marketer_id: string;
   page?: number;
+  conversion_type?: string;
 }
 
 export interface OutbrainSubAccount {
@@ -230,7 +232,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       accounts.forEach((account: OutbrainSubAccount) => {
         if (account.custom) {
           account.custom.forEach(convName => {
-            if(!customSet.has(convName)) { // prevent duplicate custom metrics, the same custom names could be in multiple accounts
+            if (!customSet.has(convName)) { // prevent duplicate custom metrics, the same custom names could be in multiple accounts
               customSet.add(convName);
 
               const convDBName = validDBName(convName);
@@ -296,13 +298,25 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const marketers: OutbrainSubAccount[] = await this.marketers(account.token);
     await accountsService.update(this.provider.id(account), {marketers});
 
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: this.configMainKey,
-      displayName: 'Marketers',
-      helpText: 'Select the marketer you want to report on',
-      options: marketers.map(a => ({label: this.adAccountName(a), value: a.id}))
-    }];
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: this.configMainKey,
+        displayName: 'Marketers',
+        helpText: 'Select the marketer you want to report on',
+        options: marketers.map(a => ({label: this.adAccountName(a), value: a.id}))
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'conversion_type',
+        displayName: 'Report conversion metrics by',
+        helpText: 'Select report conversion metrics by',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(outbrainConversionTypeOptions).map(([value, label]) => ({label: label, value}))
+      }
+    ];
   }
 
   buildConversionMetricsByCampaigns(res: any[]) {
@@ -429,6 +443,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       to: end,
       limit: 500,
       includeConversionDetails: true, // #2240
+      conversionsByClickDate: Boolean(config.conversion_type), // #2857
       offset: config.page || 0
     };
 
@@ -545,9 +560,11 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const marketers = account.marketers || [];
 
     const configs = marketers.map(a => ({marketer_id: a.id}));
+    const performanceConfigs = marketers.map(a => ({marketer_id: a.id, conversion_type: ''}));
 
     const tasks: Dictionary<Omit<OutbrainReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    outbrainDimensionsTypes.forEach(t => tasks[t] = configs);
+    outbrainPerformanceTypes.forEach(t => tasks[t] = performanceConfigs);
 
     return tasks;
   }

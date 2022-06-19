@@ -244,7 +244,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       const account = res[0].Account;
 
       a.timezone = account.TimeZone;
-      a.autoTagType = account.AutoTagType;
+      a.autoTagType = account.AutoTagType || 'Inactive'; // #2873
 
       return a;
     }));

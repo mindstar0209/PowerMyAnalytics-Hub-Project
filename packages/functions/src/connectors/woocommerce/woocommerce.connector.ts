@@ -56,6 +56,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     },
     line_items: {
       orders_dimensions: {
+        canUseQuery: true,
         isUnique: true,
         keys: ['order_id', 'siteId'],
         extra: {

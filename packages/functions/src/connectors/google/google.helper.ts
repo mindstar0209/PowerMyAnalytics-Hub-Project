@@ -76,7 +76,12 @@ export class GoogleAPIClient {
         throw new BadRequestError(json.error.message);
       }
 
-      throw new CodedError(json.error.code, json.error.message);
+      // Don't throw an exception when exporting data to BigQuery and table is not found
+      if (json.error.code === 404 && path.includes('insertAll')) {
+        console.warn('BigQuery table not found:', json.error.message);
+      } else {
+        throw new CodedError(json.error.code, json.error.message);
+      }
     }
 
     if ('totalResults' in json && json.totalResults === 0) { // No need paginating over an empty result set.

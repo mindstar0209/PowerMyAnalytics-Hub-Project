@@ -7,7 +7,7 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 import {TranslocoService} from '@ngneat/transloco';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {toShortString} from '@pma/shared/utils/date/date';
 import {AgGridAngular} from 'ag-grid-angular';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
@@ -1063,8 +1063,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       accountId: this.report.accountId,
       dateRange: {
         dateRangeName: this.report.dateRange.predefinedRangeName,
-        dateStart: toShortISO(this.report.dateRange.start),
-        dateEnd: toShortISO(this.report.dateRange.end),
+        dateStart: toShortString(this.report.dateRange.start),
+        dateEnd: toShortString(this.report.dateRange.end),
         isIncludeToday: this.report.dateRange.isIncludeToday
       },
       config: this.report.config,
@@ -1077,7 +1077,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     } as Report;
 
     // Add or update the report
-    // console.log('Add or update report:', report);
+    console.log('Add or update report:', report, this.report.dateRange);
     let message;
 
     if (this.reportEditState === 'create') {
@@ -1143,8 +1143,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       const start = this.pmaService.getDateFromString(report.dateRange.dateStart);
       const dateRange = this.pmaService.getDateRange(report.dateRange.dateRangeName, start, report.dateRange.isIncludeToday);
       report.dateRange = Object.assign({}, report.dateRange);
-      report.dateRange.dateStart = toShortISO(dateRange.start);
-      report.dateRange.dateEnd = toShortISO(dateRange.end);
+      report.dateRange.dateStart = toShortString(dateRange.start);
+      report.dateRange.dateEnd = toShortString(dateRange.end);
 
       if (report.id) {
         // console.log('Update report date range:', report.id, report.dateRange);

@@ -309,9 +309,13 @@
               </button>
 
               <span *ngIf="!imp.competitorInfoSelected"></span>
-              <span *ngIf="imp.competitorInfoSelected" [matTooltip]="competitorTooltip(imp)" [matTooltipClass]="'explanation-tooltip-multiline'">
-                  {{ imp.competitorInfoSelected.label }}
+              <span *ngIf="imp.competitorInfoSelected"
+                    [matTooltip]="imp.competitorInfoSelected.description" [matTooltipClass]="'explanation-tooltip'">
+                    {{ imp.competitorInfoSelected.label }}
               </span>
+              <mat-icon fontSet="material-icons-outlined" class="competitor-note"
+                        *ngIf="imp.competitorInfoSelected && (imp.competitorInfoSelected.notesPublic || imp.competitorInfoSelected.notesPrivate)"
+                        [matTooltip]="competitorTooltip(imp)" [matTooltipClass]="'explanation-tooltip-multiline'">sticky_note_2</mat-icon>
             </div>
 
             <!-- Editing -->

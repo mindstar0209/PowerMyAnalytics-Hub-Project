@@ -150,6 +150,11 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/insertAll`, account.token, body, 'POST');
       // console.log('Table insert data result:', result);
 
+      // Handle error when BigQuery erroneously says the table is "not found"
+      if (result.error && result.error.code === 404) {
+        errors.push(result.error.message);
+      }
+
       if (result.insertErrors && result.insertErrors.length > 0 && result.insertErrors[0].errors.length > 0) {
         // Log first insert error
         const error = result.insertErrors[0].errors[0].message;
@@ -520,7 +525,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           'rows': rowsBigQuery
         };
 
-        // Insert data into table
+        // Insert data into table, retrying when BigQuery erroneously says the table is "not found"
         const retriesMax = 4;
         let retries = 0;
         let waitSeconds = 5;

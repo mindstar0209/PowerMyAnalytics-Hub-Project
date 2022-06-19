@@ -284,7 +284,7 @@ export class OrganizationsController {
     res.json(rows);
   }
 
-  static async organizationStats(req: Request, res: Response) {
+  static async getOrganizationStats(req: Request, res: Response) {
     // Get database stats for the organization
     let jobsCount = 0;
     const databaseSize = 0;
@@ -304,5 +304,12 @@ export class OrganizationsController {
 
     res.set('Cache-Control', 'public, max-age=600');
     res.json({jobsCount, databaseSize});
+  }
+
+  static async getZohoRequests(req: Request, res: Response) {
+    // Get Zoho requests for the organization
+    const query = 'SELECT * FROM `pma-meta`.`zoho` WHERE updateType = "to-zoho" and organizationId LIKE ? ORDER BY id DESC LIMIT 200';
+    const rows = await sql.query(query, [[req.organizationSnapshot.id]]);
+    res.json(rows);
   }
 }

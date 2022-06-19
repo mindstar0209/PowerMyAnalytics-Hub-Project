@@ -3,7 +3,7 @@ import {BackfillJobItem} from '@store/connectors/connectors.state';
 import {FormBuilder} from '@angular/forms';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {takeUntil, tap} from 'rxjs/operators';
-import {dayTime, toShortISO} from '../../../../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 
 @Component({
@@ -51,13 +51,11 @@ export class UsageHistoryChartComponent extends BaseComponent implements OnInit 
   }
 
   updateData(settings) {
+    const now = new Date();
     const h = (1 / (1 - settings.yScale)) * 5;
     const w = (1 / (1 - settings.xScale)) * 5;
     // console.log('Chart settings:', settings, w, h);
     let chartWidth = 0;
-
-    // Assume any job begun prior to the cut-off date is finished
-    const cutoffDate = new Date('2021-03-13');
 
     this.displayData = this.data.filter(d => d.subType === settings.type).map(d => {
       const daysAgoY = (Date.now() - new Date(d.date).getTime()) / dayTime;
@@ -71,15 +69,23 @@ export class UsageHistoryChartComponent extends BaseComponent implements OnInit 
       const dateCreated = new Date(d.date).toLocaleDateString() + ' ' + new Date(d.date).toLocaleTimeString();
       const tooltipString = 'Job created on ' + dateCreated + '\n' + toShortISO(d.start) + ' to ' + toShortISO(d.end);
 
-      const isFinished = d.finishDate || new Date(d.date) < cutoffDate;
-      if (!isFinished) {
-        // console.log(isFinished, d.date, new Date(d.date));
+      // Jobs not finished within 24 hours after they start are considered finished and failed
+      const isFinished = d.finishDate || (d.finishDate === null && (now.getTime() - new Date(d.date).getTime()) > dayTime);
+      const isFailed = (d.finishDate && d.status === 'failed') || (d.finishDate === null && (now.getTime() - new Date(d.date).getTime()) > dayTime);
+
+      let color = 'gray';
+      if (isFinished) {
+        if (isFailed) {
+          color = 'red';
+        } else {
+          color = 'green';
+        }
       }
 
       return {
         ...d,
         style: {
-          backgroundColor: isFinished ? 'green' : 'orange',
+          backgroundColor: color,
           height: `${h}px`,
           top: `${daysAgoY * h}px`,
           width: `${width}px`,

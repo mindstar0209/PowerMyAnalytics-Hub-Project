@@ -6,6 +6,7 @@ import {BackfillJobItem} from '@store/connectors/connectors.state';
 import {groupBy} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {dayTime} from '@pma/shared/utils/date/date';
 
 interface BackfillJobGroup extends BackfillJobItem {
   status: string;
@@ -14,6 +15,7 @@ interface BackfillJobGroup extends BackfillJobItem {
   jobsCountFinishedWithError: number;
   jobTypesFinished: string;
   jobTypesNotFinished: string;
+  jobTypesFailed: string;
 }
 
 @Component({
@@ -36,27 +38,46 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
     // console.log('Data:', this.data);
     // console.log('Data grouped:', groupByDate);
 
-    // Group jobs by creation date
+    // Group jobs by creation date. Jobs not finished within 24 hours after they start are considered finished and failed
+    const now = new Date();
     this.dataGroupedByDate = [];
     Object.entries(groupByDate).forEach(([date, jobs]: [string, BackfillJobItem[]]) => {
-      const jobsFinished = jobs.filter(j => j.finishDate !== null);
-      const jobsFinishedWithError = jobs.filter(j => j.finishDate !== null && j.status === 'failed');
-      const jobsNotFinished = jobs.filter(j => j.finishDate === null);
+      const jobsFinished = jobs.filter(j =>
+        j.finishDate !== null ||
+        (j.finishDate == null && (now.getTime() - new Date(date).getTime()) > dayTime));
+
+      const jobsFinishedWithError = jobs.filter(j =>
+        (j.finishDate !== null && j.status === 'failed') ||
+        (j.finishDate == null && (now.getTime() - new Date(date).getTime()) > dayTime));
+
+      const jobsNotFinished = jobs.filter(j =>
+        j.finishDate === null && (now.getTime() - new Date(date).getTime()) <= dayTime);
+
       const jobLastFinished = jobs.find(j => j.finishDate !== null);
       const startMin = jobs.reduce((min, j) => j.start < min ? j.start : min, jobs[0].start);
       const endMax = jobs.reduce((max, j) => j.start > max ? j.end : max, jobs[0].end);
 
+      let status = 'notFinished';
+      if (jobsFinished.length === jobs.length) {
+        // All jobs in the group completed, but some may have failed
+        if (jobsFinishedWithError.length > 0) {
+          status = 'finishedWithErrors';
+        } else {
+          status = 'finished';
+        }
+      }
       this.dataGroupedByDate.push({
         date,
         start: toShortISO(startMin),
         end: toShortISO(endMax),
         finishDate: jobLastFinished ? jobLastFinished.finishDate : null,
-        status: jobsFinished.length === jobs.length ? 'finished' : 'notFinished',
+        status,
         jobsCount: jobs.length,
         jobsCountFinished: jobsFinished.length,
         jobsCountFinishedWithError: jobsFinishedWithError.length,
-        jobTypesFinished: 'Tables finished: ' + jobsFinished.map(j => readableName(j.subType)).join(', '),
-        jobTypesNotFinished: jobsNotFinished.length === 0 ? '' : 'Tables not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', ')
+        jobTypesFinished: 'Finished: ' + jobsFinished.map(j => readableName(j.subType)).join(', '),
+        jobTypesNotFinished: jobsNotFinished.length === 0 ? '' : 'Not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', '),
+        jobTypesFailed: 'Failed (' + jobsFinishedWithError.length.toString() + '): ' + jobsFinishedWithError.map(j => readableName(j.subType)).join(', '),
       } as BackfillJobGroup);
 
       this.dataSource = new MatTableDataSource(this.dataGroupedByDate);

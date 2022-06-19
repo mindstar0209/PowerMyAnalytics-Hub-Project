@@ -11,6 +11,10 @@
                          routerLinkActive="billing-button-active">{{ t('explain') }}</mat-button-toggle>
       <mat-button-toggle class="billing-button" value="invoices" [routerLink]="'invoices'"
                          routerLinkActive="billing-button-active">{{ t('invoices') }}</mat-button-toggle>
+
+      <!-- Subscription history only for admins -->             
+      <mat-button-toggle *ngIf="isAdmin" class="billing-button" value="activities" [routerLink]="'activities'"
+                         routerLinkActive="billing-button-active">{{ t('activities') }}</mat-button-toggle>
     </mat-button-toggle-group>
   </div>
 </ng-container>

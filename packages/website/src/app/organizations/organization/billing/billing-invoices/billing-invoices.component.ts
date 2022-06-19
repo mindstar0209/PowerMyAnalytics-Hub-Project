@@ -4,13 +4,14 @@ import {Observable} from 'rxjs';
 import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {GetCustomerTransaction, ListCustomerTransactions} from '@store/organizations/organizations.actions';
-import {OrganizationTransactionsStateModel} from '@store/organizations/organizations.state';
+import {OrganizationsState, OrganizationTransactionsStateModel} from '@store/organizations/organizations.state';
 import {ZohoCustomerTransaction} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {MatTableDataSource} from '@angular/material/table';
 import {DomSanitizer} from '@angular/platform-browser';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {TransactionDialogComponent} from './components/transaction-dialog/transaction-dialog.component';
+import {OrganizationModel} from '@pma/shared/types/organization';
 
 @Component({
   selector: 'app-billing-invoices',
@@ -20,8 +21,11 @@ import {TransactionDialogComponent} from './components/transaction-dialog/transa
 export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   // @Select(state => state.organizations.invoices) invoices$: Observable<OrganizationsInvoicesStateModel>;
   @Select(state => state.organizations.transactions) transactions$: Observable<OrganizationTransactionsStateModel>;
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  // Subscription invoices
+  organizationId: string;
+
+  // Subscription invoices are superceded by customer transactions
   // dataSource: MatTableDataSource<ZohoInvoice>;
   // displayedColumns: string[] = ['invoice_date', 'number', 'status', 'total', 'actions'];
 
@@ -51,7 +55,6 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   ngOnInit() {
     // Subscription invoices are superceded by customer transactions
     /*
-    // Invoices list
     this.store.dispatch(ListOrganizationInvoices);
 
     this.invoices$.pipe(
@@ -79,8 +82,15 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
     */
 
     // Transactions list
-
-    this.store.dispatch(ListCustomerTransactions);
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+        this.store.dispatch(new ListCustomerTransactions(this.organizationId));
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
     this.transactions$.pipe(
       distinctUntilChanged(),
@@ -95,7 +105,6 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
     ).subscribe();
 
     // Transaction detail URL
-
     this.transactions$.pipe(
       map(transactions => transactions.currentInvoiceUrl),
       distinctUntilChanged(),
@@ -123,7 +132,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
 
   getTransaction(transactionId: string, transactionType: string) {
     // this.store.dispatch(new GetOrganizationInvoice(this.transactionId));
-    this.store.dispatch(new GetCustomerTransaction(transactionId, transactionType));
+    this.store.dispatch(new GetCustomerTransaction(this.organizationId, transactionId, transactionType));
   }
 
   private onQueryParams() {

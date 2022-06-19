@@ -84,6 +84,16 @@ export function toShortISOFromUnhyphenated(date: string) {
   return `${year}-${month}-${day}T00:00:00`;
 }
 
+export function toShortString(date: Date) {
+  let day = String(date.getDate());
+  day = day.length === 1 ? '0' + day : day;
+  
+  let month = String(date.getMonth() + 1);
+  month = month.length === 1 ? '0' + month : month;
+
+  return [date.getFullYear(), month, day].join('-');
+}
+
 export function getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeToday: boolean): any {
   // Get date range for predefined range name
   let start = new Date();

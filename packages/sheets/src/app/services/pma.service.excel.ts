@@ -119,11 +119,14 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       url = url + '&compress=1';
     }
 
-    // console.log('Request url:', url);
-    // console.log('Request payload:', token, JSON.stringify(requestPayload));
+    // Show request for admins
+    const isAdmin = await this.isAdminUser();
+    if (isAdmin) {
+      console.log('Request url:', url);
+      console.log('Request payload:', token, JSON.stringify(requestPayload));
+    }
 
     // Make request with retry logic
-
     let response;
     let resCode;
     let text = '';
@@ -230,13 +233,6 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       }
 
       console.log('Request error:', 'Code: ' + resCode, text, json);
-
-      // Debugging output for admin
-      const isAdmin = await this.isAdminUser();
-      if (isAdmin) {
-        console.log('Request url:', url);
-        console.log('Request payload:', token, JSON.stringify(requestPayload));
-      }
 
       // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
       if (url.indexOf('-report') === -1) {

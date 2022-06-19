@@ -4007,7 +4007,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": ^4.11.1
     "@typescript-eslint/parser": ^4.11.1
     amazon-mws: 0.0.26
-    amazon-sp-api: ^0.7.4
+    amazon-sp-api: ^0.7.7
     basic-ftp: ^4.6.6
     compression: ^1.7.4
     cookie-parser: ^1.4.5
@@ -5876,16 +5876,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"amazon-sp-api@npm:^0.7.4":
-  version: 0.7.4
-  resolution: "amazon-sp-api@npm:0.7.4"
+"amazon-sp-api@npm:^0.7.7":
+  version: 0.7.7
+  resolution: "amazon-sp-api@npm:0.7.7"
   dependencies:
     crypto-js: ^4.1.1
     csvtojson: ^2.0.10
     fast-xml-parser: ^4.0.7
     iconv-lite: ^0.6.3
     qs: ^6.10.3
-  checksum: 6b3cc2acbf521d2bb3a1446aaa3833bb27899cbc8333e4c2ffcc3797e8c2f49b425103a944f233c953d6cc80bf3ff8ea0bd50e9ec217786825c983afe74f409d
+  checksum: 6bfc901e42a05997e8e30a4462668384bdccb8772ef9ffcb48d6512753e2a7b8f49a62c59f4d563b2f06074080c30cb6d075ca0b6ea3a3272ade0c7d74f1ad62
   languageName: node
   linkType: hard
 

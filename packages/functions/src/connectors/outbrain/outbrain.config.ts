@@ -1,5 +1,5 @@
 import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
-import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface OutbrainAuthenticationConfig extends CredentialsAuthenticationConfig {
   apiUrl: string;

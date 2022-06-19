@@ -141,8 +141,8 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
         report.orders_dimensions = res.map((datum: any) => {
           const orderDimensionsData: any = pick(datum, [
-            'date_created', 'date_modified', 'order_key', 'created_via', 'currency', 'status', 'customer_id',
-            'customer_ip_address', 'customer_user_agent', 'payment_method_title', 'date_paid', 'date_completed'
+            'date_created', 'date_modified', 'order_key', 'created_via', 'currency', 'status', 'customer_id', 'customer_ip_address',
+            'customer_user_agent', 'payment_method_title', 'date_paid', 'date_completed','created_via'
           ]);
 
           orderDimensionsData.date = datum.date_created;

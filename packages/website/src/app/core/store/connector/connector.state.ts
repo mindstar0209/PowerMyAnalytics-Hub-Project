@@ -29,7 +29,8 @@ export interface SchemaInfo {
       faker?: FakerType;
       competitors?: {
         [key: string]: CompetitorInfo;
-      }
+      },
+      isPersonallyIdentifiable: boolean;
     }
   };
 }

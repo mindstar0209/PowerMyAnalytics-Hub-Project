@@ -496,6 +496,31 @@ export class OrganizationsService {
     return 0;
   }
 
+  getSettingValue(organization: OrganizationDocument, settingPath: string): any {
+    let settingValue;
+
+    if (organization.settings) {
+      // Traverse setting path. E.G. 'security.dataSecurity.personallyIdentifiableInfo'
+      let settingTraverse = organization.settings;
+      let settingFound = true;
+
+      for (const path of settingPath.split('.')) {
+        settingTraverse = settingTraverse[path];
+
+        if (settingTraverse === undefined) {
+          settingFound = false;
+          break;
+        }
+      }
+
+      if (settingFound) {
+        settingValue = settingTraverse;
+      }
+    }
+
+    return settingValue;
+  }
+
   async getHistoricUsage(organizationId: string, dateString: string) {
     // Build historic usage on a given from the usage logs in the new log format began on 2022-05-25 and which includes accountId 
     const usageHistoric: any[] = [];

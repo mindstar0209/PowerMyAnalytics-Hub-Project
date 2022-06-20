@@ -27,7 +27,8 @@ interface ExtendedSchemaItem extends SchemaItem {
   joinsList: string;
   isSelected: boolean;
   isAvailable: boolean;
-  isCommon: boolean;
+  isCommon: boolean; // Highlight fields common to all tables
+  isPII?: boolean; // Identify personally-identifiable fields such as address, telephone, etc
   competitorsInfo?: {
     [key: string]: CompetitorInfo;
   };
@@ -86,8 +87,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   displayedColumns: string[];
   displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join'];
   displayedColumnsStandardWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join'];
-  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'faker'];
-  displayedColumnsEditingWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'faker'];
+  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPersonallyIdentifiable', 'faker'];
+  displayedColumnsEditingWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPersonallyIdentifiable', 'faker'];
   dataSource: MatTableDataSource<ExtendedSchemaItem>;
   data: ExtendedSchemaItem[] = [];
 
@@ -291,7 +292,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   isCommonField(item: SchemaItem): boolean {
-    // PMA fields and date fields are considered common fields
+    // PMA fields and date fields which are common to all connector tables
     const commonDateFields = [
       'year',
       'year_quarter',
@@ -664,8 +665,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     }
   }
 
-  change(item: ExtendedSchemaItem, field: string, value) {
-    // console.log('Admin edit:', field, value);
+  change(item: ExtendedSchemaItem, field: string, value: any) {
+    // console.log('Admin edit:', item.name, field, value);
 
     switch (field) {
       case 'label':
@@ -679,6 +680,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         break;
       case 'isAdvanced':
         item.isAdvanced = value;
+        break;
+      case 'isPersonallyIdentifiable':
+        item.isPII = value;
         break;
     }
 

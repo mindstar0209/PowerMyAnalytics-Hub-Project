@@ -132,9 +132,7 @@
 
         <!-- Other settings -->
         <ng-container *ngFor="let group of settingGroups">
-          <div *ngIf="!group.groupIsHubOwner || (group.groupIsHubOwner && billingService.isOwner(organization, user))"
-               class="setting-group">
-
+          <div *ngIf="!group.groupIsHubOwner || (group.groupIsHubOwner && billingService.isOwner(organization, user))" class="setting-group">
 
             <!-- Setting group title and subtitle -->
             <div class="setting-title color-info">{{ t(group.groupKey + '.title') }}</div>
@@ -178,8 +176,8 @@
 
                 <!-- Item options (slide-toggle) -->
                 <div *ngIf="item.itemType == 'slider'" class="flex-row-start flex-row-align-center item-control">
-                  <mat-slide-toggle color="primary" [(ngModel)]="item.itemOptionValue"
-                                    class="slide-toggle"></mat-slide-toggle>
+                  <mat-slide-toggle color="primary" [(ngModel)]="item.itemOptionValue" class="slide-toggle"></mat-slide-toggle>
+
                   <div class="item-option" [class.item-option-with-description]="item.itemIsDescription">
                     {{ t(group.groupKey + '.' + item.itemKey + '.' + item.itemOptions[0].optionKey + '.label') }}
                   </div>
@@ -198,10 +196,8 @@
                 </div>
 
                 <!-- Item action (generic) -->
-                <div *ngIf="group.groupKey != 'sql' && isSettingItemActionable(group.groupKey, i)"
-                     class="flex-row-end flex-row-align-center">
-                  <button mat-flat-button class="button-standard"
-                          (click)="settingSave(group.groupKey)">{{ t('update') }}</button>
+                <div *ngIf="group.groupKey != 'sql' && isSettingItemActionable(group.groupKey, i)" class="flex-row-end flex-row-align-center">
+                  <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">{{ t('update') }}</button>
                 </div>
               </div>
             </ng-container>

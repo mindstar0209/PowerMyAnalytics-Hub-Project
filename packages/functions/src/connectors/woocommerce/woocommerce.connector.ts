@@ -199,7 +199,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           const order_id = order.id;
           return order.line_items.map((line_item: any) => {
             const itemData: any = pick(line_item, [
-              'product_id', 'variation_id', 'quantity', 'subtotal', 'subtotal_tax', 'sku', 'price'
+              'product_id', 'variation_id', 'quantity', 'subtotal_tax', 'sku', 'price'
             ]);
 
             itemData.date = date;

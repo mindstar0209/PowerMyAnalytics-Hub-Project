@@ -622,7 +622,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   async augmentReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
-    const dimensionsToIgnore = ['SearchQuery', 'Keyword', 'DestinationUrl_utm_term'];
+    const dimensionsToIgnore = ['SearchQuery', 'Keyword', 'DestinationUrl_utm_term', this.configMainKey];
     return this.getCustomReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData, dimensionsToIgnore);
   }
 

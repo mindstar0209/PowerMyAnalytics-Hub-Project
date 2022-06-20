@@ -121,6 +121,24 @@ export class AccountsService {
   }
 
   /**
+   * List the account organizations
+   */
+  async listAccountOrganization(id: string): Promise<any[]> {
+    const accountRef = this.accountRef(id);
+    const accountSnapshot = await accountRef.get();
+    if (!accountSnapshot.exists) {
+      throw new Error('Account not Found - ' + id);
+    }
+    const account: any = accountSnapshot.data();
+
+    if (!account.organizations.length) {
+      throw new Error('Account doesn\'t matched to an organization');
+    }
+
+    return account.organizations;
+  }
+
+  /**
    * List all accounts of a specific provider
    */
   async listByProvider(type: string): Promise<ProviderAccount[]> {

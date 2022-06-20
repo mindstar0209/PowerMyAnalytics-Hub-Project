@@ -306,6 +306,12 @@ export class OrganizationsController {
     res.json({jobsCount, databaseSize});
   }
 
+  static async getHistoricUsage(req: Request, res: Response) {
+    // Get account usage on a particular date from logs
+    const usageHistoric = await organizationsService.getHistoricUsage(req.organizationSnapshot.id, req.params.date);
+    return res.json(usageHistoric);
+  }
+  
   static async getZohoRequests(req: Request, res: Response) {
     // Get Zoho requests for the organization
     const query = 'SELECT * FROM `pma-meta`.`zoho` WHERE updateType = "to-zoho" and organizationId LIKE ? ORDER BY id DESC LIMIT 200';

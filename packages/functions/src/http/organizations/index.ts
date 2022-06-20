@@ -33,6 +33,7 @@ app.get('/:organizationId/zohoRequests', OrganizationsHandlers.getZohoRequests, 
 app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
 app.post('/:organizationId/update-usage', OrganizationsHandlers.updateUsage, OrganizationsController.updateUsage);
 app.post('/:organizationId/remove-usage', OrganizationsHandlers.removeUsage, OrganizationsController.removeUsage);
+app.get('/:organizationId/historic-usage/:date', OrganizationsHandlers.historicUsage, OrganizationsController.getHistoricUsage);
 
 app.use(errorMiddleware); // Handle errors
 

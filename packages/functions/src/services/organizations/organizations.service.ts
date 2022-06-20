@@ -1,4 +1,4 @@
-import {pick} from 'lodash';
+import {pick, uniq} from 'lodash';
 import {OrganizationBilling, OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {PublicUserData, UserDocument, UserRole} from '../../../../shared/types/user';
 import {admin} from '../../firebase';
@@ -12,6 +12,8 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SubscriptionsServiceConfig} from '../../config/zoho';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {ProviderAccount} from '../../../../shared/types/account';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 const periodCodes: ('monthlyCode' | 'yearlyCode')[] = ['monthlyCode', 'yearlyCode'];
 
@@ -492,5 +494,158 @@ export class OrganizationsService {
       return 5;
     }
     return 0;
+  }
+
+  async getHistoricUsage(organizationId: string, dateString: string) {
+    // Build historic usage on a given from the usage logs in the new log format began on 2022-05-25 and which includes accountId 
+    const usageHistoric: any[] = [];
+    const organizationRef = this.organizationRef(organizationId);
+    const dateOldUsageSnapshot = new Date('2022-05-25');
+    const date = new Date(dateString);
+    date.setDate(date.getDate() + 1);
+
+    /*
+    There are 3 pieces that must be combined to create the historic usage:
+      1. The 'usageUpdated' logs in the new format
+      2. The 'usageUpdated' logs manually created in the new format as a snapshot of "old" usage before the new log format began 
+      3. The 'usageRemoved' and 'connectionRemoved' logs in the new format
+    */
+
+    // Get logs #1
+    const logsSnapshot = await admin.firestore().collection('logs')
+      .where('ref', '==', organizationRef)
+      .where('type', '==', 'organization.usageUpdated')
+      .where('createdAt', '>', dateOldUsageSnapshot)
+      .where('createdAt', '<=', date) 
+      .get();
+    const logs = logsSnapshot.docs.map(doc => doc.data() as any);
+
+    // Get logs #2
+    const logsSnapshot2 = await admin.firestore().collection('logs')
+      .where('ref', '==', organizationRef)
+      .where('params.isHistoric', '==', true)
+      .get();
+    const logs2 = logsSnapshot2.docs.map(doc => doc.data() as any);
+
+    // Get logs #3
+    const logsSnapshot3 = await admin.firestore().collection('logs')
+      .where('ref', '==', organizationRef)
+      .where('type', 'in', ['organization.connectionRemoved', 'organization.usageRemoved'])
+      .where('createdAt', '>', dateOldUsageSnapshot)
+      .where('createdAt', '<=', date) 
+      .get();
+    const logs3 = logsSnapshot3.docs.map(doc => doc.data() as any);
+
+    // Flatten
+    const usage = flatArrayList(logs.map(l => this.flattenUsageLog(l)));
+    const usageOld = flatArrayList(logs2.map(l => this.flattenUsageLog(l)));
+    const usageRemovedSubacccounts = flatArrayList(logs3.filter(l => l.type === 'organization.usageRemoved').map(l => this.flattenUsageLog(l, true)));
+    const usageRemovedAccounts = logs3.filter(l => l.type === 'organization.connectionRemoved');
+
+    // Combine all usage components by finding the last "event" for each accountId/usageKey combination
+    let usageCombined: any[] = [];
+    usageCombined = usageCombined.concat(usage, usageOld, usageRemovedSubacccounts);
+    console.log('Usage combined:', usageCombined.length);
+
+    // Capture the last usage "event" for each unique accountId/usageKey combination
+    let usageUniqLast: any[] = [];
+    uniq(usageCombined.map(u => (u.accountId + '::' + u.usageKey))).forEach(accountIdUsageKey => {
+      const [accountId, usageKey] = accountIdUsageKey.split('::');
+      const usageAll = usageCombined.filter(u => u.accountId === accountId && u.usageKey === usageKey);
+      // console.log('accountIdUsageKey', accountId, usageKey, usageAll.length);
+      usageAll.sort((a: any, b: any) => a.createdAt > b.createdAt? 1 : -1);
+      usageUniqLast.push(usageAll[usageAll.length - 1]);
+    });
+    console.log('usageUniqLast:', usageUniqLast.length);
+
+    // Capture the last account-removal "event" for each account
+    const usageRemovedAccountsLast: any[] = [];
+    uniq(usageRemovedAccounts.map(u => u.accountId)).forEach(accountId => {
+      const usageAll = usageRemovedAccounts.filter(u => u.accountId === accountId);
+      usageAll.sort((a: any, b: any) => a.createdAt > b.createdAt? 1 : -1);
+      usageRemovedAccountsLast.push(usageAll[usageAll.length - 1]);
+    });
+    console.log('usageRemovedAccountsLast:', usageRemovedAccountsLast.length);
+
+    // Omit usageKeys if the last "event" for an usageKey was removing that key
+    usageUniqLast = usageUniqLast.filter(u => u.type !== 'organization.usageRemoved');
+    console.log('Account usageKey removal was last event:', usageUniqLast.filter(u => u.type === 'organization.usageRemoved').length);
+
+    // Omit usageKeys when the account-removal "event" was the last event
+    usageUniqLast = usageUniqLast.filter(u => {
+      const accountRemoval = usageRemovedAccountsLast.find(a => a.accountId == u.accountId);
+      if (accountRemoval && accountRemoval.createdAt > u.createdAt) {
+        console.log('Account removal was last event:', u.accountId);
+        return false;
+      }
+      return true;
+    });
+
+    // Get unique account info
+    const accountsUniq: Dictionary<any> = {};
+    const accountIds = uniq(usageUniqLast.map(u => u.accountId));
+
+    for (const accountId of accountIds) {
+      const accountSnapshot = await admin.firestore().collection('accounts').doc(accountId).get();
+      if (accountSnapshot.exists) {
+        const account = accountSnapshot.data() as ProviderAccount;
+
+        accountsUniq[accountId] = {
+          displayName: account.name,
+          email: account.email,
+          photoURL: account.photoURL,
+          timezone: account.timezone || null
+        };
+      } else {
+        // The account may have been deleted during the cleanup process
+        accountsUniq[accountId] = {
+          displayName: `Deleted account '${accountId}'`,
+          email: 'Unknown',
+          photoURL: '',
+          timezone: null
+        };
+      }
+    }
+
+    // Add account info to historic usage
+    for (const u of usageUniqLast) {
+      const account = accountsUniq[u.accountId];
+      usageHistoric.push({...u, account});
+    }
+
+    console.log('Usage historic:', usageHistoric.length); // , usageHistoric.slice(0,5));
+    return usageHistoric;
+  }
+
+  flattenUsageLog(log: any, isOnlyKey = false): any[] {
+    // Flatten the usage log entry by creating objects for each usageKey in the usageKeys array
+    const usageFlattened: any[] = [];
+
+    let index = 0;
+    for (const usageKey of log.params.usageKeys) {
+      if (isOnlyKey) {
+        usageFlattened.push({
+          createdAt: log.createdAt.toDate(),
+          type: log.type,
+          accountId: log.params.accountId,
+          usageKey
+        });
+      } else {
+        usageFlattened.push({
+          createdAt: log.createdAt.toDate(),
+          type: log.type,
+          accountId: log.params.accountId,
+          usageKey,
+          usageName: log.params.usageNames.length > index ? log.params.usageNames[index] : 'Unknown',
+          usageIsActive: log.params.isActive,
+          lastUsed: log.params.date,
+          connector: log.params.type
+        });
+      }
+
+      index++;
+    }
+
+    return usageFlattened;
   }
 }

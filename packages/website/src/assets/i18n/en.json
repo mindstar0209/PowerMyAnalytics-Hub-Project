@@ -302,6 +302,7 @@
   "organizations.organization.sources.filterClear": "Clear filters",
   "organizations.organization.sources.noAccountsFound": "No accounts found",
   "organizations.organization.sources.addAccount": "New Data Source",
+  "organizations.organization.sources.historicUsageDate": "Historic Usage",
   "organizations.organization.sources.removeAccountConfirm": "Are you sure you want to remove account \"{{name}}\"?",
   "organizations.organization.sources.timezoneNotSet": "UTC",
   "organizations.organization.sources.timezoneEdit": "Edit timezone",

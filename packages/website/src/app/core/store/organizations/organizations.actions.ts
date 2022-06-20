@@ -264,3 +264,10 @@ export class GetOverviewStats {
   constructor(public organizationId: string) {
   }
 }
+
+export class GetUsageHistoric {
+  static readonly type = '[Organizations] Get Usage Historic';
+
+  constructor(public organizationId: string, public date: Date) {
+  }
+}

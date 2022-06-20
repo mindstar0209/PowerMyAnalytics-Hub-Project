@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
+
 import {CancelPlan, ChangeOrganizationBillingCode, UpdateOrganizationBillingDetails, ModifyAddonQuantity, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl} from '@store/organizations/organizations.actions';
 import {PauseTogglePlan, ReactivateSubscription, RemovePaymentMethod} from '@store/organizations/organizations.actions';
 import {ListOrganizationInvoices, ListCustomerTransactions, GetCustomerTransaction, GetOrganizationInvoice, ListSubscriptionActivities, ListSubscriptionZohoRequests} from '@store/organizations/organizations.actions';
@@ -8,7 +9,7 @@ import {InviteOrganizationMember, ChangeOrganizationMemberRole, RemoveOrganizati
 import {SelectOrganization, StreamOrganizations, PatchStreamedOrganizations, StreamOrganizationDirect, RemoveOrganizationDirect, FetchOrganizationsLookup} from '@store/organizations/organizations.actions';
 import {RemoveSQLDatabase, RemoveSQLDatabaseUsage, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest} from '@store/organizations/organizations.actions';
 import {UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone, GetOverviewStats} from '@store/organizations/organizations.actions';
-import {StreamApiTokens, CreateApiToken, DeleteApiToken} from '@store/organizations/organizations.actions';
+import {StreamApiTokens, CreateApiToken, DeleteApiToken, GetUsageHistoric} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of, Subject} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
@@ -20,6 +21,7 @@ import {HttpErrorsService} from '@core/services/http-errors/http-errors.service'
 import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {getFirstKey} from '@pma/shared/utils';
 import {AccountsService} from '@core/services/accounts/accounts.service';
+import { EntityLogModel } from '@pma/shared/types/logs';
 
 export interface OrganizationStats {
   jobsCount: number;
@@ -49,6 +51,7 @@ export interface OrganizationsStateModel {
   transactions: OrganizationTransactionsStateModel;
   tokens: OrganizationTokenModel[];
   stats: OrganizationStats;
+  usageHistoric: any[];
   zohoActivities: ZohoSubscriptionActivity[];
   zohoRequests: any[];
 }
@@ -72,6 +75,7 @@ const initialState: OrganizationsStateModel = {
   },
   tokens: undefined,
   stats: { jobsCount: 0, databaseSize: 0 } as OrganizationStats,
+  usageHistoric: undefined,
   zohoActivities: undefined,
   zohoRequests: undefined
 };
@@ -806,6 +810,18 @@ export class OrganizationsState implements NgxsOnInit {
     try {
       const stats = await this.service.getOverviewStats(organizationId);
       patchState({stats});
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(GetUsageHistoric)
+  async getHistoricUsage({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId, date}: GetUsageHistoric) {
+    patchState({usageHistoric: undefined});
+
+    try {
+      const usageHistoric = await this.service.getHistoricUsage(organizationId, date);
+      patchState({usageHistoric});
     } catch (e) {
       dispatch(new DisplayError(e));
     }

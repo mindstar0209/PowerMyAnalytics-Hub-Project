@@ -1,9 +1,9 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
-import {UnrecoverableError} from '../../utils/errors/errors';
+import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {pageMetrics, postFields, postInsightsReactions, postMetrics, postMetricsReactions, postReactions, videoFields} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
@@ -12,6 +12,9 @@ import * as url from 'url';
 import {DataResponse} from '../base/data-response/data-response';
 import {FacebookInstagramType} from './facebook_instagram.connector';
 import {accountsService} from '../../services';
+import * as express from 'express';
+
+const moment = require('moment-timezone');
 
 export type FacebookPagesType = 'page' | 'pages' | 'pages_lifetime' | 'posts' | 'videos';
 
@@ -32,9 +35,9 @@ export interface FacebookPage {
 }
 
 export function flattenArrays(datum: Dictionary<any>) {
-  const toString = (o: any): string => typeof o === 'object' ? Object.values(o).map(toString).join(','): o.toString();
+  const toString = (o: any): string => typeof o === 'object' ? Object.values(o).map(toString).join(',') : o.toString();
 
-  if(!datum) {
+  if (!datum) {
     return;
   }
 
@@ -79,6 +82,18 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   constructor(type = 'facebook_pages') {
     super(type, new FacebookOAuthProvider());
     this.init();
+  }
+
+  async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    schema.forEach(f => {
+      if ((f.requestColumn || f.name).endsWith('_unique_day')) { // Report pages unique metric live in order to get 1/7/28 days intervals #2795
+        f.live = true;
+      }
+    });
+
+    return schema;
   }
 
   async getPages(token: Token, fields: string[]): Promise<any[]> {
@@ -171,15 +186,40 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         if (metrics.length === 0) {
           return new DataResponse([{page_id: config.page_id, date: toShortISO(end)}]);
         }
+
+        let period = 'day';
+        if (config.fields) {
+          const isUniqueField = config.fields.some(f => f.endsWith('_unique_day'));
+          const isDateField = config.fields.includes(this.dateColumn);
+          if (isUniqueField && !isDateField) { // #2795
+            const dateRangeLength = moment(end).diff(start, 'days') + 1;
+            switch (dateRangeLength) {
+              case 7:
+                period = 'week';
+                break;
+              case 28:
+                period = 'days_28';
+                break;
+              default:
+                throw new BadRequestError('Unique metrics can only be requested in 1/7/28 day intervals | https://support.powermyanalytics.com/portal/en/kb/articles/error-unique-metrics-can-only-be-requested-in-1-7-28-day-intervals#Solution');
+            }
+          }
+        }
+
         insights = await this.provider.request(config.page_id + '/insights', token, [], {
           metric: metrics.join(','),
-          period: 'day',
+          period,
           since: toShortISO(start),
           until: toShortISO(fakeEnd)
         });
 
         // no pagination needed for these reports #1605
         const data = this.buildMetricsResponse(insights.data, config.page_id, 'day');
+
+        if (period != 'day') { // when total by date range, return only the last day values (represent 7/28 days back of aggregated data)
+          return new DataResponse(data.length ? [data[data.length - 1]] : []);
+        }
+
         data.push({date: toShortISO(start)}); // Add zero row for start date
         return new DataResponse(data);
       case 'posts':

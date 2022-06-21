@@ -360,6 +360,7 @@ export class DataConnectorTest {
   }
 
   testQueryIndexes() {
+    flatArrayList(Object.values(this.connector.childTables)).forEach(t => this.connector.dontFetch.delete(t)); // child tables should also have indexes
     const TablesWithIndexes = this.connector.reportTypes.filter(t => !this.connector.dontFetch.has(t) && !(t in this.connector.childTables));
 
     TablesWithIndexes.forEach(type => {
@@ -393,7 +394,13 @@ export class DataConnectorTest {
           indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
 
           if (this.queries && this.queries[type].length > 0) {
-            fields = Object.keys(this.queries[type][0]);
+            const fieldsSet: Set<string> = new Set<string>();
+            this.queries[type].forEach(t => {
+              Object.keys(t).forEach(f=> {
+                fieldsSet.add(f);
+              })
+            });
+            fields = Array.from(fieldsSet);
           }
         });
 

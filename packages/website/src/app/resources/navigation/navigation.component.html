@@ -5,7 +5,7 @@
     <div id="navigation-grid" *ngIf="navGroup">
 
       <ng-container *ngFor="let groupItem of navGroup.groupItems">
-        <mat-card *ngIf="groupItem.route !== 'plans'" class="navigation-grid-item"
+        <mat-card *ngIf="groupItem.route !== 'plans' && groupItem.route !== 'emails'" class="navigation-grid-item"
                   [routerLink]="getRoute(navGroup, groupItem)">
 
           <mat-card-content>

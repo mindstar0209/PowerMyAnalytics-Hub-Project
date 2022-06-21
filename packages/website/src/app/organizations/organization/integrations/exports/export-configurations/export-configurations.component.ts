@@ -37,6 +37,7 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
 
   // Organization and user
   organizationId;
+  isPlanEnterprise = false;
   user: UserModel;
   userIsOwner = false;
 
@@ -91,9 +92,10 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
     // Get organization info
     this.organization$.pipe(
       filter(Boolean),
-      distinctUntilChanged(),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
+        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
 
         if (this.user && this.user.uid in organization.users) {
           if (organization.users[this.user.uid] === 'owner') {

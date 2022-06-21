@@ -62,7 +62,7 @@ export class PinterestLifetimeConnector extends DataConnector<PinterestAccount, 
           ...config.page
         });
 
-        res = req.data.map((datum: any) => {
+        res = await Promise.all(req.data.map(async (datum: any) => {
           datum.date = today;
           datum.created_at = new Date(datum.created_at);
           datum.board_id = datum.id;
@@ -70,8 +70,13 @@ export class PinterestLifetimeConnector extends DataConnector<PinterestAccount, 
 
           datum.url = datum.url ? 'https://www.pinterest.com' + datum.url : null;
 
+          const board: any = (await this.provider.request(`v3/boards/${datum.board_id}/`, account.token)).data;
+          datum.pin_count = board.pin_count;
+          datum.follower_count = board.follower_count;
+          datum.collaborator_count = board.collaborator_count;
+
           return datum;
-        });
+        }));
 
         return new DataResponse(res, req.extras);
       case 'pins':

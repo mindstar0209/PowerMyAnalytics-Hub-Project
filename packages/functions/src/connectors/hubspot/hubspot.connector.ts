@@ -279,7 +279,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
-    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async([type, version]) => {
+    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
       customproperties[type] = properties.custom.map((p: any) => ({
         name: p.name,
@@ -455,19 +455,23 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       //     limit: 1000
       //   });
       case 'geo': // lifetime
+        // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
         req = await this.provider.request('analytics/v2/reports/geolocation/total', account.token, 'analytics');
         res = req.data.breakdowns;
 
-        report = res.map((datum: any) => ({
-          date: today,
-          country: datum.breakdown,
-          geo_visits: datum.visits,
-          geo_visitors: datum.visitors,
-          geo_newVisitorSessionRate: datum.newVisitorSessionRate
-        }));
+        report = res
+          .filter((datum: any) => datum.breakdown.length === 2) // enforce 2-letters form, weird geolocation #2869
+          .map((datum: any) => ({
+            date: today,
+            country: datum.breakdown,
+            geo_visits: datum.visits,
+            geo_visitors: datum.visitors,
+            geo_newVisitorSessionRate: datum.newVisitorSessionRate
+          }));
 
         return new DataResponse(report);
       case 'sources': // New Contacts By Source, Marketing Performance - Sessions (visits), Contacts and Customers, Contact Performance, Sessions By Source (visits)
+        // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
         req = await this.provider.request('analytics/v2/reports/sources/daily', account.token, 'analytics', {
           start,
           end
@@ -561,7 +565,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
           // TODO after adding formTypes: 'ALL' - shouldn't get to this code
           // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async(f: any) => {
+          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async (f: any) => {
             try {
               const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
               const formRes = formReq.data;
@@ -797,10 +801,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         const associationsReq: DataResponse = await this.provider.request('crm/v3/associations/line_items/deals/batch/read', account.token, 'associations', {}, {
           inputs: report.map((datum: any) => ({id: datum[indexId]}))
         }, 'POST');
-        const associationsRes  = associationsReq.data.results;
+        const associationsRes = associationsReq.data.results;
 
         const associations: Dictionary = {};
-        associationsRes .forEach((datum: any) => {
+        associationsRes.forEach((datum: any) => {
           associations[datum.from.id] = datum.to[0].id;
         });
 

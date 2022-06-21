@@ -33,7 +33,7 @@ export class ScheduleComponent implements OnInit {
     {name: 'Monthly', id: 'month', disabled: false},
     {name: 'Weekly', id: 'week', disabled: false},
     {name: 'Daily', id: 'day', disabled: false},
-    {name: 'Hourly  (Agency plan only)', id: 'hour', disabled: true}
+    {name: 'Hourly  (Agency and Enterprise plans)', id: 'hour', disabled: true}
   ];
 
   refreshWeekDays = [
@@ -138,7 +138,7 @@ export class ScheduleComponent implements OnInit {
     // Enable hourly refresh for specific billing plans
 
     const refreshPeriod = this.refreshPeriods.find(p => p.id === 'hour');
-    refreshPeriod.disabled = this.planCode.indexOf('AGEN') === -1;
+    refreshPeriod.disabled = this.planCode.indexOf('AGEN') === -1 && this.planCode.indexOf('ENT') === -1;
   }
 
   parseSchedule(): void {

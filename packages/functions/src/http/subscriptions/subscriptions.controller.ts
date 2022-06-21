@@ -143,12 +143,14 @@ export class SubscriptionsController {
           'billing.paymentMethod': {
             type: paymentType,
             id: paymentId
-          }
+          },
+          'billing.paymentMethodWarnDate': null
         };
       }
 
       // Get customer organizations
       const organizationSnapshots = await organizationsService.listForCustomerId(customerId);
+      const organizationsUpdated: any[] = [];
 
       await Promise.all(organizationSnapshots.map(async (orgSnap) => {
         // Update organization paymentMethod
@@ -158,8 +160,9 @@ export class SubscriptionsController {
         if (eventTypeIsAddOrUpdate) {
           // Notify organization owners via email of the payment change
           const organization = orgSnap.data() as OrganizationDocument;
-          const emails = organizationsService.getOwnerEmails(organization);
+          organizationsUpdated.push({ organizationId: orgSnap.id, subscriptionId: organization.billing.subscriptionId });
 
+          const emails = organizationsService.getOwnerEmails(organization);
           if (emails.length > 0) {
             const emailSubstitutions = {
               'ORG-ID': orgSnap.id,
@@ -174,10 +177,24 @@ export class SubscriptionsController {
 
       // When a payment method was added/updated then collect unpaid invoices for all subscriptions associated with the customer
       if (eventTypeIsAddOrUpdate) {
+        // Log Zoho interaction
+        const payload = {pmaContext: {
+          action: 'Collect unpaid invoices',
+          source: 'Automated - Payment method was added/edited'
+        }};
+        const log = await SystemLogsService.log('zoho', {
+          date: mysqlDate(new Date()),
+          organizationId: organizationsUpdated.map(o => o.organizationId).join(','), // All organizations for the customer
+          subscriptionId: organizationsUpdated.map(o => o.subscriptionId).join(','),
+          updateType: 'to-zoho',
+          payload: JSON.stringify(payload)
+        });
+
         try {
           await subscriptionService.collectInvoices(customerId, 'paymentMethodChanged');
         } catch (e) {
-          console.error(e.message);
+          await log.update({error: e.message});
+          throw e;
         }
 
         // After collecting unpaid invoices Zoho may not call our webhook with an updated subscription status, so get the status explicitly
@@ -207,7 +224,27 @@ export class SubscriptionsController {
   async collectInvoicesOnDemand(req: express.Request, res: express.Response) {
     // Collect unpaid invoices on demand
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
-    await subscriptionService.collectInvoices(billing.customerId, 'onDemand');
+
+    // Log Zoho interaction
+    const payload = {pmaContext: {
+      action: 'Collect unpaid invoices',
+      source: 'User'
+    }};
+    const log = await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: req.organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho',
+      payload: JSON.stringify(payload)
+    });
+
+    try {
+      await subscriptionService.collectInvoices(billing.customerId, 'onDemand');
+    } catch (e) {
+      await log.update({error: e.message});
+      throw e;
+    }
+
     res.status(201).send('');
   }
 
@@ -218,8 +255,28 @@ export class SubscriptionsController {
 
   async cancel(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
-    const {subscription} = await subscriptionService.cancelSubscription(subscriptionId);
-    await subscriptionService.updateOrganizationBilling(subscription, req.organizationSnapshot);
+
+    // Log Zoho interaction
+    const payload = {pmaContext: {
+      action: 'Cancel subscription',
+      source: 'User'
+    }};
+    const log = await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: req.organizationSnapshot.id,
+      subscriptionId: subscriptionId,
+      updateType: 'to-zoho',
+      payload: JSON.stringify(payload)
+    });
+
+    try {
+      const {subscription} = await subscriptionService.cancelSubscription(subscriptionId);
+      await subscriptionService.updateOrganizationBilling(subscription, req.organizationSnapshot);
+    } catch (e) {
+      await log.update({error: e.message});
+      throw e;
+    }
+
     res.status(201).send('');
   }
 
@@ -227,8 +284,25 @@ export class SubscriptionsController {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
     const statusNew = (req.organizationSnapshot.get('billing').status === 'paused') ? 'live' : 'paused';
 
-    const response = await subscriptionService.pauseToggleSubscription(subscriptionId, statusNew);
-    console.log('pauseToggleSubscription response:', response);
+    // Log Zoho interaction
+    const payload = {pmaContext: {
+      action: 'Pause/unpause subscription: ' + statusNew,
+      source: 'User'
+    }};
+    const log = await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: req.organizationSnapshot.id,
+      subscriptionId: subscriptionId,
+      updateType: 'to-zoho',
+      payload: JSON.stringify(payload)
+    });
+
+    try {
+      await subscriptionService.pauseToggleSubscription(subscriptionId, statusNew);
+    } catch (e) {
+      await log.update({error: e.message});
+      throw e;
+    }
 
     await organizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
     res.status(201).send('');
@@ -273,39 +347,57 @@ export class SubscriptionsController {
       };
     }
 
-    console.log('Subscription reactivate request:', billing.subscriptionId, updateBody, statusNew);
-    await SystemLogsService.log('zoho', {
+    // Log Zoho interaction
+    const pmaContext = {pmaContext: {
+      action: 'Re-activate cancelled subscription',
+      source: 'User',
+      status: statusNew
+    }};
+    const payload = {...pmaContext, ...updateBody};
+    const log = await SystemLogsService.log('zoho', {
       date: mysqlDate(new Date()),
       organizationId: req.organizationSnapshot.id,
       subscriptionId: billing.subscriptionId,
-      updateType: 'to-zoho-reactivate',
-      payload: JSON.stringify(updateBody)
+      updateType: 'to-zoho',
+      payload: JSON.stringify(payload)
     });
 
-    const {subscription} = await subscriptionService.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
+    try {
+      await subscriptionService.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
 
-    console.log('Subscription reactivate response:', subscription);
-    await SystemLogsService.log('zoho', {
-      date: mysqlDate(new Date()),
-      organizationId: req.organizationSnapshot.id,
-      subscriptionId: billing.subscriptionId,
-      updateType: 'from-zoho-reactivate',
-      payload: JSON.stringify(subscription)
-    });
+    } catch (e) {
+      await log.update({error: e.message});
+      throw e;
+    }
 
     await organizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
     res.status(201).send('');
   }
 
   async removePaymentMethod(req: express.Request, res: express.Response) {
-    const customerId = req.organizationSnapshot.get('billing').customerId;
-    const result = await subscriptionService.removeCustomerPaymentMethod(customerId);
-    console.log('Customer payment method remove response:', result);
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    // Update payment method in firestore
+    // Log Zoho interaction
+    const payload = {pmaContext: {
+      action: 'Remove payment method',
+      source: 'User'
+    }};
+    const log = await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: req.organizationSnapshot.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho',
+      payload: JSON.stringify(payload)
+    });
 
-    if (result.code === 0) {
-      await organizationsService.update(req.organizationSnapshot.id, {'billing.paymentMethod': null});
+    try {
+      const result = await subscriptionService.removeCustomerPaymentMethod(billing.customerId);
+      if (result.code === 0) {
+        await organizationsService.update(req.organizationSnapshot.id, {'billing.paymentMethod': null});
+      }
+    } catch (e) {
+      await log.update({error: e.message});
+      throw e;
     }
 
     res.status(201).send('');
@@ -375,6 +467,13 @@ export class SubscriptionsController {
     }
 
     res.json({path: filePath});
+  }
+
+  async getZohoActivities(req: express.Request, res: express.Response) {
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+
+    const activities = await subscriptionService.getSubscriptionActivities(billing.subscriptionId);
+    res.json(activities);
   }
 
   exportWebhook() {

@@ -8,8 +8,7 @@
              [routerLink]="menuGroup.groupRouteNav !== '' ? ['resources', 'navigation', menuGroup.groupRouteNav] : ['organizations', organizationId, menuGroup.groupRoute]"
              routerLinkActive="color-blue-nav-active">
 
-          <mat-icon fontSet="material-icons-outlined"
-                    class="nav-icon-group color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
+          <mat-icon fontSet="material-icons-outlined" class="nav-icon-group color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
           <span class="nav-item-group-title color-blue-nav">{{ t(menuGroup.groupTitleKey) }}</span>
         </div>
 
@@ -21,16 +20,18 @@
 
             <div class="nav-item nav-item-child">
               <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage"/>
-              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined"
-                        class="nav-icon color-blue-nav">{{groupItem.icon}}</mat-icon>
+              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon color-blue-nav">{{groupItem.icon}}</mat-icon>
               {{ t(groupItem.titleKey) }}
+
+              <!-- Hihglight features only available with Enterprise plan 
+              <mat-icon *ngIf="groupItem.isEnterprise" fontSet="material-icons-outlined" class="color-info info-enterprise"
+                        [matTooltip]="'Enterprise plan only'" [matTooltipPosition]="'below'" [matTooltipClass]="'explanation-tooltip'">info</mat-icon>-->
             </div>
           </div>
         </ng-container>
 
         <!-- Group divider -->
-        <mat-divider
-          *ngIf="i < menuGroups.length - 1 && (!menuGroup.groupRouteIsOrganization || (menuGroup.groupRouteIsOrganization && organizationId))"></mat-divider>
+        <mat-divider *ngIf="i < menuGroups.length - 1 && (!menuGroup.groupRouteIsOrganization || (menuGroup.groupRouteIsOrganization && organizationId))"></mat-divider>
       </ng-container>
     </div>
 

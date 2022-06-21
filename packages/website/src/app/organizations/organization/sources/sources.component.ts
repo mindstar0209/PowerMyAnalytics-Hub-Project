@@ -19,7 +19,9 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
 import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
-import {SetAccountTimezone} from '@core/store/organizations/organizations.actions';
+import {GetUsageHistoric, SetAccountTimezone} from '@core/store/organizations/organizations.actions';
+import {UserModel} from '@pma/shared/types/user';
+import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 
 const moment = require('moment-timezone');
 
@@ -27,6 +29,7 @@ export interface OrganizationModelConnectionUsage extends OrganizationModelConne
   accountId: string;
   provider: string;
   isError: boolean;
+  lastUsed: Date;
   connectors: string[];
   usageCount: number;
   usageDetail: ConnectorUsage[];
@@ -39,16 +42,23 @@ export interface OrganizationModelConnectionUsage extends OrganizationModelConne
 })
 export class SourcesComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
+  @Select(state => state.organizations.usageHistoric) usageHistoric$: Observable<any[]>;
 
   organizationId: string;
+  isAdmin = false;
 
   // Connections with usage details
   connectionsWithUsage: OrganizationModelConnectionUsage[];
   isSourcesLoaded = false;
   isSortErrorsFirst = false;
   connectionsErrorCount = 0;
+
+  // Historic usage
+  isUsageHistoric = false;
+  usageHistoricDate: Date;
 
   // Connections table
   @ViewChild(MatSort, {static: false}) sort;
@@ -67,7 +77,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     {name: 'Disconnected', value: 'disconnected'}
   ];
 
-  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
   connectorsFiltered: ConnectorModel[] = [];
   connectorsProvider = {};
 
@@ -165,6 +174,15 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   private getData() {
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.isAdmin = Boolean(user.isAdmin);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
     // Get provider for each connector for filtering
     this.connectors$.pipe(
       filter(state => state && state.isInitialized),
@@ -172,7 +190,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       tap((connectors: ConnectorModel[]) => {
         // Get active connectors sorted alphabetically
         this.connectorsFiltered = connectors
-          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
           .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
 
         connectors.forEach(c => {
@@ -215,9 +233,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
             usageCount: usageDetail.length,
             usageDetail
           } as OrganizationModelConnectionUsage;
-        }); // .filter(c => c.provider !== 'MYSQL');
+        });
 
-        // Sort connections natively by user displayName
+        // Sort connections by user displayName
         this.connectionsWithUsage.sort((a, b) => a.data.displayName < b.data.displayName ? -1 : 1);
 
         // Remove connections for providers that no longer exist
@@ -227,6 +245,53 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         this.sortByInitial();
       })
     ).subscribe();
+
+    this.usageHistoric$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((connectorUsageHistoric: any[]) => {
+        // console.log('Usage historic raw:', connectorUsageHistoric);
+        this.connectionsWithUsage = [];
+
+        // Get unique connections
+        const connetionsUnqiue = uniq(connectorUsageHistoric.map(u => u.accountId));
+
+        // Get unique connection each with its usage detail
+        this.connectionsWithUsage = connetionsUnqiue.map(accountId => {
+          // Get usage for the unique connection
+          const usageDetail = connectorUsageHistoric.filter(u => u.accountId === accountId);
+          const usageDetailFirst = usageDetail[0];
+
+          return {
+            accountId,
+            data: {
+              displayName: usageDetailFirst.account.displayName,
+              email: usageDetailFirst.account.email,
+              photoURL: usageDetailFirst.account.photoURL,
+              timezone: usageDetailFirst.account.timezone
+            },
+            provider: usageDetailFirst.connector,
+            isError: false,
+            lastUsed: max(usageDetail.map(conn => conn.lastUsed)),
+            connectors: uniq(usageDetail.map(conn => conn.connector)),
+            usageCount: usageDetail.length,
+            usageDetail
+          };
+        });
+        // console.log('Usage historic prepared:', this.connectionsWithUsageHistoric);
+
+        this.connectionsWithUsage.sort((a, b) => a.data.displayName < b.data.displayName ? -1 : 1);
+        this.updateDataSource();
+        this.sortByInitial();
+      })
+    ).subscribe();
+  }
+
+  getHistoricUsage() {
+    // Get historic usage on the selected date
+    this.store.dispatch(new GetUsageHistoric(this.organizationId, this.usageHistoricDate));
+    this.isSourcesLoaded = false;
+    this.isUsageHistoric = true;
   }
 
   updateDataSource() {
@@ -344,6 +409,12 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.filterAccountId = '';
     this.filterConnectorType = '';
     this.filterStatus = '';
+
+    if (this.isUsageHistoric) {
+      // Switch to current usage
+      this.isUsageHistoric = false;
+      this.connectionsWithUsage = this.connectionsWithUsage;
+    }
 
     this.updateDataSource();
     this.sortByInitial();

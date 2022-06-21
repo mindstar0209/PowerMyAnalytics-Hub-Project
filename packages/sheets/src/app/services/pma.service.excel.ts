@@ -119,11 +119,14 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       url = url + '&compress=1';
     }
 
-    // console.log('Request url:', url);
-    // console.log('Request payload:', token, JSON.stringify(requestPayload));
+    // Show request for admins
+    const isAdmin = await this.isAdminUser();
+    if (isAdmin) {
+      console.log('Request url:', url);
+      console.log('Request payload:', token, JSON.stringify(requestPayload));
+    }
 
     // Make request with retry logic
-
     let response;
     let resCode;
     let text = '';
@@ -186,8 +189,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         exceptionMessage = e.message;
         console.log('Request exception:', exceptionMessage, resCode, text);
 
-        if ((!resCode || resCode === 408) && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
-          // The synchronous report request timed out so use async method
+        if ((!resCode || resCode === 408 || resCode === 504) && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
+          // The synchronous report request timed out so use async method. A 504 timeout can be caused by Angular service worker
           url += '&async';
           requestStart = Date.now();
           tries = 0;
@@ -212,7 +215,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         } else {
           errorMessage = errorAuth;
         }
-      } else if (resCode === 408 || (resCode === 202 && asyncTimeout)) {
+      } else if (resCode === 408 || resCode === 504 || (resCode === 202 && asyncTimeout)) {
         errorMessage = errorServerTimout;
       } else if (resCode === 502 || text.indexOf('could not handle the request') > -1) {
         errorMessage = errorServerUnable;
@@ -230,13 +233,6 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       }
 
       console.log('Request error:', 'Code: ' + resCode, text, json);
-
-      // Debugging output for admin
-      const isAdmin = await this.isAdminUser();
-      if (isAdmin) {
-        console.log('Request url:', url);
-        console.log('Request payload:', token, JSON.stringify(requestPayload));
-      }
 
       // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
       if (url.indexOf('-report') === -1) {
@@ -692,11 +688,13 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     let reportTable;
 
     // Define ranges
-
     const reportRange = sheetName + '!' + cellName;
-    const columnLast = this.spreadsheetColumnNumToLetter(
-      this.spreadsheetColumnLetterToNum(this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string) +
-      schema.length - 1);
+    const rowStart = this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number; // 1-based
+    const columnStart = this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string;
+    const columnStartNumber = this.spreadsheetColumnLetterToNum(columnStart); // 1-based
+    const columnEndNumber = columnStartNumber + schema.length - 1; // 1-based
+    const columnEnd = this.spreadsheetColumnNumToLetter(columnEndNumber);
+    // console.log('Report range rows and columns:', rowStart, columnStart, columnEnd, columnStartNumber, columnEndNumber);
 
     if (options.showHeader) {
       rangeHeaderString = this.spreadsheetGetRangeComponent(reportRange, 'start') as string;
@@ -704,7 +702,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       rangeHeaderMergeString =
         this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
         (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number).toString() + ':' +
-        columnLast +
+        columnEnd +
         (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number).toString();
 
       rowOffsetTable++;
@@ -714,7 +712,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       rangeColumnsString =
         this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
         (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString() + ':' +
-        columnLast +
+        columnEnd +
         (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString();
 
       rowOffsetTable++;
@@ -723,7 +721,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     rangeTableString =
       this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
       (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString() + ':' +
-      columnLast;
+      columnEnd;
 
     if (isUseTable) {
       rangeTableString = rangeTableString +
@@ -738,7 +736,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     rangeAllString =
       this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
       (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number).toString() + ':' +
-      columnLast +
+      columnEnd +
       (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable + options.limit - 1).toString();
 
     if (isDebug) {
@@ -774,12 +772,49 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         await context.sync();
       }
 
-      // Clear the range
+      // Clear report range
+      // If the report limit is very large, then clearing the full report range can "consume" a lot of unneeded cells, so clear only as needed
+      // If the report range is small enough, then simply clear the full range
 
-      if (isDebug) {
-        console.log('Clear full range:', rangeAllString);
+      if (options.limit <= 1000) {
+        console.log('Clear report range (full):', rangeAllString);
+        sheet.getRange(rangeAllString).clear();
+      } else {
+        console.log('Clear report range (search) ...');
+        const row = rowStart;
+        const column = columnStartNumber - 1; // 0-based
+        let rowFirstEmpty = row + rowOffsetTable + options.limit;
+
+        try {
+          // Find the first empty cell after the report data, start looking after 2 header rows
+          const rowStep = options.limit >= 100000 ? 5000 : 2000;
+          const rowStartSearch = row + 2; // Start looking after 2 header rows
+          const rowMax = rowStartSearch + options.limit + rowStep; // Check rowStep rows beyond last possible row
+
+          for (let i = rowStartSearch; i <= rowMax; i += rowStep) {
+            // console.log('Clear test row/column:', i, column);
+            const rangeCheck = sheet.getRangeByIndexes(i, column, 1, 1);
+            rangeCheck.load('values');
+            await context.sync();
+
+            // console.log('Clear test value:', i, rangeCheck.values[0][0] === '', rangeCheck.values[0][0]);
+            if (rangeCheck.values[0][0] === '') {
+              rowFirstEmpty = i;
+              break;
+            }
+          }
+
+          console.log('Clear to first empty cell:', row, rowFirstEmpty - row + 1, column, schema.length);
+          const rangeClear = sheet.getRangeByIndexes(row, column, rowFirstEmpty - row + 1, schema.length);
+          rangeClear.clear();
+        } catch(e) {
+          console.log('Clear report reange exception:', e);
+        }
+        
+        console.log('Clear done');
       }
-      sheet.getRange(rangeAllString).clear();
+
+      // Sync the range clearing
       await context.sync();
 
       // Add report header
@@ -1026,6 +1061,12 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       while ((options.descending && i >= 0) || (!options.descending && i < data.length)) {
         const datum = data[i];
         let date;
+
+        // Handle null date
+        if (datum[fieldNameDate] === null) {
+          (options.descending) ? i-- : i++;
+          continue;
+        }
 
         if (timeGranularity === 'YEAR_MONTH_DAY') {
           date = this.getDateFromStringData(datum[fieldNameDate], false);

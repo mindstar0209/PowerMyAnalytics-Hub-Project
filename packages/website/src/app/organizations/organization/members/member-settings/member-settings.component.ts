@@ -24,6 +24,7 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
   @Output() setBillingUsers = new EventEmitter<PublicUserData>();
 
   user: UserModel;
+  isAdmin = false;
 
   constructor(private dialog: MatDialog,
               private store: Store,
@@ -34,24 +35,28 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     // Get current user
-
     this.user$.pipe(
       filter(Boolean),
       distinctUntilChanged(),
       tap((user: UserModel) => {
         this.user = user;
+        this.isAdmin = Boolean(user.isAdmin);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
 
   changeRole() {
-    // Make the given member the new 'owner' and change the role of the current user to 'editor'
+    // Change the role of the current owner to editor
+    const owners = Object.entries(this.organization.users).filter(([_, role]) => role === UserRole.Owner);
+    if (owners.length > 0) {
+      this.store.dispatch(new ChangeOrganizationMemberRole(owners[0][0], UserRole.Editor, this.organization.id));
+    }
 
-    this.store.dispatch([new ChangeOrganizationMemberRole(this.member.uid, UserRole.Owner), new ChangeOrganizationMemberRole(this.user.uid, UserRole.Editor)]);
+    // Make the given member the new owner
+    this.store.dispatch(new ChangeOrganizationMemberRole(this.member.uid, UserRole.Owner, this.organization.id));
 
-    // Make the new 'owner' a billing contact
-
+    // Make the new owner a billing contact
     const user = this.organization.usersData.find(u => u.uid === this.member.uid);
     if (user) {
       this.setBillingUsers.emit(user);
@@ -66,7 +71,7 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.member.uid))),
+      switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.member.uid, this.organization.id))),
       tap(() => {
         const translation = this.transloco.translate('organizations.organization.members.settings.removeDone', {name: this.member.displayName});
         this.snackBar.open(translation, null, {

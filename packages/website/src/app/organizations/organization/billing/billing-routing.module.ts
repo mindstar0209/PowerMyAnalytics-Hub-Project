@@ -4,6 +4,7 @@ import {BillingComponent} from './billing.component';
 import {BillingDetailsComponent} from './billing-details/billing-details.component';
 import {BillingExplainComponent} from './billing-explain/billing-explain.component';
 import {BillingInvoicesComponent} from './billing-invoices/billing-invoices.component';
+import {BillingActivitiesComponent} from './billing-activities/billing-activities.component';
 
 const routes: Routes = [
   {
@@ -29,6 +30,10 @@ const routes: Routes = [
       {
         path: 'invoices',
         component: BillingInvoicesComponent
+      },
+      {
+        path: 'activities',
+        component: BillingActivitiesComponent
       }
     ]
   },

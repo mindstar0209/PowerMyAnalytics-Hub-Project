@@ -22,7 +22,7 @@
         <mat-form-field appearance="outline" class="list-header-element input-connector"
                         *ngIf="connectors$ | async as connectors">
           <mat-label>Connector</mat-label>
-          <mat-select (selectionChange)="connectorChanged($event.value)" [value]="connector.value">
+          <mat-select (selectionChange)="connectorChanged($event.value)" [value]="connector.value" [disabled]="isLoadingSchema">
             <mat-option *ngFor="let connectorObject of connectorsFiltered" [value]="connectorObject.type">
               {{ connectorObject.title }}
             </mat-option>
@@ -32,7 +32,7 @@
         <!-- Language select -->
         <mat-form-field appearance="outline" class="list-header-element input-language">
           <mat-label>Language</mat-label>
-          <mat-select (selectionChange)="language.next($event.value)" [value]="language.value">
+          <mat-select (selectionChange)="language.next($event.value)" [value]="language.value" [disabled]="isLoadingSchema">
             <mat-option *ngFor="let lang of languages" [value]="lang">
               {{ 'languages.' + lang | transloco }}
             </mat-option>
@@ -42,6 +42,20 @@
 
       <!-- Right side -->
       <div class="flex-row-end flex-row-align-center">
+        <!-- Competitor field search -->
+        <button mat-icon-button *ngIf="!isCompetitorMapping && isAdmin" (click)="isCompetitorMapping = true;"
+                [matTooltip]="t('searchCompetitors')" [matTooltipClass]="'explanation-tooltip'">
+          <mat-icon fontSet="material-icons-outlined">travel_explore</mat-icon>
+        </button>
+
+        <mat-form-field *ngIf="isCompetitorMapping" appearance="outline" class="list-header-element input-3rd-party">
+          <mat-label>{{t('filter.competitor')}}</mat-label>
+          <mat-select [(ngModel)]="competitorSelected" (selectionChange)="competitorChanged($event.value)">
+            <mat-option [value]="'NONE'">NONE</mat-option>
+            <mat-option *ngFor="let competitor of competitors" [value]="competitor.value">{{ competitor.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
         <!-- Field search -->
         <mat-form-field appearance="outline" class="list-header-element input-field-search">
           <mat-label>{{ t('filter.search') }}</mat-label>
@@ -71,8 +85,7 @@
           <mat-label>{{t('filter.table')}}</mat-label>
           <mat-select [(ngModel)]="filterTable" (selectionChange)="updateTable()">
             <mat-option [value]="'all'">All tables</mat-option>
-            <mat-option *ngFor="let table of tables" [value]="table.value">{{ table.label }} ({{ table.fieldCount }} fields)
-            </mat-option>
+            <mat-option *ngFor="let table of tables" [value]="table.value">{{ table.label }} ({{ table.fieldCount }} fields)</mat-option>
           </mat-select>
         </mat-form-field>
 
@@ -90,41 +103,49 @@
       </div>
     </div>
 
-    <!-- Field counts -->
+    <!-- 3rd party schema note -->
     <br/>
-    <ul>
-      <li id="li-field-counts">
-        <span>{{t('messageFilteredFields')}}:</span>&nbsp;&nbsp;
-        <span class="field-count">{{ fieldsCountFilters }}</span>
-        &nbsp;of&nbsp;
-        <span class="field-count">{{ fieldsCountTotal }}</span>
-      </li>
-      <li *ngIf="fieldsCountSelected > 0">
-        <span>{{t('messageCompatibleFields')}}:&nbsp;&nbsp;</span>
-        <span *ngIf="fieldsCountAvailable > 0" class="field-count">{{ fieldsCountAvailable }}</span>
-        &nbsp;of&nbsp;
-        <span class="field-count">{{ fieldsCountTotal }}</span>
-      </li>
-    </ul>
+    <ng-container *ngIf="!isLoadingSchema">
+      <div *ngIf="isCompetitorMapping && competitorSelected !== 'NONE' && competitorFields.length == 0" class="flex-row-start flex-row-align-center competitor-schema-note">
+        <mat-icon fontSet="material-icons-outlined" class="color-warn">error</mat-icon>
+        <span>{{t('message3rdPartySchema')}}</span>
+      </div>
 
-    <!-- Selected fields -->
-    <ul>
-      <li *ngIf="fieldsCountSelected == 0">
-        <span>{{t('messageSelectFields')}}</span>
-      </li>
-      <li *ngIf="fieldsCountSelected > 0">
-        <div id="fields-selected" class="flex-row-start flex-row-align-center">
-          <div>{{t('messageSelectedFields')}}:&nbsp;&nbsp;</div>
-          <div class="field-count">{{fieldsCountSelected}}&nbsp;&nbsp;</div>
-          <button mat-icon-button aria-label="Clear" (click)="clearSelectedFields()"
-                  [matTooltipPosition]="'right'" [matTooltip]="t('clearFields')"
-                  [matTooltipClass]="'explanation-tooltip'">
-            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
-          </button>
-          <div class="field-count">{{fieldsSelected}}</div>
-        </div>
-      </li>
-    </ul>
+      <!-- Field counts -->
+      <ul>
+        <li id="li-field-counts">
+          <span>{{t('messageFilteredFields')}}:</span>&nbsp;&nbsp;
+          <span class="field-count">{{ fieldsCountFilters }}</span>
+          &nbsp;of&nbsp;
+          <span class="field-count">{{ fieldsCountTotal }}</span>
+        </li>
+        <li *ngIf="fieldsCountSelected > 0">
+          <span>{{t('messageCompatibleFields')}}:&nbsp;&nbsp;</span>
+          <span *ngIf="fieldsCountAvailable > 0" class="field-count">{{ fieldsCountAvailable }}</span>
+          &nbsp;of&nbsp;
+          <span class="field-count">{{ fieldsCountTotal }}</span>
+        </li>
+      </ul>
+
+      <!-- Selected fields -->
+      <ul>
+        <li *ngIf="fieldsCountSelected == 0">
+          <span>{{t('messageSelectFields')}}</span>
+        </li>
+        <li *ngIf="fieldsCountSelected > 0">
+          <div id="fields-selected" class="flex-row-start flex-row-align-center">
+            <div>{{t('messageSelectedFields')}}:&nbsp;&nbsp;</div>
+            <div class="field-count">{{fieldsCountSelected}}&nbsp;&nbsp;</div>
+            <button mat-icon-button aria-label="Clear" (click)="clearSelectedFields()"
+                    [matTooltipPosition]="'right'" [matTooltip]="t('clearFields')"
+                    [matTooltipClass]="'explanation-tooltip'">
+              <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+            </button>
+            <div class="field-count">{{fieldsSelected}}</div>
+          </div>
+        </li>
+      </ul>
+    </ng-container>
 
     <!-- Loading -->
     <div *ngIf="isLoadingSchema">
@@ -217,6 +238,13 @@
           </td>
         </ng-container>
 
+        <ng-container matColumnDef="isPersonallyIdentifiable">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.isPii') }}</th>
+          <td *matCellDef="let imp" mat-cell>
+            <mat-checkbox (change)="change(imp, 'isPersonallyIdentifiable', $event.checked)" [checked]="imp.isPersonallyIdentifiable"></mat-checkbox>
+          </td>
+        </ng-container>
+
         <!-- Faker for dummy data -->
         <ng-container matColumnDef="faker">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.faker') }}</th>
@@ -277,9 +305,71 @@
           </td>
         </ng-container>
 
+        <!-- Competitor field mapping -->
+        <ng-container matColumnDef="competitor">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.competitor') }}</th>
+          <td *matCellDef="let imp" mat-cell class="field-padding">
+            <!-- Not editing -->
+            <div *ngIf="competitorFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
+              <button mat-icon-button *ngIf="isEditing && isAdmin" (click)="competitorEdit(imp)">
+                <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
+              </button>
+
+              <span *ngIf="!imp.competitorInfoSelected"></span>
+              <span *ngIf="imp.competitorInfoSelected"
+                    [matTooltip]="imp.competitorInfoSelected.description" [matTooltipClass]="'explanation-tooltip'">
+                    {{ imp.competitorInfoSelected.label }}
+              </span>
+              <mat-icon fontSet="material-icons-outlined" class="competitor-note"
+                        *ngIf="imp.competitorInfoSelected && (imp.competitorInfoSelected.notesPublic || imp.competitorInfoSelected.notesPrivate)"
+                        [matTooltip]="competitorTooltip(imp)" [matTooltipClass]="'explanation-tooltip-multiline'">sticky_note_2</mat-icon>
+            </div>
+
+            <!-- Editing -->
+            <div *ngIf="isEditing && competitorFieldEdit == imp.name" class="faker-form">
+              <!-- Competitor field name -->
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                <mat-label>{{t('columns.competitor.name')}}</mat-label>
+                <mat-select [(ngModel)]="competitorFieldName" (selectionChange)="competitorFieldSelected()">
+                  <mat-option [value]="'NONE'">NONE</mat-option>
+                  <mat-option *ngFor="let competitorField of competitorFields" [value]="competitorField.name"
+                              [disabled]="!competitorFieldIsAvailable(competitorField.name)"
+                              matTooltip="{{competitorField.description}}" [matTooltipClass]="'explanation-tooltip'">{{ competitorField.label }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <!-- Competitor field description -->
+              <div class="competitor-description">{{ competitorFieldDescription }}</div>
+
+              <!-- Competitor field notes (public)-->
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                <mat-label>{{ t('columns.competitor.notesPublic') }}</mat-label>
+                <input matInput [(ngModel)]="competitorFieldNotesPublic">
+              </mat-form-field>
+
+              <!-- Competitor field notes (private)-->
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                <mat-label>{{ t('columns.competitor.notesPrivate') }}</mat-label>
+                <input matInput [(ngModel)]="competitorFieldNotesPrivate">
+              </mat-form-field>
+
+              <!-- Save/cancel -->
+              <div class="flex-row-between flex-row-align-center">
+                <button mat-stroked-button class="button-warn button-large" (click)="competitorCancel()">
+                  {{ t('columns.competitor.competitorCancel') }}
+                </button>
+
+                <button mat-flat-button class="button-standard button-large" (click)="competitorSave(imp)">
+                  <span>{{ t('columns.competitor.competitorSave') }}</span>
+                </button>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
         <!-- Row definitions -->
         <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-columns"></tr>
-        <tr *matRowDef="let imp; columns: displayedColumns;" mat-row></tr>
+        <tr *matRowDef="let imp; columns: displayedColumns;" mat-row [class.color-dimmed]="imp.isCommon"></tr>
       </table>
 
       <mat-paginator [pageSizeOptions]="[100, 200]"></mat-paginator>

@@ -3,7 +3,7 @@ import {BackfillJobItem} from '@store/connectors/connectors.state';
 import {FormBuilder, FormGroup} from '@angular/forms';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {takeUntil, tap} from 'rxjs/operators';
-import {dayTime, toShortISO} from '../../../../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 
 @Component({
@@ -57,11 +57,11 @@ export class UsageHistoryGapsComponent extends BaseComponent implements OnInit {
     const w = (1 / (1 - settings.xScale)) * 5;
     let chartWidth = 0;
 
-    // Assume any job begun prior to the cut-off date is finished
-    const cutoffDate = new Date('2021-03-13');
+    // Jobs not finished within 24 hours after they start are considered finished and failed
+    const now = new Date();
 
     this.displayData = this.data
-      .filter(d => d.finishDate || new Date(d.date) < cutoffDate)
+      .filter(d => d.finishDate && d.status !== 'failed')
       .map(d => {
         const typeIndex = this.availableTypes.indexOf(d.subType);
         const daysAgoX = (Date.now() - new Date(d.end).getTime()) / dayTime;

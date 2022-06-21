@@ -2,12 +2,13 @@
 
 export interface NavItem {
   titleKey: string;
+  textKey: string;
   route: string;
   iconImage?: string;
   icon?: string;
   image: string;
   isAdmin?: boolean;
-  textKey: string;
+  isEnterprise?: boolean;
 }
 
 export interface NavItemGroup {
@@ -94,28 +95,32 @@ export const menuGroups: NavItemGroup[] = [
         route: 'sql',
         iconImage: 'sql.png',
         image: 'export-sql.svg',
-        textKey: 'sql'
+        textKey: 'sql',
+        isEnterprise: true
       },
       {
         titleKey: 'exports.bigQuery',
         route: 'exports',
         iconImage: 'bigquery.svg',
         image: 'export-bigquery.svg',
-        textKey: 'bigQuery'
+        textKey: 'bigQuery',
+        isEnterprise: true
       },
       {
         titleKey: 'exports.ftp',
         route: 'exports',
         iconImage: 'ftp.png',
         image: 'export-bigquery.svg',
-        textKey: 'ftp'
+        textKey: 'ftp',
+        isEnterprise: true
       },
       {
         titleKey: 'exports.api',
         route: 'api',
         icon: 'api',
         image: 'export-api.svg',
-        textKey: 'api'
+        textKey: 'api',
+        isEnterprise: true
       }
     ]
   },
@@ -141,6 +146,13 @@ export const menuGroups: NavItemGroup[] = [
         textKey: 'schema'
       },
       {
+        titleKey: 'tools.plans',
+        route: 'plans',
+        icon: 'credit_card',
+        image: '',
+        textKey: ''
+      },
+      {
         titleKey: 'tools.downtimeMonitor',
         route: 'status',
         icon: 'health_and_safety',
@@ -149,11 +161,12 @@ export const menuGroups: NavItemGroup[] = [
         isAdmin: true,
       },
       {
-        titleKey: 'tools.plans',
-        route: 'plans',
-        icon: 'credit_card',
+        titleKey: 'tools.emails',
+        route: 'emails',
+        icon: 'email',
         image: '',
-        textKey: ''
+        textKey: '',
+        isAdmin: true,
       }
     ]
   }

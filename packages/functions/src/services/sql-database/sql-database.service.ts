@@ -129,8 +129,12 @@ export class SQLDatabaseService {
   query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}): Promise<any[]> {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
+
     return new Promise((resolve, reject) => {
       const now = Date.now();
+      if (log) {
+        console.info('SQL Executing', rawSql.slice(0, 1000));
+      }
       this.db.query({...options, sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
         if (log) {
           // @ts-ignore
@@ -143,6 +147,10 @@ export class SQLDatabaseService {
         }
 
         if (err) {
+          if (err.code === 'PROTOCOL_SEQUENCE_TIMEOUT') {
+            // TODO handle somehow
+          }
+
           if (retryErrors.has(err.code)) {
             // Retry query, hope that lock has lifted
             console.warn('Query', err.code);
@@ -173,14 +181,14 @@ export class SQLDatabaseService {
     return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, {timeout: 540000, ...options});
   }
 
-  update(table: string, obj: Dictionary, where: Dictionary) {
+  update(table: string, obj: Dictionary, where: Dictionary, options: Partial<QueryOptions> = {}) {
     const whereStr = SQLDatabaseService.buildWhere(where);
 
 
     const values = Object.values(obj);
     const set = Object.keys(obj).map(k => '`' + k + '` = ?').join(', ');
 
-    return this.query('UPDATE `' + table + '` SET ' + set + ' WHERE ' + whereStr, values);
+    return this.query('UPDATE `' + table + '` SET ' + set + ' WHERE ' + whereStr, values, true, options);
   }
 
   remove(table: string, obj: Dictionary, additionalWhere?: string) {
@@ -233,7 +241,7 @@ export class SQLDatabaseService {
         let type = tableSchema[cLower];
         if (!(c in datum)) {
           // Do nothing
-        } else if (!value) {
+        } else if (value === undefined || value === null || value === '') {
           delete datum[c];
         } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof value === 'string') {
           const noComma = value.replace(',', '').trim();

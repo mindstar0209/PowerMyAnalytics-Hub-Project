@@ -11,8 +11,12 @@
   }
 }
 
-.navigation-grid-item:hover {
-  background-color: $color-orange-light;
+.navigation-grid-item {
+  cursor: pointer;
+  
+  &:hover {
+    background-color: $color-orange-light;
+  }
 }
 
 .nav-page {

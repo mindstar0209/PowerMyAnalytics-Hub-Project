@@ -46,7 +46,7 @@
           <td *matCellDef="let user" mat-cell>
             <mat-checkbox (change)="setBillingUsers(user, $event.checked)"
                           [checked]="usersBilling[user.uid]"
-                          [disabled]="!billingService.isOwner(organization, userCurrent)"></mat-checkbox>
+                          [disabled]="!billingService.isOwner(organization, userCurrent) && !isAdmin"></mat-checkbox>
           </td>
         </ng-container>
 

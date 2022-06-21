@@ -158,6 +158,10 @@ export interface ZohoSubscriptionResponse extends ZohoResponse {
   subscription: ZohoSubscription;
 }
 
+export interface ZohoSubscriptionActivitiesResponse extends ZohoResponse {
+  activities: any;
+}
+
 export interface ZohoInvoicesResponse extends ZohoResponse {
   invoices: ZohoInvoice[];
 }
@@ -199,6 +203,14 @@ export interface ZohoCustomerTransaction {
 
 export interface ZohoCustomerTransactionsResponse extends ZohoResponse {
   transactions: ZohoCustomerTransaction[];
+}
+
+export interface ZohoSubscriptionActivity {
+  activity_id: string;
+  description: string;
+  activity_time: string;
+  activity_time_formatted: string; // EST timezone, using format '06/02/2022 06:48 AM'
+  commented_by: string;
 }
 
 export interface PricingInterface {

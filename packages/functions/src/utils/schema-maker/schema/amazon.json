@@ -1,5 +1,183 @@
 [
   {
+    "name": "sales",
+    "tables": [
+      "performance_adGroups",
+      "performance_ads",
+      "performance_campaigns",
+      "performance_keywords",
+      "performance_productAds",
+      "performance_targets"
+    ],
+    "label": "Sales",
+    "description": "Sales is the total value of products sold to shoppers within the specified timeframe for a type of campaign due to clicks on your ads.",
+    "dataType": "NUMBER",
+    "formula": "CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "orders",
+    "tables": [
+      "performance_adGroups",
+      "performance_ads",
+      "performance_campaigns",
+      "performance_keywords",
+      "performance_productAds",
+      "performance_targets"
+    ],
+    "label": "Orders",
+    "description": "Orders is the number of Amazon orders shoppers submitted after clicking on your ads.",
+    "dataType": "NUMBER",
+    "formula": "CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedConversions7d ELSE attributedConversions14d END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "ntb_orders_percent",
+    "tables": [
+      "performance_adGroups",
+      "performance_ads",
+      "performance_campaigns",
+      "performance_keywords",
+      "performance_productAds",
+      "performance_targets"
+    ],
+    "label": "NTB Orders Rate",
+    "description": "The percentage of total orders which are new-to-brand orders.",
+    "formula": "SUM(attributedOrdersNewToBrand14d)/SUM(attributedConversions14d)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ntb_sales_percent",
+    "tables": [
+      "performance_adGroups",
+      "performance_ads",
+      "performance_campaigns",
+      "performance_keywords",
+      "performance_productAds",
+      "performance_targets"
+    ],
+    "label": "NTB Sales Rate",
+    "description": "The percentage of total sales (in local currency) that are new-to-brand sales.",
+    "formula": "SUM(attributedSalesNewToBrand14d)/SUM(attributedSales14d)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ctr",
+    "tables": [
+      "performance_adGroups",
+      "performance_ads",
+      "performance_campaigns",
+      "performance_keywords",
+      "performance_productAds",
+      "performance_targets"
+    ],
+    "label": "CTR",
+    "description": "The ratio of how often shoppers click on your product ad when displayed. This is calculated as clicks divided by impressions.",
+    "formula": "SUM(clicks)/SUM(impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cpc",
+    "tables": [
+      "performance_adGroups",
+      "performance_ads",
+      "performance_campaigns",
+      "performance_keywords",
+      "performance_productAds",
+      "performance_targets"
+    ],
+    "label": "CPC",
+    "description": "This is the average amount you paid for each click on an ad.",
+    "formula": "SUM(cost)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "vcpm",
+    "tables": [
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads",
+      "performance_keywords"
+    ],
+    "label": "VCPM",
+    "description": "The average amount you paid for every 1,000 viewable impressions. This metric only applies to campaigns with a cost type of VCPM.",
+    "formula": "SUM(cost)/SUM(viewableImpressions) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "roas",
+    "tables": [
+      "performance_adGroups",
+      "performance_ads",
+      "performance_campaigns",
+      "performance_keywords",
+      "performance_productAds",
+      "performance_targets"
+    ],
+    "label": "ROAS",
+    "description": "The revenue you receive from your advertising investment. This is calculated by dividing sales attributed to your ads by your spend. Attribution varies by campaign type.",
+    "dataType": "NUMBER",
+    "formula": "SUM(sales)/SUM(cost)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "acos",
+    "tables": [
+      "performance_adGroups",
+      "performance_ads",
+      "performance_campaigns",
+      "performance_keywords",
+      "performance_productAds",
+      "performance_targets"
+    ],
+    "label": "ACOS",
+    "description": "The percentage of your sales that you spend on advertising. This is calculated by dividing your spend by sales attributed to your ads. Attribution varies by campaign type.",
+    "dataType": "NUMBER",
+    "formula": "SUM(cost)/SUM(sales)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
     "name": "attributedOrdersNewToBrandPercentage14d",
     "tables": [
       "performance_campaigns",
@@ -53,7 +231,10 @@
   {
     "name": "vtr",
     "tables": [
-      "performance_ads"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads",
+      "performance_keywords"
     ],
     "label": "vtr",
     "description": "View-through rate (vtr). Views divided by impressions.",
@@ -68,7 +249,10 @@
   {
     "name": "vctr",
     "tables": [
-      "performance_ads"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads",
+      "performance_keywords"
     ],
     "label": "vctr",
     "description": "Click-through rate for views (clicks divided by views).",
@@ -83,7 +267,10 @@
   {
     "name": "video5SecondViewRate",
     "tables": [
-      "performance_ads"
+      "performance_campaigns",
+      "performance_adGroups",
+      "performance_ads",
+      "performance_keywords"
     ],
     "label": "video5SecondViewRate",
     "description": "The percentage of impressions where the customer watched the complete video or 5 seconds of the video (whichever is shorter).",

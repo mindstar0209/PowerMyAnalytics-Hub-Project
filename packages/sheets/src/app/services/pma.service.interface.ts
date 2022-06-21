@@ -244,7 +244,7 @@ export abstract class PMAService {
 
       switch (rangeName) {
         case 'Last X days':
-          start.setDate(start.getDate() - periods);
+          start.setDate(start.getDate() - periods + 1);
           break;
 
         case 'Last X weeks (Sun-Sat)':
@@ -276,11 +276,11 @@ export abstract class PMAService {
           break;
 
         case 'Last X months':
-          start.setMonth(start.getMonth() - periods, 1);
+          start.setMonth(start.getMonth() - periods + 1, 1);
           break;
 
         case 'Last X months, excluding current':
-          start.setMonth(start.getMonth() - periods, 1);
+          start.setMonth(start.getMonth() - periods + 1, 1);
           end.setDate(0);
           break;
 
@@ -414,7 +414,7 @@ export abstract class PMAService {
         predefinedRangeName !== 'This month to date' &&
         predefinedRangeName !== 'This year to date' &&
         predefinedRangeName !== 'Last 13 months' &&
-        predefinedRangeName !== 'Last X months') {
+        predefinedRangeName.indexOf('Last X months') === -1) {
         start.setDate(start.getDate() - 1);
       }
     }
@@ -491,28 +491,20 @@ export abstract class PMAService {
     switch (component) {
       case 'sheet':
         return sheeName;
-        break;
       case 'range':
         return cellRange;
-        break;
       case 'start':
         return cellStart;
-        break;
       case 'end':
         return cellEnd;
-        break;
       case 'startRow':
         return cellStartRow;
-        break;
       case 'startColumn':
         return cellStartColumn;
-        break;
       case 'endRow':
         return cellEndRow;
-        break;
       case 'endColumn':
         return cellEndColumn;
-        break;
       default:
         return cellRange;
     }

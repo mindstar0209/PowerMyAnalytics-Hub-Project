@@ -18,7 +18,10 @@
     <!-- Info -->
     <div *ngSwitchCase="'INFO'" class="layout_flex_row_start layout_flex_align_items_top config-info">
       <mat-icon class="color-gray font-16">info</mat-icon>
-      <div class="config-info-text">{{row.displayName}}</div>
+      <div class="config-info-text">
+        <span>{{row.displayName}}</span>
+        <a *ngIf="row.url" href="{{row.url}}" target="_blank">info</a>
+      </div>
     </div>
 
     <!-- Text input -->

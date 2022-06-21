@@ -124,9 +124,8 @@
                     )</span>
                   <span *ngIf="plan.spreadsheets > 0">Spreadsheets</span>
                 </div>
-                <div *ngIf="plan.id == 'agency' || plan.id == 'enterprise'" class="line-height-increase">API</div>
+                <div *ngIf="plan.id == 'enterprise'" class="line-height-increase">API / Exports</div>
                 <div *ngIf="plan.id == 'enterprise'" class="line-height-increase">SQL Warehouse</div>
-                <!-- BigQuery / SQL -->
               </td>
               <td *ngIf="plansFilter !== 'all' && plansFiltered.length > 0">
                 <span
@@ -190,7 +189,9 @@
                   class="color-info">{{plan.businessLocations >= 0 ? plan.businessLocations || 1 : t('unlimited')}}</span>
               </td>
               <td *ngIf="plansFilter !== 'all'">
-                <span class="color-info">${{priceAddonLocation.toFixed(2)}} {{t('rows.additionalLocation')}}</span>
+                <!-- Show price range instead of actual starting price
+                  <span class="color-info">${{priceAddonLocation.toFixed(2)}} {{t('rows.additionalLocation')}}</span>-->
+                <span class="color-info">{{t('rows.additionalLocationVolume')}} {{t('rows.additionalLocation')}}</span>
               </td>
             </tr>
             <!-- Users -->
@@ -207,8 +208,8 @@
                   class="td-align-center">
                 <span class="color-info">{{plan.members >= 0 ? plan.members || 1 : t('unlimited')}}</span>
               </td>
-              <td *ngIf="plansFilter !== 'all'">
-                <span class="color-info">${{priceAddonUser.toFixed(2)}} {{t('rows.additionalUser')}}</span>
+              <td *ngIf="plansFilter !== 'all' && plansFiltered.length > 0">
+                <span *ngIf="plansFiltered[0].id !== 'agency' && plansFiltered[0].id !== 'enterprise'" class="color-info">${{priceAddonUser.toFixed(2)}} {{t('rows.additionalUser')}}</span>
               </td>
             </tr>
             <!-- Access to report hub -->
@@ -291,12 +292,13 @@
                   <button mat-flat-button class="button-standard"
                           [disabled]="!billingService.canChangeBilling(organization, user)"
                           (click)="changePlan(plan, t('changePlanConfirm'))"
-                          *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level < 4">{{t('upgrade')}}</button>
+                          *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level <= 4">{{t('upgrade')}}</button>
 
+                  <!-- Now allow switch to Enterprise plan
                   <button mat-flat-button class="button-standard"
                           [disabled]="!billingService.canChangeBilling(organization, user)"
                           (click)="getQuote(t('getQuote'), t('telephoneFormatted'))"
-                          *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level == 4">{{t('quote')}}</button>
+                          *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level == 4">{{t('quote')}}</button>-->
                 </ng-container>
               </td>
               <td *ngIf="plansFilter !== 'all'"></td>
@@ -304,11 +306,11 @@
           </table>
         </ng-container>
 
-        <!-- Plan Enterprise -->
+        <!-- No longer need to contact support for Enterprise plan 
         <br/>
         <span>*&nbsp;{{t('noteEnterprise')}}&nbsp;&nbsp;</span>
-        <a
-          href="tel:{{ 'organizations.organization.billing.plans.telephone' | transloco }}">{{ 'organizations.organization.billing.plans.telephoneFormatted' | transloco }}</a>
+        <a href="tel:{{ 'organizations.organization.billing.plans.telephone' | transloco }}">{{ 'organizations.organization.billing.plans.telephoneFormatted' | transloco }}</a>
+        -->
       </mat-card-content>
     </mat-card>
 
@@ -335,7 +337,7 @@
               <span class="color-info">&nbsp;({{t('rows.pricingPerAccount')}})</span>
             </td>
           </tr>
-          <tr>
+          <tr *ngIf="planCurrent.level < 3">
             <td><strong>{{t('rowsAddons.titleUsers')}}</strong></td>
             <td><span>{{t('rowsAddons.users')}}</span></td>
             <td>
@@ -351,7 +353,7 @@
               <span class="color-info">&nbsp;({{t('rows.pricingPerLocation')}})</span>
             </td>
           </tr>
-          <tr>
+          <tr *ngIf="planCurrent.level < 3">
             <td><strong>{{t('rowsAddons.titleSpreadsheets')}}</strong></td>
             <td><span>{{t('rowsAddons.spreadsheets')}}</span></td>
             <td>
@@ -362,8 +364,8 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Cost estimator -->
-    <mat-card class="billing-card card-margin-top">
+    <!-- Cost estimator, hidden for now -->
+    <mat-card *ngIf="false" class="billing-card card-margin-top">
       <mat-card-content>
 
         <!-- Cost estimator header and toggle yearly/monthly -->

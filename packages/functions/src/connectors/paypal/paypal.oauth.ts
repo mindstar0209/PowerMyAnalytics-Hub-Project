@@ -24,7 +24,7 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
       options: [
         {
           label: 'How to find my API Credentials',
-          value: 'https://developer.paypal.com/docs/nvp-soap-api/apiCredentials/'
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-paypal'
         },
         {label: 'Use your API Credentials as an input.', value: ''}
       ]

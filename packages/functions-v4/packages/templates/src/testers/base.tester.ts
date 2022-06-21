@@ -44,8 +44,8 @@ export abstract class TemplateTester {
       // https://stackoverflow.com/questions/69494700/puppeteer-launcher-error-results-with-undefined
       TemplateTester.browser = await Puppeteer.launch({
         headless: true,
-        env: { LANGUAGE: 'en_US' },
-        args
+        env: {LANGUAGE: 'en_US'},
+        args,
       });
     }
 
@@ -53,7 +53,7 @@ export abstract class TemplateTester {
   }
 
   async getInnerText(el: ElementHandle) {
-    return (await ((await el.getProperty('textContent')) as JSHandle).jsonValue() as string).trim();
+    return ((await ((await el.getProperty('textContent')) as JSHandle).jsonValue()) as string).trim();
   }
 
   abstract test(template: Template, task: Task): Promise<Task[]>;

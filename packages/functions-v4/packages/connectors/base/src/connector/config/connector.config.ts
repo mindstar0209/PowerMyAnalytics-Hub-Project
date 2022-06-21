@@ -8,13 +8,14 @@ const currencyConfigItem: ConfigItem = {
   type: 'SELECT_SINGLE',
   name: 'currency',
   displayName: 'Currency',
-  helpText: 'Select the currency symbol that you want to show in the report. If not found and Data Studio support it, please inform us. Be aware, this is not a conversion.',
+  helpText:
+    'Select the currency symbol that you want to show in the report. If not found and Data Studio support it, please inform us. Be aware, this is not a conversion.',
   options: Object.keys(currencies).map(key => ({
     label: `${key || 'USD'} - ${currencies[key].name} (${currencies[key].symbol})`,
-    value: key
+    value: key,
   })),
   parameterControl: {allowOverride: true},
-  integrations: {ga: false}
+  integrations: {ga: false},
 };
 
 export class InvalidConfigRequestError extends BadRequestError {
@@ -38,7 +39,7 @@ export abstract class ConnectorConfig {
     for (const item of config) {
       if (item.type === 'SELECT_SINGLE' || item.type === 'SELECT_MULTIPLE') {
         const options = item.options as ConfigItemOptions;
-        options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
+        options.sort((a, b) => (a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1));
       }
     }
 

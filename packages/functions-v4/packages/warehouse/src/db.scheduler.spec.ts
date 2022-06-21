@@ -2,7 +2,6 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {DbScheduler} from './db.scheduler';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 
-
 describe('DbScheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   // let ref: firebase.database.Reference;
@@ -19,18 +18,18 @@ describe('DbScheduler', () => {
   });
 
   it('should fail getting file data if not an array', async () => {
-    const caller = () => scheduler.getFilesData(['{}'])
-    expect(caller).toThrow(new UnrecoverableError('File must contain an array'))
+    const caller = () => scheduler.getFilesData(['{}']);
+    expect(caller).toThrow(new UnrecoverableError('File must contain an array'));
   });
 
   it('should fail getting file data if containing `id` field', async () => {
-    const caller = () => scheduler.getFilesData(['[{"id": 1}]'])
-    expect(caller).toThrow(new UnrecoverableError('File can\'t contain `id`'))
+    const caller = () => scheduler.getFilesData(['[{"id": 1}]']);
+    expect(caller).toThrow(new UnrecoverableError("File can't contain `id`"));
   });
 
   it('getting file data should flatten resulting objects', async () => {
-    const data =  Array.from(scheduler.getFilesData(['[{"a": {"b": 1}}]']))
-    expect(data).toEqual([{"a_b": 1}]);
+    const data = Array.from(scheduler.getFilesData(['[{"a": {"b": 1}}]']));
+    expect(data).toEqual([{a_b: 1}]);
   });
 
   it('should return all files under directory', async () => {

@@ -1,7 +1,6 @@
 import {FirebaseFirestore, DocumentReference} from '@firebase/firestore-types';
 
 export class LogsService {
-
   private static firestore: FirebaseFirestore;
 
   static initFirebase(firestore: FirebaseFirestore) {

@@ -3,15 +3,14 @@ import {ProviderAccountDocument} from '../account.document';
 import {Auth} from './base.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export function testAuthAccountOnline(context: { auth: Auth, accountId: string } & Dictionary) {
+export function testAuthAccountOnline(context: {auth: Auth; accountId: string} & Dictionary) {
   it('Should get account from account ID', async () => {
     const accountSnapshot = await accountsService.get(context.accountId);
     context.account = await context.auth.getAccount(accountSnapshot);
   });
 }
 
-
-export function testAuthOnline(context: { auth: Auth, accountId: string } & Dictionary) {
+export function testAuthOnline(context: {auth: Auth; accountId: string} & Dictionary) {
   testAuthAccountOnline(context);
 
   describe('Get Provider Account', () => {

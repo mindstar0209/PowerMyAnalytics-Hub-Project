@@ -4,8 +4,7 @@ import {ConfigItem, ConfigItemOptions} from '@pma/shared/types/connector';
 describe('ConnectorConfig', () => {
   describe('get', () => {
     it('should not include currency in the config by default', async () => {
-      class MockConnectorConfig extends ConnectorConfig {
-      }
+      class MockConnectorConfig extends ConnectorConfig {}
 
       const connectorConfig = new MockConnectorConfig();
       const config = await connectorConfig.get(null as any);
@@ -29,16 +28,18 @@ describe('ConnectorConfig', () => {
       it(`should ${selectType} options be sorted`, async () => {
         class MockConnectorConfig extends ConnectorConfig {
           async config(): Promise<ConfigItem[]> {
-            return [{
-              type: selectType as any,
-              name: 'test',
-              displayName: 'Test',
-              options: [
-                {label: 'b', value: 'b'},
-                {label: 'c', value: 'c'},
-                {label: 'a', value: 'a'}
-              ]
-            }];
+            return [
+              {
+                type: selectType as any,
+                name: 'test',
+                displayName: 'Test',
+                options: [
+                  {label: 'b', value: 'b'},
+                  {label: 'c', value: 'c'},
+                  {label: 'a', value: 'a'},
+                ],
+              },
+            ];
           }
         }
 
@@ -54,11 +55,13 @@ describe('ConnectorConfig', () => {
     it('should not add allowOverride to info config', async () => {
       class MockConnectorConfig extends ConnectorConfig {
         async config(): Promise<ConfigItem[]> {
-          return [{
-            type: 'INFO_LIST',
-            name: 'test',
-            displayName: 'Test'
-          }];
+          return [
+            {
+              type: 'INFO_LIST',
+              name: 'test',
+              displayName: 'Test',
+            },
+          ];
         }
       }
 
@@ -72,12 +75,14 @@ describe('ConnectorConfig', () => {
     it('should add allowOverride to non-info config', async () => {
       class MockConnectorConfig extends ConnectorConfig {
         async config(): Promise<ConfigItem[]> {
-          return [{
-            type: 'SELECT_SINGLE',
-            name: 'test',
-            displayName: 'Test',
-            options: []
-          }];
+          return [
+            {
+              type: 'SELECT_SINGLE',
+              name: 'test',
+              displayName: 'Test',
+              options: [],
+            },
+          ];
         }
       }
 
@@ -91,8 +96,7 @@ describe('ConnectorConfig', () => {
 
   describe('parse', () => {
     it('should parse config with no main keys', () => {
-      class MockConnectorConfig extends ConnectorConfig {
-      }
+      class MockConnectorConfig extends ConnectorConfig {}
 
       const connectorConfig = new MockConnectorConfig();
       const originalConfig = {a: '1,2,3', b: '1'};

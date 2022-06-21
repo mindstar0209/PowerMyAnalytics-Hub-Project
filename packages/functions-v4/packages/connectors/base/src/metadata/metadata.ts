@@ -1,6 +1,5 @@
 export class MetadataColor {
-  constructor(public base: string, public contrast: string) {
-  }
+  constructor(public base: string, public contrast: string) {}
 }
 
 interface OptionalMetadata {

@@ -1,8 +1,6 @@
 {
   "functions": {
-    "predeploy": [
-      "npm run build"
-    ],
+    "predeploy": ["npm run build"],
     "source": "."
   },
   "emulators": {

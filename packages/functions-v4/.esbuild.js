@@ -3,10 +3,11 @@ const builtinModules = require('builtin-modules');
 
 const args = new Set(process.argv);
 
-require('esbuild').build({
+require('esbuild')
+  .build({
     entryPoints: [
-        path.resolve(__dirname, 'packages/_deploy/src/index.ts'),
-        path.resolve(__dirname, 'packages/_deploy/src/playground.ts')
+      path.resolve(__dirname, 'packages/_deploy/src/index.ts'),
+      path.resolve(__dirname, 'packages/_deploy/src/playground.ts'),
     ],
     outdir: 'lib',
     bundle: true,
@@ -16,14 +17,15 @@ require('esbuild').build({
     target: 'node14',
     format: 'cjs',
     external: [
-        // Builtin node modules
-        ...builtinModules,
-        /^node:.*/,
-        // Failing packages
-        'uuid', // Failing due to missing `crypto`
-        'puppeteer', // Requires external download of Chrome. super slow :(
-        // Firebase modules
-        'firebase-admin',
-        'firebase-functions'
-    ]
-}).catch(() => process.exit(1));
+      // Builtin node modules
+      ...builtinModules,
+      /^node:.*/,
+      // Failing packages
+      'uuid', // Failing due to missing `crypto`
+      'puppeteer', // Requires external download of Chrome. super slow :(
+      // Firebase modules
+      'firebase-admin',
+      'firebase-functions',
+    ],
+  })
+  .catch(() => process.exit(1));

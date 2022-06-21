@@ -33,8 +33,10 @@ export interface oAuth2Config extends AuthenticationConfig {
   redirectUri?: string;
 }
 
-
-export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDocument, R extends AuthenticationConfig = AuthenticationConfig> {
+export abstract class Auth<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  R extends AuthenticationConfig = AuthenticationConfig
+> {
   abstract readonly oAuthType: OAUTH_TYPES;
 
   // Define the authorization type this connector has
@@ -42,8 +44,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
   protected readonly oAuthScope: string | string[] | null = this.config.authScope || null;
 
-  protected constructor(public type: string, public config: R) {
-  }
+  protected constructor(public type: string, public config: R) {}
 
   private static formatExpiresAt(token: oauth2.Token) {
     if (token.expires_at) {
@@ -57,9 +58,9 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
   private static isTokenExpired(token: oauth2.Token) {
     // Expired and not a long-lived token
-    return token.token.expires_at &&
-      (token.token.expires_at.getTime() - 10 * 1000) < Date.now() &&
-      token.token.expires_in > 0;
+    return (
+      token.token.expires_at && token.token.expires_at.getTime() - 10 * 1000 < Date.now() && token.token.expires_in > 0
+    );
   }
 
   createSimpleOAuth2Client(config?: oAuth2Config): oauth2.OAuthClient {
@@ -68,7 +69,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
       clientSecret: '',
       tokenHost: 'http://null.com', // Can't be empty, must be valid host
       tokenPath: '/', // Can't be empty
-      authorizationPath: '/' // Can't be empty
+      authorizationPath: '/', // Can't be empty
     };
 
     return oauth2.create({
@@ -80,18 +81,28 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
         tokenHost: newConfig.tokenHost,
         tokenPath: newConfig.tokenPath,
         authorizeHost: newConfig.authorizationHost,
-        authorizePath: newConfig.authorizationPath
-      }
+        authorizePath: newConfig.authorizationPath,
+      },
     });
   }
 
   createOAuth2Client(config: oAuth2Config): OAuth2 {
-    return new OAuth2(config.clientId, config.clientSecret, config.tokenHost, config.authorizationPath, config.tokenPath);
+    return new OAuth2(
+      config.clientId,
+      config.clientSecret,
+      config.tokenHost,
+      config.authorizationPath,
+      config.tokenPath
+    );
   }
 
-  protected async requestToken(client: OAuth2, code: any, details: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken> {
+  protected async requestToken(
+    client: OAuth2,
+    code: any,
+    details: any,
+    grantType: GRANT_TYPE
+  ): Promise<oauth2.AccessToken> {
     return new Promise((resolve, reject) => {
-
       console.info({code});
       console.info({details});
 
@@ -133,7 +144,11 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     });
   }
 
-  protected abstract getAccessToken(code: any, grantType: GRANT_TYPE, account?: ProviderAccount): Promise<oauth2.AccessToken>;
+  protected abstract getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE,
+    account?: ProviderAccount
+  ): Promise<oauth2.AccessToken>;
 
   async createAccount(organizationId: string, token: oauth2.Token, extra?: Dictionary) {
     // Some connectors require a short wait time before first token and profile request
@@ -145,12 +160,18 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     account.type = this.type; // Add provider type
 
     // Create GA Page view
-    const clientId = (organizationSnapshot.exists) ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
+    const clientId = organizationSnapshot.exists ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
     const extraParams = {cd7: account.type};
-    await Analytics.pageView(clientId, null, organizationId, {
-      path: '/vp/organizations/providers/add',
-      title: 'Power My Analytics - Add Provider Account ' + account.type
-    }, extraParams);
+    await Analytics.pageView(
+      clientId,
+      null,
+      organizationId,
+      {
+        path: '/vp/organizations/providers/add',
+        title: 'Power My Analytics - Add Provider Account ' + account.type,
+      },
+      extraParams
+    );
 
     account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
     console.info('Got account', account);
@@ -160,8 +181,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     }
 
     // id cannot contain period for database reasons
-    account.id = String(account.id)
-      .replace(/[./]/g, '-');
+    account.id = String(account.id).replace(/[./]/g, '-');
 
     // make sure properties are not undefined
     account.email = account.email || null;
@@ -187,7 +207,6 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     const token = await this.getTokenByData(account);
     return {...account, token};
   }
-
 
   async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const account: T = accountSnapshot.data() as T;
@@ -230,8 +249,15 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
         if (Auth.isTokenExpired(token)) {
           await LogsService.log(newAccountSnapshot.ref, 'tokenRefreshFailed');
-          await notificationsService.notifyAccountTokenExpired(newAccountSnapshot.ref, this.type, account.name, account.organizations || []);
-          throw new AuthorizationError('Access Token Expired, please disconnect and reconnect | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
+          await notificationsService.notifyAccountTokenExpired(
+            newAccountSnapshot.ref,
+            this.type,
+            account.name,
+            account.organizations || []
+          );
+          throw new AuthorizationError(
+            'Access Token Expired, please disconnect and reconnect | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub'
+          );
         }
       }
     }
@@ -241,14 +267,11 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract account(tokenObj: oauth2.Token, organizationRef?: DocumentReference<OrganizationDocument>, extra?: Dictionary): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
+  abstract account(
+    tokenObj: oauth2.Token,
+    organizationRef?: DocumentReference<OrganizationDocument>,
+    extra?: Dictionary
+  ): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   abstract exports(): functions.HttpsFunction;
 }
-
-
-
-
-
-
-

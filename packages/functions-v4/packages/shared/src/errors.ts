@@ -1,6 +1,5 @@
 import {OAUTH_REDIRECT_URI} from './config';
 
-
 export class TemporaryError extends Error {
   temporary = true;
 }
@@ -34,7 +33,6 @@ export class CodedError extends Error {
     super(`Code: ${code}; Message: ${message}`);
   }
 }
-
 
 export class AuthorizationError extends UnrecoverableError {
   code = 401;

@@ -21,7 +21,7 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
       const url = this.linkGoogleSheets + template.spreadsheetId + this.linkGoogleSheetsSuffix;
       console.log('Template:', template.title, url);
       await page.goto(url, {timeout: 60000});
-  
+
       // Wait for sheet tabs
       await page.waitForSelector('.docs-sheet-tab-name', {visible: true});
       const navPages = await page.$$('.docs-sheet-tab-name');
@@ -33,7 +33,7 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
 
       return pagesNames.map((pageName, i) => {
         const taskClone: Task = {...task};
-        taskClone.page = { [pageName]: i };
+        taskClone.page = {[pageName]: i};
         return taskClone;
       });
     }
@@ -45,7 +45,8 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
 
     // Navigate to sheet tab via URL
     if (template.tabs && template.tabs.length > pageIndex) {
-      const url = this.linkGoogleSheets + template.spreadsheetId + this.linkGoogleSheetsSuffixPage + template.tabs[pageIndex];
+      const url =
+        this.linkGoogleSheets + template.spreadsheetId + this.linkGoogleSheetsSuffixPage + template.tabs[pageIndex];
       console.log('Template page:', pageIndex, url);
       await page.goto(url, {timeout: 60000});
     } else {
@@ -67,8 +68,8 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
   }
 
   async getReportBBOX(page: Page, pageIndex: number, template: Template) {
-    const mainEl = await page.$('.goog-inline-block.grid4-inner-container:nth-of-type(2)') as ElementHandle;
-    const bbox = await mainEl.boundingBox() as BoundingBox;
+    const mainEl = (await page.$('.goog-inline-block.grid4-inner-container:nth-of-type(2)')) as ElementHandle;
+    const bbox = (await mainEl.boundingBox()) as BoundingBox;
     const viewport = page.viewport() as Viewport;
 
     // Use explicit bounding box defined in template

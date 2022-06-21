@@ -1,4 +1,3 @@
-
 // eslint-disable-next-line @typescript-eslint/no-namespace
 import {DocumentSnapshot} from '@firebase/firestore-types';
 import {OrganizationDocument} from '@pma/shared/lib/types/organization';
@@ -19,6 +18,6 @@ declare namespace Express {
     authToken: any;
     locals: {
       organizationSnapshot: FirebaseFirestore.DocumentSnapshot<OrganizationDocument>;
-    }
+    };
   }
 }

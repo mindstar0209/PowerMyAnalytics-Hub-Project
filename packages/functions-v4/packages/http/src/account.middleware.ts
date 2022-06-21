@@ -2,7 +2,6 @@ import {RequestHandler} from 'express';
 import {BadRequestError, NotFoundError, ServerError} from '@pma-functions/shared/src/errors';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 
-
 export function accountMiddleware(firestore: FirebaseFirestore): RequestHandler {
   return async (req, res, next) => {
     if (!res.locals.organizationSnapshot) {

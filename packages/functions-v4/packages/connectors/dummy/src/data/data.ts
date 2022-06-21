@@ -8,8 +8,7 @@ const faker = require('faker');
 export class DummyData {
   _seed = this.initialSeed;
 
-  constructor(private initialSeed: number = 42) {
-  }
+  constructor(private initialSeed: number = 42) {}
 
   private hashTable: Dictionary<number> = {};
 
@@ -36,7 +35,7 @@ export class DummyData {
     }
 
     // Return a number between 80% and 120%
-    const value = (mean * 0.8) + this.random() * (mean * 0.4);
+    const value = mean * 0.8 + this.random() * (mean * 0.4);
 
     if (round) {
       return Math.round(value);

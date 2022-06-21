@@ -4,9 +4,8 @@ import {testConnectorOnline} from '@pma-functions/connectors-base/src/connector/
 describe('Mailchimp Connector', () => {
   const context: any = {
     connector: new MailchimpConnector(),
-    accountId: 'mailchimp-70467269'
+    accountId: 'mailchimp-70467269',
   };
-
 
   testConnectorOnline(context);
 });

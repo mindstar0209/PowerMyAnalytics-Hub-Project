@@ -28,16 +28,14 @@ export function authMiddleware(auth: FirebaseAuth, firestore: FirebaseFirestore)
     }
 
     try {
-      res.locals.userSnapshot = await firestore.collection('users').doc(res.locals.uid).get() as any;
+      res.locals.userSnapshot = (await firestore.collection('users').doc(res.locals.uid).get()) as any;
     } catch (e) {
       throw new NotFoundError('user');
     }
 
-
     next();
   };
 }
-
 
 /**
  * Authentication middleware when using our own jwt tokens
@@ -48,11 +46,7 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
 
     const token = getAuthToken(req);
 
-    const collection = await firestore
-      .collection('users')
-      .where('apiToken', '==', token)
-      .limit(1)
-      .get();
+    const collection = await firestore.collection('users').where('apiToken', '==', token).limit(1).get();
 
     if (collection.docs.length === 0) {
       throw new AuthorizationError('Failed while verifying OAuth ID token');
@@ -64,7 +58,6 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
     next();
   };
 }
-
 
 /**
  * Authentication middleware that tries both jwt and firebase
@@ -78,4 +71,3 @@ export function anyAuthMiddleware(firestore: FirebaseFirestore, auth: FirebaseAu
     }
   };
 }
-

@@ -8,5 +8,5 @@ export {Token};
 export interface ProviderAccountDocument extends ProviderAccount {
   token: Token;
   organizations?: admin.firestore.DocumentReference[];
-  usage?: Dictionary<Dictionary<string>>
+  usage?: Dictionary<Dictionary<string>>;
 }

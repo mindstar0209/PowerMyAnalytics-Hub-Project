@@ -40,7 +40,7 @@ function getArgs(str: string) {
       if (c === ')') {
         parenCounter--;
       }
-      if (c === '\'') {
+      if (c === "'") {
         isQuotes = !isQuotes;
       }
     }
@@ -62,13 +62,8 @@ export function sumObjects(arr: any[]) {
   return newObject;
 }
 
-
 function fixDateFormat(f: string) {
-  return f
-    .replace('%Y', 'YYYY')
-    .replace('%m', 'MM')
-    .replace('%d', 'DD')
-    .replace('%H', 'HH');
+  return f.replace('%Y', 'YYYY').replace('%m', 'MM').replace('%d', 'DD').replace('%H', 'HH');
 }
 
 function getFuncAndArgs(name: string, formula: string): [string, string[]] | null {
@@ -96,7 +91,13 @@ const formulaRegex: Dictionary<RegExp> = {
 
 const DEBUG = false;
 
-export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
+export function calcFormula(
+  dimensions: Dictionary,
+  data: Dictionary<number>[],
+  sum: Dictionary<number>,
+  formula: string,
+  sumResult = true
+): any {
   if (DEBUG) {
     console.log('dimensions', dimensions);
     console.log('data', data);
@@ -107,17 +108,17 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   }
 
   const aggregators = {
-    SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
+    SUM: (res: number[]) => (Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res),
     COUNT: (res: number[]) => res.length,
-    COUNT_DISTINCT: (res: any[]) => Array.isArray(res) ? new Set(res.filter(Boolean)).size : 1,
+    COUNT_DISTINCT: (res: any[]) => (Array.isArray(res) ? new Set(res.filter(Boolean)).size : 1),
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
-    CONCAT: (...args :string[]) => '"' + args.reduce((a, b) => String(a) + b, '') + '"',
-    LENGTH: (arg: string | null) => arg ? String(arg).length : 0,
-    QUARTER: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('Q') : null,
-    YEARWEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('GGGGWW') : null,
-    WEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('W') : null,
-    WEEKDAY: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').day() : null,
+    CONCAT: (...args: string[]) => '"' + args.reduce((a, b) => String(a) + b, '') + '"',
+    LENGTH: (arg: string | null) => (arg ? String(arg).length : 0),
+    QUARTER: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').format('Q') : null),
+    YEARWEEK: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').format('GGGGWW') : null),
+    WEEK: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').format('W') : null),
+    WEEKDAY: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').day() : null),
   };
 
   if (formula.charAt(0) === '"' && formula.charAt(formula.length - 1) === '"') {
@@ -126,9 +127,10 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
 
   if (formula in dimensions) {
     // Actual dimensions. One value each row
-    if ((!(formula in sum) || isNaN(dimensions[formula]))) {
+    if (!(formula in sum) || isNaN(dimensions[formula])) {
       return dimensions[formula];
-    } else {  // Auxiliary dimensions. Many values each row
+    } else {
+      // Auxiliary dimensions. Many values each row
       return data.map(row => row[formula]);
     }
   }
@@ -140,9 +142,10 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   let f = formula;
 
   // Fast sum if only summing a metric
-  Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, 'g'), String(v)));
+  Object.entries(sum).forEach(([k, v]) => (f = f.replace(new RegExp(`SUM\\(${k}\\)`, 'g'), String(v))));
 
-  if (!/[a-zA-Z]/g.test(f) || /[+-]?\d(\.\d+)?[Ee][+-]?\d+/.test(f)) { // If only numbers (or scientific notation)
+  if (!/[a-zA-Z]/g.test(f) || /[+-]?\d(\.\d+)?[Ee][+-]?\d+/.test(f)) {
+    // If only numbers (or scientific notation)
     return eval(f);
   }
 
@@ -189,7 +192,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   match = formulaRegex.CAST.exec(f);
   formulaRegex.CAST.lastIndex = 0; // Reset Regex
   if (match) {
-    const casters: Dictionary = {'NUMBER': Number, 'TEXT': String};
+    const casters: Dictionary = {NUMBER: Number, TEXT: String};
     const res = casters[match[2]](calcFormula(dimensions, data, sum, match[1]));
     return match[0] === f ? res : calcFormula(dimensions, data, sum, f.replace(match[0], res));
   }
@@ -208,49 +211,55 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     return f.replace(fullFunc, subMatch ? subMatch[1] : '');
   }
 
-
   // Check CASE
   match = formulaRegex.CASE.exec(f);
   formulaRegex.CASE.lastIndex = 0; // Reset Regex
   if (match) {
     const defaultValue = match[2];
-    const whens = match[1].split('WHEN ').map(s => s.trim()).filter(s => s.length > 0);
+    const whens = match[1]
+      .split('WHEN ')
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
     for (const when of whens) {
       const [conditionsString, result] = when.split(' THEN ').map(s => s.trim());
 
       const conditions = conditionsString.split(' AND ').map(s => s.trim());
-      const isCond  = conditions.map(condition => {
-        const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
+      const isCond = conditions
+        .map(condition => {
+          const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[])
+            .map(s => s.trim())
+            .slice(1, 4);
 
-        const leftVal = calcFormula(dimensions, data, sum, left, false);
-        const rightVal = calcFormula(dimensions, data, sum, right, false);
+          const leftVal = calcFormula(dimensions, data, sum, left, false);
+          const rightVal = calcFormula(dimensions, data, sum, right, false);
 
-        switch (type) {
-          case '=':
-            if (leftVal === rightVal) {
-              return true;
-            }
-            break;
-          case '!=':
-            if (leftVal !== rightVal) {
-              return true;
-            }
-            break;
-          case '>':
-            if (leftVal > rightVal) {
-              return true;
-            }
-            break;
-          case '<':
-            if (leftVal < rightVal) {
-              return true;
-            }
-            break;
-          default:
-            throw new Error('Unknown condition type');
-        }
-        return false;
-      }).reduce((a, b) => a && b, true);
+          switch (type) {
+            case '=':
+              if (leftVal === rightVal) {
+                return true;
+              }
+              break;
+            case '!=':
+              if (leftVal !== rightVal) {
+                return true;
+              }
+              break;
+            case '>':
+              if (leftVal > rightVal) {
+                return true;
+              }
+              break;
+            case '<':
+              if (leftVal < rightVal) {
+                return true;
+              }
+              break;
+            default:
+              throw new Error('Unknown condition type');
+          }
+          return false;
+        })
+        .reduce((a, b) => a && b, true);
 
       if (isCond) {
         return f.replace(match[0], calcFormula(dimensions, data, sum, result));
@@ -265,12 +274,11 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   }
 
   // Eval per row
-  const orderedKeys = Object.keys(data[0]).sort((a, b) => a.length > b.length ? -1 : 1);
-
+  const orderedKeys = Object.keys(data[0]).sort((a, b) => (a.length > b.length ? -1 : 1));
 
   const results = data.map(d => {
     let localF = formula;
-    orderedKeys.forEach(k => localF = localF.replace(new RegExp(k, 'g'), String(d[k])));
+    orderedKeys.forEach(k => (localF = localF.replace(new RegExp(k, 'g'), String(d[k]))));
     return eval(localF);
   });
 
@@ -280,22 +288,28 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   return results;
 }
 
-
-export function calcDimensionsFormulas(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+export function calcDimensionsFormulas(
+  arr: any[],
+  metrics: string[],
+  auxDimensions: Set<string>,
+  formulas?: Dictionary<string>
+) {
   const metricsSet = new Set(metrics);
 
   // First, calc formulas for dimensions only
   if (formulas) {
-    for (let i = 0; i < Object.keys(formulas).length; i++) { // repeat multiple times so formulas order doesn't matter
+    for (let i = 0; i < Object.keys(formulas).length; i++) {
+      // repeat multiple times so formulas order doesn't matter
       Object.entries(formulas).forEach(([f, formula]) => {
         if (!metricsSet.has(f)) {
-          arr.forEach(o => o[f] = calcFormula(o, [], {}, formula));
-        } else if (formula.includes('CASE')) { // Special behavior for metric "CASE" formulas
+          arr.forEach(o => (o[f] = calcFormula(o, [], {}, formula)));
+        } else if (formula.includes('CASE')) {
+          // Special behavior for metric "CASE" formulas
           const auxField = `${f}_dim_calc`;
           auxDimensions.add(auxField);
           metricsSet.add(auxField);
           metrics.push(auxField);
-          arr.forEach(o => o[auxField] = calcFormula(o, [], {}, formula));
+          arr.forEach(o => (o[auxField] = calcFormula(o, [], {}, formula)));
           formulas[f] = `SUM(${auxField})`;
         }
       });
@@ -309,16 +323,22 @@ export function calcDimensionsFormulas(arr: any[], metrics: string[], auxDimensi
   return arr;
 }
 
-
-export function aggregateMetricsFormulas(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+export function aggregateMetricsFormulas(
+  arr: any[],
+  metrics: string[],
+  auxDimensions: Set<string>,
+  formulas?: Dictionary<string>
+) {
   const metricsSet = new Set(metrics);
 
   const dimensionsSet = new Set<string>();
-  arr.forEach(o => Object.keys(o).forEach(d => {
-    if (!metricsSet.has(d) && !dimensionsSet.has(d)) {
-      dimensionsSet.add(d);
-    }
-  }));
+  arr.forEach(o =>
+    Object.keys(o).forEach(d => {
+      if (!metricsSet.has(d) && !dimensionsSet.has(d)) {
+        dimensionsSet.add(d);
+      }
+    })
+  );
 
   const dimensions = Array.from(dimensionsSet).filter(d => !auxDimensions.has(d));
 
@@ -332,16 +352,15 @@ export function aggregateMetricsFormulas(arr: any[], metrics: string[], auxDimen
     if (!(key in index)) {
       index[key] = {
         original: {...o},
-        metrics: []
+        metrics: [],
       };
-      auxDimensions.forEach(d => index[key].original[d] = null);
+      auxDimensions.forEach(d => (index[key].original[d] = null));
     }
 
     const oCopy = {...o};
-    metricsSet.forEach(m => oCopy[m] = Number(oCopy[m]) || null);
+    metricsSet.forEach(m => (oCopy[m] = Number(oCopy[m]) || null));
     index[key].metrics.push(oCopy);
   });
-
 
   const final: Dictionary[] = [];
   Object.keys(index).forEach(k => {
@@ -369,17 +388,21 @@ export function aggregateMetricsFormulas(arr: any[], metrics: string[], auxDimen
 
     Object.keys(sum)
       .filter(c => typeof sum[c] === 'number' && !isNaN(sum[c]))
-      .forEach(c => sum[c] = Number(sum[c].toFixed(5)));
+      .forEach(c => (sum[c] = Number(sum[c].toFixed(5))));
     const out = {...d.original};
-    metricsSet.forEach(m => out[m] = sum[m]);
+    metricsSet.forEach(m => (out[m] = sum[m]));
     final.push(out);
   });
 
   return final;
 }
 
-
-export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+export function sumObjectsMetrics(
+  arr: any[],
+  metrics: string[],
+  auxDimensions: Set<string>,
+  formulas?: Dictionary<string>
+) {
   const dimensionsArr = calcDimensionsFormulas(arr, metrics, auxDimensions, formulas);
   return aggregateMetricsFormulas(dimensionsArr, metrics, auxDimensions, formulas);
 }

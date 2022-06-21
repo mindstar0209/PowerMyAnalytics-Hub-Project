@@ -14,10 +14,7 @@ import {LogsService} from '@pma-functions/logs/src/logs.service';
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
 
-  static testers: TemplateTester[] = [
-    new DataStudioTemplateTester(),
-    new GoogleSheetsTemplateTester()
-  ];
+  static testers: TemplateTester[] = [new DataStudioTemplateTester(), new GoogleSheetsTemplateTester()];
 
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: FirebaseStorage | any) {
     super('templates', rtdb, firestore, storage);
@@ -52,13 +49,17 @@ export class TemplatesScheduler extends Scheduler {
         await LogsService.log(reference as any, 'templateError', {
           connector,
           pages: [task.page || 0],
-          messages: task.errors
+          messages: task.errors,
         });
       }
 
       if (task.tracker && tracker === null) {
         // Update current status in RTDB for DataStudio templates
-        await this.rtdb.ref().child('templateStatus').child(connector).set(isFailed ? false : Date.now());
+        await this.rtdb
+          .ref()
+          .child('templateStatus')
+          .child(connector)
+          .set(isFailed ? false : Date.now());
       }
     }
 
@@ -89,9 +90,8 @@ export class TemplatesScheduler extends Scheduler {
         collection: collection.path,
         refId: doc.id,
         type: platform,
-        tracker: `${platform}/${uuid()}`
+        tracker: `${platform}/${uuid()}`,
       };
     });
   }
 }
-

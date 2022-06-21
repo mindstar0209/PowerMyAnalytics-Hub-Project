@@ -16,7 +16,7 @@ export class MailchimpAuth extends UserGrantAuth<MailchimpAccount> {
       clientSecret: '60404ace2ebe272a0258ecfb55643c6a2b2fff079ac20b242c',
       tokenHost: 'https://login.mailchimp.com/oauth2/',
       tokenPath: 'token',
-      authorizationPath: 'authorize'
+      authorizationPath: 'authorize',
     });
   }
 

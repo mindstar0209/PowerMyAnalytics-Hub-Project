@@ -8,9 +8,9 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
 import {sql} from '@pma-functions/core/src/services';
 
-type AdditionalContext = { config: ConfigItem[], schema: SchemaItem[] } & Dictionary;
+type AdditionalContext = {config: ConfigItem[]; schema: SchemaItem[]} & Dictionary;
 
-export function testConnectorOnline(context: { connector: Connector, accountId: string } & AdditionalContext) {
+export function testConnectorOnline(context: {connector: Connector; accountId: string} & AdditionalContext) {
   const authContext: any = {auth: context.connector.provider.auth, accountId: context.accountId};
   testAuthAccountOnline(authContext);
 
@@ -55,7 +55,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
   describe('Schema', () => {
     it('should get schema', async () => {
       const config: any = {currency: 'ILS'};
-      context.connector.config.mainKeys.forEach(k => config[k] = new Set([]));
+      context.connector.config.mainKeys.forEach(k => (config[k] = new Set([])));
 
       context.schema = await context.connector.getSchema(config);
       expect(Array.isArray(context.schema)).toBeTruthy();
@@ -79,8 +79,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
       }
     });
 
-
-    it('Schema column name shouldn\'t have special characters', () => {
+    it("Schema column name shouldn't have special characters", () => {
       expect(context.schema).toBeDefined();
 
       const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
@@ -90,7 +89,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
       }
     });
 
-    it('Schema shouldn\'t have two columns with the same name', () => {
+    it("Schema shouldn't have two columns with the same name", () => {
       expect(context.schema).toBeDefined();
 
       const set = new Set();
@@ -137,7 +136,6 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
     });
   });
 
-
   for (const report of context.connector.reports) {
     describe(`Report "${report.type}"`, () => {
       let queries: Dictionary[];
@@ -176,10 +174,11 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
             let indexSets: Set<any>[];
 
             // function - returns true if sets equal
-            const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
-              const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
-              return union.size === s.size && union.size === f.length;
-            });
+            const indexExists = (f: any[]) =>
+              indexSets.some((s: Set<any>) => {
+                const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
+                return union.size === s.size && union.size === f.length;
+              });
 
             const table = context.connector.type + '_' + type;
 
@@ -223,7 +222,9 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
                   const indexFields = [...fields, d];
                   const exists = indexExists(indexFields);
                   if (!exists) {
-                    console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+                    console.warn(
+                      `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
+                    );
                   }
                   expect(exists).toBeTruthy();
                 });
@@ -270,7 +271,6 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
       });
     });
   }
-
 }
 
 // TODO ga config

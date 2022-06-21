@@ -16,7 +16,6 @@ export class DataStudioTemplateTester extends TemplateTester {
     .down-scaled {transform: none !important;}
   `;
 
-
   async test(template: Template, task: Task): Promise<Task[]> {
     const browser = await this.getBrowser();
     const page = await browser.newPage();
@@ -24,7 +23,7 @@ export class DataStudioTemplateTester extends TemplateTester {
 
     const url = DATA_STUDIO_REPORT + template.templateId;
     await page.goto(url, {timeout: 60000});
-    await page.waitForSelector('.xap-nav-menu-content');    // Wait for full page load
+    await page.waitForSelector('.xap-nav-menu-content'); // Wait for full page load
 
     const navPages = await page.$$('.xap-nav-item-label');
 
@@ -43,7 +42,9 @@ export class DataStudioTemplateTester extends TemplateTester {
     const pageName = await this.getInnerText(navPages[task.page]);
     const pageIndex = task.page + 1;
 
-    await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${pageIndex})`, nav => (nav.children[0].children[0] as any).click());
+    await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${pageIndex})`, nav =>
+      (nav.children[0].children[0] as any).click()
+    );
 
     await page.addStyleTag({content: this.style});
     await wait(5000); // initial wait for angular to load the page
@@ -81,8 +82,8 @@ export class DataStudioTemplateTester extends TemplateTester {
   }
 
   async getReportBBOX(page: Page, pageIndex: number, template: Template) {
-    const mainEl = await page.$('lego-report') as ElementHandle;
-    const bbox = await mainEl.boundingBox() as BoundingBox;
+    const mainEl = (await page.$('lego-report')) as ElementHandle;
+    const bbox = (await mainEl.boundingBox()) as BoundingBox;
     const viewport = page.viewport() as Viewport;
 
     // Get report's dimensions

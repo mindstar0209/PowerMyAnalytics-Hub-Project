@@ -20,7 +20,6 @@ export class DummyConnector extends Connector {
   reports = [];
   dataStudioConfig = {appsScriptId: '', deploymentId: ''};
 
-
   constructor() {
     super();
     this.init();
@@ -32,7 +31,7 @@ export class DummyConnector extends Connector {
   }
 
   async getSchema({connector, seed}: Dictionary): Promise<SchemaItem[]> {
-    if(seed && isNaN(seed)) {
+    if (seed && isNaN(seed)) {
       throw new BadRequestError('Dummy seed must be a number.');
     }
 

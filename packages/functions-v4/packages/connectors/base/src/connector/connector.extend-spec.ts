@@ -1,7 +1,7 @@
 import {Connector} from './connector';
 import {ConnectorReport} from './report/connector.report';
 
-export function testConnector(context: { connector: Connector }) {
+export function testConnector(context: {connector: Connector}) {
   describe('Extended connector spec', () => {
     it('should create', () => {
       expect(context.connector).toBeTruthy();
@@ -32,7 +32,6 @@ export function testConnector(context: { connector: Connector }) {
     it('joins should not be circular', () => {
       const {reports} = context.connector;
       const traverse = (to: string, path: Array<string>) => {
-
         try {
           expect(path).not.toContain(to);
         } catch (e) {

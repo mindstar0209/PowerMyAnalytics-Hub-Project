@@ -3,5 +3,5 @@ const puppeteerPreset = require('jest-puppeteer/jest-preset');
 
 module.exports = {
   ...tsPreset,
-  ...puppeteerPreset
+  ...puppeteerPreset,
 };

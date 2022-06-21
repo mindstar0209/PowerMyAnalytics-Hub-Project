@@ -10,8 +10,10 @@ interface MailchimpUnsubscribesReportConfig extends ReportDataConfig {
   campaign_id: string;
 }
 
-
-export class MailchimpUnsubscribesReport extends LifetimeConnectorReport<MailchimpAccount, MailchimpUnsubscribesReportConfig> {
+export class MailchimpUnsubscribesReport extends LifetimeConnectorReport<
+  MailchimpAccount,
+  MailchimpUnsubscribesReportConfig
+> {
   type = 'unsubscribes';
 
   snapshotDateColumn = 'day';
@@ -28,7 +30,7 @@ export class MailchimpUnsubscribesReport extends LifetimeConnectorReport<Mailchi
       day: toShortISO(u.timestamp),
       list_id: u.list_id,
       email: u.email_address,
-      reason: u.reason
+      reason: u.reason,
     }));
   }
 

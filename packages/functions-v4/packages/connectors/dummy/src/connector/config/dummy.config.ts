@@ -9,7 +9,7 @@ export class DummyConnectorConfig extends ConnectorConfig {
       type: 'TEXTINPUT',
       name: 'seed',
       displayName: 'Seed',
-      helpText: 'Random seed for dummy data consistency'
+      helpText: 'Random seed for dummy data consistency',
     };
     return [item];
   }

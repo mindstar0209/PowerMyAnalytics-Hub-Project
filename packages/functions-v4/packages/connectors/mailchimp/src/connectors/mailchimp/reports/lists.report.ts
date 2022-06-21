@@ -22,10 +22,11 @@ export class MailchimpListsReport extends LifetimeConnectorReport<MailchimpAccou
     return lists.map((c: any) => {
       const list_id = c.id;
       delete c.id;
-      if ('stats' in c) { // Divide rates by 100
+      if ('stats' in c) {
+        // Divide rates by 100
         Object.keys(c.stats)
           .filter(n => n.endsWith('_rate') && c.stats[n])
-          .forEach(n => c.stats[n] /= 100);
+          .forEach(n => (c.stats[n] /= 100));
       }
       return {...c, day, list_id};
     });

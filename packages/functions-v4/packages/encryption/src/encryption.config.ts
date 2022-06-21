@@ -1,5 +1,6 @@
 // TODO move this encryption key to somewhere OUTSIDE of the code
-export const EncryptionKey = '-----BEGIN RSA PRIVATE KEY-----\n' +
+export const EncryptionKey =
+  '-----BEGIN RSA PRIVATE KEY-----\n' +
   'MIIBOQIBAAJAUWqCwdiKyoic6odUbJBvmFZcsKqvyW98J6wkebE9F2hBYgkHvCQI\n' +
   'DgoFK+gG0rRi9qpbAKiNOk8BgKdaLGifdQIDAQABAkBCixiWUWOXCDOgqL2DAkaD\n' +
   'r0qRBuEoddt3HYauhAOXpiwoSGaOm1vHymiY4X/zwghSwE8jL1964P3Z23XImowh\n' +

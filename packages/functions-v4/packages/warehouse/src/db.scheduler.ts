@@ -51,17 +51,27 @@ export class DbScheduler extends Scheduler {
   async getFilesMetadata(files: File[]): Promise<FileMetadata[]> {
     return (await Promise.all(files.map(f => f.getMetadata()))).map(m => ({
       ...m[0].metadata,
-      size: m[0].size
+      size: m[0].size,
     }));
   }
 
-  async deleteExistingData(db: DatabaseService, params: DbTaskParams, metadata: FileMetadata[], query: Dictionary): Promise<void> {
+  async deleteExistingData(
+    db: DatabaseService,
+    params: DbTaskParams,
+    metadata: FileMetadata[],
+    query: Dictionary
+  ): Promise<void> {
     const deletionDateRange: DateRange = {
-      start: new Date(metadata.map(r => r.start).reduce((a, b) => a < b ? a : b, 'z')),
-      end: new Date(metadata.map(r => r.end).reduce((a, b) => a > b ? a : b, '')),
+      start: new Date(metadata.map(r => r.start).reduce((a, b) => (a < b ? a : b), 'z')),
+      end: new Date(metadata.map(r => r.end).reduce((a, b) => (a > b ? a : b), '')),
     };
     try {
-      const where = params.override === 'all' ? undefined : `${params.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(deletionDateRange.end)}"`;
+      const where =
+        params.override === 'all'
+          ? undefined
+          : `${params.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(
+              deletionDateRange.end
+            )}"`;
 
       await db.remove(params.table, flatten(query, true), where);
     } catch (e) {
@@ -85,7 +95,7 @@ export class DbScheduler extends Scheduler {
       console.log('Updated the database');
     } catch (e) {
       if (e.code === 'ER_DATA_TOO_LONG') {
-        const field = e.message.split('\'')[1];
+        const field = e.message.split("'")[1];
         const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
         throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
       }
@@ -98,12 +108,14 @@ export class DbScheduler extends Scheduler {
   chunkFilesData(files: File[], metadata: FileMetadata[]): File[][] {
     // Smart chunks based on file sizes
     const chunks = [];
-    let chunk = [], chunkSize = 0;
+    let chunk = [],
+      chunkSize = 0;
     const printChunk = () => console.log('Chunk', chunk.length, (chunkSize / 1000 / 1000).toFixed(2) + 'MB');
     for (let i = 0; i < files.length; i++) {
       chunk.push(files[i]);
       chunkSize += Number(metadata[i].size);
-      if (chunkSize > 5 * 1000 * 1000) { // 5MB GZIP compressed (more like 100MB uncompressed)
+      if (chunkSize > 5 * 1000 * 1000) {
+        // 5MB GZIP compressed (more like 100MB uncompressed)
         chunks.push(chunk);
         printChunk();
         chunk = [];
@@ -170,8 +182,7 @@ export class DbScheduler extends Scheduler {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
 
-    return Promise.all(fileNames.map(async (name) =>
-      String(await this.bucket.file(name).download())));
+    return Promise.all(fileNames.map(async name => String(await this.bucket.file(name).download())));
   }
 
   getFilesData(filesText: string[]): Generator {
@@ -185,7 +196,7 @@ export class DbScheduler extends Scheduler {
     const data = flatArrayList(filesJson);
     data.forEach((datum: any) => {
       if ('id' in datum) {
-        throw new UnrecoverableError('File can\'t contain `id`');
+        throw new UnrecoverableError("File can't contain `id`");
       }
     });
 

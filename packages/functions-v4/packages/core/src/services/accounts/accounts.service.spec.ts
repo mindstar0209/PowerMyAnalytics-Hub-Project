@@ -1,4 +1,4 @@
-import {setupFirebaseTestEnvironment} from '../../firebase.extend-spec'
+import {setupFirebaseTestEnvironment} from '../../firebase.extend-spec';
 import {AccountsService} from './accounts.service';
 
 describe('Accounts Service', () => {

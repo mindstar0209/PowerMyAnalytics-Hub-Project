@@ -3,7 +3,6 @@ import {ConnectorConfig} from './config/connector.config';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {ConnectorReport} from './report/connector.report';
 
-
 class PreDummyConnector extends Connector {
   type = 'mock';
   provider = {} as any;

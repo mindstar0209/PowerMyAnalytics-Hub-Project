@@ -27,7 +27,10 @@ import {ProviderAccountDocument} from '../account.document';
  * https://us-central1-pma-auth-dev.cloudfunctions.net/connectors-{}/auth/token
  * http://127.0.0.1:5000/pma-auth-dev/us-central1/connectors-{}/auth/token
  */
-export abstract class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDocument> extends Auth<T, oAuth2Config> {
+export abstract class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDocument> extends Auth<
+  T,
+  oAuth2Config
+> {
   readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
 
   // We need two clients because both have something different missing
@@ -38,9 +41,8 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
   protected additionalRedirectAuthFields: Dictionary<string> = {
     approval_prompt: 'force',
     prompt: 'select_account',
-    auth_type: 'reauthenticate'
+    auth_type: 'reauthenticate',
   };
-
 
   // Redirect URI for authentication
   get redirectUri(): string {
@@ -55,12 +57,16 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
       throw new BadRequestError(req.query.error + ' - ' + req.query.error_description);
     }
     if (!req.cookies.state) {
-      if (req.query.state) { // For people that didn't manage to set cookie
+      if (req.query.state) {
+        // For people that didn't manage to set cookie
         req.cookies.state = req.query.state;
       } else {
         console.warn('State cookie not set');
-        const supportURL = 'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
-        res.send(`Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`);
+        const supportURL =
+          'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
+        res.send(
+          `Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`
+        );
         return;
       }
     }
@@ -98,17 +104,18 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
       redirect_uri: this.redirectUri,
       scope: this.oAuthScope || '',
       state: this.getState(organizationId, res),
-      ...this.additionalRedirectAuthFields
+      ...this.additionalRedirectAuthFields,
     });
 
     // The simple-oauth2 Library has a bug, might add three slashes which fails on safari
-    return redirectUri
-      .replace('http:///', 'http://')
-      .replace('https:///', 'https://');
+    return redirectUri.replace('http:///', 'http://').replace('https:///', 'https://');
   }
 
-
-  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
+  protected getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'authorization_code',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
 
     if (!code) {
@@ -139,17 +146,22 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
   }
 
   exportEndpoints(app: core.Express) {
-    app.get('/redirect', [
-      authMiddleware(auth(), firestore()),
-      organizationMiddleware,
-      pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type),
-      cookieParser(),
-    ], this.redirect.bind(this));
+    app.get(
+      '/redirect',
+      [
+        authMiddleware(auth(), firestore()),
+        organizationMiddleware,
+        pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type),
+        cookieParser(),
+      ],
+      this.redirect.bind(this)
+    );
 
-    app.get('/token', [
-      pageViewMiddleware(this.type, 'token', 'Token ' + this.type),
-      cookieParser(),
-    ], this.tokenRequest.bind(this));
+    app.get(
+      '/token',
+      [pageViewMiddleware(this.type, 'token', 'Token ' + this.type), cookieParser()],
+      this.tokenRequest.bind(this)
+    );
   }
 
   exports() {
@@ -163,5 +175,3 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     return functions.https.onRequest(app as any); // TODO remove any
   }
 }
-
-

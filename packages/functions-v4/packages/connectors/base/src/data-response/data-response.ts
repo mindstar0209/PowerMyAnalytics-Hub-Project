@@ -25,7 +25,8 @@ export class DataResponse<T = any> {
       if (isIterable(data)) {
         if (Array.isArray(data)) {
           data.forEach(datum => this.tz(timezone, datum));
-        } else { // generator function
+        } else {
+          // generator function
           this.data = mapGenerator(data, (datum: any) => {
             this.tz(timezone, datum);
             return datum;
@@ -36,7 +37,8 @@ export class DataResponse<T = any> {
       } else {
         Object.keys(data).forEach(key => {
           const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
-          const isDateString = typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
+          const isDateString =
+            typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
           if (isDateTime || isDateString) {
             data[key] = moment.tz(data[key], timezone).format().substr(0, 19); // convert + trim the timezone info
           } else if (data[key] && typeof data[key] === 'object') {
@@ -55,7 +57,6 @@ export class DataResponse<T = any> {
   }
 }
 
-
 export class AsyncDataResponse extends DataResponse {
   constructor(data: any) {
     super([], [new AsyncComplexResponse(data)]);
@@ -63,8 +64,7 @@ export class AsyncDataResponse extends DataResponse {
 }
 
 export class AsyncComplexResponse {
-  constructor(public data: any) {
-  }
+  constructor(public data: any) {}
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
@@ -74,8 +74,7 @@ export class AsyncComplexResponse {
 }
 
 export class PaginationComplexResponse {
-  constructor(public page: any) {
-  }
+  constructor(public page: any) {}
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
@@ -86,8 +85,7 @@ export class PaginationComplexResponse {
 }
 
 export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date, public resetAsync = false) {
-  }
+  constructor(public start: Date, public end: Date, public resetAsync = false) {}
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
@@ -106,4 +104,3 @@ export class DateSplitComplexResponse {
     return newTask;
   }
 }
-

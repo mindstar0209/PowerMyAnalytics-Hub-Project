@@ -16,7 +16,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 
-
 export interface ConnectorReportTask extends Task {
   collection: string;
   refId: string;
@@ -26,7 +25,12 @@ export interface ConnectorReportTask extends Task {
 export class ConnectorScheduler extends Scheduler {
   protected readonly accountParallelCounter: number | null = null;
 
-  constructor(private connector: Connector, rtdb: FirebaseDatabase, storage: FirebaseStorage, firestore: FirebaseFirestore) {
+  constructor(
+    private connector: Connector,
+    rtdb: FirebaseDatabase,
+    storage: FirebaseStorage,
+    firestore: FirebaseFirestore
+  ) {
     super('connectors/' + connector.type, rtdb, firestore, storage);
   }
 
@@ -94,7 +98,7 @@ export class ConnectorScheduler extends Scheduler {
     const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
 
     for (const [type, data] of Object.entries(reportData)) {
-      const chunkBasePath = type === '' ? task.tracker : (task.tracker + '/' + type);
+      const chunkBasePath = type === '' ? task.tracker : task.tracker + '/' + type;
       const now = new Date();
 
       this.memoryLog('Saving data to file');
@@ -104,7 +108,7 @@ export class ConnectorScheduler extends Scheduler {
         const chunkDateRange: DateRange = reporter.chunkDateRange(chunk);
         const metadata: Dictionary<string> = {
           start: chunkDateRange.start.toISOString(),
-          end: chunkDateRange.end.toISOString()
+          end: chunkDateRange.end.toISOString(),
         };
 
         if (chunk.length > 0) {
@@ -138,7 +142,11 @@ export class ConnectorScheduler extends Scheduler {
     return [];
   }
 
-  async runDataTask(reporter: ConnectorReport, task: ConnectorReportTask, account: ProviderAccountDocument): Promise<DataResponse> {
+  async runDataTask(
+    reporter: ConnectorReport,
+    task: ConnectorReportTask,
+    account: ProviderAccountDocument
+  ): Promise<DataResponse> {
     const dataConfig: ReportDataConfig = {...task.query, type: task.type};
     const dates: DateRange = {
       start: new Date(task.dates.start),
@@ -166,7 +174,6 @@ export class ConnectorScheduler extends Scheduler {
     return reporter.report(account, dates, dataConfig);
   }
 
-
   async postRun(task: ConnectorReportTask, tracker?: number | null): Promise<Task[]> {
     if (tracker !== null || !task.tracker) {
       return super.postRun(task, tracker);
@@ -187,10 +194,11 @@ export class ConnectorScheduler extends Scheduler {
         dates: t.dates,
         jobId: t.jobId, // Continue parent's job
         query: t,
-        tracker: t.tracker + '/db'
+        tracker: t.tracker + '/db',
       };
 
-      if (orgId) { // Organization warehouse
+      if (orgId) {
+        // Organization warehouse
         dbT.refId = orgId;
         dbT.collection = 'organizations';
       }
@@ -201,10 +209,14 @@ export class ConnectorScheduler extends Scheduler {
     const reporter = this.getReporter(task);
     const children = reporter.children;
     if (children) {
-      return flatArrayList(dbs.map(db => children.map(c => {
-        const fakeTask = {...task, subType: c.type, tracker: task.tracker + '/' + c.type};
-        return dbTask(fakeTask, db);
-      })));
+      return flatArrayList(
+        dbs.map(db =>
+          children.map(c => {
+            const fakeTask = {...task, subType: c.type, tracker: task.tracker + '/' + c.type};
+            return dbTask(fakeTask, db);
+          })
+        )
+      );
     }
 
     return dbs.map(db => dbTask(task, db));

@@ -1,11 +1,10 @@
 import {MailchimpAPIClient} from './mailchimp.api';
 import {NotFoundError} from '@pma-functions/shared/src/errors';
 
-
 describe('Mailchimp API', () => {
   const account = {
     accessToken: 'ecb118d9c328199ab8c51e3ccfee6677',
-    dc: 'us9'
+    dc: 'us9',
   };
 
   it('should get correct account metadata', async () => {
@@ -35,6 +34,8 @@ describe('Mailchimp API', () => {
     const client = new MailchimpAPIClient(account.accessToken).setDC(account.dc);
 
     const report = await client.unsubscribesReport('1234');
-    await expect(report).rejects.toEqual(new NotFoundError('Resource Not Found - The requested resource could not be found.'));
+    await expect(report).rejects.toEqual(
+      new NotFoundError('Resource Not Found - The requested resource could not be found.')
+    );
   });
 });

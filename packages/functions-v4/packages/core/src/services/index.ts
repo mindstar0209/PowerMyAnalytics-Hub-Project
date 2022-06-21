@@ -9,7 +9,6 @@
 // export const subscriptionService = new SubscriptionsService(SubscriptionsServiceConfig);
 // export const notificationsService = new NotificationsService();
 
-
 import {SystemLogsService} from './system-logs/system-logs.service';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {DatabaseServiceConfig} from '@pma-functions/database/src/database.config';

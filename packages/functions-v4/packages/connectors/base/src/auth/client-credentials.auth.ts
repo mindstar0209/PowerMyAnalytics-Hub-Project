@@ -13,46 +13,53 @@ import {organizationMiddleware} from '@pma-functions/http/src/organization.middl
 import * as cookieParser from 'cookie-parser';
 import {auth, firestore, functions} from '@pma-functions/core/src/firebase';
 
-
 export const defaultCredentialsFields: ConfigItem[] = [
   {
     type: 'TEXTINPUT',
     name: 'clientId',
     displayName: 'Client ID',
-    helpText: 'Your Client ID'
-  }, {
+    helpText: 'Your Client ID',
+  },
+  {
     type: 'TEXTINPUT',
     name: 'clientSecret',
     displayName: 'Client Secret',
-    helpText: 'Your Client Secret'
-  }
+    helpText: 'Your Client Secret',
+  },
 ];
 
-
 export class AuthDetails {
-  constructor(private type: string, private credentialsFields: ConfigItem[] = defaultCredentialsFields) {
-  }
+  constructor(private type: string, private credentialsFields: ConfigItem[] = defaultCredentialsFields) {}
 
   credentialsFieldsRequest(req: express.Request, res: express.Response) {
     res.json(this.credentialsFields);
   }
 
   exportEndpoints(app: core.Express) {
-    app.get('/', [
-      pageViewMiddleware(this.type + '/fields', 'fields', 'Fields ' + this.type)
-    ], this.credentialsFieldsRequest.bind(this));
+    app.get(
+      '/',
+      [pageViewMiddleware(this.type + '/fields', 'fields', 'Fields ' + this.type)],
+      this.credentialsFieldsRequest.bind(this)
+    );
   }
 }
 
-export abstract class ClientCredentialsAuth<T extends ProviderAccountDocument = ProviderAccountDocument> extends Auth<T> {
+export abstract class ClientCredentialsAuth<
+  T extends ProviderAccountDocument = ProviderAccountDocument
+> extends Auth<T> {
   oAuthType = OAUTH_TYPES.CLIENT_CREDENTIALS;
 
-  authDetails: AuthDetails = new AuthDetails(this.type, defaultCredentialsFields.concat([{
-    type: 'TEXTINPUT',
-    name: 'name',
-    displayName: 'Name',
-    helpText: 'Give account a nickname'
-  }]));
+  authDetails: AuthDetails = new AuthDetails(
+    this.type,
+    defaultCredentialsFields.concat([
+      {
+        type: 'TEXTINPUT',
+        name: 'name',
+        displayName: 'Name',
+        helpText: 'Give account a nickname',
+      },
+    ])
+  );
 
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     // Get access token
@@ -61,7 +68,6 @@ export abstract class ClientCredentialsAuth<T extends ProviderAccountDocument = 
     await this.createAccount(req.query.organizationId as string, token);
     res.status(201).send('');
   }
-
 
   protected getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
@@ -74,7 +80,7 @@ export abstract class ClientCredentialsAuth<T extends ProviderAccountDocument = 
     const config: oAuth2Config = Object.assign({}, this.config, {
       clientId: code.clientId,
       clientSecret: code.clientSecret,
-      authorizationPath: ''
+      authorizationPath: '',
     });
     const client = this.createOAuth2Client(config);
 
@@ -87,12 +93,16 @@ export abstract class ClientCredentialsAuth<T extends ProviderAccountDocument = 
 
     this.authDetails.exportEndpoints(app);
 
-    app.get('/token', [
-      pageViewMiddleware(this.type, 'token', 'Token ' + this.type),
-      cookieParser(),
-      app.use(authMiddleware(auth(), firestore())),
-      app.use(organizationMiddleware),
-    ], this.tokenRequest.bind(this));
+    app.get(
+      '/token',
+      [
+        pageViewMiddleware(this.type, 'token', 'Token ' + this.type),
+        cookieParser(),
+        app.use(authMiddleware(auth(), firestore())),
+        app.use(organizationMiddleware),
+      ],
+      this.tokenRequest.bind(this)
+    );
 
     app.use(errorMiddleware); // Handle errors
 

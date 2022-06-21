@@ -165,12 +165,12 @@ describe('Dummy Data', () => {
       const dummyData = new DummyData();
       const schema = [
         {name: 'v1', dataType: 'NUMBER', dummy: {mean: 100, round: false}},
-        {name: 'v2', dataType: 'NUMBER', dummy: {mean: 100, round: false}}
+        {name: 'v2', dataType: 'NUMBER', dummy: {mean: 100, round: false}},
       ] as SchemaItem[];
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 2);
       const values = new Set();
-      for(const row of data) {
+      for (const row of data) {
         for (const value of Object.values(row)) {
           values.add(value);
         }
@@ -182,12 +182,12 @@ describe('Dummy Data', () => {
       const dummyData = new DummyData();
       const schema = [
         {name: 'v1', dataType: 'STRING'},
-        {name: 'v2', dataType: 'STRING'}
+        {name: 'v2', dataType: 'STRING'},
       ] as SchemaItem[];
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 2);
       const values = new Set();
-      for(const row of data) {
+      for (const row of data) {
         for (const value of Object.values(row)) {
           values.add(value);
         }
@@ -198,7 +198,7 @@ describe('Dummy Data', () => {
     it('should return different data according to initial seed', () => {
       const schema = [
         {name: 'v1', dataType: 'STRING'},
-        {name: 'v2', dataType: 'NUMBER', dummy: {mean: 100}}
+        {name: 'v2', dataType: 'NUMBER', dummy: {mean: 100}},
       ] as SchemaItem[];
       const day = new Date('1970-01-01');
 

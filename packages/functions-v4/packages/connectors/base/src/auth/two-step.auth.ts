@@ -6,7 +6,9 @@ import * as express from 'express';
 import * as core from 'express-serve-static-core';
 import {TempService} from '@pma-functions/core/src/services/temp/temp.service';
 
-export abstract class TwoStepAuth<T extends ProviderAccountDocument = ProviderAccountDocument> extends UserGrantAuth<T> {
+export abstract class TwoStepAuth<
+  T extends ProviderAccountDocument = ProviderAccountDocument
+> extends UserGrantAuth<T> {
   oAuthType = OAUTH_TYPES.TWO_STEP;
 
   authDetails = new AuthDetails(this.type);

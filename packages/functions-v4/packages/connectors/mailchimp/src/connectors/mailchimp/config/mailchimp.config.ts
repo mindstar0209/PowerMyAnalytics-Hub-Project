@@ -9,7 +9,11 @@ export class MailchimpConnectorConfig extends ConnectorConfig {
   async config(account: MailchimpAccount) {
     const client = MailchimpAuth.getClient(account);
 
-    const [lists, campaigns, automations] = await Promise.all([client.lists(), client.campaigns(), client.automations()]);
+    const [lists, campaigns, automations] = await Promise.all([
+      client.lists(),
+      client.campaigns(),
+      client.automations(),
+    ]);
 
     await accountsService.update(accountsService.id(account), {lists, campaigns, automations});
 

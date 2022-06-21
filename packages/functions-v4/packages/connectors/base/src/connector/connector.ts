@@ -97,12 +97,16 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   }
 
   exportConfigEndpoint(app: core.Express): void {
-    app.get('/config', [
-      anyAuthMiddleware(firestore(), auth()),
-      organizationMiddleware,
-      pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
-      accountMiddleware,
-    ], this.configRequest.bind(this));
+    app.get(
+      '/config',
+      [
+        anyAuthMiddleware(firestore(), auth()),
+        organizationMiddleware,
+        pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
+        accountMiddleware,
+      ],
+      this.configRequest.bind(this)
+    );
   }
 
   /** Schema **/
@@ -155,12 +159,16 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   }
 
   exportSchemaEndpoint(app: core.Express): void {
-    app.get('/schema', [
-      optionalMiddleware(anyAuthMiddleware(firestore(), auth())),
-      optionalMiddleware(organizationMiddleware),
-      optionalMiddleware(accountMiddleware(firestore())),
-      pageViewMiddleware(this.type, 'schema', 'Schema ' + this.metadata.title),
-    ], this.schemaRequest.bind(this));
+    app.get(
+      '/schema',
+      [
+        optionalMiddleware(anyAuthMiddleware(firestore(), auth())),
+        optionalMiddleware(organizationMiddleware),
+        optionalMiddleware(accountMiddleware(firestore())),
+        pageViewMiddleware(this.type, 'schema', 'Schema ' + this.metadata.title),
+      ],
+      this.schemaRequest.bind(this)
+    );
   }
 
   /** Report **/
@@ -171,13 +179,22 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const reqParams = {
       uid: res.locals.uid,
       executionId: req.header('function-execution-id'),
-      source: (req.query.source as any) || null
+      source: (req.query.source as any) || null,
     };
 
     const organization = res.locals.organizationSnapshot;
     const account = await this.getAccount(res);
 
-    const report = new ConnectorReporter(this.type, organization, account, params, reqParams, schema, this.reports, this.config.mainKeys);
+    const report = new ConnectorReporter(
+      this.type,
+      organization,
+      account,
+      params,
+      reqParams,
+      schema,
+      this.reports,
+      this.config.mainKeys
+    );
     await report.log();
     try {
       await report.init();
@@ -215,15 +232,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       accountMiddleware(firestore()),
     ];
 
-    const reportMiddleware = [
-      ...middleware,
-      query('start').exists(),
-      query('end').exists(),
-      query('fields').exists()
-    ];
+    const reportMiddleware = [...middleware, query('start').exists(), query('end').exists(), query('fields').exists()];
     app.get('/report', [...reportMiddleware, query('config').exists()], this.reportRequest.bind(this));
     app.post('/report', [...reportMiddleware, body('config').exists()], this.reportRequest.bind(this));
-
 
     // TODO move "poll report" and "creare async report" to `GET/POST scheduler/report`
     // const pollMiddleware = [...middleware, query('asyncId').exists()];
@@ -247,12 +258,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   }
 }
 
-
 //   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
 //
 //   readonly onlyLastDay: TypedDictionary<S['type'], number> = {}; // Lifetime, but still can snapshot days in the past TODO
 //   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
-
 
 //   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 //   protected readonly tasksManagementParallelCounter: number | null = null;
@@ -260,7 +269,6 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 //   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 //   protected readonly tasksCollection: string = 'accounts';
 //   readonly firstCronDays: number = 31;
-
 
 //   tablesJoin: TypedDictionary<S['type'], ExtraTablesJoin<S['type']>> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
 //   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports

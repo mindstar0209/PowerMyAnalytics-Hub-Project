@@ -12,7 +12,6 @@ export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
 export const TEXT_FIELDS = new Set(['text', 'mediumtext', 'char', 'varchar', 'enum']);
 
-
 interface InformationSchemaColumn {
   name: string;
   tables: string[];
@@ -27,35 +26,35 @@ interface SchemaMetadataItem {
   isAdvanced: boolean;
 }
 
-type InitialPartialColumn = { name: string, label: string, semantics: SchemaItem['semantics'] } & Partial<SchemaItem>;
+type InitialPartialColumn = {name: string; label: string; semantics: SchemaItem['semantics']} & Partial<SchemaItem>;
 
 const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
-  live: column => column.live = true,
-  avg: column => column.defaultAggregationType = 'AVG',
-  collection: column => column.collection = true,
-  boolean: column => column.dataType = 'BOOLEAN',
-  dimension: column => column.semantics.conceptType = 'DIMENSION',
+  live: column => (column.live = true),
+  avg: column => (column.defaultAggregationType = 'AVG'),
+  collection: column => (column.collection = true),
+  boolean: column => (column.dataType = 'BOOLEAN'),
+  dimension: column => (column.semantics.conceptType = 'DIMENSION'),
   month: column => {
     column.semantics.semanticType = 'YEAR_MONTH';
     column.semantics.semanticGroup = 'DATETIME';
   },
-  image: column => column.semantics.semanticType = 'IMAGE',
-  url: column => column.semantics.semanticType = 'URL',
-  country: column => column.semantics.semanticType = 'COUNTRY',
-  country_code: column => column.semantics.semanticType = 'COUNTRY_CODE',
-  city: column => column.semantics.semanticType = 'CITY',
-  region: column => column.semantics.semanticType = 'REGION',
-  region_code: column => column.semantics.semanticType = 'REGION_CODE',
-  percent: column => column.semantics.semanticType = 'PERCENT',
-  duration: column => column.semantics.semanticType = 'DURATION',
-  link: column => column.semantics.semanticType = 'HYPERLINK',
+  image: column => (column.semantics.semanticType = 'IMAGE'),
+  url: column => (column.semantics.semanticType = 'URL'),
+  country: column => (column.semantics.semanticType = 'COUNTRY'),
+  country_code: column => (column.semantics.semanticType = 'COUNTRY_CODE'),
+  city: column => (column.semantics.semanticType = 'CITY'),
+  region: column => (column.semantics.semanticType = 'REGION'),
+  region_code: column => (column.semantics.semanticType = 'REGION_CODE'),
+  percent: column => (column.semantics.semanticType = 'PERCENT'),
+  duration: column => (column.semantics.semanticType = 'DURATION'),
+  link: column => (column.semantics.semanticType = 'HYPERLINK'),
   currency: column => {
     column.semantics.semanticGroup = 'CURRENCY';
     column.semantics.semanticType = 'CURRENCY_USD';
   },
   metro_code: () => {
     // Has a special inline handler
-  }
+  },
 };
 
 function loadFileOrDefault(filePath: string, defaultValue: any = []): any {
@@ -72,14 +71,25 @@ const PRE_EXTRA_COLUMNS = loadFileOrDefault('columns.pre.json');
 // Added in the end, does not includes multi language support
 const POST_EXTRA_COLUMNS = loadFileOrDefault('columns.post.json');
 
-
 export class ConnectorSchema {
   // Local schema JSON file for manual modifications like formulas
-  localCustomSchema: SchemaItem[] = loadFileOrDefault(path.resolve(__dirname, '..', '..', '..', this.type.split('_')[0], 'src', 'connectors', this.type, 'schema', 'schema.json'));
+  localCustomSchema: SchemaItem[] = loadFileOrDefault(
+    path.resolve(
+      __dirname,
+      '..',
+      '..',
+      '..',
+      this.type.split('_')[0],
+      'src',
+      'connectors',
+      this.type,
+      'schema',
+      'schema.json'
+    )
+  );
   customSchemaNames: Set<string> = new Set(this.localCustomSchema.map(c => c.name));
 
-  constructor(private type: string) {
-  }
+  constructor(private type: string) {}
 
   // Get the information schema for all the columns in all the tables that match this connector type as prefix
   async informationSchemaColumns(): Promise<any[]> {
@@ -111,7 +121,9 @@ export class ConnectorSchema {
       const comments: string[] = COLUMN_COMMENTS.split(',').filter(c => c !== '');
       const typeComment = comments.find(c => c.startsWith(TYPE_COMMENT));
 
-      const dataType = ConnectorSchema.consolidateType(typeComment ? typeComment.substr(TYPE_COMMENT.length) : DATA_TYPE);
+      const dataType = ConnectorSchema.consolidateType(
+        typeComment ? typeComment.substr(TYPE_COMMENT.length) : DATA_TYPE
+      );
       const tables = TABLE_NAMES.split(',').map(t => t.substr(this.type.length + 1)); // + 1 including underscore
 
       const commentsSet = new Set(comments.filter(c => !c.startsWith(TYPE_COMMENT)));
@@ -137,7 +149,7 @@ export class ConnectorSchema {
       }
 
       // Columns can break into multiple schema items, in the case of collections
-      const breakouts: { id: string, type: string, label: string }[] = [];
+      const breakouts: {id: string; type: string; label: string}[] = [];
       const isCollection = comments.has('collection');
       if (isCollection) {
         breakouts.push({id: `${formattedName}_key`, type: 'text', label: `${formattedLabel} Key`});
@@ -154,7 +166,7 @@ export class ConnectorSchema {
           label,
           tables,
           dataType,
-          semantics: {conceptType: dataType === 'NUMBER' ? 'METRIC' : 'DIMENSION'}
+          semantics: {conceptType: dataType === 'NUMBER' ? 'METRIC' : 'DIMENSION'},
         };
 
         if (dataType === 'NUMBER' && column.semantics.conceptType === 'METRIC') {
@@ -200,58 +212,58 @@ export class ConnectorSchema {
       return [];
     }
 
-
     const dateSettings: Dictionary = {
       year: {
         label: 'Year',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y')`,
-        semanticType: 'YEAR'
+        semanticType: 'YEAR',
       },
       year_quarter: {
         label: 'Year Quarter',
         formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)',
-        semanticType: 'YEAR_QUARTER'
+        semanticType: 'YEAR_QUARTER',
       },
       month: {
         label: 'Year Month',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y%m')`,
-        semanticType: 'YEAR_MONTH'
+        semanticType: 'YEAR_MONTH',
       },
       year_week: {
         label: 'Year Week',
-        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
-        semanticType: 'YEAR_WEEK'
+        formula:
+          'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+        semanticType: 'YEAR_WEEK',
       },
       quarter: {
         label: 'Quarter',
         formula: `QUARTER(${dateColumn})`,
-        semanticType: 'QUARTER'
+        semanticType: 'QUARTER',
       },
       month_only: {
         label: 'Month',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%m')`,
-        semanticType: 'MONTH'
+        semanticType: 'MONTH',
       },
       week: {
         label: 'Week',
         formula: `WEEK(${dateColumn})`,
-        semanticType: 'WEEK'
+        semanticType: 'WEEK',
       },
       month_day: {
         label: 'Month Day',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%m%d')`,
-        semanticType: 'MONTH_DAY'
+        semanticType: 'MONTH_DAY',
       },
       day_of_week: {
         label: 'Day Of Week',
         formula: `WEEKDAY(${dateColumn})`,
-        semanticType: 'DAY_OF_WEEK'
+        semanticType: 'DAY_OF_WEEK',
       },
       day_of_month: {
         label: 'Day Of Month',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%d')`,
-        semanticType: 'DAY'
-      }
+        semanticType: 'DAY',
+      },
     };
 
     // add date-hour columns
@@ -261,33 +273,35 @@ export class ConnectorSchema {
       dateSettings.date_actual = {
         label: 'Date',
         formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%Y%m%d')`,
-        semanticType: 'YEAR_MONTH_DAY'
+        semanticType: 'YEAR_MONTH_DAY',
       };
 
       dateSettings.hour = {
         label: 'Hour',
         formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%H')`,
-        semanticType: 'HOUR'
+        semanticType: 'HOUR',
       };
     }
 
     const columnNames = new Set(schemaItems.map(({name}) => name));
-    return Object.entries(dateSettings)
-      // filter out date fields that already exist in the connector (like month in facebook)
-      .filter(([name]) => !columnNames.has(name))
-      .map(([name, {label, formula, semanticType}]) => ({
-        name: `${dateColumn}_${name}`,
-        label: `${label} (${date.label})`,
-        description: 'The dimension that determines how date-based data in a chart is handled.',
-        formula,
-        dataType: 'STRING',
-        tables: date.tables,
-        semantics: {
-          conceptType: 'DIMENSION',
-          semanticType: semanticType,
-          semanticGroup: 'DATETIME'
-        }
-      }));
+    return (
+      Object.entries(dateSettings)
+        // filter out date fields that already exist in the connector (like month in facebook)
+        .filter(([name]) => !columnNames.has(name))
+        .map(([name, {label, formula, semanticType}]) => ({
+          name: `${dateColumn}_${name}`,
+          label: `${label} (${date.label})`,
+          description: 'The dimension that determines how date-based data in a chart is handled.',
+          formula,
+          dataType: 'STRING',
+          tables: date.tables,
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: semanticType,
+            semanticGroup: 'DATETIME',
+          },
+        }))
+    );
   }
 
   async getMetadata(lang: string): Promise<[admin.database.Reference, Dictionary<SchemaMetadataItem>]> {
@@ -305,7 +319,11 @@ export class ConnectorSchema {
     return [metadataRef, metadata];
   }
 
-  async internationalize(items: InitialPartialColumn[], lang?: string, hideFields = true): Promise<InitialPartialColumn[]> {
+  async internationalize(
+    items: InitialPartialColumn[],
+    lang?: string,
+    hideFields = true
+  ): Promise<InitialPartialColumn[]> {
     const [metadataRef, metadata] = await this.getMetadata(lang || DEFAULT_LANG);
 
     // Update items
@@ -322,7 +340,12 @@ export class ConnectorSchema {
         label: item.label,
         description: item.description || '',
         // By default, fields are hidden
-        isHidden: item.name in metadata ? ('isHidden' in metadata[item.name] ? Boolean(metadata[item.name].isHidden) : true) : true,
+        isHidden:
+          item.name in metadata
+            ? 'isHidden' in metadata[item.name]
+              ? Boolean(metadata[item.name].isHidden)
+              : true
+            : true,
         // By default, fields are not "advanced"
         isAdvanced: item.name in metadata ? Boolean(metadata[item.name].isAdvanced) : false,
       };
@@ -330,11 +353,17 @@ export class ConnectorSchema {
 
     // Make sure all formulas and their dependencies are not hidden
     const formulas = items.filter(item => item.formula);
-    formulas.forEach(({name}) => newMetadata[name].isHidden = false);
+    formulas.forEach(({name}) => (newMetadata[name].isHidden = false));
 
-    const formulaFields = Array.from(new Set(formulas.map(c => c.formula).join(',').split(/[^a-zA-Z0-9_]/g)));
-    formulaFields.filter(f => f in newMetadata).forEach(f => newMetadata[f].isHidden = false);
-
+    const formulaFields = Array.from(
+      new Set(
+        formulas
+          .map(c => c.formula)
+          .join(',')
+          .split(/[^a-zA-Z0-9_]/g)
+      )
+    );
+    formulaFields.filter(f => f in newMetadata).forEach(f => (newMetadata[f].isHidden = false));
 
     // Update metadata in the database
     if (!isEqual(metadata, newMetadata)) {
@@ -358,7 +387,10 @@ export class ConnectorSchema {
 
     items
       .filter(({semantics}) => semantics && semantics.semanticGroup === 'CURRENCY')
-      .forEach(({semantics}) => semantics.semanticType = `CURRENCY_${config.currency}` as SchemaItem['semantics']['semanticType']);
+      .forEach(
+        ({semantics}) =>
+          (semantics.semanticType = `CURRENCY_${config.currency}` as SchemaItem['semantics']['semanticType'])
+      );
   }
 
   applyJoins(items: InitialPartialColumn[], joins: Dictionary<string[]>) {
@@ -383,7 +415,6 @@ export class ConnectorSchema {
 
   // TODO implement `get` method, should interact with report via the Connector class.
 }
-
 
 // export class ConnectorSchemaOld {
 //

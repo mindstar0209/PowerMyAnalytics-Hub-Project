@@ -7,7 +7,10 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 
 type MailchimpAutomationsReportConfig = ReportDataConfig;
 
-export class MailchimpAutomationsReport extends LifetimeConnectorReport<MailchimpAccount, MailchimpAutomationsReportConfig> {
+export class MailchimpAutomationsReport extends LifetimeConnectorReport<
+  MailchimpAccount,
+  MailchimpAutomationsReportConfig
+> {
   type = 'automations';
 
   snapshotDateColumn = 'day';

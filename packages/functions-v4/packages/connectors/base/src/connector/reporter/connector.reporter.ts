@@ -24,27 +24,26 @@ export interface ReportDataConfig {
 }
 
 export interface RequestParams {
-  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics',
+  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics';
   uid?: string;
   executionId?: string;
 }
 
 export interface ReportParams {
-  dateRange: DateRange,
-  fields: Set<string>,
-  config: any,
-  filters?: ReportFilters,
+  dateRange: DateRange;
+  fields: Set<string>;
+  config: any;
+  filters?: ReportFilters;
   options: {
     live?: boolean;
     aggregate?: boolean;
     orderBy?: string;
     descending?: boolean;
     limit?: number;
-  }
+  };
 }
 
 export class ConnectorReporter {
-
   reportSchema!: SchemaItem[];
   collection?: string | null;
   dateColumn!: string;
@@ -57,16 +56,16 @@ export class ConnectorReporter {
   createdTime = Date.now(); // When was this report created
   logEntry!: SystemLogEntry;
 
-  constructor(public connector: string,
-              public organization: DocumentSnapshot<OrganizationDocument>,
-              public account: ProviderAccountDocument,
-              public params: ReportParams,
-              private reqParams: RequestParams,
-              public schema: SchemaItem[],
-              private reports: ConnectorReport[],
-              private configKeys: string[]) {
-  }
-
+  constructor(
+    public connector: string,
+    public organization: DocumentSnapshot<OrganizationDocument>,
+    public account: ProviderAccountDocument,
+    public params: ReportParams,
+    private reqParams: RequestParams,
+    public schema: SchemaItem[],
+    private reports: ConnectorReport[],
+    private configKeys: string[]
+  ) {}
 
   async init() {
     await this.initDatabase();
@@ -120,12 +119,20 @@ export class ConnectorReporter {
     if (isCollectionMode) {
       const collectionUniqueColumns: string[] = [...new Set(collectionSchema.map(s => String(s.requestColumn)))];
       if (collectionUniqueColumns.length > 1) {
-        throw new BadRequestError('Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
+        throw new BadRequestError(
+          'Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
+        );
       }
       const collectionColumn = collectionUniqueColumns[0];
 
-      if (this.reportSchema.some(s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC')) {
-        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
+      if (
+        this.reportSchema.some(
+          s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC'
+        )
+      ) {
+        throw new BadRequestError(
+          'Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
+        );
       }
 
       return collectionColumn;
@@ -166,7 +173,9 @@ export class ConnectorReporter {
     if (this.reportSchema.length < this.params.fields.size) {
       const fields = new Set(this.params.fields);
       this.reportSchema.forEach(c => fields.delete(c.name));
-      throw new BadRequestError(`Requested fields "${[...fields].join('", "')}" not found, and were probably deprecated.`);
+      throw new BadRequestError(
+        `Requested fields "${[...fields].join('", "')}" not found, and were probably deprecated.`
+      );
     }
 
     this.reportSchema.forEach(c => this.addSchemaDependencies(c, fields));
@@ -174,8 +183,8 @@ export class ConnectorReporter {
 
   async updateIntegrationUsage() {
     const integrations: Dictionary<string> = {
-      'google_sheets': 'sheets',
-      'excel': 'sheets'
+      google_sheets: 'sheets',
+      excel: 'sheets',
     };
     const integration = this.reqParams.source ? integrations[this.reqParams.source] || null : null;
     if (!integration) {
@@ -209,11 +218,13 @@ export class ConnectorReporter {
   sharedTables(tables: string[][]) {
     const possible: string[] | null = tables.reduce(intersect, null);
     if (!possible || possible.length === 0) {
-      throw new BadRequestError('Can\'t mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause');
+      throw new BadRequestError(
+        "Can't mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+      );
     }
     const reportTypes = this.reports.map(r => r.type); // Defines the priority of reports
     console.log('Possible tables', possible);
-    possible.sort((a, b) => reportTypes.indexOf(a) < reportTypes.indexOf(b) ? -1 : 1);
+    possible.sort((a, b) => (reportTypes.indexOf(a) < reportTypes.indexOf(b) ? -1 : 1));
     return possible[0];
   }
 
@@ -242,7 +253,9 @@ export class ConnectorReporter {
       if (this.report.isQueriesOptional) {
         return [];
       } else {
-        throw new ServerError(`You have no "${this.report.type}" to report on. Please check your ${this.connector} account to make sure you still have access.`);
+        throw new ServerError(
+          `You have no "${this.report.type}" to report on. Please check your ${this.connector} account to make sure you still have access.`
+        );
       }
     }
 
@@ -250,9 +263,8 @@ export class ConnectorReporter {
 
     if (this.configKeys.length === 0) {
       return this.report.groupQueries(queries).map(q => new ReportQuery(this, q));
-
     }
-    const getConfigValue = (v: string | Set<string>) => v instanceof Set ? [...v][0] : v;
+    const getConfigValue = (v: string | Set<string>) => (v instanceof Set ? [...v][0] : v);
 
     for (const cKey of this.configKeys) {
       // Find queries relevant to the requested config
@@ -263,7 +275,7 @@ export class ConnectorReporter {
 
         return this.report.groupQueries(qs).map(q => {
           const newConfig: Dictionary = {};
-          Object.keys(q).forEach(k => newConfig[k] = getConfigValue(config[k]) || q[k]);
+          Object.keys(q).forEach(k => (newConfig[k] = getConfigValue(config[k]) || q[k]));
           newConfig[cKey] = q[cKey];
           return new ReportQuery(this, newConfig);
         });
@@ -272,9 +284,10 @@ export class ConnectorReporter {
 
     const configMainKey = this.configKeys[0];
     const mainKeyStr = [...config[configMainKey]].join(',');
-    throw new ServerError(`Can not find "${configMainKey}=${mainKeyStr}" in "${this.report.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`);
+    throw new ServerError(
+      `Can not find "${configMainKey}=${mainKeyStr}" in "${this.report.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`
+    );
   }
-
 
   async get(): Promise<ReportResponse> {
     // let data = await this.getData();
@@ -377,14 +390,14 @@ export class ConnectorReporter {
     return {
       data: [],
       schema: [],
-      executionId: ''
+      executionId: '',
     };
   }
 
   async log() {
     // Sets don't stringify correctly, so convert sets to arrays
     const configArrays: Dictionary = {};
-    Object.entries(this.params.config).forEach(([k, v]) => configArrays[k] = v instanceof Set ? [...v] : v);
+    Object.entries(this.params.config).forEach(([k, v]) => (configArrays[k] = v instanceof Set ? [...v] : v));
 
     this.logEntry = await SystemLogsService.log('reports', {
       date: mysqlDate(new Date()),
@@ -418,7 +431,7 @@ export class ConnectorReporter {
       type: this.report ? this.report.type : null,
       daysCached: this.countDays(this.queries.map(q => q.cachedRanges)),
       daysLive: this.countDays(this.queries.map(q => q.liveRanges)),
-      ...payload
+      ...payload,
     });
   }
 
@@ -456,16 +469,28 @@ export class ConnectorReporter {
       filters,
       options: {
         ...options,
-        aggregate: 'aggregate' in req.query
-      }
+        aggregate: 'aggregate' in req.query,
+      },
     };
   }
 }
 
-
 export interface ReportFilterCondition {
   field: string;
-  operator: 'equal' | 'startsWith' | 'contains' | 'isWhiteSpace' | 'regexMatch' | 'regexMatchSensitive' | 'in' | 'exclude' | '=' | '>' | '>=' | '<' | '<=';
+  operator:
+    | 'equal'
+    | 'startsWith'
+    | 'contains'
+    | 'isWhiteSpace'
+    | 'regexMatch'
+    | 'regexMatchSensitive'
+    | 'in'
+    | 'exclude'
+    | '='
+    | '>'
+    | '>='
+    | '<'
+    | '<=';
   value: any;
 }
 
@@ -815,4 +840,3 @@ export interface ReportResponse {
 //     });
 //   }
 // }
-

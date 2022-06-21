@@ -4,16 +4,9 @@
     "outDir": "lib",
     "composite": true
   },
-  "include": [
-    "src/**/*",
-    "src/**/*.json"
-  ],
-  "files": [
-    "../http/src/http.type.d.ts"
-  ],
-  "types": [
-    "src/http.type.d.ts"
-  ],
+  "include": ["src/**/*", "src/**/*.json"],
+  "files": ["../http/src/http.type.d.ts"],
+  "types": ["src/http.type.d.ts"],
   "references": [
     {
       "path": "../database"

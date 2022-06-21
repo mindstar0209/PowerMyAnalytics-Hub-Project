@@ -18,11 +18,10 @@ if (admin.apps.length === 0) {
   admin.initializeApp({
     projectId: PROJECT_ID,
     databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
-    storageBucket: `${PROJECT_ID}.appspot.com`
+    storageBucket: `${PROJECT_ID}.appspot.com`,
   });
-  console.log('THIS SHOULDN\'T RUN DURING TESTING');
+  console.log("THIS SHOULDN'T RUN DURING TESTING");
 }
-
 
 export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 
@@ -30,4 +29,3 @@ const firestore = () => admin.firestore() as any as FirebaseFirestore;
 const auth = () => admin.auth() as any as FirebaseAuth;
 
 export {admin, firestore, auth, functions};
-

@@ -4,7 +4,5 @@
     "outDir": "lib"
   },
   "include": ["src"],
-  "types": [
-    "src/type.d.ts"
-  ]
+  "types": ["src/type.d.ts"]
 }

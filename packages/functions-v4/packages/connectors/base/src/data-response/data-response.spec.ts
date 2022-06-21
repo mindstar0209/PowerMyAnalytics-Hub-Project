@@ -27,11 +27,13 @@ describe('Data Response Dates by timezone', () => {
   });
 
   it('with timezone should be changed - deep', () => {
-    const data = [{
-      first: {
-        second: new Date('2020-01-15T19:00:00.000Z')
-      }
-    }];
+    const data = [
+      {
+        first: {
+          second: new Date('2020-01-15T19:00:00.000Z'),
+        },
+      },
+    ];
 
     const fixed = new DataResponse(data, [], 'America/New_York');
 

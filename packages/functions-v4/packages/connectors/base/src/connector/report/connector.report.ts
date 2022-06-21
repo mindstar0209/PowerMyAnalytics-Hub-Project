@@ -20,7 +20,10 @@ export interface ConnectorReportJoin {
   filters?: string[][];
 }
 
-export abstract class ConnectorReport<T extends ProviderAccountDocument = ProviderAccountDocument, S extends ReportDataConfig = ReportDataConfig> {
+export abstract class ConnectorReport<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  S extends ReportDataConfig = ReportDataConfig
+> {
   abstract readonly type: string;
   // readonly title = readableName(this.type); TODO
   readonly title!: string;
@@ -29,11 +32,11 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
 
   readonly dateColumns: string[] = ['date']; // Allowed date columns. The first is default.
 
-  readonly isCache: boolean = true;  // Save cache for this report in the database
-  readonly isLive: boolean = true;  // Allow live requests for this report if needed
+  readonly isCache: boolean = true; // Save cache for this report in the database
+  readonly isLive: boolean = true; // Allow live requests for this report if needed
 
-  readonly isOverrideDb: boolean = true;  // Should override data from database by date range?
-  readonly isBackfill: boolean = true;  // Allow user to backfill this report?
+  readonly isOverrideDb: boolean = true; // Should override data from database by date range?
+  readonly isBackfill: boolean = true; // Allow user to backfill this report?
 
   readonly isDateRangeExclusive: boolean = false; // Reporting a date range doesn't include the last day
   readonly isQueriesOptional: boolean = false; // Should not error without queries matching requested config?
@@ -58,7 +61,7 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
       helpText: `What date to go by when reporting ${this.title}`,
       integrations: {ga: false},
       options: this.dateColumns.map((field, i) => ({label: field, value: i == 0 ? '' : field})),
-      parameterControl: {allowOverride: true}
+      parameterControl: {allowOverride: true},
     };
   }
 
@@ -70,7 +73,13 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
     throw new NotImplementedError();
   }
 
-  async asyncReportData(account: T, dateRange: DateRange, config: S, reportInfo: any, reportStatus: any): Promise<DataResponse> {
+  async asyncReportData(
+    account: T,
+    dateRange: DateRange,
+    config: S,
+    reportInfo: any,
+    reportStatus: any
+  ): Promise<DataResponse> {
     throw new NotImplementedError();
   }
 
@@ -99,8 +108,7 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
 
   /** For data requests **/
 
-  requestSetup(params: ReportParams) {
-  }
+  requestSetup(params: ReportParams) {}
 
   filters(config: S): ReportFilters | null {
     return null;
@@ -142,8 +150,10 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
   }
 }
 
-
-export abstract class LifetimeConnectorReport<T extends ProviderAccountDocument = ProviderAccountDocument, S extends ReportDataConfig = ReportDataConfig> extends ConnectorReport<T, S> {
+export abstract class LifetimeConnectorReport<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  S extends ReportDataConfig = ReportDataConfig
+> extends ConnectorReport<T, S> {
   readonly snapshotDateColumn: string = 'date'; // The date the data snapshot was captured on
   abstract readonly groupKeys: string[];
 
@@ -156,14 +166,16 @@ export abstract class LifetimeConnectorReport<T extends ProviderAccountDocument 
   }
 }
 
-export abstract class DateInvariantConnectorReport<T extends ProviderAccountDocument = ProviderAccountDocument, S extends ReportDataConfig = ReportDataConfig> extends ConnectorReport<T, S> {
+export abstract class DateInvariantConnectorReport<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  S extends ReportDataConfig = ReportDataConfig
+> extends ConnectorReport<T, S> {
   readonly maxReportDays = Infinity;
 
   chunkDateRange(chunk: Dictionary[]): DateRange {
     return {
       start: new Date(0),
-      end: new Date(Date.now() + dayTime)
+      end: new Date(Date.now() + dayTime),
     };
   }
 }
-

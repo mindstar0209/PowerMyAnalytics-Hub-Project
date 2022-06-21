@@ -1,6 +1,5 @@
 import {RequestHandler} from 'express';
 
-
 import {organizationsService} from '@pma-functions/core/src/services';
 import {MissingParamError, ServerError} from '@pma-functions/shared/src/errors';
 
@@ -13,7 +12,9 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   }
 
   // Take organization ID from request parameters or query
-  const organizationId: string = ('organizationId' in req.params ? req.params.organizationId.toString() : req.query.organizationId) as string;
+  const organizationId: string = (
+    'organizationId' in req.params ? req.params.organizationId.toString() : req.query.organizationId
+  ) as string;
 
   if (!organizationId) {
     throw new MissingParamError('organization');
@@ -33,12 +34,12 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     // }
   }
 
-
   next();
 };
 
 // @ts-ignore
-export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, res, next) => organizationMiddleware(req, res, next, false);
+export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, res, next) =>
+  organizationMiddleware(req, res, next, false);
 
 // import {Role, RoleAction} from '../../utils/permission/role';
 // import {UserRole} from '@pma/shared/types/user';

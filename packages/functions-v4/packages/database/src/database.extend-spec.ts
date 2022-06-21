@@ -1,5 +1,3 @@
-
-
 interface TestEnvironmentContext {
   todo: null; // TODO
 }

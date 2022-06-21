@@ -18,7 +18,7 @@ interface MetadataSuccessResponse {
   login?: {
     email?: string;
     avatar?: string;
-  }
+  };
 }
 
 interface MetadataErrorResponse {
@@ -26,19 +26,22 @@ interface MetadataErrorResponse {
   error_description: string;
 }
 
-
 export class MailchimpAPIClient {
   client?: any;
 
-  constructor(private accessToken: string) {
-  }
+  constructor(private accessToken: string) {}
 
   setDC(dc: string) {
     this.client = new Mailchimp(this.accessToken + '-' + dc);
     return this;
   }
 
-  private async request(path: string, count: number | null = null, objectName?: string, offset = 0): Promise<DataResponse> {
+  private async request(
+    path: string,
+    count: number | null = null,
+    objectName?: string,
+    offset = 0
+  ): Promise<DataResponse> {
     let newPath = path;
     if (count) {
       newPath += newPath.includes('?') ? '&' : '?';
@@ -62,7 +65,8 @@ export class MailchimpAPIClient {
       console.error(e);
       const errorText = `${e.title} - ${e.detail}`;
       // User Disabled, Permissions
-      if (e.status === 401) { // TODO commented at 2020-09-06 , check tasker behavior || (e.status === 403 && e.title === 'User Disabled')) {
+      if (e.status === 401) {
+        // TODO commented at 2020-09-06 , check tasker behavior || (e.status === 403 && e.title === 'User Disabled')) {
         throw new AuthorizationError(errorText);
       }
       if (e.status === 403) {
@@ -82,14 +86,16 @@ export class MailchimpAPIClient {
       const response: DataResponse = await this.request(path, count, objectName, pagination.page);
       data = data.concat(response.data);
 
-      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
     }
     return data;
   }
 
   async metadata() {
-    const res = await fetch('https://login.mailchimp.com/oauth2/metadata', {headers: {'Authorization': 'OAuth ' + this.accessToken}});
-    const metadata = await res.json() as MetadataSuccessResponse | MetadataErrorResponse;
+    const res = await fetch('https://login.mailchimp.com/oauth2/metadata', {
+      headers: {Authorization: 'OAuth ' + this.accessToken},
+    });
+    const metadata = (await res.json()) as MetadataSuccessResponse | MetadataErrorResponse;
 
     if ('error' in metadata) {
       if (metadata.error === 'invalid_token') {
@@ -116,12 +122,20 @@ export class MailchimpAPIClient {
 
   async campaigns(): Promise<MailchimpEntity[]> {
     const yearAgo = new Date(Date.now() - yearTime);
-    const res = await this.requestSync('/campaigns?fields=campaigns.id,campaigns.settings.title&since_send_time=' + yearAgo.toISOString(), 1000, 'campaigns');
+    const res = await this.requestSync(
+      '/campaigns?fields=campaigns.id,campaigns.settings.title&since_send_time=' + yearAgo.toISOString(),
+      1000,
+      'campaigns'
+    );
     return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
 
   async automations(): Promise<MailchimpEntity[]> {
-    const res = await this.requestSync('/automations?fields=automations.id,automations.settings.title', 1000, 'automations');
+    const res = await this.requestSync(
+      '/automations?fields=automations.id,automations.settings.title',
+      1000,
+      'automations'
+    );
     return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
 
@@ -130,7 +144,12 @@ export class MailchimpAPIClient {
   }
 
   async campaignsReport(page?: number) {
-    return this.request('/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports', page || 0);
+    return this.request(
+      '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items',
+      1000,
+      'reports',
+      page || 0
+    );
   }
 
   async unsubscribesReport(campaignId: string, page?: number) {
@@ -138,7 +157,12 @@ export class MailchimpAPIClient {
   }
 
   async automationsReport(page?: number) {
-    return this.request('/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations', page || 0);
+    return this.request(
+      '/automations?exclude_fields=automations._links,_links,total_items',
+      1000,
+      'automations',
+      page || 0
+    );
   }
 
   async automationEmailsReport(automationId: string, page?: number) {
@@ -150,10 +174,20 @@ export class MailchimpAPIClient {
   }
 
   async campaignsDimensionsReport(page?: number) {
-    return this.request('/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', page || 0);
+    return this.request(
+      '/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items',
+      1000,
+      'campaigns',
+      page || 0
+    );
   }
 
   async landingPagesReport(page?: number) {
-    return this.request('/reporting/landing-pages?exclude_fields=landing_pages._links,landing_pages.signup_tags,landing_pages.timeseries,total_items,_links', 1000, 'landing_pages', page || 0);
+    return this.request(
+      '/reporting/landing-pages?exclude_fields=landing_pages._links,landing_pages.signup_tags,landing_pages.timeseries,total_items,_links',
+      1000,
+      'landing_pages',
+      page || 0
+    );
   }
 }

@@ -5,8 +5,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 
-
-
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 
 describe('Scheduler', () => {
@@ -24,7 +22,6 @@ describe('Scheduler', () => {
     constructor() {
       super('test', db, firestore, storage);
     }
-
 
     async run(task: Task, snapshot: FirebaseFirestore.DocumentSnapshot): Promise<Task[]> {
       return [];
@@ -221,5 +218,4 @@ describe('Scheduler', () => {
 
     expect(t2.state).toEqual('done');
   });
-
 });

@@ -55,14 +55,15 @@ describe('DataStudioTemplateTester', () => {
 
     const task = {page: 1} as Task;
 
-    await templateTester.test(template, task)
+    await templateTester
+      .test(template, task)
       .then(() => {
         throw new Error('Promise resolved instead of rejecting');
       })
       .catch((e: any) => {
         expect(e.errors).toEqual(1);
         expect(e.page).toEqual(2);
-        expect(e.text).toContain('Can\'t mix and match fields from different tables');
+        expect(e.text).toContain("Can't mix and match fields from different tables");
       });
 
     expect(uploadSpy).not.toHaveBeenCalled();

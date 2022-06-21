@@ -18,7 +18,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {Bucket} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
 
-
 export interface Job {
   collection?: string;
   refId?: string;
@@ -64,7 +63,12 @@ export abstract class Scheduler {
 
   readonly bucket!: Bucket;
 
-  protected constructor(public path: string, protected rtdb: FirebaseDatabase, protected firestore: FirebaseFirestore, private storage: FirebaseStorage | any) {
+  protected constructor(
+    public path: string,
+    protected rtdb: FirebaseDatabase,
+    protected firestore: FirebaseFirestore,
+    private storage: FirebaseStorage | any
+  ) {
     if ('bucket' in this.storage) {
       this.bucket = this.storage.bucket('tasks-data-production') as unknown as Bucket;
     }
@@ -106,7 +110,7 @@ export abstract class Scheduler {
     }
     const snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError('Reference for task doesn\'t exist');
+      throw new UnrecoverableError("Reference for task doesn't exist");
     }
     return snapshot;
   }
@@ -127,7 +131,7 @@ export abstract class Scheduler {
       start: dates.start,
       end: dates.end,
       page: JSON.stringify(task.page),
-      async: JSON.stringify(task.async)
+      async: JSON.stringify(task.async),
     });
 
     const updatePayload: Dictionary = {};
@@ -157,7 +161,7 @@ export abstract class Scheduler {
     if (counter >= Scheduler.FAILED_TOLERANCE) {
       await this.updateTaskJob(task, {
         finishDate: mysqlDate(new Date()),
-        error: task.lastError || 'Unknown'
+        error: task.lastError || 'Unknown',
       });
 
       // Runs post-run, then deletes the failed task
@@ -172,7 +176,7 @@ export abstract class Scheduler {
       lastError: null,
       time: null,
       errors,
-      failed: counter
+      failed: counter,
     });
   }
 
@@ -191,11 +195,12 @@ export abstract class Scheduler {
     let tracker;
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      const update = () => trackerRef.transaction(value => {
-        value--;
-        tracker = (!value || value <= 0) ? null : value;
-        return tracker;
-      });
+      const update = () =>
+        trackerRef.transaction(value => {
+          value--;
+          tracker = !value || value <= 0 ? null : value;
+          return tracker;
+        });
       await retryPromise(update);
     }
 
@@ -218,7 +223,7 @@ export abstract class Scheduler {
     const taskRef = this.queueRef.child(context.params.taskId);
     const taskSnapshot = await taskRef.get();
     if (!taskSnapshot.exists) {
-      throw new UnrecoverableError('Task doesn\'t exist');
+      throw new UnrecoverableError("Task doesn't exist");
     }
     const task = taskSnapshot.val();
 
@@ -262,11 +267,13 @@ export abstract class Scheduler {
 
       const chunks = chunkArray(Object.keys(trackers), 5000);
       console.log(chunks.length, 'chunks');
-      await Promise.all(chunks.map(chunk => {
-        const chunkTrackers: Dictionary<number> = {};
-        chunk.forEach(t => chunkTrackers[t] = trackers[t]);
-        return this.trackerRef.update(chunkTrackers);
-      }));
+      await Promise.all(
+        chunks.map(chunk => {
+          const chunkTrackers: Dictionary<number> = {};
+          chunk.forEach(t => (chunkTrackers[t] = trackers[t]));
+          return this.trackerRef.update(chunkTrackers);
+        })
+      );
     } else {
       const toUpdate: Dictionary<number> = {};
       tasks.forEach(task => {
@@ -275,18 +282,20 @@ export abstract class Scheduler {
         }
       });
 
-      await Promise.all(Object.entries(toUpdate).map(async ([k, v]) => {
-        const trackerRef = this.trackerRef.child(k);
-        const update = () => trackerRef.transaction(value => (value || 0) + v);
-        return retryPromise(update);
-      }));
+      await Promise.all(
+        Object.entries(toUpdate).map(async ([k, v]) => {
+          const trackerRef = this.trackerRef.child(k);
+          const update = () => trackerRef.transaction(value => (value || 0) + v);
+          return retryPromise(update);
+        })
+      );
     }
   }
 
   async chunkUpdate(ref: Reference, tasks: TaskLike[]) {
     for (const chunk of chunkArray(tasks, 100)) {
-      const tasksChunk: { [key: string]: any } = {};
-      chunk.forEach(task => tasksChunk[uuid()] = Object.assign({time: Date.now()}, task));
+      const tasksChunk: {[key: string]: any} = {};
+      chunk.forEach(task => (tasksChunk[uuid()] = Object.assign({time: Date.now()}, task)));
       await ref.update(tasksChunk);
     }
   }
@@ -353,7 +362,7 @@ export abstract class Scheduler {
         type: this.path,
         subType: t.type,
         query: 'query' in t ? JSON.stringify(t.query) : null,
-        tracker: t.tracker
+        tracker: t.tracker,
       }));
       const log = await SystemLogsService.log('jobs', jobs);
       let insertId = log.insertId as number;
@@ -423,12 +432,11 @@ export abstract class Scheduler {
     }
   }
 
-
   // THIS METHOD IS FOR DEBUGGING ONLY
   async runSync(task: Task, waitTime = 0): Promise<void> {
-    let snapshot: FirebaseFirestore.DocumentSnapshot|undefined = undefined;
+    let snapshot: FirebaseFirestore.DocumentSnapshot | undefined = undefined;
     if (task.collection && task.refId) {
-      snapshot = (await admin.firestore().collection(task.collection).doc(task.refId).get());
+      snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
     }
 
     try {
@@ -448,7 +456,7 @@ export abstract class Scheduler {
   async manageQueue() {
     let lock = false; // Lock to prevent simultaneous updates when queue changes
     try {
-      await this.queueRef.on('value', async (snapshot) => {
+      await this.queueRef.on('value', async snapshot => {
         if (lock) {
           return;
         }
@@ -463,27 +471,30 @@ export abstract class Scheduler {
     }
   }
 
-
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '4GB',
-      maxInstances: 150
+      maxInstances: 150,
     };
 
     const queuePath = this.queueRef.ref.toString().split('.com')[1];
 
     const exportedFunctions: Dictionary = {
       manageQueue: functions.runWith({maxInstances: 1}).pubsub.schedule('* * * * *').onRun(this.manageQueue.bind(this)),
-      stateUpdate: functions.runWith(opts).database.ref(queuePath + '/{taskId}/state').onWrite(this.stateUpdate.bind(this)),
+      stateUpdate: functions
+        .runWith(opts)
+        .database.ref(queuePath + '/{taskId}/state')
+        .onWrite(this.stateUpdate.bind(this)),
     };
 
     if (this.schedule !== null) {
-      exportedFunctions.periodicJobs = functions.runWith(opts).pubsub.schedule(this.schedule).onRun(this.addPeriodicJobs.bind(this));
+      exportedFunctions.periodicJobs = functions
+        .runWith(opts)
+        .pubsub.schedule(this.schedule)
+        .onRun(this.addPeriodicJobs.bind(this));
     }
 
     return exportedFunctions;
   }
 }
-
-

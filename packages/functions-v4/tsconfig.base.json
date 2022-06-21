@@ -14,7 +14,5 @@
     "esModuleInterop": true,
     "moduleResolution": "Node"
   },
-  "types": [
-    "packages/http/src/type.d.ts"
-  ]
+  "types": ["packages/http/src/type.d.ts"]
 }

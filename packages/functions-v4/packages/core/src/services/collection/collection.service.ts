@@ -1,11 +1,10 @@
 import * as httpErrors from 'http-errors';
 import {FirebaseFirestore, CollectionReference} from '@firebase/firestore-types';
 
-export class CollectionService<T=any> {
+export class CollectionService<T = any> {
   collection!: CollectionReference<T>;
 
-  constructor(private collectionId: string) {
-  }
+  constructor(private collectionId: string) {}
 
   initFirebase(firestore: FirebaseFirestore) {
     this.collection = firestore.collection(this.collectionId) as any;
@@ -30,11 +29,11 @@ export class CollectionService<T=any> {
     return snapshot;
   }
 
-  update<R=Partial<T>>(id: string, doc: R) {
+  update<R = Partial<T>>(id: string, doc: R) {
     return this.collection.doc(id).update(doc);
   }
 
-  create<R=Partial<T>>(id: string, doc: R) {
+  create<R = Partial<T>>(id: string, doc: R) {
     return this.collection.doc(id).set(doc as any);
   }
 }

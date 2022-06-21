@@ -103,7 +103,7 @@ import {ShipStationOAuthProvider} from './shipstation/shipstation.oauth';
 import {ShipStationConnector} from './shipstation/shipstation.connector';
 import {TwitterAdsOAuthProvider} from './twitterads/twitterads.oauth';
 import {TwitterAdsConnector} from './twitterads/twitterads.connector';
-import {PinterestV5OAuthProvider} from "./pinterestv5/pinterestv5.oauth";
+import {PinterestV5OAuthProvider} from './pinterestv5/pinterestv5.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),

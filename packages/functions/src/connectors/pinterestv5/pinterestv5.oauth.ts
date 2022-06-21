@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import fetch from 'node-fetch';
 import {DataResponse} from '../base/data-response/data-response';
-import {pinterestV5AuthenticationConfig, PinterestV5AuthenticationConfig} from "./pinterestv5.config";
+import {pinterestV5AuthenticationConfig, PinterestV5AuthenticationConfig} from './pinterestv5.config';
 
 export type PinterestV5Account = ProviderAccountDocument;
 

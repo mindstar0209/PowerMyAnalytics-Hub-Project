@@ -39,7 +39,7 @@ app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:
 const opts: functions.RuntimeOptions = {
-  timeoutSeconds: 60,
+  timeoutSeconds: 120,
   memory: '1GB'
 };
 export const organizationsHttp = functions.runWith(opts).https.onRequest(app);

@@ -311,7 +311,12 @@ export class OrganizationsState implements NgxsOnInit {
         selectedId,
         billingUrl: undefined,
         invoices: initialState.invoices,
-        transactions: initialState.transactions
+        transactions: initialState.transactions,
+        tokens:  initialState.tokens,
+        stats:  initialState.stats,
+        usageHistoric:  initialState.usageHistoric,
+        zohoActivities:  initialState.zohoActivities,
+        zohoRequests:  initialState.zohoRequests
       });
     } else {
       // Selected an organization directly by an administrator
@@ -329,7 +334,12 @@ export class OrganizationsState implements NgxsOnInit {
         return patchState({
           billingUrl: undefined,
           invoices: initialState.invoices,
-          transactions: initialState.transactions
+          transactions: initialState.transactions,
+          tokens:  initialState.tokens,
+          stats:  initialState.stats,
+          usageHistoric:  initialState.usageHistoric,
+          zohoActivities:  initialState.zohoActivities,
+          zohoRequests:  initialState.zohoRequests
         });
       } else {
         return null;

@@ -528,6 +528,7 @@ export class OrganizationsService {
     const dateOldUsageSnapshot = new Date('2022-05-25');
     const date = new Date(dateString);
     date.setDate(date.getDate() + 1);
+    console.log('getHistoricUsage:', organizationId, dateString);
 
     /*
     There are 3 pieces that must be combined to create the historic usage:
@@ -565,7 +566,7 @@ export class OrganizationsService {
     const usage = flatArrayList(logs.map(l => this.flattenUsageLog(l)));
     const usageOld = flatArrayList(logs2.map(l => this.flattenUsageLog(l)));
     const usageRemovedSubacccounts = flatArrayList(logs3.filter(l => l.type === 'organization.usageRemoved').map(l => this.flattenUsageLog(l, true)));
-    const usageRemovedAccounts = logs3.filter(l => l.type === 'organization.connectionRemoved');
+    const usageRemovedAccounts = logs3.filter(l => l.type === 'organization.connectionRemoved').map(l => ({ type: l.type, accountId: l.params.accountId, createdAt: l.createdAt.toDate() }));
 
     // Combine all usage components by finding the last "event" for each accountId/usageKey combination
     let usageCombined: any[] = [];
@@ -577,8 +578,8 @@ export class OrganizationsService {
     uniq(usageCombined.map(u => (u.accountId + '::' + u.usageKey))).forEach(accountIdUsageKey => {
       const [accountId, usageKey] = accountIdUsageKey.split('::');
       const usageAll = usageCombined.filter(u => u.accountId === accountId && u.usageKey === usageKey);
-      // console.log('accountIdUsageKey', accountId, usageKey, usageAll.length);
       usageAll.sort((a: any, b: any) => a.createdAt > b.createdAt? 1 : -1);
+      // console.log('accountIdUsageKey', accountId, usageKey, usageAll.length);
       usageUniqLast.push(usageAll[usageAll.length - 1]);
     });
     console.log('usageUniqLast:', usageUniqLast.length);
@@ -592,15 +593,15 @@ export class OrganizationsService {
     });
     console.log('usageRemovedAccountsLast:', usageRemovedAccountsLast.length);
 
-    // Omit usageKeys if the last "event" for an usageKey was removing that key
-    usageUniqLast = usageUniqLast.filter(u => u.type !== 'organization.usageRemoved');
+    // Omit usageKeys if the last "event" for a usageKey was removing that key
     console.log('Account usageKey removal was last event:', usageUniqLast.filter(u => u.type === 'organization.usageRemoved').length);
+    usageUniqLast = usageUniqLast.filter(u => u.type !== 'organization.usageRemoved');
 
     // Omit usageKeys when the account-removal "event" was the last event
     usageUniqLast = usageUniqLast.filter(u => {
       const accountRemoval = usageRemovedAccountsLast.find(a => a.accountId == u.accountId);
       if (accountRemoval && accountRemoval.createdAt > u.createdAt) {
-        console.log('Account removal was last event:', u.accountId);
+        console.log('Account removal was last event:', u.accountId, u.usageKey, u.usageName);
         return false;
       }
       return true;

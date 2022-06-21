@@ -70,4 +70,9 @@ export class OrganizationsHandlers {
   static organizationLookup = [
     adminMiddleware
   ];
+
+  static historicUsage = [
+    adminMiddleware,
+    organizationMiddleware
+  ];
 }

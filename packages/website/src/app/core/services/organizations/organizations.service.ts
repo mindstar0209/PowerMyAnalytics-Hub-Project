@@ -14,6 +14,7 @@ import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@p
 import {AngularFireStorage} from '@angular/fire/storage';
 import {omit} from 'lodash';
 import {LogsService} from '@core/services/logs/logs.service';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 @Injectable({
   providedIn: 'root'
@@ -430,4 +431,13 @@ export class OrganizationsService extends BaseService {
   getOverviewStats(organizationId: string): Promise<any> {
     return this.http.get<any>(`${this.endpoint}/${organizationId}/stats`).pipe(first()).toPromise();
   }
+
+  /**
+   * Get organization usage on given date from logs
+   */
+   getHistoricUsage(organizationId: string, date: Date): Promise<any[]> {
+    const dateString = toShortISO(date);
+    return this.http.get<any>(`${this.endpoint}/${organizationId}/historic-usage/${dateString}`).pipe(first()).toPromise();
+  }
+
 }

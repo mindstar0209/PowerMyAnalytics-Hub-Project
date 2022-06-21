@@ -238,6 +238,13 @@
           </td>
         </ng-container>
 
+        <ng-container matColumnDef="isPersonallyIdentifiable">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.isPii') }}</th>
+          <td *matCellDef="let imp" mat-cell>
+            <mat-checkbox (change)="change(imp, 'isPersonallyIdentifiable', $event.checked)" [checked]="imp.isPersonallyIdentifiable"></mat-checkbox>
+          </td>
+        </ng-container>
+
         <!-- Faker for dummy data -->
         <ng-container matColumnDef="faker">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.faker') }}</th>

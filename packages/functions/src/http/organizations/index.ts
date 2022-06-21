@@ -33,12 +33,13 @@ app.get('/:organizationId/zohoRequests', OrganizationsHandlers.getZohoRequests, 
 app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
 app.post('/:organizationId/update-usage', OrganizationsHandlers.updateUsage, OrganizationsController.updateUsage);
 app.post('/:organizationId/remove-usage', OrganizationsHandlers.removeUsage, OrganizationsController.removeUsage);
+app.get('/:organizationId/historic-usage/:date', OrganizationsHandlers.historicUsage, OrganizationsController.getHistoricUsage);
 
 app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:
 const opts: functions.RuntimeOptions = {
-  timeoutSeconds: 60,
+  timeoutSeconds: 120,
   memory: '1GB'
 };
 export const organizationsHttp = functions.runWith(opts).https.onRequest(app);

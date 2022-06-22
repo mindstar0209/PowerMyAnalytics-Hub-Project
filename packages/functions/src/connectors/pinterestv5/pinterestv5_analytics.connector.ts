@@ -5,11 +5,11 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
-import {PinterestV5Account, PinterestV5OAuthProvider} from "./pinterestv5.oauth";
-import {toShortISO} from "../../../../shared/utils/date/date";
-import {pinterestV5AnalyticDefaultSortBy, pinterestV5AnalyticsBreakdowns, pinterestV5AnalyticsClaimedContent, pinterestV5AnalyticsDevice, pinterestV5AnalyticsMetrics, pinterestV5AnalyticsPinFormat, pinterestV5AnalyticsPinsSortBy, pinterestV5AnalyticsVideoPinsSortBy} from "./pinterestv5.config";
-import {subsetFields} from "../../utils/subset-fields/subset-fields";
-import {BadRequestError} from "../../utils/errors/errors";
+import {PinterestV5Account, PinterestV5OAuthProvider} from './pinterestv5.oauth';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {pinterestV5AnalyticDefaultSortBy, pinterestV5AnalyticsBreakdowns, pinterestV5AnalyticsClaimedContent, pinterestV5AnalyticsDevice, pinterestV5AnalyticsMetrics, pinterestV5AnalyticsPinFormat, pinterestV5AnalyticsPinsSortBy, pinterestV5AnalyticsVideoPinsSortBy} from './pinterestv5.config';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {BadRequestError} from '../../utils/errors/errors';
 
 export type PinterestV5AnalyticsType =
   | 'analytics'
@@ -187,7 +187,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
               date: datum.date,
               [breakdown]: k,
               ...datum.metrics
-            }
+            };
           });
         }).reduce((a: any[], b: any[]) => a.concat(b), []);
 
@@ -229,7 +229,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
             pin_id: datum.pin_id,
             ...datum.metrics,
             ...pinDimensionsRes
-          }
+          };
         }));
 
         return new DataResponse(report);

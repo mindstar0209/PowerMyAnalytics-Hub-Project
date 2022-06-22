@@ -1,6 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {PinterestV5AnalyticsType} from "./pinterestv5_analytics.connector";
+import {PinterestV5AnalyticsType} from './pinterestv5_analytics.connector';
 
 export interface PinterestV5AuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;

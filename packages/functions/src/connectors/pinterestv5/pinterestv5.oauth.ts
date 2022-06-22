@@ -4,7 +4,7 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {pinterestV5AuthenticationConfig, PinterestV5AuthenticationConfig} from './pinterestv5.config';
-import {PinterestV5SubAccount} from "./pinterestv5_analytics.connector";
+import {PinterestV5SubAccount} from './pinterestv5_analytics.connector';
 
 export interface PinterestV5Account extends ProviderAccountDocument {
   adAccounts?: PinterestV5SubAccount[];

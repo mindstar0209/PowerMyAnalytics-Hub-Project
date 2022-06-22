@@ -238,10 +238,10 @@
           </td>
         </ng-container>
 
-        <ng-container matColumnDef="isPersonallyIdentifiable">
+        <ng-container matColumnDef="isPII">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.isPii') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <mat-checkbox (change)="change(imp, 'isPersonallyIdentifiable', $event.checked)" [checked]="imp.isPersonallyIdentifiable"></mat-checkbox>
+            <mat-checkbox (change)="change(imp, 'isPII', $event.checked)" [checked]="imp.isPII"></mat-checkbox>
           </td>
         </ng-container>
 

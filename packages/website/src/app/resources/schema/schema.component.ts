@@ -25,8 +25,8 @@ interface ExtendedSchemaItem extends SchemaItem {
   fieldType: string;
   tablesList: string;
   joinsList: string;
-  isSelected: boolean;
-  isAvailable: boolean;
+  isSelected: boolean; // Selection state
+  isAvailable: boolean; // Selection state
   isCommon: boolean; // Highlight fields common to all tables
   isPII?: boolean; // Identify personally-identifiable fields such as address, telephone, etc
   competitorsInfo?: {
@@ -87,8 +87,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   displayedColumns: string[];
   displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join'];
   displayedColumnsStandardWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join'];
-  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPersonallyIdentifiable', 'faker'];
-  displayedColumnsEditingWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPersonallyIdentifiable', 'faker'];
+  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
+  displayedColumnsEditingWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
   dataSource: MatTableDataSource<ExtendedSchemaItem>;
   data: ExtendedSchemaItem[] = [];
 
@@ -245,7 +245,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
             dependents: this.getDependents(originalItem),
             tablesList: originalItem.tables ? originalItem.tables.map(t => readableName(t)).join(', ') : '',
             joinsList: originalItem.join ? originalItem.join.map(t => readableName(t)).join(', ') : '',
-            isHidden: originalItem.hidden || false,
+            isHidden: schemaInformation?.isHidden || false,
+            isAdvanced: schemaInformation?.isAdvanced || false,
             isSelected: false,
             isAvailable: true,
             isCommon: this.isCommonField(originalItem),
@@ -681,7 +682,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       case 'isAdvanced':
         item.isAdvanced = value;
         break;
-      case 'isPersonallyIdentifiable':
+      case 'isPII':
         item.isPII = value;
         break;
     }

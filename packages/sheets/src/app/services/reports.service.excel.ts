@@ -148,6 +148,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
   async refreshReportsList() {
     this.reportList = await this.getReportsList();
+    this.sortReportList();
   }
 
   getDateFromExcel(excelDateValue) {

@@ -370,6 +370,28 @@
         <mat-icon class="color-blue">alarm</mat-icon>
       </button>
 
+      <!-- Sort list -->
+      <div class="layout_spacer_small"></div>
+      <button mat-raised-button color="secondary"
+              matTooltip="Sort reports" matTooltipPosition="left">
+        <mat-icon [matMenuTriggerFor]="menuCommandsSort" class="color-blue cursor-pointer">sort_by_alpha</mat-icon>
+
+        <mat-menu #menuCommandsSort="matMenu">
+          <button mat-menu-item (click)="sortReportList('report')">
+            <mat-icon *ngIf="reportsService.reportListSort == 'report'">check</mat-icon>
+            <span [class.report-sort-margin]="reportsService.reportListSort !== 'report'">Name</span>
+          </button>
+          <button mat-menu-item (click)="sortReportList('sheet')">
+            <mat-icon *ngIf="reportsService.reportListSort == 'sheet'">check</mat-icon>
+            <span [class.report-sort-margin]="reportsService.reportListSort !== 'sheet'">Sheet</span>
+          </button>
+          <button mat-menu-item (click)="sortReportList('connector')">
+            <mat-icon *ngIf="reportsService.reportListSort == 'connector'">check</mat-icon>
+            <span [class.report-sort-margin]="reportsService.reportListSort !== 'connector'">Connector</span>
+          </button>
+        </mat-menu>
+      </button>
+
       <div class="layout_spacer"></div>
     </div>
   </div>

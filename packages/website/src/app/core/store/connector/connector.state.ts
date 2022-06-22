@@ -26,11 +26,13 @@ export interface SchemaInfo {
     [key: string]: {
       label: string;
       description: string;
+      isHidden?: boolean;
+      isAdvanced?: boolean;
+      isPII?: boolean; // Personally identifiable information
       faker?: FakerType;
       competitors?: {
         [key: string]: CompetitorInfo;
-      },
-      isPersonallyIdentifiable: boolean;
+      }
     }
   };
 }

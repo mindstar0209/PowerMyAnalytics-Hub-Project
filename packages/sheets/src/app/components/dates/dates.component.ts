@@ -80,7 +80,9 @@ export class DatesComponent {
             this.xPeriodsAgoName = 'weeks';
           } else if (rangeName.indexOf('months') > -1) {
             this.xPeriodsAgoName = 'months';
-          }
+          } else if (rangeName.indexOf('years') > -1) {
+            this.xPeriodsAgoName = 'years';
+          } 
         }
 
         this.predefinedRangeName = rangeName;
@@ -141,6 +143,10 @@ export class DatesComponent {
     } else if (this.predefinedRange.title === 'X months ago') {
       this.setXPeriodsAgo('months');
       this.xPeriodsAgoName = 'months';
+      this.isXPeriodsAgo = true;
+    } else if (this.predefinedRange.title === 'This month to date (X years ago)') {
+      this.setXPeriodsAgo('years');
+      this.xPeriodsAgoName = 'years';
       this.isXPeriodsAgo = true;
     } else if (this.predefinedRange.title !== 'Custom') {
       this.startDate = new Date(this.predefinedRange.startDate);
@@ -243,6 +249,10 @@ export class DatesComponent {
 
       case 'months':
         range = this.datesService.getXMonthsAgo(periods);
+        break;
+      
+      case 'years':
+        range = this.datesService.getXYearsAgo(periods);
         break;
     }
 

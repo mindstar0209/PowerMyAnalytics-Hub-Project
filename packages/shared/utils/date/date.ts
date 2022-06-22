@@ -105,7 +105,8 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
   const prevMonday = new Date();
   prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
 
-  if (predefinedRangeName.indexOf(':') > -1) { // 'Last X days:45'
+  if (predefinedRangeName.indexOf(':') > -1) {
+    // Dynamic date ranges, e.g. 'Last X days:45' or 'X months ago:2'
     const parts = predefinedRangeName.split(':');
     const rangeName = parts[0];
     const periods = Number(parts[1]);
@@ -129,8 +130,53 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
         end.setDate(prevMonday.getDate() - 1);
         break;
 
+      case 'Last X weeks, excluding current (Sun-Sat)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - (8 + 7 * (periods-1)));
+        end.setDate(prevMonday.getDate() - (8 + 7 * (1 - 2)) - 1);
+        break;
+        
+      case 'Last X weeks, excluding current (Mon-Sun)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - (7 + 7 * (periods-1)));
+        end.setDate(prevMonday.getDate() - (7 + 7 * (1 - 2)) - 1);
+        break;
+
       case 'Last X months':
         start.setMonth(start.getMonth() - periods + 1, 1);
+        break;
+
+      case 'Last X months, excluding current':
+        start.setMonth(start.getMonth() - periods + 1, 1);
+        end.setDate(0);
+        break;
+
+      case 'X months ago':
+        start.setMonth(start.getMonth() - periods, 1);
+        end.setMonth(end.getMonth() - periods + 1, 1);
+        end.setDate(0);
+        break;
+
+      case 'X weeks ago (Sun-Sat)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - (8 + 7 * (periods - 1)));
+        end.setDate(prevMonday.getDate() - (8 + 7 * (periods - 2)) - 1);
+        break;
+
+      case 'X weeks ago (Mon-Sun)':
+        start = new Date(prevMonday.getTime());
+        end = new Date(prevMonday.getTime());
+        start.setDate(prevMonday.getDate() - (7 + 7 * (periods - 1)));
+        end.setDate(prevMonday.getDate() - (7 + 7 * (periods - 2)) - 1);
+        break;
+
+      case 'This month to date (X years ago)':
+        start.setDate(1);
+        start.setFullYear(start.getFullYear() - periods);
+        end.setFullYear(end.getFullYear() - periods);
         break;
     }
   } else {
@@ -224,7 +270,7 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
   // Handle option 'Include Today'
   let isIncludeTodayRelevant = true;
 
-  if (['Custom', 'Today', 'Last month', 'This month to date'].indexOf(predefinedRangeName) !== -1 ||
+  if (['Custom', 'Today', 'Last month', 'This month to date', 'This month to date (X years ago)'].indexOf(predefinedRangeName) !== -1 ||
     predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1  ||
     predefinedRangeName.toLowerCase().indexOf('this week') !== -1  || // Weeks is complicated
     predefinedRangeName.toLowerCase().indexOf('last week') !== -1  || // Weeks is complicated
@@ -241,6 +287,7 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
     // Also adjust start date unless the start date should be fixed
     if (predefinedRangeName !== 'Custom start to date' &&
       predefinedRangeName !== 'This month to date' &&
+      predefinedRangeName !== 'This month to date (X years ago)' &&
       predefinedRangeName !== 'This year to date' &&
       predefinedRangeName !== 'Last 13 months' &&
       predefinedRangeName.indexOf('Last X months') === -1) {

@@ -56,7 +56,7 @@ export class EmailsService {
 
         fieldsSubstituted
           .filter(field => emailData[field])
-          .forEach(field => emailData[field] = emailData[field].replaceAll(substitution, emailSubstitutions[substitution]));
+          .forEach(field => emailData[field] = this.replaceAllOccurances(emailData[field], substitution, emailSubstitutions[substitution]));
       });
 
       // Set Mandrill template variables
@@ -82,6 +82,10 @@ export class EmailsService {
     } else {
       return '';
     }
+  }
+
+  replaceAllOccurances(s: string, find: string, replace: string) {
+    return s.replace(new RegExp(this.escapeRegExp(find), 'g'), replace);
   }
 
   escapeRegExp(s: string) {

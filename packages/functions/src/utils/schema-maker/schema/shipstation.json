@@ -112,7 +112,7 @@
     ],
     "label": "Age of Order (Hour)",
     "description": "The age of the order",
-    "formula": "DATETIME_DIFF(CURRENT_DATE(), Create Date, HOUR)",
+    "formula": "DATETIME_DIFF(CURRENT_DATE(), createDate, HOUR)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

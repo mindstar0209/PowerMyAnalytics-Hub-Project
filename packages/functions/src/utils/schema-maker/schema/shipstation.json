@@ -108,7 +108,7 @@
   {
     "name": "order_age",
     "tables": [
-      "orders"
+      "orders_dimensions"
     ],
     "label": "Age of Order (Hour)",
     "description": "The age of the order",

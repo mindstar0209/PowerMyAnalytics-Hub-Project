@@ -1,0 +1,262 @@
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DataResponse} from '../base/data-response/data-response';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {Token} from 'simple-oauth2';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {accountsService} from '../../services';
+import {PinterestV5Account, PinterestV5OAuthProvider} from "./pinterestv5.oauth";
+import {toShortISO} from "../../../../shared/utils/date/date";
+import {pinterestV5AnalyticDefaultSortBy, pinterestV5AnalyticsBreakdowns, pinterestV5AnalyticsClaimedContent, pinterestV5AnalyticsDevice, pinterestV5AnalyticsMetrics, pinterestV5AnalyticsPinFormat, pinterestV5AnalyticsPinsSortBy, pinterestV5AnalyticsVideoPinsSortBy} from "./pinterestv5.config";
+import {subsetFields} from "../../utils/subset-fields/subset-fields";
+import {BadRequestError} from "../../utils/errors/errors";
+
+export type PinterestV5AnalyticsType =
+  | 'analytics'
+  | 'analytics_top_pins'
+  | 'analytics_top_video_pins';
+
+export interface PinterestV5AnalyticsReportDataConfig extends ReportDataConfig {
+  type: PinterestV5AnalyticsType;
+  account_id: string;
+  pins_sort_by?: string;
+  video_pins_sort_by?: string;
+  pin_format?: string;
+  from_claimed_content?: string;
+  app_types?: string;
+  page?: any;
+}
+
+export interface PinterestV5SubAccount {
+  id: string;
+  name: string;
+  currency: string;
+}
+
+export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Account, PinterestV5OAuthProvider, PinterestV5AnalyticsReportDataConfig> {
+  configMainKey = 'account_id';
+
+  dateRangeInvariant = new Set<PinterestV5AnalyticsType>(['analytics_top_pins']);
+  dontFetch = new Set<PinterestV5AnalyticsType>(['analytics_top_pins']);
+
+  tablesPriority = ['analytics', 'analytics_pins'];
+
+  dataStudioConfig = {
+    appsScriptId: '1y2FZkpO5kV_BDxLdtsyYeqipveNTDmpsU1luBJt0m8jHCK7HWweno313',
+    deploymentId: 'AKfycbyXwkZCuW8YOjNrOJaPs1kQ6Xx8j3Baur08VbumE7pcHxt92AkaZZGvAu56z04K2uSi', // TODO
+    templateId: 'ca1907b3-79af-4a81-8e19-ce1ef43a82b6' // TODO
+  };
+
+  reportTypes: PinterestV5AnalyticsType[] = ['analytics', 'analytics_top_pins', 'analytics_top_video_pins'];
+
+  constructor() {
+    super('pinterestv5_analytics', new PinterestV5OAuthProvider());
+    this.init();
+  }
+
+  async accounts(token: Token): Promise<PinterestV5SubAccount[]> {
+    const adAccounts = await this.provider.requestSync('ad_accounts', token, {
+      page_size: 100
+    });
+
+    return adAccounts.map((account: any) => {
+      return {
+        id: account.id,
+        name: account.name,
+        currency: account.currency,
+      };
+    });
+  }
+
+  getConfigName(account: PinterestV5Account, config: any) {
+    const accounts = account.adAccounts || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
+  async accountConfig(account: PinterestV5Account): Promise<ConfigItem[]> {
+    const adAccounts = await this.accounts(account.token);
+
+    await accountsService.update(this.provider.id(account), {adAccounts});
+
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: this.configMainKey,
+        displayName: 'Accounts',
+        helpText: 'Select the account you want to report on',
+        options: adAccounts.map(a => ({
+          label: this.adAccountName(a),
+          value: a.id
+        }))
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'pins_sort_by',
+        displayName: 'Top Pins Sort by',
+        helpText: 'Select top pins report sort metric',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(pinterestV5AnalyticsPinsSortBy).map(([value, label]) => ({label: label, value}))
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'video_pins_sort_by',
+        displayName: 'Top Video Pins Sort by',
+        helpText: 'Select top video pins report sort metric',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(pinterestV5AnalyticsVideoPinsSortBy).map(([value, label]) => ({label: label, value}))
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'pin_format',
+        displayName: 'Pin Format',
+        helpText: 'Select Pin format to report on',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(pinterestV5AnalyticsPinFormat).map(([value, label]) => ({label: label, value}))
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'from_claimed_content',
+        displayName: 'Source',
+        helpText: 'See activity for Pins created and saved by you, plus activity for Pins created and saved by others from your claimed accounts',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(pinterestV5AnalyticsClaimedContent).map(([value, label]) => ({label: label, value}))
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'app_types',
+        displayName: 'Device',
+        helpText: 'See stats for the different devices your Pinterest traffic is coming from',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(pinterestV5AnalyticsDevice).map(([value, label]) => ({label: label, value}))
+      },
+    ];
+  }
+
+  async reportData(account: PinterestV5Account, dateRange: DateRange, config: PinterestV5AnalyticsReportDataConfig) {
+    let req: DataResponse, res: any[] | any, report: any[];
+
+    let metrics: string[] = pinterestV5AnalyticsMetrics[config.type] || [];
+
+    switch (config.type) {
+      case 'analytics':
+        let configBreakdowns: string[] = [];
+        if (config.fields) {
+          metrics = subsetFields(metrics, config.fields);
+          configBreakdowns = subsetFields(pinterestV5AnalyticsBreakdowns, config.fields);
+        }
+
+        let breakdown = 'NO_SPLIT';
+        if (configBreakdowns.length) {
+          if (configBreakdowns.length === 1) {
+            breakdown = configBreakdowns[0];
+          } else {
+            throw new BadRequestError(`Only one breakdown could be requested (${configBreakdowns.join(',')})`);
+          }
+        }
+
+        req = await this.provider.request('user_account/analytics', account.token, {
+          start_date: toShortISO(dateRange.start),
+          end_date: toShortISO(dateRange.end),
+          ad_account_id: config.account_id,
+          pin_format: config.pin_format || 'ALL',
+          from_claimed_content: config.from_claimed_content || 'BOTH',
+          app_types: config.app_types || 'ALL',
+          metric_types: metrics,
+          split_field: breakdown,
+        });
+        res = req.data;
+
+        report = Object.entries(res).map(([k, v]: [string, any]) => {
+          return v.daily_metrics.map((datum: any) => {
+            return {
+              date: datum.date,
+              [breakdown]: k,
+              ...datum.metrics
+            }
+          });
+        }).reduce((a: any[], b: any[]) => a.concat(b), []);
+
+        return new DataResponse(report);
+      case 'analytics_top_pins':
+      case 'analytics_top_video_pins':
+        const path = config.type.split('analytics_')[1];
+
+        req = await this.provider.request(`user_account/analytics/${path}`, account.token, {
+          start_date: toShortISO(dateRange.start),
+          end_date: toShortISO(dateRange.end),
+          ad_account_id: config.account_id,
+          sort_by: (config.type === 'analytics_top_pins' ? config.pins_sort_by : config.video_pins_sort_by) || pinterestV5AnalyticDefaultSortBy[config.type],
+          pin_format: config.pin_format || 'ALL',
+          from_claimed_content: config.from_claimed_content || 'BOTH',
+          app_types: config.app_types || 'ALL',
+          metric_types: subsetFields(metrics, config.fields),
+          num_of_pins: 50,
+          // created_in_last_n_days: 30, may support in future (UI have checkbox only for 30 days)
+        });
+        res = req.data;
+
+        report = await Promise.all((res.pins || []).map(async (datum: any) => {
+          // TODO asking support how to fetch pin dimensions for pins that the account do not own "Other Pins"
+          let pinDimensionsRes: any = {};
+          try {
+            const pinDimensionsReq = await this.provider.request(`pins/${datum.pin_id}`, account.token, {
+              ad_account_id: config.account_id,
+            });
+            pinDimensionsRes = pinDimensionsReq.data;
+            pinDimensionsRes.media = pinDimensionsRes.media.images['600x'].url;
+          } catch (e) {
+            if (e.message !== '50: Pin not found.') {
+              throw e;
+            }
+          }
+
+          return {
+            pin_id: datum.pin_id,
+            ...datum.metrics,
+            ...pinDimensionsRes
+          }
+        }));
+
+        return new DataResponse(report);
+      default:
+        throw new Error('Must supply type');
+    }
+  }
+
+  queries(account: PinterestV5Account) {
+    const adAccounts = account.adAccounts || [];
+
+    const configs = adAccounts.map(a => ({
+      account_id: a.id,
+      ins_sort_by: '',
+      video_pins_sort_by: '',
+      pin_format: '',
+      from_claimed_content: '',
+      app_types: '',
+    }));
+
+    const tasks: Dictionary<Omit<PinterestV5AnalyticsReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
+  }
+
+  private adAccountName(adAccount: PinterestV5SubAccount) {
+    return adAccount.name;
+  }
+}

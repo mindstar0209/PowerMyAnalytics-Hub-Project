@@ -27,17 +27,17 @@ export const pinterestV5AnalyticsMetrics: TypedDictionary<PinterestV5AnalyticsTy
   analytics_top_video_pins: ['IMPRESSION', 'OUTBOUND_CLICK', 'SAVE', 'VIDEO_MRC_VIEW', 'VIDEO_AVG_WATCH_TIME', 'VIDEO_V50_WATCH_TIME', 'QUARTILE_95_PERCENT_VIEW', 'VIDEO_10S_VIEW', 'VIDEO_START'],
 };
 
+export const pinterestV5AnalyticsClaimedContent: Dictionary<string> = { // from_claimed_content
+  '': 'All (Default)', // BOTH
+  'CLAIMED': 'Your Pins',
+  'OTHER': 'Other Pins',
+};
+
 export const pinterestV5AnalyticsPinFormat: Dictionary<string> = { // pin_format
   '': 'All Pins (Default)', // ALL
   'REGULAR': 'Standard Pins',
   'PRODUCT': 'Product Pins',
   'VIDEO': 'Video Pins',
-};
-
-export const pinterestV5AnalyticsClaimedContent: Dictionary<string> = { // from_claimed_content
-  '': 'All (Default)', // BOTH
-  'CLAIMED': 'Your Pins',
-  'OTHER': 'Other Pins',
 };
 
 export const pinterestV5AnalyticsDevice: Dictionary<string> = { // app_types

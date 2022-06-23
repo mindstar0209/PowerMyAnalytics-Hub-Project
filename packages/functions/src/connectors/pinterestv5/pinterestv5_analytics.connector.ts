@@ -21,8 +21,8 @@ export interface PinterestV5AnalyticsReportDataConfig extends ReportDataConfig {
   account_id: string;
   pins_sort_by?: string;
   video_pins_sort_by?: string;
-  pin_format?: string;
   from_claimed_content?: string;
+  pin_format?: string;
   app_types?: string;
   page?: any;
 }
@@ -116,6 +116,16 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
       },
       {
         type: 'SELECT_SINGLE',
+        name: 'from_claimed_content',
+        displayName: 'Claimed account',
+        helpText: 'See stats for Pins linked to your claimed accounts like websites, Etsy, Instagram or Youtube. The Other Pins category includes Pins you’ve published or saved that don’t link to any of your claimed accounts',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(pinterestV5AnalyticsClaimedContent).map(([value, label]) => ({label: label, value}))
+      },
+      {
+        type: 'SELECT_SINGLE',
         name: 'pin_format',
         displayName: 'Pin Format',
         helpText: 'Select Pin format to report on',
@@ -123,16 +133,6 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
           ga: false
         },
         options: Object.entries(pinterestV5AnalyticsPinFormat).map(([value, label]) => ({label: label, value}))
-      },
-      {
-        type: 'SELECT_SINGLE',
-        name: 'from_claimed_content',
-        displayName: 'Source',
-        helpText: 'See activity for Pins created and saved by you, plus activity for Pins created and saved by others from your claimed accounts',
-        integrations: {
-          ga: false
-        },
-        options: Object.entries(pinterestV5AnalyticsClaimedContent).map(([value, label]) => ({label: label, value}))
       },
       {
         type: 'SELECT_SINGLE',
@@ -173,8 +173,8 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
           start_date: toShortISO(dateRange.start),
           end_date: toShortISO(dateRange.end),
           ad_account_id: config.account_id,
-          pin_format: config.pin_format || 'ALL',
           from_claimed_content: config.from_claimed_content || 'BOTH',
+          pin_format: config.pin_format || 'ALL',
           app_types: config.app_types || 'ALL',
           metric_types: metrics,
           split_field: breakdown,
@@ -201,8 +201,8 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
           end_date: toShortISO(dateRange.end),
           ad_account_id: config.account_id,
           sort_by: (config.type === 'analytics_top_pins' ? config.pins_sort_by : config.video_pins_sort_by) || pinterestV5AnalyticDefaultSortBy[config.type],
-          pin_format: config.pin_format || 'ALL',
           from_claimed_content: config.from_claimed_content || 'BOTH',
+          pin_format: config.pin_format || 'ALL',
           app_types: config.app_types || 'ALL',
           metric_types: subsetFields(metrics, config.fields),
           num_of_pins: 50,
@@ -223,6 +223,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
             if (e.message !== '50: Pin not found.') {
               throw e;
             }
+            pinDimensionsRes.title = 'Pin dimensions are not available because the pin is not owned by the account, please use Pin Id';
           }
 
           return {
@@ -245,8 +246,8 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
       account_id: a.id,
       ins_sort_by: '',
       video_pins_sort_by: '',
-      pin_format: '',
       from_claimed_content: '',
+      pin_format: '',
       app_types: '',
     }));
 

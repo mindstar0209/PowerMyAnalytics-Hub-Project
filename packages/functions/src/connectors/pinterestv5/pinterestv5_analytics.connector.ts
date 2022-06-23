@@ -225,6 +225,8 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
             });
             pinDimensionsRes = pinDimensionsReq.data;
             pinDimensionsRes.media = pinDimensionsRes.media.images['600x'].url;
+
+            delete pinDimensionsRes.id;
           } catch (e) {
             if (e.message !== '50: Pin not found.') {
               throw e;

@@ -22,7 +22,7 @@ export interface PinterestV5AnalyticsReportDataConfig extends ReportDataConfig {
   pins_sort_by?: string;
   video_pins_sort_by?: string;
   from_claimed_content?: string;
-  pin_format?: string;
+  pin_format_type?: string; // couldn't by named pin_format because it also a live breakdown
   app_types?: string;
   page?: any;
 }
@@ -132,7 +132,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
       },
       {
         type: 'SELECT_SINGLE',
-        name: 'pin_format',
+        name: 'pin_format_type',
         displayName: 'Pin Format',
         helpText: 'Select Pin format to report on',
         integrations: {
@@ -180,7 +180,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
           end_date: toShortISO(dateRange.end),
           ad_account_id: config.account_id,
           from_claimed_content: config.from_claimed_content || 'BOTH',
-          pin_format: config.pin_format || 'ALL',
+          pin_format: config.pin_format_type || 'ALL',
           app_types: config.app_types || 'ALL',
           metric_types: metrics,
           split_field: breakdown,
@@ -208,7 +208,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
           ad_account_id: config.account_id,
           sort_by: (config.type === 'analytics_top_pins' ? config.pins_sort_by : config.video_pins_sort_by) || pinterestV5AnalyticDefaultSortBy[config.type],
           from_claimed_content: config.from_claimed_content || 'BOTH',
-          pin_format: config.pin_format || 'ALL',
+          pin_format: config.pin_format_type || 'ALL',
           app_types: config.app_types || 'ALL',
           metric_types: subsetFields(metrics, config.fields),
           num_of_pins: 50,
@@ -252,10 +252,10 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
 
     const configs = adAccounts.map(a => ({
       account_id: a.id,
-      ins_sort_by: '',
+      pins_sort_by: '',
       video_pins_sort_by: '',
       from_claimed_content: '',
-      pin_format: '',
+      pin_format_type: '',
       app_types: '',
     }));
 

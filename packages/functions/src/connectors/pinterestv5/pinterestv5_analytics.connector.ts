@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Token} from 'simple-oauth2';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {PinterestV5Account, PinterestV5OAuthProvider} from './pinterestv5.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
@@ -36,14 +36,20 @@ export interface PinterestV5SubAccount {
 export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Account, PinterestV5OAuthProvider, PinterestV5AnalyticsReportDataConfig> {
   configMainKey = 'account_id';
 
-  dateRangeInvariant = new Set<PinterestV5AnalyticsType>(['analytics_top_pins']);
-  dontFetch = new Set<PinterestV5AnalyticsType>(['analytics_top_pins']);
+  dateRangeInvariant = new Set<PinterestV5AnalyticsType>(['analytics_top_pins', 'analytics_top_video_pins']);
+  dontFetch = new Set<PinterestV5AnalyticsType>(['analytics_top_pins', 'analytics_top_video_pins']);
+
+  dateRangeSensitive: TypedDictionary<PinterestV5AnalyticsType, number> = {
+    analytics: Infinity,
+    analytics_top_pins: Infinity,
+    analytics_top_video_pins: Infinity
+  };
 
   tablesPriority = ['analytics', 'analytics_pins'];
 
   dataStudioConfig = {
     appsScriptId: '1y2FZkpO5kV_BDxLdtsyYeqipveNTDmpsU1luBJt0m8jHCK7HWweno313',
-    deploymentId: 'AKfycbyXwkZCuW8YOjNrOJaPs1kQ6Xx8j3Baur08VbumE7pcHxt92AkaZZGvAu56z04K2uSi', // TODO
+    deploymentId: 'AKfycbw9BnbjTAJ1JvxXLfJxirBV5MovjRde6lhxXX4EpQi65edKUr5p-vPO9cj2wUVmGAHK',
     templateId: 'ca1907b3-79af-4a81-8e19-ce1ef43a82b6' // TODO
   };
 

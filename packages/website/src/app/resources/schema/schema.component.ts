@@ -265,15 +265,18 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         for (const field of this.data) {
           for (const table of field.tables) {
             // Add or update table info
-            const tableInfo = this.tables.find(t => t.value === table);
+            let tableInfo = this.tables.find(t => t.value === table);
 
             if (!tableInfo) {
-              this.tables.push({
+              tableInfo = {
                 value: table,
                 label: readableName(table),
                 fieldCount: 0
-              });
-            } else if (!field.isHidden && !field.isAdvanced) {
+              };
+              this.tables.push(tableInfo);
+            }
+
+            if (!field.isHidden) {
               tableInfo.fieldCount++;
             }
           }
@@ -433,7 +436,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
     // Filter advanced and hidden fields for non-admins
     if (!this.isAdmin) {
-      data = this.data.filter(d => !d.isAdvanced && !d.isHidden);
+      data = this.data.filter(d => !d.isHidden);
     }
 
     this.fieldsCountTotal = data.length;
@@ -571,7 +574,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     // Update available fields
     this.data.forEach(f => {
       // Check each field that is not already selected
-      if (f.isSelected || (!this.isEditing && (f.isAdvanced || f.isHidden))) {
+      if (f.isSelected || (!this.isEditing && f.isHidden)) {
         return;
       }
 

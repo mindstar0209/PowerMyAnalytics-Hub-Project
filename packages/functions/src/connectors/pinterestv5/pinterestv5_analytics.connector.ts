@@ -36,7 +36,6 @@ export interface PinterestV5SubAccount {
 export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Account, PinterestV5OAuthProvider, PinterestV5AnalyticsReportDataConfig> {
   configMainKey = 'account_id';
 
-  dateRangeInvariant = new Set<PinterestV5AnalyticsType>(['analytics_top_pins', 'analytics_top_video_pins']);
   dontFetch = new Set<PinterestV5AnalyticsType>(['analytics_top_pins', 'analytics_top_video_pins']);
 
   dateRangeSensitive: TypedDictionary<PinterestV5AnalyticsType, number> = {

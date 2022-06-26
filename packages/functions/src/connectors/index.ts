@@ -101,8 +101,6 @@ import {BigCommerceOAuthProvider} from './bigcommerce/bigcommerce.oauth';
 import {BigCommerceConnector} from './bigcommerce/bigcommerce.connector';
 import {ShipStationOAuthProvider} from './shipstation/shipstation.oauth';
 import {ShipStationConnector} from './shipstation/shipstation.connector';
-import {TwitterAdsOAuthProvider} from './twitterads/twitterads.oauth';
-import {TwitterAdsConnector} from './twitterads/twitterads.connector';
 import {PinterestV5OAuthProvider} from './pinterestv5/pinterestv5.oauth';
 import {PinterestV5AnalyticsConnector} from './pinterestv5/pinterestv5_analytics.connector';
 
@@ -111,7 +109,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new GoogleOAuthProvider(),
   new LinkedInOAuthProvider(),
   new TwitterOAuthProvider(),
-  new TwitterAdsOAuthProvider(),
+  // new TwitterAdsOAuthProvider(),
   new ShopifyOAuthProvider(),
   new HubSpotOAuthProvider(),
   new MailChimpOAuthProvider(),
@@ -163,7 +161,7 @@ export const ConnectorsList: DataConnector[] = [
   new AdRollConnector(),
   new MailChimpConnector(),
   new TwitterConnector(),
-  new TwitterAdsConnector(),
+  // new TwitterAdsConnector(),
   new HubSpotConnector(),
   new CriteoConnector(),
   new PinterestLifetimeConnector(),

@@ -18,6 +18,7 @@ import {ResetLogs, StreamLogs} from '@core/store/logs/logs.actions';
 import {LogsStateModel} from '@core/store/logs/logs.state';
 import {UsageHistoryDialogComponent} from '@shared/components/usage-history-dialog/usage-history-dialog.component';
 import {GetBackfillHistory} from '@core/store/connectors/connectors.actions';
+import {connectorsNotBackfillable} from '@pma/shared/utils/connectors/connectors';
 
 @Component({
   selector: 'app-account-detail',
@@ -191,4 +192,12 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     // Open Dialog
     this.dialog.open(UsageHistoryDialogComponent, {panelClass: ['main-dialog', 'usage-history-dialog']});
   }
+
+  canBackfillAccount(usage: ConnectorUsage): boolean {
+    if (connectorsNotBackfillable.includes(usage.connector)) {
+      return false;
+    }
+    return true;
+  }
+
 }

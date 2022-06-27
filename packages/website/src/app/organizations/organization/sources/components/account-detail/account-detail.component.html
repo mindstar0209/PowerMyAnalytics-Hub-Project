@@ -57,8 +57,14 @@
 
     <!-- Usage actions -->
     <div class="usage-actions">
-      <!-- Backfill account, when account token is valid -->
-      <div *ngIf="connectorUsage.account.isTokenValid !== false">
+      <!-- Backfill account is not applicable -->
+      <div *ngIf="!canBackfillAccount(connectorUsage)" class="flex-row-start flex-row-align-center note-margin">
+        <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+        <span>{{t('actions.backfillNotApplicable')}}</span>
+      </div>
+      
+      <!-- Backfill account, when applicable and account token is valid -->
+      <div *ngIf="canBackfillAccount(connectorUsage) && connectorUsage.account.isTokenValid !== false">
 
         <!-- Provide backfill target options when this is not the connection Main Account -->
         <mat-radio-group *ngIf="!isMainAccount" [(ngModel)]="backfillTarget">

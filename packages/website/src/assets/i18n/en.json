@@ -328,6 +328,7 @@
   "organizations.organization.accountDetail.successfullyBlocked": "Connection blocked",
   "organizations.organization.accountDetail.successfullyUnBlocked": "Connection unblocked",
   "organizations.organization.accountDetail.actions.backfillConnection": "Backfill connection data",
+  "organizations.organization.accountDetail.actions.backfillNotApplicable": "Backfilling connection data is not necessary",
   "organizations.organization.accountDetail.actions.backfillHistory": "History",
   "organizations.organization.accountDetail.actions.backfillHistoryTooltip": "Data History",
   "organizations.organization.accountDetail.actions.remove": "Remove connection",

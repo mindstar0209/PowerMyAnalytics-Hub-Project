@@ -1,8 +1,11 @@
 
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-// Google connectors avaialble in the hub
+// Google connectors available in the hub
 export const connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_analytics4', 'google_searchconsole', 'google_youtube'];
+
+// Connectors which should not be backfilled
+export const connectorsNotBackfillable = ['google_analytics', 'google_analytics4', 'sql'];
 
 // Supermetrics schema
 const connectorsSupermetricUrl = 'https://api.supermetrics.com/docs/data_source/fields?data_source_id=';

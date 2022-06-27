@@ -274,6 +274,7 @@ export function getDateRange(predefinedRangeName: string, startCustom: Date, isI
     predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1  ||
     predefinedRangeName.toLowerCase().indexOf('this week') !== -1  || // Weeks is complicated
     predefinedRangeName.toLowerCase().indexOf('last week') !== -1  || // Weeks is complicated
+
     predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1 || // Weeks is complicated
     predefinedRangeName.toLowerCase().indexOf('ago') !== -1 ||
     predefinedRangeName.toLowerCase().indexOf('excluding') !== -1) {

@@ -7,6 +7,9 @@ import {googleAuthenticationConfig} from './google.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {toShortISO, toShortISOFromUnhyphenated} from '../../../../shared/utils/date/date';
 import {wait} from '../../../../shared/utils/wait/wait';
+import {Parser as JSONParser} from 'json2csv';
+import * as fs from 'fs';
+const os = require('os');
 
 const {BigQuery} = require('@google-cloud/bigquery');
 
@@ -144,37 +147,74 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
   async tableInsertData(projectId: string, datasetId: string, tableId: string, body: any, account: GoogleAccount): Promise<any> {
     const errors = [];
+    console.log('Table insert data:', projectId, datasetId, tableId, body.rows.length);
+
+    // Insert data using streaming or by loading from local file
+    // Streamed data can take up to 90 minutes to become available for copy operations, or as a data source in Data Studio
+    const useStreamingInsert = projectId === 'power-my-analytics' ? false : true;
     
-    if (this.useRestAPI) {
-      console.log('Table insert data:', projectId, datasetId, tableId, body.rows.length);
-      const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/insertAll`, account.token, body, 'POST');
-      // console.log('Table insert data result:', result);
+    if (useStreamingInsert) {
+      if (this.useRestAPI) {
+        const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/insertAll`, account.token, body, 'POST');
+        // console.log('Table insert data result:', result);
 
-      // Handle error when BigQuery erroneously says the table is "not found"
-      if (result.error && result.error.code === 404) {
-        errors.push(result.error.message);
-      }
+        // Handle error when BigQuery erroneously says the table is "not found"
+        if (result.error && result.error.code === 404) {
+          errors.push(result.error.message);
+        }
 
-      if (result.insertErrors && result.insertErrors.length > 0 && result.insertErrors[0].errors.length > 0) {
-        // Log first insert error
-        const error = result.insertErrors[0].errors[0].message;
-        errors.push('Insert error: ' + error);
-        console.log('Insert error:', error, result.insertErrors[0].errors);
+        // Handle row insert errors
+        if (result.insertErrors && result.insertErrors.length > 0 && result.insertErrors[0].errors.length > 0) {
+          // Log first insert error
+          const error = result.insertErrors[0].errors[0].message;
+          errors.push('Insert error: ' + error);
+          console.log('Insert error:', error, result.insertErrors[0].errors);
+        }
+      } else {
+        const bigquery = new BigQuery({
+          projectId: projectId,
+          token: account.token
+        });
+
+        try {
+          await bigquery
+            .dataset(datasetId)
+            .table(tableId)
+            .insert(body.rows.map((r: any) => r.json));
+        } catch (e) {
+          console.error(JSON.stringify(e, null, 2));
+          errors.push('Insert error');
+        }
       }
     } else {
-      const bigquery = new BigQuery({
-        projectId: projectId,
-        token: account.token
-      });
-
+      // Insert table data from local files using the BigQuery client
       try {
-        await bigquery
+        // Write data to local file
+        const tempDirectory = os.tmpdir();
+        const filename =  tempDirectory + '/' + [projectId, datasetId, tableId].join('_') + '.csv';
+        console.log('BigQuery writing file:', filename);
+
+        const dataCsv = body.rows.map((r: any) => r.json);
+        const json2csvParser = new JSONParser({fields: Object.keys(dataCsv[0]), header: false});
+        const csv = json2csvParser.parse(dataCsv);
+        const utf8 = Buffer.from(csv).toString('utf8');
+        fs.writeFileSync(filename, utf8);
+
+        // Load data into table
+        const bigquery = new BigQuery({
+          projectId: projectId,
+          token: account.token
+        });
+
+        const [job] = await bigquery
           .dataset(datasetId)
           .table(tableId)
-          .insert(body.rows.map((r: any) => r.json));
+          .load(filename);
+        
+        console.log('BigQuery ingested file successfully:', filename, job.id);
       } catch (e) {
-        console.error(JSON.stringify(e, null, 2));
-        errors.push('Insert error');
+        console.error(e);
+        errors.push('Table insert error', e.message);
       }
     }
 
@@ -319,7 +359,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const tables: Dictionary<any> = {};
     const dateFields = ['date', 'date_actual'];
 
-    // Ensure dates have a hypenated format for BigQuery
+    // Ensure dates have a hyphenated format for BigQuery
     if (data.length > 0) {
       schema.forEach((field: any) => {
         const dataType = this.getFieldTypeBigQuery(field, data, false);
@@ -339,17 +379,19 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const reportDateFieldFirst = reportDateFields.length > 0 ? reportDateFields[0]: null;
     
     if (reportDateFieldFirst) {
-      // Chunk data by date, appending the date to the table name for BigQuery sharding
+      // Chunk data by date, appending the date to the table name for BigQuery sharding, using suffix of the form '_YYYYMMDD'
       data.forEach((d: any) => {
-        // Use suffix of the form '_YYYYMMDD'
-        const date = toShortISO(d[reportDateFieldFirst]);
-        const tableName = this.cleanReportName(tableNamePrefix) + '_' + this.cleanReportName(report.name) + '_' + date.replace(/-/g, '');
+        // Handle null date values
+        if (d[reportDateFieldFirst]) {
+          const date = toShortISO(d[reportDateFieldFirst]);
+          const tableName = this.cleanReportName(tableNamePrefix) + '_' + this.cleanReportName(report.name) + '_' + date.replace(/-/g, '');
 
-        if (!(tableName in tables)) { 
-          tables[tableName] = [];
+          if (!(tableName in tables)) { 
+            tables[tableName] = [];
+          }
+          
+          tables[tableName].push(d);
         }
-        
-        tables[tableName].push(d);
       });
     } else {
       // Define a single table without a date in the table name
@@ -476,15 +518,17 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         await this.tableCreate(projectId, datasetId, tableDefinition, account);
       }
 
-      // Insert data into tables after they actually exist, or else BigQuery complains that the table doesn't exist
+      // Insert data into tables
+      // After dropping and re-creating tables, BigQuery may respond that the table doesn't exist for a couple of minutes
       // https://github.com/googleapis/google-cloud-go/issues/975
       // https://cloud.google.com/bigquery/docs/error-messages#metadata-errors-for-streaming-inserts
-      const waitDurationSecondsInitial = 120;
+      const waitDurationSecondsInitial = 60;
       const waitDurationSecondsMax = 240;
       const waitDurationSeconds = 10;
-      console.log('Wait after table creation:', waitDurationSecondsInitial);
-      await wait(waitDurationSecondsInitial * 1000);
 
+      console.log('Tables created, wait before inserting data:', waitDurationSecondsInitial);
+      await wait(waitDurationSecondsInitial * 1000);
+      
       for (const [tableName, tableData] of Object.entries(tablesData)) {
         tableIdFull = projectId + ':' + datasetId + '.' + tableName;
 
@@ -525,7 +569,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           'rows': rowsBigQuery
         };
 
-        // Insert data into table, retrying when BigQuery erroneously says the table is "not found"
+        // Insert data into table, retrying when BigQuery erroneously says the table is "not found" when using streaming inserts
         const retriesMax = 4;
         let retries = 0;
         let waitSeconds = 5;
@@ -537,7 +581,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           if (insertErrors.length === 0) {
             isSuccessfulInsert = true;
           } else {
-            // Retry when BigQuery erroneously says the table is "not found"
+            // Retry when BigQuery erroneously says the table is "not found" when using streaming inserts
             const firstError = insertErrors[0];
 
             if (firstError.indexOf('not found') > 0 && retries < retriesMax) {

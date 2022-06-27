@@ -1047,6 +1047,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
               case 'UNSUPPORTED': // weird. unsupported but with status active.
               case 'SPONSORED_UPDATE_EVENT':
                 break; // no data in the creative
+              case 'SPONSORED_UPDATE_NATIVE_DOCUMENT':
+                // TODO handle this type of ads
+                break;
               default:
                 // 9 types of ads
                 console.log(util.inspect(c, {showHidden: false, depth: null}));

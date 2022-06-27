@@ -112,7 +112,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dontFetch = new Set<GoogleAdsType>(['geo', 'age', 'gender', 'shopping']);
 
-  tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
+  tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search', 'geotargets_country', 'geotargets_region', 'geotargets_city'];
 
   tablesJoin = {
     insights: {

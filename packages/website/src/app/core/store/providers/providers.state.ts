@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {AddAccountUsage, AddProviderCredentialsAccount, UpdateAccountUsageActive, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow, RemoveAccountUsage} from '@store/providers/providers.actions';
+import {AddAccountUsage, AddProviderCredentialsAccount, UpdateAccountUsageActive, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow, RemoveAccountUsage, GetAccountScopes} from '@store/providers/providers.actions';
 import {keyBy} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorProviderModel} from '@pma/shared/types/connector-provider';
@@ -18,13 +18,15 @@ export interface ProvidersStateModel {
   collection: ConnectorProviderModel[];
   entities: Dictionary<ConnectorProviderModel>;
   credentialsFields: ConfigItem[];
+  accountScopes: Dictionary<string>;
 }
 
 const initialState: ProvidersStateModel = {
   isInitialized: false,
   collection: [],
   entities: {},
-  credentialsFields: []
+  credentialsFields: [],
+  accountScopes: null
 };
 
 @Injectable()
@@ -161,5 +163,17 @@ export class ConnectorsProvidersState implements NgxsOnInit {
   @Action(OpenConnectorInDataStudio)
   async openConnectorInDataStudio({}: StateContext<ProvidersStateModel>, {connector}: OpenConnectorInDataStudio) {
     window.open(connector.integrations.dataStudio);
+  }
+
+  @Action(GetAccountScopes)
+  async getAccountScopes({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId}: GetAccountScopes) {
+    patchState({accountScopes: null});
+
+    try {
+      const accountScopes = await this.service.getAccountScopes(organizationId, accountId);
+      patchState({accountScopes});
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
   }
 }

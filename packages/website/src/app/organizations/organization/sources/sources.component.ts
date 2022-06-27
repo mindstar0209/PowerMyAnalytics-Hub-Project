@@ -3,8 +3,8 @@ import {ConnectorUsage, OrganizationAccountUsage, OrganizationModel, Organizatio
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {isEqual, max, uniq} from 'lodash';
+import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap, first} from 'rxjs/operators';
+import {max, uniq} from 'lodash';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
@@ -22,6 +22,9 @@ import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
 import {GetUsageHistoric, SetAccountTimezone} from '@core/store/organizations/organizations.actions';
 import {UserModel} from '@pma/shared/types/user';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
+import {GetAccountScopes} from '@core/store/providers/providers.actions';
+import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 const moment = require('moment-timezone');
 
@@ -91,6 +94,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   timezoneDefault = 'UTC';
   timezoneEditAccountId = '';
   timezoneSelected = '';
+
+  // Account scopes
+  scopesAccountId = '';
 
   // Support
   urlSupportAccounts = 'https://support.powermyanalytics.com/portal/en/kb/articles/why-can-t-i-see-all-of-my-accounts-in-my-hub';
@@ -195,6 +201,24 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
         connectors.forEach(c => {
           this.connectorsProvider[c.type] = c.provider;
+        });
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Account scopes
+    this.providersState$.pipe(
+      filter(state => state && state.isInitialized && Boolean(state.accountScopes)),
+      map(state => state.accountScopes),
+      tap((scopes: Dictionary<string>) => {
+        this.scopesAccountId = '';
+
+        this.dialog.open(PromptDialogComponent, {
+          panelClass: 'info-dialog',
+          data: {
+            title: 'scopes',
+            contentDictionary: this.sortAccountScopes(scopes)
+          }
         });
       }),
       takeUntil(this.ngUnsubscribe)
@@ -501,5 +525,19 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     });
 
     return of(e);
+  }
+
+  getAccountScopes(account: any) {
+    this.scopesAccountId = account.id;
+    this.store.dispatch(new GetAccountScopes(this.organizationId, account.id));
+  }
+
+  sortAccountScopes(scopes: Dictionary<string>): Dictionary<string> {
+    const sorted: Dictionary<string> = {};
+
+    const keysSorted = Object.keys(scopes).sort((a, b) => a.toLowerCase() > b.toLowerCase() ? 1 : -1);
+    keysSorted.forEach(k => sorted[k] = scopes[k]);
+
+    return sorted;
   }
 }

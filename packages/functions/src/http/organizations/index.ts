@@ -22,6 +22,7 @@ app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscrip
 app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoice.bind(subscriptionService));
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
 app.get('/:organizationId/jobs', OrganizationsHandlers.accountJobs, OrganizationsController.accountJobs);
+app.get('/:organizationId/scopes', OrganizationsHandlers.accountScopes, OrganizationsController.accountScopes);
 app.get('/:organizationId/stats', OrganizationsHandlers.organizationStats, OrganizationsController.getOrganizationStats);
 app.get('/:organizationId/integration/:integrationType', OrganizationsHandlers.manageBilling, OrganizationsController.getIntegrationStatus);
 app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subscriptionsController.getTransactions.bind(subscriptionService));
@@ -34,6 +35,7 @@ app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLD
 app.post('/:organizationId/update-usage', OrganizationsHandlers.updateUsage, OrganizationsController.updateUsage);
 app.post('/:organizationId/remove-usage', OrganizationsHandlers.removeUsage, OrganizationsController.removeUsage);
 app.get('/:organizationId/historic-usage/:date', OrganizationsHandlers.historicUsage, OrganizationsController.getHistoricUsage);
+
 
 app.use(errorMiddleware); // Handle errors
 

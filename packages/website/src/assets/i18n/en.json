@@ -62,6 +62,7 @@
 
   "app.dialogs.prompt.titles.error": "Error!",
   "app.dialogs.prompt.titles.information": "Information",
+  "app.dialogs.prompt.titles.scopes": "Authorized Scopes",
   "app.dialogs.prompt.support.link": "Click here for more information",
   "app.dialogs.prompt.actions.ok": "Ok",
   "app.dialogs.confirm.title": "Are you sure?",
@@ -318,6 +319,7 @@
   "organizations.organization.sources.actions.disconnect": "Remove account",
   "organizations.organization.sources.actions.refresh": "The account is disconnected",
   "organizations.organization.sources.actions.refreshClick": "Re-connnect account",
+  "organizations.organization.sources.actions.scopes": "Show authorized scopes",
   "organizations.organization.accountDetail.title": "Account Detail",
   "organizations.organization.accountDetail.data.lastUsed": "Last Used",
   "organizations.organization.accountDetail.data.warehousedMb": "Warehoused MB",

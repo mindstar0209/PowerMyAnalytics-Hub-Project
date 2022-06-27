@@ -196,4 +196,9 @@ export class ConnectorsProvidersService extends BaseService {
         throw new Error('Unknown oAuthType');
     }
   }
+
+  getAccountScopes(organizationId: string, accountId: string): Promise<Dictionary<string>> {
+    const path = `/http-organizations/${organizationId}/scopes?accountId=${accountId}`;
+    return this.http.get<Dictionary<string>>(environment.apiEndpoint + path).pipe(first()).toPromise();
+  }
 }

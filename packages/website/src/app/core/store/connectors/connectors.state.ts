@@ -36,7 +36,7 @@ const initialState: ConnectorsStateModel = {
   entities: {},
   templateStatus: {},
   historicStatuses: [],
-  backfillHistory: null
+  backfillHistory: null,
 };
 
 @Injectable()

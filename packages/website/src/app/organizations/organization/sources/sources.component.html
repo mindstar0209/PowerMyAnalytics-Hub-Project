@@ -218,6 +218,14 @@
                       (click)="removeAccount(account, t('removeAccountConfirm', {name: account.data.displayName})); $event.stopPropagation()">
                 <mat-icon fontSet="material-icons-outlined">logout</mat-icon>
               </button>
+
+              <!-- Show scopes -->
+              <button mat-icon-button 
+                      *ngIf="scopesAccountId == ''" (click)="getAccountScopes(account);"
+                      [matTooltip]="t('actions.scopes')" [matTooltipClass]="'explanation-tooltip'">
+                <mat-icon fontSet="material-icons-outlined">fingerprint</mat-icon>
+              </button>
+              <mat-spinner *ngIf="account.id == scopesAccountId" [diameter]="24" class="progress-inline"></mat-spinner>
             </ng-container>
           </td>
         </ng-container>

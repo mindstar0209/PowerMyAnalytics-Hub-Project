@@ -42,6 +42,12 @@ export class OrganizationsHandlers {
     accountMiddleware
   ];
 
+  static accountScopes = [
+    check('accountId').exists(),
+    organizationMiddleware,
+    accountMiddleware
+  ];
+
   static organizationStats = [
     organizationMiddleware
   ];

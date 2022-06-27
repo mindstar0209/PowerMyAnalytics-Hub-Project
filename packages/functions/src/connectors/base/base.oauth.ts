@@ -170,6 +170,10 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     const account: T = accountSnapshot.data() as T;
     return this.getTokenByData(account);
   }
+  
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<string>> {
+    return {general : 'Currently this provider doesn\'t support specific scopes'};
+  }
 
   async getTokenByData(account: T) {
     ConnectorOAuthProvider.formatExpiresAt(account.token);

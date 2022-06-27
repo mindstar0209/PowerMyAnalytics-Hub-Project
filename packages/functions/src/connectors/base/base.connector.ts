@@ -1057,7 +1057,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return reportTasks.concat(configTasks).concat(coverageTasks);
   }
 
-
   exportConfig(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests

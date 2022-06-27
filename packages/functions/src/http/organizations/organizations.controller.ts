@@ -9,9 +9,10 @@ import {SQLDatabaseService} from '../../services/sql-database/sql-database.servi
 import {accountsService, organizationsService, sql, subscriptionService} from '../../services';
 import {BadRequestError} from '../../utils/errors/errors';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {tasker} from '../../connectors';
+import {tasker, ProvidersList} from '../../connectors';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {GoogleAccount} from '../../connectors/google/google.oauth';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export class OrganizationsController {
 
@@ -282,6 +283,18 @@ export class OrganizationsController {
     const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
 
     res.json(rows);
+  }
+
+  static async accountScopes(req: Request, res: Response) {
+    let scopes: Dictionary<string> = {};
+    const type = req.accountSnapshot.get('type');
+
+    const provider = ProvidersList.find(c => c.type === type);
+    if (provider) {
+      scopes = await provider.getScopes(req.accountSnapshot);
+    }
+
+    res.json(scopes);
   }
 
   static async getOrganizationStats(req: Request, res: Response) {

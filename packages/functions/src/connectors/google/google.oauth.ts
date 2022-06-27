@@ -9,6 +9,7 @@ import {GoogleAnalyticsViews} from './google.analytics.connector';
 import {YouTubeChannel} from './google.youtube.connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {BadRequestError} from '../../utils/errors/errors';
+import {googleOauthScopes} from './google.oauth_scopes';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
@@ -57,5 +58,24 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
       metadata: account,
       dontOverrideTZ: false
     };
+  }
+
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<string>> {
+    // Get scopes for the Google account
+    const scopesDictionary: Dictionary<string> = {};
+
+    const accountScopes = accountSnapshot.get('token.scope');
+    if (accountScopes) {
+      const scopesList = accountScopes.split(' ');
+
+      scopesList.forEach((s: string) => {
+        const key = s.replace('https://www.googleapis.com/auth/', '').replace('https://www.google.com/', '');
+        const value = googleOauthScopes[s] ?? key;
+
+        scopesDictionary[key] = value;
+      });
+    }
+
+    return scopesDictionary;
   }
 }

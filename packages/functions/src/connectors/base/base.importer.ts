@@ -21,7 +21,7 @@ import {LogsService} from '../../services/logs/logs.service';
 import {AdminDocumentReference} from '../../../../shared/types/document-reference';
 import {ExportDocument, ExportStatus} from '../../../../shared/types/exports';
 import {ReportDocument} from '../../../../shared/types/reports';
-import {toShortISO, fromShortISO, getDateRange} from '../../../../shared/utils/date/date';
+import {fromShortISO, getDateRange, toShortString} from '../../../../shared/utils/date/date';
 import * as functions from 'firebase-functions';
 
 export type DataImporterTypes = 'imports';
@@ -193,10 +193,9 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
         if (report.dateRange.dateRangeName !== 'Custom') {
           const startCustom = fromShortISO(report.dateRange.dateStart);
           // TODO: Convert custom start date (in timezone of report creator) to local time
-
           const {start, end} = getDateRange(report.dateRange.dateRangeName, startCustom, report.dateRange.isIncludeToday);
-          report.dateRange.dateStart = toShortISO(start);
-          report.dateRange.dateEnd = toShortISO(end);
+          report.dateRange.dateStart = toShortString(start);
+          report.dateRange.dateEnd = toShortString(end);
           // TODO: Convert locally-generated date range into timezone of report creator
 
           await reportSnapshot.ref.update({dateRange: report.dateRange});

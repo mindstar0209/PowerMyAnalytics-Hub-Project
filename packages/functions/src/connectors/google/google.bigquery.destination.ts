@@ -8,6 +8,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {toShortISO, toShortISOFromUnhyphenated} from '../../../../shared/utils/date/date';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {Parser as JSONParser} from 'json2csv';
+import {accountsService} from '../../services';
 import * as fs from 'fs';
 const os = require('os');
 
@@ -75,13 +76,20 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   }
 
   async tableGet(projectId: string, datasetId: string, tableId: string, account: GoogleAccount): Promise<any> {
+    let isTokenValid = true;
+
     if (this.useRestAPI) {
       // This method can return information about an existing table even though it is not yet available for streaming inserts
       try {
         const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}`, account.token, null);
-        return {'metadata': result, 'exists': true};
+        return {'metadata': result, 'exists': true, isTokenValid};
       } catch(e) {
-        return {'metadata': { error: e.message }, 'exists': false};
+        // Handle expiration of Google account token during export
+        if (e.message.indexOf('Request had invalid authentication credentials') > -1) {
+          isTokenValid = false;
+        }
+
+        return {'metadata': { error: e.message }, 'exists': false, isTokenValid};
       }
     } else {
       const bigquery = new BigQuery({
@@ -92,7 +100,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       const dataset = bigquery.dataset(datasetId);
       const [table] = await dataset.table(tableId).get();
       const [exists] = await table.exists();
-      return {'metadata': table.metadata, 'exists': exists};
+      return {'metadata': table.metadata, 'exists': exists, isTokenValid};
     }
   }
 
@@ -539,13 +547,19 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         console.log('Table insert data begin:', tableIdFull);
 
         while (waitDuration < waitDurationSecondsMax) {
-          // console.log('Table existence check:', projectId, datasetId, tableName);
+          console.log('Table existence check:', projectId, datasetId, tableName, waitDuration);
           const results = await this.tableGet(projectId, datasetId, tableName, account);
-          // console.log('Table exists:', results.exists, waitDuration); // results.metadata
-
+   
           tableExists = results.exists;
           if (tableExists) {
             break;
+          }
+
+          // Refresh access token during export if necessary
+          if (!results.isTokenValid) {
+            console.log('Account token expired during export. Refreshing token for account:', `google-${account.id}`);
+            const accountSnapshot = await accountsService.accountRef(`google-${account.id}`).get();
+            account = await this.provider.getAccount(accountSnapshot);
           }
 
           await wait(waitDurationSeconds * 1000);

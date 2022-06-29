@@ -127,7 +127,7 @@
     ],
     "label": "Shipments Quantity",
     "description": "The number of shipments.",
-    "formula": "COUNT_DISTINCT(shipmentId)",
+    "formula": "COUNT_DISTINCT(shipment_shipmentId)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

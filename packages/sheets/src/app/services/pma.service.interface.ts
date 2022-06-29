@@ -303,6 +303,13 @@ export abstract class PMAService {
           end.setDate(prevMonday.getDate() - (7 + 7 * (periods - 2)) - 1);
           break;
 
+        case 'This month to yesterday (X years ago)':
+          start.setDate(1);
+          end = yesterday;
+          start.setFullYear(start.getFullYear() - periods);
+          end.setFullYear(end.getFullYear() - periods);
+          break;
+
         case 'This month to date (X years ago)':
           start.setDate(1);
           start.setFullYear(start.getFullYear() - periods);
@@ -400,7 +407,8 @@ export abstract class PMAService {
     // Handle option 'Include Today'
     let isIncludeTodayRelevant = true;
 
-    if (['Custom', 'Today', 'Last month', 'This month to date', 'This month to date (X years ago)'].indexOf(predefinedRangeName) !== -1 ||
+    if (['Custom', 'Today', 'Last month'].indexOf(predefinedRangeName) !== -1 ||
+      predefinedRangeName.toLowerCase().indexOf('month to date') !== -1  ||
       predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1 ||
       predefinedRangeName.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
       predefinedRangeName.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
@@ -416,8 +424,6 @@ export abstract class PMAService {
 
       // Also adjust start date unless the start date should be fixed
       if (predefinedRangeName !== 'Custom start to date' &&
-        predefinedRangeName !== 'This month to date' &&
-        predefinedRangeName !== 'This month to date (X years ago)' &&
         predefinedRangeName !== 'This year to date' &&
         predefinedRangeName !== 'Last 13 months' &&
         predefinedRangeName.indexOf('Last X months') === -1) {

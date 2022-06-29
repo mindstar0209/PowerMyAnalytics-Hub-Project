@@ -30,6 +30,7 @@ export class DatesService {
   xWeeksAgoSunSat: PredefinedRange;
   xWeeksAgoSMonSun: PredefinedRange;
   thisMonthToDate: PredefinedRange;
+  thisMonthToYesterdayXYearsAgo: PredefinedRange;
   thisMonthToDateXYearsAgo: PredefinedRange;
   thisMonthToYesterday: PredefinedRange;
   lastMonth: PredefinedRange;
@@ -114,6 +115,10 @@ export class DatesService {
     this.thisMonthToDate = {title: 'This month to date', startDate: new Date(), endDate: new Date()};
     this.thisMonthToDate.startDate.setDate(1);
 
+    this.thisMonthToYesterdayXYearsAgo = {title: 'This month to yesterday (X years ago)', startDate: new Date(), endDate: new Date()};
+    this.thisMonthToYesterdayXYearsAgo.startDate.setDate(1);
+    this.thisMonthToYesterdayXYearsAgo.endDate.setDate(this.thisMonthToYesterdayXYearsAgo.endDate.getDate() - 1);
+
     this.thisMonthToDateXYearsAgo = {title: 'This month to date (X years ago)', startDate: new Date(), endDate: new Date()};
     this.thisMonthToDateXYearsAgo.startDate.setDate(1);
 
@@ -147,7 +152,7 @@ export class DatesService {
       this.today, this.yesterday, this.last7days, this.last28days, this.last30days, this.lastXdays,
       this.thisWeekSunSat, this.thisWeekMonSun, this.lastWeekSunSat, this.lastWeekMonSun,
       this.lastXWeeksSunSat, this.lastXWeeksMonSun, this.lastXWeeksExcludeCurrentSunSat, this.lastXWeeksExcludeCurrentMonSun, this.xWeeksAgoSunSat, this.xWeeksAgoSMonSun,
-      this.thisMonthToYesterday, this.thisMonthToDate, this.thisMonthToDateXYearsAgo,
+      this.thisMonthToYesterday, this.thisMonthToDate, this.thisMonthToYesterdayXYearsAgo, this.thisMonthToDateXYearsAgo,
       this.lastMonth, this.last13months, this.lastXmonths, this.lastXmonthsExcludeCurrent, this.xMonthsAgo,
       this.thisYearToDate,
     ];
@@ -203,7 +208,7 @@ export class DatesService {
     }
   }
 
-  getXMonthsAgo(periods) {
+  getXMonthsAgo(periods: number) {
     this.xMonthsAgo = {title: 'X months ago', startDate: new Date(), endDate: new Date()};
     this.xMonthsAgo.startDate.setMonth(this.xMonthsAgo.startDate.getMonth() - periods, 1);
     this.xMonthsAgo.endDate.setMonth(this.xMonthsAgo.endDate.getMonth() - periods + 1, 1);
@@ -228,11 +233,20 @@ export class DatesService {
     }
   }
 
-  getXYearsAgo(periods) {
-    this.thisMonthToDateXYearsAgo = {title: 'This month to date (X years ago)', startDate: new Date(), endDate: new Date()};
-    this.thisMonthToDateXYearsAgo.startDate.setDate(1);
-    this.thisMonthToDateXYearsAgo.startDate.setFullYear(this.thisMonthToDateXYearsAgo.startDate.getFullYear() - periods);
-    this.thisMonthToDateXYearsAgo.endDate.setFullYear(this.thisMonthToDateXYearsAgo.endDate.getFullYear() - periods);
-    return this.thisMonthToDateXYearsAgo;
+  getXYearsAgo(periods: number, isYesterday: boolean) {
+    if (isYesterday) {
+      this.thisMonthToYesterdayXYearsAgo = {title: 'This month to yesterday (X years ago)', startDate: new Date(), endDate: new Date()};
+      this.thisMonthToYesterdayXYearsAgo.startDate.setDate(1);
+      this.thisMonthToYesterdayXYearsAgo.endDate.setDate(this.thisMonthToYesterdayXYearsAgo.endDate.getDate() - 1);
+      this.thisMonthToYesterdayXYearsAgo.startDate.setFullYear(this.thisMonthToYesterdayXYearsAgo.startDate.getFullYear() - periods);
+      this.thisMonthToYesterdayXYearsAgo.endDate.setFullYear(this.thisMonthToYesterdayXYearsAgo.endDate.getFullYear() - periods);
+      return this.thisMonthToYesterdayXYearsAgo;
+    } else {
+      this.thisMonthToDateXYearsAgo = {title: 'This month to date (X years ago)', startDate: new Date(), endDate: new Date()};
+      this.thisMonthToDateXYearsAgo.startDate.setDate(1);
+      this.thisMonthToDateXYearsAgo.startDate.setFullYear(this.thisMonthToDateXYearsAgo.startDate.getFullYear() - periods);
+      this.thisMonthToDateXYearsAgo.endDate.setFullYear(this.thisMonthToDateXYearsAgo.endDate.getFullYear() - periods);
+      return this.thisMonthToDateXYearsAgo;
+    }
   }
 }

@@ -144,6 +144,10 @@ export class DatesComponent {
       this.setXPeriodsAgo('months');
       this.xPeriodsAgoName = 'months';
       this.isXPeriodsAgo = true;
+    } else if (this.predefinedRange.title === 'This month to yesterday (X years ago)') {
+      this.setXPeriodsAgo('years');
+      this.xPeriodsAgoName = 'years';
+      this.isXPeriodsAgo = true;
     } else if (this.predefinedRange.title === 'This month to date (X years ago)') {
       this.setXPeriodsAgo('years');
       this.xPeriodsAgoName = 'years';
@@ -252,7 +256,8 @@ export class DatesComponent {
         break;
       
       case 'years':
-        range = this.datesService.getXYearsAgo(periods);
+        const isYesterday = this.predefinedRangeName.indexOf('yesterday') > -1;
+        range = this.datesService.getXYearsAgo(periods, isYesterday);
         break;
     }
 

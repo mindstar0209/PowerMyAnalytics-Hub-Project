@@ -6,7 +6,7 @@
       <td *matCellDef="let log" mat-cell>
         <ng-container *ngIf="log.type == 'account.usageUpdated'">
           <ng-container
-            *ngIf="log.params && log.params.usageNames && log.params.usageNames.length > 0">{{ t(log.type, {usageName: log.params.usageNames[0]}) }}</ng-container>
+            *ngIf="log.params && log.params.usageNames && log.params.usageNames.length > 0">{{ t(log.type, {usageName: log.params.usageNames[0] || 'the account'}) }}</ng-container>
         </ng-container>
         <ng-container *ngIf="log.type !== 'account.usageUpdated'">
           {{ t(log.type, log.params)}}

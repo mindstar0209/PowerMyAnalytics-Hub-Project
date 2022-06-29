@@ -67,7 +67,7 @@
     ],
     "label": "Orders Unshipped",
     "description": "The count of orders that have do not been shipped.",
-    "formula": "SUM(num_of_orders - orders_shipped)",
+    "formula": "SUM(new_orders - orders_shipped)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

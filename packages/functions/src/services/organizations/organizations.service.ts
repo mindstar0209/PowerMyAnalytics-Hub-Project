@@ -1,5 +1,10 @@
 import {pick} from 'lodash';
-import {OrganizationBilling, OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection} from '@pma/shared/types/organization';
+import {
+  OrganizationBilling,
+  OrganizationDocument,
+  OrganizationDocumentBilling,
+  OrganizationDocumentConnection,
+} from '@pma/shared/types/organization';
 import {PublicUserData, UserDocument, UserRole} from '@pma/shared/types/user';
 import {admin} from '../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';
@@ -15,19 +20,16 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 
 const periodCodes: ('monthlyCode' | 'yearlyCode')[] = ['monthlyCode', 'yearlyCode'];
 
-
 export class OrganizationsService {
   collection = admin.firestore().collection('organizations');
 
   private notificationsService!: NotificationsService;
   private subscriptionService!: SubscriptionsService;
 
-  init(notificationsService: NotificationsService,
-       subscriptionService: SubscriptionsService) {
+  init(notificationsService: NotificationsService, subscriptionService: SubscriptionsService) {
     this.notificationsService = notificationsService;
     this.subscriptionService = subscriptionService;
   }
-
 
   getPublicData(data: any) {
     return pick(data, ['name', 'billing.status']);
@@ -41,7 +43,7 @@ export class OrganizationsService {
         id: doc.id,
         name: data.name,
         subscriptionId: data.billing.subscriptionId,
-        emails: data.usersData ? data.usersData.map((u: PublicUserData) => u.email) : []
+        emails: data.usersData ? data.usersData.map((u: PublicUserData) => u.email) : [],
       };
     }
 
@@ -68,7 +70,7 @@ export class OrganizationsService {
         addons: {},
         lastBilling: {
           amount: 0,
-          date: new Date()
+          date: new Date(),
         },
         currentBilling: {
           amount: 0,
@@ -76,9 +78,9 @@ export class OrganizationsService {
         },
         nextBilling: {
           amount: oldUser.zoho.data.cost || 0,
-          date: nextBilling
+          date: nextBilling,
         },
-        users: [user.uid]
+        users: [user.uid],
       };
     } else {
       billing = await this.subscriptionService.createForUser(user);
@@ -87,7 +89,7 @@ export class OrganizationsService {
     console.log('Created billing', billing);
     const organization = {
       ...generateOrganizationByUser(user),
-      billing
+      billing,
     };
     const organizationRef = await this.collection.add(organization);
 
@@ -106,23 +108,24 @@ export class OrganizationsService {
   /**
    * Update usage for account, connector and usage key
    */
-  async updateUsage(id: string, accountId: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
+  async updateUsage(
+    id: string,
+    accountId: string,
+    type: string,
+    usageKeys: string[],
+    usageNames: (string | null)[],
+    date: string
+  ): Promise<any> {
     const updateObj: Dictionary<any> = {};
     usageKeys.forEach((k, i) => {
-      updateObj[`connections.${accountId}.usage.${type}.${k}`] = date;
-      const name = usageNames[i];
-      if (name) {
-        updateObj[`connections.${accountId}.usageNames.${type}.${k}`] = name;
-      }
-      // TODO remove the above usage updated on each connection level. Only keep org level
-      updateObj[`usage.${type}.${accountId}.${k}`] = {date, name: (name === undefined) ? null : name, isActive: true};
+      updateObj[`usage.${type}.${accountId}.${k}`] = {date, name: name === undefined ? null : name, isActive: true};
     });
 
     // Log usage changes
     const ref = this.organizationRef(id);
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'organization.usageUpdated', {type, accountId, usageNames, usageKeys, date, isActive: true})
+      LogsService.log(ref, 'organization.usageUpdated', {type, accountId, usageNames, usageKeys, date, isActive: true}),
     ]);
   }
 
@@ -137,8 +140,10 @@ export class OrganizationsService {
     let accountId;
 
     usageData.forEach((data: any) => {
-      updateObj[`connections.${data.accountId}.usage.${data.type}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
-      updateObj[`connections.${data.accountId}.usageNames.${data.type}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
+      updateObj[`connections.${data.accountId}.usage.${data.type}.${data.usageKey}`] =
+        admin.firestore.FieldValue.delete();
+      updateObj[`connections.${data.accountId}.usageNames.${data.type}.${data.usageKey}`] =
+        admin.firestore.FieldValue.delete();
 
       // TODO remove the above usage updated on each connection level. Only keep org level
       updateObj[`usage.${data.type}.${data.accountId}.${data.usageKey}`] = admin.firestore.FieldValue.delete();
@@ -153,7 +158,7 @@ export class OrganizationsService {
     const ref = this.organizationRef(id);
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'organization.usageRemoved', {type, accountId, usageNames, usageKeys})
+      LogsService.log(ref, 'organization.usageRemoved', {type, accountId, usageNames, usageKeys}),
     ]);
   }
 
@@ -179,7 +184,7 @@ export class OrganizationsService {
 
     return snapshot.ref.update({
       usersData: usersData,
-      updatedAt: new Date()
+      updatedAt: new Date(),
     });
   }
 
@@ -190,16 +195,20 @@ export class OrganizationsService {
     const organizationRef = this.organizationRef(organizationId);
     return Promise.all([
       organizationRef.update({
-        ['connections.' + connection.ref.id]: connection
+        ['connections.' + connection.ref.id]: connection,
       }),
       LogsService.log(organizationRef, 'organization.connectionAdded', {
         type: connection.type,
-        data: connection.data
-      })
+        data: connection.data,
+      }),
     ]);
   }
 
-  async updateConnectionTokenValidity(organizationId: string, connectionId: string, isTokenValid: boolean): Promise<any> {
+  async updateConnectionTokenValidity(
+    organizationId: string,
+    connectionId: string,
+    isTokenValid: boolean
+  ): Promise<any> {
     const organizationRef = this.organizationRef(organizationId);
 
     return organizationRef.update({['connections.' + connectionId + '.data.isTokenValid']: isTokenValid});
@@ -215,8 +224,8 @@ export class OrganizationsService {
       LogsService.log(organizationRef, 'organization.connectionRemoved', {
         type: account.type,
         name: account.name,
-        accountId
-      })
+        accountId,
+      }),
     ]);
   }
 
@@ -227,19 +236,20 @@ export class OrganizationsService {
     return this.collection.doc(id);
   }
 
-
   /**
    * TODO docs
    * @param organization FirebaseFirestore.DocumentReference
    * @param user FirebaseFirestore.DocumentReference
    * @param role UserRole
    */
-  async addMember(organization: FirebaseFirestore.DocumentReference,
-                  user: FirebaseFirestore.DocumentReference | string,
-                  role: UserRole) {
-
+  async addMember(
+    organization: FirebaseFirestore.DocumentReference,
+    user: FirebaseFirestore.DocumentReference | string,
+    role: UserRole
+  ) {
     // Get the user data
-    let userData: UserDocument | null = null, uid: string;
+    let userData: UserDocument | null = null,
+      uid: string;
     if (typeof user === 'string') {
       uid = user;
     } else {
@@ -253,8 +263,8 @@ export class OrganizationsService {
       LogsService.log(organization, 'organization.memberAdded', {
         email: userData ? userData.email : null,
         role,
-        uid
-      })
+        uid,
+      }),
     ]);
   }
 
@@ -270,19 +280,15 @@ export class OrganizationsService {
     return Promise.all(notifiers);
   }
 
-
   /**
    * Get organization by subscription ID
    * @param subscriptionId Billing subscription ID
    */
   async getBySubscriptionId(subscriptionId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
-    const query = await this.collection
-      .where('billing.subscriptionId', '==', subscriptionId)
-      .limit(1)
-      .get();
+    const query = await this.collection.where('billing.subscriptionId', '==', subscriptionId).limit(1).get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find organization with subscription Id ' + subscriptionId);
+      throw new NotFoundError("Couldn't find organization with subscription Id " + subscriptionId);
     }
 
     return query.docs[0];
@@ -293,13 +299,10 @@ export class OrganizationsService {
    * @param customerId Billing customer ID
    */
   async getByCustomerId(customerId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
-    const query = await this.collection
-      .where('billing.customerId', '==', customerId)
-      .limit(1)
-      .get();
+    const query = await this.collection.where('billing.customerId', '==', customerId).limit(1).get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find organization with customerId' + customerId);
+      throw new NotFoundError("Couldn't find organization with customerId" + customerId);
     }
 
     return query.docs[0];
@@ -309,19 +312,17 @@ export class OrganizationsService {
     const query = await this.collection.get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find any organization');
+      throw new NotFoundError("Couldn't find any organization");
     }
 
     return query.docs.map(d => d.data() as OrganizationDocument);
   }
 
   async listForCustomerId(customerId: string): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
-    const query = await this.collection
-      .where('billing.customerId', '==', customerId)
-      .get();
+    const query = await this.collection.where('billing.customerId', '==', customerId).get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find organizations with customerId' + customerId);
+      throw new NotFoundError("Couldn't find organizations with customerId" + customerId);
     }
 
     return query.docs;
@@ -331,7 +332,7 @@ export class OrganizationsService {
     const query = await this.collection.where('billing.status', 'in', ['live', 'trial']).get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find any active organization');
+      throw new NotFoundError("Couldn't find any active organization");
     }
 
     return query.docs;
@@ -373,7 +374,6 @@ export class OrganizationsService {
     for (const period of periodCodes) {
       for (const plan of plans) {
         if (plan[period] === billing.planCode) {
-
           for (const addon of addons) {
             if (addon.id in orgAddons) {
               subscriptionAddons.push({addon_code: addon[period], quantity: orgAddons[addon.id]});
@@ -397,15 +397,15 @@ export class OrganizationsService {
         [`integrations.${integration}`]: {
           usedFirst: now,
           usedLast: now,
-          status: 'trial'
-        }
+          status: 'trial',
+        },
       });
     } else {
       // Update last used if necessary
       const lastUsedDate = toShortISO(currentIntegrations[integration].usedLast.toDate());
       if (lastUsedDate !== today) {
         return this.update(organization.id, {
-          [`integrations.${integration}.usedLast`]: now
+          [`integrations.${integration}.usedLast`]: now,
         });
       }
     }
@@ -450,16 +450,22 @@ export class OrganizationsService {
   getBillingPlanName(planCode: string): string {
     switch (planCode) {
       case 'CART':
-      case 'CART-YRLY': return 'À La Carte';
+      case 'CART-YRLY':
+        return 'À La Carte';
       case 'BIZ':
-      case 'BIZ-YRLY': return 'Business';
+      case 'BIZ-YRLY':
+        return 'Business';
       case 'PRO':
-      case 'PRO-YRLY2': return 'Pro';
+      case 'PRO-YRLY2':
+        return 'Pro';
       case 'AGEN':
-      case 'AGEN-YRLY': return 'Agency';
+      case 'AGEN-YRLY':
+        return 'Agency';
       case 'ENT':
-      case 'ENT-YRLY': return 'Enterprise';
-      default: return 'Unknown';
+      case 'ENT-YRLY':
+        return 'Enterprise';
+      default:
+        return 'Unknown';
     }
   }
 
@@ -467,7 +473,7 @@ export class OrganizationsService {
     const planLevelBefore = this.getBillingPlanLevel(planCodeBefore);
     const planLevelAfter = this.getBillingPlanLevel(planCodeAfter);
     let planChangeDescription = '';
-    
+
     if (planLevelBefore === planLevelAfter) {
       planChangeDescription = 'period';
     } else if (planLevelBefore < planLevelAfter) {

@@ -328,7 +328,7 @@ export class ConnectorSchema {
 
     // Update items
     for (const item of items) {
-      const data = metadata[item.name as string] || {};
+      const data: any = metadata[item.name as string] || {};
       item.label = data.label || item.label;
       item.description = data.description || item.description || '';
     }

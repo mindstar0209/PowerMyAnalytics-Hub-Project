@@ -27,7 +27,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   abstract readonly provider: Provider<T>;
   metadata!: Metadata;
 
-  abstract readonly config: ConnectorConfig;
+  abstract readonly config: ConnectorConfig<T>;
   schema!: ConnectorSchema;
   readonly reports: ConnectorReport<T>[] = []; // The order of the reports sets their priority
 
@@ -131,7 +131,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   async getSchema(config: Dictionary, hideFields = true, lang?: string): Promise<SchemaItem[]> {
     const dbColumns = await this.schema.columns();
-    let schemaItems = await this.schema.columnsSchemaItems(dbColumns);
+    let schemaItems = this.schema.columnsSchemaItems(dbColumns);
 
     // Add schema date columns
     const dates = new Set(this.reports.filter(r => r.dateColumns.length > 0).map(r => r.dateColumns[0]));
@@ -185,16 +185,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const organization = res.locals.organizationSnapshot;
     const account = await this.getAccount(res);
 
-    const report = new ConnectorReporter(
-      this.type,
-      organization,
-      account,
-      params,
-      reqParams,
-      schema,
-      this.reports,
-      this.config.mainKeys
-    );
+    const report = new ConnectorReporter(this, organization, account, params, reqParams, schema);
     await report.log();
     try {
       await report.init();

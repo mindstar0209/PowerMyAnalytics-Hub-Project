@@ -242,7 +242,7 @@ export abstract class Auth<
         await wait(5000);
 
         const newAccountSnapshot = await accountsService.get(accountsService.id(account));
-        const newAccount = newAccountSnapshot.data() as T;
+        const newAccount = newAccountSnapshot.data() as unknown as T;
         Auth.formatExpiresAt(newAccount.token);
 
         token = this.simpleOAuth2Client.accessToken.create(newAccount.token);

@@ -1,12 +1,12 @@
 import {Token} from 'simple-oauth2';
-import {admin} from '@pma-functions/core/src/firebase';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {DocumentReference} from '@firebase/firestore-types';
 
 export {Token};
 
 export interface ProviderAccountDocument extends ProviderAccount {
   token: Token;
-  organizations?: admin.firestore.DocumentReference[];
+  organizations?: DocumentReference[];
   usage?: Dictionary<Dictionary<string>>;
 }

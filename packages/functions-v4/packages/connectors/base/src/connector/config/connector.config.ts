@@ -24,15 +24,15 @@ export class InvalidConfigRequestError extends BadRequestError {
   }
 }
 
-export abstract class ConnectorConfig {
+export abstract class ConnectorConfig<T extends ProviderAccountDocument = ProviderAccountDocument> {
   readonly mainKeys: string[] = []; // What are the main fields in the config. Will match queries by these keys.
   readonly isCurrencySupported: boolean = false; // Can edit the currency symbol during config?
 
-  async config(account: ProviderAccountDocument): Promise<ConfigItem[]> {
+  async config(account: T): Promise<ConfigItem[]> {
     return []; // By default, there is no config per account
   }
 
-  async get(account: ProviderAccountDocument, isTasker = false): Promise<ConfigItem[]> {
+  async get(account: T, isTasker = false): Promise<ConfigItem[]> {
     const config: ConfigItem[] = await this.config(account);
 
     // Sort config items lexicographically
@@ -75,5 +75,13 @@ export abstract class ConnectorConfig {
     }
 
     return config;
+  }
+
+  getName(account: T, config: any, extended = true) {
+    if (this.mainKeys.length === 0) {
+      return null; // Must be null for connectors with no sub-accounts
+    }
+
+    return 'UNKNOWN';
   }
 }

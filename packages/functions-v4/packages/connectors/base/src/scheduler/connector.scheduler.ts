@@ -180,7 +180,7 @@ export class ConnectorScheduler extends Scheduler {
     }
 
     const account = await accountsService.accountRef(task.refId).get();
-    const accountOrgs: admin.firestore.DocumentReference[] = account.get('organizations') || [];
+    const accountOrgs: DocumentReference[] = account.get('organizations') || [];
     const organizations: any[] = await Promise.all(accountOrgs.map(orgRef => orgRef.get()));
     const dbs: string[] = organizations.filter(o => o.get('sqlDatabase')).map((o: any) => o.id);
     if (dbs.length < organizations.length) {

@@ -5,12 +5,15 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../../data-response/data-response';
 import {ProviderAccountDocument} from '../../account.document';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {
+  ReportDataConfig,
+  ReportFilters,
+} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {NotImplementedError} from '@pma-functions/shared/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
+import {ReportParams} from '../reporter/connector.reporter.schema';
 const md5 = require('js-md5');
 // import {ReportFilters} from '@pma/functions/src/connectors/base/report/base.report';
-import {ReportParams} from '../reporter/connector.reporter';
 
 export interface ConnectorReportJoin {
   keys: string[];
@@ -110,8 +113,8 @@ export abstract class ConnectorReport<
 
   requestSetup(params: ReportParams) {}
 
-  filters(config: S): ReportFilters | null {
-    return null;
+  filters(config: S): ReportFilters | undefined {
+    return undefined;
   }
 
   groupQueries(queries: Dictionary[]): Dictionary[] {
@@ -156,6 +159,7 @@ export abstract class LifetimeConnectorReport<
 > extends ConnectorReport<T, S> {
   readonly snapshotDateColumn: string = 'date'; // The date the data snapshot was captured on
   abstract readonly groupKeys: string[];
+  abstract readonly isOnlyLastDay: string[];
 
   readonly maxReportDays = Infinity;
   readonly isInterpolateMissingData: boolean = true;

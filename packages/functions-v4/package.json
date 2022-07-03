@@ -8,7 +8,7 @@
     "build:package": "rm -rf node_modules && rm package-lock.json && npm i && rm -rf node_modules && npm i",
     "build:run": "node -r source-map-support/register lib/index.js",
     "_tsc": "tsc --build tsconfig.json",
-    "_tsc:watch": "tsc -b --watch",
+    "_tsc:watch": "tsc -b  tsconfig.json --watch",
     "playground": "node lib/playground.js",
     "test": "npm workspaces foreach --parallel --interlaced run test",
     "test:circular": "madge --circular lib",
@@ -32,7 +32,10 @@
     "eslint": "^8.17.0",
     "eslint-plugin-import": "^2.26.0",
     "source-map-support": "0.5.21",
-    "typescript": "^4.7.3"
+    "typescript": "^4.7.3",
+    "jest": "^28.1.1",
+    "ts-jest": "^28.0.5",
+    "@types/jest": "^28.1.2"
   },
   "dependencies": {
     "@google-cloud/storage": "^6.1.0",

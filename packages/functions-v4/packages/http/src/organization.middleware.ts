@@ -25,6 +25,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
 
   // Check if billing is active
   if (checkSubscription) {
+    console.log(checkSubscription);
     // TODO
     // import {OrganizationDocumentBilling} from '@pma/shared/types/organization';
     // import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
@@ -36,31 +37,3 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
 
   next();
 };
-
-// @ts-ignore
-export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, res, next) =>
-  organizationMiddleware(req, res, next, false);
-
-// import {Role, RoleAction} from '../../utils/permission/role';
-// import {UserRole} from '@pma/shared/types/user';
-// /**
-//  * Organization middleware when passing organization ID
-//  */
-// export const permissionMiddleware = (action: RoleAction): RequestHandler => {
-//   return (req, res, next) => {
-//     if (!req.uid) {
-//       res.status(500).send({message: 'Must use organizationMiddleware before permissionMiddleware'});
-//       return;
-//     }
-//
-//     const userRole: UserRole = res.locals.organizationSnapshot.get('users')[req.uid];
-//     const userIsAdmin = res.locals.userSnapshot.get('isAdmin') || false;
-//
-//     if (!Role.can(action, userRole) && !userIsAdmin) {
-//       res.sendStatus(403);
-//       return;
-//     }
-//
-//     next();
-//   };
-// };

@@ -93,7 +93,7 @@ export class DateSplitComplexResponse {
     newTask.dates = {
       start: toShortISO(this.start),
       end: toShortISO(this.end),
-      exclusive: newTask.dates.exclusive || false,
+      exclusive: newTask.dates?.exclusive || false,
     };
 
     if (this.resetAsync) {

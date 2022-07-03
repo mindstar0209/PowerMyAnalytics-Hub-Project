@@ -2,11 +2,13 @@ import * as httpErrors from 'http-errors';
 import {FirebaseFirestore, CollectionReference} from '@firebase/firestore-types';
 
 export class CollectionService<T = any> {
+  firestore!: FirebaseFirestore;
   collection!: CollectionReference<T>;
 
   constructor(private collectionId: string) {}
 
   initFirebase(firestore: FirebaseFirestore) {
+    this.firestore = firestore;
     this.collection = firestore.collection(this.collectionId) as any;
   }
 
@@ -19,8 +21,12 @@ export class CollectionService<T = any> {
   //   this.subscriptionService = subscriptionService;
   // }
 
+  ref(id: string) {
+    return this.collection.doc(id);
+  }
+
   async get(id: string) {
-    const snapshot = await this.collection.doc(id).get();
+    const snapshot = await this.ref(id).get();
 
     if (!snapshot.exists) {
       throw new httpErrors.NotFound('Document does not exist');
@@ -30,10 +36,14 @@ export class CollectionService<T = any> {
   }
 
   update<R = Partial<T>>(id: string, doc: R) {
-    return this.collection.doc(id).update(doc);
+    return this.ref(id).update(doc);
   }
 
-  create<R = Partial<T>>(id: string, doc: R) {
-    return this.collection.doc(id).set(doc as any);
+  create<R = Partial<T>>(id: string | null, doc: R) {
+    if (id === null) {
+      return this.collection.add(doc as any);
+    }
+
+    return this.ref(id).set(doc as any);
   }
 }

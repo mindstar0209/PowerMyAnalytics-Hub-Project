@@ -1,0 +1,89 @@
+import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {Schema, SchemaItem} from '@pma/shared/types/connector';
+import {ConnectorReport} from '../report/connector.report';
+import {BadRequestError} from '@pma-functions/shared/lib/src/errors';
+import {ReportFilters} from './connector.reporter';
+import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+
+export interface ReportParams {
+  dateRange: DateRange;
+  fields: Set<string>;
+  config: any;
+  filters?: ReportFilters;
+  options: {
+    live?: boolean;
+    aggregate?: boolean;
+    orderBy?: string;
+    descending?: boolean;
+    limit?: number;
+  };
+}
+
+export class ConnectorReporterSchema {
+  schemaMap: Dictionary<SchemaItem> = {};
+
+  constructor(private schema: Schema) {
+    for (const item of schema) {
+      this.schemaMap[item.name] = item;
+    }
+  }
+
+  *filtersFields(filters?: ReportFilters, reportFilters?: ReportFilters) {
+    for (const f of [filters, reportFilters]) {
+      if (f) {
+        yield* f.conditions.map(c => c.field);
+      }
+    }
+  }
+
+  addDependencies(field: string, fields: Set<string>) {
+    if (!(field in this.schemaMap)) {
+      return;
+    }
+
+    const item = this.schemaMap[field];
+
+    const dependencies = new Set(item.dependencies || []);
+    if (item.formula) {
+      // Not every "word" found in a formula is necessarily a field
+      for (const potentialField of item.formula.split(/[^a-zA-Z0-9_]/g)) {
+        dependencies.add(potentialField);
+      }
+    }
+
+    const dependencyItems = this.schema.filter(c => dependencies.has(c.name));
+    for (const d of dependencyItems) {
+      if (!fields.has(d.name)) {
+        fields.add(d.name);
+        this.addDependencies(d.name, fields);
+      }
+    }
+  }
+
+  init(params: ReportParams, report?: ConnectorReport): Schema {
+    const fields = new Set(params.fields);
+
+    const reportFilters = report ? report.filters(params.config) : undefined;
+    for (const field of this.filtersFields(params.filters, reportFilters)) {
+      fields.add(field);
+    }
+
+    for (const f of fields) {
+      this.addDependencies(f, fields);
+    }
+
+    // Init report schema with the requested report fields
+    const reportSchema = this.schema.filter(c => fields.has(c.name));
+
+    // Check for deprecated fields
+    if (reportSchema.length < params.fields.size) {
+      const fields = new Set(params.fields);
+      reportSchema.forEach(c => fields.delete(c.name));
+      throw new BadRequestError(
+        `Requested fields "${[...fields].join('", "')}" not found, and were probably deprecated.`
+      );
+    }
+
+    return reportSchema;
+  }
+}

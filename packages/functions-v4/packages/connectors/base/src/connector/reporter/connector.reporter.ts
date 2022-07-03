@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorReport} from '../report/connector.report';
-import {SchemaItem} from '@pma/shared/types/connector';
+import {Schema} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
 import {BadRequestError} from '@pma-functions/shared/src/errors';
@@ -15,6 +15,9 @@ import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/service
 import {intersect} from '@pma-functions/shared/src/intersect/intersect';
 import {accountsService, organizationsService, sql} from '@pma-functions/core/src/services';
 import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {ConnectorReporterSchema, ReportParams} from './connector.reporter.schema';
+import {ConnectorReporterCollection} from './connector.reporter.collection';
+import {Connector} from '../connector';
 
 export interface ReportDataConfig {
   type: string;
@@ -29,23 +32,9 @@ export interface RequestParams {
   executionId?: string;
 }
 
-export interface ReportParams {
-  dateRange: DateRange;
-  fields: Set<string>;
-  config: any;
-  filters?: ReportFilters;
-  options: {
-    live?: boolean;
-    aggregate?: boolean;
-    orderBy?: string;
-    descending?: boolean;
-    limit?: number;
-  };
-}
-
 export class ConnectorReporter {
-  reportSchema!: SchemaItem[];
-  collection?: string | null;
+  reportSchema!: Schema;
+  collection?: ConnectorReporterCollection;
   dateColumn!: string;
 
   report!: ConnectorReport; // Default undefined, for reports only requesting predefined fields (e.g., Subscription Id)
@@ -57,14 +46,12 @@ export class ConnectorReporter {
   logEntry!: SystemLogEntry;
 
   constructor(
-    public connector: string,
+    public connector: Connector,
     public organization: DocumentSnapshot<OrganizationDocument>,
     public account: ProviderAccountDocument,
     public params: ReportParams,
-    private reqParams: RequestParams,
-    public schema: SchemaItem[],
-    private reports: ConnectorReport[],
-    private configKeys: string[]
+    public reqParams: RequestParams,
+    public schema: Schema
   ) {}
 
   async init() {
@@ -93,7 +80,7 @@ export class ConnectorReporter {
       // Get queries if exist and not optional
       this.queries = await this.initQueries();
 
-      // await this.updateUserUsage(); // TODO continue from here.
+      await this.updateUserUsage(); // TODO continue from here.
       await this.updateIntegrationUsage();
 
       // await this.initCoverage(); // TODO
@@ -106,39 +93,22 @@ export class ConnectorReporter {
   }
 
   initReport() {
-    this.initSchema();
+    const schema = new ConnectorReporterSchema(this.schema);
+    const initSchema = (report?: ConnectorReport) => (this.reportSchema = schema.init(this.params, report));
+
+    initSchema();
     this.report = this.schemaReportType() as ConnectorReport;
-    this.initSchema(); // re-initialize schema based on selected report
-    this.collection = this.initCollection(); // What collection is requested if any
+    initSchema(this.report); // re-initialize schema based on selected report
+
+    this.initCollection();
   }
 
-  initCollection(): string | null {
+  initCollection() {
     const collectionSchema = this.reportSchema.filter(s => s.collection);
     const isCollectionMode = collectionSchema.length > 0;
-
     if (isCollectionMode) {
-      const collectionUniqueColumns: string[] = [...new Set(collectionSchema.map(s => String(s.requestColumn)))];
-      if (collectionUniqueColumns.length > 1) {
-        throw new BadRequestError(
-          'Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
-        );
-      }
-      const collectionColumn = collectionUniqueColumns[0];
-
-      if (
-        this.reportSchema.some(
-          s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC'
-        )
-      ) {
-        throw new BadRequestError(
-          'Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
-        );
-      }
-
-      return collectionColumn;
+      this.collection = new ConnectorReporterCollection(collectionSchema, this.reportSchema);
     }
-
-    return null;
   }
 
   initDateColumn() {
@@ -150,35 +120,33 @@ export class ConnectorReporter {
     }
   }
 
-  initSchema() {
-    const fields = new Set(this.params.fields);
+  async updateUserUsage() {
+    const accountId = accountsService.id(this.account);
 
-    // Add filter fields
-    if (this.params.filters) {
-      this.params.filters.conditions.map(c => fields.add(c.field));
-    }
-
-    // Add type filters fields
-    if (this.report) {
-      const filters = this.report.filters(this.params.config);
-      if (filters) {
-        filters.conditions.map(c => fields.add(c.field));
-      }
-    }
-
-    // Init report schema with the requested report fields
-    this.reportSchema = this.schema.filter(c => fields.has(c.name));
-
-    // Check for deprecated fields
-    if (this.reportSchema.length < this.params.fields.size) {
-      const fields = new Set(this.params.fields);
-      this.reportSchema.forEach(c => fields.delete(c.name));
-      throw new BadRequestError(
-        `Requested fields "${[...fields].join('", "')}" not found, and were probably deprecated.`
+    const connections = this.organization.get('connections');
+    if (!connections || !connections[accountId]) {
+      throw new ServerError(
+        `Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`
       );
     }
+    const accountConnection = connections[accountId];
 
-    this.reportSchema.forEach(c => this.addSchemaDependencies(c, fields));
+    const usage = accountConnection.usage || {};
+    if (!(this.connector.type in usage)) {
+      usage[this.connector.type] = {};
+    }
+
+    // TODO instead of creating multiple updates, collect them and do one update
+    const queryUpdates = this.queries.map(q => q.usageToUpdate(accountId, usage[this.connector.type]));
+    const update = Object.assign({}, ...queryUpdates);
+
+    if (Object.keys(update).length > 0) {
+      const type = this.connector.type;
+      await Promise.all([
+        organizationsService.updateUsage(this.organization.id, accountId, type, update),
+        accountsService.updateUsage(accountId, type, update),
+      ]);
+    }
   }
 
   async updateIntegrationUsage() {
@@ -208,7 +176,7 @@ export class ConnectorReporter {
     } catch (e) {
       table = this.sharedTables(this.schema.map(f => f.tables.concat(f.join || [])));
     }
-    const report = this.reports.find(r => r.type === table);
+    const report = this.connector.reports.find(r => r.type === table);
     if (!report) {
       throw new Error(`Reporter doesn't exist for table '${table}'`);
     }
@@ -222,28 +190,10 @@ export class ConnectorReporter {
         "Can't mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
       );
     }
-    const reportTypes = this.reports.map(r => r.type); // Defines the priority of reports
+    const reportTypes = this.connector.reports.map(r => r.type); // Defines the priority of reports
     console.log('Possible tables', possible);
     possible.sort((a, b) => (reportTypes.indexOf(a) < reportTypes.indexOf(b) ? -1 : 1));
     return possible[0];
-  }
-
-  addSchemaDependencies(item: SchemaItem, fields: Set<string>) {
-    const dependencies = new Set(item.dependencies || []);
-    if (item.formula) {
-      // Not every "word" found in a formula is necessarily a field
-      for (const potentialField of item.formula.split(/[^a-zA-Z0-9_]/g)) {
-        dependencies.add(potentialField);
-      }
-    }
-
-    const dependencyItems = this.schema.filter(c => dependencies.has(c.name));
-    for (const d of dependencyItems) {
-      if (!fields.has(d.name)) {
-        fields.add(d.name);
-        this.addSchemaDependencies(d, fields);
-      }
-    }
   }
 
   async initQueries(): Promise<ReportQuery[]> {
@@ -254,19 +204,19 @@ export class ConnectorReporter {
         return [];
       } else {
         throw new ServerError(
-          `You have no "${this.report.type}" to report on. Please check your ${this.connector} account to make sure you still have access.`
+          `You have no "${this.report.type}" to report on. Please check your ${this.connector.metadata.title} account to make sure you still have access.`
         );
       }
     }
 
     const config: any = this.params.config;
 
-    if (this.configKeys.length === 0) {
+    if (this.connector.config.mainKeys.length === 0) {
       return this.report.groupQueries(queries).map(q => new ReportQuery(this, q));
     }
     const getConfigValue = (v: string | Set<string>) => (v instanceof Set ? [...v][0] : v);
 
-    for (const cKey of this.configKeys) {
+    for (const cKey of this.connector.config.mainKeys) {
       // Find queries relevant to the requested config
       const qs = queries.filter(q => config[cKey].has(String(q[cKey])));
       if (qs.length > 0) {
@@ -282,10 +232,11 @@ export class ConnectorReporter {
       }
     }
 
-    const configMainKey = this.configKeys[0];
-    const mainKeyStr = [...config[configMainKey]].join(',');
+    const errors = this.connector.config.mainKeys.map(k => `"${k}=${[...config[k]].join(',')}"`);
     throw new ServerError(
-      `Can not find "${configMainKey}=${mainKeyStr}" in "${this.report.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`
+      `Can not find ${errors.join(' OR ')} in "${
+        this.report.type
+      }" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`
     );
   }
 
@@ -404,7 +355,7 @@ export class ConnectorReporter {
       userId: this.reqParams.uid || null,
       organizationId: this.organization.id,
       accountId: accountsService.id(this.account),
-      connector: this.connector,
+      connector: this.connector.type,
       executionId: this.reqParams.executionId || null,
       source: this.reqParams.source || null,
       start: toShortISO(this.params.dateRange.start),
@@ -502,16 +453,16 @@ export interface ReportFilters {
 
 export interface ReportResponse {
   data: any[];
-  schema: SchemaItem[];
+  schema: Schema;
   executionId: string | null;
 }
 
 //
 // export class DataConnectorReport {
 //
-//   fullSchema: SchemaItem[] = [];
-//   schema: SchemaItem[] = [];
-//   reqSchema: SchemaItem[] = []; // Filter to fields we can request
+//   fullSchema: Schema = [];
+//   schema: Schema = [];
+//   reqSchema: Schema = []; // Filter to fields we can request
 //   collectionColumn: string | null = null;
 //   typeFilters: ReportFilters | null = null;
 //   auxFields: Set<string> = new Set<string>();
@@ -604,12 +555,12 @@ export interface ReportResponse {
 //
 //
 //
-//   extractFormulaFields(checkFields: SchemaItem[]) {
+//   extractFormulaFields(checkFields: Schema) {
 //     if (checkFields.length === 0) {
 //       return;
 //     }
 //
-//     const reCheck: SchemaItem[] = [];
+//     const reCheck: Schema = [];
 //
 //     let fs: string[] = [];
 //     checkFields.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
@@ -630,7 +581,7 @@ export interface ReportResponse {
 //     this.extractFormulaFields(reCheck);
 //   }
 //
-//   requestSchema(): SchemaItem[] {
+//   requestSchema(): Schema {
 //     // Check for deprecated fields
 //     const schemaFieldNames = new Set(this.fullSchema.map(field => field.name));
 //     this.params.fields.forEach(name => {
@@ -676,26 +627,7 @@ export interface ReportResponse {
 //   }
 //
 //
-//   async updateUserUsage() {
-//     const accountId = this.connector.provider.id(this.account);
-//
-//     const connections = this.organization.get('connections');
-//     if (!connections) {
-//       throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
-//     }
-//     const accountConnection = connections[accountId];
-//     if (!accountConnection) {
-//       throw new ServerError('Organization has no connection to this account');
-//     }
-//
-//     const usage = accountConnection.usage || {};
-//     if (!(this.connector.type in usage)) {
-//       usage[this.connector.type] = {};
-//     }
-//
-//     // TODO instead of creating multiple updates, collect them and do one update
-//     return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usage[this.connector.type])));
-//   }
+
 //
 //
 //   extraReportParameters(): Dictionary<string | number> {

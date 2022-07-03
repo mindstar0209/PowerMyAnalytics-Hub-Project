@@ -112,11 +112,9 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     switch (grantType) { // store keys in token
       case 'authorization_code':
         token.seller_id = extra.query.selling_partner_id;
-        token.mws_auth_token = extra.query.mws_auth_token;
         break;
       case 'refresh_token':
         token.seller_id = extra.token.seller_id;
-        token.mws_auth_token = extra.token.mws_auth_token;
         break;
     }
 

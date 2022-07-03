@@ -10,7 +10,7 @@ import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as SellingPartnerAPI from 'amazon-sp-api';
-import {accountsService} from "../../services";
+import {accountsService} from '../../services';
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
   marketplaces?: string[]; // all client marketplaces

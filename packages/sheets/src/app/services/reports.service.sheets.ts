@@ -89,6 +89,7 @@ export class ReportsServiceGoogleSheets extends ReportsService {
 
   async refreshReportsList() {
     this.reportList = await this.getReportsList();
+    this.sortReportList();
   }
 
   async getReportsList(spreadsheetId: string = '') {

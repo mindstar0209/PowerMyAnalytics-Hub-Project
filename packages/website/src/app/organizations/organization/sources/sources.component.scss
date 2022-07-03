@@ -15,6 +15,10 @@
   margin-top: 8px;
 }
 
+.usage-historic {
+  width: 140px;
+}
+
 /* Accounts table */ 
 
 .account-row-subaccounts td {
@@ -121,4 +125,9 @@ app-accounts {
   font-size: 18px;
   text-align: center;
   margin-top: 30px;
+}
+
+.progress-inline {
+  display: inline !important;
+  top: -4px
 }

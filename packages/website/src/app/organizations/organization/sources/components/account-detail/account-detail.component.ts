@@ -18,6 +18,7 @@ import {ResetLogs, StreamLogs} from '@core/store/logs/logs.actions';
 import {LogsStateModel} from '@core/store/logs/logs.state';
 import {UsageHistoryDialogComponent} from '@shared/components/usage-history-dialog/usage-history-dialog.component';
 import {GetBackfillHistory} from '@core/store/connectors/connectors.actions';
+import {connectorsNotBackfillable} from '@pma/shared/utils/connectors/connectors';
 
 @Component({
   selector: 'app-account-detail',
@@ -72,22 +73,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     this.logs$.pipe(
       filter((state: LogsStateModel) => state && state.isInitialized),
       tap((state: LogsStateModel) => {
-        const logs = state.collection.filter(l => this.logTypes.indexOf(l.type) !== -1);
-
-        // Modify task errors to remove the HTML content that transloco is choking on
-        this.logsFiltered = [];
-        logs.forEach(l => {
-          const removeHtml = '<!DOCTYPE html>';
-          const log = Object.assign({}, l);
-
-          if (l.params && 'error' in l.params && l.params.error.indexOf(removeHtml) > -1) {
-            log.params = Object.assign({}, l.params);
-            log.params.error = log.params.error.substr(0, log.params.error.indexOf(removeHtml));
-          }
-
-          this.logsFiltered.push(log);
-        });
-
+        this.logsFiltered = state.collection.filter(l => this.logTypes.indexOf(l.type) !== -1);
         // console.log('Logs:', this.logsFiltered);
         this.isLogsAvailable = true;
 
@@ -187,4 +173,12 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     // Open Dialog
     this.dialog.open(UsageHistoryDialogComponent, {panelClass: ['main-dialog', 'usage-history-dialog']});
   }
+
+  canBackfillAccount(usage: ConnectorUsage): boolean {
+    if (connectorsNotBackfillable.includes(usage.connector)) {
+      return false;
+    }
+    return true;
+  }
+
 }

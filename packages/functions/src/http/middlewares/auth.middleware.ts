@@ -62,12 +62,39 @@ export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
 
 
 /**
+ * Authentication middleware when using organization-level access tokens for API
+ */
+export const apiAuthMiddleware: RequestHandler = async (req, res, next) => {
+  console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
+
+  const token = getAuthToken(req);
+
+  const collection = await admin.firestore()
+    .collection('tokens')
+    .where('apiToken', '==', token)
+    .limit(1)
+    .get();
+
+  if (collection.docs.length === 0) {
+    throw new AuthorizationError('API access token is invalid');
+  }
+
+  req.tokenSnapshot = collection.docs[0];
+
+  next();
+};
+
+/**
  * Authentication middleware that tries both jwt, firebase, and API tokens
  */
 export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
   try {
     await jwtAuthMiddleware(req, res, next);
   } catch (e) {
-    await authMiddleware(req, res, next);
+    try {
+      await authMiddleware(req, res, next);
+    } catch (e) {
+      await apiAuthMiddleware(req, res, next);
+    }
   }
 };

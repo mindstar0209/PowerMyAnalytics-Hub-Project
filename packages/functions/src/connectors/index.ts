@@ -99,12 +99,17 @@ import * as functions from 'firebase-functions';
 import {AmazonAdsConnector} from './amazon/amazon.connector';
 import {BigCommerceOAuthProvider} from './bigcommerce/bigcommerce.oauth';
 import {BigCommerceConnector} from './bigcommerce/bigcommerce.connector';
+import {ShipStationOAuthProvider} from './shipstation/shipstation.oauth';
+import {ShipStationConnector} from './shipstation/shipstation.connector';
+import {PinterestV5OAuthProvider} from './pinterestv5/pinterestv5.oauth';
+import {PinterestV5AnalyticsConnector} from './pinterestv5/pinterestv5_analytics.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
   new GoogleOAuthProvider(),
   new LinkedInOAuthProvider(),
   new TwitterOAuthProvider(),
+  // new TwitterAdsOAuthProvider(),
   new ShopifyOAuthProvider(),
   new HubSpotOAuthProvider(),
   new MailChimpOAuthProvider(),
@@ -112,6 +117,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new AmazonMWSOAuthProvider(),
   new MicrosoftOAuthProvider(),
   new PinterestOAuthProvider(),
+  new PinterestV5OAuthProvider(),
   new QuickBooksOAuthProvider(),
   new CampaignMonitorOAuthProvider(),
   new StripeOAuthProvider(),
@@ -134,6 +140,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new SQLOAuthProvider(),
   new AmazonAdsOAuthProvider(),
   new BigCommerceOAuthProvider(),
+  new ShipStationOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -154,6 +161,7 @@ export const ConnectorsList: DataConnector[] = [
   new AdRollConnector(),
   new MailChimpConnector(),
   new TwitterConnector(),
+  // new TwitterAdsConnector(),
   new HubSpotConnector(),
   new CriteoConnector(),
   new PinterestLifetimeConnector(),
@@ -179,6 +187,8 @@ export const ConnectorsList: DataConnector[] = [
   new SQLConnector(),
   new AmazonAdsConnector(),
   new BigCommerceConnector(),
+  new ShipStationConnector(),
+  new PinterestV5AnalyticsConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),

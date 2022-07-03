@@ -344,15 +344,15 @@ class API extends OAuth {
             rangeClear.clear();
         } else {
             // console.log('Sheets: ' + 'Clear start', new Date().toISOString());
-            let rowFirstEmpty = options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns
+            let rowFirstEmpty = options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
             let rangeClear;
             try {
                 // Find the first empty cell after the report data 
-                const rowMax = 100000;
-                const rowStep = 2000;
-                const rowStart = row + 2; // Start looking after 2 header rows
+                const rowStep = options.limit >= 100000 ? 5000 : 2000;
+                const rowStartSearch = row + 2; // Start looking after 2 header rows
+                const rowMax = rowStartSearch + options.limit + rowStep; // Check rowStep rows beyond last possible row
 
-                for (let i = rowStart; i <= rowMax; i += rowStep) {
+                for (let i = rowStartSearch; i <= rowMax; i += rowStep) {
                     let rangeCheck: any[] = sheet.getRange(i, column, 1, 1).getValues()[0];
 
                     // console.log('Sheets: ' + 'Clear test:', i, rangeCheck[0] === '', rangeCheck[0]);
@@ -925,8 +925,15 @@ class API extends OAuth {
 
             while ((options.descending && i >= 0) || (!options.descending && i < data.length)) {
                 const datum = data[i];
-                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amending.  Data date:', datum[fieldNameDate]); }
+                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amending. Data date:', datum[fieldNameDate]); }
     
+                // Handle null date
+                if (datum[fieldNameDate] === null) {
+                    console.log('Sheets: ' + 'Amending. Data date is null. Skipping.');
+                    (options.descending) ? i-- : i++;
+                    continue;
+                }
+
                 let date;
                 if (timeGranularity === 'YEAR_MONTH_DAY') {
                     date = moment.tz(getProperDateString(datum[fieldNameDate]), timezoneName).toDate();
@@ -1287,5 +1294,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '156'; // PRODUCTION: Change to the next deployed version of apps script
+    return '162'; // PRODUCTION: Change to the next deployed version of apps script
 }

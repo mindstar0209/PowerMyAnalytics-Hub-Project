@@ -27,7 +27,7 @@ interface SettingItem {
 }
 
 interface SettingGroup {
-  groupTarget: 'user' | 'organization' | 'other'; // Setting is applied to
+  groupTarget: 'user' | 'organization' | 'other'; // Setting is applied to this target
   groupKey: string;
   groupIsHubOwner: boolean; // Only the hub owner can modify this group
   groupItems: SettingItem[];
@@ -102,7 +102,18 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemIsHubOwner: true,
           itemOptions: [{optionKey: 'billingOnlyOwnerAndContacts', optionValue: ''}],
           itemOptionValue: false
+        },
+        /*
+        {
+          itemKey: 'dataSecurity',
+          itemType: 'slider',
+          itemIsSubtitle: false,
+          itemIsDescription: false,
+          itemIsHubOwner: true,
+          itemOptions: [{optionKey: 'personallyIdentifiableInfo', optionValue: ''}],
+          itemOptionValue: true
         }
+        */
       ]
     },
     {

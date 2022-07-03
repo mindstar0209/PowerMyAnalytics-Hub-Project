@@ -18,6 +18,7 @@ import {SQLDatabaseService} from '../../../services/sql-database/sql-database.se
 import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 import {organizationsService, sql} from '../../../services';
 import {applyFilters} from '../../../utils/filter/filter';
+import {isRedundant} from '../../../utils/is-redundent/is-redundant';
 
 export interface ReportRequestParams {
   source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics' | 'exports_ftp' | 'exports_google_bigquery',
@@ -363,7 +364,7 @@ export class DataConnectorReport {
     let data = await this.getData();
 
     if (data.length > 0) {
-      const formatConfig = {...this.params.config, fields: [...this.params.fields]};
+      const formatConfig = {...this.params.config, fields: [...this.params.fields], type: this.type};
       data = await this.connector.formatReportData(data, this.account, formatConfig); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
@@ -396,7 +397,7 @@ export class DataConnectorReport {
       }
 
       // Remove empty data rows (because padding rows in db)
-      data = data.filter(d => Object.values(d).some(Boolean));
+      data = data.filter(d => Object.values(d).some(v => !isRedundant(v)));
 
       // Fill in gaps in lifetime data
       data = this.fillLifetimeGaps(data);
@@ -733,8 +734,7 @@ export class DataConnectorReport {
       });
 
       const newD: Dictionary = {};
-
-      uniqueFieldNames.forEach(c => newD[c] = newObj[c] || null);
+      uniqueFieldNames.forEach(c => newD[c] = isRedundant(newObj[c]) ? null : newObj[c]);
 
       // Treat types correctly
       this.schema.forEach(f => {
@@ -754,7 +754,7 @@ export class DataConnectorReport {
         // if (f.dataType === 'NUMBER' && newD[f.name] === null) {
         //   newD[f.name] = 0;
         // }
-        if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH') {
+        if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH' && f.semantics.semanticType !== 'MONTH') {
           newD[f.name] = newD[f.name] && newD[f.name] !== 'null' ?
             // is date or string of a timestamp
             (isNaN(newD[f.name]) ? new Date(newD[f.name]).toISOString() : new Date(Number(newD[f.name])).toISOString()) :

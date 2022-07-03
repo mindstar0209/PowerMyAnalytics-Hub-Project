@@ -7,7 +7,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import * as express from 'express';
 import * as compression from 'compression';
 import * as cors from 'cors';
-import {anyAuthMiddleware, jwtAuthMiddleware} from '../../http/middlewares/auth.middleware';
+import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
 import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
@@ -488,6 +488,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async reportRequest(req: express.Request, res: express.Response) {
+    // Require an organization-level token for API access
+    const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
+
+    if (req.userSnapshot && !req.query.source) {
+      throw new BadRequestError('API requests are no longer supported using a user access token. Please create an organization access token here. | ' + urlTokenGeneration);
+    }
+
     // If a report was initiated, get it from the storage if done
     if (req.query.asyncId) {
       try {
@@ -1050,7 +1057,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return reportTasks.concat(configTasks).concat(coverageTasks);
   }
 
-
   exportConfig(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
@@ -1080,7 +1086,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(compression()); // Compress the report output
-    app.use(jwtAuthMiddleware); // Add authorization
+    app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account

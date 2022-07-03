@@ -18,6 +18,7 @@ export interface BackfillJobItem {
   end: string;
   subType: string;
   finishDate: string;
+  status?: string;
 }
 
 export interface ConnectorsStateModel {
@@ -35,7 +36,7 @@ const initialState: ConnectorsStateModel = {
   entities: {},
   templateStatus: {},
   historicStatuses: [],
-  backfillHistory: null
+  backfillHistory: null,
 };
 
 @Injectable()

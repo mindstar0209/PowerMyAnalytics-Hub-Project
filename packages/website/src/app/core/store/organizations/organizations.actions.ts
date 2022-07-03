@@ -98,6 +98,7 @@ export class UpdateOrganizationBillingDetails {
   }
 }
 
+// The invoices list is superceded by the transaction list, and is not used
 export class ListOrganizationInvoices {
   static readonly type = '[Organizations] List Invoices';
 }
@@ -111,12 +112,29 @@ export class GetOrganizationInvoice {
 
 export class ListCustomerTransactions {
   static readonly type = '[Organizations] List Customer Transactions';
+
+  constructor(public organizationId: string) {
+  }
 }
 
 export class GetCustomerTransaction {
   static readonly type = '[Organizations] Get Customer Transaction';
 
-  constructor(public transactionId: string, public transactionType: string) {
+  constructor(public organizationId: string, public transactionId: string, public transactionType: string) {
+  }
+}
+
+export class ListSubscriptionActivities {
+  static readonly type = '[Organizations] List Subscription Zoho Activities';
+
+  constructor(public organizationId: string) {
+  }
+}
+
+export class ListSubscriptionZohoRequests {
+  static readonly type = '[Organizations] List Subscription Zoho Requests';
+
+  constructor(public organizationId: string) {
   }
 }
 
@@ -222,9 +240,34 @@ export class SetAccountTimezone {
   }
 }
 
+export class StreamApiTokens {
+  static readonly type = '[Organizations] Stream Organization API Tokens';
+}
+
+export class CreateApiToken {
+  static readonly type = '[Organizations] Create Organization API Token';
+
+  constructor(public organizationId: string, public apiToken: string) {
+  }
+}
+
+export class DeleteApiToken {
+  static readonly type = '[Organizations] Delete Organization API Token';
+
+  constructor(public tokenId: string) {
+  }
+}
+
 export class GetOverviewStats {
   static readonly type = '[Organizations] Get Overview Stats';
 
   constructor(public organizationId: string) {
+  }
+}
+
+export class GetUsageHistoric {
+  static readonly type = '[Organizations] Get Usage Historic';
+
+  constructor(public organizationId: string, public date: Date) {
   }
 }

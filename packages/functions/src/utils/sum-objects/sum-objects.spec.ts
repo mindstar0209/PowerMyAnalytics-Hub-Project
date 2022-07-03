@@ -232,6 +232,39 @@ describe('Calculated Formulas', () => {
     expect(calc[0].fees).toEqual(10);
   });
 
+  it('Should calculate case formula with "and" operator', () => {
+    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const dimensions: any = {profileType: 'seller', campaignType: 'sp', attributedSales7d: 5, attributedSales14d: 10};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('5');
+  });
+
+  it('Should calculate case formula with falsy "and" operator - first condition falsy', () => {
+    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const dimensions: any = {profileType: 'vendor', campaignType: 'sp', attributedSales7d: 5, attributedSales14d: 10};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('10');
+  });
+
+  it('Should calculate case formula with falsy "and" operator - second condition falsy', () => {
+    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const dimensions: any = {profileType: 'seller', campaignType: 'sd', attributedSales7d: 5, attributedSales14d: 10};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('10');
+  });
+
+  it('Should calculate case formula with "AND" that is not an AND operator', () => {
+    const formula = 'CASE WHEN objective = \"BRAND_AWARENESS\" THEN impressions ELSE 0 END';
+    const dimensions: any = {objective: 'BRAND_AWARENESS', impressions: 5};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('5');
+  });
+
+
   it('Should calculate aggregated sum formula - regression 1493', () => {
     const formulas = {cpc: 'SUM(cost)/SUM(clicks)'};
     const data = [
@@ -327,6 +360,17 @@ describe('Calculated Formulas', () => {
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual('432');
+  });
+
+  it('Should calculate linkedin URN convert to ID - regression 2777', () => {
+    const formula = `REGEXP_EXTRACT(account_urn, 'urn:li:sponsoredAccount:(.*)')`;
+
+    const dimensions: any = {
+      account_urn: 'urn:li:sponsoredAccount:507148816',
+    };
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('507148816');
   });
 
   it('Should calculate full facebook custom field - regression 1815', () => {
@@ -477,5 +521,13 @@ describe('Calculated Formulas', () => {
     const aggregated = sumObjectsMetrics(data, ['num_of_customers'], new Set(['customer_id']), formulas);
 
     expect(aggregated[0].num_of_customers).toEqual(2);
+  });
+
+  it('Should calculate concat with multiple values', () => {
+    const formula = `CONCAT("https://business.facebook.com/adsmanager/manage/adsets?act=", account_id, "&selected_campaign_ids=", campaign_id)`;
+    const dimensions: any = {account_id: '123', campaign_id: '456'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('https://business.facebook.com/adsmanager/manage/adsets?act=123&selected_campaign_ids=456');
   });
 });

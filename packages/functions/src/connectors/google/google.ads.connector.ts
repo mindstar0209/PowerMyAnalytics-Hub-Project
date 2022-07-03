@@ -112,7 +112,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dontFetch = new Set<GoogleAdsType>(['geo', 'age', 'gender', 'shopping']);
 
-  tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
+  tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search', 'geotargets_country', 'geotargets_region', 'geotargets_city'];
 
   tablesJoin = {
     insights: {
@@ -311,7 +311,33 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
+    schema.push({
+      name: 'currency',
+      tables: this.reportTypes,
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: [this.configMainKey],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT'
+      }
+    });
+
     return schema;
+  }
+
+  async formatReportData(data: Dictionary[], account?: GoogleAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: GoogleAdsSubAccount[] = account.adsAccounts || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => currencies[a.id] = a.currency);
+
+      data.forEach(datum => datum['currency'] = currencies[datum[this.configMainKey]]);
+    }
+
+    return data;
   }
 
   async accounts(token: Token): Promise<GoogleAdsSubAccount[]> {
@@ -792,6 +818,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         const geoBreakdown: string[] = (subsetFields(googleAdsGeo['geo_breakdown'], config.fields)).map(gbd => 'segments.geo_target_' + gbd);
         if (config.fields.indexOf('country_id') !== -1) {
           geoBreakdown.push('geographic_view.country_criterion_id');
+        }
+        if (config.fields.indexOf('month') !== -1) {
+          geoFields.push('segments.date');
         }
         const fields = (geoBreakdown.concat(geoFields)).join(', ');
 

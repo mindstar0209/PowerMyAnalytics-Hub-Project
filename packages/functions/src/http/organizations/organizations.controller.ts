@@ -9,9 +9,10 @@ import {SQLDatabaseService} from '../../services/sql-database/sql-database.servi
 import {accountsService, organizationsService, sql, subscriptionService} from '../../services';
 import {BadRequestError} from '../../utils/errors/errors';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {tasker} from '../../connectors';
+import {tasker, ProvidersList} from '../../connectors';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {GoogleAccount} from '../../connectors/google/google.oauth';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export class OrganizationsController {
 
@@ -136,7 +137,7 @@ export class OrganizationsController {
     const docsLookupTrialExpired: OrganizationLookup[] = orgsTrialExpired.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
     const docsLookup = docsLookupActive.concat(docsLookupTrialExpired);
 
-    res.set('Cache-Control', 'public, max-age=86400'); // one day
+    // res.set('Cache-Control', 'public, max-age=86400'); // one day
     return res.json(docsLookup);
   }
 
@@ -278,13 +279,25 @@ export class OrganizationsController {
     }
 
     const querySearch = `%${usageKey}%`;
-    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType != "config" AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
+    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType NOT IN ("config", "converage", "report") AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
     const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
 
     res.json(rows);
   }
 
-  static async organizationStats(req: Request, res: Response) {
+  static async accountScopes(req: Request, res: Response) {
+    let scopes: Dictionary<string> = {};
+    const type = req.accountSnapshot.get('type');
+
+    const provider = ProvidersList.find(c => c.type === type);
+    if (provider) {
+      scopes = await provider.getScopes(req.accountSnapshot);
+    }
+
+    res.json(scopes);
+  }
+
+  static async getOrganizationStats(req: Request, res: Response) {
     // Get database stats for the organization
     let jobsCount = 0;
     const databaseSize = 0;
@@ -304,5 +317,18 @@ export class OrganizationsController {
 
     res.set('Cache-Control', 'public, max-age=600');
     res.json({jobsCount, databaseSize});
+  }
+
+  static async getHistoricUsage(req: Request, res: Response) {
+    // Get account usage on a particular date from logs
+    const usageHistoric = await organizationsService.getHistoricUsage(req.organizationSnapshot.id, req.params.date);
+    return res.json(usageHistoric);
+  }
+  
+  static async getZohoRequests(req: Request, res: Response) {
+    // Get Zoho requests for the organization
+    const query = 'SELECT * FROM `pma-meta`.`zoho` WHERE updateType = "to-zoho" and organizationId LIKE ? ORDER BY id DESC LIMIT 200';
+    const rows = await sql.query(query, [[req.organizationSnapshot.id]]);
+    res.json(rows);
   }
 }

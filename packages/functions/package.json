@@ -21,7 +21,7 @@
   },
   "engines": {
     "node": "14",
-    "npm": "8"
+    "npm": "6"
   },
   "main": "lib/functions/src/index.js",
   "dependencies": {
@@ -42,7 +42,6 @@
     "deep-object-diff": "^1.1.0",
     "express": "^4.17.1",
     "express-async-errors": "^3.1.1",
-    "express-firebase-middleware": "^3.0.0",
     "express-validator": "^6.6.1",
     "firebase": "^9.4.1",
     "firebase-admin": "^10.0.0",
@@ -68,10 +67,11 @@
     "npm": "^6.14.8",
     "oauth": "^0.9.15",
     "paypal-nvp-api": "^1.3.0",
-    "puppeteer": "^8.0.0",
+    "puppeteer": "^14.1.0",
     "simple-oauth2": "^3.4.0",
     "soap": "^0.30.0",
     "stripe": "^8.118.0",
+    "twitter-ads": "^0.2.1",
     "twitter-lite": "git+https://github.com/draftbit/twitter-lite.git#8c016a3f9a09a447b92a7d7fb271dc097963c47b",
     "universal-analytics": "^0.4.23",
     "util.promisify": "^1.0.1",

@@ -80,7 +80,9 @@ export class DatesComponent {
             this.xPeriodsAgoName = 'weeks';
           } else if (rangeName.indexOf('months') > -1) {
             this.xPeriodsAgoName = 'months';
-          }
+          } else if (rangeName.indexOf('years') > -1) {
+            this.xPeriodsAgoName = 'years';
+          } 
         }
 
         this.predefinedRangeName = rangeName;
@@ -142,6 +144,14 @@ export class DatesComponent {
       this.setXPeriodsAgo('months');
       this.xPeriodsAgoName = 'months';
       this.isXPeriodsAgo = true;
+    } else if (this.predefinedRange.title === 'This month to yesterday (X years ago)') {
+      this.setXPeriodsAgo('years');
+      this.xPeriodsAgoName = 'years';
+      this.isXPeriodsAgo = true;
+    } else if (this.predefinedRange.title === 'This month to date (X years ago)') {
+      this.setXPeriodsAgo('years');
+      this.xPeriodsAgoName = 'years';
+      this.isXPeriodsAgo = true;
     } else if (this.predefinedRange.title !== 'Custom') {
       this.startDate = new Date(this.predefinedRange.startDate);
       this.endDate = new Date(this.predefinedRange.endDate);
@@ -163,7 +173,7 @@ export class DatesComponent {
           this.predefinedRange.title !== 'This month to date' &&
           this.predefinedRange.title !== 'This year to date' &&
           this.predefinedRange.title !== 'Last 13 months' &&
-          this.predefinedRange.title !== 'Last X months') {
+          this.predefinedRangeName.indexOf('Last X months') === -1) {
         this.startDate.setDate(this.startDate.getDate() - 1);
       }
     }
@@ -243,6 +253,11 @@ export class DatesComponent {
 
       case 'months':
         range = this.datesService.getXMonthsAgo(periods);
+        break;
+      
+      case 'years':
+        const isYesterday = this.predefinedRangeName.indexOf('yesterday') > -1;
+        range = this.datesService.getXYearsAgo(periods, isYesterday);
         break;
     }
 

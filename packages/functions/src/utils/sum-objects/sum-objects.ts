@@ -112,7 +112,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     COUNT_DISTINCT: (res: any[]) => Array.isArray(res) ? new Set(res.filter(Boolean)).size : 1,
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
-    CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
+    CONCAT: (...args :string[]) => '"' + args.reduce((a, b) => String(a) + b, '') + '"',
     LENGTH: (arg: string | null) => arg ? String(arg).length : 0,
     QUARTER: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('Q') : null,
     YEARWEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('GGGGWW') : null,
@@ -214,39 +214,43 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   formulaRegex.CASE.lastIndex = 0; // Reset Regex
   if (match) {
     const defaultValue = match[2];
-    const whens = match[1].split('WHEN').map(s => s.trim()).filter(s => s.length > 0);
+    const whens = match[1].split('WHEN ').map(s => s.trim()).filter(s => s.length > 0);
     for (const when of whens) {
-      const [condition, result] = when.split('THEN').map(s => s.trim());
-      const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
+      const [conditionsString, result] = when.split(' THEN ').map(s => s.trim());
 
-      const leftVal = calcFormula(dimensions, data, sum, left, false);
-      const rightVal = calcFormula(dimensions, data, sum, right, false);
+      const conditions = conditionsString.split(' AND ').map(s => s.trim());
+      const isCond  = conditions.map(condition => {
+        const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
 
-      let isCond = false;
-      switch (type) {
-        case '=':
-          if (leftVal === rightVal) {
-            isCond = true;
-          }
-          break;
-        case '!=':
-          if (leftVal !== rightVal) {
-            isCond = true;
-          }
-          break;
-        case '>':
-          if (leftVal > rightVal) {
-            isCond = true;
-          }
-          break;
-        case '<':
-          if (leftVal < rightVal) {
-            isCond = true;
-          }
-          break;
-        default:
-          throw new Error('Unknown condition type');
-      }
+        const leftVal = calcFormula(dimensions, data, sum, left, false);
+        const rightVal = calcFormula(dimensions, data, sum, right, false);
+
+        switch (type) {
+          case '=':
+            if (leftVal === rightVal) {
+              return true;
+            }
+            break;
+          case '!=':
+            if (leftVal !== rightVal) {
+              return true;
+            }
+            break;
+          case '>':
+            if (leftVal > rightVal) {
+              return true;
+            }
+            break;
+          case '<':
+            if (leftVal < rightVal) {
+              return true;
+            }
+            break;
+          default:
+            throw new Error('Unknown condition type');
+        }
+        return false;
+      }).reduce((a, b) => a && b, true);
 
       if (isCond) {
         return f.replace(match[0], calcFormula(dimensions, data, sum, result));

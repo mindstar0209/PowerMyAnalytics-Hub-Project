@@ -9,6 +9,7 @@ import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '../../u
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {canSplitDateRange, canSplitTime, equallySplitDateRange, equallySplitTime} from '../../utils/split-date-range/split-date-range';
+import {hubspotOauthScopes} from './hubspot.oauth_scopes';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
@@ -153,5 +154,18 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       currency: me.currency,
       ...owner
     };
+  }
+
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<string>> {
+    const scopesDictionary: Dictionary<string> = {};
+
+    const accountScopes = accountSnapshot.get('scopes');
+    if (accountScopes) {
+      accountScopes.forEach((s: string) => {
+        scopesDictionary[s] = hubspotOauthScopes[s] ?? s;
+      });
+    }
+
+    return scopesDictionary;
   }
 }

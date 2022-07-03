@@ -2,3 +2,24 @@
 #support-link {
   margin-bottom: 16px;
 }
+
+#table-dictionary {
+  tr {
+    height: 30px;
+  }
+
+  thead {
+    font-weight: bold;
+    height: 42px;
+  }
+
+  thead td {
+    font-size: 16px;
+  }
+
+  td {
+    font-size: 14px;
+    text-align: left;
+    padding-right: 16px;
+  }
+}

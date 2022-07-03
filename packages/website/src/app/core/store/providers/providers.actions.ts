@@ -55,7 +55,6 @@ export class AddAccountUsage {
   }
 }
 
-
 export class OpenConnectorInDataStudio {
   static readonly type = '[Providers] Open Connector In Data Studio';
   static readonly eventParams = ['connectorType'];
@@ -63,5 +62,12 @@ export class OpenConnectorInDataStudio {
   connectorType: string = this.connector.type;
 
   constructor(public connector: ConnectorModel) {
+  }
+}
+
+export class GetAccountScopes {
+  static readonly type = '[Providers] Get Account Scopes';
+
+  constructor(public organizationId: string, public accountId: string) {
   }
 }

@@ -225,8 +225,7 @@ export abstract class PMAService {
   }
 
   getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeToday: boolean): any {
-    // Return date range
-
+    // Get date range for predefined range name
     let start = new Date();
     let end = new Date();
 
@@ -244,7 +243,7 @@ export abstract class PMAService {
 
       switch (rangeName) {
         case 'Last X days':
-          start.setDate(start.getDate() - periods);
+          start.setDate(start.getDate() - periods + 1);
           break;
 
         case 'Last X weeks (Sun-Sat)':
@@ -276,11 +275,11 @@ export abstract class PMAService {
           break;
 
         case 'Last X months':
-          start.setMonth(start.getMonth() - periods, 1);
+          start.setMonth(start.getMonth() - periods + 1, 1);
           break;
 
         case 'Last X months, excluding current':
-          start.setMonth(start.getMonth() - periods, 1);
+          start.setMonth(start.getMonth() - periods + 1, 1);
           end.setDate(0);
           break;
 
@@ -302,6 +301,19 @@ export abstract class PMAService {
           end = new Date(prevMonday.getTime());
           start.setDate(prevMonday.getDate() - (7 + 7 * (periods - 1)));
           end.setDate(prevMonday.getDate() - (7 + 7 * (periods - 2)) - 1);
+          break;
+
+        case 'This month to yesterday (X years ago)':
+          start.setDate(1);
+          end = yesterday;
+          start.setFullYear(start.getFullYear() - periods);
+          end.setFullYear(end.getFullYear() - periods);
+          break;
+
+        case 'This month to date (X years ago)':
+          start.setDate(1);
+          start.setFullYear(start.getFullYear() - periods);
+          end.setFullYear(end.getFullYear() - periods);
           break;
       }
     } else {
@@ -395,7 +407,8 @@ export abstract class PMAService {
     // Handle option 'Include Today'
     let isIncludeTodayRelevant = true;
 
-    if (['Custom', 'Today', 'Last month', 'This month to date'].indexOf(predefinedRangeName) !== -1 ||
+    if (['Custom', 'Today', 'Last month'].indexOf(predefinedRangeName) !== -1 ||
+      predefinedRangeName.toLowerCase().indexOf('month to date') !== -1  ||
       predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1 ||
       predefinedRangeName.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
       predefinedRangeName.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
@@ -411,10 +424,9 @@ export abstract class PMAService {
 
       // Also adjust start date unless the start date should be fixed
       if (predefinedRangeName !== 'Custom start to date' &&
-        predefinedRangeName !== 'This month to date' &&
         predefinedRangeName !== 'This year to date' &&
         predefinedRangeName !== 'Last 13 months' &&
-        predefinedRangeName !== 'Last X months') {
+        predefinedRangeName.indexOf('Last X months') === -1) {
         start.setDate(start.getDate() - 1);
       }
     }
@@ -491,28 +503,20 @@ export abstract class PMAService {
     switch (component) {
       case 'sheet':
         return sheeName;
-        break;
       case 'range':
         return cellRange;
-        break;
       case 'start':
         return cellStart;
-        break;
       case 'end':
         return cellEnd;
-        break;
       case 'startRow':
         return cellStartRow;
-        break;
       case 'startColumn':
         return cellStartColumn;
-        break;
       case 'endRow':
         return cellEndRow;
-        break;
       case 'endColumn':
         return cellEndColumn;
-        break;
       default:
         return cellRange;
     }

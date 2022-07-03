@@ -4,7 +4,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {amazonadsAuthenticationConfig, AmazonAdsAuthenticationConfig, amazonAdsRegions} from './amazon.config';
-import {BadRequestError} from '../../utils/errors/errors';
+import {BadRequestError, TryAgainSoonError} from '../../utils/errors/errors';
 import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
 import {ConfigItem} from '../../../../shared/types/connector';
@@ -112,7 +112,18 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     const actualBody = body ? {body: JSON.stringify(body)} : {};
 
     const res = await fetch(url, {headers, ...actualBody, method});
-    const json = await res.json();
+
+    if (res.status === 429) { // #2828 may support exponential backoff https://advertising.amazon.com/API/docs/en-us/concepts/rate-limiting
+      throw new TryAgainSoonError();
+    }
+
+    const text = await res.text();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      throw new Error('invalid json response: ' + text + ':' + path);
+    }
 
     if (!res.ok) {
       console.error('json', json);

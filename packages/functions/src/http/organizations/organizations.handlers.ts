@@ -42,6 +42,12 @@ export class OrganizationsHandlers {
     accountMiddleware
   ];
 
+  static accountScopes = [
+    check('accountId').exists(),
+    organizationMiddleware,
+    accountMiddleware
+  ];
+
   static organizationStats = [
     organizationMiddleware
   ];
@@ -59,7 +65,20 @@ export class OrganizationsHandlers {
     organizationMiddlewareNoSubscriptionCheck
   ];
 
+  static getZohoActivities = [
+    organizationMiddlewareNoSubscriptionCheck
+  ];
+
+  static getZohoRequests = [
+    organizationMiddlewareNoSubscriptionCheck
+  ]
+
   static organizationLookup = [
     adminMiddleware
+  ];
+
+  static historicUsage = [
+    adminMiddleware,
+    organizationMiddleware
   ];
 }

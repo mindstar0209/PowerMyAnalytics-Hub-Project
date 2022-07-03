@@ -189,7 +189,9 @@
                   class="color-info">{{plan.businessLocations >= 0 ? plan.businessLocations || 1 : t('unlimited')}}</span>
               </td>
               <td *ngIf="plansFilter !== 'all'">
-                <span class="color-info">${{priceAddonLocation.toFixed(2)}} {{t('rows.additionalLocation')}}</span>
+                <!-- Show price range instead of actual starting price
+                  <span class="color-info">${{priceAddonLocation.toFixed(2)}} {{t('rows.additionalLocation')}}</span>-->
+                <span class="color-info">{{t('rows.additionalLocationVolume')}} {{t('rows.additionalLocation')}}</span>
               </td>
             </tr>
             <!-- Users -->

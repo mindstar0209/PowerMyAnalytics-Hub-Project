@@ -11,6 +11,7 @@ import {LogsService} from '@core/services/logs/logs.service';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Observable} from 'rxjs';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+import {getCompetitorConnectorUrl, getCompetitorConnectorFields} from '@pma/shared/utils/connectors/connectors';
 
 @Injectable({
   providedIn: 'root'
@@ -45,6 +46,19 @@ export class ConnectorsService extends BaseService {
 
   getSchemaInfo(type: string) {
     return this.db.object('schema/' + type).valueChanges().pipe(first()).toPromise();
+  }
+
+  async getSchemaCompetitor(competitor: string, type: string) {
+    let schemaFields = [];
+
+    const url = getCompetitorConnectorUrl(competitor, type);
+    if (url) {
+      // console.log('Competitor connector URL:', url);
+      const response = await this.http.get(url).pipe(first()).toPromise() as any;
+      schemaFields = getCompetitorConnectorFields(competitor, response);
+    }
+
+    return schemaFields;
   }
 
   updateSchemaField(type, lang, field, key, value) {

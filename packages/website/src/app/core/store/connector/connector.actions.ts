@@ -12,6 +12,13 @@ export class GetConnectorSchemaInformation {
   }
 }
 
+export class GetConnectorSchemaCompetitor {
+  static readonly type = '[Connector] Get Connector Schema For Competitor';
+
+  constructor(public type: string, public competitor: string) {
+  }
+}
+
 export class UpdateSchemaField {
   static readonly type = '[Connector] Update Schema Field';
 

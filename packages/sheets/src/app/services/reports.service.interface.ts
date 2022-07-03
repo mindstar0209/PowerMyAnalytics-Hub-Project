@@ -12,6 +12,7 @@ export abstract class ReportsService {
   sheetPmaConfig = 'PMA Config';
 
   reportList: Report[] = [];
+  reportListSort = 'report'; // ['report', 'sheet', 'connector']
   isReportListLoading = false;
 
   rangeReports = 'A1:Y99';
@@ -25,6 +26,16 @@ export abstract class ReportsService {
   rangeChangedSource = new Subject<string>();
   rangeChanged$ = this.rangeChangedSource.asObservable();
 
+  // Local settings
+
+  getLocalStorage(key: string) {
+    return localStorage.getItem(key);;
+  }
+
+  setLocalStorage(key: string, value: string) {
+    localStorage.setItem(key, value);
+  }
+
   // Report list
 
   abstract refreshReportsList(): Promise<void>;
@@ -34,6 +45,21 @@ export abstract class ReportsService {
   abstract getSheetName(): Promise<string>;
 
   abstract getSheetRange(): Promise<string>;
+
+  sortReportList() {
+    const sort = this.getLocalStorage('reportListSort');
+    if (sort) {
+      this.reportListSort = sort;
+    }
+
+    if (this.reportListSort === 'report') {
+      this.reportList.sort((a, b) => a.Name.toLowerCase() < b.Name.toLowerCase() ? -1 : 1);
+    } else if (this.reportListSort === 'sheet') {
+      this.reportList.sort((a, b) => (a.Sheet + a.Cell) < (b.Sheet + b.Cell) ? -1 : 1);
+    } else if (this.reportListSort === 'connector') {
+      this.reportList.sort((a, b) => a['Connector ID'] < b['Connector ID'] ? -1 : 1);
+    }
+  }
 
   // Report validation
 

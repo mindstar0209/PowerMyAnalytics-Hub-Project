@@ -65,7 +65,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   // App
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.1.44'; // PRODUCTION
+  version = '1.2.1'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -1045,6 +1045,11 @@ export class AppComponent implements OnInit, AfterViewInit {
     }
 
     this.snackbar.open('Report list refreshed', null, {duration: 2000, verticalPosition: 'top'});
+  }
+
+  sortReportList(sort: string) {
+    this.reportsService.setLocalStorage('reportListSort', sort);
+    this.reportsService.sortReportList();
   }
 
   // Report preview

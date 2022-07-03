@@ -204,23 +204,27 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return Object.values(schemaDict);
   }
 
-  async getAccounts(token: Token): Promise<BingSubAccount[]> {
-    console.info('getAccounts', token.access_token);
+  async getAccounts(account: BingAccount): Promise<BingSubAccount[]> {
+    console.info('getAccounts', account.token.access_token);
 
     const client: soap.Client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
     client.addSoapHeader({
-      'tns:AuthenticationToken': token.access_token,
+      'tns:AuthenticationToken': account.token.access_token,
       'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
+    const body: Dictionary = {};
+    if (account.CustomerId) { // must send optional parameter because of #2778
+      body.CustomerId = account.CustomerId;
+    }
+
     let result;
     try {
-      result = await client.GetAccountsInfoAsync({}, bingRequestOptions);
+      result = await client.GetAccountsInfoAsync({...body, OnlyParentAccounts: false}, bingRequestOptions);
     } catch (e) {
       const serializedError = JSON.stringify(e);
       console.error(serializedError);
       const authErrors = [
-        'The specified customer life cycle status is invalid or not supported',
         'Authentication failed. Either supplied credentials are invalid or the account is inactive'
       ];
 
@@ -240,7 +244,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       const account = res[0].Account;
 
       a.timezone = account.TimeZone;
-      a.autoTagType = account.AutoTagType;
+      a.autoTagType = account.AutoTagType || 'Inactive'; // #2873
 
       return a;
     }));
@@ -249,7 +253,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
     const activeAccounts: BingSubAccount[] = account.activeAccounts || [];
     try {
-      const accounts = await this.getAccounts(account.token);
+      const accounts = await this.getAccounts(account);
       await accountsService.update(this.provider.id(account), {activeAccounts: accounts});
     } catch (e) {
       if (!account.activeAccounts) {
@@ -618,7 +622,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   async augmentReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
-    const dimensionsToIgnore = ['SearchQuery', 'Keyword', 'DestinationUrl_utm_term'];
+    const dimensionsToIgnore = ['SearchQuery', 'Keyword', 'DestinationUrl_utm_term', this.configMainKey];
     return this.getCustomReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData, dimensionsToIgnore);
   }
 

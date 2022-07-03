@@ -19,7 +19,7 @@ export class GoogleAPIClient {
       console.log('Waiting', waitSeconds, 'seconds');
       await wait(Math.round(waitSeconds * 1000)); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
     }
-    console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+    // console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
 
     let res;
     switch (method) {
@@ -76,7 +76,12 @@ export class GoogleAPIClient {
         throw new BadRequestError(json.error.message);
       }
 
-      throw new CodedError(json.error.code, json.error.message);
+      // Don't throw an exception when exporting data to BigQuery and table is not found
+      if (json.error.code === 404 && path.includes('insertAll')) {
+        console.warn('BigQuery table not found:', json.error.message);
+      } else {
+        throw new CodedError(json.error.code, json.error.message);
+      }
     }
 
     if ('totalResults' in json && json.totalResults === 0) { // No need paginating over an empty result set.

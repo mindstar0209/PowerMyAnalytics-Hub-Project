@@ -5,6 +5,8 @@ import {snapchatAuthenticationConfig, SnapchatAuthenticationConfig} from './snap
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {SnapchatSubAccount} from './snapchat.connector';
+import {admin} from '../../firebase';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 export interface SnapchatAccount extends ProviderAccountDocument {
   adAccounts?: SnapchatSubAccount[];
@@ -13,6 +15,8 @@ export interface SnapchatAccount extends ProviderAccountDocument {
 export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatAccount, SnapchatAuthenticationConfig> {
   title = 'Snapchat';
   color = {base: '#fffc00', contrast: 'black', text: 'black'};
+
+  ref: admin.database.Reference = admin.database().ref().child('requests').child('snapchat');
 
   constructor() {
     super('snapchat', snapchatAuthenticationConfig);
@@ -31,7 +35,34 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
     return data;
   }
 
+  async APILockRetryTime(): Promise<number> {
+    return new Promise<number>(async (resolve, reject) => {
+      await this.ref.transaction((lock) => {
+        const currentSec = Math.floor(Date.now() / 1000);
+        if (lock) {
+          if (currentSec === lock.sec) {
+            if (lock.count < 100) {
+              return {sec: lock.sec, count: ++lock.count};
+            } else {
+              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
+              return; // Abort transaction
+            }
+          }
+        }
+        return {sec: currentSec, count: 1};
+      });
+      resolve(0);
+    });
+  }
+
   async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging = false): Promise<DataResponse> {
+    // lock, app rate limit is 100 requests per second.
+    let timeToWait;
+    do {
+      timeToWait = await this.APILockRetryTime();
+      await wait(timeToWait);
+    } while (timeToWait);
+
     const reqUrl = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('Requesting Snapchat', reqUrl, token, type, otherParams);

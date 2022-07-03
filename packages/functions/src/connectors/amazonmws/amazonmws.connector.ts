@@ -488,6 +488,10 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           fixed.date = today;
           fixed.marketplace_name = marketplaceName;
 
+          Object.keys(fixed).forEach(key => {
+            fixed[key] = fixed[key] === '--' ? null : fixed[key];
+          });
+
           return fixed;
         });
 

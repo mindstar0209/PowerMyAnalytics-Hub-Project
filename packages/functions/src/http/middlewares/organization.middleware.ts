@@ -3,15 +3,15 @@ import {Role, RoleAction} from '../../utils/permission/role';
 import {UserRole} from '../../../../shared/types/user';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
-import {EntityNotFoundError, MissingParamError, ServerError, SubscriptionExpiredError} from '../../utils/errors/errors';
+import {AuthorizationError, EntityNotFoundError, MissingParamError, ServerError, SubscriptionExpiredError} from '../../utils/errors/errors';
 import {organizationsService} from '../../services';
 
 /**
  * Organization middleware when passing organization ID
  */
 export const organizationMiddleware: RequestHandler = async (req, res, next, checkSubscription = true) => {
-  if (!req.uid) {
-    throw new ServerError('Must use an authMiddleware before accountMiddleware');
+  if (!req.uid && !req.tokenSnapshot) {
+    throw new ServerError('Must use an authMiddleware before organizationMiddleware');
   }
 
   // Take organization ID from request parameters or query
@@ -39,6 +39,13 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     }
   }
 
+  // Check API token organizationId matches the request organizationId
+  if (req.tokenSnapshot) {
+    const organizationRef: FirebaseFirestore.DocumentReference = req.tokenSnapshot.get('organization');
+    if (organizationRef.id !== organizationId) {
+      throw new AuthorizationError('API access token does not belong to the organization');
+    }
+  }
 
   next();
 };

@@ -21,6 +21,7 @@ import {BillingDetailsComponent} from './billing-details/billing-details.compone
 import {BillingExplainComponent} from './billing-explain/billing-explain.component';
 import {BillingInvoicesComponent} from './billing-invoices/billing-invoices.component';
 import {TransactionDialogComponent} from './billing-invoices/components/transaction-dialog/transaction-dialog.component';
+import {BillingActivitiesComponent} from './billing-activities/billing-activities.component';
 
 @NgModule({
   declarations: [
@@ -28,7 +29,8 @@ import {TransactionDialogComponent} from './billing-invoices/components/transact
     BillingDetailsComponent,
     BillingExplainComponent,
     BillingInvoicesComponent,
-    TransactionDialogComponent
+    TransactionDialogComponent,
+    BillingActivitiesComponent
   ],
   imports: [
     CommonModule,

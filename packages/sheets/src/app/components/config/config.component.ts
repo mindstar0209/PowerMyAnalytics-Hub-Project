@@ -61,13 +61,13 @@ export class ConfigComponent implements OnInit {
       // console.log('Config:', this.config);
 
       if (config) {
-        this.config = Array.from(config); // Copy the read-only state object
+        this.config = [];
 
         // The first multiple-select configuration item will have the ability to search and select/unselect all
         this.selectMultipleOptionsAll = [];
         this.selectMultipleConfigName = '';
 
-        this.config.forEach(row => {
+        for (const row of config) {
           if (row.type === 'SELECT_SINGLE' || row.type === 'SELECT_MULTIPLE') {
             row.options.forEach(opt => {
               if (opt.value === '') { // Default option
@@ -81,7 +81,18 @@ export class ConfigComponent implements OnInit {
               }
             });
           }
-        });
+
+          // Mutate config row to add additional properties
+          const rowMutate = Object.assign({}, row);
+
+          // Extract link from info text
+          if (row.type === 'INFO' && row.displayName.indexOf('http') > -1) {
+            rowMutate.url = this.extractUrl(row.displayName);
+            rowMutate.displayName = row.displayName.replace(rowMutate.url, '');
+          }
+
+          this.config.push(rowMutate);
+        }
 
         if (this.template && this.template.templateReportIndex > -1) {
           this.store.dispatch(new SetTemplateApiDataConfigAction(this.config));
@@ -101,6 +112,19 @@ export class ConfigComponent implements OnInit {
         startWith<string>(''),
         map(name => this.getFilteredOptions(name))
       );
+  }
+
+  extractUrl(message: string): string {
+    // Extract link from message
+    const alertUrlStart = message.indexOf('http');
+
+    let alertUrlEnd = message.indexOf(' ', alertUrlStart + 1);
+    if (alertUrlEnd === -1) {
+        alertUrlEnd = message.length - 1;
+    }
+
+    const url = message.substr(alertUrlStart, alertUrlEnd - alertUrlStart + 1);
+    return url;
   }
 
   getFilteredOptions(name: string): string[] {

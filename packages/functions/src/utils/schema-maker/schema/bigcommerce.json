@@ -4,7 +4,7 @@
     "tables": [
       "orders"
     ],
-    "label": "Number Of Orders",
+    "label": "Orders",
     "description": "The number of orders.",
     "formula": "COUNT_DISTINCT(order_id)",
     "dataType": "NUMBER",
@@ -12,6 +12,51 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "num_of_customers",
+    "tables": [
+      "orders"
+    ],
+    "label": "Customers",
+    "description": "The number of customers.",
+    "formula": "COUNT_DISTINCT(customer_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "AOV",
+    "tables": [
+      "orders"
+    ],
+    "label": "Average order value",
+    "description": "The Average order value, Total value of all orders—including taxes, shipping, and discounts, without subtracting the value of returns—divided by the total number of orders.",
+    "formula": "SUM(total_inc_tax)/SUM(num_of_orders)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "Revenue",
+    "tables": [
+      "orders"
+    ],
+    "label": "Revenue",
+    "description": "The Average order value, Total value of all orders—including taxes, shipping, and discounts, without subtracting the value of returns—divided by the total number of orders.",
+    "formula": "total_inc_tax + discount_amount + shipping_cost_inc_tax",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   }
 ]

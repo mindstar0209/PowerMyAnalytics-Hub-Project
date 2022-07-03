@@ -14,14 +14,14 @@ import {ExportError, UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {functionsURL} from '../../firebase';
 import fetch from 'node-fetch';
-import {OrganizationDocument} from '../../../../shared/types/organization/organization.document';
+import {OrganizationDocument, OrganizationDocumentBilling} from '../../../../shared/types/organization/organization.document';
 import {UserDocument} from '../../../../shared/types/user';
 import DocumentReference = firestore.DocumentReference;
 import {LogsService} from '../../services/logs/logs.service';
 import {AdminDocumentReference} from '../../../../shared/types/document-reference';
 import {ExportDocument, ExportStatus} from '../../../../shared/types/exports';
 import {ReportDocument} from '../../../../shared/types/reports';
-import {toShortISO, fromShortISO, getDateRange} from '../../../../shared/utils/date/date';
+import {fromShortISO, getDateRange, toShortString} from '../../../../shared/utils/date/date';
 import * as functions from 'firebase-functions';
 
 export type DataImporterTypes = 'imports';
@@ -141,62 +141,73 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     await snapshot.ref.update({isRunning: true});
 
     // Get export
+    let exportStatus: ExportStatus = 'active';
     const exportData = snapshot.data() as ExportDocument;
     exportData.id = snapshot.id;
     console.log('Export destination:', exportData.id, exportData.destination);
 
-    if (!exportData.destinationAccount) {
-      throw new Error('Destination account is not defined for export' + exportData.id);
-    }
-
-    const accountSnapshot = await exportData.destinationAccount.get();
-    if (!accountSnapshot.exists) {
-      throw new Error('Destination account does not exist');
-    }
-    const account = await this.provider.getAccount(accountSnapshot);
-    const accessToken = await this.organizationAccessToken(exportData.organization);
-    console.log('Export account:', account.id, account.name);
-
-    // Get reports to export
-    let reports: AdminDocumentReference[] = [];
-    if (exportData.reportOrGroup === 'report') {
-      reports.push(exportData.report);
-    } else if (exportData.reportOrGroup === 'group') {
-      reports = await exportsService.getReportGroup(exportData.report.id);
-    }
-
-    const reportsData: Dictionary<{report: any, request: Promise<Response>}> = {};
-    await Promise.all(reports.map(async r => {
-      // Get report
-      const reportSnapshot = await r.get();
-      if (!reportSnapshot.exists) {
-        throw new Error('Trying to export a non-existing report');
-      }
-      const report = reportSnapshot.data() as ReportDocument;
-
-      // Update report date range
-      if (report.dateRange.dateRangeName !== 'Custom') {
-        const startCustom = fromShortISO(report.dateRange.dateStart);
-        // TODO: Convert custom start date (in timezone of report creator) to local time
-
-        const {start, end} = getDateRange(report.dateRange.dateRangeName, startCustom, report.dateRange.isIncludeToday);
-        report.dateRange.dateStart = toShortISO(start);
-        report.dateRange.dateEnd = toShortISO(end);
-        // TODO: Convert locally-generated date range into timezone of report creator
-
-        await reportSnapshot.ref.update({dateRange: report.dateRange});
-        console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
-      }
-
-      // Add report/request
-      const request = this.getReport(report, accessToken) as any;
-      reportsData[r.id] = {report, request};
-    }));
-
-    // Export reports
-    let exportStatus: ExportStatus = 'active';
-
     try {
+      // Exports require an Enterprise plan
+      if (this.tasksCollection === 'exports') {
+        const organizationSnapshot = await exportData.organization.get();
+        if (organizationSnapshot.exists) {
+          const billing = organizationSnapshot.get('billing') as OrganizationDocumentBilling;
+          if (billing.planCode.indexOf('ENT') === -1) {
+            throw new ExportError(['Exports require an Enterprise plan']);
+          }
+        }
+      }
+      
+      if (!exportData.destinationAccount) {
+        throw new ExportError(['Destination account is not defined for export']);
+      }
+      
+      // Get destination account
+      const accountSnapshot = await exportData.destinationAccount.get();
+      if (!accountSnapshot.exists) {
+        throw new ExportError(['Export destination account does not exist']);
+      }
+
+      const account = await this.provider.getAccount(accountSnapshot);
+      const accessToken = await this.organizationAccessToken(exportData.organization);
+      console.log('Export account:', account.id, account.name);
+
+      // Get reports to export
+      let reports: AdminDocumentReference[] = [];
+      if (exportData.reportOrGroup === 'report') {
+        reports.push(exportData.report);
+      } else if (exportData.reportOrGroup === 'group') {
+        reports = await exportsService.getReportGroup(exportData.report.id);
+      }
+
+      const reportsData: Dictionary<{report: any, request: Promise<Response>}> = {};
+      await Promise.all(reports.map(async r => {
+        // Get report
+        const reportSnapshot = await r.get();
+        if (!reportSnapshot.exists) {
+          throw new ExportError(['Trying to export a non-existing report']);
+        }
+        const report = reportSnapshot.data() as ReportDocument;
+
+        // Update report date range
+        if (report.dateRange.dateRangeName !== 'Custom') {
+          const startCustom = fromShortISO(report.dateRange.dateStart);
+          // TODO: Convert custom start date (in timezone of report creator) to local time
+          const {start, end} = getDateRange(report.dateRange.dateRangeName, startCustom, report.dateRange.isIncludeToday);
+          report.dateRange.dateStart = toShortString(start);
+          report.dateRange.dateEnd = toShortString(end);
+          // TODO: Convert locally-generated date range into timezone of report creator
+
+          await reportSnapshot.ref.update({dateRange: report.dateRange});
+          console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
+        }
+
+        // Add report/request
+        const request = this.getReport(report, accessToken) as any;
+        reportsData[r.id] = {report, request};
+      }));
+
+      // Export reports
       await this.exportReports(account, exportData, reportsData);
       await LogsService.log(snapshot.ref, 'exports.successExecution', {});
     } catch(e) {
@@ -205,7 +216,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
         exportStatus = 'error';
         console.log('Export errors:', e.messages);
         await Promise.all(e.messages.map(async error => {
-          return LogsService.log(snapshot.ref, 'exports.errorExecution', {error});
+          return LogsService.log(snapshot.ref, 'exports.errorExecution.' + exportData.destination, {error});
         }));
       } else {
         console.log(e);

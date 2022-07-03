@@ -25,7 +25,6 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
   logoName = 'amazon/amazon';
 
   additionalRedirectAuthFields = {
-    version: 'beta',
     application_id: this.config.application_id
   };
 
@@ -134,7 +133,6 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
         redirect_uri: this.redirectUri,
         amazon_state: req.query.amazon_state as string,
         state: this.getState(accountOrgs[0].id, res),
-        version: 'beta',
       });
 
       res.redirect(redirectUri);

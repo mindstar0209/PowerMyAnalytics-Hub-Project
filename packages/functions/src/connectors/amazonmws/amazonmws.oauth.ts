@@ -10,6 +10,7 @@ import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as SellingPartnerAPI from 'amazon-sp-api';
+import {accountsService} from "../../services";
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
   marketplaces?: string[]; // all client marketplaces
@@ -123,6 +124,25 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
+  async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
+    if (req.query.amazon_callback_uri) { // Amazon SCPN authorization workflow ("Renew" #2867) https://developer-docs.amazon.com/sp-api/docs/amazon-seller-central-partner-network-authorization-workflow
+      // if account and organization exists, add state and redirect (then amazon will send a standard token request)
+      const accountId = req.query.selling_partner_id;
+      const accountOrgs = await accountsService.listAccountOrganization(`amazonmws-${accountId as string}`);
+
+      const redirectUri = decodeURIComponent(req.query.amazon_callback_uri as string) + '?' + new URLSearchParams({
+        redirect_uri: this.redirectUri,
+        amazon_state: req.query.amazon_state as string,
+        state: this.getState(accountOrgs[0].id, res),
+        version: 'beta',
+      });
+
+      res.redirect(redirectUri);
+    } else { // Website authorization workflow https://developer-docs.amazon.com/sp-api/docs/website-authorization-workflow
+      return super.tokenRequest(req, res);
+    }
+  }
+
   async userMarketplaces(account: AmazonMWSAccount) {
     const marketplacesReq: DataResponse = await this.request(account, 'sellers', 'search', {
       operation: 'sellers.getMarketplaceParticipations'
@@ -232,7 +252,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
 
   async account(token: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference, extra?: Dictionary) {
     if (!extra) {
-      throw new BadRequestError('Missing account configuration');
+      return {id: token.seller_id} as any; // for existing account, renew app access via UI #2867
     }
 
     return {

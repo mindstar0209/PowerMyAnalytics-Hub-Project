@@ -19,7 +19,7 @@ export interface AmazonMWSAccount extends ProviderAccountDocument {
 }
 
 export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<AmazonMWSAccount, AmazonMWSAuthenticationConfig> {
-  title = 'Amazon MWS';
+  title = 'Amazon Seller';
   color = {base: '#ff9900', contrast: 'black'};
 
   logoName = 'amazon/amazon';

@@ -196,7 +196,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     res.filter(Boolean).forEach(order => {
       // if one item in order it is an object. more - it is an array.
-      const items = Array.isArray(order.ShipmentItemList.ShipmentItem) ? order.ShipmentItemList.ShipmentItem : [order.ShipmentItemList.ShipmentItem];
+      const items = Array.isArray(order.ShipmentItemList) ? order.ShipmentItemList : [order.ShipmentItemList];
 
       items.forEach((item: any) => {
         const data = {
@@ -208,8 +208,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         // Charges
         if (item.ItemChargeList) {
-          item.ItemChargeList.ChargeComponent.forEach((e: any) => {
-            if (e.ChargeAmount.CurrencyAmount !== '0.0') {
+          item.ItemChargeList.forEach((e: any) => {
+            if (e.ChargeAmount.CurrencyAmount !== 0) {
               report.push({
                 ...data,
                 category: 'ItemCharges',
@@ -223,9 +223,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         // Fees
         if (item.ItemFeeList) {
-          const feeArray = Array.isArray(item.ItemFeeList.FeeComponent) ? item.ItemFeeList.FeeComponent : [item.ItemFeeList.FeeComponent];
+          const feeArray = Array.isArray(item.ItemFeeList) ? item.ItemFeeList : [item.ItemFeeList];
           feeArray.forEach((e: any) => {
-            if (e.FeeAmount.CurrencyAmount !== '0.0') {
+            if (e.FeeAmount.CurrencyAmount !== 0) {
               report.push({
                 ...data,
                 category: 'ItemFees',
@@ -239,8 +239,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         // Promotions
         if (item.PromotionList) {
-          item.PromotionList.Promotion.forEach((e: any) => {
-            if (e.PromotionAmount.CurrencyAmount !== '0.0') {
+          item.PromotionList.forEach((e: any) => {
+            if (e.PromotionAmount.CurrencyAmount !== 0) {
               report.push({
                 ...data,
                 category: 'ItemPromotions',
@@ -264,13 +264,13 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     let date: any[], report: any[];
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
-    if (res.data.length === 0) {
+    if (res.length === 0) {
       return [];
     }
 
     switch (type) {
-      case '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_': // orders
-        report = res.data.map((datum: any) => {
+      case 'GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL': // orders
+        report = res.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = fixed.purchase_date;
           delete fixed.purchase_date;
@@ -304,26 +304,22 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         const childToParentAsin: Dictionary = {};
         await Promise.all(Object.keys(marketplacesToAsins).map(async marketplace => {
-          await Promise.all(chunkArray([...marketplacesToAsins[marketplace]], 5).map(async asinsChunk => {
-            const otherParams: Dictionary = {};
-            asinsChunk.forEach((asin, index) => otherParams[`IdList.Id.${index + 1}`] = asin);
-            // https://docs.developer.amazonservices.com/en_UK/products/Products_GetMatchingProductForId.html
-            const productsReq = await this.provider.requestSync(account, 'products', 'search', {
-              Version: '2011-10-01',
-              Action: 'GetMatchingProductForId',
-              IdType: 'ASIN',
-              MarketplaceId: marketplace,
-              ...otherParams
+          await Promise.all(chunkArray([...marketplacesToAsins[marketplace]], 20).map(async asinsChunk => {
+            const productsReq = await this.provider.request(account, 'products', 'search', {
+              operation: 'catalogItems.searchCatalogItems',
+              query: {
+                keywords: asinsChunk,
+                marketplaceIds: marketplace,
+                includedData: ['variations'],
+                pageSize: 20 // no pagination because the asins chunk is also 20
+              }
             });
-            const productsRes = productsReq.data;
+
+            const productsRes = productsReq.data.items || [];
             productsRes.forEach((p: any) => {
-              if (p.status === 'ClientError') { // deleted listing - https://sellercentral.amazon.com/cu/case-dashboard/view-case?caseID=7140639121
-                console.error(p.Error.Code + ' ' + p.Error.Message);
-              } else {
-                const VariationParent = p.Products.Product.Relationships.VariationParent;
-                if (VariationParent) {
-                  childToParentAsin[p.Id] = VariationParent.Identifiers.MarketplaceASIN.ASIN;
-                }
+              const VariationParent = p.variations.find((v: any) => v.variationType === 'CHILD');
+              if (VariationParent) {
+                childToParentAsin[p.asin] = VariationParent.asins[0];
               }
             });
           }));
@@ -335,8 +331,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         });
 
         return report;
-      case '_GET_MERCHANT_LISTINGS_DATA_': // inventory
-        report = res.data;
+      case 'GET_MERCHANT_LISTINGS_DATA': // inventory
+        report = res;
 
         // Translate columns names: Spanish | German | French | Italian
         if (report[0]['ASIN 1'] || !report[0]['price']) {
@@ -377,8 +373,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
           return fixed;
         });
-      case '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_': // returns
-        report = res.data;
+      case 'GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE': // returns
+        report = res;
 
         // amazon changed the names of the fields for some users
         if (report[0]['Item Name']) {
@@ -410,16 +406,16 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
 
-      case '_GET_FBA_REIMBURSEMENTS_DATA_': // reimb
-        return res.data.map((datum: any) => {
+      case 'GET_FBA_REIMBURSEMENTS_DATA': // reimb
+        return res.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = fixed.approval_date;
 
           return fixed;
         });
 
-      case '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_': // returns_FBA
-        return res.data.map((datum: any) => {
+      case 'GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA': // returns_FBA
+        return res.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.amazon_order_id = fixed.order_id;
           delete fixed.order_id;
@@ -432,8 +428,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
           return fixed;
         });
-      case '_GET_SELLER_FEEDBACK_DATA_': // feedback
-        report = res.data;
+      case 'GET_SELLER_FEEDBACK_DATA': // feedback
+        report = res;
 
         // define marketplace for converting date
         let marketPlace = account.marketplace || account.token.marketplace;
@@ -477,8 +473,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
 
-      case '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_': // inventory_FBA
-        return res.data.map((datum: any) => {
+      case 'GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA': // inventory_FBA
+        return res.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = today;
           fixed.marketplace_name = marketplaceName;
@@ -486,8 +482,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
 
-      case '_GET_REFERRAL_FEE_PREVIEW_REPORT_': // estimated_fee
-        return res.data.map((datum: any) => {
+      case 'GET_REFERRAL_FEE_PREVIEW_REPORT': // estimated_fee
+        return res.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = today;
           fixed.marketplace_name = marketplaceName;
@@ -499,8 +495,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
 
-      case '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_': // estimated_fee_FBA
-        return res.data.map((datum: any) => {
+      case 'GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA': // estimated_fee_FBA
+        return res.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = today;
 
@@ -511,22 +507,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
 
-      case '_GET_FBA_INVENTORY_AGED_DATA_': // age_FBA
-        return res.data.map((datum: any) => {
+      case 'GET_FBA_INVENTORY_AGED_DATA': // age_FBA
+        return res.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = fixed.snapshot_date;
           fixed.marketplace_name = marketplaceName;
 
           // remove currency from fields that type should be Number ('EUR 0.0' to 0.0)
-          if (fixed.sales_price.indexOf(' ') || fixed.your_price.indexOf(' ')) {
-            fixed.sales_price = fixed.sales_price ? fixed.sales_price.split(' ')[1] : fixed.sales_price;
-            fixed.your_price = fixed.your_price ? fixed.your_price.split(' ')[1] : fixed.your_price;
-            // the important fields are sales_price,your_price. comment the others because of all the checking.
-            // fixed.lowest_price_new = fixed.lowest_price_new ? fixed.lowest_price_new.split(' ')[1] : fixed.lowest_price_new;
-            // fixed.lowest_price_used = fixed.lowest_price_used ? fixed.lowest_price_used.split(' ')[1] : fixed.lowest_price_used;
-            // fixed.projected_ltsf_6_mo = fixed.projected_ltsf_6_mo ? fixed.projected_ltsf_6_mo.split(' ')[1] : fixed.projected_ltsf_6_mo;
-            // fixed.projected_ltsf_12_mo = fixed.projected_ltsf_12_mo ? fixed.projected_ltsf_12_mo.split(' ')[1] : fixed.projected_ltsf_12_mo;
-          }
+          fixed.sales_price = fixed.sales_price ? (fixed.sales_price.indexOf(' ') > 0 ? fixed.sales_price.split(' ')[1] : fixed.sales_price) : null;
+          fixed.your_price = fixed.your_price ? (fixed.your_price.indexOf(' ') > 0 ? fixed.your_price.split(' ')[1] : fixed.your_price) : null;
 
           fixed.inventory_age = JSON.stringify({
             '0 to 90 days': fixed.inv_age_0_to_90_days || 0,
@@ -546,10 +535,10 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
 
-      case '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_': // inventory_events_FBA
+      case 'GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA': // inventory_events_FBA
         const data: Dictionary<any> = {};
 
-        res.data.forEach((event: any) => {
+        res.forEach((event: any) => {
           const eventDate = event['snapshot-date'].substr(0, 10);
           if (!(event.sku in data)) {
             data[event.sku] = {};
@@ -563,10 +552,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         return Object.values(data).map(datum => Object.values(datum))
           .reduce((a: any[], b: any[]) => a.concat(b), []);
 
-      case '_GET_EXCESS_INVENTORY_DATA_': // excess_inventory_FBA
-        return res.data.map((datum: any) => {
+      case 'GET_EXCESS_INVENTORY_DATA': // excess_inventory_FBA
+        return res.map((datum: any) => {
           const fixed = fixKeysName(datum, true);
           fixed.your_price = fixed.your_price ? fixed.your_price.split(' ')[1] : fixed.your_price;
+          fixed.lowest_price_includes_shipping = fixed.lowest_price_includes_shipping ? fixed.lowest_price_includes_shipping.split(' ')[1] : fixed.lowest_price_includes_shipping;
+          fixed.buybox_price = fixed.buybox_price ? fixed.buybox_price.split(' ')[1] : fixed.buybox_price;
 
           fixed.sku = fixed.msku;
           delete fixed.msku;
@@ -582,13 +573,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     let req: DataResponse;
     try {
       req = await this.provider.request(account, 'reports', 'search', {
-        Version: '2009-01-01',
-        Action: 'GetReportRequestList',
-        'ReportRequestIdList.Id.1': reportInfo
+        operation: 'reports.getReport',
+        path: {
+          reportId: reportInfo
+        }
       });
     } catch (error) {
       console.error(error);
-      if (error.Code === 'RequestThrottled'
+      if (error.code === 'RequestThrottled'
         || error.message.indexOf('RequestThrottled') > -1
         || error.message.indexOf('Request is throttled') > -1
         || error.message.indexOf('You exceeded your quota') > -1) {
@@ -597,13 +589,11 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       throw error;
     }
 
-    const res = req.data;
-
-    const reportStatus = res.ReportRequestInfo;
-    if (reportStatus.ReportProcessingStatus === '_DONE_' || reportStatus.ReportProcessingStatus === '_DONE_NO_DATA_') {
+    const reportStatus = req.data;
+    if (reportStatus.processingStatus === 'DONE' || reportStatus.processingStatus === 'CANCELLED') { // CANCELLED is equal to "done no data"
       return reportStatus;
     }
-    if (reportStatus.ReportProcessingStatus === '_CANCELLED_') {
+    if (reportStatus.processingStatus === 'FATAL') {
       throw new TryAgainSoonResetAuxiliaryError('Report Cancelled, Retry'); // #1949
     }
 
@@ -611,21 +601,22 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   }
 
   async asyncReportData(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any) {
-    if (reportStatus.ReportProcessingStatus === '_DONE_NO_DATA_') {
+    if (reportStatus.processingStatus === 'CANCELLED') {
       console.info('Report has no data');
       return new DataResponse([]);
     }
 
-    const req = await this.provider.request(account, 'reports', 'search', {
-      Version: '2009-01-01',
-      Action: 'GetReport',
-      ReportId: reportStatus.GeneratedReportId
+    const report_document = await this.provider.request(account, 'reports', 'search', {
+      operation: 'reports.getReportDocument',
+      path: {
+        reportDocumentId: reportStatus.reportDocumentId
+      }
     });
-    console.info('GeneratedReportId', reportStatus.GeneratedReportId);
+
+    const res = await this.provider.client(account).download(report_document.data, {json: true});
     console.info('done downloading');
 
-    const res = req.data;
-    const report: any[] = await this.buildDataReport(res, reportStatus.ReportType, account, config);
+    const report: any[] = await this.buildDataReport(res, reportStatus.reportType, account, config);
 
     return new DataResponse(report);
   }
@@ -657,14 +648,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
         dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
 
-        const otherParams = config.page ? {NextToken: config.page} : {
-          PostedAfter: toShortISO(dateRange.start),
-          PostedBefore: toShortISO(dateRange.end)
+        const otherParams = config.page ? {query: {NextToken: config.page}} : {
+          query: {
+            PostedAfter: toShortISO(dateRange.start),
+            PostedBefore: toShortISO(dateRange.end)
+          }
         };
 
         req = await this.provider.requestSync(account, 'finances', 'search', {
-          Version: '2015-05-01',
-          Action: config.page ? 'ListFinancialEventsByNextToken' : 'ListFinancialEvents',
+          operation: 'finances.listFinancialEvents',
           ...otherParams
         });
         res = req.data;
@@ -682,38 +674,32 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
-    const params: any = {};
-    if (config.type === 'returns' || config.type === 'reimb') {
-      const marketplaces = account.marketplaces || [];
-      marketplaces.forEach((m, index) => {
-        params[`MarketplaceIdList.Id.${index + 1}`] = m;
-      });
-    }
-
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
       if (config.marketplace_id) {
         req = await this.provider.request(account, 'reports', 'submit', {
-          Version: '2009-01-01',
-          Action: 'RequestReport',
-          ReportType: amazonMWSReportTypeName[config.type],
-          'MarketplaceIdList.Id.1': config.marketplace_id
+          operation: 'reports.createReport',
+          body: {
+            reportType: amazonMWSReportTypeName[config.type],
+            marketplaceIds: [config.marketplace_id]
+          }
         });
       } else {
         throw new Error('Listings report must have marketplace_id');
       }
     } else {
       req = await this.provider.request(account, 'reports', 'submit', {
-        Version: '2009-01-01',
-        Action: 'RequestReport',
-        ReportType: amazonMWSReportTypeName[config.type],
-        StartDate: dateRange.start,
-        EndDate: dateRange.end,
-        ...params // returns report date range
+        operation: 'reports.createReport',
+        body: {
+          reportType: amazonMWSReportTypeName[config.type],
+          dataStartTime: dateRange.start,
+          dataEndTime: dateRange.end,
+          marketplaceIds: account.marketplaces,
+        }
       });
     }
 
     res = req.data;
-    return new AsyncDataResponse(res.ReportRequestInfo.ReportRequestId);
+    return new AsyncDataResponse(res.reportId);
   }
 
   canRun(task: Task, management: any): boolean {

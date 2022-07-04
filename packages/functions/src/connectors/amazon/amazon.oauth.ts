@@ -145,9 +145,11 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     });
     const res = req.data;
 
+    const region = token.region.toUpperCase(); // account can have multiple regions, split by region for separate accounts, because the access token is different #2901
+
     return {
-      id: res.user_id,
-      name: res.name,
+      id: `${res.user_id}_${region}`,
+      name: `${res.name} (${region})`,
       email: res.email,
       photoURL: null
     };

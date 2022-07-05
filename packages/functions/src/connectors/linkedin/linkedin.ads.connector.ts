@@ -298,7 +298,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           {
             ...urn,
             name: `${k}_id`,
-            label: urn.label.replace('URN','ID'),
+            label: urn.label.replace('URN', 'ID'),
             formula: `REGEXP_EXTRACT(${k}_urn, '${v}(.*)')`
           }
         );
@@ -960,11 +960,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
               case 'SPONSORED_MESSAGE':
                 const inMailId = c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3];
                 entity = inMail[inMailId];
-                datum.creative_name = entity.name;
-                datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
+                if (entity) {
+                  datum.creative_name = entity.name;
+                  datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
 
-                destinationUrl = entity.subContent ? entity.subContent[Object.keys(entity.subContent)[0]].action : null;
-                this.utmUpdate(datum, destinationUrl);
+                  destinationUrl = entity.subContent ? entity.subContent[Object.keys(entity.subContent)[0]].action : null;
+                  this.utmUpdate(datum, destinationUrl);
+                }
                 break;
               case 'SPONSORED_VIDEO':
                 datum.ugc_urn = c.reference;

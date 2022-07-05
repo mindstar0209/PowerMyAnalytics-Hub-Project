@@ -340,8 +340,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             const translated: any = {};
             Object.keys(datum).forEach(key => {
               // eslint-disable-next-line no-control-regex
-              const key_ = key.replace(/[^\x00-\x7F]/g, ''); // remove non ascii characters
-              translated[amazonMWSInventoryDictionary[key_] || key] = datum[key]; // translate key name if needed
+              // TODO check and update dictionary for other languages with non non ascii characters
+              // const key_ = key.replace(/[^\x00-\x7F]/g, ''); // remove non ascii characters
+              translated[amazonMWSInventoryDictionary[key] || key] = datum[key]; // translate key name if needed
             });
 
             // fix open_date
@@ -360,7 +361,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         return report.map(datum => {
           const fixed = fixKeysName(datum);
 
-          if (isNaN(fixed.quantity) || isNaN(fixed.pending_quantity)) {
+          if (isNaN(fixed.quantity) || (fixed.pending_quantity && isNaN(fixed.pending_quantity))) {
             throw new BadRequestError('quantity should be a number');
           }
 
@@ -613,7 +614,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       }
     });
 
-    const res = await this.provider.client(account).download(report_document.data, {json: true});
+    const downloadParams: any = {json: true};
+    if (reportStatus.marketplaceIds.includes('A1VC38T7YXB528')) { // Japanese parsing
+      downloadParams.charset = 'sjis';
+    }
+
+    const res = await this.provider.client(account).download(report_document.data, downloadParams);
     console.info('done downloading');
 
     const report: any[] = await this.buildDataReport(res, reportStatus.reportType, account, config);

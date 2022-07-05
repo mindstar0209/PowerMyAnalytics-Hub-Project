@@ -6,6 +6,7 @@ export interface AmazonMWSAuthenticationConfig extends GrantAuthenticationConfig
   aws_access_key_id: string;
   aws_secret_access_key: string;
   aws_selling_partner_role: string;
+  developerId: string;
   pmaKeys: Dictionary<{ id: string, secret: string }>;
 }
 
@@ -21,6 +22,7 @@ export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
   aws_access_key_id: 'AKIAQMI26I5PM3AOTZOK',
   aws_secret_access_key: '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',
   aws_selling_partner_role: 'arn:aws:iam::026363184990:role/SellingPartnerAPIRole',
+  developerId: '151156438640',
   pmaKeys: { // region to PMA access key and secret
     'na': {
       id: 'AKIAJN5QEWFQKMCFSS6A',

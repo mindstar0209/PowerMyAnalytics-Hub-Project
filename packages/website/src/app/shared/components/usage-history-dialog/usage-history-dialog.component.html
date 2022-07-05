@@ -9,7 +9,10 @@
       <app-usage-history-chart [data]="history"></app-usage-history-chart>
     </mat-tab>
     <mat-tab label="Jobs">
-      <app-usage-history-table [data]="history"></app-usage-history-table>
+      <app-usage-history-table [data]="history"
+                                [accountTimezone]="accountTimezone"
+                                [accountTimezoneAbbreviation]="accountTimezoneAbbreviation">
+      </app-usage-history-table>
     </mat-tab>
     <mat-tab *ngIf="isAdmin">
       <ng-template mat-tab-label>

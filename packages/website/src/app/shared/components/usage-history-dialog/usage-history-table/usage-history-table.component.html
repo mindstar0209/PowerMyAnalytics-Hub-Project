@@ -7,7 +7,10 @@
     <table [dataSource]="dataSource" mat-table matSort>
       <ng-container matColumnDef="date">
         <th *matHeaderCellDef mat-header-cell>{{ t('date') }}</th>
-        <td *matCellDef="let datum" mat-cell>{{ datum.date | date: 'medium' }}</td>
+        <td *matCellDef="let datum" mat-cell>
+          <!-- {{ datum.date | date: 'medium' }} -->
+          {{ datum.date | date: 'medium' : datum.accountTimezoneAbbreviation}}  ({{ accountTimezone }})
+        </td>
       </ng-container>
       <ng-container matColumnDef="subType">
         <th *matHeaderCellDef mat-header-cell>{{ t('subType') }}</th>

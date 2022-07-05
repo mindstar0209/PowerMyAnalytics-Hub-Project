@@ -25,8 +25,7 @@ import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 import {GetAccountScopes} from '@core/store/providers/providers.actions';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-
-const moment = require('moment-timezone');
+import {getTimezoneNames} from '@pma/shared/utils/date/date';
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   accountId: string;
@@ -114,7 +113,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.getData();
     this.onQueryParams();
 
-    this.timezones = moment.tz.names();
+    this.timezones = getTimezoneNames();
     // console.log('Timezones:', this.timezones);
   }
 

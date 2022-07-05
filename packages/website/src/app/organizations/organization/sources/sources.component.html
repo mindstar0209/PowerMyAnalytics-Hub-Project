@@ -8,6 +8,7 @@
                         [organizationId]="organizationId"
                         [account]="account"
                         [accountUsageKey]="accountUsageKey"
+                        [accountTimezone]="account.data.timezone || 'UTC'"
                         (toggleAccountDetail)="toggleAccountDetail($event)">
     </app-account-detail>
 

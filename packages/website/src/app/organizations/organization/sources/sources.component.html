@@ -7,6 +7,7 @@
     <app-account-detail *ngIf="isSourcesLoaded && isShowingAccountDetail"
                         [organizationId]="organizationId"
                         [account]="account"
+                        [accountConnector]="accountConnector"
                         [accountUsageKey]="accountUsageKey"
                         [accountTimezone]="account.data.timezone || 'UTC'"
                         (toggleAccountDetail)="toggleAccountDetail($event)">

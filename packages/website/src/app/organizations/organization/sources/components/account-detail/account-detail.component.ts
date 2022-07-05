@@ -32,6 +32,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
 
   @Input() organizationId: string;
   @Input() account: OrganizationModelConnectionUsage;
+  @Input() accountConnector: string;
   @Input() accountUsageKey: string;
   @Input() accountTimezone: string;
   @Output() toggleAccountDetail = new EventEmitter<string[]>();
@@ -58,8 +59,8 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.connectorUsage = this.account.usageDetail.find(u => u.usageKey === this.accountUsageKey);
-    // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage, this.connectorUsage.usageName);
+    this.connectorUsage = this.account.usageDetail.find(u => u.connector === this.accountConnector &&  u.usageKey === this.accountUsageKey);
+    // console.log('Detail usage:', this.account.usageDetail, this.accountConnector, this.accountUsageKey, this.connectorUsage, this.connectorUsage.usageName);
 
     // When this is NOT the "Main Account" then provide backfill target options
     if (this.connectorUsage.usageName) {

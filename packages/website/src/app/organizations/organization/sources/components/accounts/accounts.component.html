@@ -61,7 +61,7 @@
         <!-- Show account details -->
         <button mat-icon-button class="color-blue"
                 [matTooltip]="t('actions.details')" [matTooltipClass]="'explanation-tooltip'"
-                (click)="toggleAccountDetail.emit([usage.accountId, usage.usageKey])">
+                (click)="toggleAccountDetail.emit([usage.connector, usage.accountId, usage.usageKey])">
           <mat-icon fontSet="material-icons-outlined">chevron_right</mat-icon>
         </button>
       </td>

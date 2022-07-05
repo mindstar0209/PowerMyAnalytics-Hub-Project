@@ -85,6 +85,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   // Account usage detail
   isShowingAccountDetail = false;
   accountId = '';
+  accountConnector = '';
   accountUsageKey = '';
   account: OrganizationModelConnectionUsage;
 
@@ -117,13 +118,14 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     // console.log('Timezones:', this.timezones);
   }
 
-  toggleAccountDetail(accountInfo: string[]) { // [accountId, accountUsageKey]
-    this.isShowingAccountDetail = accountInfo.length === 2;
+  toggleAccountDetail(accountInfo: string[]) { // [accountConnector, accountId, accountUsageKey]
+    this.isShowingAccountDetail = accountInfo.length === 3;
 
     if (this.isShowingAccountDetail) {
       // Set account detail data
-      this.accountId = accountInfo[0];
-      this.accountUsageKey = accountInfo[1];
+      this.accountConnector = accountInfo[0];
+      this.accountId = accountInfo[1];
+      this.accountUsageKey = accountInfo[2];
 
       this.account = this.connectionsWithUsage.find(c => c.accountId === this.accountId);
       // console.log('toggleAccountDetail:', this.account);

@@ -1,4 +1,3 @@
-import * as expect from 'expect';
 import {DataResponse} from './data-response';
 
 describe('Data Response Dates by timezone', () => {

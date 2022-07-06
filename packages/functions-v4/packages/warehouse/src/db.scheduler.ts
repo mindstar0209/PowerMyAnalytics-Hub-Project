@@ -1,6 +1,6 @@
 import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {File} from '@google-cloud/storage/build/src/file';
+import {File} from '@google-cloud/storage';
 
 import {FirebaseStorage} from '@firebase/storage-types';
 import {CodedError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';

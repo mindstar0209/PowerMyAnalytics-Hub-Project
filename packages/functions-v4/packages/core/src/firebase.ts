@@ -14,18 +14,16 @@ if (process.env.NODE_ENV === 'production') {
   overrideConsoleWithLogger();
 }
 
-if (admin.apps.length === 0) {
-  admin.initializeApp({
-    projectId: PROJECT_ID,
-    databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
-    storageBucket: `${PROJECT_ID}.appspot.com`,
-  });
-  console.log("THIS SHOULDN'T RUN DURING TESTING");
-}
+admin.initializeApp({
+  projectId: PROJECT_ID,
+  databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
+  storageBucket: `${PROJECT_ID}.appspot.com`,
+});
 
 export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 
 const firestore = () => admin.firestore() as any as FirebaseFirestore;
 const auth = () => admin.auth() as any as FirebaseAuth;
+const storage = () => admin.storage();
 
-export {admin, firestore, auth, functions};
+export {admin, firestore, auth, storage, functions};

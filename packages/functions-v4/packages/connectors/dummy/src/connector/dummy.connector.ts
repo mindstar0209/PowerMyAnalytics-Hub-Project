@@ -7,7 +7,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorReporter} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DummyData} from '../data/data';
 import fetch from 'node-fetch';
-import {SchemaItem} from '@pma/shared/lib/types/connector';
+import {SchemaItem} from '@pma/shared/types/connector';
 
 export class DummyConnector extends Connector {
   type = 'dummy';

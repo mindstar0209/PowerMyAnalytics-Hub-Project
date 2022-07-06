@@ -1,11 +1,11 @@
 import {CollectionService} from '../collection/collection.service';
-import {ProviderAccount, ProviderAccountClientDocument} from '@pma/shared/lib/types/account';
+import {ProviderAccount, ProviderAccountClientDocument} from '@pma/shared/types/account';
 import {arrayUnion} from 'firebase/firestore';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Token} from 'simple-oauth2';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 export class AccountsService extends CollectionService<ProviderAccountClientDocument> {
   constructor() {

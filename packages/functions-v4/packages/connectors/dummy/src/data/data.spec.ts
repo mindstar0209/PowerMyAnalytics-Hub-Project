@@ -1,5 +1,5 @@
 import {DummyData} from './data';
-import {SchemaItem} from '@pma/shared/lib/types/connector';
+import {SchemaItem} from '@pma/shared/types/connector';
 
 describe('Dummy Data', () => {
   describe('mertic', () => {

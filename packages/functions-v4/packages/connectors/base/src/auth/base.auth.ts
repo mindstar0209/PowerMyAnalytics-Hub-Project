@@ -13,7 +13,7 @@ import {Analytics} from '@pma-functions/shared/src/ga/ga';
 const md5 = require('js-md5');
 import * as express from 'express';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
-import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {OrganizationDocument} from '@pma/shared/types/organization';
 import {DocumentReference} from '@firebase/firestore-types';
 
 export interface AuthenticationConfig {

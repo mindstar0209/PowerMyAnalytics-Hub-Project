@@ -36,6 +36,8 @@ export abstract class ConnectorReport<
   readonly dateColumns: string[] = ['date']; // Allowed date columns. The first is default.
 
   readonly isCache: boolean = true; // Save cache for this report in the database
+  readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
+
   readonly isLive: boolean = true; // Allow live requests for this report if needed
 
   readonly isOverrideDb: boolean = true; // Should override data from database by date range?
@@ -70,6 +72,10 @@ export abstract class ConnectorReport<
 
   async report(account: T, dateRange: DateRange, config: S): Promise<DataResponse> {
     return new DataResponse([]);
+  }
+
+  async syncData(account: T, dateRange: DateRange, config: S): Promise<Dictionary[]> {
+    throw new NotImplementedError();
   }
 
   async asyncReportStatus(account: T, dateRange: DateRange, config: S, reportInfo: any): Promise<any> {
@@ -159,7 +165,7 @@ export abstract class LifetimeConnectorReport<
 > extends ConnectorReport<T, S> {
   readonly snapshotDateColumn: string = 'date'; // The date the data snapshot was captured on
   abstract readonly groupKeys: string[];
-  abstract readonly isOnlyLastDay: string[];
+  readonly isOnlyLastDay: boolean = false;
 
   readonly maxReportDays = Infinity;
   readonly isInterpolateMissingData: boolean = true;

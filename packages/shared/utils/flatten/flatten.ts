@@ -1,5 +1,5 @@
 import {Dictionary} from '../../interfaces/dictionary.interface';
-import {isRedundant} from "../../../functions/src/utils/is-redundent/is-redundant";
+import {isRedundant} from '../is-redundent/is-redundant';
 
 export function flatten(obj: Dictionary, includeArrays = false): Dictionary<string | number | Date> {
   const newObj: Dictionary = {};

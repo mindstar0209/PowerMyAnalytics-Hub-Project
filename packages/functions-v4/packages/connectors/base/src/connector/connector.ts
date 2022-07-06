@@ -251,17 +251,14 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
 //   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
 //
-//   readonly onlyLastDay: TypedDictionary<S['type'], number> = {}; // Lifetime, but still can snapshot days in the past TODO
 //   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
 
-//   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 //   protected readonly tasksManagementParallelCounter: number | null = null;
 //   protected readonly minTaskDays: number = 2;
 //   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 //   protected readonly tasksCollection: string = 'accounts';
 //   readonly firstCronDays: number = 31;
 
-//   tablesJoin: TypedDictionary<S['type'], ExtraTablesJoin<S['type']>> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
 //   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 //   readonly reportTypes: S['type'][] = [];
 //   readonly optionalQueries: Set<string> = new Set(); // TODO not sure what this is

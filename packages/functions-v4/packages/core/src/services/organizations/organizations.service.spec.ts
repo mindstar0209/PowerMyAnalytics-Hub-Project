@@ -1,6 +1,6 @@
 import {setupFirebaseTestEnvironment} from '../../firebase.extend-spec';
 import {organizationsService} from '../index';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('Organizations Service', () => {
   setupFirebaseTestEnvironment();

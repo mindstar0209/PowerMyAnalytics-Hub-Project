@@ -8,7 +8,12 @@ import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-d
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {ConnectorReporter} from './connector.reporter';
 import {ServerError} from '@pma-functions/shared/src/errors';
-import {DateInvariantConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
+import {
+  ConnectorReport,
+  ConnectorReportJoin,
+  DateInvariantConnectorReport,
+  LifetimeConnectorReport,
+} from '../report/connector.report';
 
 interface CachedDataQuery {
   select: string;
@@ -37,8 +42,7 @@ export class ReportQuery {
     if (this.reporter.forcedLive || this.reporter.isDateInvariant) {
       this.coverage = {start: new Date(0), end: new Date(0)};
     } else if (
-      (this.reporter.report instanceof LifetimeConnectorReport &&
-        !this.reporter.connector.lifetimeReporting[this.reporter.report.type][2]) ||
+      (this.reporter.lifetimeReporting && !(this.reporter.report as LifetimeConnectorReport).isOnlyLastDay) ||
       this.reporter.forcedCache
     ) {
       this.coverage = {start: new Date(0), end: new Date()}; // Only cache request
@@ -76,13 +80,13 @@ export class ReportQuery {
       unescapedKeys = [this.reporter.account.id];
     }
 
-    const keys: [string, string][] = unescapedKeys.map(k => [k, escapeDBString(k)]);
+    const keys: string[] = unescapedKeys.map(k => escapeDBString(k));
     const today = toShortISO(new Date());
 
-    const changedKeys = keys.filter(([_, k]) => usage[k] !== today);
-    const updateObj: Dictionary<string> = {};
+    const changedKeys = keys.filter(k => usage[k] !== today);
+    const updateObj: Dictionary<string | null> = {};
     if (changedKeys.length > 0) {
-      for (const [_, escapedKey] of changedKeys) {
+      for (const escapedKey of changedKeys) {
         updateObj[escapedKey] = this.reporter.connector.config.getName(this.reporter.account, {...this.query});
       }
     }
@@ -214,7 +218,7 @@ export class ReportQuery {
 
     const requests = ranges.map(async range => {
       const config = {type: this.reporter.report.type, ...this.query, fields: columns, ...this.reporter.params.options};
-      const data = await this.reporter.connector.syncData(this.reporter.account, range, config);
+      const data: Dictionary[] = await this.reporter.report.syncData(this.reporter.account, range, config);
 
       return data.filter(d => {
         // Only rows in relevant date range
@@ -279,11 +283,19 @@ export class ReportQuery {
   }
 
   joinInfo(type: string, schema: SchemaItem[], skip: string[] = [], concatJoinKeys = true, groupMetrics = false) {
-    const tablesJoin = this.tablesJoin[type] as ExtraTablesJoinContent;
+    const tablesJoin = this.tablesJoin[type];
     const joinKeysNames = tablesJoin.keys;
     const joinKeys = joinKeysNames.map(k => '`' + this.reporter.connector + '_' + type + '`.`' + k + '`');
 
-    const otherTables = new Set(this.getOtherTables(tablesJoin.extra));
+    // Add other tables
+    const otherTables = new Set();
+    for (const rType of Object.keys(this.tablesJoin)) {
+      const report = this.reporter.connector.reports.find(r => r.type == rType) as ConnectorReport;
+      for (const t of this.getOtherTables(report.joins)) {
+        otherTables.add(t);
+      }
+    }
+
     const subSchemaNames = schema
       .map(c => {
         const colType = c.tables.includes(type) ? type : c.tables.filter(ta => otherTables.has(ta))[0];
@@ -326,7 +338,7 @@ export class ReportQuery {
       );
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
-      const joinContent = this.tablesJoin[t] as ExtraTablesJoinContent;
+      const joinContent = this.tablesJoin[t];
       const joinTableName = `${this.reporter.connector}_${t}`;
 
       const keys = this.sqlJoinKeys(null, t, joinKeysNames, joinContent.filters);
@@ -340,7 +352,7 @@ export class ReportQuery {
 
     // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
     const isUniqueJoin = Object.keys(subRequests)
-      .map(t => (this.tablesJoin[t] as ExtraTablesJoinContent).isUnique)
+      .map(t => this.tablesJoin[t].isUnique)
       .reduce((a, b) => a && b, true);
     if (!isUniqueJoin) {
       mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
@@ -369,21 +381,23 @@ export class ReportQuery {
           });
 
           const table = `${this.reporter.connector}_${t}`;
+          const tReport = this.reporter.connector.reports.find(r => r.type === t) as ConnectorReport;
+          const additionalDateWhere =
+            tReport instanceof DateInvariantConnectorReport
+              ? ''
+              : ' AND ' + this.dateWhere(this.reporter.dateColumn, true, table);
 
-          const additionalDateWhere = this.reporter.connector.dateRangeInvariant.has(t)
-            ? ''
-            : ' AND ' + this.dateWhere(this.reporter.dateColumn, true, table);
-
-          const tablesJoin: ExtraTablesJoinContent = this.tablesJoin[t] as ExtraTablesJoinContent;
+          const tablesJoin = this.tablesJoin[t];
 
           let where = tablesJoin.canUseQuery
             ? DatabaseService.buildWhereFromKeys([this.query], table) + additionalDateWhere
             : DatabaseService.buildWhereFromKeys(joinObjs);
 
           // join filters
-          if (tablesJoin.filters) {
+          const filters = tablesJoin.filters;
+          if (filters) {
             console.log('join use filters');
-            tablesJoin.filters.forEach(([column, condition, value]) => {
+            filters.forEach(([column, condition, value]: string[]) => {
               where =
                 '(' +
                 where +
@@ -430,7 +444,7 @@ export class ReportQuery {
     return data;
   }
 
-  getOtherTables(join?: ExtraTablesJoin) {
+  getOtherTables(join?: Dictionary<ConnectorReportJoin>) {
     let arr: string[] = [];
     if (join) {
       // if .extra

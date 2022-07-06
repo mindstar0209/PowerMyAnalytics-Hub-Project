@@ -1,9 +1,9 @@
-import {DateRange} from '@pma/shared/lib/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReport} from '../report/connector.report';
-import {BadRequestError} from '@pma-functions/shared/lib/src/errors';
+import {BadRequestError} from '@pma-functions/shared/src/errors';
 import {ReportFilters} from './connector.reporter';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface ReportParams {
   dateRange: DateRange;

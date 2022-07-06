@@ -1,6 +1,6 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConnectorReport} from '../report/connector.report';
+import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
 import {Schema} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
@@ -14,7 +14,7 @@ import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {intersect} from '@pma-functions/shared/src/intersect/intersect';
 import {accountsService, organizationsService, sql} from '@pma-functions/core/src/services';
-import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {OrganizationDocument} from '@pma/shared/types/organization';
 import {ConnectorReporterSchema, ReportParams} from './connector.reporter.schema';
 import {ConnectorReporterCollection} from './connector.reporter.collection';
 import {Connector} from '../connector';
@@ -80,10 +80,10 @@ export class ConnectorReporter {
       // Get queries if exist and not optional
       this.queries = await this.initQueries();
 
-      await this.updateUserUsage(); // TODO continue from here.
+      await this.updateUserUsage();
       await this.updateIntegrationUsage();
 
-      // await this.initCoverage(); // TODO
+      await this.initCoverage();
     }
   }
 
@@ -160,6 +160,24 @@ export class ConnectorReporter {
     }
 
     return organizationsService.updateIntegrationUsage(this.organization, integration);
+  }
+
+  lifetimeReporting = false;
+  forcedLive = false;
+  forcedCache = false;
+  isDateInvariant = false;
+
+  async initCoverage() {
+    // Check time travel / live
+    const isDateSegmented = Boolean(this.schema.find(c => this.report.dateColumns.includes(c.name)));
+    this.lifetimeReporting = !isDateSegmented && this.report instanceof LifetimeConnectorReport;
+    this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
+    this.forcedCache = !this.report.isLive;
+    this.isDateInvariant = this.report instanceof DateInvariantConnectorReport;
+
+    // Init coverage for all queries
+    // TODO (in the future!) group by instead of independent queries
+    await Promise.all(this.queries.map(q => q.initCoverage()));
   }
 
   schemaReportType(): ConnectorReport | undefined {
@@ -480,18 +498,7 @@ export interface ReportResponse {
 //   isDateInvariant = false;
 //
 //
-//   async initCoverage() {
-//     // Check time travel / live
-//     const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
-//     this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
-//     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
-//     this.forcedCache = this.connector.forcedCache.has(this.type);
-//     this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
-//
-//     // Init coverage for all queries
-//     // TODO (in the future!) group by instead of independent queries
-//     await Promise.all(this.queries.map(q => q.initCoverage()));
-//   }
+
 //
 //   // If there are gaps in lifetime data, this function covers up for them
 //   fillLifetimeGaps(data: any[]): any[] {

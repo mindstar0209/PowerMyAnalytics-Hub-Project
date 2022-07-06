@@ -7,7 +7,7 @@ export class LogsService {
     LogsService.firestore = firestore;
   }
 
-  static log(ref: DocumentReference<any> | null, type: string, params: any = {}): Promise<DocumentReference> {
+  static log(ref: DocumentReference<any> | null, type: string, params: any = {}): Promise<DocumentReference<any>> {
     return LogsService.firestore.collection('logs').add({
       ref,
       type,

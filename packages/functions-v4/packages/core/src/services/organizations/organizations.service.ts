@@ -1,9 +1,9 @@
-import {OrganizationDocument} from '@pma/shared/lib/types/organization';
+import {OrganizationDocument} from '@pma/shared/types/organization';
 import {CollectionService} from '../collection/collection.service';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {DocumentSnapshot} from '@firebase/firestore-types';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
-import {LogsService} from '@pma-functions/logs/lib/src/logs.service';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {LogsService} from '@pma-functions/logs/src/logs.service';
 
 export class OrganizationsService extends CollectionService<OrganizationDocument> {
   constructor() {

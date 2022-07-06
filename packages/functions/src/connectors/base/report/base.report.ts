@@ -3,41 +3,61 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import * as express from 'express';
 import {BadRequestError, ServerError} from '../../../utils/errors/errors';
 import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {intersect} from '../../../../../functions-v4/packages/shared/src/intersect/intersect';
+import {intersect} from '@pma-functions/shared/src/intersect/intersect';
 import {ProviderAccountDocument} from '../account.document';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {dmaName2Code} from '../../../utils/dma/dma';
-import {aggregateMetricsFormulas, calcDimensionsFormulas} from '../../../utils/sum-objects/sum-objects';
+import {aggregateMetricsFormulas, calcDimensionsFormulas} from '@pma-functions/shared/src/sum-objects/sum-objects';
 import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '@pma/shared/types/organization';
 import {SubscriptionsService} from '../../../services/subscriptions/zoho.service';
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {DatabaseService} from '../../../../../functions-v4/packages/database/src/sql-database.service';
-import {SystemLogEntry, SystemLogsService} from '../../../../../functions-v4/packages/core/src/services/system-logs/system-logs.service';
+import {DatabaseService} from '@pma-functions/database/src/database.service';
+import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {organizationsService, sql} from '../../../services';
 import {applyFilters} from '../../../utils/filter/filter';
 import {isRedundant} from '../../../utils/is-redundent/is-redundant';
 
 export interface ReportRequestParams {
-  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics' | 'exports_ftp' | 'exports_google_bigquery',
-  dateRange: DateRange,
-  fields: Set<string>,
-  config: any,
-  filters?: ReportFilters,
+  source?:
+    | 'google_data_studio'
+    | 'google_sheets'
+    | 'excel'
+    | 'hub'
+    | 'google_analytics'
+    | 'exports_ftp'
+    | 'exports_google_bigquery';
+  dateRange: DateRange;
+  fields: Set<string>;
+  config: any;
+  filters?: ReportFilters;
   options: {
     live?: boolean;
     aggregate?: boolean;
     orderBy?: string;
     descending?: boolean;
     limit?: number;
-  }
+  };
 }
 
 export interface ReportFilterCondition {
   field: string;
-  operator: 'equal' | 'startsWith' | 'contains' | 'isWhiteSpace' | 'regexMatch' | 'regexMatchSensitive' | 'in' | 'exclude' | '=' | '>' | '>=' | '<' | '<=';
+  operator:
+    | 'equal'
+    | 'startsWith'
+    | 'contains'
+    | 'isWhiteSpace'
+    | 'regexMatch'
+    | 'regexMatchSensitive'
+    | 'in'
+    | 'exclude'
+    | '='
+    | '>'
+    | '>='
+    | '<'
+    | '<=';
   value: any;
 }
 
@@ -54,7 +74,6 @@ export interface ReportResponse {
 }
 
 export class DataConnectorReport {
-
   fullSchema: SchemaItem[] = [];
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
@@ -81,7 +100,12 @@ export class DataConnectorReport {
 
   executionId: string | null = this.req ? this.req.header('function-execution-id') || null : null;
 
-  constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
+  constructor(
+    public connector: DataConnector,
+    public params: ReportRequestParams,
+    public organization: FirebaseFirestore.DocumentSnapshot,
+    private req?: express.Request
+  ) {
     // TODO remove these checks after deploying all connectors (not done 2021-02-11)
     if ('organizationId' in this.params.config) {
       delete this.params.config.organizationId;
@@ -97,11 +121,11 @@ export class DataConnectorReport {
   async logReport(accountId: string) {
     // Sets don't stringify correctly, so convert sets to arrays
     const configArrays: Dictionary = {};
-    Object.entries(this.params.config).forEach(([k, v]) => configArrays[k] = v instanceof Set ? [...v] : v);
+    Object.entries(this.params.config).forEach(([k, v]) => (configArrays[k] = v instanceof Set ? [...v] : v));
 
     this.log = await SystemLogsService.log('reports', {
       date: mysqlDate(new Date()),
-      userId: (this.req?.uid) || null,
+      userId: this.req?.uid || null,
       organizationId: this.organization.id,
       accountId: accountId,
       connector: this.connector.type,
@@ -127,7 +151,7 @@ export class DataConnectorReport {
       type: this.type,
       daysCached: this.countDays(this.queries.map(q => q.cachedRanges)),
       daysLive: this.countDays(this.queries.map(q => q.liveRanges)),
-      ...payload
+      ...payload,
     });
   }
 
@@ -139,7 +163,7 @@ export class DataConnectorReport {
     } catch (e) {
       await this.updateLog({
         status: e.code,
-        error: e.message
+        error: e.message,
       });
 
       throw e;
@@ -166,8 +190,8 @@ export class DataConnectorReport {
     const orgSql = this.organization.get('sqlDatabase');
     this.sql = orgSql ? await DatabaseService.fromOrganizationSQL(orgSql, this.organization.id) : sql;
 
-
-    if (this.type) { // If this report is not just predefined schema fields like subscription ID
+    if (this.type) {
+      // If this report is not just predefined schema fields like subscription ID
       this.table = this.connector.type + '_' + this.type;
 
       this.initDateColumn();
@@ -175,11 +199,17 @@ export class DataConnectorReport {
       // Setup requested date range for "lifetime" like reports
       if (this.type in this.connector.onlyLastDay && !this.params.fields.has(this.dateColumn)) {
         let days = this.connector.onlyLastDay[this.type] as number;
-        if (this.connector.type === 'facebook_pages' && this.params.fields.size === 1 && this.params.fields.has('page_fans_day')) { // TODO remove in new connectors version
+        if (
+          this.connector.type === 'facebook_pages' &&
+          this.params.fields.size === 1 &&
+          this.params.fields.has('page_fans_day')
+        ) {
+          // TODO remove in new connectors version
           days -= 2;
         }
         const latest = new Date(toShortISO(new Date(Date.now() - days * dayTime))); // latest date as 00:00:00
-        if (this.params.dateRange.end > latest) { // shift dates window
+        if (this.params.dateRange.end > latest) {
+          // shift dates window
           this.params.dateRange.end = latest;
         }
         this.params.dateRange.start = this.params.dateRange.end;
@@ -206,7 +236,10 @@ export class DataConnectorReport {
   }
 
   async initQueries(): Promise<ReportQuery[]> {
-    const queries: TypedDictionary<string, any[]> = await this.connector.reportQueries(this.account, this.params.dateRange);
+    const queries: TypedDictionary<string, any[]> = await this.connector.reportQueries(
+      this.account,
+      this.params.dateRange
+    );
 
     if (!(this.type in queries)) {
       throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);
@@ -214,14 +247,18 @@ export class DataConnectorReport {
 
     const qType: Dictionary[] = queries[this.type] as Dictionary[];
     if (qType.length === 0) {
-      throw new ServerError(`You have no "${this.type}" to report on. Please check your ${this.connector.title} account to make sure you still have access.`);
+      throw new ServerError(
+        `You have no "${this.type}" to report on. Please check your ${this.connector.title} account to make sure you still have access.`
+      );
     }
 
     const config = this.params.config;
 
-    const possibleConfigKeys = [this.connector.configMainKey, this.connector.configSecondaryKey].filter(Boolean) as string[];
+    const possibleConfigKeys = [this.connector.configMainKey, this.connector.configSecondaryKey].filter(
+      Boolean
+    ) as string[];
     if (possibleConfigKeys.length > 0) {
-      const getConfigValue = (v: string | Set<string>) => v instanceof Set ? [...v][0] : v;
+      const getConfigValue = (v: string | Set<string>) => (v instanceof Set ? [...v][0] : v);
 
       for (const cKey of possibleConfigKeys) {
         const qs = qType.filter(q => config[cKey].has(String(q[cKey])));
@@ -231,14 +268,16 @@ export class DataConnectorReport {
 
           return this.groupQueries(qs).map(q => {
             const newConfig: Dictionary = {};
-            Object.keys(q).forEach(k => newConfig[k] = getConfigValue(config[k]) || q[k]);
+            Object.keys(q).forEach(k => (newConfig[k] = getConfigValue(config[k]) || q[k]));
             newConfig[cKey] = q[cKey];
             return new ReportQuery(this, newConfig);
           });
         }
       }
       const mainKeyStr = [...config[this.connector.configMainKey as string]].join(',');
-      throw new ServerError(`Can not find "${this.connector.configMainKey}=${mainKeyStr}" in "${this.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`);
+      throw new ServerError(
+        `Can not find "${this.connector.configMainKey}=${mainKeyStr}" in "${this.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`
+      );
     }
 
     return this.groupQueries(qType).map(q => new ReportQuery(this, q));
@@ -333,7 +372,9 @@ export class DataConnectorReport {
       }
 
       for (const dateData of Object.values(keyDateData)) {
-        const dates = Object.keys(dateData).map(d => new Date(d)).sort((a, b) => a.getTime() > b.getTime() ? 1 : -1);
+        const dates = Object.keys(dateData)
+          .map(d => new Date(d))
+          .sort((a, b) => (a.getTime() > b.getTime() ? 1 : -1));
         if (dates.length > 0) {
           let datePtr = 0;
           for (let i = dates[0].getTime(); i < dates[dates.length - 1].getTime(); i += dayTime) {
@@ -369,12 +410,13 @@ export class DataConnectorReport {
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation
-      const filtersExist = this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
+      const filtersExist =
+        this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
 
       if (this.params.options.aggregate) {
         const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
         const formulas: Dictionary<string> = {};
-        this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
+        this.schema.filter(s => s.formula).forEach(s => (formulas[s.name] = s.formula as string));
 
         // calc formulas
         data = calcDimensionsFormulas(data, metrics, this.auxFields, formulas);
@@ -461,7 +503,7 @@ export class DataConnectorReport {
     return {
       data,
       schema,
-      executionId: this.executionId
+      executionId: this.executionId,
     };
   }
 
@@ -479,14 +521,14 @@ export class DataConnectorReport {
 
       await this.updateLog({
         status: 200,
-        responseBytes: typeof response === 'string' ? response.length : null
+        responseBytes: typeof response === 'string' ? response.length : null,
       });
 
       return response;
     } catch (e) {
       await this.updateLog({
         status: e.code,
-        error: e.message
+        error: e.message,
       });
 
       throw e;
@@ -501,7 +543,7 @@ export class DataConnectorReport {
     const reCheck: SchemaItem[] = [];
 
     let fs: string[] = [];
-    checkFields.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
+    checkFields.filter(s => s.formula).forEach(s => (fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g))));
     if (fs.length > 0) {
       const fsSet = new Set(fs);
 
@@ -547,7 +589,9 @@ export class DataConnectorReport {
 
     // Add auxiliary fields for formulas
     if (this.params.options.aggregate || this.auxFields.size > 0) {
-      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name) || this.auxFields.has(field.name));
+      const requestedSchema = this.fullSchema.filter(
+        field => this.params.fields.has(field.name) || this.auxFields.has(field.name)
+      );
       this.extractFormulaFields(requestedSchema);
     }
 
@@ -560,17 +604,20 @@ export class DataConnectorReport {
       }
     });
 
-
     return this.fullSchema.filter(field => this.params.fields.has(field.name));
   }
 
   sharedTables(tables: string[][]) {
     const possible: string[] | null = tables.reduce(intersect, null);
     if (!possible || possible.length === 0) {
-      throw new BadRequestError('Can\'t mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause');
+      throw new BadRequestError(
+        "Can't mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+      );
     }
     console.log('Possible tables', possible);
-    possible.sort((a, b) => 100 / this.connector.tablesPriority.indexOf(a) > 100 / this.connector.tablesPriority.indexOf(b) ? -1 : 1);
+    possible.sort((a, b) =>
+      100 / this.connector.tablesPriority.indexOf(a) > 100 / this.connector.tablesPriority.indexOf(b) ? -1 : 1
+    );
     return possible[0];
   }
 
@@ -596,12 +643,20 @@ export class DataConnectorReport {
     if (isCollectionMode) {
       const collectionUniqueColumns: string[] = [...new Set(collectionSchema.map(s => String(s.requestColumn)))];
       if (collectionUniqueColumns.length > 1) {
-        throw new BadRequestError('Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
+        throw new BadRequestError(
+          'Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
+        );
       }
       const collectionColumn = collectionUniqueColumns[0];
 
-      if (this.reqSchema.some(s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC')) {
-        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
+      if (
+        this.reqSchema.some(
+          s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC'
+        )
+      ) {
+        throw new BadRequestError(
+          'Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
+        );
       }
 
       return collectionColumn;
@@ -619,7 +674,9 @@ export class DataConnectorReport {
     }
     const accountConnection = connections[accountId];
     if (!accountConnection) {
-      throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
+      throw new ServerError(
+        `Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`
+      );
     }
 
     // Get organization level usage which contains the isActive property
@@ -633,10 +690,11 @@ export class DataConnectorReport {
 
   async updateIntegrationUsage() {
     const integrations: Dictionary<string> = {
-      'google_sheets': 'sheets',
-      'excel': 'sheets'
+      google_sheets: 'sheets',
+      excel: 'sheets',
     };
-    const integration = this.params.source && this.params.source in integrations ? integrations[this.params.source] : null;
+    const integration =
+      this.params.source && this.params.source in integrations ? integrations[this.params.source] : null;
     if (!integration) {
       return;
     }
@@ -684,7 +742,9 @@ export class DataConnectorReport {
       }
       if (this.queries.length > 0) {
         const minimumJoin = this.queries[0].minimumSchemaTables(Object.keys(tablesJoin), joinTablesSchema);
-        Object.keys(minimumJoin).forEach((k: string) => (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f)));
+        Object.keys(minimumJoin).forEach((k: string) =>
+          (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f))
+        );
       }
     }
 
@@ -705,17 +765,19 @@ export class DataConnectorReport {
     const collectionColumn = this.collectionColumn;
     if (collectionColumn) {
       console.info('Collection by', collectionColumn);
-      return flatArrayList(data.map(datum => {
-        if (!datum[collectionColumn]) {
-          datum[collectionColumn] = '{"": null}';
-        }
-        const collection = JSON.parse(datum[collectionColumn]);
-        return Object.keys(collection).map((key) => ({
-          ...datum,
-          [collectionColumn + '_key']: key,
-          [collectionColumn + '_value']: collection[key],
-        }));
-      }));
+      return flatArrayList(
+        data.map(datum => {
+          if (!datum[collectionColumn]) {
+            datum[collectionColumn] = '{"": null}';
+          }
+          const collection = JSON.parse(datum[collectionColumn]);
+          return Object.keys(collection).map(key => ({
+            ...datum,
+            [collectionColumn + '_key']: key,
+            [collectionColumn + '_value']: collection[key],
+          }));
+        })
+      );
     }
 
     return data;
@@ -734,7 +796,7 @@ export class DataConnectorReport {
       });
 
       const newD: Dictionary = {};
-      uniqueFieldNames.forEach(c => newD[c] = isRedundant(newObj[c]) ? null : newObj[c]);
+      uniqueFieldNames.forEach(c => (newD[c] = isRedundant(newObj[c]) ? null : newObj[c]));
 
       // Treat types correctly
       this.schema.forEach(f => {
@@ -755,10 +817,13 @@ export class DataConnectorReport {
         //   newD[f.name] = 0;
         // }
         if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH') {
-          newD[f.name] = newD[f.name] && newD[f.name] !== 'null' ?
-            // is date or string of a timestamp
-            (isNaN(newD[f.name]) ? new Date(newD[f.name]).toISOString() : new Date(Number(newD[f.name])).toISOString()) :
-            null;
+          newD[f.name] =
+            newD[f.name] && newD[f.name] !== 'null'
+              ? // is date or string of a timestamp
+                isNaN(newD[f.name])
+                ? new Date(newD[f.name]).toISOString()
+                : new Date(Number(newD[f.name])).toISOString()
+              : null;
         }
 
         if (f.semantics && f.semantics.semanticType === 'METRO_CODE') {
@@ -777,7 +842,6 @@ export class DataConnectorReport {
           newD[f] = null;
         }
       });
-
 
       // Clean memory to not duplicate the object
       delete data[i];

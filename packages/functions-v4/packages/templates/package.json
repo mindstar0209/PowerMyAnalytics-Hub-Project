@@ -10,7 +10,7 @@
     "@pma-functions/core": "file:../core",
     "@pma-functions/logs": "file:../logs",
     "@pma/shared": "file:../../../shared",
-    "puppeteer": "14.4.1",
+    "puppeteer": "15.3.1",
     "uuid": "^8.3.2"
   },
   "devDependencies": {

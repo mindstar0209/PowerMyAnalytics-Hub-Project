@@ -16,6 +16,8 @@ interface BackfillJobGroup extends BackfillJobItem {
   jobTypesFinished: string;
   jobTypesNotFinished: string;
   jobTypesFailed: string;
+  accountTimezone: string;
+  accountTimezoneAbbreviation: string;
 }
 
 @Component({
@@ -31,6 +33,9 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   @Input() data: BackfillJobItem[];
+  @Input() accountTimezone: string;
+  @Input() accountTimezoneAbbreviation: string;
+
   dataGroupedByDate: BackfillJobGroup[] = [];
 
   ngOnInit() {
@@ -66,8 +71,11 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
           status = 'finished';
         }
       }
+
       this.dataGroupedByDate.push({
         date,
+        accountTimezone: this.accountTimezone,
+        accountTimezoneAbbreviation: this.accountTimezoneAbbreviation,
         start: toShortISO(startMin),
         end: toShortISO(endMax),
         finishDate: jobLastFinished ? jobLastFinished.finishDate : null,

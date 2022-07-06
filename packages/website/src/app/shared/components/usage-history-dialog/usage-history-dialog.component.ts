@@ -1,10 +1,15 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, Inject, OnInit} from '@angular/core';
 import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {filter, map, tap} from 'rxjs/operators';
-import {MatDialogRef} from '@angular/material/dialog';
+import {MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import {BackfillJobItem} from '@store/connectors/connectors.state';
 import {UserModel} from '@pma/shared/types/user';
+import {getTimezoneAbbreviation} from '@pma/shared/utils/date/date';
+
+export interface HistoryDialogData {
+ accountTimezone: string;
+}
 
 @Component({
   selector: 'app-usage-history-dialog',
@@ -16,8 +21,14 @@ export class UsageHistoryDialogComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   isAdmin = false;
+  accountTimezone: string;
+  accountTimezoneAbbreviation: string; // Needed for Angular date pipe
 
-  constructor(private dialogRef: MatDialogRef<UsageHistoryDialogComponent>) {
+  constructor(private dialogRef: MatDialogRef<UsageHistoryDialogComponent>,
+              @Inject(MAT_DIALOG_DATA) private data: HistoryDialogData) {
+    this.accountTimezone = data.accountTimezone;
+    this.accountTimezoneAbbreviation = getTimezoneAbbreviation(this.accountTimezone);
+    console.log('Timezone abbrevation:', this.accountTimezone, this.accountTimezoneAbbreviation);
   }
 
   ngOnInit() {

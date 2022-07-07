@@ -218,7 +218,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
     // Insert data using streaming or by loading from local file
     // Streamed data can take up to 90 minutes to become available for copy operations, or as a data source in Data Studio
-    const useStreamingInsert = projectId === 'power-my-analytics' ? false : true;
+    const useStreamingInsert = false;
     
     if (useStreamingInsert) {
       if (this.useRestAPI) {

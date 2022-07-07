@@ -31,7 +31,7 @@ interface BigQueryTable {
 
 export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, GoogleOAuthProvider> {
   title = 'Google BigQuery';
-  supportLink = ' | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-export-to-bigquery-or-ftp';
+  supportLink = ' | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/how-to-export-to-bigquery-or-ftp';
 
   useRestAPI = true; // Use REST API or Node client library
   client = new GoogleAPIClient(googleAuthenticationConfig.api.bigQuery.main);

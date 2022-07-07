@@ -112,12 +112,12 @@ export class ConnectorReporter {
     if (isCollectionMode) {
       const collectionUniqueColumns: string[] = [...new Set(collectionSchema.map(s => String(s.requestColumn)))];
       if (collectionUniqueColumns.length > 1) {
-        throw new BadRequestError('Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
+        throw new BadRequestError('Can only have one unique collection per request. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
       }
       const collectionColumn = collectionUniqueColumns[0];
 
       if (this.reportSchema.some(s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC')) {
-        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
+        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause');
       }
 
       return collectionColumn;
@@ -201,7 +201,7 @@ export class ConnectorReporter {
   sharedTables(tables: string[][]) {
     const possible: string[] | null = tables.reduce(intersect, null);
     if (!possible || possible.length === 0) {
-      throw new BadRequestError('Can\'t mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause');
+      throw new BadRequestError('Can\'t mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause');
     }
     const reportTypes = this.reports.map(r => r.type); // Defines the priority of reports
     console.log('Possible tables', possible);
@@ -264,7 +264,7 @@ export class ConnectorReporter {
 
     const configMainKey = this.configKeys[0];
     const mainKeyStr = [...config[configMainKey]].join(',');
-    throw new ServerError(`Can not find "${configMainKey}=${mainKeyStr}" in "${this.report.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`);
+    throw new ServerError(`Can not find "${configMainKey}=${mainKeyStr}" in "${this.report.type}" to report on | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`);
   }
 
 
@@ -640,7 +640,7 @@ export class DataConnectorReport {
 
     const connections = this.organization.get('connections');
     if (!connections) {
-      throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
+      throw new ServerError(`Please re-connect your account (${this.account.name} / ${this.account.email}) | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`);
     }
     const accountConnection = connections[accountId];
     if (!accountConnection) {

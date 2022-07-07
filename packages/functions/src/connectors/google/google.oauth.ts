@@ -42,7 +42,7 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
   verifyScopes(account: GoogleAccount, type: string, wwwConnectorId: string, title: string) {
     const scopes = CONNECTOR_AUTH_SCOPES[type];
     if (scopes.some(scope => !account.token.scope.includes(scope))) {
-      throw new BadRequestError(`Missing ${title} Scopes | https://support.powermyanalytics.com/portal/en/kb/articles/error-missing-${wwwConnectorId.replace(/_/g, '-')}-scopes`);
+      throw new BadRequestError(`Missing ${title} Scopes | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-missing-${wwwConnectorId.replace(/_/g, '-')}-scopes`);
     }
   }
 

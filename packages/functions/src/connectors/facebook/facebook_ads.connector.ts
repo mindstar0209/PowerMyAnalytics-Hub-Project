@@ -358,7 +358,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       const allFbAccounts = (req as any).accountSnapshot.get('accounts') || [];
       const fbAccounts = allFbAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (fbAccounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('Can not access one or more of these facebook accounts. Please reconnect. | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio');
+        throw new BadRequestError('Can not access one or more of these facebook accounts. Please reconnect. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio');
       }
 
       const customTypes: Dictionary = {

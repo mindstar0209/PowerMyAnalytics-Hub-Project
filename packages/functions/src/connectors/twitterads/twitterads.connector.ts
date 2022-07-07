@@ -294,8 +294,8 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   }
 
   buildReportData(content: any, reportStatus: any, timezone: string): any [] {
-    const start = moment.tz(reportStatus.start_time, timezone).toDate();
-    const end = moment.tz(reportStatus.end_time, timezone).toDate();
+    const start = new Date(moment.tz(reportStatus.start_time, timezone).format().substr(0, 19)); // convert + trim the timezone info
+    const end = new Date(moment.tz(reportStatus.end_time, timezone).format().substr(0, 19));
     end.setDate(end.getDate() - 1);
 
     let dates: DateRange[] = [{start, end}]; // 'TOTAL'

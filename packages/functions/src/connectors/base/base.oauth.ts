@@ -170,9 +170,32 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     const account: T = accountSnapshot.data() as T;
     return this.getTokenByData(account);
   }
-  
-  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<string>> {
-    return {general : 'Currently this provider doesn\'t support specific scopes'};
+
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
+    return {general: {label: 'Currently this provider doesn\'t support specific scopes', isAuthorized: true}};
+  }
+
+  getAllScopes(): string[] {
+    if (Array.isArray(this.oAuthScope)) {
+      return this.oAuthScope;
+    }
+    if (typeof this.oAuthScope === 'string') {
+      return this.oAuthScope.split(' ');
+    }
+    return [];
+  }
+
+  getAuthorizedScopes(accountScopes: string[], scopeLabels: Dictionary<string>): Dictionary<{label: string, isAuthorized: boolean}> {
+    const scopesDictionary: Dictionary<any> = {};
+    const allScopes: string[] = this.getAllScopes();
+
+    allScopes.forEach((s: string) => {
+      const label = scopeLabels[s] ?? s;
+      const isAuthorized = accountScopes.indexOf(s) > -1;
+      scopesDictionary[s] = {label, isAuthorized};
+    });
+
+    return scopesDictionary;
   }
 
   async getTokenByData(account: T) {

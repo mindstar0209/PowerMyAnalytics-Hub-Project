@@ -286,7 +286,7 @@ export class OrganizationsController {
   }
 
   static async accountScopes(req: Request, res: Response) {
-    let scopes: Dictionary<string> = {};
+    let scopes: Dictionary<{label: string, isAuthorized: boolean}> = {};
     const type = req.accountSnapshot.get('type');
 
     const provider = ProvidersList.find(c => c.type === type);

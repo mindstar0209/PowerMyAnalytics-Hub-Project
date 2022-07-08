@@ -62,9 +62,16 @@
 
   "app.dialogs.prompt.titles.error": "Error!",
   "app.dialogs.prompt.titles.information": "Information",
-  "app.dialogs.prompt.titles.scopes": "Authorized Scopes",
   "app.dialogs.prompt.support.link": "Click here for more information",
   "app.dialogs.prompt.actions.ok": "Ok",
+
+  "app.dialogs.scopes.title": "Authorized Scopes",
+  "app.dialogs.scopes.columns.name": "Name",
+  "app.dialogs.scopes.columns.label": "Description",
+  "app.dialogs.scopes.columns.authorized": "Authorized",
+  "app.dialogs.scopes.note": "To modify scopes, first remove the account, then add the account again and select the scopes needed.",
+  "app.dialogs.scopes.actions.ok": "Ok",
+
   "app.dialogs.confirm.title": "Are you sure?",
   "app.dialogs.confirm.content": "Are you sure you're willing to do this action?",
   "app.dialogs.confirm.actions.confirm": "Confirm",

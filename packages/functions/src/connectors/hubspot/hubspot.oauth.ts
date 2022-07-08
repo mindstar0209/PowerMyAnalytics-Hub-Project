@@ -156,16 +156,8 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     };
   }
 
-  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<string>> {
-    const scopesDictionary: Dictionary<string> = {};
-
-    const accountScopes = accountSnapshot.get('scopes');
-    if (accountScopes) {
-      accountScopes.forEach((s: string) => {
-        scopesDictionary[s] = hubspotOauthScopes[s] ?? s;
-      });
-    }
-
-    return scopesDictionary;
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
+    const accountScopes: string[] = accountSnapshot.get('scopes') || []; // Property 'scopes' is an array
+    return this.getAuthorizedScopes(accountScopes, hubspotOauthScopes);
   }
 }

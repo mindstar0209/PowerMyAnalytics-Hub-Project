@@ -23,7 +23,7 @@ import {GetUsageHistoric, SetAccountTimezone} from '@core/store/organizations/or
 import {UserModel} from '@pma/shared/types/user';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 import {GetAccountScopes} from '@core/store/providers/providers.actions';
-import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
+import {ScopesDialogComponent} from '@shared/components/scopes-dialog/scopes-dialog.component';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {getTimezoneNames} from '@pma/shared/utils/date/date';
 
@@ -211,14 +211,14 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.providersState$.pipe(
       filter(state => state && state.isInitialized && Boolean(state.accountScopes)),
       map(state => state.accountScopes),
-      tap((scopes: Dictionary<string>) => {
+      tap((scopes: Dictionary<any>) => {
         this.scopesAccountId = '';
 
-        this.dialog.open(PromptDialogComponent, {
+        this.dialog.open(ScopesDialogComponent, {
           panelClass: 'info-dialog',
           data: {
             title: 'scopes',
-            contentDictionary: this.sortAccountScopes(scopes)
+            scopesDictionary: this.sortAccountScopes(scopes)
           }
         });
       }),
@@ -533,8 +533,8 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.store.dispatch(new GetAccountScopes(this.organizationId, account.id));
   }
 
-  sortAccountScopes(scopes: Dictionary<string>): Dictionary<string> {
-    const sorted: Dictionary<string> = {};
+  sortAccountScopes(scopes: Dictionary<any>): Dictionary<any> {
+    const sorted: Dictionary<any> = {};
 
     const keysSorted = Object.keys(scopes).sort((a, b) => a.toLowerCase() > b.toLowerCase() ? 1 : -1);
     keysSorted.forEach(k => sorted[k] = scopes[k]);

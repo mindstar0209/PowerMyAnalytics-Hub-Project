@@ -15,6 +15,7 @@ import {PageHeaderComponent} from './components/page-header/page-header.componen
 import {PictureComponent} from './components/picture/picture.component';
 import {TableUserCellComponent} from './components/table-user-cell/table-user-cell.component';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
+import {ScopesDialogComponent} from '@shared/components/scopes-dialog/scopes-dialog.component';
 import {ProviderCardComponent} from '@shared/components/provider-card/provider-card.component';
 import {ProviderCredentialsDialogComponent} from '@shared/components/provider-credentials-dialog/provider-credentials-dialog.component';
 import {SignInWithGoogleComponent} from '../components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
@@ -90,6 +91,7 @@ const sharedComponents = [
   PageHeaderComponent,
   ConfirmDialogComponent,
   PromptDialogComponent,
+  ScopesDialogComponent,
   ConfigFormComponent,
   SignInWithGoogleComponent,
   IconComponent,

@@ -208,22 +208,22 @@ export class UpdateSQLDatabaseDetails {
   }
 }
 
-export class UpdateSQLDatabaseUsage {
-  static readonly type = '[Organizations] Update SQL Database Usage';
-
-  constructor(public usage: any) {
-  }
-}
-
-export class RemoveSQLDatabaseUsage {
-  static readonly type = '[Organizations] Remove SQL Database Usage';
-
-  constructor(public usage: any) {
-  }
-}
-
 export class RemoveSQLDatabase {
   static readonly type = '[Organizations] Remove SQL Database';
+}
+
+export class UpdateUsage {
+  static readonly type = '[Organizations] Update Usage';
+
+  constructor(public usage: any) {
+  }
+}
+
+export class RemoveUsage {
+  static readonly type = '[Organizations] Remove Usage';
+
+  constructor(public usage: any) {
+  }
 }
 
 export class SetIntegrationStatus {

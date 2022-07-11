@@ -7,8 +7,8 @@ import {PauseTogglePlan, ReactivateSubscription, RemovePaymentMethod} from '@sto
 import {ListOrganizationInvoices, ListCustomerTransactions, GetCustomerTransaction, GetOrganizationInvoice, ListSubscriptionActivities, ListSubscriptionZohoRequests} from '@store/organizations/organizations.actions';
 import {InviteOrganizationMember, ChangeOrganizationMemberRole, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
 import {SelectOrganization, StreamOrganizations, PatchStreamedOrganizations, StreamOrganizationDirect, RemoveOrganizationDirect, FetchOrganizationsLookup} from '@store/organizations/organizations.actions';
-import {RemoveSQLDatabase, RemoveSQLDatabaseUsage, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest} from '@store/organizations/organizations.actions';
-import {UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, SetAccountTimezone, GetOverviewStats} from '@store/organizations/organizations.actions';
+import {RemoveSQLDatabase, RemoveUsage, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest} from '@store/organizations/organizations.actions';
+import {UpdateSQLDatabaseDetails, UpdateUsage, SetAccountTimezone, GetOverviewStats} from '@store/organizations/organizations.actions';
 import {StreamApiTokens, CreateApiToken, DeleteApiToken, GetUsageHistoric} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of, Subject} from 'rxjs';
@@ -765,8 +765,8 @@ export class OrganizationsState implements NgxsOnInit {
     return of(removal);
   }
 
-  @Action(UpdateSQLDatabaseUsage)
-  async updateSQLDatabaseUsage({getState, dispatch}: StateContext<OrganizationsStateModel>, {usage}: UpdateSQLDatabaseUsage) {
+  @Action(UpdateUsage)
+  async updateAccountUsage({getState, dispatch}: StateContext<OrganizationsStateModel>, {usage}: UpdateUsage) {
     const {selectedId} = getState();
 
     let update;
@@ -779,8 +779,8 @@ export class OrganizationsState implements NgxsOnInit {
     return of(update);
   }
 
-  @Action(RemoveSQLDatabaseUsage)
-  async rsemoveSQLDatabasetUsage({getState, dispatch}: StateContext<OrganizationsStateModel>, {usage}: RemoveSQLDatabaseUsage) {
+  @Action(RemoveUsage)
+  async removeAccountUsage({getState, dispatch}: StateContext<OrganizationsStateModel>, {usage}: RemoveUsage) {
     const {selectedId} = getState();
 
     let update;

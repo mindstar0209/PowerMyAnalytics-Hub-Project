@@ -58,6 +58,11 @@
     <ng-container matColumnDef="actions">
       <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
       <td *matCellDef="let usage" mat-cell>
+        <!-- Affect sub-accounts in bulk -->
+        <mat-checkbox class="sub-account-select"
+                      [matTooltip]="t('actions.selectAccounts')" [matTooltipClass]="'explanation-tooltip'"
+                      (change)="selectUsageItem($event.checked, usage.accountId, usage.connector, usage.usageKey, usage.usageName)"></mat-checkbox>
+
         <!-- Show account details -->
         <button mat-icon-button class="color-blue"
                 [matTooltip]="t('actions.details')" [matTooltipClass]="'explanation-tooltip'"

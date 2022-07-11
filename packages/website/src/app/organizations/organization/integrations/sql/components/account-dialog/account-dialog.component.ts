@@ -15,7 +15,7 @@ import {GetConnectorConfig, InitializeConnectorConfig} from 'src/app/core/store/
 import {ConfirmDialogComponent} from 'src/app/shared/components/confirm-dialog/confirm-dialog.component';
 import {TranslocoService} from '@ngneat/transloco';
 import {AddAccountUsage} from 'src/app/core/store/providers/providers.actions';
-import {UpdateSQLDatabaseUsage} from 'src/app/core/store/organizations/organizations.actions';
+import {UpdateUsage} from 'src/app/core/store/organizations/organizations.actions';
 
 @Component({
   selector: 'app-account-dialog',
@@ -196,8 +196,8 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
             usageNames: connectorConfigNames
           };
 
-          // console.log('UpdateSQLDatabaseUsage:', usage);
-          return this.store.dispatch(new UpdateSQLDatabaseUsage(usage));
+          // console.log('UpdateUsage:', usage);
+          return this.store.dispatch(new UpdateUsage(usage));
         }
       }),
       tap(() => {

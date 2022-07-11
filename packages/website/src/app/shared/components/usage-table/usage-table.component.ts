@@ -105,11 +105,11 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     return this.snackBar.open(translation, null, {duration: 3000});
   }
 
-  checkUsage(isChecked: boolean, accountId: string, type: string, usageKey: string, usageName: string) {
+  selectUsageItem(isChecked: boolean, accountId: string, type: string, usageKey: string, usageName: string) {
     if (isChecked) {
       this.usageSelected.push({accountId, type, usageKey, usageName});
     } else {
-      this.usageSelected = this.usageSelected.filter(u => u.accountId !== accountId && u.connctor !== type && u.usageKey !== usageKey);
+      this.usageSelected = this.usageSelected.filter(u => !(u.accountId === accountId && u.type === type && u.usageKey === usageKey));
     }
 
     this.selectUsage.emit(this.usageSelected);

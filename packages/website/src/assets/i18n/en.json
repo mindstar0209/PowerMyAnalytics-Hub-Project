@@ -612,7 +612,7 @@
     "columns.destination": "Destination",
     "columns.destinationConfig": "Destination Configuration",
     "columns.schedule": "Schedule",
-    "columns.status": "Satus",
+    "columns.status": "Status",
     "columns.createdAt": "Created",
     "columns.actions": "Actions",
     "dialog": {

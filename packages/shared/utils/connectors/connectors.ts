@@ -74,7 +74,7 @@ const connectorsSupermetricsMap: Dictionary<string> = {
   'tiktok': 'TIK', // 'TikTok Ads'
     'Tripadvisor Reviews': 'WTRIP',
     'Tumblr Public Data': 'TBPD',
-  'twitter_analytics': 'TA', // 'Twitter Ads'
+  'twitterads': 'TA', // 'Twitter Ads'
     'Twitter Premium': 'TWE',
     'Twitter Public Data': 'TWPD',
     'Vimeo Public Data': 'VMPD',

@@ -281,7 +281,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         console.log('Table insert data from file success:', filename, job.id);
       } catch (e) {
         console.error(e);
-        errors.push('Table insert error', e.message);
+        errors.push('Table insert error: ' + e.message);
       }
     }
 

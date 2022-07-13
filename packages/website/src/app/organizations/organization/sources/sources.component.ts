@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {ConnectorUsage, OrganizationAccountUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
-import {Observable, of} from 'rxjs';
+import {combineLatest, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap, first} from 'rxjs/operators';
 import {max, uniq} from 'lodash';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
@@ -19,7 +19,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
 import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
-import {GetUsageHistoric, SetAccountTimezone} from '@core/store/organizations/organizations.actions';
+import {GetUsageHistoric, RemoveUsage, SetAccountTimezone} from '@core/store/organizations/organizations.actions';
 import {UserModel} from '@pma/shared/types/user';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 import {GetAccountScopes} from '@core/store/providers/providers.actions';
@@ -89,6 +89,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   accountUsageKey = '';
   account: OrganizationModelConnectionUsage;
 
+  // Selected sub-accounts
+  usageSelected: any[] = [];
+
   // Account timezone selection
   timezones: string[] = [];
   timezoneDefault = 'UTC';
@@ -130,6 +133,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       this.account = this.connectionsWithUsage.find(c => c.accountId === this.accountId);
       // console.log('toggleAccountDetail:', this.account);
     }
+
+    // Clear sub-account selection
+    this.usageSelected = [];
   }
 
   ngAfterViewInit(): void {
@@ -540,5 +546,34 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     keysSorted.forEach(k => sorted[k] = scopes[k]);
 
     return sorted;
+  }
+
+  selectUsageForAccount(accountUsageSelected: {accountId: string, usageSelected: any}) {
+    // Set the usage selected for the specific account
+    this.usageSelected = this.usageSelected.filter(u => u.accountId !== accountUsageSelected.accountId);
+    this.usageSelected = this.usageSelected.concat(accountUsageSelected.usageSelected);
+  }
+
+  removeUsageSelected() {
+    const title = this.transloco.translate('organizations.organization.usage.removeUsageConfirm');
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
+    console.log('Remove usage:', this.usageSelected);
+
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveUsage(this.usageSelected))),
+      catchError(() => of()),
+      tap(() => {
+        dialogRef.close();
+        this.usageSelected = [];
+
+        const messageNotify = this.transloco.translate('organizations.organization.usage.removeUsageDone');
+        this.snackBar.open(messageNotify, null, {
+          duration: 3000
+        });
+      }),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
   }
 }

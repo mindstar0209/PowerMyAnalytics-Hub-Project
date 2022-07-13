@@ -9,7 +9,7 @@ import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap
 import {MatDialog} from '@angular/material/dialog';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-import {RemoveSQLDatabase, RemoveSQLDatabaseUsage, UpdateSQLDatabaseDetails} from '../../../../core/store/organizations/organizations.actions';
+import {RemoveSQLDatabase, RemoveUsage, UpdateSQLDatabaseDetails} from '../../../../core/store/organizations/organizations.actions';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {Router} from '@angular/router';
 import {AccountDialogComponent} from './components/account-dialog/account-dialog.component';
@@ -172,20 +172,20 @@ export class SqlComponent extends BaseComponent implements OnInit {
   }
 
   removeUsageSelected() {
-    const title = this.transloco.translate('organizations.organization.integrations.sql.removeUsageConfirm');
+    const title = this.transloco.translate('organizations.organization.usage.removeUsageConfirm');
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
 
     dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveSQLDatabaseUsage(this.usageSelected))),
+      switchMap(() => this.store.dispatch(new RemoveUsage(this.usageSelected))),
       catchError(() => of()),
       tap(() => {
         dialogRef.close();
 
         this.usageSelected = [];
 
-        const messageNotify = this.transloco.translate('organizations.organization.integrations.sql.removeUsageDone');
+        const messageNotify = this.transloco.translate('organizations.organization.usage.removeUsageDone');
         this.snackBar.open(messageNotify, null, {
           duration: 3000
         });

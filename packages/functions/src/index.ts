@@ -21,6 +21,7 @@ import {subscriptionsController} from './http/subscriptions/subscriptions.contro
 import {cronUpdateGoogleAdsGeotargets} from './background/scheduled/update-google-ads-geotargets';
 import {destinationsHttp} from './http/destinations';
 import {exportsHttp} from './http/exports';
+import { cronCleanupYouTubeData} from './background/scheduled/cleanup-youtube-data';
 
 module.exports = {
   auth: {
@@ -59,6 +60,7 @@ module.exports = {
     backupFirestore: cronBackupFirestore,
     billing: cronBilling,
     cleanup: new CleanupCron().exports(),
-    updateGoogleAdsGeotargets: cronUpdateGoogleAdsGeotargets
+    updateGoogleAdsGeotargets: cronUpdateGoogleAdsGeotargets,
+    cleanupYouTubeData: cronCleanupYouTubeData
   }
 };

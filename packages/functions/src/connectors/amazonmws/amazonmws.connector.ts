@@ -347,7 +347,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             // fix open_date
             if (translated.open_date && translated.open_date.indexOf('/') > 0) {
               date = translated.open_date.substr(0, 10).split('/');
-              translated.open_date = amazonMWSMarketplaces[account.marketplace || account.token.marketplace].format
+              translated.open_date = amazonMWSMarketplaces[account.marketplace].format
                 .replace('XX', date[2].substr(0, 2)) // split and take Year first 2 digits
                 .replace('YY', date[2].substr(2, 2)) // ... last 2 digits
                 .replace('MM', date[0])
@@ -432,7 +432,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         report = res;
 
         // define marketplace for converting date
-        let marketPlace = account.marketplace || account.token.marketplace;
+        let marketPlace = account.marketplace;
         if (report[0]['Fecha']) { // spanish feedback but the default market place is USA, convert date like Spain
           marketPlace = 'A1RKKUPIHCS9HS';
         }

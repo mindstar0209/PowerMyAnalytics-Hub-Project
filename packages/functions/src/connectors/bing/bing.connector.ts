@@ -204,6 +204,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return Object.values(schemaDict);
   }
 
+  async getAccountsReq(client: soap.Client, body: Dictionary = {}) {
+    return client.GetAccountsInfoAsync({...body, OnlyParentAccounts: false}, bingRequestOptions);
+  }
+
   async getAccounts(account: BingAccount): Promise<BingSubAccount[]> {
     console.info('getAccounts', account.token.access_token);
 
@@ -213,14 +217,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
-    const body: Dictionary = {};
-    if (account.CustomerId) { // must send optional parameter because of #2778
-      body.CustomerId = account.CustomerId;
-    }
-
     let result;
     try {
-      result = await client.GetAccountsInfoAsync({...body, OnlyParentAccounts: false}, bingRequestOptions);
+      result = await this.getAccountsReq(client);
     } catch (e) {
       const serializedError = JSON.stringify(e);
       console.error(serializedError);
@@ -234,7 +233,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         }
       }
 
-      throw new Error('Could not get Bing config');
+      // re-send with optional parameter CustomerId solved this error #2778 (do not send for all clients, it loss the "Manager Accounts" #2925)
+      if (serializedError.indexOf('The specified customer life cycle status is invalid or not supported.') > -1) {
+        result = await this.getAccountsReq(client, {CustomerId: account.CustomerId});
+      } else throw new Error('Could not get Bing config');
     }
 
     const accounts = result[0].AccountsInfo.AccountInfo.filter((a: BingSubAccount) => Boolean(a.Id)); // Some accounts have no ID

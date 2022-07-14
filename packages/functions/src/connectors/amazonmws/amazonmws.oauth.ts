@@ -14,7 +14,7 @@ import {accountsService} from '../../services';
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
   marketplaces?: string[]; // all client marketplaces
-  marketplace?: string; // default marketplace
+  marketplace: string; // default marketplace
   isFBA?: string;
 }
 
@@ -149,7 +149,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
   }
 
   client(account: AmazonMWSAccount) {
-    const marketplace = account.marketplace || account.token.marketplace; // default marketplace
+    const marketplace = account.marketplace; // default marketplace
 
     return new SellingPartnerAPI({
       region: amazonMWSMarketplaces[marketplace].region,

@@ -54,7 +54,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         const message = this.buildErrorMessage(json.error);
         if (json.error.code === 415 || // OAuthException: Two factor authentication required
           json.error.code === 190) { // Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.
-          throw new AuthorizationError(message + ' | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
+          throw new AuthorizationError(message + ' | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
         }
         if (json.error.code === 100 && json.error.message.indexOf('Current combination of data breakdown columns') > -1) { // (#100) Current combination of data breakdown columns (action_type, age, country, gender) is invalid
           throw new BadRequestError(message + '. You can find the list of supported breakdown combinations in https://developers.facebook.com/docs/marketing-api/insights/breakdowns');

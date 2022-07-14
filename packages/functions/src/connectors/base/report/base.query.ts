@@ -70,7 +70,7 @@ export class ReportQuery {
     const blockedKeys = keys.filter(([_, k]) => usage[k] && !usage[k].isActive);
     if (blockedKeys.length > 0) {
       const blockedNames = blockedKeys.map(([_, k]) => usage[k].name).join(', ');
-      throw new BadRequestError(`Requested accounts are blocked. | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-block-an-account ${blockedNames} `);
+      throw new BadRequestError(`Requested accounts are blocked. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/how-to-block-an-account ${blockedNames} `);
     }
 
     const changedKeys = keys.filter(([_, k]) => !usage[k] || usage[k].date !== today);
@@ -229,7 +229,7 @@ export class ReportQuery {
 
         let msg = 'Unable to get live data for this component. Please try again in a few minutes.';
         if (!this.report.forcedLive) {
-          msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.report.organization.id}/usage (https://support.powermyanalytics.com/portal/en/kb/articles/how-to-backfill-data-into-data-studio)`;
+          msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.report.organization.id}/usage | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/how-to-backfill-data-into-data-studio`;
         }
         msg += ` (Execution ID: ${this.report.executionId})`;
         throw new ServerError(msg);

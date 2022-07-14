@@ -197,8 +197,8 @@ export class ConnectorsProvidersService extends BaseService {
     }
   }
 
-  getAccountScopes(organizationId: string, accountId: string): Promise<Dictionary<string>> {
+  getAccountScopes(organizationId: string, accountId: string): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
     const path = `/http-organizations/${organizationId}/scopes?accountId=${accountId}`;
-    return this.http.get<Dictionary<string>>(environment.apiEndpoint + path).pipe(first()).toPromise();
+    return this.http.get<Dictionary<{label: string, isAuthorized: boolean}>>(environment.apiEndpoint + path).pipe(first()).toPromise();
   }
 }

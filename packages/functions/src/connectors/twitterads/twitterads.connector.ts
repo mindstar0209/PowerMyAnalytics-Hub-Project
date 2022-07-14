@@ -11,9 +11,11 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
-import {ServerError} from '../../utils/errors/errors';
+import {BadRequestError, ServerError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import * as express from 'express';
+
+const moment = require('moment-timezone');
 
 // 'account_analytics' is deprecated, see old code in pma-auth project
 export type TwitterAdsType =
@@ -275,25 +277,25 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   buildData(metrics: { [key: string]: any[] }, numOfDays: number): any[] {
     const rows: any = new Array(numOfDays).fill(null).map(() => ({}));
 
-    Object.keys(metrics).map(key => {
-      if (!metrics[key]) { // if null
+    Object.entries(metrics).map(([key, val]) => {
+      if (!val) { // if null
         return;
       }
 
-      if (!Array.isArray(metrics[key])) { // if object - recursive call
-        metrics[key] = this.buildData(metrics[key] as any, numOfDays);
+      if (!Array.isArray(val)) { // if object - recursive call
+        val = this.buildData(val as any, numOfDays);
       }
 
       // if array
-      metrics[key].forEach((value, index) => rows[index][key] = value);
+      val.forEach((value, index) => rows[index][key] = value);
     });
 
     return rows;
   }
 
-  buildReportData(content: any, reportStatus: any): any [] {
-    const start = new Date(reportStatus.start_time);
-    const end = new Date(reportStatus.end_time);
+  buildReportData(content: any, reportStatus: any, timezone: string): any [] {
+    const start = new Date(moment.tz(reportStatus.start_time, timezone).format().substr(0, 19)); // convert + trim the timezone info
+    const end = new Date(moment.tz(reportStatus.end_time, timezone).format().substr(0, 19));
     end.setDate(end.getDate() - 1);
 
     let dates: DateRange[] = [{start, end}]; // 'TOTAL'
@@ -361,11 +363,17 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   }
 
   async asyncReportData(account: TwitterAdsAccount, dateRange: DateRange, config: TwitterAdsReportDataConfig, reportInfo: any, reportStatus: any) {
+    const subAccount = (account.accounts || []).find(a => a.id === config.account_id);
+    if (!subAccount) {
+      throw new BadRequestError('Account not found');
+    }
+
     const res: string = await new RemoteUnZipper(reportStatus.url, 'gz').load() as string;
     const content = JSON.parse(res);
     console.info('done downloading');
 
-    const report = this.buildReportData(content, reportStatus);
+    const timezone = subAccount.timezone;
+    const report = this.buildReportData(content, reportStatus, timezone);
 
     return new DataResponse(report);
   }

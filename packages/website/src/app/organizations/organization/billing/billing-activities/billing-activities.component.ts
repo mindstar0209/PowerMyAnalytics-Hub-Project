@@ -8,8 +8,7 @@ import {ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscription
 import {MatTableDataSource} from '@angular/material/table';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
-
-const moment = require('moment-timezone');
+import {getDateConvertTimezone} from '@pma/shared/utils/date/date';
 
 interface HistoryItem {
   date: string;
@@ -73,14 +72,10 @@ export class BillingActivitiesComponent extends BaseComponent implements OnInit 
             source = 'Zoho Automation';
           }
 
-          // Convert activity date to string that Moment can parse
+          // Convert Zoho activity date ('03/10/2022 05:42 AM') to format that Moment can parse, then convert from EST to UTC for consistency with Zoho request date ('2022-03-10T10:42:00.000Z')
           const activityDate = new Date(activity.activity_time_formatted);
           let activityDateString = this.formatDate(activityDate);
-
-          // Use Moment to convert activity date ('03/10/2022 05:42 AM') to UTC for consistency with Zoho request date ('2022-03-10T10:42:00.000Z')
-          const activityDateMoment = moment.tz(activityDateString, 'America/New_York');
-          const activityDateMomentUtc = activityDateMoment.clone().tz('UTC');
-          activityDateString = activityDateMomentUtc.format().replace('00Z', '00.000Z');
+          activityDateString = getDateConvertTimezone(activityDateString, 'America/New_York', 'UTC').replace('00Z', '00.000Z');
           // console.log('Activity date:', activity.activity_time_formatted, activityDateString);
 
           const historyItem = {

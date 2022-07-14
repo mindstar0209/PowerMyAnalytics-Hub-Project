@@ -32,7 +32,9 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
 
   @Input() organizationId: string;
   @Input() account: OrganizationModelConnectionUsage;
+  @Input() accountConnector: string;
   @Input() accountUsageKey: string;
+  @Input() accountTimezone: string;
   @Output() toggleAccountDetail = new EventEmitter<string[]>();
 
   // Backfill either single sub-account or all used sub-accounts
@@ -57,8 +59,8 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.connectorUsage = this.account.usageDetail.find(u => u.usageKey === this.accountUsageKey);
-    // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage, this.connectorUsage.usageName);
+    this.connectorUsage = this.account.usageDetail.find(u => u.connector === this.accountConnector &&  u.usageKey === this.accountUsageKey);
+    // console.log('Detail usage:', this.account.usageDetail, this.accountConnector, this.accountUsageKey, this.connectorUsage, this.connectorUsage.usageName);
 
     // When this is NOT the "Main Account" then provide backfill target options
     if (this.connectorUsage.usageName) {
@@ -171,7 +173,10 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     this.store.dispatch(new GetBackfillHistory(usage.accountId, usage.connector, usage.usageKey));
 
     // Open Dialog
-    this.dialog.open(UsageHistoryDialogComponent, {panelClass: ['main-dialog', 'usage-history-dialog']});
+    this.dialog.open(UsageHistoryDialogComponent, {
+      panelClass: ['main-dialog', 'usage-history-dialog'],
+      data: { accountTimezone:  this.accountTimezone }
+    });
   }
 
   canBackfillAccount(usage: ConnectorUsage): boolean {

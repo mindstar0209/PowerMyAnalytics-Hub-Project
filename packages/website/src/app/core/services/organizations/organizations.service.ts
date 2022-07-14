@@ -284,6 +284,13 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Remove SQL Database from Organization
+   */
+   removeSQLDatabase(organizationId: string) {
+    return this.ref(organizationId).update({sqlDatabase: null});
+  }
+
+  /**
    * Update usage for organization
    */
   updateUsage(organizationId: string, usage: any) {
@@ -297,13 +304,6 @@ export class OrganizationsService extends BaseService {
   removeUsage(organizationId: string, usage: any) {
     const url = this.endpoint + `/${organizationId}/remove-usage`;
     return this.http.post<any>(url, {usage}).pipe(first()).toPromise();
-  }
-
-  /**
-   * Remove SQL Database from Organization
-   */
-  removeSQLDatabase(organizationId: string) {
-    return this.ref(organizationId).update({sqlDatabase: null});
   }
 
   /**

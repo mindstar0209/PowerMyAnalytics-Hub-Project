@@ -41,6 +41,7 @@ export class BackfillMenuComponent extends BaseComponent {
         takeUntil(this.ngUnsubscribe)
       ).subscribe();
     } else { // Connector backfill
+      // console.log('Backfill:', this.connector, this.accountId, this.usageKey, start, end);
       return this.store.dispatch(new BackfillEntity(this.accountId, this.connector, this.usageKey, start, end)).pipe(
         tap(this.handleBackfillSuccess.bind(this)),
         takeUntil(this.ngUnsubscribe)

@@ -170,9 +170,32 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     const account: T = accountSnapshot.data() as T;
     return this.getTokenByData(account);
   }
-  
-  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<string>> {
-    return {general : 'Currently this provider doesn\'t support specific scopes'};
+
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
+    return {general: {label: 'Currently this provider doesn\'t support specific scopes', isAuthorized: true}};
+  }
+
+  getAllScopes(): string[] {
+    if (Array.isArray(this.oAuthScope)) {
+      return this.oAuthScope;
+    }
+    if (typeof this.oAuthScope === 'string') {
+      return this.oAuthScope.split(' ');
+    }
+    return [];
+  }
+
+  getAuthorizedScopes(accountScopes: string[], scopeLabels: Dictionary<string>): Dictionary<{label: string, isAuthorized: boolean}> {
+    const scopesDictionary: Dictionary<any> = {};
+    const allScopes: string[] = this.getAllScopes();
+
+    allScopes.forEach((s: string) => {
+      const label = scopeLabels[s] ?? s;
+      const isAuthorized = accountScopes.indexOf(s) > -1;
+      scopesDictionary[s] = {label, isAuthorized};
+    });
+
+    return scopesDictionary;
   }
 
   async getTokenByData(account: T) {
@@ -222,7 +245,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
           await notificationsService.notifyAccountTokenExpired(newAccountRef, this.type, account.name, account.organizations || []);
           // Failed to refresh token
-          throw new AuthorizationError('Access Token Expired, please disconnect and reconnect | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
+          throw new AuthorizationError('Access Token Expired, please disconnect and reconnect | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
         }
       }
     }

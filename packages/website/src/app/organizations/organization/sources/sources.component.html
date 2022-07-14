@@ -7,7 +7,9 @@
     <app-account-detail *ngIf="isSourcesLoaded && isShowingAccountDetail"
                         [organizationId]="organizationId"
                         [account]="account"
+                        [accountConnector]="accountConnector"
                         [accountUsageKey]="accountUsageKey"
+                        [accountTimezone]="account.data.timezone || 'UTC'"
                         (toggleAccountDetail)="toggleAccountDetail($event)">
     </app-account-detail>
 
@@ -72,6 +74,7 @@
         </div>
       </div>
 
+      <!-- Note about unused accounts, historic usage -->
       <div class="flex-row-between flex-row-align-center note-margin">
         <!-- Note about visibility of unused accounts -->
         <div class="flex-row-start flex-row-align-center">
@@ -87,6 +90,14 @@
           <mat-datepicker-toggle [for]="billingDate" matSuffix></mat-datepicker-toggle>
           <mat-datepicker #billingDate disabled="false"></mat-datepicker>
         </mat-form-field>
+      </div>
+
+      <!-- Remove selected sub-accounts -->
+      <div *ngIf="usageSelected.length > 0" class="flex-row-end flex-row-align-center list-header">
+        <button mat-flat-button class="button-large button-warn" (click)="removeUsageSelected()">
+          <mat-icon class="button-icon">remove</mat-icon>
+          {{t('removeUsage')}}
+        </button>
       </div>
 
       <!-- Loading sources data -->
@@ -236,7 +247,8 @@
             <app-accounts *ngIf="account.usageDetail.length > 0"
                           [usage]="account.usageDetail"
                           [isMultipleConnectors]="account.connectors.length > 1"
-                          (toggleAccountDetail)="toggleAccountDetail($event)"></app-accounts>
+                          (toggleAccountDetail)="toggleAccountDetail($event)"
+                          (selectUsageForAccount)="selectUsageForAccount($event)"></app-accounts>
           </td>
         </ng-container>
 

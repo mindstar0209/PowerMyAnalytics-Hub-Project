@@ -31,7 +31,7 @@ interface BigQueryTable {
 
 export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, GoogleOAuthProvider> {
   title = 'Google BigQuery';
-  supportLink = ' | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-export-to-bigquery-or-ftp';
+  supportLink = ' | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/how-to-export-to-bigquery-or-ftp';
 
   useRestAPI = true; // Use REST API or Node client library
   client = new GoogleAPIClient(googleAuthenticationConfig.api.bigQuery.main);
@@ -155,6 +155,10 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const regexIsMonthly = new RegExp(/.*\d{6}01$/); // Table names end with '_YYYYMMDD'
     const regexTableName = new RegExp(/(.*)(_\d{6})\d{2}$/);
 
+    if (Object.keys(tablesData).length === 0) {
+      return existingTables;
+    }
+
     const tableNames = Object.keys(tablesData);
     const tableNameMatches = tableNames[0].match(regexTableName);
     const tableNamePrefix = tableNameMatches && tableNameMatches?.length > 0 ? tableNameMatches[1] : ''; // Table name without the date suffix
@@ -219,7 +223,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // Insert data using streaming or by loading from local file
     // Streamed data can take up to 90 minutes to become available for copy operations, or as a data source in Data Studio
     const useStreamingInsert = projectId === 'power-my-analytics' ? false : true;
-    
+
     if (useStreamingInsert) {
       if (this.useRestAPI) {
         const result = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables/${tableId}/insertAll`, account.token, body, 'POST');
@@ -281,7 +285,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         console.log('Table insert data from file success:', filename, job.id);
       } catch (e) {
         console.error(e);
-        errors.push('Table insert error', e.message);
+        errors.push('Table insert error: ' + e.message);
       }
     }
 

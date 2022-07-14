@@ -42,7 +42,7 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
   verifyScopes(account: GoogleAccount, type: string, wwwConnectorId: string, title: string) {
     const scopes = CONNECTOR_AUTH_SCOPES[type];
     if (scopes.some(scope => !account.token.scope.includes(scope))) {
-      throw new BadRequestError(`Missing ${title} Scopes | https://support.powermyanalytics.com/portal/en/kb/articles/error-missing-${wwwConnectorId.replace(/_/g, '-')}-scopes`);
+      throw new BadRequestError(`Missing ${title} Scopes | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-missing-${wwwConnectorId.replace(/_/g, '-')}-scopes`);
     }
   }
 
@@ -60,22 +60,14 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
     };
   }
 
-  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<string>> {
-    // Get scopes for the Google account
-    const scopesDictionary: Dictionary<string> = {};
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
+    let accountScopes: string[] = accountSnapshot.get('token.scope') ? accountSnapshot.get('token.scope').split(' ') : []; // Property 'token.scope' is a string
+    accountScopes = accountScopes.concat(['email', 'openid', 'profile']);
+    accountScopes = accountScopes.map(s => s.replace('https://www.googleapis.com/auth/', '').replace('https://www.google.com/', ''));
+    return this.getAuthorizedScopes(accountScopes, googleOauthScopes);
+  }
 
-    const accountScopes = accountSnapshot.get('token.scope');
-    if (accountScopes) {
-      const scopesList = accountScopes.split(' ');
-
-      scopesList.forEach((s: string) => {
-        const key = s.replace('https://www.googleapis.com/auth/', '').replace('https://www.google.com/', '');
-        const value = googleOauthScopes[s] ?? key;
-
-        scopesDictionary[key] = value;
-      });
-    }
-
-    return scopesDictionary;
+  getAllScopes(): string[] {
+    return super.getAllScopes().map(s => s.replace('https://www.googleapis.com/auth/', '').replace('https://www.google.com/', ''));
   }
 }

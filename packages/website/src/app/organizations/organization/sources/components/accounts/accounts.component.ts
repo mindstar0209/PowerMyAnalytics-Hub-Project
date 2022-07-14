@@ -26,10 +26,13 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   displayedColumns: string[] = ['connector', 'lastUsed', 'empty', 'actions'];
   dataSource: MatTableDataSource<ConnectorUsage>;
 
+  @Output() selectUsageForAccount: EventEmitter<{accountId: string, usageSelected: any}> = new EventEmitter();
+
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   usageValue: ConnectorUsage[] = [];
+  usageSelected: any[];
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
@@ -46,6 +49,7 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   @Input()
   set usage(usage: ConnectorUsage[]) {
     this.usageValue = usage;
+    this.usageSelected = [];
     this.updateDataSource();
   }
 
@@ -77,19 +81,14 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
     };
   }
 
-  private notifyUsageRemoved(usage: ConnectorUsage) {
-    const translationPath = 'organizations.organization.usage.successfullyRemoved';
-    const translation = this.transloco.translate(translationPath, usage);
+  selectUsageItem(isChecked: boolean, accountId: string, type: string, usageKey: string, usageName: string) {
+    if (isChecked) {
+      this.usageSelected.push({accountId, type, usageKey, usageName});
+    } else {
+      this.usageSelected = this.usageSelected.filter(u => !(u.accountId === accountId && u.type === type && u.usageKey === usageKey));
+    }
 
-    return this.snackBar.open(translation, null, {duration: 3000});
+    this.selectUsageForAccount.emit({accountId, usageSelected: this.usageSelected});
   }
 
-  private handleUsageRemovalError(e: Error) {
-    this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
-      duration: 5000
-    });
-
-    return of(e);
-  }
 }

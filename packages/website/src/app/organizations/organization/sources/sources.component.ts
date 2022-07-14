@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {ConnectorUsage, OrganizationAccountUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
-import {Observable, of} from 'rxjs';
+import {combineLatest, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap, first} from 'rxjs/operators';
 import {max, uniq} from 'lodash';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
@@ -19,14 +19,13 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
 import {getAllAccountUsage, isUsageEqual} from '@pma/shared/utils/usage/usage';
-import {GetUsageHistoric, SetAccountTimezone} from '@core/store/organizations/organizations.actions';
+import {GetUsageHistoric, RemoveUsage, SetAccountTimezone} from '@core/store/organizations/organizations.actions';
 import {UserModel} from '@pma/shared/types/user';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 import {GetAccountScopes} from '@core/store/providers/providers.actions';
-import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
+import {ScopesDialogComponent} from '@shared/components/scopes-dialog/scopes-dialog.component';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-
-const moment = require('moment-timezone');
+import {getTimezoneNames} from '@pma/shared/utils/date/date';
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   accountId: string;
@@ -86,8 +85,12 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   // Account usage detail
   isShowingAccountDetail = false;
   accountId = '';
+  accountConnector = '';
   accountUsageKey = '';
   account: OrganizationModelConnectionUsage;
+
+  // Selected sub-accounts
+  usageSelected: any[] = [];
 
   // Account timezone selection
   timezones: string[] = [];
@@ -114,21 +117,25 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.getData();
     this.onQueryParams();
 
-    this.timezones = moment.tz.names();
+    this.timezones = getTimezoneNames();
     // console.log('Timezones:', this.timezones);
   }
 
-  toggleAccountDetail(accountInfo: string[]) { // [accountId, accountUsageKey]
-    this.isShowingAccountDetail = accountInfo.length === 2;
+  toggleAccountDetail(accountInfo: string[]) { // [accountConnector, accountId, accountUsageKey]
+    this.isShowingAccountDetail = accountInfo.length === 3;
 
     if (this.isShowingAccountDetail) {
       // Set account detail data
-      this.accountId = accountInfo[0];
-      this.accountUsageKey = accountInfo[1];
+      this.accountConnector = accountInfo[0];
+      this.accountId = accountInfo[1];
+      this.accountUsageKey = accountInfo[2];
 
       this.account = this.connectionsWithUsage.find(c => c.accountId === this.accountId);
       // console.log('toggleAccountDetail:', this.account);
     }
+
+    // Clear sub-account selection
+    this.usageSelected = [];
   }
 
   ngAfterViewInit(): void {
@@ -210,14 +217,14 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.providersState$.pipe(
       filter(state => state && state.isInitialized && Boolean(state.accountScopes)),
       map(state => state.accountScopes),
-      tap((scopes: Dictionary<string>) => {
+      tap((scopes: Dictionary<any>) => {
         this.scopesAccountId = '';
 
-        this.dialog.open(PromptDialogComponent, {
+        this.dialog.open(ScopesDialogComponent, {
           panelClass: 'info-dialog',
           data: {
             title: 'scopes',
-            contentDictionary: this.sortAccountScopes(scopes)
+            scopesDictionary: this.sortAccountScopes(scopes)
           }
         });
       }),
@@ -532,12 +539,41 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.store.dispatch(new GetAccountScopes(this.organizationId, account.id));
   }
 
-  sortAccountScopes(scopes: Dictionary<string>): Dictionary<string> {
-    const sorted: Dictionary<string> = {};
+  sortAccountScopes(scopes: Dictionary<any>): Dictionary<any> {
+    const sorted: Dictionary<any> = {};
 
     const keysSorted = Object.keys(scopes).sort((a, b) => a.toLowerCase() > b.toLowerCase() ? 1 : -1);
     keysSorted.forEach(k => sorted[k] = scopes[k]);
 
     return sorted;
+  }
+
+  selectUsageForAccount(accountUsageSelected: {accountId: string, usageSelected: any}) {
+    // Set the usage selected for the specific account
+    this.usageSelected = this.usageSelected.filter(u => u.accountId !== accountUsageSelected.accountId);
+    this.usageSelected = this.usageSelected.concat(accountUsageSelected.usageSelected);
+  }
+
+  removeUsageSelected() {
+    const title = this.transloco.translate('organizations.organization.usage.removeUsageConfirm');
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
+    console.log('Remove usage:', this.usageSelected);
+
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveUsage(this.usageSelected))),
+      catchError(() => of()),
+      tap(() => {
+        dialogRef.close();
+        this.usageSelected = [];
+
+        const messageNotify = this.transloco.translate('organizations.organization.usage.removeUsageDone');
+        this.snackBar.open(messageNotify, null, {
+          duration: 3000
+        });
+      }),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
   }
 }

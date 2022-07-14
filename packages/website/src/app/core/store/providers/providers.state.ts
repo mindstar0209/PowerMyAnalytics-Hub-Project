@@ -18,7 +18,7 @@ export interface ProvidersStateModel {
   collection: ConnectorProviderModel[];
   entities: Dictionary<ConnectorProviderModel>;
   credentialsFields: ConfigItem[];
-  accountScopes: Dictionary<string>;
+  accountScopes: Dictionary<{label: string, isAuthorized: boolean}>;
 }
 
 const initialState: ProvidersStateModel = {

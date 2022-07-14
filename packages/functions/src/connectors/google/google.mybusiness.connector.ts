@@ -99,7 +99,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     const accountsSize = [...config.account_id].filter(Boolean).length;
     const locationsSize = [...config.location_id].filter(Boolean).length;
     if (accountsSize && locationsSize) {
-      throw new BadRequestError('Community Connector Error: Conflicting selections in connector configuration | https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-conflicting-selections-in-connector-configuration'); // #2576
+      throw new BadRequestError('Community Connector Error: Conflicting selections in connector configuration | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-conflicting-selections-in-connector-configuration'); // #2576
     }
 
     return config;

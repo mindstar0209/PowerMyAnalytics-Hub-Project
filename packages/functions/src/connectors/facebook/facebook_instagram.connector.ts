@@ -220,7 +220,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         switch (config.type) {
           case 'media_insights':
             // Get Video media type metric video_views #538
-            await Promise.all(insightsData.filter(d => d.media_type === 'VIDEO').map(async d => {
+            await Promise.all(insightsData.filter(d => d.media_type === 'VIDEO' && d.media_product_type !== 'REELS').map(async d => {
               const videoInsights = await this.provider.request(d.media_id + '/insights', token, [], {metric: 'video_views'});
               d.video_views_lifetime = this.buildLifetimeInsights(videoInsights.data).video_views_lifetime;
             }));

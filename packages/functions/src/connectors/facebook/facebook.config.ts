@@ -436,8 +436,8 @@ export const instagramMetrics = {
   'account_lifetime': ['audience_city', 'audience_country', 'audience_gender_age', 'audience_locale'],
 };
 export const instagramFields = {
-  'media': ['media_url', 'comments_count', 'ig_id', 'id', 'is_comment_enabled', 'like_count', 'media_type', 'owner', 'permalink', 'shortcode', 'thumbnail_url', 'timestamp', 'username', 'caption'],
-  'media_insights': ['id', 'media_type', 'timestamp'],
+  'media': ['media_url', 'comments_count', 'ig_id', 'id', 'is_comment_enabled', 'like_count', 'media_type', 'media_product_type', 'owner', 'permalink', 'shortcode', 'thumbnail_url', 'timestamp', 'username', 'caption'],
+  'media_insights': ['id', 'media_type', 'media_product_type', 'timestamp'],
   'stories': ['id', 'ig_id', 'media_type', 'media_url', 'owner', 'permalink', 'shortcode', 'thumbnail_url', 'timestamp', 'username', 'caption'],
   'account': ['name', 'followers_count', 'follows_count', 'media_count', 'profile_picture_url', 'website'],
 };

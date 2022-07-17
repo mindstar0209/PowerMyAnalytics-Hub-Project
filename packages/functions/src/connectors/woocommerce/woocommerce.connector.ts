@@ -126,7 +126,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         report = {};
         report.orders = res.map((datum: any) => {
           const orderData: any = pick(datum, [
-            'date_created', 'discount_total', 'discount_tax', 'shipping_total', 'shipping_tax', 'cart_tax',
+            'date_created', 'discount_total', 'discount_tax', 'shipping_total', 'shipping_tax', 'cart_tax', 'total',
             'total_tax', 'prices_include_tax'
           ]);
 
@@ -199,7 +199,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           const order_id = order.id;
           return order.line_items.map((line_item: any) => {
             const itemData: any = pick(line_item, [
-              'product_id', 'variation_id', 'quantity', 'subtotal_tax', 'sku', 'price'
+              'product_id', 'variation_id', 'quantity', 'subtotal_tax', 'sku', 'price', 'subtotal'
             ]);
 
             itemData.date = date;

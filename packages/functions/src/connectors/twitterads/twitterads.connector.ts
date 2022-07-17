@@ -430,6 +430,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
         // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/promoted-tweets
         req = await this.provider.request(`accounts/${config.account_id}/promoted_tweets`, account.token, 'get', {
           count: 1000,
+          with_deleted: true, // #2939
           ...config.page
         });
         res = req.data;

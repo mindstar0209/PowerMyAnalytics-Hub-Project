@@ -726,6 +726,14 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           delete datum.pivotValues;
           delete datum['pivotValues~'];
 
+          // max column name length is 64
+          LinkedInAdsReachMetrics.forEach(t => {
+            if(datum[t]) {
+              datum[t]['approximateCost'] = datum[t]['approximateCostInCurrencyPerThousandMembersReached'];
+              delete datum[t]['approximateCostInCurrencyPerThousandMembersReached'];
+            }
+          });
+
           return {
             campaign_urn,
             campaigngroup_urn,

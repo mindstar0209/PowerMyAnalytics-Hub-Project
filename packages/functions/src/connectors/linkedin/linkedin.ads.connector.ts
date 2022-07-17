@@ -10,7 +10,7 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsMetrics, LinkedInAdsNonDemographicMetrics, LinkedInAdsReportKey, LinkedInAdsRequiredFields, LinkedInAdsReverseDictionary, LinkedInAdsURNPrefix} from './linkedin.config';
+import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsMetrics, LinkedInAdsNonDemographicMetrics, LinkedInAdsReachMetrics, LinkedInAdsReportKey, LinkedInAdsRequiredFields, LinkedInAdsReverseDictionary, LinkedInAdsURNPrefix} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {Request} from 'express';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -298,7 +298,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           {
             ...urn,
             name: `${k}_id`,
-            label: urn.label.replace('URN','ID'),
+            label: urn.label.replace('URN', 'ID'),
             formula: `REGEXP_EXTRACT(${k}_urn, '${v}(.*)')`
           }
         );
@@ -1182,6 +1182,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
+    if (type === 'CAMPAIGN') { // Reach metrics supported only in the campaign level report
+      availableFields = availableFields.concat(LinkedInAdsReachMetrics);
+    }
     const requestFields = subsetFields(availableFields, config.fields);
 
     const indexFields = ['date']; // indexes for building the results objects

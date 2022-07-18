@@ -906,10 +906,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 break;
             }
           });
-          let sharesMap: any = null;
+          let sharesMap: any = {};
           const sharesIds = [...shares].filter(Boolean).map(s => s.split(':')[3]);
           if (sharesIds.length > 0) {
-            sharesMap = (await this.request('/v2/shares', account.token, 'shares', `ids=List(${sharesIds.join(',')})`)).results;
+            await Promise.all(chunkArray(sharesIds, 100).map(async chunk => {
+              const chunkRes = await this.request('/v2/shares', account.token, 'shares', `ids=List(${chunk.join(',')})`);
+              sharesMap = {sharesMap, ...chunkRes.results};
+            }))
           }
 
           // Sponsored videos - cannot get video creative name using projection

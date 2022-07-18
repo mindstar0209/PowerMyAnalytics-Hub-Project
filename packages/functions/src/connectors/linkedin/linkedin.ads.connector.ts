@@ -912,7 +912,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             await Promise.all(chunkArray(sharesIds, 100).map(async chunk => {
               const chunkRes = await this.request('/v2/shares', account.token, 'shares', `ids=List(${chunk.join(',')})`);
               sharesMap = {sharesMap, ...chunkRes.results};
-            }))
+            }));
           }
 
           // Sponsored videos - cannot get video creative name using projection

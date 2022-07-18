@@ -1,9 +1,8 @@
 import {admin} from '../firebase';
-import {GoogleAnalyticsImportDocument} from '@pma/shared/types/import';
-import {LogsService} from '../../../functions-v4/packages/logs/src/logs.service';
+import {GoogleAnalyticsImportDocument} from '../../../shared/types/import';
+import {LogsService} from './logs/logs.service';
 
 export class GaImportsService {
-
   private static collection = admin.firestore().collection('gaImports');
 
   /**

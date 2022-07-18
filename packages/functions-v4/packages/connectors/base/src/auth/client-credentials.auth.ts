@@ -1,16 +1,16 @@
-import * as express from 'express';
+import express from 'express';
 import * as oauth2 from 'simple-oauth2';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Auth, oAuth2Config} from './base.auth';
 import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {ProviderAccountDocument} from '../account.document';
 import * as core from 'express-serve-static-core';
-import * as cors from 'cors';
+import cors from 'cors';
 import {authMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
-import * as cookieParser from 'cookie-parser';
+import cookieParser from 'cookie-parser';
 import {auth, firestore, functions} from '@pma-functions/core/src/firebase';
 
 export const defaultCredentialsFields: ConfigItem[] = [

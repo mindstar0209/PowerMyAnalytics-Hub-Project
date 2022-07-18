@@ -13,13 +13,13 @@ import {body, query} from 'express-validator';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReporter} from './reporter/connector.reporter';
-import {BadRequestError} from '@pma-functions/shared/src/errors';
+import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 import {optionalMiddleware} from '@pma-functions/http/src/optional.middleware';
 import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
 import {anyAuthMiddleware, jwtAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
-import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
+import * as httpErrors from 'http-errors';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -62,6 +62,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   }
 
   reqConfig(req: express.Request) {
+    console.log('req', req.method, req.body);
+
     // For POST requests
     if (req.body && 'config' in req.body) {
       return this.config.parse(req.body.config);
@@ -72,7 +74,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     try {
       config = JSON.parse(req.query.config as string);
     } catch (e) {
-      throw new BadRequestError('Must include a valid JSON config');
+      throw new httpErrors.BadRequest('Must include a valid JSON config');
     }
 
     return this.config.parse(config);
@@ -103,7 +105,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
         anyAuthMiddleware(firestore(), auth()),
         organizationMiddleware,
         pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
-        accountMiddleware,
+        accountMiddleware(firestore()),
       ],
       this.configRequest.bind(this)
     );
@@ -159,16 +161,14 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   }
 
   exportSchemaEndpoint(app: core.Express): void {
-    app.get(
-      '/schema',
-      [
-        optionalMiddleware(anyAuthMiddleware(firestore(), auth())),
-        optionalMiddleware(organizationMiddleware),
-        optionalMiddleware(accountMiddleware(firestore())),
-        pageViewMiddleware(this.type, 'schema', 'Schema ' + this.metadata.title),
-      ],
-      this.schemaRequest.bind(this)
-    );
+    const middleware = [
+      optionalMiddleware(anyAuthMiddleware(firestore(), auth())),
+      optionalMiddleware(organizationMiddleware),
+      optionalMiddleware(accountMiddleware(firestore())),
+      pageViewMiddleware(this.type, 'schema', 'Schema ' + this.metadata.title),
+    ];
+    app.get('/schema', middleware, this.schemaRequest.bind(this));
+    app.post('/schema', middleware, this.schemaRequest.bind(this));
   }
 
   /** Report **/

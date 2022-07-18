@@ -5,7 +5,15 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {pageMetrics, postFields, postInsightsReactions, postMetrics, postMetricsReactions, postReactions, videoFields} from './facebook.config';
+import {
+  pageMetrics,
+  postFields,
+  postInsightsReactions,
+  postMetrics,
+  postMetricsReactions,
+  postReactions,
+  videoFields,
+} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -35,7 +43,8 @@ export interface FacebookPage {
 }
 
 export function flattenArrays(datum: Dictionary<any>) {
-  const toString = (o: any): string => typeof o === 'object' ? Object.values(o).map(toString).join(',') : o.toString();
+  const toString = (o: any): string =>
+    typeof o === 'object' ? Object.values(o).map(toString).join(',') : o.toString();
 
   if (!datum) {
     return;
@@ -65,7 +74,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     pages: 90, // There cannot be more than 93 days between since and from.
     pages_lifetime: 90,
     posts: Infinity,
-    videos: Infinity
+    videos: Infinity,
   };
   onlyLastDay = {pages_lifetime: 3}; // only the day before yesterday have collections data
 
@@ -74,7 +83,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   dataStudioConfig = {
     appsScriptId: '1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF',
     deploymentId: 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E',
-    templateId: '1WnkDZfjqaIH4u2EdGVCAmOVPFakyBcs2'
+    templateId: '1WnkDZfjqaIH4u2EdGVCAmOVPFakyBcs2',
   };
 
   reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['page', 'pages', 'pages_lifetime', 'posts', 'videos'];
@@ -88,7 +97,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const schema = await super.schema(req, forceAdmin);
 
     schema.forEach(f => {
-      if ((f.requestColumn || f.name).endsWith('_unique_day')) { // Report pages unique metric live in order to get 1/7/28 days intervals #2795
+      if ((f.requestColumn || f.name).endsWith('_unique_day')) {
+        // Report pages unique metric live in order to get 1/7/28 days intervals #2795
         f.live = true;
       }
     });
@@ -101,7 +111,14 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   }
 
   async getConfigPages(token: Token): Promise<FacebookPage[]> {
-    const pages = await this.getPages(token, ['page_id', 'username', 'name', 'name_with_location_descriptor', 'access_token', 'instagram_business_account']);
+    const pages = await this.getPages(token, [
+      'page_id',
+      'username',
+      'name',
+      'name_with_location_descriptor',
+      'access_token',
+      'instagram_business_account',
+    ]);
 
     // Use name_with_location_descriptor if exists
     return pages
@@ -128,29 +145,36 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   async accountConfig(account: FacebookAccount, isTasker = false): Promise<ConfigItem[]> {
     let pages = account.pages;
-    if (isTasker || !pages) { // DS config timeout fetching pages https://github.com/AmitMY/pma-auth/issues/1757
+    if (isTasker || !pages) {
+      // DS config timeout fetching pages https://github.com/AmitMY/pma-auth/issues/1757
       pages = await this.getConfigPages(account.token);
       await accountsService.update(this.provider.id(account), {pages});
     }
 
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: this.configMainKey,
-      displayName: 'Page',
-      helpText: 'Select the page account you want to report on',
-      options: pages.map(p => ({label: this.pageName(p), value: p.id}))
-    }];
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: this.configMainKey,
+        displayName: 'Page',
+        helpText: 'Select the page account you want to report on',
+        options: pages.map(p => ({label: this.pageName(p), value: p.id})),
+      },
+    ];
   }
 
   getPageToken(account: FacebookAccount, pageId: string): FacebookPage {
     const relevantPage = (account.pages || []).find(p => p.id === pageId);
     if (!relevantPage) {
-      throw new UnrecoverableError('Couldn\'t find relevant page to query');
+      throw new UnrecoverableError("Couldn't find relevant page to query");
     }
     return relevantPage; // We must use the page's token
   }
 
-  async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookPagesReportDataConfig): Promise<DataResponse> {
+  async reportData(
+    account: FacebookAccount,
+    dateRange: DateRange,
+    config: FacebookPagesReportDataConfig
+  ): Promise<DataResponse> {
     const {start, end} = dateRange;
     const today = toShortISO(new Date());
 
@@ -191,7 +215,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         if (config.fields) {
           const isUniqueField = config.fields.some(f => f.endsWith('_unique_day'));
           const isDateField = config.fields.includes(this.dateColumn);
-          if (isUniqueField && !isDateField) { // #2795
+          if (isUniqueField && !isDateField) {
+            // #2795
             const dateRangeLength = moment(end).diff(start, 'days') + 1;
             switch (dateRangeLength) {
               case 7:
@@ -201,7 +226,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
                 period = 'days_28';
                 break;
               default:
-                throw new BadRequestError('Unique metrics can only be requested in 1/7/28 day intervals | https://support.powermyanalytics.com/portal/en/kb/articles/error-unique-metrics-can-only-be-requested-in-1-7-28-day-intervals#Solution');
+                throw new BadRequestError(
+                  'Unique metrics can only be requested in 1/7/28 day intervals | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-unique-metrics-can-only-be-requested-in-1-7-28-day-intervals#Solution'
+                );
             }
           }
         }
@@ -210,13 +237,14 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           metric: metrics.join(','),
           period,
           since: toShortISO(start),
-          until: toShortISO(fakeEnd)
+          until: toShortISO(fakeEnd),
         });
 
         // no pagination needed for these reports #1605
         const data = this.buildMetricsResponse(insights.data, config.page_id, 'day');
 
-        if (period != 'day') { // when total by date range, return only the last day values (represent 7/28 days back of aggregated data)
+        if (period != 'day') {
+          // when total by date range, return only the last day values (represent 7/28 days back of aggregated data)
           return new DataResponse(data.length ? [data[data.length - 1]] : []);
         }
 
@@ -226,7 +254,10 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
 
-        const isCommentsOrShares = !config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'));
+        const isCommentsOrShares =
+          !config.fields ||
+          config.fields.some(s => s.startsWith('comments')) ||
+          config.fields.some(s => s.startsWith('shares'));
         if (isCommentsOrShares) {
           fields.push('comments.limit(0).summary(true)');
           fields.push('shares');
@@ -251,10 +282,11 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           limit: 100, // Must not exceed 100!
           since: toShortISO(start),
           until: toShortISO(end),
-          ...config.page
+          ...config.page,
         };
 
-        const getInsights = async () => await this.provider.request(config.page_id + '/posts', token, fields, params, false,);
+        const getInsights = async () =>
+          await this.provider.request(config.page_id + '/posts', token, fields, params, false);
 
         // For some reason, posts can fail on a single day, sometimes. Try again with another day.
         try {
@@ -275,69 +307,74 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         }
 
         extra = insights.extras;
-        insights = insights.data.filter(d => d.created_time).map((d: any) => {
-          const comments = d.comments ? d.comments.summary.total_count : null;
-          if (d.attachments) {
-            if (d.attachments.data && d.attachments.data.length > 0) {
-              const link: string | undefined = d.attachments.data[0].unshimmed_url;
-              if (link) {
-                d.post_utm = this.provider.urlParamsUTM([new url.URLSearchParams(url.parse(link).query as string)]);
+        insights = insights.data
+          .filter(d => d.created_time)
+          .map((d: any) => {
+            const comments = d.comments ? d.comments.summary.total_count : null;
+            if (d.attachments) {
+              if (d.attachments.data && d.attachments.data.length > 0) {
+                const link: string | undefined = d.attachments.data[0].unshimmed_url;
+                if (link) {
+                  d.post_utm = this.provider.urlParamsUTM([new url.URLSearchParams(url.parse(link).query as string)]);
+                }
               }
+              delete d.attachments;
             }
-            delete d.attachments;
-          }
 
-          let dInsights: Dictionary = {};
-          if (d.insights) {
-            dInsights = this.buildLifetimeInsights(d.insights.data);
-            delete d.insights;
-          }
+            let dInsights: Dictionary = {};
+            if (d.insights) {
+              dInsights = this.buildLifetimeInsights(d.insights.data);
+              delete d.insights;
+            }
 
-          // build "on post" and "on post share" reactions
-          const onPostReactions: Dictionary = {};
-          const onShareReactions: Dictionary = {};
-          if (isReactions) {
-            postReactions.forEach(reaction => {
-              const onPost = d[reaction] ? d[reaction].summary.total_count : 0;
-              onPostReactions[reaction] = onPost;
+            // build "on post" and "on post share" reactions
+            const onPostReactions: Dictionary = {};
+            const onShareReactions: Dictionary = {};
+            if (isReactions) {
+              postReactions.forEach(reaction => {
+                const onPost = d[reaction] ? d[reaction].summary.total_count : 0;
+                onPostReactions[reaction] = onPost;
 
-              const insightsReactionName = postInsightsReactions[reaction] ? postInsightsReactions[reaction] : reaction;
-              onShareReactions[reaction] = dInsights[`post_reactions_${insightsReactionName}_total_lifetime`] - onPost;
+                const insightsReactionName = postInsightsReactions[reaction]
+                  ? postInsightsReactions[reaction]
+                  : reaction;
+                onShareReactions[reaction] =
+                  dInsights[`post_reactions_${insightsReactionName}_total_lifetime`] - onPost;
 
-              delete d[reaction];
-            });
-          }
+                delete d[reaction];
+              });
+            }
 
-          // build "total" and "on post share" comments and shares
-          if (isCommentsOrShares) {
-            const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime']);
-            d.comments_total = activities['comment'] || 0;
-            d.comments_on_post_share = d.comments_total - comments;
-            d.shares_total = activities['share'] || 0;
-            d.shares_on_post_share = d.shares_total - (d.shares ? d.shares.count : 0);
-          }
+            // build "total" and "on post share" comments and shares
+            if (isCommentsOrShares) {
+              const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime']);
+              d.comments_total = activities['comment'] || 0;
+              d.comments_on_post_share = d.comments_total - comments;
+              d.shares_total = activities['share'] || 0;
+              d.shares_on_post_share = d.shares_total - (d.shares ? d.shares.count : 0);
+            }
 
-          // post targeting
-          flattenArrays(d.targeting); // targeting is a complex object that may contain arrays #2511
+            // post targeting
+            flattenArrays(d.targeting); // targeting is a complex object that may contain arrays #2511
 
-          d.privacy = d.privacy ? d.privacy.description : null;
+            d.privacy = d.privacy ? d.privacy.description : null;
 
-          const obj = {
-            page_id: config.page_id,
-            post_id: d.id,
-            date: d.created_time.substr(0, 10),
-            ...d,
-            ...dInsights,
-            comments,
-            on_post: onPostReactions,
-            on_post_reactions_collection: JSON.stringify(onPostReactions),
-            on_post_share: onShareReactions,
-            on_post_share_reactions_collection: JSON.stringify(onShareReactions),
-          };
+            const obj = {
+              page_id: config.page_id,
+              post_id: d.id,
+              date: d.created_time.substr(0, 10),
+              ...d,
+              ...dInsights,
+              comments,
+              on_post: onPostReactions,
+              on_post_reactions_collection: JSON.stringify(onPostReactions),
+              on_post_share: onShareReactions,
+              on_post_share_reactions_collection: JSON.stringify(onShareReactions),
+            };
 
-          delete obj.id;
-          return obj;
-        });
+            delete obj.id;
+            return obj;
+          });
 
         return new DataResponse(insights, extra);
 
@@ -351,12 +388,18 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           fields.push('likes.limit(0).summary(true)');
         }
 
-        insights = await this.provider.request(config.page_id + '/videos', token, fields, {
-          limit: 100, // Must not exceed 100!
-          since: toShortISO(start),
-          until: toShortISO(end),
-          ...config.page
-        }, true);
+        insights = await this.provider.request(
+          config.page_id + '/videos',
+          token,
+          fields,
+          {
+            limit: 100, // Must not exceed 100!
+            since: toShortISO(start),
+            until: toShortISO(end),
+            ...config.page,
+          },
+          true
+        );
 
         extra = insights.extras;
         insights = insights.data.map((d: any) => {
@@ -369,7 +412,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
             date: d.created_time.substr(0, 10),
             ...d,
             comments,
-            likes
+            likes,
           };
           if (obj.video_insights) {
             obj = {...obj, ...this.buildLifetimeInsights(d.video_insights.data)};
@@ -386,7 +429,10 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     }
   }
 
-  async reportQueries(account: FacebookAccount, dateRange?: DateRange<Date>): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
+  async reportQueries(
+    account: FacebookAccount,
+    dateRange?: DateRange<Date>
+  ): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
     const tasks: any = await super.reportQueries(account, dateRange);
     tasks.page = tasks.pages; // report by page id
 
@@ -399,7 +445,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const configs = pages.map(a => ({page_id: a.id}));
 
     const tasks: Dictionary<Omit<FacebookPagesReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach((t: any) => tasks[t as FacebookPagesType] = configs);
+    this.reportTypes.forEach((t: any) => (tasks[t as FacebookPagesType] = configs));
     tasks.page = [{account_id: account.id} as any];
 
     return tasks;
@@ -408,22 +454,26 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   protected buildMetricsResponse(metricsResponse: any[], page_id: string, period: string, offsetTimezone = true) {
     const dates: Dictionary<Dictionary<any>> = {};
     metricsResponse.forEach(metric => {
-      metric.values.filter(({end_time}: any) => Boolean(end_time)).forEach(({value, end_time}: any) => {
-        const date = end_time.substr(0, 10);
-        if (!(date in dates)) {
-          const dateObj = new Date(date);
-          if (offsetTimezone) {
-            dateObj.setDate(dateObj.getDate() - 1); // Timezone issues
+      metric.values
+        .filter(({end_time}: any) => Boolean(end_time))
+        .forEach(({value, end_time}: any) => {
+          const date = end_time.substr(0, 10);
+          if (!(date in dates)) {
+            const dateObj = new Date(date);
+            if (offsetTimezone) {
+              dateObj.setDate(dateObj.getDate() - 1); // Timezone issues
+            }
+            dates[date] = {page_id, date: dateObj};
           }
-          dates[date] = {page_id, date: dateObj};
-        }
 
-        if (['page_positive_feedback_by_type', 'page_positive_feedback_by_type_unique'].indexOf(metric.name) > -1) {
-          dates[date][metric.name.replace('_by_type', '') + '_' + period] = Object.keys(value).map(k => value[k]).reduce((a, b) => a + b, 0);
-        }
+          if (['page_positive_feedback_by_type', 'page_positive_feedback_by_type_unique'].indexOf(metric.name) > -1) {
+            dates[date][metric.name.replace('_by_type', '') + '_' + period] = Object.keys(value)
+              .map(k => value[k])
+              .reduce((a, b) => a + b, 0);
+          }
 
-        dates[date][metric.name + '_' + period] = typeof value === 'object' ? JSON.stringify(value) : value;
-      });
+          dates[date][metric.name + '_' + period] = typeof value === 'object' ? JSON.stringify(value) : value;
+        });
     });
 
     return Object.keys(dates).map(d => dates[d]);
@@ -438,7 +488,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
       const value = values[0].value;
       out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : Math.max(value, 0); // use Math.max because #1959
 
-      if (name === 'post_clicks_by_type') { // extract post clicks collection #2322
+      if (name === 'post_clicks_by_type') {
+        // extract post clicks collection #2322
         out[name + '_link_clicks_lifetime'] = value['link clicks'];
         out[name + '_other_clicks_lifetime'] = value['other clicks'];
       }
@@ -451,5 +502,3 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return page.name;
   }
 }
-
-

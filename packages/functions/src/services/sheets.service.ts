@@ -1,8 +1,8 @@
 import {admin} from '../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
-import {LogsService} from '../../../functions-v4/packages/logs/src/logs.service';
+import {LogsService} from './logs/logs.service';
 import {organizationsService} from './index';
-import {OrganizationDocument} from '@pma/shared/types/organization';
+import {OrganizationDocument} from '../../../shared/types/organization';
 
 export class SheetsService {
   /**
@@ -69,10 +69,7 @@ export class SheetsService {
    * Get single doc for refreshTriggerId
    */
   static async getFromTrigger(refreshTriggerId: string) {
-    const query = await SheetsService.collection
-      .where('refreshTriggerId', '==', refreshTriggerId)
-      .limit(1)
-      .get();
+    const query = await SheetsService.collection.where('refreshTriggerId', '==', refreshTriggerId).limit(1).get();
 
     if (query.docs.length === 0) {
       throw new EntityNotFoundError('sheets');
@@ -108,9 +105,19 @@ export class SheetsService {
    * Update sheet usage
    */
   static async updateUsage(
-    updateType: string, platform: string,
-    spreadsheetId: string, spreadsheetName: string, spreadsheetOwner: string, spreadsheetEditors: string,
-    apiKey: string, organizationId: string, userId: string, connectors: string[], status: string, templateId: string): Promise<any> {
+    updateType: string,
+    platform: string,
+    spreadsheetId: string,
+    spreadsheetName: string,
+    spreadsheetOwner: string,
+    spreadsheetEditors: string,
+    apiKey: string,
+    organizationId: string,
+    userId: string,
+    connectors: string[],
+    status: string,
+    templateId: string
+  ): Promise<any> {
     // Synchronize connectors used, and add to organizations and users
 
     const updateFields = {spreadsheetId, spreadsheetName, spreadsheetOwner, spreadsheetEditors, platform, connectors};
@@ -129,7 +136,7 @@ export class SheetsService {
           accessedAt: new Date(),
           status: 'active',
           statusCheck: new Date(),
-          templateId: templateId ? templateId : ''
+          templateId: templateId ? templateId : '',
         });
 
         // Log report create/update
@@ -141,14 +148,14 @@ export class SheetsService {
           ...updateFields,
           users: admin.firestore.FieldValue.arrayUnion(userId),
           organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
-          accessedAt: new Date()
+          accessedAt: new Date(),
         });
         break;
 
       case 'status':
         await docRef.update({
           status,
-          statusCheck: new Date()
+          statusCheck: new Date(),
         });
         break;
     }
@@ -160,8 +167,14 @@ export class SheetsService {
    * Update sheet trigger
    */
   static async updateTrigger(
-    spreadsheetId: string, platform: string,
-    refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string, email: any): Promise<any> {
+    spreadsheetId: string,
+    platform: string,
+    refreshTriggerId: string,
+    refreshSchedule: string,
+    refreshTimezone: string,
+    refreshApiKey: string,
+    email: any
+  ): Promise<any> {
     // Update trigger info
 
     const updateFields = {
@@ -171,7 +184,7 @@ export class SheetsService {
       refreshSchedule,
       refreshTimezone,
       refreshApiKey,
-      email
+      email,
     };
 
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
@@ -203,10 +216,7 @@ export class SheetsService {
    * Get doc ref from spreadsheetId
    */
   private static async getDocFromSpreadsheet(spreadsheetId: string) {
-    const query = await SheetsService.collection
-      .where('spreadsheetId', '==', spreadsheetId)
-      .limit(1)
-      .get();
+    const query = await SheetsService.collection.where('spreadsheetId', '==', spreadsheetId).limit(1).get();
 
     // Create a doc if it does not exist
 
@@ -214,7 +224,7 @@ export class SheetsService {
       const docRef = await SheetsService.collection.add({
         spreadsheetId,
         status: 'active',
-        createdAt: new Date()
+        createdAt: new Date(),
       });
 
       await LogsService.log(docRef, 'sheets.create', {spreadsheetId});

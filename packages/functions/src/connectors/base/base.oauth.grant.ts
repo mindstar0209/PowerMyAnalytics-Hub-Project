@@ -1,5 +1,5 @@
 import {ProviderAccountDocument} from './account.document';
-import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import * as express from 'express';
 import * as oauth2 from 'simple-oauth2';
 import * as cors from 'cors';
@@ -15,10 +15,9 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {functionsURL} from '../../firebase';
 import {v4 as uuid} from 'uuid';
-import {decrypt, encrypt} from '../../../../functions-v4/packages/encryption/src/encryption';
+import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {organizationsService} from '../../services';
 import {TempService} from '../../services/temp.service';
-
 
 export interface GrantAuthenticationConfig extends AuthenticationConfig {
   clientId: string;
@@ -36,17 +35,20 @@ export interface GrantAuthenticationConfig extends AuthenticationConfig {
  * https://us-central1-pma-auth-dev.cloudfunctions.net/connectors-{}-token
  * http://127.0.0.1:5000/pma-auth-dev/us-central1/connectors-{}-token
  */
-export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends GrantAuthenticationConfig = GrantAuthenticationConfig> extends ConnectorOAuthProvider<T, R> {
+export abstract class ConnectorGrantOAuthProvider<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  R extends GrantAuthenticationConfig = GrantAuthenticationConfig
+> extends ConnectorOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.USER_GRANT;
 
   // Redirect URI for authentication
   public readonly redirectUri: string = this.config.redirectUri || functionsURL + `connectors-${this.type}-token`;
 
   // Some connectors need additional fields for redirect
-  protected additionalRedirectAuthFields: { [key: string]: string } = {
+  protected additionalRedirectAuthFields: {[key: string]: string} = {
     approval_prompt: 'force',
     prompt: 'select_account',
-    auth_type: 'reauthenticate'
+    auth_type: 'reauthenticate',
   };
 
   // We need two clients because both have something different missing
@@ -61,12 +63,16 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
       throw new BadRequestError(req.query.error + ' - ' + req.query.error_description);
     }
     if (!req.cookies.state) {
-      if (req.query.state) { // For people that didn't manage to set cookie
+      if (req.query.state) {
+        // For people that didn't manage to set cookie
         req.cookies.state = req.query.state;
       } else {
         console.warn('State cookie not set');
-        const supportURL = 'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
-        res.send(`Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`);
+        const supportURL =
+          'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
+        res.send(
+          `Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`
+        );
         return;
       }
     }
@@ -113,7 +119,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
       redirect_uri: this.redirectUri,
       scope: this.oAuthScope || '',
       state: this.getState(organizationId, res),
-      ...this.additionalRedirectAuthFields
+      ...this.additionalRedirectAuthFields,
     });
 
     // The simple-oauth2 Library has a bug, might add three slashes which fails on safari
@@ -152,7 +158,11 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     return this.OAuth2Client;
   }
 
-  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
+  protected getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'authorization_code',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
 
     if (!code) {

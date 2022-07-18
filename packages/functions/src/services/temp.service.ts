@@ -1,5 +1,5 @@
 import {admin} from '../firebase';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 const md5 = require('js-md5');
 
 export class TempService {
@@ -12,7 +12,7 @@ export class TempService {
   static set(id: string, val: Dictionary) {
     return TempService.collection.doc(md5(id)).set({
       ...val,
-      createdAt: new Date()
+      createdAt: new Date(),
     });
   }
 }

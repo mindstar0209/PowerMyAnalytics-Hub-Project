@@ -1,7 +1,7 @@
 import {Request, RequestHandler} from 'express';
-import {AuthorizationError, NotFoundError} from '@pma-functions/shared/src/errors';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
+import * as httpErrors from 'http-errors';
 
 const getAuthToken = (req: Request) => {
   const authHeader = req.headers.authorization as string;
@@ -10,7 +10,7 @@ const getAuthToken = (req: Request) => {
     return authHeader.split(' ')[1];
   }
 
-  throw new AuthorizationError('No valid authorization header');
+  throw new httpErrors.Unauthorized('No valid authorization header');
 };
 
 /**
@@ -24,13 +24,13 @@ export function authMiddleware(auth: FirebaseAuth, firestore: FirebaseFirestore)
       res.locals.authId = await (auth as any).verifyIdToken(token);
       res.locals.uid = res.locals.authId.uid;
     } catch (e) {
-      throw new AuthorizationError('Firebase ID token is invalid');
+      throw new httpErrors.Unauthorized('Firebase ID token is invalid');
     }
 
     try {
       res.locals.userSnapshot = (await firestore.collection('users').doc(res.locals.uid).get()) as any;
     } catch (e) {
-      throw new NotFoundError('user');
+      throw new httpErrors.NotFound('user');
     }
 
     next();
@@ -49,7 +49,7 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
     const collection = await firestore.collection('users').where('apiToken', '==', token).limit(1).get();
 
     if (collection.docs.length === 0) {
-      throw new AuthorizationError('Failed while verifying OAuth ID token');
+      throw new httpErrors.Unauthorized('Failed while verifying OAuth ID token');
     }
 
     res.locals.userSnapshot = collection.docs[0] as any;

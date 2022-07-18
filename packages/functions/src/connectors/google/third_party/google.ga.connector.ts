@@ -1,8 +1,8 @@
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../../../background/tasker/tasker';
 import {GoogleAccount, GoogleOAuthProvider} from '../google.oauth';
 import {DataConnector} from '../../base/base.connector';
-import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DateRange} from '../../../../../shared/interfaces/date-range';
 import {DataResponse} from '../../base/data-response/data-response';
 
 export class GoogleGAConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider> {
@@ -12,7 +12,7 @@ export class GoogleGAConnector extends DataConnector<GoogleAccount, GoogleOAuthP
   thirdPartyConnector = true;
 
   dataStudioConfig = {
-    deploymentId: '1' // connectorId
+    deploymentId: '1', // connectorId
   };
 
   constructor() {
@@ -28,7 +28,15 @@ export class GoogleGAConnector extends DataConnector<GoogleAccount, GoogleOAuthP
     return {};
   }
 
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(
+    timeOffset: number | null,
+    organizations: Set<string>,
+    days?: number,
+    from?: string,
+    subType?: string,
+    refId?: string,
+    isUsage?: boolean
+  ): Promise<InitialTask[]> {
     return [];
   }
 

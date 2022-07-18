@@ -5,7 +5,7 @@ import {admin, defaultBucket, environment, Environment} from '../../firebase';
 import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {LogsService} from '../../services/logs/logs.service';
-import {File} from '@google-cloud/storage';
+import {File} from '@google-cloud/storage/build/src/file';
 import {notificationsService} from '../../services';
 import {TemplateModel} from '../../../../shared/types/template';
 

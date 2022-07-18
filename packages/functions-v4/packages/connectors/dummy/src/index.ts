@@ -1,5 +1,3 @@
 import {DummyConnector} from './connector/dummy.connector';
 
-module.exports = {
-  dummy: new DummyConnector().exports(),
-};
+export const dummy = new DummyConnector().exports();

@@ -1,4 +1,4 @@
-import {admin, functions} from '../firebase';
+import {functions} from '../firebase';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate} from '@pma/shared/utils/date/date';
@@ -13,7 +13,7 @@ import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {sql} from '../services';
 import {DataSnapshot, FirebaseDatabase, Reference} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
-import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseFirestore, DocumentSnapshot} from '@firebase/firestore-types';
 import {Bucket} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
 
@@ -87,7 +87,7 @@ export abstract class Scheduler {
     return;
   }
 
-  abstract run(task: Task, snapshot?: FirebaseFirestore.DocumentSnapshot): Promise<Task[]>;
+  abstract run(task: Task, snapshot?: DocumentSnapshot<any>): Promise<Task[]>;
 
   // What should happen after a task is executed, to free other tasks from getting in
   async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
@@ -103,11 +103,11 @@ export abstract class Scheduler {
     console.log('[Memory]', name, currentTotalMemory());
   }
 
-  async getTaskEntity(task: Task): Promise<FirebaseFirestore.DocumentSnapshot | undefined> {
+  async getTaskEntity(task: Task): Promise<DocumentSnapshot | undefined> {
     if (!task.collection || !task.refId) {
       return undefined;
     }
-    const snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
+    const snapshot = await this.firestore.collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
       throw new UnrecoverableError("Reference for task doesn't exist");
     }
@@ -433,9 +433,9 @@ export abstract class Scheduler {
 
   // THIS METHOD IS FOR DEBUGGING ONLY
   async runSync(task: Task, waitTime = 0): Promise<void> {
-    let snapshot: FirebaseFirestore.DocumentSnapshot | undefined = undefined;
+    let snapshot: DocumentSnapshot | undefined = undefined;
     if (task.collection && task.refId) {
-      snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
+      snapshot = await this.firestore.collection(task.collection).doc(task.refId).get();
     }
 
     try {

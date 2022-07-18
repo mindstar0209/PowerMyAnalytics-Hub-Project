@@ -1,5 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {PinterestAdsType} from './pinterest_ads.connector';
 
 export interface PinterestAuthenticationConfig extends GrantAuthenticationConfig {
@@ -18,7 +18,7 @@ export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
   authorizationPath: 'oauth',
   authScope: 'read_boards,read_pins,read_user_followers,read_users,read_advertisers,read_campaigns,read_pin_promotions',
   // authScope: 'boards:read,pins:read,user_accounts:read,ads:read', TODO V5 scopes
-  apiUrl: 'https://api.pinterest.com/'
+  apiUrl: 'https://api.pinterest.com/',
 };
 
 // Pinterest Ads
@@ -26,49 +26,49 @@ export const pinterestAdsAttributionWindows: string[] = ['1', '7', '30', '60'];
 
 export const pinterestAdsConversionTimeOptions: Dictionary<string> = {
   '': 'Date of ad event (impression, click, engagement)',
-  'TIME_OF_CONVERSION': 'Date of conversion event'
+  TIME_OF_CONVERSION: 'Date of conversion event',
 };
 
 export const pinterestAdsKeys: TypedDictionary<PinterestAdsType, string> = {
   campaigns: 'campaign_id',
   ad_groups: 'ad_group_id',
-  ads: 'ad_id'
+  ads: 'ad_id',
 };
 export const pinterestAdsDateFields: TypedDictionary<PinterestAdsType, string[]> = {
   campaigns: ['created_time', 'start_time', 'end_time', 'updated_time'],
   ad_groups: ['created_time', 'start_time', 'end_time', 'updated_time'],
-  ads: ['created_time', 'updated_time']
+  ads: ['created_time', 'updated_time'],
 };
 export const pinterestAdsMicroCurrencyFields: TypedDictionary<PinterestAdsType, string[]> = {
   campaigns: ['daily_spend_cap', 'lifetime_spend_cap'],
   ad_groups: ['bid_in_micro_currency', 'budget_in_micro_currency'],
-  ads: []
+  ads: [],
 };
 export const pinterestAdsToDeleteFields: TypedDictionary<PinterestAdsType, string[]> = {
   campaigns: ['id', 'tracking_urls'],
   ad_groups: ['id', 'optimization_goal_metadata', 'targeting_spec', 'tracking_urls', 'dca_assets'],
-  ads: ['id', 'tracking_urls', 'rejected_reasons', 'rejection_labels']
+  ads: ['id', 'tracking_urls', 'rejected_reasons', 'rejection_labels'],
 };
 
 export const pinterestAdsAnalyticsLevel: TypedDictionary<PinterestAdsType> = {
-  'analytics_advertiser': 'ADVERTISER',
-  'analytics_campaigns': 'CAMPAIGN',
-  'analytics_adgroups': 'AD_GROUP',
-  'analytics': 'PIN_PROMOTION'
+  analytics_advertiser: 'ADVERTISER',
+  analytics_campaigns: 'CAMPAIGN',
+  analytics_adgroups: 'AD_GROUP',
+  analytics: 'PIN_PROMOTION',
 };
 
 export const pinterestAdsAnalyticsDimensions: TypedDictionary<PinterestAdsType> = {
-  'analytics_advertiser': [],
-  'analytics_campaigns': ['CAMPAIGN_ID'],
-  'analytics_adgroups': ['CAMPAIGN_ID', 'AD_GROUP_ID'],
-  'analytics': ['CAMPAIGN_ID', 'AD_GROUP_ID', 'PIN_ID', 'PIN_PROMOTION_ID']
+  analytics_advertiser: [],
+  analytics_campaigns: ['CAMPAIGN_ID'],
+  analytics_adgroups: ['CAMPAIGN_ID', 'AD_GROUP_ID'],
+  analytics: ['CAMPAIGN_ID', 'AD_GROUP_ID', 'PIN_ID', 'PIN_PROMOTION_ID'],
 };
 
 export const pinterestAdsAnalyticsKeys: Dictionary = {
-  'campaign_id': 'CAMPAIGN_ID',
-  'ad_group_id': 'AD_GROUP_ID',
-  'ad_id': 'PIN_PROMOTION_ID',
-  'pin_id': 'PIN_ID'
+  campaign_id: 'CAMPAIGN_ID',
+  ad_group_id: 'AD_GROUP_ID',
+  ad_id: 'PIN_PROMOTION_ID',
+  pin_id: 'PIN_ID',
 };
 
 // TODO make formulas
@@ -193,7 +193,7 @@ export const pinterestAdsAnalyticsCurrencyFields = [
   'TOTAL_INAPP_APP_INSTALL_VALUE_IN_MICRO_DOLLAR',
   'TOTAL_INAPP_CLICK_APP_INSTALL_VALUE_IN_MICRO_DOLLAR',
   'TOTAL_INAPP_ENGAGEMENT_APP_INSTALL_VALUE_IN_MICRO_DOLLAR',
-  'TOTAL_INAPP_VIEW_APP_INSTALL_VALUE_IN_MICRO_DOLLAR'
+  'TOTAL_INAPP_VIEW_APP_INSTALL_VALUE_IN_MICRO_DOLLAR',
 ];
 
 export const pinterestAdsAnalyticsFields = [
@@ -546,7 +546,7 @@ export const pinterestAdsAnalyticsFields = [
   'TOTAL_INAPP_ENGAGEMENT_APP_INSTALL',
   'TOTAL_INAPP_VIEW_APP_INSTALL',
   'IDEA_PIN_PRODUCT_TAG_VISIT_1',
-  'IDEA_PIN_PRODUCT_TAG_VISIT_2'
+  'IDEA_PIN_PRODUCT_TAG_VISIT_2',
 ];
 
 export const pinterestAdsAnalyticsActions = [
@@ -571,5 +571,5 @@ export const pinterestAdsAnalyticsActions = [
   'WEB_UNKNOWN',
   'INAPP_UNKNOWN',
   'OFFLINE_UNKNOWN',
-  'INAPP_APP_INSTALL'
+  'INAPP_APP_INSTALL',
 ];

@@ -1,4 +1,4 @@
-import * as expect from 'expect';
+import expect from 'expect';
 import {calcFormula, sumObjects, sumObjectsMetrics} from './sum-objects';
 
 describe('Sum objects', () => {
@@ -76,7 +76,7 @@ describe('Calculated Formulas', () => {
     nully: null,
   };
 
-  const data = [
+  const data: any[] = [
     {cost: 1, clicks: 1, costLong: 2, a: null},
     {cost: 0, clicks: 2, costLong: 1, a: null},
     {cost: 2, clicks: 1, costLong: 3, a: null},

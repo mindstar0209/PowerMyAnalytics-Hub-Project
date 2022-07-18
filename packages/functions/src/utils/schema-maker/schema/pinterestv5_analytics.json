@@ -1,0 +1,54 @@
+[
+  {
+    "name": "ENGAGEMENT_RATE",
+    "tables": ["analytics", "analytics_top_pins"],
+    "label": "Engagement Rate",
+    "description": "Engagement Rate determined by total engagements divided by impressions.",
+    "dataType": "NUMBER",
+    "formula": "SUM(ENGAGEMENT)/SUM(IMPRESSION)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "OUTBOUND_CLICK_RATE",
+    "tables": ["analytics", "analytics_top_pins", "analytics_top_video_pins"],
+    "label": "Outbound Click Rate",
+    "description": "Outbound Click Rate determined by outbound Clicks divided by impressions.",
+    "dataType": "NUMBER",
+    "formula": "SUM(OUTBOUND_CLICK)/SUM(IMPRESSION)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "PIN_CLICK_RATE",
+    "tables": ["analytics", "analytics_top_pins"],
+    "label": "Pin Click Rate",
+    "description": "Pin Click Rate determined by pin clicks divided by impressions.",
+    "dataType": "NUMBER",
+    "formula": "SUM(PIN_CLICK)/SUM(IMPRESSION)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "SAVE_RATE",
+    "tables": ["analytics", "analytics_top_pins", "analytics_top_video_pins"],
+    "label": "Save Rate",
+    "description": "Save Rate determined by saves divided by impressions.",
+    "dataType": "NUMBER",
+    "formula": "SUM(SAVE)/SUM(IMPRESSION)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

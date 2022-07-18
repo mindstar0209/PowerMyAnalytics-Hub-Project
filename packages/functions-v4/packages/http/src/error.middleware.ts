@@ -6,8 +6,10 @@ import 'express-async-errors';
  * General HTTP error middleware
  */
 export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) => {
-  if (e.code && typeof e.code === 'number' && e.code > 0) {
-    console.warn('errorMiddleware', 'Error to client', e.message, e.code);
+  const eCode = e.statusCode;
+
+  if (eCode && typeof eCode === 'number' && eCode > 0) {
+    console.warn('errorMiddleware', 'Error to client', e.message, eCode);
   } else {
     console.error(e);
   }
@@ -16,7 +18,7 @@ export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) =>
 
   const message = 'message' in e ? e.message : e;
 
-  const code = e.code && e.code > 200 && e.code < 600 ? e.code : 500;
+  const code = eCode && eCode > 200 && eCode < 600 ? eCode : 500;
   res.status(code).json(e.entity ? {entity: e.entity, executionId} : {message, executionId});
 
   next();

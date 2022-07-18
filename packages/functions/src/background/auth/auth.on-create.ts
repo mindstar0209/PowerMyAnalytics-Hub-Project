@@ -3,12 +3,12 @@ import {UserRecord} from 'firebase-functions/lib/providers/auth';
 import {admin} from '../../firebase';
 import {UsersService} from '../../services/users.service';
 import fetch from 'node-fetch';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {events} from '../../services/events/events';
 import {InvitationsService} from '../../services/invitations.service';
 import {organizationsService} from '../../services';
 import {ProvidersList} from '../../connectors';
-import {DocumentReference} from '@firebase/firestore-types';
+
 export class OnCreateAuth {
   static migrateableAccountsProviders = new Set([
     'facebook',
@@ -104,7 +104,11 @@ export class OnCreateAuth {
   /**
    * Create a new document for the user and add its initial organization
    */
-  private registerUserWithOrganizations(organizations: DocumentReference[], isMigrated: boolean, apiToken?: string) {
+  private registerUserWithOrganizations(
+    organizations: admin.firestore.DocumentReference[],
+    isMigrated: boolean,
+    apiToken?: string
+  ) {
     const additionalProps: Dictionary = {
       organizations: organizations,
       isMigrated,

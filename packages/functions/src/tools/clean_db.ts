@@ -1,8 +1,7 @@
 import {flatArrayList} from '../utils/flat-array/flat-array';
-import {DatabaseService} from '../../../functions-v4/packages/database/src/sql-database.service';
+import {SQLDatabaseService} from '../services/sql-database/sql-database.service';
 import {ConnectorsList} from '../connectors';
 import {accountsService, organizationsService, sql} from '../services';
-
 
 async function main() {
   const organizations = new Set(await organizationsService.listActiveIds());
@@ -16,7 +15,7 @@ async function main() {
       const qs = flatArrayList(queries.map((q: any) => q[key] || []));
       const table = connector.type + '_' + key;
 
-      const where = DatabaseService.buildWhereFromKeys(qs, 'a');
+      const where = SQLDatabaseService.buildWhereFromKeys(qs, 'a');
 
       const query = `DELETE \`a\` FROM \`${table}\` a WHERE NOT (${where})`;
       const res = await sql.query(query);
@@ -28,7 +27,7 @@ async function main() {
 
 main()
   .then(() => process.exit(0))
-  .catch((e) => {
+  .catch(e => {
     console.error(e);
     process.exit(1);
   });

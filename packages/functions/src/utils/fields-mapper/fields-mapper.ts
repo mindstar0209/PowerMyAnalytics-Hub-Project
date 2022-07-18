@@ -1,10 +1,10 @@
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export class FieldsMapper {
   private readonly reverseDictionary: Dictionary<string> = {};
 
   constructor(private readonly dictionary: Dictionary<string>) {
-    Object.entries(this.dictionary).forEach(([k, v]) => this.reverseDictionary[v] = k); // build reverse dictionary
+    Object.entries(this.dictionary).forEach(([k, v]) => (this.reverseDictionary[v] = k)); // build reverse dictionary
   }
 
   // translate reverse fields to dictionary fields

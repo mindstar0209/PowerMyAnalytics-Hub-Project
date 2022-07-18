@@ -8,7 +8,7 @@ import {GoogleSheetsTemplateTester} from './testers/google-sheets.tester';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
 // import {LogsService} from '@pma-functions/logs/src/logs.service';
-import {FirebaseFirestore} from '@firebase/firestore-types';
+import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
 
 export class TemplatesScheduler extends Scheduler {
@@ -20,7 +20,7 @@ export class TemplatesScheduler extends Scheduler {
     super('templates', rtdb, firestore, storage);
   }
 
-  async run(task: Task, snapshot?: FirebaseFirestore.DocumentSnapshot<Template>): Promise<Task[]> {
+  async run(task: Task, snapshot?: DocumentSnapshot<Template>): Promise<Task[]> {
     if (!snapshot) {
       throw new Error('Missing template snapshot');
     }

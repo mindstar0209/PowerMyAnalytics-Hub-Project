@@ -1,17 +1,21 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {ConfigItem} from '@pma/shared/types/connector';
+import {ConfigItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {BadRequestError, CodedError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DateRange} from '../../../../shared/interfaces/date-range';
 import {accountsService} from '../../services';
-import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleDimensions, GoogleSearchConsoleSearchTypes} from './google.config';
+import {
+  GoogleSearchConsoleAggregationTypes,
+  GoogleSearchConsoleDimensions,
+  GoogleSearchConsoleSearchTypes,
+} from './google.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const iso = require('iso-3166-1');
 
@@ -28,7 +32,11 @@ export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
   page?: number;
 }
 
-export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleSearchConsoleReportDataConfig> {
+export class GoogleSearchConsoleConnector extends DataConnector<
+  GoogleAccount,
+  GoogleOAuthProvider,
+  GoogleSearchConsoleReportDataConfig
+> {
   title = 'Google Search Console';
   logoName = 'google/google_searchconsole';
   wwwConnectorId = 'google-search-console';
@@ -45,7 +53,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   dataStudioConfig = {
     appsScriptId: '1-rl6LwV1kUP__eL_h2-nVu7afshy6Aj23IFzkrBFOLGY1XxoUQNMudav',
     deploymentId: 'AKfycbybLUkmAQ2VmP1CsiDQjJ_QM7qo0hyJbdD2iICqS--V3w-u_cmPV5pmOizoStWGek8',
-    templateId: '27ce8dd3-4720-458d-b4a4-b72d27359d4a'
+    templateId: '27ce8dd3-4720-458d-b4a4-b72d27359d4a',
   };
 
   reportTypes: GoogleSearchConsoleType[] = GoogleSearchConsoleCommonTypes.concat(GoogleSearchConsoleInsightsTypes);
@@ -57,7 +65,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   async request(path: string, token: Token, body: any = null, method = 'GET'): Promise<DataResponse> {
     const url = this.provider.config.api.searchConsole + path;
 
-    const headers = {'authorization': 'Bearer ' + token.access_token};
+    const headers = {authorization: 'Bearer ' + token.access_token};
 
     console.info('Requesting Google Search Console', {url, token: token.access_token, body, method});
 
@@ -71,10 +79,10 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
           headers: {
             ...headers,
             'content-type': 'application/json',
-            'accept': 'application/json',
+            accept: 'application/json',
           },
           body: JSON.stringify(body),
-          method
+          method,
         });
         break;
       default:
@@ -118,28 +126,36 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     const accounts = await this.accounts(account.token);
     await accountsService.update(this.provider.id(account), {searchConsoleSites: accounts});
 
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: this.configMainKey,
-      displayName: 'Sites',
-      helpText: 'Select the site you want to report on',
-      options: accounts.map(a => ({label: a, value: a}))
-    }, {
-      type: 'SELECT_SINGLE',
-      name: 'aggregationType',
-      displayName: 'Tables',
-      helpText: 'Select the table you want to report on',
-      options: Object.entries(GoogleSearchConsoleAggregationTypes).map(([key, value]) => ({label: key, value}))
-    }, {
-      type: 'SELECT_SINGLE',
-      name: 'searchType',
-      displayName: 'Property Parameter',
-      helpText: 'Select the property parameter you want to report on',
-      options: Object.entries(GoogleSearchConsoleSearchTypes).map(([key, value]) => ({label: key, value}))
-    }];
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: this.configMainKey,
+        displayName: 'Sites',
+        helpText: 'Select the site you want to report on',
+        options: accounts.map(a => ({label: a, value: a})),
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'aggregationType',
+        displayName: 'Tables',
+        helpText: 'Select the table you want to report on',
+        options: Object.entries(GoogleSearchConsoleAggregationTypes).map(([key, value]) => ({label: key, value})),
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'searchType',
+        displayName: 'Property Parameter',
+        helpText: 'Select the property parameter you want to report on',
+        options: Object.entries(GoogleSearchConsoleSearchTypes).map(([key, value]) => ({label: key, value})),
+      },
+    ];
   }
 
-  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleSearchConsoleReportDataConfig): Promise<DataResponse> {
+  async reportData(
+    account: GoogleAccount,
+    dateRange: DateRange,
+    config: GoogleSearchConsoleReportDataConfig
+  ): Promise<DataResponse> {
     this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
     if (!account.searchConsoleSites) {
@@ -157,43 +173,61 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
     switch (config.type) {
       case 'insights':
-        if (config.aggregationType === 'BY_PROPERTY' && (config.searchType === 'DISCOVER' || config.searchType === 'GOOGLE_NEWS')) {
-          throw new BadRequestError(`${config.searchType} search type cannot be requested along with Site Impression as report settings table`);
+        if (
+          config.aggregationType === 'BY_PROPERTY' &&
+          (config.searchType === 'DISCOVER' || config.searchType === 'GOOGLE_NEWS')
+        ) {
+          throw new BadRequestError(
+            `${config.searchType} search type cannot be requested along with Site Impression as report settings table`
+          );
         }
 
         const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
-        if (config.aggregationType === 'BY_PROPERTY' && (dimensions.includes('page') || dimensions.includes('search_appearance'))) {
-          throw new BadRequestError('Selected Dimension can only be requested with URL Impression tables | https://support.powermyanalytics.com/portal/en/kb/articles/pma-error-selected-dimensions-can-only-be-requested-with-url-impression'); // #2802
+        if (
+          config.aggregationType === 'BY_PROPERTY' &&
+          (dimensions.includes('page') || dimensions.includes('search_appearance'))
+        ) {
+          throw new BadRequestError(
+            'Selected Dimension can only be requested with URL Impression tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/pma-error-selected-dimensions-can-only-be-requested-with-url-impression'
+          ); // #2802
         }
 
-        req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`, account.token, {
-          startDate: start,
-          endDate: end,
-          dimensions: dimensions.map(d => d.toUpperCase()),
-          aggregationType: config.aggregationType,
-          type: config.searchType,
-          startRow: config.page || 0,
-          rowLimit: 25000,
-          dataState: 'all'
-        }, 'POST');
+        req = await this.request(
+          `sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`,
+          account.token,
+          {
+            startDate: start,
+            endDate: end,
+            dimensions: dimensions.map(d => d.toUpperCase()),
+            aggregationType: config.aggregationType,
+            type: config.searchType,
+            startRow: config.page || 0,
+            rowLimit: 25000,
+            dataState: 'all',
+          },
+          'POST'
+        );
         res = req.data.rows || [];
 
         report = res.map((datum: any) => {
-          if (datum.keys) { // build datum dimensions values
+          if (datum.keys) {
+            // build datum dimensions values
             datum.keys.forEach((key: string, index: number) => {
               datum[dimensions[index]] = key;
             });
             delete datum.keys;
           }
 
-          if (!datum.date) { // case of total by date range
+          if (!datum.date) {
+            // case of total by date range
             datum.date = start;
           }
 
           return datum;
         });
 
-        if (dimensions.includes('country')) { // convert country code iso 3166 1 alpha 3 to alpha-2
+        if (dimensions.includes('country')) {
+          // convert country code iso 3166 1 alpha 3 to alpha-2
           report.forEach(datum => {
             datum.country_code_alpha_3 = datum.country;
             // For this we cannot figure out the country name (google connector too) - The following alpha-3 codes can be user-assigned: AAA to AAZ, QMA to QZZ, XAA to XZZ, and ZZA to ZZZ
@@ -215,7 +249,8 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
           datum.date = new Date();
 
           datum.submitted = datum.indexed = 0;
-          datum.contents.forEach((c: any) => { // build metrics for each content type
+          datum.contents.forEach((c: any) => {
+            // build metrics for each content type
             ['submitted', 'indexed'].forEach(metric => {
               datum[`${metric}_${c.type}`] = c[metric];
               datum[metric] += Number(c[metric]);
@@ -237,13 +272,18 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
     const configs = accounts.map(a => ({siteUrl: a}));
 
-    const insightsConfigs = flatArrayList(Object.values(GoogleSearchConsoleAggregationTypes).map(aggregationType =>
-      Object.values(GoogleSearchConsoleSearchTypes).map(searchType =>
-        accounts.map(a => ({siteUrl: a, aggregationType, searchType})))), Infinity);
+    const insightsConfigs = flatArrayList(
+      Object.values(GoogleSearchConsoleAggregationTypes).map(aggregationType =>
+        Object.values(GoogleSearchConsoleSearchTypes).map(searchType =>
+          accounts.map(a => ({siteUrl: a, aggregationType, searchType}))
+        )
+      ),
+      Infinity
+    );
 
     const tasks: Dictionary<Omit<GoogleSearchConsoleReportDataConfig, keyof ReportDataConfig>[]> = {};
-    GoogleSearchConsoleCommonTypes.forEach(t => tasks[t] = configs);
-    GoogleSearchConsoleInsightsTypes.forEach(t => tasks[t] = insightsConfigs);
+    GoogleSearchConsoleCommonTypes.forEach(t => (tasks[t] = configs));
+    GoogleSearchConsoleInsightsTypes.forEach(t => (tasks[t] = insightsConfigs));
 
     return tasks;
   }

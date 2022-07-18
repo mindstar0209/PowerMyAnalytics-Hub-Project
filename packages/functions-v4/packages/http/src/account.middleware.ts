@@ -1,11 +1,11 @@
 import {RequestHandler} from 'express';
-import {BadRequestError, NotFoundError, ServerError} from '@pma-functions/shared/src/errors';
 import {FirebaseFirestore} from '@firebase/firestore-types';
+import * as httpErrors from 'http-errors';
 
 export function accountMiddleware(firestore: FirebaseFirestore): RequestHandler {
   return async (req, res, next) => {
     if (!res.locals.organizationSnapshot) {
-      throw new ServerError('Must use organizationMiddleware before accountMiddleware');
+      throw new httpErrors.InternalServerError('Must use organizationMiddleware before accountMiddleware');
     }
 
     // Take account ID from request body or parameters or query
@@ -22,19 +22,23 @@ export function accountMiddleware(firestore: FirebaseFirestore): RequestHandler 
     console.log({accountId});
 
     if (!accountId) {
-      throw new BadRequestError('Missing accountId');
+      throw new httpErrors.BadRequest('Missing accountId');
     }
 
-    const accountRef = firestore.collection('accounts').doc(accountId);
-    const snapshot = await accountRef.get();
+    if (accountId === 'DUMMY_ACCOUNT_ID') {
+      res.locals.accountSnapshot = null;
+    } else {
+      const accountRef = firestore.collection('accounts').doc(accountId);
+      const snapshot = await accountRef.get();
 
-    if (!snapshot.exists) {
-      const type = accountId.split('-')[0];
-      const link = `https://hub.powermyanalytics.com/organizations/${res.locals.organizationSnapshot.id}/providers?provider=${type}`;
-      throw new NotFoundError(`Account doesn't exist. Please reconnect at ${link}`);
+      if (!snapshot.exists) {
+        const type = accountId.split('-')[0];
+        const link = `https://hub.powermyanalytics.com/organizations/${res.locals.organizationSnapshot.id}/providers?provider=${type}`;
+        throw new httpErrors.NotFound(`Account doesn't exist. Please reconnect at ${link}`);
+      }
+
+      res.locals.accountSnapshot = snapshot as any;
     }
-
-    res.locals.accountSnapshot = snapshot as any;
 
     next();
   };

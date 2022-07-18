@@ -1,13 +1,17 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
+import {
+  ConnectorCredentialsOAuthProvider,
+  defaultCredentialsFields,
+  OAuthDetailsProvider,
+} from '../base/base.oauth.credentials';
 import {walmartAuthenticationConfig, WalmartAuthenticationConfig, walmartScopes} from './walmart.config';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {base64encode} from '../../utils/base64/base64';
-import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
-import {ConfigItem} from '@pma/shared/types/connector';
+import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {v4 as uuid} from 'uuid';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
@@ -16,7 +20,10 @@ export interface WalmartAccount extends ProviderAccountDocument {
   timezone?: string;
 }
 
-export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<WalmartAccount, WalmartAuthenticationConfig> {
+export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<
+  WalmartAccount,
+  WalmartAuthenticationConfig
+> {
   title = 'Walmart (US)';
   color = {base: '#DAA520', contrast: 'white'};
 
@@ -26,13 +33,17 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       name: 'walmartInstructions',
       displayName: 'Create API Key for Power My Analytics as your Solution Provider',
       options: [
-        {label: 'Add Power My Analytics as a Solution Provider in your Walmart Developer Portal to create a Client ID and Client Secret.', value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-walmart'},
+        {
+          label:
+            'Add Power My Analytics as a Solution Provider in your Walmart Developer Portal to create a Client ID and Client Secret.',
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-walmart',
+        },
         {
           label: 'Power My Analytics requires view_only access for Reports, Orders, Returns, and Shipping.',
-          value: ''
-        }
-      ]
-    }
+          value: '',
+        },
+      ],
+    },
   ];
   // credentialsInfo: ConfigItem[] = [
   //   {
@@ -50,14 +61,17 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
   //   }
   // ];
 
-  providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields).concat([
-    {
-      type: 'TEXTINPUT',
-      name: 'name',
-      displayName: 'Name',
-      helpText: 'Give account a nickname'
-    }
-  ]));
+  providerDetails = new OAuthDetailsProvider(
+    this,
+    this.credentialsInfo.concat(defaultCredentialsFields).concat([
+      {
+        type: 'TEXTINPUT',
+        name: 'name',
+        displayName: 'Name',
+        helpText: 'Give account a nickname',
+      },
+    ])
+  );
 
   constructor() {
     super('walmart', walmartAuthenticationConfig);
@@ -67,7 +81,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     // check if the client defined proper permissions
     const scopesReq = await fetch(this.config.apiUrl + '/v3/token/detail', {
       headers: {
-        'authorization': 'Basic ' + token.credentials.credentialsBase64,
+        authorization: 'Basic ' + token.credentials.credentialsBase64,
         'WM_SVC.NAME': 'Walmart Marketplace',
         'WM_SEC.ACCESS_TOKEN': token.access_token,
         'WM_QOS.CORRELATION_ID': uuid(),
@@ -84,7 +98,11 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     });
 
     if (missingScopes.length > 0) {
-      throw new BadRequestError(`Please edit the ChannelAdvisor Key Permissions for the API Key. Scopes that missing the view_only permission: ${missingScopes.join(',')}`);
+      throw new BadRequestError(
+        `Please edit the ChannelAdvisor Key Permissions for the API Key. Scopes that missing the view_only permission: ${missingScopes.join(
+          ','
+        )}`
+      );
     }
 
     token.scopes = walmartScopes; // store user scopes
@@ -98,9 +116,9 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
 
     const authorization = base64encode(code.clientId + ':' + code.clientSecret);
     const headers = {
-      'Authorization': 'Basic ' + authorization,
+      Authorization: 'Basic ' + authorization,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'Accept': 'application/json',
+      Accept: 'application/json',
       'WM_SVC.NAME': 'Walmart Marketplace',
       'WM_QOS.CORRELATION_ID': uuid(),
       'WM_SVC.VERSION': '1.0.0',
@@ -112,7 +130,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     const res = await fetch(url, {
       headers,
       body: 'grant_type=client_credentials',
-      method: 'POST'
+      method: 'POST',
     });
 
     const token = await res.json();
@@ -141,20 +159,29 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, type: string, method?: string, otherParams: any = {}, useStringParams = false): Promise<DataResponse> {
-    const url = useStringParams ? this.config.apiUrl + path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+  async request(
+    path: string,
+    token: oauth2.Token,
+    type: string,
+    method?: string,
+    otherParams: any = {},
+    useStringParams = false
+  ): Promise<DataResponse> {
+    const url = useStringParams
+      ? this.config.apiUrl + path
+      : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting Walmart', url, token.access_token, type, method, otherParams);
 
     const headers = {
-      'authorization': 'Basic ' + token.credentials.credentialsBase64,
+      authorization: 'Basic ' + token.credentials.credentialsBase64,
       'WM_SVC.NAME': 'Walmart Marketplace',
       'WM_SEC.ACCESS_TOKEN': token.access_token,
       'WM_QOS.CORRELATION_ID': uuid(),
       'WM_CONSUMER.CHANNEL.TYPE': this.config.channelType,
       'content-type': 'application/json',
-      'accept': 'application/json',
-      'host': 'marketplace.walmartapis.com'
+      accept: 'application/json',
+      host: 'marketplace.walmartapis.com',
     };
 
     if (type === 'report') {
@@ -165,10 +192,10 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     } else {
       const res = await fetch(url, {
         headers,
-        method
+        method,
       });
 
-      const json = JSON.parse(((await res.text()).trim()));
+      const json = JSON.parse((await res.text()).trim());
 
       if ('errors' in json) {
         console.error(json.errors);
@@ -206,14 +233,16 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       id: token.credentials.clientId,
       name: token.credentials.name,
       email: null,
-      photoURL: null
+      photoURL: null,
     };
 
     try {
       // figure out account timezone https://developer.walmart.com/api/us/mp/settings#operation/getAllFulfillmentCenters
       const shipNodesReq = await this.request('/v3/settings/shipping/shipnodes', token, 'shipNodes', 'GET');
       const shipNodes = shipNodesReq.data;
-      const timezone = shipNodes.find((shipNode: any) => shipNode.nodeType === 'VIRTUAL' && shipNode.status === 'ACTIVE').timeZone;
+      const timezone = shipNodes.find(
+        (shipNode: any) => shipNode.nodeType === 'VIRTUAL' && shipNode.status === 'ACTIVE'
+      ).timeZone;
       if (timezone) {
         account.timezone = timezone;
       }

@@ -5,6 +5,7 @@ export class DummyConnectorConfig extends ConnectorConfig {
   isCurrencySupported = true;
 
   async config(account: any) {
+    console.log('GOT CONFIG', account);
     const item: ConfigItem = {
       type: 'TEXTINPUT',
       name: 'seed',

@@ -1,6 +1,6 @@
 import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {BadRequestError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {MailchimpAccount} from '../../../mailchimp.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
@@ -36,7 +36,7 @@ export class MailchimpUnsubscribesReport extends LifetimeConnectorReport<
 
   queries(account: MailchimpAccount) {
     if (['admin', 'owner'].indexOf(account.metadata.role) === -1) {
-      throw new BadRequestError('Only "admin" or "owner" mailchimp accounts can view unsubscribes.');
+      throw new httpErrors.BadRequest('Only "admin" or "owner" mailchimp accounts can view unsubscribes.');
     }
 
     const campaigns = account.campaigns ? account.campaigns : [];

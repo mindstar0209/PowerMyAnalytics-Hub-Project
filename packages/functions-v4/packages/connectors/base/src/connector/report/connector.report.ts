@@ -13,7 +13,6 @@ import {NotImplementedError} from '@pma-functions/shared/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
 import {ReportParams} from '../reporter/connector.reporter.schema';
 const md5 = require('js-md5');
-// import {ReportFilters} from '@pma/functions/src/connectors/base/report/base.report';
 
 export interface ConnectorReportJoin {
   keys: string[];

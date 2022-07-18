@@ -7,8 +7,10 @@
     "prepare": "husky install"
   },
   "workspaces": [
-    "packages/*",
-    "packages/functions-v4/packages/*"
+    "packages/website",
+    "packages/shared",
+    "packages/sheets",
+    "packages/functions"
   ],
   "engines": {
     "node": "16",

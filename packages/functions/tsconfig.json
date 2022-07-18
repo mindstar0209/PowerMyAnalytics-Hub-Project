@@ -9,27 +9,11 @@
     "strict": true,
     "target": "es2017",
     "resolveJsonModule": true,
-    "useUnknownInCatchVariables": false,
-    "composite": true
+    "useUnknownInCatchVariables": false
   },
   "compileOnSave": true,
-  "include": [
-    "src/**/*",
-    "src/**/*.json"
-  ],
-  "exclude": [
-    "src/connectors-new/**/*.ts",
-    "**/*.spec.ts"
-  ],
-  "files": [
-    "src/http/type.d.ts"
-  ],
-  "types": [
-    "src/http/type.d.ts"
-  ],
-  "references": [
-    {
-      "path": "../shared"
-    }
-  ]
+  "include": ["src/**/*", "src/**/*.json", "../shared/**/*.ts"],
+  "exclude": ["src/connectors-new/**/*.ts", "**/*.spec.ts", "../shared/**/*.spec.ts"],
+  "files": ["src/http/type.d.ts"],
+  "types": ["src/http/type.d.ts"]
 }

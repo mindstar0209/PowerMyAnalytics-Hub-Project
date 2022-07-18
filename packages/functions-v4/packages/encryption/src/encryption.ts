@@ -1,5 +1,5 @@
-import {ServerError} from '@pma-functions/shared/src/errors';
 import {EncryptionKey} from './encryption.config';
+import * as httpErrors from 'http-errors';
 
 const NodeRSA = require('node-rsa');
 const rsa = new NodeRSA(EncryptionKey);
@@ -21,6 +21,6 @@ function decryptOld(key: string) {
   try {
     return rsa.decryptPublic(key).toString();
   } catch (e) {
-    throw new ServerError('Decryption failed');
+    throw new httpErrors.InternalServerError('Decryption failed');
   }
 }

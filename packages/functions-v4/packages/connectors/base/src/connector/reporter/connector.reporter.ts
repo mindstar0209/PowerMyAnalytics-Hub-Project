@@ -4,9 +4,7 @@ import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} 
 import {Schema} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
-import {BadRequestError} from '@pma-functions/shared/src/errors';
 import {ReportQuery} from './connector.reporter.query';
-import {ServerError} from '@pma-functions/shared/src/errors';
 import {cloneDeep} from 'lodash';
 import {DocumentSnapshot} from '@firebase/firestore-types';
 import express from 'express';
@@ -18,6 +16,7 @@ import {OrganizationDocument} from '@pma/shared/types/organization';
 import {ConnectorReporterSchema, ReportParams} from './connector.reporter.schema';
 import {ConnectorReporterCollection} from './connector.reporter.collection';
 import {Connector} from '../connector';
+import * as httpErrors from 'http-errors';
 
 export interface ReportDataConfig {
   type: string;
@@ -125,7 +124,7 @@ export class ConnectorReporter {
 
     const connections = this.organization.get('connections');
     if (!connections || !connections[accountId]) {
-      throw new ServerError(
+      throw new httpErrors.InternalServerError(
         `Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`
       );
     }
@@ -204,7 +203,7 @@ export class ConnectorReporter {
   sharedTables(tables: string[][]) {
     const possible: string[] | null = tables.reduce(intersect, null);
     if (!possible || possible.length === 0) {
-      throw new BadRequestError(
+      throw new httpErrors.BadRequest(
         "Can't mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
       );
     }
@@ -221,7 +220,7 @@ export class ConnectorReporter {
       if (this.report.isQueriesOptional) {
         return [];
       } else {
-        throw new ServerError(
+        throw new httpErrors.InternalServerError(
           `You have no "${this.report.type}" to report on. Please check your ${this.connector.metadata.title} account to make sure you still have access.`
         );
       }
@@ -251,7 +250,7 @@ export class ConnectorReporter {
     }
 
     const errors = this.connector.config.mainKeys.map(k => `"${k}=${[...config[k]].join(',')}"`);
-    throw new ServerError(
+    throw new httpErrors.InternalServerError(
       `Can not find ${errors.join(' OR ')} in "${
         this.report.type
       }" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`

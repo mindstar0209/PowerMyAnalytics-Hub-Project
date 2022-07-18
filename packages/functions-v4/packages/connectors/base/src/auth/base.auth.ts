@@ -2,19 +2,20 @@ import * as oauth2 from 'simple-oauth2';
 import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {OAuth2} from 'oauth';
 import {functions} from '@pma-functions/core/src/firebase';
-import {AuthorizationError, CodedError, ServerError} from '@pma-functions/shared/src/errors';
+import {CodedError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {accountsService, notificationsService, organizationsService} from '@pma-functions/core/src/services';
-
 import {ProviderAccountDocument} from '../account.document';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {Analytics} from '@pma-functions/shared/src/ga/ga';
-const md5 = require('js-md5');
-import * as express from 'express';
+import express from 'express';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {OrganizationDocument} from '@pma/shared/types/organization';
-import {DocumentReference} from '@firebase/firestore-types';
+import {DocumentReference, DocumentSnapshot} from '@firebase/firestore-types';
+import * as httpErrors from 'http-errors';
+
+const md5 = require('js-md5');
 
 export interface AuthenticationConfig {
   tokenHost: string;
@@ -121,7 +122,7 @@ export abstract class Auth<
           if (e.statusCode && e.data.error_description) {
             reject(new CodedError(e.statusCode, e.data.error_description));
           } else if (e.data.error === 'invalid_grant') {
-            reject(new AuthorizationError('Failed to get token for given credentials'));
+            reject(new httpErrors.Unauthorized('Failed to get token for given credentials'));
           } else {
             console.error('Error getting access token:', grantType, 'code', code, 'error', e);
             reject(e);
@@ -177,7 +178,7 @@ export abstract class Auth<
     console.info('Got account', account);
 
     if (!('id' in account)) {
-      throw new ServerError('Account ID undefined');
+      throw new httpErrors.InternalServerError('Account ID undefined');
     }
 
     // id cannot contain period for database reasons
@@ -197,7 +198,7 @@ export abstract class Auth<
     return accountsService.addOrganization(accountId, organizationId);
   }
 
-  async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
+  async getAccount(accountSnapshot: DocumentSnapshot<T>): Promise<T> {
     const account: T = accountSnapshot.data() as T;
     return this.getAccountByData(account);
   }
@@ -208,7 +209,7 @@ export abstract class Auth<
     return {...account, token};
   }
 
-  async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
+  async getToken(accountSnapshot: DocumentSnapshot<T>) {
     const account: T = accountSnapshot.data() as T;
     return this.getTokenByData(account);
   }
@@ -219,7 +220,7 @@ export abstract class Auth<
 
     if (Auth.isTokenExpired(token)) {
       if (!token.token.refresh_token && !token.token.credentials) {
-        throw new AuthorizationError('Could not refresh access token without refresh_token or credentials');
+        throw new httpErrors.Unauthorized('Could not refresh access token without refresh_token or credentials');
       }
 
       console.info('Token expired, refreshing', token.token);
@@ -255,7 +256,7 @@ export abstract class Auth<
             account.name,
             account.organizations || []
           );
-          throw new AuthorizationError(
+          throw new httpErrors.Unauthorized(
             'Access Token Expired, please disconnect and reconnect | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub'
           );
         }
@@ -263,6 +264,17 @@ export abstract class Auth<
     }
 
     return token.token;
+  }
+
+  async lostAccountCredentials(account: T, message = '') {
+    const accountId = accountsService.id(account);
+    await accountsService.update(accountId, {'token.invalid': true, 'token.message': message});
+    await notificationsService.notifyAccountTokenExpired(
+      accountsService.ref(accountId),
+      this.type,
+      account.name,
+      account.organizations || []
+    );
   }
 
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;

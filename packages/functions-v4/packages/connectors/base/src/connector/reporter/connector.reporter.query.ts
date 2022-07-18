@@ -7,7 +7,7 @@ import {escapeDBString} from '@pma-functions/shared/src/escape-db-string/escape-
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {ConnectorReporter} from './connector.reporter';
-import {ServerError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 import {
   ConnectorReport,
   ConnectorReportJoin,
@@ -250,7 +250,7 @@ export class ReportQuery {
           msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.reporter.organization.id}/usage`;
         }
         msg += ` (trace: ${this.reporter.reqParams.executionId})`;
-        throw new ServerError(msg);
+        throw new httpErrors.InternalServerError(msg);
       }
     }
   }

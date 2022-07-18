@@ -3,8 +3,12 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {CriteoAuthenticationConfig, criteoAuthenticationConfig, criteoSupportedCurrencies} from './criteo.config';
 import fetch from 'node-fetch';
 import {AuthorizationError, ServerError, TryAgainSoonError} from '../../utils/errors/errors';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {ConfigItem} from '@pma/shared/types/connector';
+import {
+  ConnectorCredentialsOAuthProvider,
+  defaultCredentialsFields,
+  OAuthDetailsProvider,
+} from '../base/base.oauth.credentials';
+import {ConfigItem} from '../../../../shared/types/connector';
 import {CriteoSubAccount} from './criteo.connector';
 
 export interface CriteoAccount extends ProviderAccountDocument {
@@ -24,16 +28,16 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
       options: [
         {
           label: 'Follow this guide',
-          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/criteo-re-authentication-process'
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/criteo-re-authentication-process',
         },
         {label: 'Enter all fields below, including App Client ID and Client Secret.', value: ''},
-      ]
+      ],
     },
     {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Name',
-      helpText: 'Give account a nickname'
+      helpText: 'Give account a nickname',
     },
     {
       type: 'SELECT_SINGLE',
@@ -42,8 +46,8 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
       helpText: 'Select your reporting currency',
       options: Object.keys(criteoSupportedCurrencies).map((key: string) => ({
         label: `${key} - ${criteoSupportedCurrencies[key].name} (${criteoSupportedCurrencies[key].symbol})`,
-        value: key
-      }))
+        value: key,
+      })),
     },
   ];
 
@@ -62,15 +66,16 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     try {
       res = await fetch(url, {
         headers: {
-          'authorization': 'Bearer ' + token.access_token,
-          'content-type': 'application/json'
+          authorization: 'Bearer ' + token.access_token,
+          'content-type': 'application/json',
         },
         body: JSON.stringify(body),
-        method
+        method,
       });
     } catch (e) {
       console.error(e);
-      if (e.errno === 'ECONNRESET') { // try to catch fetch econnreset TODO Amit try again live
+      if (e.errno === 'ECONNRESET') {
+        // try to catch fetch econnreset TODO Amit try again live
         throw new TryAgainSoonError('fetch error, econnreset');
       }
       throw new Error('Investigate unknown fetch error');
@@ -78,25 +83,27 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
 
     // Must trim before parsing for `type=='report'`
     const text = await res.text();
-    const json = JSON.parse((text.trim()));
+    const json = JSON.parse(text.trim());
 
     if ('message' in json) {
       if (json.message === 'You do not have access to this resource.') {
-        throw new AuthorizationError('You do not have access to this resource. Please select role \'Business Manager\' when creating the credentials.');
+        throw new AuthorizationError(
+          "You do not have access to this resource. Please select role 'Business Manager' when creating the credentials."
+        );
       }
 
       console.error(json);
       throw new ServerError(json.message);
     }
 
-    if ('errors' in json && json.errors.length > 0) { // new error structure
+    if ('errors' in json && json.errors.length > 0) {
+      // new error structure
       console.error(json);
       throw new ServerError(json.errors[0].Detail);
     }
 
     return json;
   }
-
 
   async account(token: Token) {
     // will create separate account for each currency that the client want to report on
@@ -107,7 +114,7 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
       name: `${token.credentials.name} (${currency})`,
       email: null,
       photoURL: null,
-      currency
+      currency,
     };
   }
 }

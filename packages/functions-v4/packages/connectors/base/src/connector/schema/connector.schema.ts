@@ -1,6 +1,6 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {ServerError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 import * as path from 'path';
 import * as fs from 'fs';
 import {admin} from '@pma-functions/core/src/firebase';
@@ -182,7 +182,7 @@ export class ConnectorSchema {
         // Perform all comment mutations if needed
         for (const comment of comments) {
           if (!(comment in schemaCommentMutations)) {
-            throw new ServerError(`Comment '${comment}' not handled`);
+            throw new httpErrors.InternalServerError(`Comment '${comment}' not handled`);
           }
           schemaCommentMutations[comment](column);
         }
@@ -331,21 +331,26 @@ export class ConnectorSchema {
       const data: any = metadata[item.name as string] || {};
       item.label = data.label || item.label;
       item.description = data.description || item.description || '';
+      if (data.dummy) {
+        item.dummy = data.dummy;
+      }
     }
 
     // Set up new metadata to update the database
     const newMetadata: Dictionary<SchemaMetadataItem> = {};
     for (const item of items) {
+      // By default, fields are hidden
+      const isHidden =
+        item.name in metadata
+          ? 'isHidden' in metadata[item.name]
+            ? Boolean(metadata[item.name].isHidden)
+            : true
+          : true;
       newMetadata[item.name] = {
+        ...metadata[item.name],
         label: item.label,
         description: item.description || '',
-        // By default, fields are hidden
-        isHidden:
-          item.name in metadata
-            ? 'isHidden' in metadata[item.name]
-              ? Boolean(metadata[item.name].isHidden)
-              : true
-            : true,
+        isHidden,
         // By default, fields are not "advanced"
         isAdvanced: item.name in metadata ? Boolean(metadata[item.name].isAdvanced) : false,
       };

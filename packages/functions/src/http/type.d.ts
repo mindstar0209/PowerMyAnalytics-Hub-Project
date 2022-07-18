@@ -1,5 +1,3 @@
-import {FirebaseFirestore} from '@firebase/firestore-types';
-
 // eslint-disable-next-line @typescript-eslint/no-namespace
 declare namespace Express {
   export interface Request {
@@ -14,6 +12,6 @@ declare namespace Express {
   }
 
   export interface Response {
-    authToken: any
+    authToken: any;
   }
 }

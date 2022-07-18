@@ -1,5 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface EbayAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -17,7 +17,8 @@ export const ebayAuthenticationConfig: EbayAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://auth.ebay.com/oauth2/',
   authorizationPath: 'authorize',
-  authScope: 'https://api.ebay.com/oauth/api_scope https://api.ebay.com/oauth/api_scope/sell.marketing.readonly https://api.ebay.com/oauth/api_scope/sell.marketing https://api.ebay.com/oauth/api_scope/sell.inventory.readonly https://api.ebay.com/oauth/api_scope/sell.inventory https://api.ebay.com/oauth/api_scope/sell.account.readonly https://api.ebay.com/oauth/api_scope/sell.account https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly https://api.ebay.com/oauth/api_scope/sell.fulfillment https://api.ebay.com/oauth/api_scope/sell.analytics.readonly',
+  authScope:
+    'https://api.ebay.com/oauth/api_scope https://api.ebay.com/oauth/api_scope/sell.marketing.readonly https://api.ebay.com/oauth/api_scope/sell.marketing https://api.ebay.com/oauth/api_scope/sell.inventory.readonly https://api.ebay.com/oauth/api_scope/sell.inventory https://api.ebay.com/oauth/api_scope/sell.account.readonly https://api.ebay.com/oauth/api_scope/sell.account https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly https://api.ebay.com/oauth/api_scope/sell.fulfillment https://api.ebay.com/oauth/api_scope/sell.analytics.readonly',
   redirectUri: 'PMA_Industries_-PMAIndus-Analyt-uuozuy', // User Tokens -> RuName (eBay Redirect URL name)
   apiUrl: 'https://api.ebay.com/',
   xmlApiUrl: 'https://api.ebay.com/ws/api.dll',
@@ -30,12 +31,22 @@ export const ebayAuthenticationConfig: EbayAuthenticationConfig = {
 // Profile -> Site is the identifier for the ebay marketplace
 // TODO it is not a complete solution, because of calls limit I ask only on one marketplace (ideally - ask about all - got empty array where no data).
 export const ebayMarketplacesMap: Dictionary<string> = {
-  'US': 'EBAY_US',
-  'UK': 'EBAY_GB',
-  'Germany': 'EBAY_DE',
-  'Australia': 'EBAY_AU'
+  US: 'EBAY_US',
+  UK: 'EBAY_GB',
+  Germany: 'EBAY_DE',
+  Australia: 'EBAY_AU',
 };
-export const ebayTrafficMetrics: string[] = ['CLICK_THROUGH_RATE', 'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE', 'LISTING_IMPRESSION_STORE',
-  'LISTING_IMPRESSION_TOTAL', 'LISTING_VIEWS_SOURCE_DIRECT', 'LISTING_VIEWS_SOURCE_OFF_EBAY',
-  'LISTING_VIEWS_SOURCE_OTHER_EBAY', 'LISTING_VIEWS_SOURCE_SEARCH_RESULTS_PAGE', 'LISTING_VIEWS_SOURCE_STORE',
-  'LISTING_VIEWS_TOTAL', 'SALES_CONVERSION_RATE', 'TRANSACTION'];
+export const ebayTrafficMetrics: string[] = [
+  'CLICK_THROUGH_RATE',
+  'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE',
+  'LISTING_IMPRESSION_STORE',
+  'LISTING_IMPRESSION_TOTAL',
+  'LISTING_VIEWS_SOURCE_DIRECT',
+  'LISTING_VIEWS_SOURCE_OFF_EBAY',
+  'LISTING_VIEWS_SOURCE_OTHER_EBAY',
+  'LISTING_VIEWS_SOURCE_SEARCH_RESULTS_PAGE',
+  'LISTING_VIEWS_SOURCE_STORE',
+  'LISTING_VIEWS_TOTAL',
+  'SALES_CONVERSION_RATE',
+  'TRANSACTION',
+];

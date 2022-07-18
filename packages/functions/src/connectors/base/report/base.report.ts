@@ -1,21 +1,21 @@
 import {DataConnector, ExtraTablesJoin} from '../base.connector';
-import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DateRange} from '../../../../../shared/interfaces/date-range';
 import * as express from 'express';
 import {BadRequestError, ServerError} from '../../../utils/errors/errors';
-import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {intersect} from '@pma-functions/shared/src/intersect/intersect';
+import {Dictionary, TypedDictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {intersect} from '../../../utils/intersect/intersect';
 import {ProviderAccountDocument} from '../account.document';
-import {flatten} from '@pma/shared/utils/flatten/flatten';
+import {flatten} from '../../../../../shared/utils/flatten/flatten';
 import {dmaName2Code} from '../../../utils/dma/dma';
-import {aggregateMetricsFormulas, calcDimensionsFormulas} from '@pma-functions/shared/src/sum-objects/sum-objects';
+import {aggregateMetricsFormulas, calcDimensionsFormulas} from '../../../utils/sum-objects/sum-objects';
 import {ReportQuery} from './base.query';
-import {OrganizationDocumentBilling} from '@pma/shared/types/organization';
+import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
 import {SubscriptionsService} from '../../../services/subscriptions/zoho.service';
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
-import {SchemaItem} from '@pma/shared/types/connector';
-import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {DatabaseService} from '@pma-functions/database/src/database.service';
-import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
+import {SchemaItem} from '../../../../../shared/types/connector';
+import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
+import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
+import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 import {organizationsService, sql} from '../../../services';
 import {applyFilters} from '../../../utils/filter/filter';
 import {isRedundant} from '../../../utils/is-redundent/is-redundant';
@@ -85,7 +85,7 @@ export class DataConnectorReport {
   type = '';
   table = '';
   dateColumn!: string;
-  sql!: DatabaseService;
+  sql!: SQLDatabaseService;
 
   account: ProviderAccountDocument = {} as ProviderAccountDocument;
   queries: ReportQuery[] = [];
@@ -188,7 +188,7 @@ export class DataConnectorReport {
 
     // Init SQL database
     const orgSql = this.organization.get('sqlDatabase');
-    this.sql = orgSql ? await DatabaseService.fromOrganizationSQL(orgSql, this.organization.id) : sql;
+    this.sql = orgSql ? await SQLDatabaseService.fromOrganizationSQL(orgSql, this.organization.id) : sql;
 
     if (this.type) {
       // If this report is not just predefined schema fields like subscription ID
@@ -276,7 +276,7 @@ export class DataConnectorReport {
       }
       const mainKeyStr = [...config[this.connector.configMainKey as string]].join(',');
       throw new ServerError(
-        `Can not find "${this.connector.configMainKey}=${mainKeyStr}" in "${this.type}" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`
+        `Can not find "${this.connector.configMainKey}=${mainKeyStr}" in "${this.type}" to report on | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`
       );
     }
 
@@ -611,7 +611,7 @@ export class DataConnectorReport {
     const possible: string[] | null = tables.reduce(intersect, null);
     if (!possible || possible.length === 0) {
       throw new BadRequestError(
-        "Can't mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+        "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
       );
     }
     console.log('Possible tables', possible);
@@ -644,7 +644,7 @@ export class DataConnectorReport {
       const collectionUniqueColumns: string[] = [...new Set(collectionSchema.map(s => String(s.requestColumn)))];
       if (collectionUniqueColumns.length > 1) {
         throw new BadRequestError(
-          'Can only have one unique collection per request. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
+          'Can only have one unique collection per request. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
         );
       }
       const collectionColumn = collectionUniqueColumns[0];
@@ -655,7 +655,7 @@ export class DataConnectorReport {
         )
       ) {
         throw new BadRequestError(
-          'Can only have dimensions in a request with a collection, not metrics. | https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
+          'Can only have dimensions in a request with a collection, not metrics. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/community-connnector-error-invalid-combination-with-a-collection#Cause'
         );
       }
 
@@ -675,7 +675,7 @@ export class DataConnectorReport {
     const accountConnection = connections[accountId];
     if (!accountConnection) {
       throw new ServerError(
-        `Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`
+        `Please re-connect your account (${this.account.name} / ${this.account.email}) | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`
       );
     }
 
@@ -816,7 +816,12 @@ export class DataConnectorReport {
         // if (f.dataType === 'NUMBER' && newD[f.name] === null) {
         //   newD[f.name] = 0;
         // }
-        if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH') {
+        if (
+          f.semantics &&
+          f.semantics.semanticGroup === 'DATETIME' &&
+          f.semantics.semanticType !== 'YEAR_MONTH' &&
+          f.semantics.semanticType !== 'MONTH'
+        ) {
           newD[f.name] =
             newD[f.name] && newD[f.name] !== 'null'
               ? // is date or string of a timestamp

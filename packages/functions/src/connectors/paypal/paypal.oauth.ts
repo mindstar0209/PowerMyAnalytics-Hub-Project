@@ -1,12 +1,12 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {paypalAuthenticationConfig, PayPalAuthenticationConfig} from './paypal.config';
-import {canSplitDateRange, equallySplitDateRange} from '../../../../functions-v4/packages/shared/src/split-date-range/split-date-range';
+import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DataResponse} from '../base/data-response/data-response';
-import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DateRange} from '../../../../shared/interfaces/date-range';
 // @ts-ignore
 import * as paypalClient from 'paypal-nvp-api';
 
@@ -24,32 +24,35 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
       options: [
         {
           label: 'How to find my API Credentials',
-          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-paypal'
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-paypal',
         },
-        {label: 'Use your API Credentials as an input.', value: ''}
-      ]
+        {label: 'Use your API Credentials as an input.', value: ''},
+      ],
     },
     {
       type: 'TEXTINPUT',
       name: 'apiUsername',
       displayName: 'API Username',
-      helpText: 'Your API Username'
-    }, {
+      helpText: 'Your API Username',
+    },
+    {
       type: 'TEXTINPUT',
       name: 'apiPassword',
       displayName: 'API Password',
-      helpText: 'Your API Password'
-    }, {
+      helpText: 'Your API Password',
+    },
+    {
       type: 'TEXTINPUT',
       name: 'signature',
       displayName: 'Signature',
-      helpText: 'Your Signature'
-    }, {
+      helpText: 'Your Signature',
+    },
+    {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Name',
-      helpText: 'Give account a nickname'
-    }
+      helpText: 'Give account a nickname',
+    },
   ]);
 
   constructor() {
@@ -63,7 +66,7 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
       username: code.apiUsername,
       password: code.apiPassword,
       signature: code.signature,
-      name: code.name
+      name: code.name,
     };
 
     // dummy request to check the keys
@@ -103,7 +106,7 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
 
     const pClient = paypalClient({
       mode: 'live',
-      ...token
+      ...token,
     });
 
     const json = await pClient.request(path, other_params);
@@ -117,11 +120,15 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
     }
 
     if (type === 'transactions') {
-      if (json.ACK === 'SuccessWithWarning' && json.L_LONGMESSAGE0 === 'The number of results were truncated. Please change your search parameters if you wish to see all your results.') {
+      if (
+        json.ACK === 'SuccessWithWarning' &&
+        json.L_LONGMESSAGE0 ===
+          'The number of results were truncated. Please change your search parameters if you wish to see all your results.'
+      ) {
         const dateRange: DateRange = {
           start: other_params.StartDate,
           end: other_params.EndDate,
-          exclusive: true
+          exclusive: true,
         };
 
         let reports;
@@ -130,14 +137,18 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
 
           console.info('Data limit reached. Splitting request by date', dateRanges);
 
-          reports = await Promise.all(dateRanges.map(({start, end}) =>
-            this.request(path, token, type, {
-              StartDate: start.toISOString().substr(0, 10) + 'T00:00:00Z',
-              EndDate: end.toISOString().substr(0, 10) + 'T00:00:00Z'
-            })));
+          reports = await Promise.all(
+            dateRanges.map(({start, end}) =>
+              this.request(path, token, type, {
+                StartDate: start.toISOString().substr(0, 10) + 'T00:00:00Z',
+                EndDate: end.toISOString().substr(0, 10) + 'T00:00:00Z',
+              })
+            )
+          );
 
           return new DataResponse(reports.map(r => r.data).reduce((a, b) => a.concat(b), []));
-        } else { // split the date itself
+        } else {
+          // split the date itself
           const startTime = new Date(dateRange.start).getTime();
           const endTime = new Date(dateRange.end).getTime();
           const diff = endTime - startTime;
@@ -149,16 +160,17 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
             reports = await Promise.all([
               this.request(path, token, type, {
                 StartDate: dateRange.start,
-                EndDate: mid
+                EndDate: mid,
               }),
               this.request(path, token, type, {
                 StartDate: mid,
-                EndDate: dateRange.end
-              })]);
+                EndDate: dateRange.end,
+              }),
+            ]);
 
             return new DataResponse(reports.map(r => r.data).reduce((a, b) => a.concat(b), []));
           } else {
-            throw new Error('Can\'t split less then 2 seconds');
+            throw new Error("Can't split less then 2 seconds");
           }
         }
       } else {
@@ -174,7 +186,7 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
       id: token.username,
       name: token.name,
       email: null,
-      photoURL: null
+      photoURL: null,
     };
   }
 }

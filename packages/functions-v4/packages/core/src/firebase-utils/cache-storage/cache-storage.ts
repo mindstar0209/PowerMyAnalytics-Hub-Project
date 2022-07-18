@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import {storage} from '../../firebase';
 
 const ASSETS_BUCKET_NAME = 'power-my-analytics-cache';
-const assetsCacheBucket = storage().bucket(ASSETS_BUCKET_NAME);
+const assetsCacheBucket = (storage() as any).bucket(ASSETS_BUCKET_NAME);
 
 export async function cacheImage(url: string, path: string) {
   const file = assetsCacheBucket.file(path);

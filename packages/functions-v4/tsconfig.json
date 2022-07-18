@@ -1,8 +1,8 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true,
-    "esModuleInterop": true
+    "outDir": "lib"
   },
-  "exclude": ["packages/connectors", "packages/database", "**/*.spec.ts"]
+  "include": ["packages"],
+  "exclude": ["packages/database", "**/*.spec.ts", "**/*.extend-spec.ts"]
 }

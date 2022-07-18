@@ -1,3 +1,4 @@
+import * as httpErrors from 'http-errors';
 import {OAUTH_REDIRECT_URI} from './config';
 
 export class TemporaryError extends Error {
@@ -24,29 +25,13 @@ export class UnrecoverableError extends Error {
   permanent = true;
 }
 
-export class BadRequestError extends UnrecoverableError {
-  code = 400;
-}
-
 export class CodedError extends Error {
   constructor(public code: number, message?: string) {
     super(`Code: ${code}; Message: ${message}`);
   }
 }
 
-export class AuthorizationError extends UnrecoverableError {
-  code = 401;
-
-  constructor(message?: string) {
-    super(message ? `Authorization Error - ${message}` : 'Authorization Error');
-  }
-}
-
-export class ForbiddenError extends UnrecoverableError {
-  code = 403;
-}
-
-export class SubscriptionExpiredError extends ForbiddenError {
+export class SubscriptionExpiredError extends httpErrors.Forbidden {
   constructor(subscriptionId: string, organizationId: string, userEmail: string) {
     super(`Your subscription has expired!
     Please proceed to https://hub.powermyanalytics.com/organizations/${organizationId}/billing in order to continue using our service.
@@ -54,24 +39,10 @@ export class SubscriptionExpiredError extends ForbiddenError {
   }
 }
 
-export class NotFoundError extends Error {
-  code = 404;
-}
-
-export class EntityNotFoundError extends NotFoundError {
-  constructor(public entity: string) {
-    super(entity + ' not found');
-  }
-}
-
-export class MissingParamError extends BadRequestError {
+export class MissingParamError extends httpErrors.BadRequest {
   constructor(public param: string) {
     super(param + ' parameter missing');
   }
-}
-
-export class ServerError extends Error {
-  code = 500;
 }
 
 export class NoAccountError extends UnrecoverableError {

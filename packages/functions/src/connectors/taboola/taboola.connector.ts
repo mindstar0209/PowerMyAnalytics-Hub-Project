@@ -1,11 +1,11 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TaboolaAccount, TaboolaOAuthProvider} from './taboola.oauth';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {taboolaBreakdowns} from './taboola.config';
 import * as url from 'url';
 import {Request} from 'express';
@@ -13,7 +13,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {accountsService} from '../../services';
 
 export type TaboolaType =
-  'campaigns'
+  | 'campaigns'
   | 'summary_campaigns'
   | 'summary_countries'
   | 'summary_sites'
@@ -29,22 +29,28 @@ export interface TaboolaReportDataConfig extends ReportDataConfig {
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
   configMainKey = 'account_id';
 
-  dontFetch = new Set<TaboolaType>(['summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content']);
+  dontFetch = new Set<TaboolaType>([
+    'summary_countries',
+    'summary_sites',
+    'summary_platforms',
+    'summary_audience',
+    'top_content',
+  ]);
   dateRangeInvariant = new Set<TaboolaType>(['campaigns']);
   tablesPriority = ['summary_campaigns'];
   tablesJoin = {
     summary_campaigns: {
       campaigns: {
         isUnique: true,
-        keys: ['campaign_id']
-      }
+        keys: ['campaign_id'],
+      },
     },
     top_content: {
       campaigns: {
         isUnique: true,
-        keys: ['campaign_id']
-      }
-    }
+        keys: ['campaign_id'],
+      },
+    },
   };
 
   // taboola ga is on campaign level only
@@ -58,16 +64,24 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     adDestinationUrl: ['tracking_code'],
     adCost: ['spent'],
     adClicks: ['clicks'],
-    impressions: ['impressions']
+    impressions: ['impressions'],
   };
 
   dataStudioConfig = {
     appsScriptId: '1XsvnAhnp7l3X5Ie4A3YrybTtkLCgB46ISYDcjQBXkb54g7T3JsOjtSGl',
     deploymentId: 'AKfycbz4NefnulCw90uuptalLGof2RYfsxKj1jArYGC6SAcYfuD-Slgz_3AjvY5XnW_YZCY',
-    templateId: '6887acce-f08a-4d5b-b7df-08604821b425'
+    templateId: '6887acce-f08a-4d5b-b7df-08604821b425',
   };
 
-  reportTypes: TaboolaType[] = ['campaigns', 'summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content'];
+  reportTypes: TaboolaType[] = [
+    'campaigns',
+    'summary_campaigns',
+    'summary_countries',
+    'summary_sites',
+    'summary_platforms',
+    'summary_audience',
+    'top_content',
+  ];
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
@@ -88,7 +102,10 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
         throw new BadRequestError('Can not access one or more of these taboola accounts. Please reconnect. | ');
       }
 
-      this.accountSchemaCurrency(schema, accounts.map(a => allAccounts[a]));
+      this.accountSchemaCurrency(
+        schema,
+        accounts.map(a => allAccounts[a])
+      );
     }
 
     return schema;
@@ -141,22 +158,28 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     const accounts: Dictionary = this.accounts(accountsDictionaryByCurrency);
     await accountsService.update(this.provider.id(account), {accounts: accountsDictionaryByCurrency});
 
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: this.configMainKey,
-      displayName: 'Accounts',
-      helpText: 'Select the account you want to report on',
-      options: Object.keys(accounts).map(a => ({label: a, value: a}))
-    }];
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: this.configMainKey,
+        displayName: 'Accounts',
+        helpText: 'Select the account you want to report on',
+        options: Object.keys(accounts).map(a => ({label: a, value: a})),
+      },
+    ];
   }
 
-  async reportData(account: TaboolaAccount, dateRange: DateRange, config: TaboolaReportDataConfig): Promise<DataResponse> {
+  async reportData(
+    account: TaboolaAccount,
+    dateRange: DateRange,
+    config: TaboolaReportDataConfig
+  ): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
     const otherParams = {
       start_date: start,
-      end_date: end
+      end_date: end,
     };
 
     let res: any, report: any[];
@@ -195,14 +218,18 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
             is_active: datum.is_active,
             status: datum.status,
             objective: datum.marketing_objective,
-            utm
+            utm,
           };
         });
 
         return new DataResponse(report);
       case 'summary_campaigns':
         // campaign level data - daily
-        res = await this.provider.request(`/${config.account_id}/reports/campaign-summary/dimensions/campaign_day_breakdown`, account.token, otherParams);
+        res = await this.provider.request(
+          `/${config.account_id}/reports/campaign-summary/dimensions/campaign_day_breakdown`,
+          account.token,
+          otherParams
+        );
 
         report = res.results.map((datum: any) => {
           datum.campaign_id = datum.campaign;
@@ -225,7 +252,11 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
       case 'summary_platforms':
       case 'summary_audience':
         // account level data - non daily
-        res = await this.provider.request(`/${config.account_id}/reports/campaign-summary/dimensions/${taboolaBreakdowns[config.type]}`, account.token, otherParams);
+        res = await this.provider.request(
+          `/${config.account_id}/reports/campaign-summary/dimensions/${taboolaBreakdowns[config.type]}`,
+          account.token,
+          otherParams
+        );
 
         report = res.results.map((datum: any) => {
           datum.date = start;
@@ -246,7 +277,11 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
         return new DataResponse(report);
       case 'top_content':
         // items (ads) level data - non daily
-        res = await this.provider.request(`/${config.account_id}/reports/top-campaign-content/dimensions/item_breakdown`, account.token, otherParams);
+        res = await this.provider.request(
+          `/${config.account_id}/reports/top-campaign-content/dimensions/item_breakdown`,
+          account.token,
+          otherParams
+        );
 
         report = res.results.map((datum: any) => {
           datum.date = start;
@@ -283,7 +318,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     const configs = accounts.map(a => ({account_id: a}));
 
     const tasks: Dictionary<Omit<TaboolaReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => (tasks[t] = configs));
 
     return tasks;
   }

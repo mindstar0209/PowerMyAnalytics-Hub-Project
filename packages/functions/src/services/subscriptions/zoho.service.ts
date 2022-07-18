@@ -35,7 +35,7 @@ import {wait} from '../../../../shared/utils/wait/wait';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {OrganizationsService} from '../organizations/organizations.service';
-import {File} from '@google-cloud/storage';
+import {File} from '@google-cloud/storage/build/src/file';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid', 'sent']);

@@ -1,15 +1,17 @@
 import {ProviderAccountDocument} from './account.document';
-import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import {OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import {defaultCredentialsFields, OAuthDetailsProvider} from './base.oauth.credentials';
 import {ConnectorGrantOAuthProvider, GrantAuthenticationConfig} from './base.oauth.grant';
 import * as express from 'express';
 import {TempService} from '../../services/temp.service';
 import * as functions from 'firebase-functions';
 
+export type TwoStepAuthenticationConfig = GrantAuthenticationConfig;
 
-export type TwoStepAuthenticationConfig = GrantAuthenticationConfig
-
-export abstract class ConnectorTwoStepOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends TwoStepAuthenticationConfig = TwoStepAuthenticationConfig> extends ConnectorGrantOAuthProvider<T, R> {
+export abstract class ConnectorTwoStepOAuthProvider<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  R extends TwoStepAuthenticationConfig = TwoStepAuthenticationConfig
+> extends ConnectorGrantOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.TWO_STEP;
 
   providerDetails = new OAuthDetailsProvider(this, defaultCredentialsFields);
@@ -30,7 +32,7 @@ export abstract class ConnectorTwoStepOAuthProvider<T extends ProviderAccountDoc
   exports(runTimeOpts: functions.RuntimeOptions): any {
     return {
       ...super.exports(runTimeOpts),
-      ...this.providerDetails.exports(runTimeOpts)
+      ...this.providerDetails.exports(runTimeOpts),
     };
   }
 }

@@ -6,19 +6,5 @@
   },
   "include": ["src/**/*", "src/**/*.json"],
   "files": ["../http/src/http.type.d.ts"],
-  "types": ["src/http.type.d.ts"],
-  "references": [
-    {
-      "path": "../database"
-    },
-    {
-      "path": "../logs"
-    },
-    {
-      "path": "../shared"
-    },
-    {
-      "path": "../../../shared"
-    }
-  ]
+  "types": ["src/http.type.d.ts"]
 }

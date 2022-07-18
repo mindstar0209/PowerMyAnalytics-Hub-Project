@@ -4,15 +4,13 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
 import {auth, firestore, functions, functionsURL} from '@pma-functions/core/src/firebase';
-// @ts-ignore
 import {v4 as uuid} from 'uuid';
-import * as express from 'express';
-import * as cors from 'cors';
-import {BadRequestError} from '@pma-functions/shared/src/errors';
+import express from 'express';
+import cors from 'cors';
 import {organizationsService} from '@pma-functions/core/src/services';
-import {ServerError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 import {TempService} from '@pma-functions/core/src/services/temp/temp.service';
-import * as cookieParser from 'cookie-parser';
+import cookieParser from 'cookie-parser';
 import * as core from 'express-serve-static-core';
 import {encrypt, decrypt} from '@pma-functions/encryption/src/encryption';
 import {authMiddleware} from '@pma-functions/http/src/auth.middleware';
@@ -54,7 +52,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     console.log(req.query.state);
 
     if (req.query.error) {
-      throw new BadRequestError(req.query.error + ' - ' + req.query.error_description);
+      throw new httpErrors.BadRequest(req.query.error + ' - ' + req.query.error_description);
     }
     if (!req.cookies.state) {
       if (req.query.state) {
@@ -74,7 +72,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     // Try to decrypt the organization ID from the state cookie
     const organizationId = decrypt(req.cookies.state.split(':')[0]);
 
-    const snapshot = await organizationsService.get(organizationId);
+    await organizationsService.get(organizationId); // Make sure the organization exists
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
     let extra;
@@ -119,7 +117,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     const details: any = {grant_type: grantType};
 
     if (!code) {
-      throw new ServerError('Code not supplied');
+      throw new httpErrors.InternalServerError('Code not supplied');
     }
 
     if (grantType === 'authorization_code') {
@@ -136,7 +134,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
   async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
     const organizationId = req.query.organizationId as string;
     if (!organizationId) {
-      throw new BadRequestError('Missing organization ID');
+      throw new httpErrors.BadRequest('Missing organization ID');
     }
 
     const authorizeURL = await this.authorizeURL(organizationId, req, res);

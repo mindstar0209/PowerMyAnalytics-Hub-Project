@@ -21,21 +21,22 @@ import {subscriptionsController} from './http/subscriptions/subscriptions.contro
 import {cronUpdateGoogleAdsGeotargets} from './background/scheduled/update-google-ads-geotargets';
 import {destinationsHttp} from './http/destinations';
 import {exportsHttp} from './http/exports';
+import {cronCleanupYouTubeData} from './background/scheduled/cleanup-youtube-data';
 
 module.exports = {
   auth: {
-    onCreate: onCreateAuth
+    onCreate: onCreateAuth,
   },
   organization: {
     onWrite: onWriteOrganization,
-    cron: cronUpdateOrganization
+    cron: cronUpdateOrganization,
   },
   account: {
     onWrite: onWriteAccount,
-    cronUsage: cronUpdateAccountUsage
+    cronUsage: cronUpdateAccountUsage,
   },
   notification: {
-    onWrite: onWriteNotification
+    onWrite: onWriteNotification,
   },
   http: {
     organizations: organizationsHttp,
@@ -48,7 +49,7 @@ module.exports = {
     sheets: sheetsHttp,
     gaImports: gaImportsHttp,
     emails: emailsHttp,
-    exports: exportsHttp
+    exports: exportsHttp,
   },
   connectors: connectorsFunctions,
   destinations: destinationsFunctions,
@@ -59,6 +60,7 @@ module.exports = {
     backupFirestore: cronBackupFirestore,
     billing: cronBilling,
     cleanup: new CleanupCron().exports(),
-    updateGoogleAdsGeotargets: cronUpdateGoogleAdsGeotargets
-  }
+    updateGoogleAdsGeotargets: cronUpdateGoogleAdsGeotargets,
+    cleanupYouTubeData: cronCleanupYouTubeData,
+  },
 };

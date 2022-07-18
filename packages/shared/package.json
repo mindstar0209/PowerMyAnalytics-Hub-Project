@@ -12,7 +12,7 @@
     "@types/lodash": "^4.14.182",
     "expect": "^28.1.1",
     "firebase": "^9.8.3",
-    "firebase-admin": "^10.3.0",
+    "firebase-admin": "^11.0.0",
     "lodash": "^4.17.21",
     "tslib": "^2.4.0"
   },

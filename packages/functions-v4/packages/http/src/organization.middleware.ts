@@ -1,14 +1,15 @@
 import {RequestHandler} from 'express';
 
 import {organizationsService} from '@pma-functions/core/src/services';
-import {MissingParamError, ServerError} from '@pma-functions/shared/src/errors';
+import {MissingParamError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 
 /**
  * Organization middleware when passing organization ID
  */
 export const organizationMiddleware: RequestHandler = async (req, res, next, checkSubscription = true) => {
   if (!res.locals.uid) {
-    throw new ServerError('Must use an authMiddleware before accountMiddleware');
+    throw new httpErrors.InternalServerError('Must use an authMiddleware before accountMiddleware');
   }
 
   // Take organization ID from request parameters or query

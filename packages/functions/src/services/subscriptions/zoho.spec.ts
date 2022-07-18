@@ -2,9 +2,8 @@
 
 import {SubscriptionsService} from './zoho.service';
 import * as expect from 'expect';
-import {SubscriptionPlan} from '@pma/shared/types/organization';
+import {SubscriptionPlan} from '../../../../shared/types/organization';
 import {subscriptionService} from '../index';
-
 
 const zoho: SubscriptionsService = subscriptionService as SubscriptionsService;
 
@@ -14,7 +13,6 @@ describe('Zoho', async function () {
   const {plans} = await zoho.getPricing();
   plans.forEach((plan: SubscriptionPlan) => {
     [plan.monthlyCode, plan.yearlyCode].forEach((code: string) => {
-
       it(`Plan code "${code}" should exist`, async () => {
         const res = await zoho.request(`addons?plan_code=${code}`);
         console.log(res);

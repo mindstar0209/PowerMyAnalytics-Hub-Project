@@ -6,7 +6,7 @@ import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
-import {File} from '@google-cloud/storage';
+import {File} from '@google-cloud/storage/build/src/file';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {mysqlDate} from '../../../../shared/utils/date/date';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';

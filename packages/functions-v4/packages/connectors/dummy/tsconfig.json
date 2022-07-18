@@ -4,16 +4,5 @@
     "outDir": "lib",
     "composite": true
   },
-  "include": ["src/**/*", "src/**/*.json"],
-  "references": [
-    {
-      "path": "../base"
-    },
-    {
-      "path": "../../shared"
-    },
-    {
-      "path": "../../../../shared"
-    }
-  ]
+  "include": ["src/**/*", "src/**/*.json"]
 }

@@ -1,11 +1,11 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {ConfigItem} from '@pma/shared/types/connector';
+import {ConfigItem} from '../../../../shared/types/connector';
 import {ReportFilters} from '../base/report/base.report';
 import {walmartOrderStatuses} from './walmart.config';
 
@@ -14,13 +14,13 @@ type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' 
 export interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
   page?: string;
-  filter?: 'SellerFulfilled' | 'WFSFulfilled' | '3PLFulfilled' // https://github.com/Power-My-Analytics/issues/issues/1269#issuecomment-838291537
+  filter?: 'SellerFulfilled' | 'WFSFulfilled' | '3PLFulfilled'; // https://github.com/Power-My-Analytics/issues/issues/1269#issuecomment-838291537
 }
 
 export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
   lifetimeReporting: any = {
     inventory: [this.dateColumn, ['SKU']],
-    inventory_performance: [this.dateColumn, ['SKU'], true]
+    inventory_performance: [this.dateColumn, ['SKU'], true],
   };
 
   noOverride = new Set<WalmartType>(['orders']); // do not delete by date range, replace by key. for updated entities.
@@ -32,15 +32,15 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   tablesJoin = {
     orders: {
       returns: {
-        keys: ['purchaseOrderId', 'lineNumber']
-      }
-    }
+        keys: ['purchaseOrderId', 'lineNumber'],
+      },
+    },
   };
 
   dataStudioConfig = {
     appsScriptId: '1ydk9VUDs2AeY6q7_k_Qh6TV5b4vwrTsZmG5tZsLJ2KwyrDIy81sR4Irn',
     deploymentId: 'AKfycbysbK_RSLcWOtdHsMMJ-diAZg3noFgSOGqjHe0PeW59aNwjjRi19jUhB7joxkRH54wC',
-    templateId: 'dc55ddb6-6ebc-4a56-8f08-1d6292f5ff34'
+    templateId: 'dc55ddb6-6ebc-4a56-8f08-1d6292f5ff34',
   };
 
   reportTypes: WalmartType[] = ['inventory', 'inventory_performance', 'orders', 'returns', 'recon'];
@@ -57,25 +57,25 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         name: 'status',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
-        options: walmartOrderStatuses.map(s => ({label: s, value: s}))
-      }
+        options: walmartOrderStatuses.map(s => ({label: s, value: s})),
+      },
     ];
   }
 
   buildDataOrders(res: any): any[] {
     const report: any[] = [];
 
-    if (res.list) { // if got orders
+    if (res.list) {
+      // if got orders
       const orders = res.list.elements.order;
 
       orders.forEach((order: any) => {
         order.orderLines.orderLine.forEach((orderLine: any) => {
-
           const charges: Dictionary = {};
           orderLine.charges.charge.forEach((charge: any) => {
             charges[charge.chargeName] = {
               chargeAmount: charge.chargeAmount,
-              tax: charge.tax
+              tax: charge.tax,
             };
           });
 
@@ -106,7 +106,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
             charges,
             status: status.status,
             trackingInfo,
-            ...fulfillment
+            ...fulfillment,
           });
         });
       });
@@ -123,7 +123,9 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       ret.returnOrderLines.forEach((orderLine: any) => {
         const chargeTotals = orderLine.chargeTotals.find((charge: any) => charge.name === 'lineTotal').value;
         // find relevant return's label
-        const labels = ret.returnLineGroups.find((group: any) => (group.returnLines.find((lineNum: any) => lineNum.returnOrderLineNumber === orderLine.returnOrderLineNumber))).labels;
+        const labels = ret.returnLineGroups.find((group: any) =>
+          group.returnLines.find((lineNum: any) => lineNum.returnOrderLineNumber === orderLine.returnOrderLineNumber)
+        ).labels;
         const label = labels.length > 0 ? labels[0].labelImageURL : undefined;
 
         report.push({
@@ -164,7 +166,11 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     return `${date.substr(4, 4)}-${date.substr(0, 2)}-${date.substr(2, 2)}`;
   }
 
-  async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
+  async reportData(
+    account: WalmartAccount,
+    dateRange: DateRange,
+    config: WalmartReportDataConfig
+  ): Promise<DataResponse> {
     // no live report live requests because it crash Walmart servers, beside of recon report
     if (config.fields && config.type !== 'recon') {
       return new DataResponse([]);
@@ -178,7 +184,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     switch (config.type) {
       case 'inventory':
         req = await this.provider.request('/v3/getReport', account.token, 'report', 'GET', {
-          type: 'item'
+          type: 'item',
         });
 
         res = req.data.filter((item: any) => item['PARTNER ID']);
@@ -198,7 +204,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         return new DataResponse(report);
       case 'inventory_performance':
         req = await this.provider.request('/v3/getReport', account.token, 'report', 'GET', {
-          type: 'itemPerformance'
+          type: 'itemPerformance',
         });
 
         res = req.data;
@@ -211,7 +217,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           fixed.SKU = fixed.SKU_ID;
           delete fixed.SKU_ID;
 
-          ['Item_Conversion_Rate', 'GMV_Comp_rate'].forEach(key => fixed[key] = Number(fixed[key]) / 100);
+          ['Item_Conversion_Rate', 'GMV_Comp_rate'].forEach(key => (fixed[key] = Number(fixed[key]) / 100));
 
           return fixed;
         });
@@ -231,12 +237,14 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         end = toShortISO(new Date(dateRange.end));
 
         path = config.page ? '/v3/orders' + config.page : '/v3/orders';
-        otherParams = config.page ? {} : {
-          createdStartDate: start,
-          createdEndDate: end,
-          shipNodeType: config.filter,
-          limit: 200
-        };
+        otherParams = config.page
+          ? {}
+          : {
+              createdStartDate: start,
+              createdEndDate: end,
+              shipNodeType: config.filter,
+              limit: 200,
+            };
         req = await this.provider.request(path, account.token, 'orders', 'GET', otherParams, Boolean(config.page));
         res = req.data;
         report = this.buildDataOrders(res);
@@ -244,11 +252,13 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         return new DataResponse(report, req.extras, account.timezone);
       case 'returns':
         path = config.page ? '/v3/returns' + config.page : '/v3/returns';
-        otherParams = config.page ? {} : {
-          returnCreationStartDate: start,
-          returnCreationEndDate: end,
-          limit: 200
-        };
+        otherParams = config.page
+          ? {}
+          : {
+              returnCreationStartDate: start,
+              returnCreationEndDate: end,
+              limit: 200,
+            };
         req = await this.provider.request(path, account.token, 'returns', 'GET', otherParams, Boolean(config.page));
         res = req.data;
         report = this.buildDataReturns(res);
@@ -256,8 +266,14 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         return new DataResponse(report, req.extras, account.timezone);
       case 'recon':
         // https://developer.walmart.com/api/us/mp/reports#operation/getReconReport
-        if (!config.page) { // get available report
-          const availableApReportDatesReq = await this.provider.request('/v3/report/reconreport/availableReconFiles', account.token, 'recon', 'GET');
+        if (!config.page) {
+          // get available report
+          const availableApReportDatesReq = await this.provider.request(
+            '/v3/report/reconreport/availableReconFiles',
+            account.token,
+            'recon',
+            'GET'
+          );
           const availableApReportDates: string[] = availableApReportDatesReq.data.availableApReportDates;
 
           // fetch available dates reports via pagination
@@ -267,8 +283,11 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
             .map(d => new PaginationComplexResponse(d.substr(5, 2) + d.substr(8, 2) + d.substr(0, 4))); // mmDDyyyy
 
           return new DataResponse([{date: start}, {date: end}], extras);
-        } else { // get report by date
-          req = await this.provider.request('/v3/report/reconreport/reconFile', account.token, 'report', 'GET', {reportDate: config.page});
+        } else {
+          // get report by date
+          req = await this.provider.request('/v3/report/reconreport/reconFile', account.token, 'report', 'GET', {
+            reportDate: config.page,
+          });
           res = req.data;
 
           report = res.map((item: any) => {
@@ -300,7 +319,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     tasks.orders = [
       {[this.mainKey]: account.id, filter: 'SellerFulfilled'},
       {[this.mainKey]: account.id, filter: 'WFSFulfilled'},
-      {[this.mainKey]: account.id, filter: '3PLFulfilled'}
+      {[this.mainKey]: account.id, filter: '3PLFulfilled'},
     ];
 
     return tasks;
@@ -320,9 +339,9 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         {
           field: 'status',
           operator: 'in',
-          value: status.split(',')
-        }
-      ]
+          value: status.split(','),
+        },
+      ],
     };
 
     switch (type) {

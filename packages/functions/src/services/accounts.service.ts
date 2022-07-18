@@ -1,13 +1,12 @@
 import {admin} from '../firebase';
 import {OrganizationsService} from './organizations/organizations.service';
 import {Token} from 'simple-oauth2';
-import {LogsService} from '../../../functions-v4/packages/logs/src/logs.service';
-import {ProviderAccount} from '@pma/shared/types/account';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {LogsService} from './logs/logs.service';
+import {ProviderAccount} from '../../../shared/types/account';
+import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {ProviderAccountDocument} from '../connectors/base/account.document';
 
 export class AccountsService {
-
   collection = admin.firestore().collection('accounts');
 
   private organizationsService!: OrganizationsService;
@@ -49,7 +48,13 @@ export class AccountsService {
   /**
    * Update usage for account and usage key
    */
-  async updateUsage(id: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
+  async updateUsage(
+    id: string,
+    type: string,
+    usageKeys: string[],
+    usageNames: (string | null)[],
+    date: string
+  ): Promise<any> {
     const updateObj: Dictionary<string> = {};
     usageKeys.forEach((k, i) => {
       updateObj[`usage.${type}.${k}`] = date;
@@ -59,7 +64,7 @@ export class AccountsService {
 
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'account.usageUpdated', {usageKeys, usageNames, date})
+      LogsService.log(ref, 'account.usageUpdated', {usageKeys, usageNames, date}),
     ]);
   }
 
@@ -76,10 +81,7 @@ export class AccountsService {
   async create(id: string, account: any): Promise<any> {
     const accountRef = this.accountRef(id);
 
-    return Promise.all([
-      this.updateOrCreate(id, account),
-      LogsService.log(accountRef, 'account.accountConnected')
-    ]);
+    return Promise.all([this.updateOrCreate(id, account), LogsService.log(accountRef, 'account.accountConnected')]);
   }
 
   /**
@@ -88,10 +90,7 @@ export class AccountsService {
   async setToken(id: string, token: Token): Promise<any[]> {
     const accountRef = this.accountRef(id);
 
-    return Promise.all([
-      accountRef.update({token}),
-      LogsService.log(accountRef, 'account.tokenRefreshed')
-    ]);
+    return Promise.all([accountRef.update({token}), LogsService.log(accountRef, 'account.tokenRefreshed')]);
   }
 
   /**
@@ -103,7 +102,7 @@ export class AccountsService {
 
     return Promise.all([
       accountRef.update({organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)}),
-      LogsService.log(accountRef, 'account.organizationAdded')
+      LogsService.log(accountRef, 'account.organizationAdded'),
     ]);
   }
 
@@ -116,8 +115,26 @@ export class AccountsService {
 
     return Promise.all([
       accountRef.update({organizations: admin.firestore.FieldValue.arrayRemove(organizationRef)}),
-      LogsService.log(accountRef, 'account.organizationRemoved')
+      LogsService.log(accountRef, 'account.organizationRemoved'),
     ]);
+  }
+
+  /**
+   * List the account organizations
+   */
+  async listAccountOrganization(id: string): Promise<any[]> {
+    const accountRef = this.accountRef(id);
+    const accountSnapshot = await accountRef.get();
+    if (!accountSnapshot.exists) {
+      throw new Error('Account not Found - ' + id);
+    }
+    const account: any = accountSnapshot.data();
+
+    if (!account.organizations.length) {
+      throw new Error("Account doesn't matched to an organization");
+    }
+
+    return account.organizations;
   }
 
   /**
@@ -134,15 +151,19 @@ export class AccountsService {
   }
 
   async listActiveByProvider(type: string, organizations: Set<string>): Promise<ProviderAccountDocument[]> {
-    let accounts: ProviderAccountDocument[] = await this.listByProvider(type) as ProviderAccountDocument[];
+    let accounts: ProviderAccountDocument[] = (await this.listByProvider(type)) as ProviderAccountDocument[];
     console.log('total accounts', accounts.length);
 
     // Filter out accounts that have no usage
     accounts = accounts.filter(a => a.usage && Object.keys(a.usage).length > 0);
 
     // Filter out accounts not belonging to any active organization
-    accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
-      && a.organizations.map(org => org.id).some(id => organizations.has(id)));
+    accounts = accounts.filter(
+      a =>
+        a.organizations &&
+        a.organizations.length > 0 &&
+        a.organizations.map(org => org.id).some(id => organizations.has(id))
+    );
 
     console.log('active accounts', accounts.length);
 
@@ -161,7 +182,8 @@ export class AccountsService {
     console.log('remove account ' + accountId);
 
     const organizations = account.organizations || [];
-    for (const org of organizations) { // remove organization's connections
+    for (const org of organizations) {
+      // remove organization's connections
       console.log(`remove connections from organization organizations/${org.id}`);
       await org.update(`connections.${accountId}`, admin.firestore.FieldValue.delete());
     }

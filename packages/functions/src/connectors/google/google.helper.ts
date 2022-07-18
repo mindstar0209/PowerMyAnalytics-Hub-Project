@@ -1,13 +1,20 @@
 import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
 import {BadRequestError, CodedError} from '../../utils/errors/errors';
-import {wait} from '@pma/shared/utils/wait/wait';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 export class GoogleAPIClient {
-  constructor(private apiUrl: string) {
-  }
+  constructor(private apiUrl: string) {}
 
-  async request(path: string, token: Token, body: any = null, method = 'GET', backoffPower = -1, paginationType?: string, startIndex?: number): Promise<any> {
+  async request(
+    path: string,
+    token: Token,
+    body: any = null,
+    method = 'GET',
+    backoffPower = -1,
+    paginationType?: string,
+    startIndex?: number
+  ): Promise<any> {
     let url = path.startsWith('http') ? path : this.apiUrl + path;
     if (startIndex) {
       const delimiter = url.indexOf('?') > -1 ? '&' : '?';
@@ -19,37 +26,38 @@ export class GoogleAPIClient {
       console.log('Waiting', waitSeconds, 'seconds');
       await wait(Math.round(waitSeconds * 1000)); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
     }
-    console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+    // console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
 
     let res;
     switch (method) {
       case 'GET':
-        res = await fetch(url, {headers: {'authorization': 'Bearer ' + token.access_token}});
+        res = await fetch(url, {headers: {authorization: 'Bearer ' + token.access_token}});
         break;
       case 'POST':
         res = await fetch(url, {
           headers: {
-            'authorization': 'Bearer ' + token.access_token,
-            'content-type': 'application/json'
+            authorization: 'Bearer ' + token.access_token,
+            'content-type': 'application/json',
           },
           body: JSON.stringify(body),
-          method
+          method,
         });
         break;
       case 'DELETE':
         res = await fetch(url, {
           headers: {
-            'authorization': 'Bearer ' + token.access_token,
-            'content-type': 'application/json'
+            authorization: 'Bearer ' + token.access_token,
+            'content-type': 'application/json',
           },
-          method
+          method,
         });
         break;
       default:
         throw new Error('Must supply type');
     }
 
-    if (res.status === 204) { // Success, no content
+    if (res.status === 204) {
+      // Success, no content
       return null;
     }
 
@@ -67,7 +75,8 @@ export class GoogleAPIClient {
         json.error.message += `(${reason})`;
       }
 
-      if (shouldRetry && backoffPower <= 4) { // Try again
+      if (shouldRetry && backoffPower <= 4) {
+        // Try again
         console.warn('Retrying -', json.error.message);
         return this.request(path, token, body, method, backoffPower + 1);
       }
@@ -84,7 +93,8 @@ export class GoogleAPIClient {
       }
     }
 
-    if ('totalResults' in json && json.totalResults === 0) { // No need paginating over an empty result set.
+    if ('totalResults' in json && json.totalResults === 0) {
+      // No need paginating over an empty result set.
       return json;
     }
 
@@ -102,14 +112,16 @@ export class GoogleAPIClient {
       json[contentType] = json[contentType].concat(next[contentType]);
     }
 
-    if ('nextLink' in json) { // GA connector pagination - getting views
+    if ('nextLink' in json) {
+      // GA connector pagination - getting views
       console.log('in pagination nextLink');
       const contentType = 'rows' in json ? 'rows' : Object.keys(json)[0];
       const next = await this.request(json.nextLink, token);
       json[contentType] = json[contentType].concat(next[contentType]);
     }
 
-    if (json.reports && json.reports.length > 0 && json.reports[0].nextPageToken) { // GA connector pagination - reporting
+    if (json.reports && json.reports.length > 0 && json.reports[0].nextPageToken) {
+      // GA connector pagination - reporting
       console.log('in pagination');
       const contentType = Object.keys(json)[0];
       body.reportRequests[0]['pageToken'] = json.reports[0].nextPageToken;
@@ -117,7 +129,8 @@ export class GoogleAPIClient {
       json[contentType] = json[contentType].concat(next[contentType]);
     }
 
-    if (body && json.rows && json.rows.length === body.limit) { // GA4 connector pagination - reporting
+    if (body && json.rows && json.rows.length === body.limit) {
+      // GA4 connector pagination - reporting
       console.log('in pagination');
       body['offset'] = body.offset ? body.offset + body.limit : body.limit;
       const next = await this.request(path, token, body, 'POST');

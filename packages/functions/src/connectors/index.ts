@@ -94,15 +94,17 @@ import {GoogleBigQueryDestination} from './google/google.bigquery.destination';
 import {SQLOAuthProvider} from './sql/sql.oauth';
 import {AmazonAdsOAuthProvider} from './amazon/amazon.oauth';
 import {SQLConnector} from './sql/sql.connector';
-import { Dictionary } from '../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import * as functions from 'firebase-functions';
 import {AmazonAdsConnector} from './amazon/amazon.connector';
 import {BigCommerceOAuthProvider} from './bigcommerce/bigcommerce.oauth';
 import {BigCommerceConnector} from './bigcommerce/bigcommerce.connector';
 import {ShipStationOAuthProvider} from './shipstation/shipstation.oauth';
 import {ShipStationConnector} from './shipstation/shipstation.connector';
-import {TwitterAdsOAuthProvider} from './twitterads/twitterads.oauth';
+import {PinterestV5OAuthProvider} from './pinterestv5/pinterestv5.oauth';
+import {PinterestV5AnalyticsConnector} from './pinterestv5/pinterestv5_analytics.connector';
 import {TwitterAdsConnector} from './twitterads/twitterads.connector';
+import {TwitterAdsOAuthProvider} from './twitterads/twitterads.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -117,6 +119,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new AmazonMWSOAuthProvider(),
   new MicrosoftOAuthProvider(),
   new PinterestOAuthProvider(),
+  new PinterestV5OAuthProvider(),
   new QuickBooksOAuthProvider(),
   new CampaignMonitorOAuthProvider(),
   new StripeOAuthProvider(),
@@ -187,6 +190,7 @@ export const ConnectorsList: DataConnector[] = [
   new AmazonAdsConnector(),
   new BigCommerceConnector(),
   new ShipStationConnector(),
+  new PinterestV5AnalyticsConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),
@@ -201,25 +205,20 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleSheetsConnector(),
   new GoogleStorageConnector(),
   new GoogleStoragePostgreConnector(),
-  new GoogleSearchAds360Connector()
+  new GoogleSearchAds360Connector(),
 ];
 
-
-export const DestinationsList: DataImporter[] = [
-  new FtpDestination(),
-  new GoogleBigQueryDestination()
-];
+export const DestinationsList: DataImporter[] = [new FtpDestination(), new GoogleBigQueryDestination()];
 
 const staticVPCConnector: functions.RuntimeOptions = {
   vpcConnector: 'pma-static-connector',
-  vpcConnectorEgressSettings: 'ALL_TRAFFIC'
+  vpcConnectorEgressSettings: 'ALL_TRAFFIC',
 };
 
 const providerRuntimeOpts: Dictionary<functions.RuntimeOptions> = {
   sql: staticVPCConnector,
-  ftp: staticVPCConnector
+  ftp: staticVPCConnector,
 };
-
 
 // for staging
 if (environment === Environment.staging) {
@@ -242,7 +241,10 @@ ConnectorsList.forEach(connector => {
 
   const remainingType = connector.type.split('_').slice(1).join('_');
   if (remainingType === '') {
-    connectorsFunctions[connector.provider.type] = Object.assign(connectorsFunctions[connector.provider.type], functions);
+    connectorsFunctions[connector.provider.type] = Object.assign(
+      connectorsFunctions[connector.provider.type],
+      functions
+    );
   } else {
     const prev = connectorsFunctions[connector.provider.type][remainingType] || {};
     connectorsFunctions[connector.provider.type][remainingType] = {...prev, ...functions};
@@ -266,7 +268,7 @@ const taskRunners: TaskManager[] = [
   ...DestinationsList,
   importer,
   taskerSQLDatabase,
-  sqlIntegration
+  sqlIntegration,
 ];
 export const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();

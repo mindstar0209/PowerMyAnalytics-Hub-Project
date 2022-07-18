@@ -1,8 +1,8 @@
 import {Connector} from '@pma-functions/connectors-base/src/connector/connector';
-import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
+import {Metadata, MetadataColor} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {DummyConnectorConfig} from './config/dummy.config';
 import * as express from 'express';
-import {BadRequestError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorReporter} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DummyData} from '../data/data';
@@ -13,7 +13,7 @@ export class DummyConnector extends Connector {
   type = 'dummy';
 
   provider = null as any;
-  metadata = new Metadata(this.type, 'Dummy Data');
+  metadata = new Metadata(this.type, 'Dummy Data', new MetadataColor('black', 'white'));
 
   config = new DummyConnectorConfig();
 
@@ -32,7 +32,7 @@ export class DummyConnector extends Connector {
 
   async getSchema({connector, seed}: Dictionary): Promise<SchemaItem[]> {
     if (seed && isNaN(seed)) {
-      throw new BadRequestError('Dummy seed must be a number.');
+      throw new httpErrors.BadRequest('Dummy seed must be a number.');
     }
 
     const cId = connector.replace(/_/g, '-');
@@ -43,11 +43,11 @@ export class DummyConnector extends Connector {
 
   async reportRequest(req: express.Request, res: express.Response) {
     const config = this.reqConfig(req);
-    if (!('connector' in req.query)) {
-      throw new BadRequestError('Request query must include "connector"');
+    if (!('connector' in config)) {
+      throw new httpErrors.BadRequest('Request config query must include "connector"');
     }
 
-    const schema = await this.getSchema({connector: req.query.connector as string});
+    const schema = await this.getSchema(config);
     const params = ConnectorReporter.reportRequestParams(req, config);
 
     const relevantSchema = schema.filter(({name}) => params.fields.has(name));
@@ -55,6 +55,6 @@ export class DummyConnector extends Connector {
     const seed = config.seed ?? Math.floor(Date.now() / 10000); // New seed every 10 seconds
     const data = new DummyData(seed).data(relevantSchema, params.dateRange);
 
-    res.send({data, relevantSchema});
+    res.send({data, schema: relevantSchema});
   }
 }

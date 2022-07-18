@@ -4,6 +4,5 @@
     "outDir": "lib",
     "composite": true
   },
-  "include": ["src/**/*", "src/**/*.json"],
-  "references": []
+  "include": ["src/**/*", "src/**/*.json"]
 }

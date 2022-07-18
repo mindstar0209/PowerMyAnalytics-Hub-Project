@@ -52,7 +52,7 @@
     "@ngxs/devtools-plugin": "^3.7.4",
     "@ngxs/schematics": "^0.0.1-alpha.5",
     "@types/jasmine": "~4.0.3",
-    "@types/node": "^18.0.0",
+    "@types/node": "^18.0.3",
     "@types/office-js": "^1.0.263",
     "@typescript-eslint/eslint-plugin": "5.28.0",
     "@typescript-eslint/parser": "5.28.0",

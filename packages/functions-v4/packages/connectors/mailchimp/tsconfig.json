@@ -4,16 +4,5 @@
     "outDir": "lib",
     "composite": true
   },
-  "include": ["src/**/*", "src/**/*.json"],
-  "references": [
-    {
-      "path": "../base"
-    },
-    {
-      "path": "../../core"
-    },
-    {
-      "path": "../../../../shared"
-    }
-  ]
+  "include": ["src/**/*", "src/**/*.json", "../../../../sheets/apps-script/src/Database.ts"]
 }

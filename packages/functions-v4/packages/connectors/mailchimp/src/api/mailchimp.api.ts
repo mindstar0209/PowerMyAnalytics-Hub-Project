@@ -1,7 +1,8 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {AuthorizationError, CodedError, ForbiddenError, NotFoundError} from '@pma-functions/shared/src/errors';
+import {CodedError} from '@pma-functions/shared/src/errors';
 import {yearTime} from '@pma/shared/utils/date/date';
+import * as httpErrors from 'http-errors';
 
 const Mailchimp = require('mailchimp-api-v3');
 
@@ -67,13 +68,13 @@ export class MailchimpAPIClient {
       // User Disabled, Permissions
       if (e.status === 401) {
         // TODO commented at 2020-09-06 , check tasker behavior || (e.status === 403 && e.title === 'User Disabled')) {
-        throw new AuthorizationError(errorText);
+        throw new httpErrors.Unauthorized(errorText);
       }
       if (e.status === 403) {
-        throw new ForbiddenError(errorText);
+        throw new httpErrors.Forbidden(errorText);
       }
       if (e.status === 404) {
-        throw new NotFoundError(errorText);
+        throw new httpErrors.NotFound(errorText);
       }
       throw e;
     }
@@ -99,7 +100,7 @@ export class MailchimpAPIClient {
 
     if ('error' in metadata) {
       if (metadata.error === 'invalid_token') {
-        throw new AuthorizationError(metadata.error_description);
+        throw new httpErrors.Unauthorized(metadata.error_description);
       } else {
         throw new CodedError(res.status, metadata.error + ' - ' + metadata.error_description);
       }

@@ -1,5 +1,5 @@
 import {MailchimpAPIClient} from './mailchimp.api';
-import {NotFoundError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 
 describe('Mailchimp API', () => {
   const account = {
@@ -35,7 +35,7 @@ describe('Mailchimp API', () => {
 
     const report = await client.unsubscribesReport('1234');
     await expect(report).rejects.toEqual(
-      new NotFoundError('Resource Not Found - The requested resource could not be found.')
+      new httpErrors.NotFound('Resource Not Found - The requested resource could not be found.')
     );
   });
 });

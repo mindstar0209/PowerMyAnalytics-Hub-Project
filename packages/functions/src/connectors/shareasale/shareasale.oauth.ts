@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ShareASaleAuthenticationConfig, shareASaleAuthenticationConfig} from './shareasale.config';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
@@ -11,7 +11,10 @@ import {DataResponse} from '../base/data-response/data-response';
 
 export type ShareASaleAccount = ProviderAccountDocument;
 
-export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<ShareASaleAccount, ShareASaleAuthenticationConfig> {
+export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<
+  ShareASaleAccount,
+  ShareASaleAuthenticationConfig
+> {
   title = 'ShareASale';
   color = {base: '#ffcc00', contrast: 'white'};
 
@@ -24,32 +27,35 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
         {label: 'Go To Merchant API', value: 'https://account.shareasale.com/m-apiips.cfm'},
         {
           label: 'Select "Require IP address match only for version 1.1 and lower" and click "Update Settings".',
-          value: ''
+          value: '',
         },
-        {label: 'Use your Token, API Secret and Merchant ID as an input.', value: ''}
-      ]
+        {label: 'Use your Token, API Secret and Merchant ID as an input.', value: ''},
+      ],
     },
     {
       type: 'TEXTINPUT',
       name: 'token',
       displayName: 'Token',
-      helpText: 'Your Token'
-    }, {
+      helpText: 'Your Token',
+    },
+    {
       type: 'TEXTINPUT',
       name: 'apiSecret',
       displayName: 'API Secret',
-      helpText: 'Your API Secret'
-    }, {
+      helpText: 'Your API Secret',
+    },
+    {
       type: 'TEXTINPUT',
       name: 'merchantId',
       displayName: 'Merchant ID',
-      helpText: 'Your account a nickname'
-    }, {
+      helpText: 'Your account a nickname',
+    },
+    {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Name',
-      helpText: 'Give account a nickname'
-    }
+      helpText: 'Give account a nickname',
+    },
   ]);
 
   constructor() {
@@ -72,7 +78,7 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
       version: 2.9,
       modifiedSince: new Date(),
       merchantId: token.merchantId,
-      token: token.token
+      token: token.token,
     });
 
     return this.simpleOAuth2Client.accessToken.create(token);
@@ -90,8 +96,8 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
     const res = await fetch(url, {
       headers: {
         'x-ShareASale-Date': timestamp,
-        'x-ShareASale-Authentication': sig_hash
-      }
+        'x-ShareASale-Authentication': sig_hash,
+      },
     });
 
     const csv = await res.text();
@@ -115,7 +121,7 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
       id: token.merchantId,
       name: token.name,
       email: null,
-      photoURL: null
+      photoURL: null,
     };
   }
 }

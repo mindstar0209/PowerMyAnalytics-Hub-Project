@@ -1,24 +1,33 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
-import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
-import {toShortISO} from '@pma/shared/utils/date/date';
-import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimensions, tiktokInAppEventMetrics, tiktokInAppEventTotalValueMetrics, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {
+  tiktokAdsMetrics,
+  tiktokAudience,
+  tiktokAudienceMetrics,
+  tiktokDimensions,
+  tiktokInAppEventMetrics,
+  tiktokInAppEventTotalValueMetrics,
+  tiktokLevels,
+  tiktokOnOffStatus,
+  tiktokStatus,
+} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
-import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
-
 export type TikTokType =
-  'ads'
+  | 'ads'
   | 'ads_age_gender'
   | 'ads_country_code'
   | 'ads_platform'
@@ -46,14 +55,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   configMainKey = 'account_id';
 
   lifetimeReporting: any = {
-    balance: ['date', [this.configMainKey]]
+    balance: ['date', [this.configMainKey]],
   };
   dateRangeSensitive = {
     ads: 30,
     ads_age_gender: 30,
     ads_country_code: 30,
     ads_platform: 30,
-    ads_placement: 30
+    ads_placement: 30,
   };
   dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 
@@ -70,11 +79,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             extra: {
               campaigns_dimensions: {
                 isUnique: true,
-                keys: ['campaign_id']
-              }
-            }
-          }
-        }
+                keys: ['campaign_id'],
+              },
+            },
+          },
+        },
       },
       adsgroups_dimensions: {
         isUnique: true,
@@ -82,14 +91,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         extra: {
           campaigns_dimensions: {
             isUnique: true,
-            keys: ['campaign_id']
-          }
-        }
+            keys: ['campaign_id'],
+          },
+        },
       },
       campaigns_dimensions: {
         isUnique: true,
-        keys: ['campaign_id']
-      }
+        keys: ['campaign_id'],
+      },
     },
     ads_dimensions: {
       adsgroups_dimensions: {
@@ -98,21 +107,21 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         extra: {
           campaigns_dimensions: {
             isUnique: true,
-            keys: ['campaign_id']
-          }
-        }
+            keys: ['campaign_id'],
+          },
+        },
       },
       campaigns_dimensions: {
         isUnique: true,
-        keys: ['campaign_id']
-      }
+        keys: ['campaign_id'],
+      },
     },
     adsgroups_dimensions: {
       campaigns_dimensions: {
         isUnique: true,
-        keys: ['campaign_id']
-      }
-    }
+        keys: ['campaign_id'],
+      },
+    },
   };
 
   googleAnalyticsConfig = {
@@ -122,16 +131,26 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     campaign: ['campaign_name'],
     adCost: ['spend'],
     adClicks: ['clicks'],
-    impressions: ['impressions']
+    impressions: ['impressions'],
   };
 
   dataStudioConfig = {
     appsScriptId: '1EdqKC4cyTwel2LrOioaaUW-CWp-HhvKYdr9asfMIM2Rqhs2SXm93-gCY',
     deploymentId: 'AKfycbwPPMPObMT5pbSDZqV4vFOdbWt-Bl2Wa4AtE9zmgX7MOQoktSMMOFVDAeTDejSCNxU',
-    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559'
+    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559',
   };
 
-  reportTypes: TikTokType[] = ['ads', 'ads_age_gender', 'ads_country_code', 'ads_platform', 'ads_placement', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'balance'];
+  reportTypes: TikTokType[] = [
+    'ads',
+    'ads_age_gender',
+    'ads_country_code',
+    'ads_platform',
+    'ads_placement',
+    'campaigns_dimensions',
+    'adsgroups_dimensions',
+    'ads_dimensions',
+    'balance',
+  ];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
@@ -152,7 +171,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         throw new BadRequestError('Can not access one or more of these tiktok advertisers');
       }
 
-      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+      this.accountSchemaCurrency(
+        schema,
+        accounts.map(a => a.currency)
+      );
     }
 
     // Add extraction formulas
@@ -177,8 +199,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'CURRENCY',
-          semanticType: 'CURRENCY_USD'
-        }
+          semanticType: 'CURRENCY_USD',
+        },
       });
     }
 
@@ -193,8 +215,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'NUMERIC',
-          semanticType: 'PERCENT'
-        }
+          semanticType: 'PERCENT',
+        },
       });
     }
 
@@ -209,24 +231,27 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'NUMERIC',
-          semanticType: 'PERCENT'
-        }
+          semanticType: 'PERCENT',
+        },
       });
     }
     return schema;
   }
 
   async accounts(token: Token): Promise<TikTokSubAccount[]> {
-    const res = await fetch(`${this.provider.config.tokenHost}open_api/v1.2/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`);
+    const res = await fetch(
+      `${this.provider.config.tokenHost}open_api/v1.2/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`
+    );
     const text = this.provider.fixIds(await res.text());
     const json = JSON.parse(text);
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
 
     let accounts = [];
-    if (ids.length > 0) { // case of no accounts
+    if (ids.length > 0) {
+      // case of no accounts
       const accountsReq = await this.provider.request('advertiser/info/', token, {
-        advertiser_ids: this.arrayToString(ids)
+        advertiser_ids: this.arrayToString(ids),
       });
 
       accounts = accountsReq.data;
@@ -237,7 +262,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       name: a.name,
       currency: a.currency,
       timezone: a.timezone,
-      balance: a.balance
+      balance: a.balance,
     }));
   }
 
@@ -256,16 +281,22 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
     await accountsService.update(this.provider.id(account), {advertisers});
 
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: this.configMainKey,
-      displayName: 'Advertisers',
-      helpText: 'Select the advertisers you want to report on',
-      options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id}))
-    }];
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: this.configMainKey,
+        displayName: 'Advertisers',
+        helpText: 'Select the advertisers you want to report on',
+        options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id})),
+      },
+    ];
   }
 
-  async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
+  async reportData(
+    account: TikTokAccount,
+    dateRange: DateRange,
+    config: TikTokReportDataConfig
+  ): Promise<DataResponse> {
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
     if (!adAccount) {
       throw new UnrecoverableError('Ad account not found');
@@ -304,7 +335,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             const metricsFields = subsetFields(tiktokAdsMetrics, config.fields);
             metrics = metricsDimensions.concat(metricsFields);
           }
-        } else { // Audience breakdowns
+        } else {
+          // Audience breakdowns
           metrics = tiktokAudienceMetrics;
           dimensions.push('advertiser_id');
           dimensions = dimensions.concat(tiktokDimensions[config.type]);
@@ -323,7 +355,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           metrics: this.arrayToString(metrics),
           dimensions: this.arrayToString(dimensions),
           page_size: 1000,
-          ...config.page
+          ...config.page,
         };
 
         req = await this.provider.request('reports/integrated/get/', account.token, otherParams);
@@ -333,11 +365,12 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           datum.dimensions.date = datum.dimensions.stat_time_day || start;
           delete datum.dimensions.stat_time_day;
 
-          datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
+          datum.metrics.real_time_result =
+            datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
 
           const allFields = {...datum.metrics, ...datum.dimensions};
           const array = ['gender', 'age', 'country_code', 'platform', 'placement'];
-          array.forEach(f => allFields[f] === 'None' ? allFields[f] = null : allFields[f]);
+          array.forEach(f => (allFields[f] === 'None' ? (allFields[f] = null) : allFields[f]));
 
           return allFields;
         });
@@ -345,7 +378,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         // readable audience dimensions
         if (reportType === 'AUDIENCE') {
           Object.keys(tiktokAudience).forEach(d => {
-            if (dimensions.includes(d.split('_')[0])) { // placement is actually placement_id
+            if (dimensions.includes(d.split('_')[0])) {
+              // placement is actually placement_id
               report.forEach(datum => {
                 datum[d] = tiktokAudience[d][datum[d]] || readableName(datum[d]);
               });
@@ -354,7 +388,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         }
 
         // generate null rows for dates that not in the report
-        if (!config.page) { // padding only on first page with start and end date
+        if (!config.page) {
+          // padding only on first page with start and end date
           report = report.concat([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]);
         }
 
@@ -363,7 +398,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         otherParams = {
           advertiser_id: config.account_id,
           page_size: 1000,
-          ...config.page
+          ...config.page,
         };
 
         req = await this.provider.request('campaign/get/', account.token, otherParams);
@@ -384,7 +419,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         otherParams = {
           advertiser_id: config.account_id,
           page_size: 1000,
-          ...config.page
+          ...config.page,
         };
 
         req = await this.provider.request('adgroup/get/', account.token, otherParams);
@@ -392,9 +427,20 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
         report = res.map((datum: any) => {
           const adGroupData: any = pick(datum, [
-            'create_time', 'modify_time', 'schedule_start_time', 'schedule_end_time',
-            'schedule_type', 'adgroup_id', 'campaign_id', 'adgroup_name',
-            'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'optimize_goal'
+            'create_time',
+            'modify_time',
+            'schedule_start_time',
+            'schedule_end_time',
+            'schedule_type',
+            'adgroup_id',
+            'campaign_id',
+            'adgroup_name',
+            'bid_type',
+            'conversion_bid',
+            'budget',
+            'budget_mode',
+            'bid',
+            'optimize_goal',
           ]);
 
           adGroupData.adgroup_status = tiktokStatus[config.type][datum.status];
@@ -410,15 +456,22 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           advertiser_id: config.account_id,
           filtering: JSON.stringify({primary_status: 'STATUS_ALL'}), // get also deleted ads
           page_size: 1000,
-          ...config.page
+          ...config.page,
         };
         req = await this.provider.request('ad/get/', account.token, otherParams);
         res = req.data.list;
 
         report = res.map((datum: any) => {
           const adData: any = pick(datum, [
-            'ad_id', 'adgroup_id', 'campaign_id', 'create_time', 'modify_time',
-            'landing_page_url', 'ad_text', 'ad_name', 'call_to_action'
+            'ad_id',
+            'adgroup_id',
+            'campaign_id',
+            'create_time',
+            'modify_time',
+            'landing_page_url',
+            'ad_text',
+            'ad_name',
+            'call_to_action',
           ]);
 
           adData.ad_status = tiktokStatus[config.type][datum.status];
@@ -431,10 +484,12 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
         return new DataResponse(report, req.extras);
       case 'balance':
-        report = [{
-          date: toShortISO(new Date()),
-          balance: adAccount.balance
-        }];
+        report = [
+          {
+            date: toShortISO(new Date()),
+            balance: adAccount.balance,
+          },
+        ];
 
         return new DataResponse(report);
 
@@ -449,7 +504,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const configs = accounts.map(a => ({account_id: a.id}));
 
     const tasks: Dictionary<Omit<TikTokReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => (tasks[t] = configs));
 
     return tasks;
   }
@@ -473,5 +528,4 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   private arrayToString(arr: string[]): string {
     return `[${arr.map(f => `"${f}"`).join(',')}]`;
   }
-
 }

@@ -1,4 +1,4 @@
-import {TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ShopifyType} from './shopify.connector';
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
@@ -304,12 +304,12 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                   }
                 }
               }
-            }`
+            }`,
 };
 innerQuery.orders_and_dimensions = innerQuery.orders_dimensions = innerQuery.orders;
 
 export const ShopifyDateFields: TypedDictionary<ShopifyType, string[]> = {
   orders: ['createdAt', 'closedAt', 'updatedAt', 'cancelledAt'],
   line_items: ['createdAt'],
-  inventory: ['createdAt', 'updatedAt', 'publishedAt']
+  inventory: ['createdAt', 'updatedAt', 'publishedAt'],
 };

@@ -9,7 +9,7 @@ import {BadRequestError, EntityNotFoundError} from '../../utils/errors/errors';
 import {ConnectorsList, tasker} from '../../connectors';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {InitialTask} from '../../background/tasker/tasker';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const app = express();
 
@@ -56,7 +56,7 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
   await tasker.create(tasks);
 
   res.status(201).json({
-    message: `Successfully created ${tasks.length} backfill tasks`
+    message: `Successfully created ${tasks.length} backfill tasks`,
   });
 });
 

@@ -1,13 +1,12 @@
 import {admin} from '../firebase';
-import {LogsService} from '../../../functions-v4/packages/logs/src/logs.service';
-import {UserRole} from '@pma/shared/types/user';
+import {LogsService} from './logs/logs.service';
+import {UserRole} from '../../../shared/types/user';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
 import {emailsService, notificationsService} from './index';
 
 const mandrill = require('mandrill-api/mandrill');
 
 export class InvitationsService {
-
   private static collection = admin.firestore().collection('invitations');
 
   private static mailClient = new mandrill.Mandrill(mailchimpEmailCredentials.token);
@@ -24,25 +23,31 @@ export class InvitationsService {
       organizationId: organizationId,
       email,
       role,
-      createdAt: new Date()
+      createdAt: new Date(),
     });
   }
 
-  static async inviteNotification(organization: FirebaseFirestore.DocumentSnapshot,
-                                  user: FirebaseFirestore.DocumentSnapshot,
-                                  role: UserRole): Promise<any[]> {
+  static async inviteNotification(
+    organization: FirebaseFirestore.DocumentSnapshot,
+    user: FirebaseFirestore.DocumentSnapshot,
+    role: UserRole
+  ): Promise<any[]> {
     const userData = user.data();
 
     return Promise.all([
       notificationsService.sendInvitation(organization, user, role),
       LogsService.log(organization.ref, 'organization.userInvited', {
         email: userData ? userData.email : null,
-        role
-      })
+        role,
+      }),
     ]);
   }
 
-  static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, inviterUser: FirebaseFirestore.DocumentSnapshot, email: string) {
+  static async inviteEmail(
+    organization: FirebaseFirestore.DocumentSnapshot,
+    inviterUser: FirebaseFirestore.DocumentSnapshot,
+    email: string
+  ) {
     const organizationId = organization.id;
     const organizationName = organization.get('name');
     const inviterName = inviterUser.get('displayName');
@@ -50,7 +55,7 @@ export class InvitationsService {
     const emailSubstitutions = {
       'INVITER-NAME': inviterName,
       'ORG-ID': organizationId,
-      'ORG-NAME': organizationName
+      'ORG-NAME': organizationName,
     };
 
     await emailsService.sendEmails('hub', 'orgInvite', [email], emailSubstitutions);
@@ -66,7 +71,13 @@ export class InvitationsService {
     return snapshot.docs.map(doc => doc.data());
   }
 
-  static async emailTemplate(templateName: string, templateContent: any, templateVariables: any, email: string, subject: string) {
+  static async emailTemplate(
+    templateName: string,
+    templateContent: any,
+    templateVariables: any,
+    email: string,
+    subject: string
+  ) {
     // Send an email using a template
 
     /*
@@ -81,11 +92,13 @@ export class InvitationsService {
       subject: subject,
       from_email: mailchimpEmailCredentials.from.email,
       from_name: mailchimpEmailCredentials.from.name,
-      to: [{
-        email: email,
-        type: 'to'
-      }],
-      global_merge_vars: templateVariables
+      to: [
+        {
+          email: email,
+          type: 'to',
+        },
+      ],
+      global_merge_vars: templateVariables,
     };
 
     // console.log('Mandrill message:', mailchimpEmailCredentials.token, templateName, templateContent, templateVariables, message);
@@ -97,7 +110,7 @@ export class InvitationsService {
           template_content: templateContent,
           message: message,
           async: false,
-          send_at: '2020-01-01 00:00:00' // Send immediately if date is in the past
+          send_at: '2020-01-01 00:00:00', // Send immediately if date is in the past
         },
         function (result: any) {
           // console.log('Mandrill result:', result);
@@ -106,7 +119,8 @@ export class InvitationsService {
         function (e: any) {
           console.error('Mandrill error:', e);
           reject(e.message);
-        });
+        }
+      );
     });
   }
 }

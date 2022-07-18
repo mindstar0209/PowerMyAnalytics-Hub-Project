@@ -1,5 +1,5 @@
 import {pick} from 'lodash';
-import {PublicUserData, UserDocument} from '@pma/shared/types/user';
+import {PublicUserData, UserDocument} from '../../../shared/types/user';
 import {v4 as uuid} from 'uuid';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {admin} from '../firebase';
@@ -19,21 +19,14 @@ export class UsersService {
    * @param ids
    */
   static getByIds(ids: string[]): Promise<admin.firestore.DocumentSnapshot[]> {
-    return Promise.all(
-      ids.map(id => UsersService.userRef(id).get())
-    );
+    return Promise.all(ids.map(id => UsersService.userRef(id).get()));
   }
 
   /**
    * TODO docs
    */
   static async getByEmail(email: string) {
-    const query = await admin.firestore()
-      .collection('users')
-      .where('email', '==', email)
-      .limit(1)
-      .get();
-
+    const query = await admin.firestore().collection('users').where('email', '==', email).limit(1).get();
 
     if (query.docs.length === 0) {
       throw new EntityNotFoundError('user');
@@ -48,13 +41,13 @@ export class UsersService {
 
   static addOrganizationAccess(uid: string, organizationRef: FirebaseFirestore.DocumentReference) {
     return UsersService.userRef(uid).update({
-      organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)
+      organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
     });
   }
 
   static removeOrganizationAccess(uid: string, organizationRef: FirebaseFirestore.DocumentReference) {
     return UsersService.userRef(uid).update({
-      organizations: admin.firestore.FieldValue.arrayRemove(organizationRef)
+      organizations: admin.firestore.FieldValue.arrayRemove(organizationRef),
     });
   }
 
@@ -71,7 +64,7 @@ export class UsersService {
       apiToken: uuid(),
       createdAt: new Date(),
       updatedAt: new Date(),
-      ...additionalProps
+      ...additionalProps,
     });
   }
 

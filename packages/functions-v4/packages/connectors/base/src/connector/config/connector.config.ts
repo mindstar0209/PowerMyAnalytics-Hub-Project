@@ -1,4 +1,4 @@
-import {BadRequestError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 import {ConfigItem, ConfigItemOptions} from '@pma/shared/types/connector';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
 import {ProviderAccountDocument} from '../../account.document';
@@ -18,7 +18,7 @@ const currencyConfigItem: ConfigItem = {
   integrations: {ga: false},
 };
 
-export class InvalidConfigRequestError extends BadRequestError {
+export class InvalidConfigRequestError extends httpErrors.BadRequest {
   constructor(message: string) {
     super(`You must select a valid config when connecting to the data-source - ${message}`);
   }

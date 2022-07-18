@@ -1,18 +1,18 @@
 import {ReportDataConfig} from '../base/base.connector';
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {ConfigItem} from '@pma/shared/types/connector';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount} from './facebook.oauth';
 import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {instagramFields, instagramMetrics} from './facebook.config';
-import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {cacheImage, Environment, environment} from '../../firebase';
 
 export type FacebookInstagramType =
-  'media'
+  | 'media'
   | 'media_insights'
   | 'stories'
   | 'account_lifetime'
@@ -35,44 +35,61 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
   lifetimeReporting: any = {
     account_lifetime: [this.dateColumn, [this.configMainKey]],
-    stories: [this.dateColumn, ['media_id']] // Only show a story once
+    stories: [this.dateColumn, ['media_id']], // Only show a story once
   };
 
   dateRangeSensitive = {media: Infinity, media_insights: Infinity, account_daily: 30, account_followers_daily: 30};
   dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily', 'account_followers_daily']);
   overrideQueryDays = {media: 365, media_insights: 365};
 
-  tablesPriority = ['account_daily', 'account_followers_daily', 'account_lifetime', 'media', 'media_insights', 'stories', 'hashtags'];
+  tablesPriority = [
+    'account_daily',
+    'account_followers_daily',
+    'account_lifetime',
+    'media',
+    'media_insights',
+    'stories',
+    'hashtags',
+  ];
 
   tablesJoin = {
     account_daily: {
       account_followers_daily: {
         isUnique: true,
-        keys: ['page_id', 'date']
-      }
+        keys: ['page_id', 'date'],
+      },
     },
     media: {
       media_insights: {
         isUnique: true,
-        keys: ['media_id']
-      }
-    }
+        keys: ['media_id'],
+      },
+    },
   };
 
   dataStudioConfig = {
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
     deploymentId: 'AKfycby-ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
-    templateId: 'b4e42d8e-83d4-40c1-b3d4-5c742e35c2a9'
+    templateId: 'b4e42d8e-83d4-40c1-b3d4-5c742e35c2a9',
   };
 
-  reportTypes: FacebookInstagramType[] = ['media','media_insights', 'stories', 'account_lifetime', 'account_daily', 'account_followers_daily', 'hashtags'];
+  reportTypes: FacebookInstagramType[] = [
+    'media',
+    'media_insights',
+    'stories',
+    'account_lifetime',
+    'account_daily',
+    'account_followers_daily',
+    'hashtags',
+  ];
 
   constructor() {
     super('facebook_instagram');
     this.init();
 
     this.reportTypes.forEach(t => {
-      this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. See the following article for how to resolve this error: https://help.instagram.com/399237934150902';
+      this.noQueriesCustomErrors[t] =
+        'This Instagram account is not connected to a Facebook Page. See the following article for how to resolve this error: https://help.instagram.com/399237934150902';
     });
 
     // request stories every hour
@@ -83,11 +100,14 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
   info(account: FacebookAccount) {
     const info = super.info(account);
-    const instagramInfo: ConfigItem[] = [{
-      type: 'INFO',
-      name: 'info',
-      displayName: 'Note: If you do not see your Instagram account in the list, or the list is blank, please confirm you have linked your Instagram account to the Facebook page by following this guide: https://help.instagram.com/399237934150902'
-    }];
+    const instagramInfo: ConfigItem[] = [
+      {
+        type: 'INFO',
+        name: 'info',
+        displayName:
+          'Note: If you do not see your Instagram account in the list, or the list is blank, please confirm you have linked your Instagram account to the Facebook page by following this guide: https://help.instagram.com/399237934150902',
+      },
+    ];
 
     return info.concat(instagramInfo);
   }
@@ -96,19 +116,24 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const config = await super.accountConfig(account);
 
     if (environment === Environment.staging) {
-      return config.concat([{
-        type: 'TEXTINPUT',
-        name: 'hashtag',
-        displayName: 'Hashtag Search',
-        helpText: 'What Hashtag would you like to report on?'
-      }]);
+      return config.concat([
+        {
+          type: 'TEXTINPUT',
+          name: 'hashtag',
+          displayName: 'Hashtag Search',
+          helpText: 'What Hashtag would you like to report on?',
+        },
+      ]);
     }
 
     return config;
   }
 
-
-  async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, page?: any, hashtag?: string, fields?: string[] }): Promise<DataResponse> {
+  async reportData(
+    account: FacebookAccount,
+    dateRange: DateRange,
+    config: {type: string; page_id: string; page?: any; hashtag?: string; fields?: string[]}
+  ): Promise<DataResponse> {
     let start = dateRange.start;
     const end = dateRange.end;
 
@@ -127,11 +152,13 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
       return await this.provider.request('ig_hashtag_search', token, [], {
         user_id: businessAccountId,
-        q: config.hashtag
+        q: config.hashtag,
       });
     }
 
-    let fields: string[] = [], metrics: string[], endPoint = '';
+    let fields: string[] = [],
+      metrics: string[],
+      endPoint = '';
 
     const otherParams: Dictionary<any> = {
       limit: (config.page && config.page.limit) || 100, // Must not exceed 100!
@@ -140,7 +167,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     switch (config.type) {
       case 'media':
       case 'media_insights':
-      case'stories':
+      case 'stories':
         metrics = subsetFields(instagramMetrics[config.type], config.fields);
         fields = subsetFields(instagramFields[config.type], config.fields, ['timestamp']);
         if (fields.indexOf('thumbnail_url') > -1 && fields.indexOf('media_url') === -1) {
@@ -170,7 +197,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           metrics = [instagramMetrics[config.type][0]]; // (#100) For field 'insights': The parameter metric is required
         }
 
-        if (config.type === 'account_followers_daily') { // (#100) (follower_count) metric only supports querying data for the last 30 days excluding the current day
+        if (config.type === 'account_followers_daily') {
+          // (#100) (follower_count) metric only supports querying data for the last 30 days excluding the current day
           // can fetch daily only 30 days back from today (also missing today and yesterday data, return zeros)
           const earliest = new Date(Date.now() - 30 * dayTime);
           if (start < earliest) {
@@ -195,7 +223,15 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const exclusive = this.dateRangeExclusive.has(config.type);
     const afterDate = config.type === 'media' || config.type === 'media_insights' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
-    const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, after, afterDate);
+    const insights = await this.provider.request(
+      businessAccountId + '/' + endPoint,
+      token,
+      fields,
+      otherParams,
+      exclusive,
+      after,
+      afterDate
+    );
 
     switch (config.type) {
       case 'media':
@@ -207,7 +243,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             media_id: d.id,
             date: d.timestamp,
             ...d,
-            thumbnail_url: d.thumbnail_url ? d.thumbnail_url : d.media_url
+            thumbnail_url: d.thumbnail_url ? d.thumbnail_url : d.media_url,
           };
           if (obj.insights) {
             obj = {...obj, ...this.buildLifetimeInsights(d.insights.data)};
@@ -220,20 +256,30 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         switch (config.type) {
           case 'media_insights':
             // Get Video media type metric video_views #538
-            await Promise.all(insightsData.filter(d => d.media_type === 'VIDEO').map(async d => {
-              const videoInsights = await this.provider.request(d.media_id + '/insights', token, [], {metric: 'video_views'});
-              d.video_views_lifetime = this.buildLifetimeInsights(videoInsights.data).video_views_lifetime;
-            }));
+            await Promise.all(
+              insightsData
+                .filter(d => d.media_type === 'VIDEO' && d.media_product_type !== 'REELS')
+                .map(async d => {
+                  const videoInsights = await this.provider.request(d.media_id + '/insights', token, [], {
+                    metric: 'video_views',
+                  });
+                  d.video_views_lifetime = this.buildLifetimeInsights(videoInsights.data).video_views_lifetime;
+                })
+            );
 
             break;
           case 'stories':
             // Save stories thumbnail URL in cache
-            await Promise.all(insightsData.filter(d => d.thumbnail_url).map(async d => {
-              d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
-            }));
+            await Promise.all(
+              insightsData
+                .filter(d => d.thumbnail_url)
+                .map(async d => {
+                  d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
+                })
+            );
 
             // add story_id for formula field num_of_stories
-            insightsData.forEach(d => d.story_id = d.media_id);
+            insightsData.forEach(d => (d.story_id = d.media_id));
             break;
         }
 
@@ -249,12 +295,14 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           insightMetrics = this.buildLifetimeInsights(accountData.insights.data);
           delete accountData.insights;
         }
-        return new DataResponse([{
-          page_id: config.page_id,
-          date: today,
-          ...accountData,
-          ...insightMetrics
-        }]);
+        return new DataResponse([
+          {
+            page_id: config.page_id,
+            date: today,
+            ...accountData,
+            ...insightMetrics,
+          },
+        ]);
 
       case 'account_daily':
       case 'account_followers_daily':
@@ -263,7 +311,10 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     }
   }
 
-  async reportQueries(account: FacebookAccount, dateRange?: DateRange<Date>): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
+  async reportQueries(
+    account: FacebookAccount,
+    dateRange?: DateRange<Date>
+  ): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
     const tasks: any = await super.reportQueries(account, dateRange);
     delete tasks.page;
 
@@ -276,7 +327,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const configs = pages.filter(p => p.instagram_business_account).map(p => ({page_id: p.id}));
 
     const tasks: Dictionary<Omit<FacebookInstagramReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => (tasks[t] = configs));
 
     return tasks;
   }

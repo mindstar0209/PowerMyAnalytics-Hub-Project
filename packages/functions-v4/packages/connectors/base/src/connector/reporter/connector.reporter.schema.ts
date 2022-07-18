@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReport} from '../report/connector.report';
-import {BadRequestError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 import {ReportFilters} from './connector.reporter';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
@@ -79,7 +79,7 @@ export class ConnectorReporterSchema {
     if (reportSchema.length < params.fields.size) {
       const fields = new Set(params.fields);
       reportSchema.forEach(c => fields.delete(c.name));
-      throw new BadRequestError(
+      throw new httpErrors.BadRequest(
         `Requested fields "${[...fields].join('", "')}" not found, and were probably deprecated.`
       );
     }

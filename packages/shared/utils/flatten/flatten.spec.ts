@@ -1,4 +1,4 @@
-import * as expect from 'expect';
+import expect from 'expect';
 import {flatten} from './flatten';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 
@@ -12,10 +12,7 @@ describe('Flatten Objects', () => {
       {basic: 1, deep: {deep2: {test: 1}}},
       {basic: 1, deep_deep2_test: 1},
     ],
-    'With array': [
-      {campaigns: ['id1', 'id2']},
-      {}
-    ]
+    'With array': [{campaigns: ['id1', 'id2']}, {}],
   };
 
   Object.entries(mapping).forEach(([name, [src, tgt]]) => {

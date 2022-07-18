@@ -1,5 +1,5 @@
 runs:
-  using: "composite"
+  using: 'composite'
   steps:
     - name: Get npm cache directory path
       id: npm-cache-dir-path
@@ -15,5 +15,5 @@ runs:
           ${{ runner.os }}-npm-
 
     - name: Install Dependencies
-      run: npm
+      run: npm install
       shell: bash

@@ -257,7 +257,7 @@ export abstract class Auth<
             account.organizations || []
           );
           throw new httpErrors.Unauthorized(
-            'Access Token Expired, please disconnect and reconnect | https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub'
+            'Access Token Expired, please disconnect and reconnect |  See this article: https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub'
           );
         }
       }

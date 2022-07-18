@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 /* List header containing filters */
 
@@ -22,7 +22,7 @@
 }
 
 ::ng-deep .input-smaller .mat-form-field-appearance-outline .mat-form-field-wrapper {
-  padding-bottom: 0px
+  padding-bottom: 0px;
 }
 
 /* Select sizes */
@@ -51,7 +51,6 @@
   width: 150px;
 }
 
-
 /* Field counts */
 
 ul {
@@ -73,6 +72,12 @@ ul {
 
 .competitor-schema-note {
   margin-bottom: 24px;
+}
+
+/* Schema table */
+
+.table-schema {
+  overflow-x: scroll;
 }
 
 td.mat-cell {

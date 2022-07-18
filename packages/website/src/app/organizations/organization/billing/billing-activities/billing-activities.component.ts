@@ -8,8 +8,7 @@ import {ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscription
 import {MatTableDataSource} from '@angular/material/table';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
-
-const moment = require('moment-timezone');
+import {getDateConvertTimezone} from '@pma/shared/utils/date/date';
 
 interface HistoryItem {
   date: string;
@@ -21,7 +20,7 @@ interface HistoryItem {
 @Component({
   selector: 'app-billing-activities',
   templateUrl: './billing-activities.component.html',
-  styleUrls: ['./billing-activities.component.scss']
+  styleUrls: ['./billing-activities.component.scss'],
 })
 export class BillingActivitiesComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -40,111 +39,123 @@ export class BillingActivitiesComponent extends BaseComponent implements OnInit 
   }
 
   ngOnInit() {
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-        this.isLoading = true;
-        this.store.dispatch([new ListSubscriptionActivities(this.organizationId), new ListSubscriptionZohoRequests(this.organizationId)]);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+          this.isLoading = true;
+          this.store.dispatch([
+            new ListSubscriptionActivities(this.organizationId),
+            new ListSubscriptionZohoRequests(this.organizationId),
+          ]);
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    combineLatest([this.zohoActivities$, this.zohoRequests$]).pipe(
-      filter(([zohoActivities, zohoRequests]) => Boolean(zohoActivities && zohoRequests)),
-      distinctUntilChanged(),
-      tap(([zohoActivities, zohoRequests]: [ZohoSubscriptionActivity[], any[]]) => {
-        // Create subscription history by conbining Zoho activites and Zoho requests
-        this.history = [];
-        // console.log('Activities:', zohoActivities);
-        // console.log('Requests:', zohoRequests);
+    combineLatest([this.zohoActivities$, this.zohoRequests$])
+      .pipe(
+        filter(([zohoActivities, zohoRequests]) => Boolean(zohoActivities && zohoRequests)),
+        distinctUntilChanged(),
+        tap(([zohoActivities, zohoRequests]: [ZohoSubscriptionActivity[], any[]]) => {
+          // Create subscription history by conbining Zoho activites and Zoho requests
+          this.history = [];
+          // console.log('Activities:', zohoActivities);
+          // console.log('Requests:', zohoRequests);
 
-        // Prepare Zoho activites
-        zohoActivities.forEach(activity => {
-          // Translate activity source
-          let source = activity.commented_by;
+          // Prepare Zoho activites
+          zohoActivities.forEach(activity => {
+            // Translate activity source
+            let source = activity.commented_by;
 
-          if (source === 'Amit') {
-            source = 'PMA';
-          }
-
-          if (source === 'Zoho Subscriptions') {
-            source = 'Zoho Automation';
-          }
-
-          // Convert activity date to string that Moment can parse
-          const activityDate = new Date(activity.activity_time_formatted);
-          let activityDateString = this.formatDate(activityDate);
-
-          // Use Moment to convert activity date ('03/10/2022 05:42 AM') to UTC for consistency with Zoho request date ('2022-03-10T10:42:00.000Z')
-          const activityDateMoment = moment.tz(activityDateString, 'America/New_York');
-          const activityDateMomentUtc = activityDateMoment.clone().tz('UTC');
-          activityDateString = activityDateMomentUtc.format().replace('00Z', '00.000Z');
-          // console.log('Activity date:', activity.activity_time_formatted, activityDateString);
-
-          const historyItem = {
-            date: activityDateString,
-            description: activity.description,
-            source,
-            context: ''
-          } as HistoryItem;
-
-          this.history.push(historyItem);
-        });
-
-        // Prepare Zoho requests
-        const keyPmaContext = 'pmaContext';
-        const keyPmaContextSource = 'source';
-        const keyPmaContextAction = 'action';
-        zohoRequests.forEach(request => {
-          // Extract info from request payload
-          const payload = JSON.parse(request.payload);
-
-          // Include request if it has a PMA context
-          if (keyPmaContext in payload) {
-            const pmaContext = payload[keyPmaContext];
-
-            if (keyPmaContextAction in pmaContext && keyPmaContextSource in pmaContext) {
-              // Get additional context
-              let context = '';
-              Object.keys(pmaContext).forEach(key => {
-                if (typeof pmaContext[key] === 'string' && key !== keyPmaContextSource && key !== keyPmaContextAction) {
-                  const info = key + ' = ' + pmaContext[key] + '\n';
-                  context = context + info;
-                }
-              });
-
-              // Subtract 1 minute from Zoho request date to be consistent with Zoho activity logs
-              const requestDate = new Date(request.date);
-              requestDate.setMinutes(requestDate.getMinutes() - 1);
-
-              const historyItem = {
-                date: requestDate.toISOString(),
-                description: pmaContext[keyPmaContextAction],
-                source: pmaContext[keyPmaContextSource],
-                context
-              } as HistoryItem;
-
-              this.history.push(historyItem);
+            if (source === 'Amit') {
+              source = 'PMA';
             }
-          }
-        });
 
-        // Filter Zoho activity webhooks and other useless Zoho activities
-        this.history = this.history.filter(a => a.description.indexOf('Webhook') === -1);
-        this.history = this.history.filter(a => a.description.indexOf('Subscription updated without any line-item changes') === -1);
+            if (source === 'Zoho Subscriptions') {
+              source = 'Zoho Automation';
+            }
 
-        // Sort combined history on date string
-        this.history.sort((a, b) => a.date > b.date ? -1 : 1);
+            // Convert Zoho activity date ('03/10/2022 05:42 AM') to format that Moment can parse, then convert from EST to UTC for consistency with Zoho request date ('2022-03-10T10:42:00.000Z')
+            const activityDate = new Date(activity.activity_time_formatted);
+            let activityDateString = this.formatDate(activityDate);
+            activityDateString = getDateConvertTimezone(activityDateString, 'America/New_York', 'UTC').replace(
+              '00Z',
+              '00.000Z'
+            );
+            // console.log('Activity date:', activity.activity_time_formatted, activityDateString);
 
-        // History is loaded
-        this.isLoading = false;
-        this.dataSource = new MatTableDataSource(this.history);
-        // console.log('History:', this.history);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+            const historyItem = {
+              date: activityDateString,
+              description: activity.description,
+              source,
+              context: '',
+            } as HistoryItem;
+
+            this.history.push(historyItem);
+          });
+
+          // Prepare Zoho requests
+          const keyPmaContext = 'pmaContext';
+          const keyPmaContextSource = 'source';
+          const keyPmaContextAction = 'action';
+          zohoRequests.forEach(request => {
+            // Extract info from request payload
+            const payload = JSON.parse(request.payload);
+
+            // Include request if it has a PMA context
+            if (keyPmaContext in payload) {
+              const pmaContext = payload[keyPmaContext];
+
+              if (keyPmaContextAction in pmaContext && keyPmaContextSource in pmaContext) {
+                // Get additional context
+                let context = '';
+                Object.keys(pmaContext).forEach(key => {
+                  if (
+                    typeof pmaContext[key] === 'string' &&
+                    key !== keyPmaContextSource &&
+                    key !== keyPmaContextAction
+                  ) {
+                    const info = key + ' = ' + pmaContext[key] + '\n';
+                    context = context + info;
+                  }
+                });
+
+                // Subtract 1 minute from Zoho request date to be consistent with Zoho activity logs
+                const requestDate = new Date(request.date);
+                requestDate.setMinutes(requestDate.getMinutes() - 1);
+
+                const historyItem = {
+                  date: requestDate.toISOString(),
+                  description: pmaContext[keyPmaContextAction],
+                  source: pmaContext[keyPmaContextSource],
+                  context,
+                } as HistoryItem;
+
+                this.history.push(historyItem);
+              }
+            }
+          });
+
+          // Filter Zoho activity webhooks and other useless Zoho activities
+          this.history = this.history.filter(a => a.description.indexOf('Webhook') === -1);
+          this.history = this.history.filter(
+            a => a.description.indexOf('Subscription updated without any line-item changes') === -1
+          );
+
+          // Sort combined history on date string
+          this.history.sort((a, b) => (a.date > b.date ? -1 : 1));
+
+          // History is loaded
+          this.isLoading = false;
+          this.dataSource = new MatTableDataSource(this.history);
+          // console.log('History:', this.history);
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   formatDate(date: Date) {
@@ -165,5 +176,4 @@ export class BillingActivitiesComponent extends BaseComponent implements OnInit 
     const dateString = [date.getFullYear(), month, day].join('-') + ' ' + [hour, minute, '00'].join(':');
     return dateString;
   }
-
 }

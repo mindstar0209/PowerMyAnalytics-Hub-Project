@@ -4,7 +4,12 @@ import {Action, State, StateContext, Store} from '@ngxs/store';
 import {DisplayError} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {GetConnectorSchema, GetConnectorSchemaInformation, GetConnectorSchemaCompetitor, UpdateSchemaField} from './connector.actions';
+import {
+  GetConnectorSchema,
+  GetConnectorSchemaInformation,
+  GetConnectorSchemaCompetitor,
+  UpdateSchemaField,
+} from './connector.actions';
 
 export interface FakerType {
   class: string;
@@ -26,11 +31,14 @@ export interface SchemaInfo {
     [key: string]: {
       label: string;
       description: string;
+      isHidden?: boolean;
+      isAdvanced?: boolean;
+      isPII?: boolean; // Personally identifiable information
       faker?: FakerType;
       competitors?: {
         [key: string]: CompetitorInfo;
-      }
-    }
+      };
+    };
   };
 }
 
@@ -43,21 +51,20 @@ export interface ConnectorStateModel {
 const initialState: ConnectorStateModel = {
   schema: null,
   schemaInfo: null,
-  schemaCompetitor: []
+  schemaCompetitor: [],
 };
 
 @Injectable()
 @State<ConnectorStateModel>({
   name: 'connector',
-  defaults: initialState
+  defaults: initialState,
 })
 export class ConnectorState {
-
   constructor(private service: ConnectorsService, private httpErrorsService: HttpErrorsService, private store: Store) {
     //
   }
 
-  @Action(GetConnectorSchema, { cancelUncompleted: true })
+  @Action(GetConnectorSchema, {cancelUncompleted: true})
   async getSchema({patchState, dispatch}: StateContext<ConnectorStateModel>, {type}: GetConnectorSchema) {
     patchState({schema: null});
 
@@ -71,8 +78,11 @@ export class ConnectorState {
     return patchState({schema});
   }
 
-  @Action(GetConnectorSchemaInformation, { cancelUncompleted: true })
-  async getSchemaInformation({patchState, dispatch}: StateContext<ConnectorStateModel>, {type}: GetConnectorSchemaInformation) {
+  @Action(GetConnectorSchemaInformation, {cancelUncompleted: true})
+  async getSchemaInformation(
+    {patchState, dispatch}: StateContext<ConnectorStateModel>,
+    {type}: GetConnectorSchemaInformation
+  ) {
     patchState({schemaInfo: null});
 
     let schemaInfo;
@@ -85,8 +95,11 @@ export class ConnectorState {
     return patchState({schemaInfo});
   }
 
-  @Action(GetConnectorSchemaCompetitor, { cancelUncompleted: true })
-  async getConnectorSchemaCompetitor({patchState, dispatch}: StateContext<ConnectorStateModel>, {type, competitor}: GetConnectorSchemaCompetitor) {
+  @Action(GetConnectorSchemaCompetitor, {cancelUncompleted: true})
+  async getConnectorSchemaCompetitor(
+    {patchState, dispatch}: StateContext<ConnectorStateModel>,
+    {type, competitor}: GetConnectorSchemaCompetitor
+  ) {
     patchState({schemaCompetitor: null});
 
     let schemaCompetitor = [];
@@ -100,7 +113,10 @@ export class ConnectorState {
   }
 
   @Action(UpdateSchemaField)
-  async updateSchemaField({patchState, dispatch}: StateContext<ConnectorStateModel>, {type, lang, field, key, value}: UpdateSchemaField) {
+  async updateSchemaField(
+    {patchState, dispatch}: StateContext<ConnectorStateModel>,
+    {type, lang, field, key, value}: UpdateSchemaField
+  ) {
     try {
       await this.service.updateSchemaField(type, lang, field, key, value);
     } catch (e) {

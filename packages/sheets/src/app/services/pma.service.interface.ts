@@ -8,11 +8,10 @@ declare var dataLayer; // GA
 // PMAService is implemented for each environment (Google Sheets, Microsoft Excel, Mock)
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export abstract class PMAService {
-  constructor() {
-  }
+  constructor() {}
 
   readonly frontend = 'https://hub.powermyanalytics.com/organizations/';
   readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/'; // PRODUCTION: Uncomment this
@@ -42,9 +41,20 @@ export abstract class PMAService {
 
   abstract getOrganizationAccounts(organizationId: string, connector: string): Promise<any>;
 
-  abstract getConfig(connector: string, connectorApiType: string, organizationId: string, accountId: string): Promise<any>;
+  abstract getConfig(
+    connector: string,
+    connectorApiType: string,
+    organizationId: string,
+    accountId: string
+  ): Promise<any>;
 
-  abstract getSchema(connector: string, connectorApiType: string, organizationId: string, accountId: string, config: any): Promise<any>;
+  abstract getSchema(
+    connector: string,
+    connectorApiType: string,
+    organizationId: string,
+    accountId: string,
+    config: any
+  ): Promise<any>;
 
   abstract getData(
     connector: string,
@@ -55,13 +65,26 @@ export abstract class PMAService {
     fields: string[],
     filters: ReportFilter,
     dateRange: DateRange,
-    options: ReportOptions): Promise<any>;
+    options: ReportOptions
+  ): Promise<any>;
 
   abstract addReportData(
-    reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
-    connector: string, connectorApiType: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
-    isReturnData: boolean): Promise<any>;
+    reportId: string,
+    sheetName: string,
+    cellName: string,
+    isAddHeader: boolean,
+    connector: string,
+    connectorApiType: string,
+    organizationId: string,
+    accountId: string,
+    config: any,
+    fields: string[],
+    fieldNames: string[],
+    filters: ReportFilter,
+    dateRange: DateRange,
+    options: ReportOptions,
+    isReturnData: boolean
+  ): Promise<any>;
 
   // Helpers
 
@@ -78,53 +101,55 @@ export abstract class PMAService {
 
   abstract bugReport(endpoint: string, token: string, ticketData: any): Promise<any>;
 
-  authRegister(): void {
-  }
+  authRegister(): void {}
 
   authIsSignedIn(): boolean {
     return true;
   }
 
-  authSignOut(): void {
-  }
+  authSignOut(): void {}
 
   authSignIn(): Promise<any> {
     return Promise.resolve({status: ''});
   }
 
-  authReset() {
-  }
+  authReset() {}
 
   // Helper methods
 
-  test(): void {
-  }
+  test(): void {}
 
-  async showAlert(message: string,
-                  snackbarCloseButton: boolean,
-                  snackbarPosition: string,
-                  snackbarDuration: number,
-                  snackbarClass: string = '',
-                  isHandleLinks: boolean = true,
-                  linkLabel: string = '') {
+  async showAlert(
+    message: string,
+    snackbarCloseButton: boolean,
+    snackbarPosition: string,
+    snackbarDuration: number,
+    snackbarClass: string = '',
+    isHandleLinks: boolean = true,
+    linkLabel: string = ''
+  ) {
     // Show alert using snackbar
-    let snackbarOptions = { verticalPosition: snackbarPosition } as MatSnackBarConfig<any>;
+    let snackbarOptions = {verticalPosition: snackbarPosition} as MatSnackBarConfig<any>;
 
     if (snackbarCloseButton) {
       // Use close button
       if (snackbarClass !== '') {
-        snackbarOptions = { verticalPosition: snackbarPosition, panelClass: snackbarClass } as MatSnackBarConfig<any>;
+        snackbarOptions = {verticalPosition: snackbarPosition, panelClass: snackbarClass} as MatSnackBarConfig<any>;
       } else {
-        snackbarOptions = { verticalPosition: snackbarPosition } as MatSnackBarConfig<any>;
+        snackbarOptions = {verticalPosition: snackbarPosition} as MatSnackBarConfig<any>;
       }
 
       this.snackbar.open(message, 'Close', snackbarOptions);
     } else {
       // Use duration before closing automatically
       if (snackbarClass !== '') {
-        snackbarOptions = { duration: snackbarDuration, verticalPosition: snackbarPosition, panelClass: snackbarClass } as MatSnackBarConfig<any>;
+        snackbarOptions = {
+          duration: snackbarDuration,
+          verticalPosition: snackbarPosition,
+          panelClass: snackbarClass,
+        } as MatSnackBarConfig<any>;
       } else {
-        snackbarOptions = { duration: snackbarDuration, verticalPosition: snackbarPosition } as MatSnackBarConfig<any>;
+        snackbarOptions = {duration: snackbarDuration, verticalPosition: snackbarPosition} as MatSnackBarConfig<any>;
       }
 
       this.snackbar.open(message, null, snackbarOptions);
@@ -155,14 +180,16 @@ export abstract class PMAService {
     }
   }
 
-  makeRequest(endpoint: string, requestMethod: string, requestPayload?: any): Promise<any> { // Excel only
+  makeRequest(endpoint: string, requestMethod: string, requestPayload?: any): Promise<any> {
+    // Excel only
     return Promise.resolve({status: ''});
   }
 
   getGuid(): string {
-    const guidReplace = (c) => { // tslint:disable
-      const r = Math.random() * 16 | 0; // tslint:disable
-      const v = c === 'x' ? r : (r & 0x3 | 0x8); // tslint:disable
+    const guidReplace = c => {
+      // tslint:disable
+      const r = (Math.random() * 16) | 0; // tslint:disable
+      const v = c === 'x' ? r : (r & 0x3) | 0x8; // tslint:disable
       return v.toString(16);
     };
 
@@ -195,7 +222,13 @@ export abstract class PMAService {
   getStringFromDate(date: Date): string {
     // Get string from date without converting to UTC
 
-    return date.getFullYear() + '-' + this.appendLeadingZeroes(date.getMonth() + 1) + '-' + this.appendLeadingZeroes(date.getDate());
+    return (
+      date.getFullYear() +
+      '-' +
+      this.appendLeadingZeroes(date.getMonth() + 1) +
+      '-' +
+      this.appendLeadingZeroes(date.getDate())
+    );
   }
 
   formatDateTime(date, isHours) {
@@ -225,8 +258,7 @@ export abstract class PMAService {
   }
 
   getDateRange(predefinedRangeName: string, startCustom: Date, isIncludeToday: boolean): any {
-    // Return date range
-
+    // Get date range for predefined range name
     let start = new Date();
     let end = new Date();
 
@@ -234,7 +266,7 @@ export abstract class PMAService {
     yesterday.setDate(new Date().getDate() - 1);
 
     const prevMonday = new Date();
-    prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7);
+    prevMonday.setDate(prevMonday.getDate() - ((prevMonday.getDay() + 6) % 7));
 
     if (predefinedRangeName.indexOf(':') > -1) {
       // Dynamic date ranges, e.g. 'Last X days:45' or 'X months ago:2'
@@ -264,14 +296,14 @@ export abstract class PMAService {
         case 'Last X weeks, excluding current (Sun-Sat)':
           start = new Date(prevMonday.getTime());
           end = new Date(prevMonday.getTime());
-          start.setDate(prevMonday.getDate() - (8 + 7 * (periods-1)));
+          start.setDate(prevMonday.getDate() - (8 + 7 * (periods - 1)));
           end.setDate(prevMonday.getDate() - (8 + 7 * (1 - 2)) - 1);
           break;
-          
+
         case 'Last X weeks, excluding current (Mon-Sun)':
           start = new Date(prevMonday.getTime());
           end = new Date(prevMonday.getTime());
-          start.setDate(prevMonday.getDate() - (7 + 7 * (periods-1)));
+          start.setDate(prevMonday.getDate() - (7 + 7 * (periods - 1)));
           end.setDate(prevMonday.getDate() - (7 + 7 * (1 - 2)) - 1);
           break;
 
@@ -302,6 +334,19 @@ export abstract class PMAService {
           end = new Date(prevMonday.getTime());
           start.setDate(prevMonday.getDate() - (7 + 7 * (periods - 1)));
           end.setDate(prevMonday.getDate() - (7 + 7 * (periods - 2)) - 1);
+          break;
+
+        case 'This month to yesterday (X years ago)':
+          start.setDate(1);
+          end = yesterday;
+          start.setFullYear(start.getFullYear() - periods);
+          end.setFullYear(end.getFullYear() - periods);
+          break;
+
+        case 'This month to date (X years ago)':
+          start.setDate(1);
+          start.setFullYear(start.getFullYear() - periods);
+          end.setFullYear(end.getFullYear() - periods);
           break;
       }
     } else {
@@ -395,13 +440,16 @@ export abstract class PMAService {
     // Handle option 'Include Today'
     let isIncludeTodayRelevant = true;
 
-    if (['Custom', 'Today', 'Last month', 'This month to date'].indexOf(predefinedRangeName) !== -1 ||
+    if (
+      ['Custom', 'Today', 'Last month'].indexOf(predefinedRangeName) !== -1 ||
+      predefinedRangeName.toLowerCase().indexOf('month to date') !== -1 ||
       predefinedRangeName.toLowerCase().indexOf('yesterday') !== -1 ||
       predefinedRangeName.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
       predefinedRangeName.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
       predefinedRangeName.toLowerCase().indexOf('last x weeks') !== -1 || // Weeks is complicated
       predefinedRangeName.toLowerCase().indexOf('ago') !== -1 ||
-      predefinedRangeName.toLowerCase().indexOf('excluding') !== -1) {
+      predefinedRangeName.toLowerCase().indexOf('excluding') !== -1
+    ) {
       isIncludeTodayRelevant = false;
     }
 
@@ -410,18 +458,19 @@ export abstract class PMAService {
       end.setDate(end.getDate() - 1);
 
       // Also adjust start date unless the start date should be fixed
-      if (predefinedRangeName !== 'Custom start to date' &&
-        predefinedRangeName !== 'This month to date' &&
+      if (
+        predefinedRangeName !== 'Custom start to date' &&
         predefinedRangeName !== 'This year to date' &&
         predefinedRangeName !== 'Last 13 months' &&
-        predefinedRangeName.indexOf('Last X months') === -1) {
+        predefinedRangeName.indexOf('Last X months') === -1
+      ) {
         start.setDate(start.getDate() - 1);
       }
     }
 
     return {
       start,
-      end
+      end,
     };
   }
 
@@ -602,7 +651,7 @@ export abstract class PMAService {
 
       const res = await fetch(url, {
         method: 'GET',
-        headers: {Authorization: 'Bearer ' + this.apiKey}
+        headers: {Authorization: 'Bearer ' + this.apiKey},
       });
 
       json = await res.json();
@@ -624,7 +673,7 @@ export abstract class PMAService {
 
       const response = await fetch(url, {
         method: 'GET',
-        headers: {Authorization: 'Bearer ' + this.apiKey}
+        headers: {Authorization: 'Bearer ' + this.apiKey},
       });
 
       const responseCode = response.status;
@@ -651,7 +700,7 @@ export abstract class PMAService {
 
       const response = await fetch(url, {
         method: 'GET',
-        headers: {Authorization: 'Bearer ' + this.apiKey}
+        headers: {Authorization: 'Bearer ' + this.apiKey},
       });
 
       json = await response.json();

@@ -1,19 +1,24 @@
 import {Component, Inject} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 interface PromptDialogData {
   title: string;
   content: string;
+  contentList: string[];
+  contentDictionary: Dictionary<string>;
 }
 
 @Component({
   selector: 'app-prompt-dialog',
   templateUrl: './prompt-dialog.component.html',
-  styleUrls: ['./prompt-dialog.component.scss']
+  styleUrls: ['./prompt-dialog.component.scss'],
 })
 export class PromptDialogComponent {
   title: string;
   content: string;
+  contentList: string[];
+  contentDictionary: Dictionary<string>;
 
   // Extract link
   contentBeforeLink: string;
@@ -21,12 +26,16 @@ export class PromptDialogComponent {
   url: string;
   urlLabel: string;
 
-  constructor(private dialogRef: MatDialogRef<PromptDialogComponent>,
-              @Inject(MAT_DIALOG_DATA) private data: PromptDialogData) {
+  constructor(
+    private dialogRef: MatDialogRef<PromptDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) private data: PromptDialogData
+  ) {
     this.title = data.title;
     this.content = data.content;
+    this.contentList = data.contentList;
+    this.contentDictionary = data.contentDictionary;
 
-    if (this.content.indexOf('https://') > -1) {
+    if (this.content && this.content.indexOf('https://') > -1) {
       this.extractLink();
     }
   }
@@ -65,5 +74,4 @@ export class PromptDialogComponent {
   close() {
     this.dialogRef.close();
   }
-
 }

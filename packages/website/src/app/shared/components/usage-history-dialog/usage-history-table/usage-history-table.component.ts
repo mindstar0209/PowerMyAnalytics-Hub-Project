@@ -16,12 +16,14 @@ interface BackfillJobGroup extends BackfillJobItem {
   jobTypesFinished: string;
   jobTypesNotFinished: string;
   jobTypesFailed: string;
+  accountTimezone: string;
+  accountTimezoneAbbreviation: string;
 }
 
 @Component({
   selector: 'app-usage-history-table',
   templateUrl: './usage-history-table.component.html',
-  styleUrls: ['./usage-history-table.component.scss']
+  styleUrls: ['./usage-history-table.component.scss'],
 })
 export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['date', 'start', 'end', 'finishDate', 'status', 'progress'];
@@ -31,6 +33,9 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   @Input() data: BackfillJobItem[];
+  @Input() accountTimezone: string;
+  @Input() accountTimezoneAbbreviation: string;
+
   dataGroupedByDate: BackfillJobGroup[] = [];
 
   ngOnInit() {
@@ -42,20 +47,23 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
     const now = new Date();
     this.dataGroupedByDate = [];
     Object.entries(groupByDate).forEach(([date, jobs]: [string, BackfillJobItem[]]) => {
-      const jobsFinished = jobs.filter(j =>
-        j.finishDate !== null ||
-        (j.finishDate == null && (now.getTime() - new Date(date).getTime()) > dayTime));
+      const jobsFinished = jobs.filter(
+        j => j.finishDate !== null || (j.finishDate == null && now.getTime() - new Date(date).getTime() > dayTime)
+      );
 
-      const jobsFinishedWithError = jobs.filter(j =>
-        (j.finishDate !== null && j.status === 'failed') ||
-        (j.finishDate == null && (now.getTime() - new Date(date).getTime()) > dayTime));
+      const jobsFinishedWithError = jobs.filter(
+        j =>
+          (j.finishDate !== null && j.status === 'failed') ||
+          (j.finishDate == null && now.getTime() - new Date(date).getTime() > dayTime)
+      );
 
-      const jobsNotFinished = jobs.filter(j =>
-        j.finishDate === null && (now.getTime() - new Date(date).getTime()) <= dayTime);
+      const jobsNotFinished = jobs.filter(
+        j => j.finishDate === null && now.getTime() - new Date(date).getTime() <= dayTime
+      );
 
       const jobLastFinished = jobs.find(j => j.finishDate !== null);
-      const startMin = jobs.reduce((min, j) => j.start < min ? j.start : min, jobs[0].start);
-      const endMax = jobs.reduce((max, j) => j.start > max ? j.end : max, jobs[0].end);
+      const startMin = jobs.reduce((min, j) => (j.start < min ? j.start : min), jobs[0].start);
+      const endMax = jobs.reduce((max, j) => (j.start > max ? j.end : max), jobs[0].end);
 
       let status = 'notFinished';
       if (jobsFinished.length === jobs.length) {
@@ -66,8 +74,11 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
           status = 'finished';
         }
       }
+
       this.dataGroupedByDate.push({
         date,
+        accountTimezone: this.accountTimezone,
+        accountTimezoneAbbreviation: this.accountTimezoneAbbreviation,
         start: toShortISO(startMin),
         end: toShortISO(endMax),
         finishDate: jobLastFinished ? jobLastFinished.finishDate : null,
@@ -76,8 +87,15 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
         jobsCountFinished: jobsFinished.length,
         jobsCountFinishedWithError: jobsFinishedWithError.length,
         jobTypesFinished: 'Finished: ' + jobsFinished.map(j => readableName(j.subType)).join(', '),
-        jobTypesNotFinished: jobsNotFinished.length === 0 ? '' : 'Not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', '),
-        jobTypesFailed: 'Failed (' + jobsFinishedWithError.length.toString() + '): ' + jobsFinishedWithError.map(j => readableName(j.subType)).join(', '),
+        jobTypesNotFinished:
+          jobsNotFinished.length === 0
+            ? ''
+            : 'Not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', '),
+        jobTypesFailed:
+          'Failed (' +
+          jobsFinishedWithError.length.toString() +
+          '): ' +
+          jobsFinishedWithError.map(j => readableName(j.subType)).join(', '),
       } as BackfillJobGroup);
 
       this.dataSource = new MatTableDataSource(this.dataGroupedByDate);

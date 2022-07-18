@@ -6,16 +6,20 @@
       <td *matCellDef="let usage" mat-cell>
         <div class="flex-row-start flex-row-align-center">
           <div *ngIf="isSelectionAllowed">
-            <mat-checkbox (change)="checkUsage($event.checked, usage.accountId, usage.connector, usage.usageKey, usage.usageName)"
-                          class="usage-checkbox"></mat-checkbox>
+            <mat-checkbox
+              (change)="
+                selectUsageItem($event.checked, usage.accountId, usage.connector, usage.usageKey, usage.usageName)
+              "
+              class="usage-checkbox"></mat-checkbox>
           </div>
 
-          <app-picture *ngIf="connectors$ | async as connectors"
-                       [alt]="connectors.entities[usage.connector]?.title"
-                       [formats]="['png']"
-                       [matTooltip]="connectors.entities[usage.connector]?.title"
-                       [matTooltipClass]="'explanation-tooltip'"
-                       [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
+          <app-picture
+            *ngIf="connectors$ | async as connectors"
+            [alt]="connectors.entities[usage.connector]?.title"
+            [formats]="['png']"
+            [matTooltip]="connectors.entities[usage.connector]?.title"
+            [matTooltipClass]="'explanation-tooltip'"
+            [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
         </div>
       </td>
     </ng-container>
@@ -46,13 +50,18 @@
       <td *matCellDef="let usage" mat-cell>
         <!-- Backfill import, when account token is valid -->
         <ng-container *ngIf="isBackfillAllowed && usage.account.isTokenValid !== false">
-          <button [matMenuTriggerFor]="backfillMenu" [matTooltip]="t('actions.backfillConnection')"
-                  [matTooltipClass]="'explanation-tooltip'" mat-icon-button>
+          <button
+            [matMenuTriggerFor]="backfillMenu"
+            [matTooltip]="t('actions.backfillConnection')"
+            [matTooltipClass]="'explanation-tooltip'"
+            mat-icon-button>
             <mat-icon class="button-icon">cloud_upload</mat-icon>
           </button>
           <mat-menu #backfillMenu="matMenu" xPosition="before">
-            <app-backfill-menu [accountId]="usage.accountId" [connector]="usage.connector"
-                               [usageKey]="usage.usageKey"></app-backfill-menu>
+            <app-backfill-menu
+              [accountId]="usage.accountId"
+              [connector]="usage.connector"
+              [usageKey]="usage.usageKey"></app-backfill-menu>
           </mat-menu>
         </ng-container>
 
@@ -63,15 +72,19 @@
         <!--        </button>-->
 
         <!-- Remove Button -->
-        <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')"
-                [matTooltipClass]="'explanation-tooltip'" color="warn" mat-icon-button>
+        <button
+          (click)="removeUsage(usage)"
+          [matTooltip]="t('actions.remove')"
+          [matTooltipClass]="'explanation-tooltip'"
+          color="warn"
+          mat-icon-button>
           <mat-icon fontSet="material-icons">delete</mat-icon>
         </button>
       </td>
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-    <tr *matRowDef="let log; columns: displayedColumns;" mat-row></tr>
+    <tr *matRowDef="let log; columns: displayedColumns" mat-row></tr>
   </table>
 
   <mat-paginator [pageSizeOptions]="[25, 100]"></mat-paginator>

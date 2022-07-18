@@ -204,7 +204,7 @@ export class ConnectorReporter {
     const possible: string[] | null = tables.reduce(intersect, null);
     if (!possible || possible.length === 0) {
       throw new httpErrors.BadRequest(
-        "Can't mix and match fields from different tables | https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+        "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
       );
     }
     const reportTypes = this.connector.reports.map(r => r.type); // Defines the priority of reports
@@ -253,7 +253,7 @@ export class ConnectorReporter {
     throw new httpErrors.InternalServerError(
       `Can not find ${errors.join(' OR ')} in "${
         this.report.type
-      }" to report on | https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`
+      }" to report on | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio`
     );
   }
 

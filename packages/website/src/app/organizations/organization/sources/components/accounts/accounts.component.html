@@ -4,7 +4,6 @@
     <ng-container matColumnDef="connector">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('connector') }}</th>
       <td *matCellDef="let usage; last as isLast" mat-cell>
-
         <div class="sub-account">
           <!-- Lines -->
           <div class="sub-account-space"></div>
@@ -15,19 +14,28 @@
 
           <!-- Connector logo (only shown when there are multiple connectors) -->
           <div *ngIf="isMultipleConnectors" class="connector-logo-container">
-            <app-picture *ngIf="connectors$ | async as connectors" class="connector-logo"
-                         [alt]="connectors.entities[usage.connector]?.title"
-                         [formats]="['png']"
-                         [matTooltip]="connectors.entities[usage.connector]?.title"
-                         [matTooltipClass]="'explanation-tooltip'"
-                         [srcset]="connectors.entities[usage.connector]?.logoPath"
-                         [encapsulate]="'height'"></app-picture>
+            <app-picture
+              *ngIf="connectors$ | async as connectors"
+              class="connector-logo"
+              [alt]="connectors.entities[usage.connector]?.title"
+              [formats]="['png']"
+              [matTooltip]="connectors.entities[usage.connector]?.title"
+              [matTooltipClass]="'explanation-tooltip'"
+              [srcset]="connectors.entities[usage.connector]?.logoPath"
+              [encapsulate]="'height'"></app-picture>
           </div>
 
-          <div *ngIf="usage.usageName" class="sub-account-name"
-               [class.sub-account-name-no-logo]="!isMultipleConnectors">{{ usage.usageName }}</div>
-          <div *ngIf="!usage.usageName" class="sub-account-name"
-               [class.sub-account-name-no-logo]="!isMultipleConnectors">Main account
+          <div
+            *ngIf="usage.usageName"
+            class="sub-account-name"
+            [class.sub-account-name-no-logo]="!isMultipleConnectors">
+            {{ usage.usageName }}
+          </div>
+          <div
+            *ngIf="!usage.usageName"
+            class="sub-account-name"
+            [class.sub-account-name-no-logo]="!isMultipleConnectors">
+            Main account
           </div>
         </div>
       </td>
@@ -39,9 +47,14 @@
       <td *matCellDef="let usage" mat-cell>
         <div class="flex-row-start-nowrap flex-row-align-center last-used">
           <span>{{ usage.lastUsed | date }}&nbsp;&nbsp;</span>
-          <mat-icon *ngIf="!usage.usageIsActive" fontSet="material-icons-outlined" class="color-warn"
-                    [matTooltip]="t('blocked')"
-                    [matTooltipClass]="'explanation-tooltip'">block</mat-icon>
+          <mat-icon
+            *ngIf="!usage.usageIsActive"
+            fontSet="material-icons-outlined"
+            class="color-warn"
+            [matTooltip]="t('blocked')"
+            [matTooltipClass]="'explanation-tooltip'"
+            >block</mat-icon
+          >
         </div>
       </td>
     </ng-container>
@@ -58,17 +71,29 @@
     <ng-container matColumnDef="actions">
       <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
       <td *matCellDef="let usage" mat-cell>
+        <!-- Affect sub-accounts in bulk -->
+        <mat-checkbox
+          class="sub-account-select"
+          [matTooltip]="t('actions.selectAccounts')"
+          [matTooltipClass]="'explanation-tooltip'"
+          (change)="
+            selectUsageItem($event.checked, usage.accountId, usage.connector, usage.usageKey, usage.usageName)
+          "></mat-checkbox>
+
         <!-- Show account details -->
-        <button mat-icon-button class="color-blue"
-                [matTooltip]="t('actions.details')" [matTooltipClass]="'explanation-tooltip'"
-                (click)="toggleAccountDetail.emit([usage.accountId, usage.usageKey])">
+        <button
+          mat-icon-button
+          class="color-blue"
+          [matTooltip]="t('actions.details')"
+          [matTooltipClass]="'explanation-tooltip'"
+          (click)="toggleAccountDetail.emit([usage.connector, usage.accountId, usage.usageKey])">
           <mat-icon fontSet="material-icons-outlined">chevron_right</mat-icon>
         </button>
       </td>
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns" mat-header-row class="hide-header-footer"></tr>
-    <tr *matRowDef="let element; columns: displayedColumns;" mat-row class="sub-account-row"></tr>
+    <tr *matRowDef="let element; columns: displayedColumns" mat-row class="sub-account-row"></tr>
   </table>
 
   <mat-paginator [pageSizeOptions]="[1000]" class="hide-header-footer"></mat-paginator>

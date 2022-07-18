@@ -7,10 +7,9 @@ import {MatSort} from '@angular/material/sort';
 @Component({
   selector: 'app-logs-table',
   templateUrl: './logs-table.component.html',
-  styleUrls: ['./logs-table.component.scss']
+  styleUrls: ['./logs-table.component.scss'],
 })
 export class LogsTableComponent implements OnInit, AfterViewInit {
-
   displayedColumns: string[] = ['type', 'createdAt'];
   dataSource: MatTableDataSource<EntityLogModel>;
 
@@ -19,14 +18,41 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
 
   @Input() logs: EntityLogModel[];
 
+  logsFixed: EntityLogModel[] = [];
+
   ngOnInit() {
-    this.dataSource = new MatTableDataSource(this.logs);
-    // console.log('Logs:', this.logs);
+    // Modify logs to fix the HTML content that transloco is choking on
+    const tagHtmlTitle = '<title>';
+    const removeHtml = '<html';
+
+    this.logsFixed = [];
+    this.logs.forEach(l => {
+      const log = Object.assign({}, l);
+
+      if (l.params && 'error' in l.params) {
+        // Handle HTML documents
+        log.params = Object.assign({}, l.params);
+
+        if (l.params.error.indexOf(tagHtmlTitle) > -1) {
+          // Extract title from HTML as the error message
+          const startIndex = log.params.error.indexOf(tagHtmlTitle) + tagHtmlTitle.length;
+          log.params.error =
+            ': ' + log.params.error.substr(startIndex, log.params.error.indexOf('</title>') - startIndex);
+        } else if (l.params.error.indexOf(removeHtml) > -1) {
+          // Replace HTML completely
+          log.params.error = 'Error: HTML document';
+        }
+      }
+
+      this.logsFixed.push(log);
+    });
+
+    this.dataSource = new MatTableDataSource(this.logsFixed);
+    // console.log('Logs:', this.logsFixed);
   }
 
   ngAfterViewInit() {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
-
 }

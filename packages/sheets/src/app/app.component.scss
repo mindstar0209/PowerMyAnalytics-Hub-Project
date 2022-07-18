@@ -35,12 +35,12 @@
 }
 
 .pane-header {
-  background-color: rgba(0, 0, 0, .87);
+  background-color: rgba(0, 0, 0, 0.87);
   height: 70px;
 }
 
 .pane-header-admin {
-  background-color: rgba(0, 0, 0, .87);
+  background-color: rgba(0, 0, 0, 0.87);
   height: 55px;
 }
 
@@ -80,6 +80,10 @@
   position: relative;
   top: 5px;
   left: 5px;
+}
+
+.report-sort-margin {
+  margin-left: 38px;
 }
 
 .report-preview {

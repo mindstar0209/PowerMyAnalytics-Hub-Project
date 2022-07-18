@@ -2,13 +2,13 @@ name: Website
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
     paths:
       - '.github/workflows/website.yml'
       - 'packages/shared/**'
       - 'packages/website/**'
   pull_request:
-    branches: [ master ]
+    branches: [master]
 
 jobs:
   website-dependencies:
@@ -31,11 +31,11 @@ jobs:
 
       - name: Build dependency libraries
         working-directory: packages/website
-        run: npm build:deps
+        run: npm run build:deps
 
       - name: Build code
         working-directory: packages/website
-        run: npm build:prod
+        run: npm run build:prod
 
       - name: Archive dist
         uses: actions/upload-artifact@v2
@@ -80,7 +80,6 @@ jobs:
   #        working-directory: packages/website
   #        run: npm test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
 
-
   website-lint:
     name: Code Style Analysis
     runs-on: ubuntu-latest
@@ -91,4 +90,4 @@ jobs:
 
       - name: Analyze code style
         working-directory: packages/website
-        run: npm lint
+        run: npm run lint

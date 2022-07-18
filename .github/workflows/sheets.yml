@@ -2,14 +2,14 @@ name: Sheets
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
     paths:
       - '.github/workflows/sheets.yml'
       - 'packages/shared/**'
       - 'packages/website/**'
       - 'packages/sheets/**'
   pull_request:
-    branches: [ master ]
+    branches: [master]
 
 jobs:
   sheets-dependencies:
@@ -28,7 +28,7 @@ jobs:
 
       - name: Build code
         working-directory: packages/sheets
-        run: npm build
+        run: npm run build
 
       - name: Archive dist
         uses: actions/upload-artifact@v2
@@ -36,43 +36,42 @@ jobs:
           name: build-dist
           path: packages/sheets/dist
 
-#  sheets-deploy:
-#    name: Deploy to Firebase
-#    if: github.event_name == 'pull_request'
-#    runs-on: ubuntu-latest
-#    needs: sheets-build
-#    steps:
-#      - uses: actions/checkout@v2
-#
-#      - name: Download built dist artifact
-#        uses: actions/download-artifact@v2
-#        with:
-#          name: build-dist
-#          path: packages/website/dist
-#
-#      - uses: FirebaseExtended/action-hosting-deploy@v0
-#        with:
-#          repoToken: '${{ secrets.GITHUB_TOKEN }}'
-#          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_POWER_MY_ANALYTICS }}'
-#          expires: 30d
-#          projectId: power-my-analytics
-#        env:
-#          FIREBASE_CLI_PREVIEWS: hostingchannels
+  #  sheets-deploy:
+  #    name: Deploy to Firebase
+  #    if: github.event_name == 'pull_request'
+  #    runs-on: ubuntu-latest
+  #    needs: sheets-build
+  #    steps:
+  #      - uses: actions/checkout@v2
+  #
+  #      - name: Download built dist artifact
+  #        uses: actions/download-artifact@v2
+  #        with:
+  #          name: build-dist
+  #          path: packages/website/dist
+  #
+  #      - uses: FirebaseExtended/action-hosting-deploy@v0
+  #        with:
+  #          repoToken: '${{ secrets.GITHUB_TOKEN }}'
+  #          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_POWER_MY_ANALYTICS }}'
+  #          expires: 30d
+  #          projectId: power-my-analytics
+  #        env:
+  #          FIREBASE_CLI_PREVIEWS: hostingchannels
 
-#  sheets-tests:
-#    name: Unit Tests
-#    runs-on: ubuntu-latest
-#    needs: sheets-build
-#    steps:
-#      - uses: actions/checkout@v2
-#
-#      - name: Install Dependencies
-#        run: npm install
-#
-#      - name: Run tests
-#        working-directory: packages/website
-#        run: npm test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
-
+  #  sheets-tests:
+  #    name: Unit Tests
+  #    runs-on: ubuntu-latest
+  #    needs: sheets-build
+  #    steps:
+  #      - uses: actions/checkout@v2
+  #
+  #      - name: Install Dependencies
+  #        run: npm install
+  #
+  #      - name: Run tests
+  #        working-directory: packages/website
+  #        run: npm test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
 
   sheets-lint:
     name: Code Style Analysis
@@ -84,4 +83,4 @@ jobs:
 
       - name: Analyze code style
         working-directory: packages/website
-        run: npm lint
+        run: npm run lint

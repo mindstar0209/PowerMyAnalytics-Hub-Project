@@ -2,13 +2,13 @@ name: Functions
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
     paths:
       - '.github/workflows/functions.yml'
       - 'packages/shared/**'
       - 'packages/functions/**'
   pull_request:
-    branches: [ master ]
+    branches: [master]
 
 jobs:
   functions-dependencies:
@@ -27,7 +27,7 @@ jobs:
 
       - name: Build code
         working-directory: packages/functions
-        run: npm build
+        run: npm run build
 
       - name: Archive lib
         uses: actions/upload-artifact@v2
@@ -54,7 +54,7 @@ jobs:
 
       - name: Run madge
         working-directory: packages/functions
-        run: npm test:circular
+        run: npm run test:circular
 
   functions-tests-static:
     name: Static Unit Tests
@@ -66,7 +66,7 @@ jobs:
 
       - name: Run static tests
         working-directory: packages/functions
-        run: npm test:others
+        run: npm run test:others
         env:
           GCLOUD_PROJECT: power-my-analytics
 
@@ -103,4 +103,4 @@ jobs:
 
       - name: Analyze code style
         working-directory: packages/functions
-        run: npm lint
+        run: npm run lint

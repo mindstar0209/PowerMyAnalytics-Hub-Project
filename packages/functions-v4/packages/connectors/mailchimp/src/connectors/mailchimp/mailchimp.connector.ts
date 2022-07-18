@@ -25,11 +25,6 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
   tasksIncludeQuery = false;
   tasksManagementParallelCounter = 10;
 
-  constructor() {
-    super();
-    this.init();
-  }
-
   reports = [
     new MailchimpCampaignsReport(),
     new MailchimpListsReport(),
@@ -46,4 +41,9 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
     deploymentId: 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI',
     templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920',
   };
+
+  constructor() {
+    super();
+    this.init();
+  }
 }

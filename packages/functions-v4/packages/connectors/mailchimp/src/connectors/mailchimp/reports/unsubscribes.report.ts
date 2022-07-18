@@ -35,7 +35,7 @@ export class MailchimpUnsubscribesReport extends LifetimeConnectorReport<
   }
 
   queries(account: MailchimpAccount) {
-    if (['admin', 'owner'].indexOf(account.metadata.role) === -1) {
+    if (!['admin', 'owner'].includes(account.metadata.role)) {
       throw new httpErrors.BadRequest('Only "admin" or "owner" mailchimp accounts can view unsubscribes.');
     }
 

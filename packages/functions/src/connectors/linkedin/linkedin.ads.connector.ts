@@ -17,8 +17,6 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';
 import {accountsService, sql} from '../../services';
 
-const util = require('util');
-
 export type LinkedInAdsType =
   'company'
   | 'account'
@@ -327,7 +325,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     const creatives = await this.provider.requestSync('/v2/adCreativesV2', token, 'creatives', {
       q: 'search',
-      count: 1000,
+      count: 100, // must be 100 because of #2923 that errored when asking for 1000, and also campaign should have maximum 100 creatives anyway
       ...searchParams,
       projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.TextAdCreativeVariables(*,vectorImage~:playableStreams),com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*),com.linkedin.ads.SponsoredUpdateCreativeVariables(*),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*)))))))'
     });
@@ -1046,16 +1044,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 }
 
                 break;
-              case 'UNSUPPORTED': // weird. unsupported but with status active.
-              case 'SPONSORED_UPDATE_EVENT':
-                break; // no data in the creative
-              case 'SPONSORED_UPDATE_NATIVE_DOCUMENT':
-                // TODO handle this type of ads
-                break;
-              default:
-                // 9 types of ads
-                console.log(util.inspect(c, {showHidden: false, depth: null}));
-                throw new Error('Need to investigate new type of ads: ' + c.type);
             }
 
             return {

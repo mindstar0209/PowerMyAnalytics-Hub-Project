@@ -199,7 +199,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           const order_id = order.id;
           return order.line_items.map((line_item: any) => {
             const itemData: any = pick(line_item, [
-              'product_id', 'variation_id', 'quantity', 'subtotal_tax', 'sku', 'price'
+              'product_id', 'variation_id', 'quantity', 'subtotal_tax', 'sku', 'price', 'subtotal'
             ]);
 
             itemData.date = date;
@@ -210,9 +210,6 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
             itemData.line_item_total = line_item.total;
             itemData.line_item_total_tax = line_item.total_tax;
-
-            // TODO use replaceALL when Bri will remove this function from email.service.ts
-            itemData.subtotal = line_item.subtotal.indexOf(',') !== -1 ? line_item.subtotal.split(',').join('') : line_item.subtotal;
 
             return itemData;
           });

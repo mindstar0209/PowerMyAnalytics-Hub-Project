@@ -285,7 +285,11 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         console.log('Table insert data from file success:', filename, job.id);
       } catch (e) {
         console.error(e);
-        errors.push('Table insert error: ' + e.message);
+        let error = 'Table insert error: ' + e.message;
+        if (error.indexOf('bigquery.jobs.create') !== -1) {
+          error = error + ' | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/how-to-export-to-bigquery-or-ftp#Grant_Required_Roles_and_Permissions';
+        }
+        errors.push(error);
       }
     }
 

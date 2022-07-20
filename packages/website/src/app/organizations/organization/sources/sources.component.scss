@@ -53,6 +53,13 @@ td.mat-column-connections {
   text-overflow: ellipsis;
 }
 
+.timezone-not-editable {
+  width: 200px;
+  padding-right: 16px;
+  font-size: 12px;
+  white-space: normal;
+}
+
 td.mat-column-actions {
   width: 120px;
   white-space: nowrap;

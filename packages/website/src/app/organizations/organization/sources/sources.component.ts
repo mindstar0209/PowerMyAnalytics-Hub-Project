@@ -500,6 +500,22 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     return of(e);
   }
 
+  canEditTimezone(account: any): boolean {
+    const isFacebook = account.provider === 'facebook';
+    const isPinterest = account.provider === 'pinterest';
+    return !(isFacebook || isPinterest);
+  }
+
+  getTimezoneNotes(account: any): string {
+    if (account.provider === 'facebook') {
+      return '* Fixed at midnight Pacific time';
+    }
+
+    if (account.provider === 'pinterest') {
+      return '* Fixed at midnight UTC';
+    }
+  }
+
   editTimezone(account: any) {
     this.timezoneEditAccountId = account.id;
     this.timezoneSelected = account.data.timezone || this.timezoneDefault;

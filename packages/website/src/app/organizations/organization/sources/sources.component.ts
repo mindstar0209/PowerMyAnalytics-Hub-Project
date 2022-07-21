@@ -506,13 +506,31 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     return !(isFacebook || isPinterest);
   }
 
+  isTimezoneNote(account: OrganizationModelConnectionUsage): boolean {
+    if (account.provider === 'pinterest' || account.provider === 'facebook') {
+      return true;
+    }
+
+    if (account.connectors.indexOf('google_youtube') !== -1) {
+      return true;
+    }
+
+    return false;
+  }
+
   getTimezoneNotes(account: any): string {
+    // Some providers have a fixed timezone
+    if (account.provider === 'pinterest') {
+      return '* Fixed at midnight UTC';
+    }
+
     if (account.provider === 'facebook') {
       return '* Fixed at midnight Pacific time';
     }
 
-    if (account.provider === 'pinterest') {
-      return '* Fixed at midnight UTC';
+    // Some connectors have a fixed timezeone
+    if (account.connectors.indexOf('google_youtube') !== -1) {
+      return '* YouTube: midnight Pacific time';
     }
   }
 

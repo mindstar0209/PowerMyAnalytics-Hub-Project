@@ -734,6 +734,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               adData.ad_name = datum.adGroupAd.ad.name;
               break;
 
+            case 'VIDEO_RESPONSIVE_AD':
+              adData.ad_name = datum.adGroupAd.ad.name;
+              break;
+
             default:
             // const util = require('util');
             // console.log(util.inspect(datum, {showHidden: false, depth: null}));

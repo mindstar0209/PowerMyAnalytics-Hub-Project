@@ -9,7 +9,7 @@
   "dependencies": {
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
-    "@pma/shared": "file:../../../shared",
+    "@pma/shared": "file:../../shared",
     "mailchimp-api-v3": "^1.15.0",
     "node-fetch": "^2.6.7"
   },

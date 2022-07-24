@@ -164,7 +164,8 @@
         <ng-container matColumnDef="timezone">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.timezone') }}</th>
           <td *matCellDef="let account" mat-cell>
-            <div class="timezone">
+            <!-- Timezone is editable -->
+            <div *ngIf="canEditTimezone(account)" class="timezone">
               <ng-container *ngIf="timezoneEditAccountId != account.id">
                 <div class="flex-row-start-nowrap flex-row-align-center">
                   <button mat-icon-button *ngIf="!isUsageHistoric && timezoneEditAccountId == ''" (click)="editTimezone(account)"
@@ -191,6 +192,11 @@
                   </mat-select>
                 </mat-form-field>
               </div>
+            </div>
+
+            <!-- Timezone note -->
+            <div *ngIf="isTimezoneNote(account)" class="timezone-note">
+              {{ getTimezoneNotes(account) }}
             </div>
           </td>
         </ng-container>

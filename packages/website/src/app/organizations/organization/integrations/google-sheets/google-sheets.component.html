@@ -6,7 +6,7 @@
     <div *ngIf="sheetsData$ | async as sheetsData">
       <!-- Loading -->
       <ng-container *ngIf="!sheetsData.isInitialized">
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
       </ng-container>
 
       <ng-container *ngIf="sheetsData.isInitialized">
@@ -18,7 +18,7 @@
         <!-- Filter -->
         <div class="flex-row-between flex-row-align-center list-header">
           <div class="flex-row-start flex-row-align-center">
-            <span class="list-title color-info">{{ t('reportList') }}</span>
+            <span class="list-title">{{ t('reportList') }}</span>
           </div>
 
           <div class="flex-row-start flex-row-align-center filter-input-font">
@@ -57,7 +57,7 @@
         <app-sheets-table *ngIf="sheetsFiltered.length > 0" [sheets]="sheetsFiltered"
                           platform="sheets"></app-sheets-table>
 
-        <div *ngIf="sheetsFiltered.length == 0" class="list-empty color-nav">
+        <div *ngIf="sheetsFiltered.length == 0" class="list-empty">
           {{ t('noReportsFound') }}
         </div>
       </ng-container>

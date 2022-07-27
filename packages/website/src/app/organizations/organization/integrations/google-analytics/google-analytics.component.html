@@ -1,6 +1,5 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.google-analytics'">
-  <app-page-title [title]="t('title')" [info]="t('descriptionPostLogin')"
-                  [iconImage]="'google-analytics.png'"></app-page-title>
+  <app-page-title [title]="t('title')" [info]="t('descriptionPostLogin')" [iconImage]="'google-analytics.png'"></app-page-title>
   <app-page-header [page]="'googleAnalytics'"></app-page-header>
 
   <div *ngIf="googleAnalytics$ | async as analytics" class="container-vertical">
@@ -15,7 +14,7 @@
       <!-- Filter imports, add new import -->
       <div *ngIf="analytics.accounts.length > 0" class="flex-row-between flex-row-align-center list-header">
         <div class="flex-row-start flex-row-align-center">
-          <span class="list-title color-info">{{ t('importList') }}</span>
+          <span class="list-title">{{ t('importList') }}</span>
         </div>
         <div class="flex-row-start flex-row-align-center filter-input-font">
           <!-- Filter import -->
@@ -41,13 +40,13 @@
     </ng-container>
 
     <ng-container *ngIf="!analytics.isImportsInitialized || !analytics.isAccountsInitialized">
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
     </ng-container>
 
     <ng-container *ngIf="analytics.isImportsInitialized">
       <app-imports-table *ngIf="importsFiltered.length > 0" [imports]="importsFiltered"></app-imports-table>
 
-      <div *ngIf="importsFiltered.length == 0" class="list-empty color-nav">
+      <div *ngIf="analytics.accounts.length > 0 && importsFiltered.length == 0" class="list-empty">
         {{ t('noImportsFound') }}
       </div>
     </ng-container>

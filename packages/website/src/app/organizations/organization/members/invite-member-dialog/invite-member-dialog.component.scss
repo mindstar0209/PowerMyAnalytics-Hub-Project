@@ -1,3 +1,5 @@
+@import "variables";
+
 form {
   > * {
     display: block;
@@ -13,34 +15,30 @@ form {
   min-width: 500px;
   min-height: 250px;
   padding: 0;
-  border-radius: 0px;
 }
 
 .diaglog-header {
   height: 48px;
   padding: 0px 16px;
-  background-color: lightblue;
+  background-color: gray;
 }
 
 .dailog-title {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 500;
 }
 
 .dialog-body {
   margin: 16px;
 }
 
-.note-margin {
-  margin-bottom: 24px;
-}
-
 .submit-margin {
   margin-top: 24px;
 }
 
-
+/*
 input.input-email:-webkit-autofill,
 input.input-email:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0 30px white inset !important;
 }
+*/

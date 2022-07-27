@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {SignInWithGoogle, SignOut} from '@store/auth/auth.actions';
 import {AuthStateModel} from '@store/auth/auth.state';
@@ -28,6 +28,8 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
+
+  @Input() screenSize: string;
 
   isHubnavOpen = false;
   isAdmin = false;

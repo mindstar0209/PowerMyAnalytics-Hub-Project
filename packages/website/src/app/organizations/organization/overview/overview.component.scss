@@ -1,41 +1,36 @@
 @import "variables";
 
 #getting-started {
-  background-color: white;
   margin: 0 32px;
-  padding: 24px;
 }
 
 /* Steps */
 
 #progress {
   font-size: 32px;
+  font-weight: 500;
   margin-bottom: 6px;
+  font-family: 'Eina03', Roboto sans-serif;
 }
 
 .progress-bar {
   margin-bottom: 32px;
 }
 
-::ng-deep .mat-progress-bar.mat-accent .mat-progress-bar-buffer {
-  background-color: lightgray;
-}
-
-::ng-deep .mat-progress-bar.mat-accent .mat-progress-bar-fill::after {
-  background-color: $color-blue;
+#steps {
+  max-width: 800px;
 }
 
 .step {
-  background-color: #f5f8f9;
-  border-radius: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
   padding: 16px;
 }
 
 .step-title {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 500;
   margin-left: 16px;
+  font-family: 'Eina03', Roboto, sans-serif;
 }
 
 .step-desc-short {
@@ -57,7 +52,7 @@
 }
 
 a {
-  color: $color-blue;
+  color: $color-accent;
   cursor: pointer;
 }
 
@@ -74,16 +69,13 @@ a {
 
 .widget {
   min-width: 300px;
-  border-radius: 6px;
   flex-grow: 1;
   margin: 24px;
-  padding: 12px;
-  background-color: white;
   box-shadow: 3px 3px 6px lightgray;
 }
 
 .widget-content {
-  height: 112px;
+  height: 124px;
 }
 
 .widget-content-billing {
@@ -95,24 +87,17 @@ a {
   min-width: 550px;
 }
 
-.widget-blue {
-  background-color: $color-blue-nav-active !important;
-}
-
-.widget-highlight {
-  background-color: #fff6ed;
-}
-
 .widget-title {
   font-size: 22px;
   font-weight: 500;
   margin-bottom: 12px;
+  font-family: 'Eina03', Roboto, sans-serif;
 }
 
 .widget-title-lg {
   font-size: 28px;
   font-weight: 500;
-  margin-bottom: 12px;
+  font-family: 'Eina03', Roboto, sans-serif;
 }
 
 .widget-message {
@@ -155,13 +140,12 @@ a {
 .connector-logo {
   display: block;
   height: 48px;
-  background-color: white;
-  border: 3px solid white;
+  margin-right: 6px;
 }
 
 .connectors-over {
   font-size: 32px;
-  font-weight: 200;
+  font-weight: 300;
   margin-left: 32px;
 }
 
@@ -184,4 +168,16 @@ a {
 .outage-type {
   margin-left: 42px;
   margin-bottom: 8px;
+}
+
+/* Widget support */
+
+.support-icon {
+  font-size: 48px;
+  width: 48px
+}
+
+.support-message {
+  position: relative;
+  top: 12px;
 }

@@ -8,7 +8,7 @@
     <!-- Content with link -->
     <div *ngIf="content && url">
       <span>{{ contentBeforeLink }}</span>
-      <a href="{{url}}" target="_blank">{{ urlLabel }}</a>
+      <a href="{{url}}" class="hyperlink" target="_blank">{{ urlLabel }}</a>
       <span>{{ contentAfterLink }}</span>
     </div>
 
@@ -37,7 +37,7 @@
 
   <mat-dialog-actions class="align-end">
     <ng-container>
-      <button (click)="close()" mat-stroked-button>{{ t('actions.ok') }}</button>
+      <button mat-stroked-button (click)="close()">{{ t('actions.ok') }}</button>
     </ng-container>
   </mat-dialog-actions>
 </div>

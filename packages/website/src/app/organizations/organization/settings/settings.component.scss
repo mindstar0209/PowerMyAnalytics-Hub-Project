@@ -14,21 +14,21 @@
 }
 
 .setting-label {
-  font-size: 14px;
-  width: 150px;
+  font-size: 16px;
+  width: 170px;
   margin-right: 16px;
   margin-top: 10px;
 }
 
 .setting-value {
-  color: black;
-  font-size: 14px;
-  font-weight: bold;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .setting-value-status {
   font-size: 16px;
   font-weight: bold;
+  color: $color-primary;
 }
 
 ::ng-deep mat-form-field#org-title {
@@ -46,18 +46,28 @@ button {
   margin-left: 10px;
 }
 
+/* Hub defaults */
+
+.default-title {
+  width: 120px;
+  font-size: 16px;
+}
+
+.default-item {
+  margin-bottom: 8px;
+}
+
 /* Other settings */
 
 .setting-group {
-  background-color: white;
-  border-radius: 6px;
-  padding: 16px;
   margin-bottom: 24px;
 }
 
 .setting-title {
   font-size: 24px;
+  font-weight: 500;
   margin-bottom: 12px;
+  font-family: 'Eina03', Roboto, sans-serif;
 }
 
 .setting-group-subtitle {
@@ -105,16 +115,4 @@ button {
 
 .slide-toggle {
   margin-right: 16px;
-}
-
-::ng-deep .mat-slide-toggle-thumb {
-  background-color: $color-gray-light !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
-  background-color: $color-blue !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
-  background-color: $color-orange-light !important;
 }

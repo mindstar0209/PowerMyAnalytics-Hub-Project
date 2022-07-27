@@ -133,29 +133,15 @@ td.mat-column-join {
 }
 
 .color-dimension {
-  color: mat-color($mat-blue-gray, 500);
+  color: #40C985; //$color-accent;
 }
 
 .color-metric {
-  color: mat-color($app-primary, 500);
+  color: #3385FF; //$color-primary;
 }
 
 .color-dimmed {
   background-color: #efefef;
-}
-
-/* Edit toggle */
-
-::ng-deep .mat-slide-toggle-thumb {
-  background-color: $color-gray-light !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
-  background-color: $color-blue !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
-  background-color: $color-orange-light !important;
 }
 
 /* Faker */

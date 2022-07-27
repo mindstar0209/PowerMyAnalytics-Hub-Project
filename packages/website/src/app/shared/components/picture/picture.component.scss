@@ -5,7 +5,7 @@ picture {
 }
 
 picture.loading {
-  background-color: mat-color($mat-blue-gray, 50);
+  background-color: mat-color($app-accent-pma, 50);
   opacity: 0;
 }
 
@@ -15,4 +15,9 @@ img {
 
 mat-spinner {
   margin: auto;
+}
+
+.isBorder {
+  border: 1px solid lightgray;
+  border-radius: 8px;
 }

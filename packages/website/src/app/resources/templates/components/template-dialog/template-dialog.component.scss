@@ -19,12 +19,12 @@
 .diaglog-header {
   height: 48px;
   padding: 0px 16px;
-  background-color: #e0f1f9;
+  background-color: gray;
 }
 
 .dailog-title {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 500;
 }
 
 .dialog-body {
@@ -53,8 +53,7 @@
   margin-bottom: 16px;
 }
 
-/* Background color for each platform */
-
+/* Background color for each platform 
 .dataStudio {
   background-color: #e0f1f9;
 }
@@ -62,6 +61,7 @@
 .sheets {
   background-color: #e8f3ee;
 }
+*/
 
 /* Title */
 
@@ -80,7 +80,7 @@
 
 .title-label {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 500;
 }
 
 /* Description */
@@ -113,6 +113,7 @@
   position: relative;
   height: 24px;
   padding: 8px;
+  border: 1px solid lightgray;
   border-radius: 100%;
   background-color: white;
 }

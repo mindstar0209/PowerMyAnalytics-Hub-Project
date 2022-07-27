@@ -18,7 +18,6 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatSortModule} from '@angular/material/sort';
-import {GetStartedComponent} from './components/get-started/get-started.component';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {ServiceWorkerModule} from '@angular/service-worker';
 import {environment} from '../environments/environment';
@@ -36,7 +35,6 @@ import {MatListModule} from '@angular/material/list';
     NotificationsComponent,
     BannerComponent,
     LogsDialogComponent,
-    GetStartedComponent,
     NavSideComponent
   ],
   imports: [

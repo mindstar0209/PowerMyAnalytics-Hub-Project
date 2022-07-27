@@ -1,5 +1,6 @@
 <ng-container *transloco="let t; read: 'resources.schema'">
   <app-page-title [title]="t('title')" [icon]="'schema'"></app-page-title>
+  <app-page-header [page]="'schema'"></app-page-header>
 
   <div class="container-vertical">
     <!-- List header -->
@@ -97,7 +98,7 @@
 
         <!-- Editing mode toggle -->
         <ng-container *ngIf="isAdmin">
-          <strong>{{t('editToggle')}}:&nbsp;&nbsp;</strong>
+          <span>{{t('editToggle')}}:&nbsp;&nbsp;</span>
           <mat-slide-toggle [(ngModel)]="isEditing" (change)="changeIsEditing()"></mat-slide-toggle>
         </ng-container>
       </div>
@@ -150,7 +151,7 @@
     <!-- Loading -->
     <div *ngIf="isLoadingSchema">
       <br/>
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
     </div>
 
     <!-- Schema table -->
@@ -171,7 +172,7 @@
             <ng-container *ngIf="!isEditing">
               <strong>{{imp.label}}</strong>
               &nbsp;
-              <mat-icon fontSet="material-icons-outlined" *ngIf="imp.live" class="color-metric"
+              <mat-icon fontSet="material-icons-outlined" *ngIf="imp.live" class="color-yellow"
                         [matTooltip]="t('columns.fieldLive')" [matTooltipClass]="'explanation-tooltip'">bolt
               </mat-icon>
             </ng-container>
@@ -251,7 +252,7 @@
           <td *matCellDef="let imp" mat-cell class="field-padding">
             <div *ngIf="fakerFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
               <button mat-icon-button (click)="fakerEdit(imp)">
-                <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
+                <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
               </button>
 
               <span *ngIf="!imp.faker">Default</span>
@@ -279,7 +280,7 @@
                 </mat-form-field>
 
                 <button mat-icon-button (click)="fakerExample()" class="faker-test">
-                  <mat-icon fontSet="material-icons-outlined" class="color-blue">quiz</mat-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="color-accent">quiz</mat-icon>
                 </button>
               </div>
 
@@ -293,7 +294,7 @@
 
               <!-- Faker form save/cancel -->
               <div class="flex-row-between flex-row-align-center">
-                <button mat-stroked-button class="button-warn button-large" (click)="fakerCancel()">
+                <button mat-flat-button class="button-warn button-large" (click)="fakerCancel()">
                   {{ t('columns.faker.fakerCancel') }}
                 </button>
 

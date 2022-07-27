@@ -11,15 +11,9 @@ table[mat-table] {
 }
 
 #table-columns {
-  background-color: white;
-
   th.mat-header-cell {
-    color: rgb(0, 0, 0, .5);
     font-size: 14px;
     font-weight: 500;
   }
 }
 
-tr:hover {
-  background: whitesmoke;
-}

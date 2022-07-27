@@ -1,18 +1,18 @@
 <ng-container *transloco="let t; read: 'organizations.organization.members.dialogs.invite'">
   <!-- Title -->
   <div class="diaglog-header flex-row-between flex-row-align-center">
-    <span class="dailog-title color-nav">{{ t('form.submit') }}</span>
-    <mat-icon fontSet="material-icons-outlined" (click)="close()">close</mat-icon>
+    <span class="dailog-title">{{ t('form.submit') }}</span>
+    <mat-icon fontSet="material-icons-outlined" class="button-dialog-close" (click)="close()">close</mat-icon>
   </div>
 
   <div class="dialog-body">
     <div class="flex-row-start flex-row-align-center note-margin">
-      <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+      <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>
       <span>{{t('googleAccountNote')}}</span>
     </div>
 
     <div [hidden]="!isLoading">
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
     </div>
 
     <form id="form" (ngSubmit)="submit()" [formGroup]="form" [hidden]="isLoading">

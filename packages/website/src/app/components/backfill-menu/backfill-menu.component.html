@@ -24,7 +24,7 @@
         <mat-datepicker #to disabled="false"></mat-datepicker>
       </mat-form-field>
 
-      <button (click)="backfillForm($event)" [disabled]="!form.valid" mat-raised-button>{{t('custom.submit')}}</button>
+      <button mat-flat-button (click)="backfillForm($event)" [disabled]="!form.valid">{{t('custom.submit')}}</button>
     </form>
   </mat-menu>
 </ng-container>

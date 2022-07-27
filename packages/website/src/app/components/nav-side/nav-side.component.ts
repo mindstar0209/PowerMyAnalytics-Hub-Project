@@ -21,6 +21,7 @@ export class NavSideComponent implements OnInit {
 
   organizationId: string;
   isAdmin = false;
+  isPlanEnterprise = false;
   menuGroups: NavItemGroup[] = [];
 
   socials: Array<{ icon: string, href: string }> = [
@@ -38,6 +39,7 @@ export class NavSideComponent implements OnInit {
       filter<OrganizationModel>(Boolean),
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
+        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
       })
     ).subscribe();
 

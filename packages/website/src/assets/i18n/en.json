@@ -347,6 +347,7 @@
   "organizations.organization.accountDetail.actions.unBlockConfirm": "Are you sure you want to unblock the connection?",
   "organizations.organization.accountDetail.backfillSingle": "Backfill",
   "organizations.organization.accountDetail.backfillAll": "Backfill all connections used",
+  "organizations.organization.accountDetail.backfillReportTypes": "Filter Backfill Report Types",
 
   "organizations.organization.settings.title": "Settings",
   "organizations.organization.settings.organizationName": "Hub Name",

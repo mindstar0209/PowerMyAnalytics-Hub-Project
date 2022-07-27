@@ -11,6 +11,7 @@ app.use(cors({origin: true}));
 
 // build multiple CRUD interfaces:
 app.get('/', ConnectorsController.list);
+app.get('/report-types', ConnectorsController.getReportTypes);
 app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:

@@ -26,7 +26,10 @@
       </ng-container>
       <ng-container matColumnDef="finishDate">
         <th *matHeaderCellDef mat-header-cell>{{ t('finishDate') }}</th>
-        <td *matCellDef="let datum" mat-cell>{{ datum.finishDate | date: 'medium' }}</td>
+        <td *matCellDef="let datum" mat-cell>
+          <!-- {{ datum.finishDate | date: 'medium' }} -->
+          {{ datum.finishDate | date: 'medium' : datum.accountTimezoneAbbreviation}}  ({{ accountTimezone }})
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="status">

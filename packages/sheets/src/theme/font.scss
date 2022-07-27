@@ -1,5 +1,6 @@
 
 // Primary, for page and section headlines
+/*
 @font-face {
   font-family: 'Eina03';
   src: url('../assets/fonts/eina/Eina 03 Regular.otf') format("opentype");
@@ -10,8 +11,10 @@
   src: url('../assets/fonts/eina/Eina 03 Bold.otf') format("opentype");
   font-weight: bold;
 }
+*/
 
 // Secondary, for body elements, paragraphs, tables
+/*
 @font-face {
   font-family: 'Poppins';
   src: url('../assets/fonts/poppins/Poppins-Regular.ttf') format("truetype");
@@ -22,6 +25,7 @@
   src: url('../assets/fonts/poppins/Poppins-Bold.ttf') format("truetype");
   font-weight: bold;
 }
+*/
 
 // Use secondary font by default
 $pma-typography: mat-typography-config(

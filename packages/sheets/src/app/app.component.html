@@ -139,7 +139,7 @@
 </div>
 
 <!-- App state header (when NOT showing the list of reports) -->
-<div *ngIf="appState != appStateValue.None && appState != appStateValue.ReportSummary" class="layout_flex_row layout_flex_align_items_center report-header-container font-primary">
+<div *ngIf="appState != appStateValue.None && appState != appStateValue.ReportSummary" class="layout_flex_row layout_flex_align_items_center report-header-container">
 
   <div class="report-header layout_flex_row_start layout_flex_align_items_center">
     <div class="layout_spacer"></div>
@@ -223,7 +223,7 @@
   <div class="report-list-header layout_flex_row layout_flex_align_items_center">
     <div class="layout_flex_row_start layout_flex_align_items_center">
       <div class="layout_spacer"></div>
-      <span class="font-16 font-bold font-primary">Reports:</span>
+      <span class="font-16 font-bold">Reports:</span>
     </div>
 
     <!-- Report list commands, only available when user organizations are loaded -->
@@ -354,7 +354,7 @@
 <!-- Report summary -->
 <ng-container *ngIf="appState === appStateValue.ReportSummary && reportPreview">
   <div class="pane pane-header layout_flex_row layout_flex_align_items_center">
-    <span class="font-primary font-16 font-bold">Report Summary:</span>
+    <span class="font-16 font-bold">Report Summary:</span>
     <mat-icon (click)="previewReportClose()" class="cursor-pointer">close</mat-icon>
   </div>
   <app-preview [report]="reportPreview" [platform]="platform"></app-preview>
@@ -383,7 +383,7 @@
       (opened)="panelOpened(panel.id)">
 
       <mat-expansion-panel-header>
-        <mat-panel-title class="font-primary">{{panel.title}}</mat-panel-title>
+        <mat-panel-title>{{panel.title}}</mat-panel-title>
         <mat-panel-description>{{subTitles[panel.id]}}</mat-panel-description>
       </mat-expansion-panel-header>
 

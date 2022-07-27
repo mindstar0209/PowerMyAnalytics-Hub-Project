@@ -5,6 +5,7 @@ import {OrganizationDocumentBilling} from '../../../../shared/types/organization
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {AuthorizationError, EntityNotFoundError, MissingParamError, ServerError, SubscriptionExpiredError} from '../../utils/errors/errors';
 import {organizationsService} from '../../services';
+import {DocumentReference} from '@google-cloud/firestore';
 
 /**
  * Organization middleware when passing organization ID
@@ -22,6 +23,12 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   }
 
   console.log('organizationId', organizationId);
+
+  // Check user organizationId matches the request organizationId
+  const userOrganizations = req.userSnapshot.get('organizations').map((ref: DocumentReference)  => ref.id);
+  if (!userOrganizations.includes(organizationId)) {
+    throw new AuthorizationError('User does not belong to the organization');
+  }
 
   const snapshot = await organizationsService.organizationRef(organizationId).get();
 

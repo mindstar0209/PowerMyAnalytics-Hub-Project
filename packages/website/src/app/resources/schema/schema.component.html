@@ -10,13 +10,15 @@
       <div class="flex-row-start flex-row-align-center">
         <!-- Connector logo -->
         <ng-container *ngIf="connectors$ | async as connectors">
-          <app-picture class="list-header-element connector-logo"
-                       [alt]="connectors.entities[connector.value]?.title"
-                       [formats]="['png']"
-                       [matTooltip]="connectors.entities[connector.value]?.title"
-                       [matTooltipClass]="'explanation-tooltip'"
-                       [srcset]="connectors.entities[connector.value]?.logoPath"
-                       [encapsulate]="'height'"></app-picture>
+          <div class="logo-wrapper">
+            <app-picture class="list-header-element connector-logo"
+                        [alt]="connectors.entities[connector.value]?.title"
+                        [formats]="['png']"
+                        [matTooltip]="connectors.entities[connector.value]?.title"
+                        [matTooltipClass]="'explanation-tooltip'"
+                        [srcset]="connectors.entities[connector.value]?.logoPath"
+                        [encapsulate]="'height'"></app-picture>
+          </div>
         </ng-container>
 
         <!-- Connector select -->
@@ -170,14 +172,14 @@
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.field') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
             <ng-container *ngIf="!isEditing">
-              <strong>{{imp.label}}</strong>
+              <strong [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip-no-break'">{{imp.label}}</strong>
               &nbsp;
               <mat-icon fontSet="material-icons-outlined" *ngIf="imp.live" class="color-yellow"
                         [matTooltip]="t('columns.fieldLive')" [matTooltipClass]="'explanation-tooltip'">bolt
               </mat-icon>
             </ng-container>
 
-            <mat-form-field *ngIf="isEditing" [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip-no-break'">
+            <mat-form-field *ngIf="isEditing" class="edit-text" [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip-no-break'">
               <input (change)="change(imp, 'label', $event.target['value'])" [value]="imp.label" matInput/>
             </mat-form-field>
           </td>
@@ -198,8 +200,8 @@
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.description') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
             <ng-container *ngIf="!isEditing">{{imp.description}}</ng-container>
-            <mat-form-field *ngIf="isEditing" [matTooltip]="imp.description" [matTooltipClass]="'explanation-tooltip'">
-              <input (change)="change(imp, 'description', $event.target['value'])" [value]="imp.description" matInput/>
+            <mat-form-field *ngIf="isEditing" class="edit-text" [matTooltip]="imp.description" [matTooltipClass]="'explanation-tooltip'">
+              <textarea matInput (change)="change(imp, 'description', $event.target['value'])" [value]="imp.description" rows="2" cols="50"></textarea>
             </mat-form-field>
           </td>
         </ng-container>

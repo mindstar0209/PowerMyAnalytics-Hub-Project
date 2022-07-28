@@ -85,10 +85,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   // Table
   isLoadingSchema = true;
   displayedColumns: string[];
-  displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join'];
-  displayedColumnsStandardWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join'];
-  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
-  displayedColumnsEditingWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
+  displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'description', 'fieldType', 'type', 'tables', 'join'];
+  displayedColumnsStandardWithCompetitor: string[] = ['fieldSelect', 'label', 'description', 'fieldType', 'competitor', 'type', 'tables', 'join'];
+  displayedColumnsEditing: string[] = ['label', 'description', 'fieldType', 'type', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
+  displayedColumnsEditingWithCompetitor: string[] = ['label', 'description', 'fieldType', 'competitor', 'type', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
   dataSource: MatTableDataSource<ExtendedSchemaItem>;
   data: ExtendedSchemaItem[] = [];
 

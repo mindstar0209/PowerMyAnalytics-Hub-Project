@@ -25,13 +25,14 @@ export class ConnectorsController {
   }
 
   /**
-   * List a connector's report types
+   * List a connector's report types, excluding those not applicable for manual backfill
    */
   static async getReportTypes(req: Request, res: Response) {
     if (req.query.connector) {
       const connector = ConnectorsList.find(c => c.type === req.query.connector);
       if (connector) {
-        return res.json(connector.reportTypes);
+        const reportTypesBackill = connector.reportTypes.filter(t => !connector.manualBackfillIgnoreTypes.has(t));
+        return res.json(reportTypesBackill);
       }
     }
     return res.json([]);

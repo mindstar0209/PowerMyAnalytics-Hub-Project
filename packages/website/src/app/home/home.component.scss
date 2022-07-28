@@ -7,20 +7,36 @@
 }
 
 .home-login {
+  width: 90%;
+  max-width: 700px;
   background-color: white;
   margin-top: 100px;
-  padding: 24px;
+  padding: 32px;
+  border-radius: 8px;
+  background-image: url('../../assets/images/logo-gray.svg');
+  background-position: -200% 50%;
+  background-repeat: no-repeat;
 }
+
+@media (max-width: 600px) {
+  .home-login {
+    background-position: 90% 100%;
+  }
+}  
 
 .home-logo {
-  width: 75%;
-}
-
-.home-left {
-  max-width: 400px;
+  width: 100%;
+  max-width: 300px;
+  margin-bottom: 32px;
 }
 
 .home-section {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+.home-section-sm {
   margin-bottom: 16px;
 }
 
@@ -35,33 +51,31 @@
 .home-message {
   font-size: 42px;
   font-weight: 500;
-  white-space: nowrap;
 }
 
 .home-message-additional {
   font-size: 36px;
   font-weight: 400;
-  white-space: nowrap;
 }
 
 .home-bullet {
   font-size: 16px;
-  margin-left: 16px;
+  margin-left: 12px;
 }
 
-/* Centered area */
-
-.centered {
-  margin: 0 32px;
-  text-align: center;
+.home-policy-accept {
+  white-space: nowrap;
 }
 
-.policy {
-  font-size: 14px;
+.home-fineprint {
+  font-size: 11px;
+  font-weight: 300;
 }
 
-.policy-link {
-  color: $color-blue;
-  font-weight: 500;
-  text-decoration: none;
+hr {
+  border-top: 1px solid lightgray;
+  width: 100px;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
 }

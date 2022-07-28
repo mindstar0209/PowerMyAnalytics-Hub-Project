@@ -6,7 +6,7 @@
     <!-- Organization lookup -->
     <div class="flex-row-between flex-row-align-center list-header">
       <div class="flex-row-start flex-row-align-center">
-        <span class="list-title color-info">{{ t('titleLookup') }}</span>
+        <span class="list-title">{{ t('titleLookup') }}</span>
       </div>
 
       <div class="flex-row-start flex-row-align-center filter-input-font">
@@ -30,10 +30,10 @@
 
     <!-- Loading lookup data -->
     <br/>
-    <mat-progress-bar *ngIf="isEntitiesLoading" mode="indeterminate"></mat-progress-bar>
+    <mat-progress-bar *ngIf="isEntitiesLoading" mode="indeterminate" color="accent"></mat-progress-bar>
 
     <!-- Organizations in lookup -->
-    <div *ngIf="isEntitiesLoaded && search == ''" class="lookup-results color-blue-nav">
+    <div *ngIf="isEntitiesLoaded && search == ''" class="lookup-results">
       {{ entities.length }} {{ t('lookupCount') }}
     </div>
 

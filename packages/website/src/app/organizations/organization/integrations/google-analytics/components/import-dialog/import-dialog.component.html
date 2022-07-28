@@ -1,4 +1,4 @@
-<button (click)="close()" class="close-dialog" mat-icon-button>
+<button mat-icon-button (click)="close()" class="close-dialog">
   <mat-icon fontSet="material-icons-outlined">close</mat-icon>
 </button>
 
@@ -23,7 +23,7 @@
               </mat-error>
             </mat-form-field>
 
-            <button (click)="addGoogleAccount()" mat-raised-button>Add Another Google Account</button>
+            <button mat-flat-button (click)="addGoogleAccount()">Add Another Google Account</button>
           </mat-step>
 
           <mat-step [errorMessage]="t('stepError')" [label]="t('form.gaAccount')" [stepControl]="form.get('ga')"
@@ -75,8 +75,10 @@
               <!-- <mat-error *ngIf="form.get('ga.dataSourceId').errors?.required">-->
               <!--   {{ 'forms.errors.required' | transloco }}-->
               <!-- </mat-error>-->
+
               <a href="{{ urlSupportDataImport }}"
                  id="data-source-help"
+                 class="hyperlink"
                  target="_blank">
                 How to setup data imports?
               </a>
@@ -144,7 +146,7 @@
               <app-filters></app-filters>
 
               <ng-template #loadingConnectors>
-                <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+                <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
               </ng-template>
             </ng-container>
           </mat-step>
@@ -190,12 +192,14 @@
           </mat-step>
         </mat-vertical-stepper>
 
-        <button (click)="submit()" [disabled]="!form.valid" mat-raised-button>Done</button>
+        <div id="footer" class="flex-row-end">
+          <button mat-flat-button form="form" class="button-standard" (click)="submit()" [disabled]="!form.valid">Done</button>
+        </div>
       </form>
     </ng-container>
   </ng-container>
 </ng-container>
 
 <ng-template #loadingOrganization>
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
 </ng-template>

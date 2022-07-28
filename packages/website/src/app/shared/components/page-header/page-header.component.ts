@@ -29,21 +29,23 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
 
   pageImages = {
     // Reports
-    reportsDataStudio: 'data-studio.svg',
-    reportsGoogleSheets: 'google-sheets.png',
-    reportsExcel: 'excel.png',
+    reportsDataStudio: 'header-data-studio.svg',
+    reportsGoogleSheets: 'header-google-sheets.svg',
+    reportsExcel: 'header-excel.svg',
     // Sources
-    sources: 'sources.svg',
-    sourcesAdd: 'sources.svg',
+    sources: 'header-sources.svg',
+    sourcesAdd: 'header-sources.svg',
     // Exports
-    api: 'export-api.svg',
-    googleAnalytics: 'export-ga.svg',
-    sql: 'export-sql.svg',
-    exports: 'export-bigquery.svg',
+    api: 'header-api.svg',
+    googleAnalytics: 'header-google-analytics.svg',
+    sql: 'header-sql-warehouse.svg',
+    exportsFtp: 'header-ftp.svg',
+    exportsBigQuery: 'header-big-query.svg',
     // Tools
-    dataExplorer: 'tools-explorer.svg',
-    schema: 'tools-schema.svg',
-    templates: 'tools-templates.svg',
+    dataExplorer: 'header-data-explorer.svg',
+    schema: 'header-schema-explorer.svg',
+    templates: 'header-templates.svg',
+    downtime: 'header-downtime.svg'
   };
 
   pageExtras = {

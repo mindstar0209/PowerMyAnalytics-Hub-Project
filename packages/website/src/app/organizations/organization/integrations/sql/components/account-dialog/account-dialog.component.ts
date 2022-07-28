@@ -217,7 +217,7 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
 
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000
     });
 

@@ -27,6 +27,7 @@ export class BackfillMenuComponent extends BaseComponent {
   @Input() connector: string;
   @Input() usageKey?: string;
   @Input() importId?: string;
+  @Input() reportTypes?: string[];
 
   constructor(private store: Store,
               private transloco: TranslocoService,
@@ -41,8 +42,8 @@ export class BackfillMenuComponent extends BaseComponent {
         takeUntil(this.ngUnsubscribe)
       ).subscribe();
     } else { // Connector backfill
-      // console.log('Backfill:', this.connector, this.accountId, this.usageKey, start, end);
-      return this.store.dispatch(new BackfillEntity(this.accountId, this.connector, this.usageKey, start, end)).pipe(
+      // console.log('Backfill:', this.connector, this.accountId, this.usageKey, start, end, this.reportTypes);
+      return this.store.dispatch(new BackfillEntity(this.accountId, this.connector, this.usageKey, start, end, this.reportTypes)).pipe(
         tap(this.handleBackfillSuccess.bind(this)),
         takeUntil(this.ngUnsubscribe)
       ).subscribe();

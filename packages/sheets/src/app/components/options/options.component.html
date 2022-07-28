@@ -8,7 +8,7 @@
 
 <div>
   Ascending
-  <mat-slide-toggle [(ngModel)]="desc" (change)="setOptions()"></mat-slide-toggle>
+  <mat-slide-toggle [(ngModel)]="desc" (change)="setOptions()" class="toggle"></mat-slide-toggle>
   Descending
 </div>
 
@@ -29,9 +29,7 @@
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray help-icon"
-            matTooltip="Add a header row showing the report date range" matTooltipPosition="left">help
-  </mat-icon>
+  <mat-icon class="color-gray help-icon" matTooltip="Add a header row showing the report date range" matTooltipPosition="left">help</mat-icon>
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
@@ -50,9 +48,7 @@
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray help-icon"
-            matTooltip="Fill in data for missing date or time values" matTooltipPosition="left">help
-  </mat-icon>
+  <mat-icon class="color-gray help-icon" matTooltip="Fill in data for missing date or time values" matTooltipPosition="left">help</mat-icon>
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
@@ -63,8 +59,7 @@
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray font-16"
-    matTooltip="Display 'No data' when no data is available" matTooltipPosition="left">help</mat-icon>
+  <mat-icon class="color-gray help-icon" matTooltip="Display 'No data' when no data is available" matTooltipPosition="left">help</mat-icon>
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
@@ -75,8 +70,7 @@
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray font-16"
-    matTooltip="Show report grid lines" matTooltipPosition="left">help</mat-icon>
+  <mat-icon class="color-gray help-icon" matTooltip="Show report grid lines" matTooltipPosition="left">help</mat-icon>
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
@@ -87,6 +81,6 @@
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray font-16"
+  <mat-icon class="color-gray help-icon"
     matTooltip="Use readable dates for months, weeks, weekdays. For example, display '2021 Week 28' instead of '202128'" matTooltipPosition="left">help</mat-icon>
 </div>

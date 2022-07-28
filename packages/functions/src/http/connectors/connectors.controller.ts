@@ -23,4 +23,17 @@ export class ConnectorsController {
       }
     })));
   }
+
+  /**
+   * List a connector's report types
+   */
+  static async getReportTypes(req: Request, res: Response) {
+    if (req.query.connector) {
+      const connector = ConnectorsList.find(c => c.type === req.query.connector);
+      if (connector) {
+        return res.json(connector.reportTypes);
+      }
+    }
+    return res.json([]);
+  }
 }

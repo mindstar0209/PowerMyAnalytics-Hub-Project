@@ -1,10 +1,8 @@
 <ng-container *transloco="let t; read: 'resources.downtime-status'">
   <app-page-title [title]="t('title')" [icon]="'health_and_safety'"></app-page-title>
+  <app-page-header [page]="'downtime'"></app-page-header>
 
   <div class="container-vertical">
-    <p *ngIf="isAdmin" class="page-description">{{ t('description') }}</p>
-    <p *ngIf="!isAdmin" class="page-description">{{ t('descriptionNonAdmin') }}</p>
-
     <ng-container *ngIf="isAdmin">
       <div class="flex-row-start flex-row-align-center">
         <mat-icon fontSet="material-icons-outlined" [style.color]="'red'">disabled_by_default</mat-icon>
@@ -46,7 +44,7 @@
                   <td>
                     <!-- Good template status icon -->
                     <div *ngIf="connectors.templateStatus[connector.type]" class="current-status-non-admin">
-                      <mat-icon fontSet="material-icons" class="color-success"
+                      <mat-icon fontSet="material-icons" class="color-green"
                                 [matTooltip]="'resources.downtime-status.lastVerified' | transloco: {date: connectors.templateStatus[connector.type] | date: 'medium'}"
                                 [matTooltipClass]="'explanation-tooltip'">check_circle
                       </mat-icon>
@@ -55,7 +53,7 @@
                     <!-- Bbad template status icon -->
                     <div *ngIf="!connectors.templateStatus[connector.type]" class="current-status-non-admin">
                       <!-- If logs exist then show the type of outage. Otherwise, show a question mark -->
-                      <mat-icon *ngIf="connectorsOutage[connector.type] == undefined" fontSet="material-icons" class="color-info"
+                      <mat-icon *ngIf="connectorsOutage[connector.type] == undefined" fontSet="material-icons" class="color-gray"
                               [matTooltip]="'Monitoring is not enabled'"
                               [matTooltipClass]="'explanation-tooltip'">help
                       </mat-icon>
@@ -93,8 +91,7 @@
                               <ng-container *ngIf="getExecutionId(log.params.messages[i]) as execId">
                                 <br/>
                                 <br/>
-                                <a
-                                  [href]="'https://console.firebase.google.com/u/0/project/power-my-analytics/functions/logs?search=labels.execution_id%20%3D%20%22'+execId+'%22'">
+                                <a [href]="'https://console.firebase.google.com/u/0/project/power-my-analytics/functions/logs?search=labels.execution_id%20%3D%20%22'+execId+'%22'" class="hyperlink">
                                   Execution Log
                                 </a>
                               </ng-container>
@@ -105,7 +102,7 @@
                     </ng-container>
 
                     <div *ngIf="day === days[days.length-1] && connectors.templateStatus[connector.type]" class="current-status">
-                      <mat-icon fontSet="material-icons" class="color-success"
+                      <mat-icon fontSet="material-icons" class="color-green"
                                 [matTooltip]="'resources.downtime-status.lastVerified' | transloco: {date: connectors.templateStatus[connector.type] | date: 'medium'}"
                                 [matTooltipClass]="'explanation-tooltip'">check_circle
                       </mat-icon>
@@ -119,7 +116,7 @@
       </table>
 
       <ng-template #loadConnectors>
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
       </ng-template>
     </div>
   </div>

@@ -59,8 +59,15 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
         j.finishDate === null && (now.getTime() - new Date(date).getTime()) <= dayTime);
 
       const jobLastFinished = jobs.find(j => j.finishDate !== null);
+
+      // Set earliest start-date and latest end-date of jobs in the group
+      // For the end date of the group exclude jobs for date-invariant tables.  Jobs for date-invariant tables will have start === end && start-day === job-create-day
       const startMin = jobs.reduce((min, j) => j.start < min ? j.start : min, jobs[0].start);
-      const endMax = jobs.reduce((max, j) => j.start > max ? j.end : max, jobs[0].end);
+      let endMax = jobs[0].end;
+      const jobsExcludingDateInvariant = jobs.filter(j => j.start !== j.end || j.end.substr(0, 10) !== j.date.substr(0, 10));
+      if (jobsExcludingDateInvariant.length > 0) {
+        endMax = jobsExcludingDateInvariant.reduce((max, j) => j.end > max ? j.end : max, jobsExcludingDateInvariant[0].end);
+      }
 
       let status = 'notFinished';
       if (jobsFinished.length === jobs.length) {

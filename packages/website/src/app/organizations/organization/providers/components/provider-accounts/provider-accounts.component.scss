@@ -20,7 +20,7 @@
 }
 
 .error-row {
-  border: solid mat-color($mat-red, 600);
+  border: solid mat-color($app-warn, 600);
   border-width: 3px 5px 3px 4px;
 }
 
@@ -28,7 +28,7 @@
   position: absolute;
   top: 10px;
   left: 28px;
-  background-color: mat-color($mat-red, 600) !important;
+  background-color: mat-color($app-warn, 600) !important;
   color: white;
   font-size: 14px;
   border-radius: 12px;

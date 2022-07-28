@@ -15,7 +15,7 @@
 
 .lookup-results {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 500;
   margin-bottom: 32px;
 }
 
@@ -26,12 +26,4 @@
 .column-header {
   text-align: left;
   height: 60px;
-}
-
-tr:nth-child(even) {
-  background: #f0f8fb;
-}
-
-tr:nth-child(odd) {
-  background: white;
 }

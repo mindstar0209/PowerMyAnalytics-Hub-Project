@@ -3,16 +3,6 @@ mat-form-field {
   width: 100%;
 }
 
-/* Colors */
-
-::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
-  background-color: #d3742c !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
-  background-color: #d3742c !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
-  background-color: rgba(0, 0, 0, .38) !important;
+.toggle {
+  margin: 0 12px 0 12px;
 }

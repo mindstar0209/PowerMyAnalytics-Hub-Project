@@ -1,18 +1,12 @@
 @import "variables";
 
-.template {
-  cursor: pointer;
-  border-radius: 6px;
-  overflow: hidden;
-  height: 100%;
-}
-
 .template-container {
   height: calc(100% - 16px);
   padding: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  cursor: pointer;
 }
 
 .template-container-top {
@@ -31,8 +25,7 @@
   margin-bottom: 16px;
 }
 
-/* Background color for each platform */
-
+/* Background color for each platform 
 .dataStudio {
   background-color: #e0f1f9;
 }
@@ -44,6 +37,7 @@
 .sheetsDataStudio {
   background-color: #e0f1f9;
 }
+*/
 
 /* Title */
 
@@ -62,12 +56,12 @@
 
 .title-label {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 500;
 }
 
 /* Description */
 
-.description {
+.template-description {
   font-size: 14px;
   white-space: pre-line;
 }
@@ -90,6 +84,7 @@
   position: relative;
   height: 24px;
   padding: 8px;
+  border: 1px solid lightgray;
   border-radius: 100%;
   background-color: white;
   margin-left: -20px;

@@ -18,13 +18,14 @@ app.use(anyAuthMiddleware); // Add authorization
 app.use(organizationMiddleware); // Add organization
 app.use(accountMiddleware); // Add account
 
-app.get('/backfill', async (req: express.Request, res: express.Response) => {
+app.post('/backfill', async (req: express.Request, res: express.Response) => {
   console.info({url: req.url, authorization: req.headers.authorization});
 
-  const connector = req.query.connector as string;
-  const usageKey = req.query.usageKey as string;
-  const start = req.query.start as string;
-  const end = req.query.end as string;
+  const connector = req.body.connector as string;
+  const usageKey = req.body.usageKey as string;
+  const reportTypes = req.body.reportTypes as string[];
+  const start = req.body.start as string;
+  const end = req.body.end as string;
 
   if (!connector || !usageKey || !start || !end) {
     throw new BadRequestError('Must send `connector`, `usageKey`, `start`, `end` parameters');
@@ -48,11 +49,17 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
 
   // Filter out tasks we don't want to run on backfill
   tasks = tasks.filter(t => !connectorObj.manualBackfillIgnoreTypes.has(String(t.subType)));
+
+  // Only run tasks for requested report types
+  if (reportTypes && reportTypes.length > 0) {
+    tasks = tasks.filter(t => reportTypes.includes(String(t.subType)));
+  }
+
   for (const task of tasks) {
     task.priority = true;
   }
 
-  // console.log('Backfill tasks:', connector, usageKey, start, end, tasks);
+  console.log('Backfill tasks:', connector, usageKey, start, end, reportTypes, tasks);
   await tasker.create(tasks);
 
   res.status(201).json({

@@ -14,30 +14,42 @@
 @import '@angular/material/theming';
 // Plus imports for other components in your app.
 
-// Include the common styles for Angular Material. We include this here so that you only
-// have to load a single css file for Angular Material in your app.
-// Be sure that you only ever include this mixin once!
-@include mat-core();
-
-
 /* You can add global styles to this file, and also import other style files */
 @import "../assets/fonts/product-sans/style.css";
-@import "overrides/buttons";
 @import "overrides/cards";
 @import "overrides/menus";
 @import "overrides/inputs";
 @import "overrides/tables";
 @import "overrides/dialogs";
+@import "overrides/buttons";
 @import "variables";
 @import "shared/dialog";
 @import "shared/tooltip";
 @import "shared/nav";
+@import "shared/nav-side";
 @import "shared/list";
+@import "shared/font";
+
+// Include the common styles for Angular Material. We include this here so that you only
+// have to load a single css file for Angular Material in your app.
+// Be sure that you only ever include this mixin once!
+@include mat-core($pma-typography);
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
-@include angular-material-theme($pma-theme);
+
+@include angular-material-theme($pma-theme); // Progress bars don't work without this
+
+.light-mode {
+  @include angular-material-theme($pma-theme-light);
+  @include custom-theme($pma-theme-light);
+}
+
+.dark-mode {
+  @include angular-material-theme($pma-theme-dark);
+  @include custom-theme($pma-theme-dark);
+}
 
 html, body {
   height: 100%;
@@ -45,8 +57,7 @@ html, body {
 
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-  background-color: mat-color($mat-gray, 50);
+  font-family: 'Poppins', Roboto, sans-serif;
 }
 
 app-root {
@@ -54,8 +65,7 @@ app-root {
 }
 
 h6 {
-  color: mat-color($mat-blue-gray, 900, 0.87);
-  font-family: 'Product Sans', Roboto, sans-serif;
+  color: mat-color($app-accent-pma, 900, 0.87);
   font-weight: 500;
   font-size: 24px;
   margin: 0 0 32px;
@@ -128,50 +138,80 @@ h6 {
   display: none !important;
 }
 
-/* Colors */
+/* Theme colors */
 
-.color-black {
-  color: black;
+.color-primary {
+  color: $color-primary;
 }
 
-.color-blue {
-  color: $color-blue;
+.color-primary-dark {
+  color: $color-primary-dark;
 }
 
-.color-blue-nav {
-  color: $color-blue-nav;
+.color-primary-light {
+  color: $color-primary-light;
 }
 
-.color-blue-nav-active {
-  background-color: $color-blue-nav-active;
+.color-accent {
+  color: $color-accent !important;
 }
 
-.color-nav {
-  color: $color-blue-nav !important;
+.color-accent-dark {
+  color: $color-accent-dark !important;
 }
 
-.color-info {
-  color: $color-gray;
-}
-
-.color-info-light {
-  color: $color-gray-light;
-}
-
-.color-success {
-  color: $color-success;
-}
-
-.color-warn-yellow {
-  color: #a6a600;
+.color-accent-light {
+  color: $color-accent-light !important;
 }
 
 .color-warn {
-  color: $color-warn;
+  color: mat-color($app-warn, 800);
 }
 
-.danger-background {
-  background-color: $color-warn;
+.color-background-warn {
+  background-color: mat-color($app-warn, 800);
+}
+
+.color-background-primary {
+  background-color: $color-primary-background !important;
+}
+
+.color-background-accent {
+  background-color: $color-accent-background !important;
+}
+
+/* Secondary colors */
+
+.color-yellow {
+  color: $color-yellow;
+}
+
+.color-green {
+  color: $color-green;
+}
+
+.color-pink {
+  color: $color-pink;
+}
+
+.color-violet {
+  color: $color-violet;
+}
+
+.color-turquoise {
+  color: $color-turquoise;
+}
+
+.color-iron {
+  color: $color-iron;
+}
+
+.color-gray {
+  color: $color-gray;
+}
+
+.color-gray-light {
+  color: lightgray;
 }
 
 /* Flex layout */
@@ -181,14 +221,22 @@ h6 {
   flex-flow: row wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 24px 16px;
+}
+
+.flex-row-between-nowrap {
+  display: flex;
+  flex-flow: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px 16px;;
 }
 
 .flex-row-start {
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-start;
-  gap: 16px;
+  gap: 24px 16px;
 }
 
 .flex-row-start-nowrap {
@@ -201,7 +249,7 @@ h6 {
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 24px 16px;
 }
 
 .flex-row-end-nogap {
@@ -228,13 +276,6 @@ h6 {
 
 .spacer {
   width: 10px;
-}
-
-.icon-action {
-  margin: 6px;
-  color: $color-blue;
-  cursor: pointer;
-  outline-width: 0px;
 }
 
 .billing-card {
@@ -273,26 +314,28 @@ h6 {
   margin-bottom: 16px;
 }
 
+.note-margin {
+  margin-bottom: 24px;
+}
+
 /* Buttons */
 
-.button-standard:not(.mat-button-disabled) {
+.button-warn:not(.mat-button-disabled) {
   color: white;
-  background-color: $color-blue;
+  background-color: mat-color($app-warn, 500);
 
   &:hover {
-    background-color: $color-blue-nav;
+    background-color: mat-color($app-warn, 900);
   }
 }
 
-.button-standard-stroked {
-  color: $color-blue;
-  border-color: $color-blue !important;
-}
+.button-standard:not(.mat-button-disabled) {
+  color: white;
+  background-color: $color-accent;
 
-.button-warn:not(.mat-button-disabled) {
-  border: 1px solid mat-color($app-warn, 800) !important;
-  color: mat-color($app-warn, 800);
-  background-color: rgb(0, 0, 0, 0);
+  &:hover {
+    background-color: $color-accent-dark;
+  }
 }
 
 .button-icon {
@@ -304,18 +347,75 @@ h6 {
   height: 50px;
 }
 
+.button-dialog-close {
+  color: black;
+  cursor: pointer;
+}
+
 /* Links */
 
 .hyperlink {
-  color: $color-blue;
-  font-weight: 500;
+  font-weight: 400;
+  text-decoration: none;
   cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.hyperlink-no-underline {
+  font-weight: 400;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dark-mode .hyperlink {
+  color: $color-accent-light;
+}
+
+.light-mode .hyperlink {
+  color: $color-accent;
+}
+
+.dark-mode .hyperlink-no-underline {
+  color: $color-accent-light;
+}
+
+.light-mode .hyperlink-no-underline {
+  color: $color-accent;
 }
 
 .hyperlink-offset {
   margin-left: -10px;
 }
 
-.note-margin {
-  margin-bottom: 16px;
+/* Scrollbars */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: lightgray;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 5px grey; 
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: lightgray;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: gray; 
+}
+
+::-webkit-scrollbar-corner { 
+  background: rgba(0,0,0,0.5); 
 }

@@ -4,14 +4,13 @@ mat-form-field {
 }
 
 .filter-error {
-  color: red;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .filter-edit-panel {
-  background-color: #eceff1;;
   padding: 16px;
   border-radius: 8px;
+  border: 1px solid lightgray;
 }
 
 ::ng-deep .filter-list .mat-list-item .mat-list-item-content {

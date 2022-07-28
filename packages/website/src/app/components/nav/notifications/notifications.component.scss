@@ -1,7 +1,6 @@
 @import "variables";
 
 button.notifications-icon {
-  color: white;
   box-sizing: border-box;
 
   .badge {
@@ -10,7 +9,7 @@ button.notifications-icon {
     position: absolute;
     top: $offset;
     right: $offset;
-    background-color: mat-color($app-primary);
+    background-color: $color-primary;
     line-height: 20px;
     border-radius: 100%;
     color: white;
@@ -18,24 +17,24 @@ button.notifications-icon {
   }
 
   &:hover {
-    color: mat-color($app-primary, 500);
-    border: 1px solid mat-color($app-primary, 500);
+    color: $color-primary;
+    border: 1px solid $color-primary;
     border-radius: 100%;
   }
 }
 
 #wrapper {
   .title {
-    background-color: mat-color($app-accent, 500, 0.12);
-    border-bottom: 1px solid mat-color($app-accent, 500, 0.24);
-    color: mat-color($app-accent, 800);
+    background-color: mat-color($app-accent-pma, 500, 0.12);
+    border-bottom: 1px solid mat-color($app-accent-pma, 500, 0.24);
+    color: mat-color($app-accent-pma, 800);
     font-weight: 500;
     padding: 16px;
 
     &.new {
-      background-color: mat-color($app-primary, 500, 0.12);
-      border-color: mat-color($app-primary, 500, 0.24);
-      color: mat-color($app-primary);
+      background-color: mat-color($app-primary-pma, 500, 0.12);
+      border-color: mat-color($app-primary-pma, 500, 0.24);
+      color: $color-primary;
     }
   }
 }
@@ -50,17 +49,17 @@ button.notifications-icon {
 
   /* Track */
   &::-webkit-scrollbar-track {
-    background: mat-color($app-accent, 50);
+    background: mat-color($app-accent-pma, 50);
   }
 
   /* Handle */
   &::-webkit-scrollbar-thumb {
-    background: mat-color($app-accent, 600);
+    background: mat-color($app-accent-pma, 600);
   }
 
   /* Handle on hover */
   &::-webkit-scrollbar-thumb:hover {
-    background: mat-color($app-accent, 700);
+    background: mat-color($app-accent-pma, 700);
   }
 }
 
@@ -72,7 +71,7 @@ button.notifications-icon {
   grid-template-areas: 'type . timestamp' 'content content content' 'actions actions actions';
 
   &.new {
-    background-color: mat-color($app-primary, 500, 0.04);
+    background-color: mat-color($app-primary-pma, 500, 0.04);
   }
 
   .type, .timestamp, .final-state {
@@ -81,12 +80,12 @@ button.notifications-icon {
   }
 
   .type {
-    color: mat-color($app-primary);
+    color: $color-primary;
     grid-area: type;
   }
 
   .timestamp {
-    color: mat-color($mat-blue-gray, 500);
+    color: $color-accent;
     grid-area: timestamp;
     min-width: 64px;
   }
@@ -110,9 +109,9 @@ button.notifications-icon {
   .final-state {
     width: 100%;
     text-align: center;
-    color: mat-color($app-accent, 900, 0.87);
+    color: mat-color($app-accent-pma, 900, 0.87);
     padding: 12px;
-    background-color: mat-color($app-accent, 500, 0.12);
+    background-color: mat-color($app-accent-pma, 500, 0.12);
     border-radius: 8px;
   }
 }

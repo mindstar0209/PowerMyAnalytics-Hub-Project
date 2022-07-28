@@ -15,8 +15,9 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
   @Input() title: string;
   @Input() subtitle: string;
   @Input() info: string;
-  @Input() icon: string;
-  @Input() iconImage: string;
+  @Input() symbol: string; // Material symbol
+  @Input() icon: string; // Material icon
+  @Input() iconImage: string; // Image
 
   infoIsVisible = false;
 

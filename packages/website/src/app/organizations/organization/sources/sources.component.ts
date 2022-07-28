@@ -493,7 +493,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
   private handleAccountRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000
     });
 
@@ -561,7 +561,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000
     });
 

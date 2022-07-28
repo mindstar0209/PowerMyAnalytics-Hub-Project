@@ -28,9 +28,10 @@
 <div *ngIf="!isEditing" class="layout_flex_row layout_flex_align_items_center">
   <span class="font-bold">Filter conditions:</span>
 
-  <button *ngIf="!isEditing" mat-raised-button color="secondary" class="height-40"
-          matTooltip="Add filter condition" matTooltipPosition="left" (click)="addFilter()">
-    <mat-icon class="color-blue">add</mat-icon>
+  <button mat-raised-button *ngIf="!isEditing" class="height-40"
+          matTooltip="Add filter condition" matTooltipPosition="left"
+          (click)="addFilter()">
+    <mat-icon class="color-accent">add</mat-icon>
   </button>
 </div>
 
@@ -41,7 +42,7 @@
   <mat-list-item *ngFor="let filter of conditions; index as i">
     <div class="layout_flex_row layout_width_100">
       <div class="layout_flex_row_start">
-        <span class="font-14 color-blue" matTooltip="Filter on {{ getFilterFieldName(filter.field.name) }}" matTooltipPosition="left">{{ filter.name }}</span>
+        <span class="font-14 color-accent" matTooltip="Filter on {{ getFilterFieldName(filter.field.name) }}" matTooltipPosition="left">{{ filter.name }}</span>
         <div class="layout_spacer_small"></div>
       </div>
       <div class="layout_flex_row_end">
@@ -78,7 +79,7 @@
                   [removable]="true"
                   (removed)="removeFieldSelected(field)" selected
                   [style.color]="'white'"
-                  [style.background-color]="field.type === 'NUMBER' || field.type === 'CURRENCY' || field.type === 'PERCENT' ? '#d3742c90' : '#008ccb90'"
+                  [style.background-color]="field.type === 'NUMBER' || field.type === 'CURRENCY' || field.type === 'PERCENT' ? '#fc8558' : '#4d94ff'"
                   matTooltip="{{field.label}} &#13;&#13; {{field.description}}">
 
           {{field.label}}
@@ -97,7 +98,7 @@
                     [value]="fieldOption.name">{{fieldOption.label}}</mat-option>
       </mat-autocomplete>
 
-      <div *ngIf="form.errors?.errorFieldMissing && (form.touched || form.dirty)" class="filter-error">
+      <div *ngIf="form.errors?.errorFieldMissing && (form.touched || form.dirty)" class="filter-error color-warn">
         {{form.errors?.errorFieldMissing }}
       </div>
     </mat-form-field>
@@ -115,7 +116,7 @@
       <mat-label>Comparison Value</mat-label>
       <input matInput formControlName="filterComparisonValue">
 
-      <div *ngIf="form.errors?.errorFieldNotNumeric && (form.touched || form.dirty)" class="filter-error">
+      <div *ngIf="form.errors?.errorFieldNotNumeric && (form.touched || form.dirty)" class="filter-error color-warn">
         {{form.errors?.errorFieldNotNumeric }}
       </div>
     </mat-form-field>
@@ -127,7 +128,7 @@
       <mat-datepicker-toggle matSuffix [for]="datePicker" [disabled]="false"></mat-datepicker-toggle>
       <mat-datepicker #datePicker disabled="false"></mat-datepicker>
 
-      <div *ngIf="form.errors?.errorFieldNotDate && (form.touched || form.dirty)" class="filter-error">
+      <div *ngIf="form.errors?.errorFieldNotDate && (form.touched || form.dirty)" class="filter-error color-warn">
         {{form.errors?.errorFieldNotDate }}
       </div>
     </mat-form-field>
@@ -135,8 +136,8 @@
 
   <br/>
   <div class="layout_flex_row">
-    <button mat-raised-button type="submit" form="formFilter" [disabled]="!form.valid" class="width-90 button-orange">Save</button>
-    <button mat-raised-button (click)="cancelFilter()" class="width-90 button-blue">Cancel</button>
+    <button mat-raised-button type="submit" form="formFilter" [disabled]="!form.valid" class="width-90 button-standard">Save</button>
+    <button mat-raised-button (click)="cancelFilter()" class="width-90 button-warn">Cancel</button>
   </div>
 </div>
 
@@ -144,11 +145,11 @@
 
 <br/>
 <div class="layout_flex_row_start">
-  <button mat-raised-button *ngIf="!template || template.action === 'none'" (click)="setFilters()" [disabled]="!isValid()" class="width-160">
+  <button mat-raised-button *ngIf="!template || template.action === 'none'" (click)="setFilters()" [disabled]="!isValid()" class="width-160 button-standard-outline">
     Set Conditions
   </button>
 
   <!-- When editing a template report this is the last step -->
-  <button mat-raised-button *ngIf="template && template.action === 'edit'" (click)="setFilters()" [disabled]="!isValid()" class="width-200">Set Conditions and Finish
+  <button mat-raised-button *ngIf="template && template.action === 'edit'" (click)="setFilters()" [disabled]="!isValid()" class="width-200 button-standard-outline">Set Conditions and Finish
   </button>
 </div>

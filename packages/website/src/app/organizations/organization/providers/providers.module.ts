@@ -23,6 +23,7 @@ import {MatMenuModule} from '@angular/material/menu';
 import {ConnectorsState} from '@store/connectors/connectors.state';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatIconModule} from '@angular/material/icon';
+import {MatCardModule} from '@angular/material/card';
 
 @NgModule({
   declarations: [
@@ -51,7 +52,8 @@ import {MatIconModule} from '@angular/material/icon';
     MatDialogModule,
     MatMenuModule,
     MatProgressSpinnerModule,
-    MatIconModule
+    MatIconModule,
+    MatCardModule
   ]
 })
 export class ProvidersModule {

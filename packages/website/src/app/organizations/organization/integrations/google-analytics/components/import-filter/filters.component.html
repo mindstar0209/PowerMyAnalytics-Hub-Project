@@ -28,7 +28,7 @@
     <div *ngIf="!isEditing" class="layout-flex-row layout-flex-align-items-center">
       <span>{{t('form.filter.conditions')}}:</span>
 
-      <button *ngIf="!isEditing" mat-raised-button color="secondary" class="filter-button"
+      <button mat-flat-button *ngIf="!isEditing" class="filter-button"
               [matTooltip]="t('form.filter.conditionActionAdd')"
               [matTooltipClass]="'explanation-tooltip'"
               (click)="addFilter()">
@@ -52,10 +52,10 @@
             <mat-icon [matMenuTriggerFor]="menuFilter" class="cursor-pointer">more_vert</mat-icon>
             <mat-menu #menuFilter="matMenu">
               <button mat-menu-item (click)="editFilter(filter, i)">
-                <mat-icon>edit</mat-icon>&nbsp;{{t('form.filter.conditionActionEdit')}}
+                <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>&nbsp;{{t('form.filter.conditionActionEdit')}}
               </button>
               <button mat-menu-item (click)="deleteFilter(i)">
-                <mat-icon fontSet="material-icons">delete</mat-icon>&nbsp;{{t('form.filter.conditionActionDelete')}}
+                <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>&nbsp;{{t('form.filter.conditionActionDelete')}}
               </button>
             </mat-menu>
           </div>
@@ -139,10 +139,10 @@
 
       <br/>
       <div class="layout-flex-row">
-        <button mat-raised-button type="submit" form="formFilter" [disabled]="!form.valid"
-                class="width-90 button-orange">{{t('form.filter.conditionActionSave')}}</button>
-        <button mat-raised-button (click)="cancelFilter()"
-                class="width-90 button-blue">{{t('form.filter.conditionActionCancel')}}</button>
+        <button mat-flat-button type="submit" form="formFilter" [disabled]="!form.valid"
+                class="width-90 button-standard">{{t('form.filter.conditionActionSave')}}</button>
+        <button mat-flat-button (click)="cancelFilter()"
+                class="width-90 button-warn">{{t('form.filter.conditionActionCancel')}}</button>
       </div>
     </div>
   </ng-container>

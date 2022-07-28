@@ -117,7 +117,7 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
 
   private handleUsageRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000
     });
 

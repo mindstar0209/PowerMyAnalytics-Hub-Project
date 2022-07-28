@@ -30,13 +30,13 @@
 </div>
 
 <!-- Validation for options "Last X periods" and "X periods ago" -->
-<div *ngIf="isRangeXDays() && !isValidXPeriods()" class="last-days-error">
+<div *ngIf="isRangeXDays() && !isValidXPeriods()" class="last-days-error color-warn">
   Days must be between 1 and 730
 </div>
-<div *ngIf="isRangeXWeeks() && !isValidXPeriods()" class="last-days-error">
+<div *ngIf="isRangeXWeeks() && !isValidXPeriods()" class="last-days-error color-warn">
   Weeks must be between 1 and 104
 </div>
-<div *ngIf="isRangeXMonths() && !isValidXPeriods()" class="last-days-error">
+<div *ngIf="isRangeXMonths() && !isValidXPeriods()" class="last-days-error color-warn">
   Months must be between 1 and 24
 </div>
 
@@ -67,10 +67,10 @@
 
 <br/>
 <button mat-raised-button *ngIf="!template || (template.action === 'none' || template.action === 'edit')"
-        (click)="setDateRange()" [disabled]="!isValid()" class="width-90">Set Range
+        (click)="setDateRange()" [disabled]="!isValid()" class="width-90 button-standard-outline">Set Range
 </button>
 
 <!-- When creating a template this is the last step -->
 <button mat-raised-button *ngIf="template && (template.action === 'create' || template.action === 'add')"
-        (click)="setDateRange()" [disabled]="!isValid()" class="width-160">Set Range and Finish
+        (click)="setDateRange()" [disabled]="!isValid()" class="width-160 button-standard-outline">Set Range and Finish
 </button>

@@ -90,5 +90,4 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
 
     this.selectUsageForAccount.emit({accountId, usageSelected: this.usageSelected});
   }
-
 }

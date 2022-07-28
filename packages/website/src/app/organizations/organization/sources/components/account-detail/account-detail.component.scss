@@ -13,12 +13,12 @@
 
 .button-back {
   box-sizing: border-box;
-  border: 1px solid mat-color($mat-gray, 500);
+  border: 1px solid;
   border-radius: 100%;
   margin-right: 40px;
 
   &:hover {
-    background-color: mat-color($mat-gray, 100);
+    background-color: mat-color($app-accent-pma, 500);
   }
 }
 
@@ -29,7 +29,7 @@
 
 .usage-name {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 500;
   margin-left: 16px;
 }
 
@@ -58,16 +58,15 @@
 }
 
 .usage-property-value {
-  color: black;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 500;
 }
 
 .error-icon {
   position: absolute;
   top: 24px;
   left: 42px;
-  background-color: mat-color($mat-red, 600) !important;
+  background-color: mat-color($app-warn, 600) !important;
   color: white;
   font-size: 22px;
   border-radius: 16px;
@@ -92,7 +91,7 @@
 }
 
 .backfill-this {
-  font-weight: bold;
+  font-weight: 500;
 }
 
 .backfill-actions {
@@ -105,5 +104,9 @@
 
 .backfill-button-history {
   width: 120px;
-  border: 1px solid currentColor;
+}
+
+.backill-report-types {
+  width: 100%;
+  margin-top: 16px;
 }

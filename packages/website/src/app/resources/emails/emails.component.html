@@ -33,7 +33,7 @@
 
         <input matInput #inputTest id="input-test" class="test-control"/>
         <mat-checkbox [(ngModel)]="testEndToEnd" labelPosition="after" class="test-control">End to End</mat-checkbox>
-        <button class="action-button test-control" mat-stroked-button (click)="testTemplate()">
+        <button mat-flat-button class="button-standard test-control" (click)="testTemplate()">
           {{ t('testSend')}}
         </button>
       </div>
@@ -50,12 +50,12 @@
             <div class="action-group">
               <button mat-icon-button *ngIf="isAdmin" (click)="editTemplate(imp.name)" [matTooltip]="'Edit'"
                       [matTooltipClass]="'explanation-tooltip'">
-                <mat-icon fontSet="material-icons-outlined" class="action-edit">edit</mat-icon>
+                <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
               </button>
 
               <button mat-icon-button *ngIf="isAdmin && imp.name != nameEditing" (click)="deleteTemplate(imp)"
                       [matTooltip]="'Delete'" [matTooltipClass]="'explanation-tooltip'">
-                <mat-icon fontSet="material-icons">delete</mat-icon>
+                <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
               </button>
             </div>
           </td>
@@ -68,7 +68,7 @@
 
             <!-- Clone -->
             <div id="clone-div" *ngIf="isAdmin && imp.name == nameEditing" class="flex-row-start flex-row-align-center">
-              <button class="action-button" mat-stroked-button (click)="cloneTemplate(imp)">
+              <button mat-flat-button class="button-standard" (click)="cloneTemplate(imp)">
                 {{ t('cloneAs')}}
               </button>
               &nbsp;&nbsp;<input id="input-action" #inputClone matInput/>

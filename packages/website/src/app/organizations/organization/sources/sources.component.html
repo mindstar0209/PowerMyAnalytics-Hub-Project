@@ -1,5 +1,5 @@
 <ng-container *transloco="let t; read: 'organizations.organization.sources'">
-  <app-page-title *ngIf="!isShowingAccountDetail" [title]="t('title')" [icon]="'layers'"></app-page-title>
+  <app-page-title *ngIf="!isShowingAccountDetail" [title]="t('title')" [iconImage]="'icon_sources.png'"></app-page-title>
   <app-page-header *ngIf="!isShowingAccountDetail" [page]="'sources'"></app-page-header>
 
   <div class="container-vertical">
@@ -18,9 +18,9 @@
       <!-- Filter accounts and add account -->
       <div class="flex-row-between flex-row-align-center list-header">
         <div>
-          <div *ngIf="!isSourcesLoaded" class="list-title color-info">{{ t('accountList') }}</div>
-          <div *ngIf="isSourcesLoaded" class="list-title color-info">{{ t('accountListCountConnected', {count: connectionsWithUsage.length}) }}</div>
-          <div *ngIf="isSourcesLoaded && connectionsErrorCount > 0 && !isUsageHistoric" class="list-subtitle color-disconnected">{{ t('accountListCountDisconnected', {count: connectionsErrorCount}) }}</div>
+          <div *ngIf="!isSourcesLoaded" class="list-title">{{ t('accountList') }}</div>
+          <div *ngIf="isSourcesLoaded" class="list-title">{{ t('accountListCountConnected', {count: connectionsWithUsage.length}) }}</div>
+          <div *ngIf="isSourcesLoaded && connectionsErrorCount > 0 && !isUsageHistoric" class="list-subtitle text-secondary sources-disconnected">{{ t('accountListCountDisconnected', {count: connectionsErrorCount}) }}</div>
         </div>
 
         <div class="flex-row-start flex-row-align-center filter-input-font">
@@ -78,7 +78,7 @@
       <div class="flex-row-between flex-row-align-center note-margin">
         <!-- Note about visibility of unused accounts -->
         <div class="flex-row-start flex-row-align-center">
-          <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+          <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>
           <span>{{t('support')}}</span>
           <a class="hyperlink hyperlink-offset" href="{{ urlSupportAccounts }}" target="_blank">here.</a>
         </div>
@@ -101,7 +101,7 @@
       </div>
 
       <!-- Loading sources data -->
-      <mat-progress-bar *ngIf="!isSourcesLoaded" mode="indeterminate"></mat-progress-bar>
+      <mat-progress-bar *ngIf="!isSourcesLoaded" mode="indeterminate" color="accent"></mat-progress-bar>
 
       <!-- Accounts table -->
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
@@ -226,14 +226,14 @@
                       *ngIf="account.data.isTokenValid === false"
                       [matTooltip]="t('actions.refreshClick')" [matTooltipClass]="'explanation-tooltip'"
                       (click)="refreshToken(account.provider); $event.stopPropagation()">
-                <mat-icon fontSet="material-icons-outlined">cached</mat-icon>
+                <mat-icon fontSet="material-icons-outlined" class="color-primary">cached</mat-icon>
               </button>
 
               <!-- Disconnect -->
               <button mat-icon-button color="warn"
                       [matTooltip]="t('actions.disconnect')" [matTooltipClass]="'explanation-tooltip'"
                       (click)="removeAccount(account, t('removeAccountConfirm', {name: account.data.displayName})); $event.stopPropagation()">
-                <mat-icon fontSet="material-icons-outlined">logout</mat-icon>
+                <mat-icon fontSet="material-icons-outlined" class="color-warn">logout</mat-icon>
               </button>
 
               <!-- Show scopes -->

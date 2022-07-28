@@ -5,12 +5,15 @@ h3 {
 }
 
 #card-beta {
-  background-color: #fff6ed;
   margin-bottom: 8px;
 }
 
-.icon-settings {
-  color: mat-color($app-primary, 500) !important;
+.action-button {
+  margin: 20px 0px 20px 0px;
+}
+
+.settings-toggle {
+  border: 1px solid $color-accent !important;
 }
 
 #settings-card {
@@ -34,7 +37,7 @@ mat-error {
 
 .sql-error {
   font-weight: 500;
-  color: mat-color($mat-red, 600) !important;
+  color: mat-color($app-warn, 600) !important;
 }
 
 .message {

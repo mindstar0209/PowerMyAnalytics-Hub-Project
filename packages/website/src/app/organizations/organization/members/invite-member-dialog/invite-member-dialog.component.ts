@@ -7,7 +7,7 @@ import {TranslocoService} from '@ngneat/transloco';
 import {Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {InviteOrganizationMember} from '@store/organizations/organizations.actions';
-import {first, takeUntil, tap} from 'rxjs/operators';
+import {takeUntil, tap} from 'rxjs/operators';
 import {UserRole} from '@pma/shared/types/user';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 

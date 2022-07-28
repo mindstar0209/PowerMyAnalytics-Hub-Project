@@ -6,7 +6,7 @@
     <div *ngIf="reportsData$ | async as reportsData">
       <!-- Loading -->
       <ng-container *ngIf="!reportsData.isInitialized">
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
       </ng-container>
 
       <ng-container *ngIf="reportsData.isInitialized">
@@ -18,15 +18,15 @@
             <button mat-icon-button class="button-back"
                     *ngIf="pageState !== 'reportList' || (pageState == 'reportList' && isReportPreview)"
                     (click)="reportListBack()">
-              <mat-icon fontSet="material-icons-outlined" class="color-nav">arrow_back</mat-icon>
+              <mat-icon fontSet="material-icons-outlined">arrow_back</mat-icon>
             </button>
 
-            <span *ngIf="pageState == 'reportEdit' && reportEditState == 'create'" class="list-title color-info">{{ t('headerReportAdd') }}</span>
-            <span *ngIf="pageState == 'reportEdit' && reportEditState == 'edit'" class="list-title color-info">{{ t('headerReportEdit') }}</span>
-            <span *ngIf="pageState == 'reportList' && !isReportPreview" class="list-title color-info">{{ t('headerReportList') }}</span>
-            <span *ngIf="pageState == 'reportList' && isReportPreview" class="list-title color-info">{{ t('headerReportData') }}</span>
-            <span *ngIf="pageState == 'reportGroups'" class="list-title color-info">{{ t('headerReportGroups') }}</span>
-            <span *ngIf="pageState == 'reportSummary'" class="list-title color-info">{{ t('headerReportSummary') }}</span> 
+            <span *ngIf="pageState == 'reportEdit' && reportEditState == 'create'" class="list-title">{{ t('headerReportAdd') }}</span>
+            <span *ngIf="pageState == 'reportEdit' && reportEditState == 'edit'" class="list-title">{{ t('headerReportEdit') }}</span>
+            <span *ngIf="pageState == 'reportList' && !isReportPreview" class="list-title">{{ t('headerReportList') }}</span>
+            <span *ngIf="pageState == 'reportList' && isReportPreview" class="list-title">{{ t('headerReportData') }}</span>
+            <span *ngIf="pageState == 'reportGroups'" class="list-title">{{ t('headerReportGroups') }}</span>
+            <span *ngIf="pageState == 'reportSummary'" class="list-title">{{ t('headerReportSummary') }}</span> 
           </div>
 
           <!-- Report list controls -->
@@ -34,7 +34,7 @@
             <!-- Report group management toggle -->
             <button mat-icon-button class="mat-icon-button mat-button-base" (click)="manageGroupsToggle()"
                     [matTooltip]="t('groupManage')" [matTooltipClass]="'explanation-tooltip'">
-              <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
+              <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
             </button>
             
             <!-- Report group filter -->
@@ -67,7 +67,7 @@
               </button>
 
               <!-- Delete group -->
-              <button mat-stroked-button class="button-warn button-large" *ngIf="filterGroupId !== groupMainId" (click)="groupDelete()">
+              <button mat-flat-button class="button-warn button-large" *ngIf="filterGroupId !== groupMainId" (click)="groupDelete()">
                 {{ t('groupDelete') }}
               </button>
             </ng-container>
@@ -136,7 +136,7 @@
               <span>{{ t('reportSave') }}</span>
             </button>
 
-            <button mat-stroked-button class="button-warn button-large" (click)="reportCancel()" [disabled]="isReportLoadingEdit">
+            <button mat-flat-button class="button-warn button-large" (click)="reportCancel()" [disabled]="isReportLoadingEdit">
               {{ t('reportCancel') }}
             </button>
           </div>
@@ -150,114 +150,117 @@
         </mat-card>
 
         <!-- Reports list -->
-        <div *ngIf="pageState == 'reportList' && reportsFiltered.length == 0" class="list-empty color-nav">
+        <div *ngIf="pageState == 'reportList' && reportsFiltered.length == 0" class="list-empty">
           {{ t('noReportsFound') }}
         </div>
-        <table [dataSource]="dataSource" mat-table matSort [class.hidden]="reportListIsHidden()">
-          <!-- Report group -->
-          <ng-container matColumnDef="group">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.group') }}</th>
-            <td *matCellDef="let report" mat-cell>
-              <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
-              <mat-select [(ngModel)]="report.groupId" (selectionChange)="assignReportGroup(report, $event.value)">
-                <mat-option *ngFor="let group of groups" [value]="group.id">
-                  {{ group.groupName }}
-                </mat-option>
-              </mat-select>
-              </mat-form-field>
-            </td>
-          </ng-container>
-          
-          <!-- Report name ({{ report.id }}) -->
-          <ng-container matColumnDef="name">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.name') }}</th>
-            <td *matCellDef="let report" mat-cell>
-              {{ report.name }}
-            </td>
-          </ng-container>
-      
-          <!-- Connector -->
-          <ng-container matColumnDef="connector">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.connector') }}</th>
-            <td *matCellDef="let report" mat-cell>
-      
-              <ng-container *ngIf="connectors$ | async as connectors">
+
+        <div class="table-wrapper">
+          <table [dataSource]="dataSource" mat-table matSort class="my-table" [class.hidden]="reportListIsHidden()">
+            <!-- Report group -->
+            <ng-container matColumnDef="group">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.group') }}</th>
+              <td *matCellDef="let report" mat-cell>
+                <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+                <mat-select [(ngModel)]="report.groupId" (selectionChange)="assignReportGroup(report, $event.value)">
+                  <mat-option *ngFor="let group of groups" [value]="group.id">
+                    {{ group.groupName }}
+                  </mat-option>
+                </mat-select>
+                </mat-form-field>
+              </td>
+            </ng-container>
+            
+            <!-- Report name ({{ report.id }}) -->
+            <ng-container matColumnDef="name">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.name') }}</th>
+              <td *matCellDef="let report" mat-cell>
+                {{ report.name }}
+              </td>
+            </ng-container>
+        
+            <!-- Connector -->
+            <ng-container matColumnDef="connector">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.connector') }}</th>
+              <td *matCellDef="let report" mat-cell>
+        
+                <ng-container *ngIf="connectors$ | async as connectors">
+                  <div class="flex-row-start-nowrap flex-row-align-center">
+                    <app-picture class="connector-logo"
+                                  [alt]="connectors.entities[report.connector]?.title"
+                                  [formats]="['png']"
+                                  [matTooltip]="connectors.entities[report.connector]?.title"
+                                  [matTooltipClass]="'explanation-tooltip'"
+                                  [srcset]="connectors.entities[report.connector]?.logoPath"
+                                  [encapsulate]="'height'"></app-picture>
+                    <span class="connector-title">{{ connectors.entities[report.connector]?.title }}</span>
+                  </div>
+                </ng-container>
+              </td>
+            </ng-container>
+
+            <!-- Owner Column -->
+            <ng-container matColumnDef="owner">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.owner') }}</th>
+              <td *matCellDef="let report" mat-cell>
+                <img *ngIf="report.ownerPhotoURL" [src]="report.ownerPhotoURL" alt="avatar" class="auth-avatar"
+                      [matTooltip]="report.ownerDisplayName"
+                      [matTooltipClass]="'explanation-tooltip'"/>
+                <span *ngIf="!report.ownerPhotoURL && report.ownerDisplayName != ''">{{ report.ownerDisplayName }}</span>
+                <span *ngIf="!report.ownerPhotoURL && report.ownerDisplayName == ''">{{'organizations.organization.integrations.google-sheets.userOutsideOrganization' | transloco}}</span>
+              </td>
+            </ng-container>
+        
+            <!-- Created Date Column -->
+            <ng-container matColumnDef="createdAt">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.createdAt') }}</th>
+              <td *matCellDef="let report" mat-cell>{{ report.createdAt | date }}</td>
+            </ng-container>
+        
+            <!-- Updated Date Column -->
+            <ng-container matColumnDef="updatedAt">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.updatedAt') }}</th>
+              <td *matCellDef="let report" mat-cell>{{ report.updatedAt | date }}</td>
+            </ng-container>
+        
+            <!-- Actions column -->
+            <ng-container matColumnDef="actions">
+              <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
+              <td *matCellDef="let report" mat-cell>
                 <div class="flex-row-start-nowrap flex-row-align-center">
-                  <app-picture class="connector-logo"
-                                [alt]="connectors.entities[report.connector]?.title"
-                                [formats]="['png']"
-                                [matTooltip]="connectors.entities[report.connector]?.title"
-                                [matTooltipClass]="'explanation-tooltip'"
-                                [srcset]="connectors.entities[report.connector]?.logoPath"
-                                [encapsulate]="'height'"></app-picture>
-                  <span class="connector-title">{{ connectors.entities[report.connector]?.title }}</span>
+                  <button mat-icon-button (click)="reportRefresh(report, true)"
+                      [matTooltip]="t('reportRefresh')" [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">visibility</mat-icon>
+                  </button>
+
+                  <button mat-icon-button (click)="reportSummaryShow(report)"
+                      [matTooltip]="t('reportSummary')" [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">summarize</mat-icon>
+                  </button>
+
+                  <button mat-icon-button (click)="reportEdit(report)"
+                      [matTooltip]="t('reportEdit')" [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
+                  </button>
+                  
+                  <button mat-icon-button (click)="reportDuplicate(report)"
+                      [matTooltip]="t('reportDuplicate')" [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">content_copy</mat-icon>
+                  </button>          
+
+                  <button mat-icon-button (click)="reportDelete(report)"
+                      [matTooltip]="t('reportDelete')" [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
+                  </button>
                 </div>
-              </ng-container>
-            </td>
-          </ng-container>
-
-          <!-- Owner Column -->
-          <ng-container matColumnDef="owner">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.owner') }}</th>
-            <td *matCellDef="let report" mat-cell>
-              <img *ngIf="report.ownerPhotoURL" [src]="report.ownerPhotoURL" alt="avatar" class="auth-avatar"
-                    [matTooltip]="report.ownerDisplayName"
-                    [matTooltipClass]="'explanation-tooltip'"/>
-              <span *ngIf="!report.ownerPhotoURL && report.ownerDisplayName != ''">{{ report.ownerDisplayName }}</span>
-              <span *ngIf="!report.ownerPhotoURL && report.ownerDisplayName == ''">{{'organizations.organization.integrations.google-sheets.userOutsideOrganization' | transloco}}</span>
-            </td>
-          </ng-container>
-      
-          <!-- Created Date Column -->
-          <ng-container matColumnDef="createdAt">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.createdAt') }}</th>
-            <td *matCellDef="let report" mat-cell>{{ report.createdAt | date }}</td>
-          </ng-container>
-      
-          <!-- Updated Date Column -->
-          <ng-container matColumnDef="updatedAt">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.updatedAt') }}</th>
-            <td *matCellDef="let report" mat-cell>{{ report.updatedAt | date }}</td>
-          </ng-container>
-      
-          <!-- Actions column -->
-          <ng-container matColumnDef="actions">
-            <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
-            <td *matCellDef="let report" mat-cell>
-              <div class="flex-row-start-nowrap flex-row-align-center">
-                <button mat-icon-button (click)="reportRefresh(report, true)"
-                    [matTooltip]="t('reportRefresh')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-black">visibility</mat-icon>
-                </button>
-
-                <button mat-icon-button (click)="reportSummaryShow(report)"
-                    [matTooltip]="t('reportSummary')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-info">summarize</mat-icon>
-                </button>
-
-                <button mat-icon-button (click)="reportEdit(report)"
-                    [matTooltip]="t('reportEdit')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
-                </button>
-                
-                <button mat-icon-button (click)="reportDuplicate(report)"
-                    [matTooltip]="t('reportDuplicate')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-blue">content_copy</mat-icon>
-                </button>          
-
-                <button mat-icon-button (click)="reportDelete(report)"
-                    [matTooltip]="t('reportDelete')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
-                </button>
-              </div>
-            </td>
-          </ng-container>
-      
-          <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-          <tr *matRowDef="let report; columns: displayedColumns;" mat-row></tr>
-        </table>
-        <mat-paginator class="report-paginator" [pageSizeOptions]="[10, 25, 100]" [class.hidden]="reportListIsHidden()"></mat-paginator>
-
+              </td>
+            </ng-container>
+        
+            <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
+            <tr *matRowDef="let report; columns: displayedColumns;" mat-row></tr>
+          </table>
+          <mat-paginator [pageSizeOptions]="[10, 25, 100]" [class.hidden]="reportListIsHidden()"></mat-paginator>
+        </div>
+        
         <!-- Report editing panels and report data -->
         <div *ngIf="pageState == 'reportEdit' || isReportPreview" id="report-edit-parent-container" class="flex-row-start-nowrap flex-row-align-start">
 
@@ -273,7 +276,7 @@
                 (opened)="panelOpened(panel.id)">
 
                 <mat-expansion-panel-header>
-                  <mat-panel-title>{{panel.title}}</mat-panel-title>
+                  <mat-panel-title class="font-primary">{{panel.title}}</mat-panel-title>
                   <mat-panel-description>{{subTitles[panel.id]}}</mat-panel-description>
                 </mat-expansion-panel-header>
 
@@ -290,7 +293,7 @@
             <!-- Header -->
             <div id="report-header" class="flex-row-between flex-row-align-center">
               <!-- Header (loading) -->
-              <mat-progress-bar *ngIf="requestState == 'requestStarted'" mode="indeterminate"></mat-progress-bar>
+              <mat-progress-bar *ngIf="requestState == 'requestStarted'" mode="indeterminate" color="accent"></mat-progress-bar>
               <span *ngIf="requestState == 'requestStarted'">{{ t('loading') }}</span>
 
               <!-- Header (error) -->
@@ -298,7 +301,7 @@
                 <div class="flex-row-start flex-row-align-center">
                   <mat-icon fontSet="material-icons-outlined" class="color-warn">error</mat-icon>
                   <div class="report-error">{{ requestErrorWithLink.textBefore }}</div>
-                  <a *ngIf="requestErrorWithLink.url" href="{{ requestErrorWithLink.url }}" target="_blank">{{ requestErrorWithLink.urlLabel }}</a>
+                  <a *ngIf="requestErrorWithLink.url" href="{{ requestErrorWithLink.url }}" class="hyperlink" target="_blank">{{ requestErrorWithLink.urlLabel }}</a>
                 </div>
 
                 <div *ngIf="requestErrorWithLink.textAfter" class="report-error-margin">{{ requestErrorWithLink.textAfter }}</div>
@@ -311,7 +314,7 @@
               
               <!-- Export data -->
               <div *ngIf="requestState == 'requestData'" class="flex-row-end flex-row-align-center">
-                <button mat-raised-button class="button-standard button-download" [matMenuTriggerFor]="menuExport">
+                <button mat-flat-button class="button-standard button-download" [matMenuTriggerFor]="menuExport">
                   <mat-icon class="button-icon">file_download</mat-icon>
                   {{ t('download') }}
                 </button>

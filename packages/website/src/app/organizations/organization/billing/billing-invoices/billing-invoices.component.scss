@@ -1,21 +1,7 @@
 @import "variables";
 
-#table-columns-invoices {
-  background-color: white;
-
-  th.mat-header-cell {
-    color: rgb(0, 0, 0, .5);
-    font-size: 14px;
-    font-weight: 500;
-  }
-}
-
 #table-column-date {
   width: 212px;
-}
-
-td.mat-cell {
-  color: rgb(0, 0, 0, .5);
 }
 
 tr.mat-row {
@@ -38,19 +24,19 @@ iframe {
 
 .filter-button {
   border: none;
-  background-color: rgb(0, 0, 0, 0);
+  background-color: inherit;
   cursor: pointer;
 }
 
 .filter-name {
   font-size: 16px;
-  color: $color-blue;
+  color: $color-accent-light;
 }
 
 .filter-icon {
   position: relative;
   top: 6px;
-  color: $color-blue;
+  color: $color-accent;
 }
 
 *:focus {

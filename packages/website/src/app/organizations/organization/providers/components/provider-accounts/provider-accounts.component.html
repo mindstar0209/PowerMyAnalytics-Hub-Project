@@ -34,22 +34,17 @@
           <ng-container *ngIf="relevantConnectors$ | async as connectors">
             <!-- Open Data Studio -->
 
-            <button (click)="openDataStudio(connectors[0])" *ngIf="connectors.length === 1"
-                    [matTooltip]="t('actions.openDataStudio')"
-                    [matTooltipClass]="'explanation-tooltip'"
-                    mat-icon-button>
+            <button mat-icon-button (click)="openDataStudio(connectors[0])" *ngIf="connectors.length === 1"
+                    [matTooltip]="t('actions.openDataStudio')" [matTooltipClass]="'explanation-tooltip'">
               <app-icon [name]="'google-data-studio'"></app-icon>
             </button>
 
-            <button *ngIf="connectors.length > 1" [matMenuTriggerFor]="menu"
-                    [matTooltip]="t('actions.openDataStudio')"
-                    [matTooltipClass]="'explanation-tooltip'"
-                    mat-icon-button>
+            <button mat-icon-button *ngIf="connectors.length > 1" [matMenuTriggerFor]="menu"
+                    [matTooltip]="t('actions.openDataStudio')" [matTooltipClass]="'explanation-tooltip'">
               <app-icon [name]="'google-data-studio'"></app-icon>
 
               <mat-menu #menu="matMenu">
-                <button (click)="openDataStudio(connector)" *ngFor="let connector of relevantConnectors$ | async"
-                        mat-menu-item>
+                <button mat-menu-item (click)="openDataStudio(connector)" *ngFor="let connector of relevantConnectors$ | async">
                   {{connector.title}}
                 </button>
               </mat-menu>
@@ -57,10 +52,8 @@
           </ng-container>
 
           <!-- Make a GA import -->
-          <button (click)="navigateToNewGAImport(account)" *ngIf="supportsGoogleAnalytics"
-                  [matTooltip]="t('actions.createGAImport')"
-                  [matTooltipClass]="'explanation-tooltip'"
-                  mat-icon-button>
+          <button mat-icon-button (click)="navigateToNewGAImport(account)" *ngIf="supportsGoogleAnalytics"
+                  [matTooltip]="t('actions.createGAImport')" [matTooltipClass]="'explanation-tooltip'">
             <app-icon [name]="'google-analytics'"></app-icon>
           </button>
         </ng-container>
@@ -72,29 +65,29 @@
       <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
       <td *matCellDef="let account" mat-cell>
         <!-- View Logs Button -->
-        <button [matTooltip]="'actions.viewLogs' | transloco"
-                [matTooltipClass]="'explanation-tooltip'"
+        <button mat-icon-button
+                [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"
                 [queryParamsHandling]="'merge'"
                 [queryParams]="{'logs': 'accounts/'+account.id}"
-                [routerLink]="" mat-icon-button>
+                [routerLink]="">
           <mat-icon fontSet="material-icons-outlined">description</mat-icon>
         </button>
 
         <!-- Disconnect Button -->
-        <button mat-icon-button color="warn"
+        <button mat-icon-button
                 (click)="removeAccount(account)"
                 [matTooltip]="t('actions.disconnect')"
                 [matTooltipClass]="'explanation-tooltip'">
-          <mat-icon fontSet="material-icons-outlined">logout</mat-icon>
+          <mat-icon fontSet="material-icons-outlined" class="color-warn">logout</mat-icon>
         </button>
 
         <!-- Refresh access token -->
-        <button mat-icon-button color="primary"
+        <button mat-icon-button
                 *ngIf="account.data.isTokenValid === false"
                 (click)="refreshToken()"
                 [matTooltip]="t('actions.refreshClick')"
                 [matTooltipClass]="'explanation-tooltip'">
-          <mat-icon fontSet="material-icons-outlined">sync</mat-icon>
+          <mat-icon fontSet="material-icons-outlined" class="color-primary">sync</mat-icon>
         </button>
       </td>
     </ng-container>

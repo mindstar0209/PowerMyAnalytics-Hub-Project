@@ -1,68 +1,63 @@
 <ng-container *transloco="let t; read: 'organizations.organization.overview'">
-  <app-page-title [title]="t('title')" [icon]="'dashboard'"></app-page-title>
+  <app-page-title [title]="t('title')" [iconImage]="'icon_overview.png'"></app-page-title>
 
   <!-- Getting started steps -->
-  <div *ngIf="stepsCompleted < stepsTotal && !isExtendedTrial" id="getting-started">
+  <mat-card *ngIf="stepsCompleted < stepsTotal && !isExtendedTrial" id="getting-started">
     <!-- Progress -->
-    <div id="progress" class="color-nav">Getting Started</div>
+    <div id="progress" class="color-accent">Getting Started</div>
     <mat-progress-bar mode="determinate" [value]="progressValue" class="progress-bar" color="accent"></mat-progress-bar>
 
     <!-- Trial ending -->
     <div *ngIf="trialDaysRemaining > 0" class="flex-row-start flex-row-align-center trial-note">
-      <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+      <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>
       <span>{{ t('trialEnding', {days: trialDaysRemaining}) }}</span>
     </div>
 
     <!-- Trial ended -->
     <div *ngIf="trialDaysRemaining <= 0 && organizationBillingStatus === 'trial_expired'" class="flex-row-start flex-row-align-center trial-note">
-      <mat-icon fontSet="material-icons-outlined" class="color-warn-yellow">warning</mat-icon>
+      <mat-icon fontSet="material-icons-outlined" class="color-yellow">warning</mat-icon>
       <span>{{ t('trialEnded') }}</span>
-      <a href="{{urlTrialExtend}}" target="_blank" class="trial-note-extend" class="hyperlink">{{ t('trialExtensionRequest') }}</a>
+      <a href="{{urlTrialExtend}}" target="_blank" class="trial-note-extend hyperlink">{{ t('trialExtensionRequest') }}</a>
     </div>
 
-    <div class="flex-row-between flex-row-align-end">
-      <!-- Steps -->
-      <div id="steps">
-        <div class="step" *ngFor="let step of steps; index as i">
-          <!-- Step status -->
-          <div class="flex-row-start-nowrap flex-row-align-center step-desc">
-            <mat-icon *ngIf="step.isCompleted" fontSet="material-icons" class="color-success">check_circle</mat-icon>
-            <mat-icon *ngIf="!step.isCompleted" fontSet="material-icons-outlined" class="color-blue">radio_button_unchecked</mat-icon>
-            <span class="step-title">{{ t('step' + i) }}</span>
-          </div>
-
-          <!-- Step descriptions -->
-          <div class="step-desc step-desc-short color-info">{{ t('step' + i + '.short') }}</div>
-          <div class="step-desc step-desc-long color-info">
-            <span *ngIf="i !== 2">{{ t('step' + i + '.long') }}</span>
-            <span *ngIf="i == 2 && trialDaysRemaining > 0">{{ t('step' + i + '.long', {days: trialDaysRemaining}) }}</span>
-
-            <!-- Step link -->
-            <a *ngIf="step.isCompleted" (click)="navigate(step.navigateKey)" class="hyperlink">&nbsp;&nbsp;{{ t('step' + i + '.go') }}</a>
-          </div>
-
-          <!-- Step action button -->
-          <div *ngIf="!step.isCompleted" class="flex-row-between step-action">
-            <span>&nbsp;</span>
-            <button mat-flat-button class="button-standard button-large" (click)="navigate(step.navigateKey)">
-              <mat-icon fontSet="material-icons-outlined" class="button-icon">add</mat-icon>
-              {{ t('step' + i + '.action') }}
-            </button>
-
-            <!-- Additional action -->
-            <button *ngIf="step.navigateKeyAdditional && trialDaysRemaining <= 0" mat-flat-button class="button-standard button-large" (click)="navigate(step.navigateKey)">
-              <mat-icon fontSet="material-icons-outlined" class="button-icon">add</mat-icon>
-              {{ t('step' + i + '.actionAdditional') }}
-            </button>
-            <span *ngIf="step.navigateKeyAdditional && trialDaysRemaining <= 0">&nbsp;</span>
-          </div>
+    <!-- Steps -->
+    <div id="steps">
+      <mat-card class="step" *ngFor="let step of steps; index as i">
+        <!-- Step status -->
+        <div class="flex-row-start-nowrap flex-row-align-center step-desc">
+          <mat-icon *ngIf="step.isCompleted" fontSet="material-icons" class="color-green">check_circle</mat-icon>
+          <mat-icon *ngIf="!step.isCompleted" fontSet="material-icons-outlined">radio_button_unchecked</mat-icon>
+          <span class="step-title">{{ t('step' + i) }}</span>
         </div>
-      </div>
 
-      <!-- Page image -->
-      <img src="assets/images/overview.svg" width="400"/>
+        <!-- Step descriptions -->
+        <div class="step-desc step-desc-short text-secondary">{{ t('step' + i + '.short') }}</div>
+        <div class="step-desc step-desc-long text-secondary">
+          <span *ngIf="i !== 2">{{ t('step' + i + '.long') }}</span>
+          <span *ngIf="i == 2 && trialDaysRemaining > 0">{{ t('step' + i + '.long', {days: trialDaysRemaining}) }}</span>
+
+          <!-- Step link -->
+          &nbsp;&nbsp;<a *ngIf="step.isCompleted" (click)="navigate(step.navigateKey)" class="hyperlink">{{ t('step' + i + '.go') }}</a>
+        </div>
+
+        <!-- Step action button -->
+        <div *ngIf="!step.isCompleted" class="flex-row-between step-action">
+          <span>&nbsp;</span>
+          <button mat-flat-button class="button-standard button-large" (click)="navigate(step.navigateKey)">
+            <mat-icon fontSet="material-icons-outlined" class="button-icon">add</mat-icon>
+            {{ t('step' + i + '.action') }}
+          </button>
+
+          <!-- Additional action -->
+          <button mat-flat-button *ngIf="step.navigateKeyAdditional && trialDaysRemaining <= 0" class="button-standard button-large" (click)="navigate(step.navigateKey)">
+            <mat-icon fontSet="material-icons-outlined" class="button-icon">add</mat-icon>
+            {{ t('step' + i + '.actionAdditional') }}
+          </button>
+          <span *ngIf="step.navigateKeyAdditional && trialDaysRemaining <= 0">&nbsp;</span>
+        </div>
+      </mat-card>
     </div>
-  </div>
+  </mat-card>
 
   <!-- Widgets -->
   <ng-container *ngIf="stepsCompleted == stepsTotal || isExtendedTrial">
@@ -72,41 +67,41 @@
       <!-- Account stats and jobs stats-->
       <div>
         <!-- Accounts -->
-        <div class="widget widget-highlight">
-          <div class="widget-title-lg color-nav">
+        <mat-card class="widget">
+          <div class="widget-title-lg">
             {{ t('widget.accounts', {accountsCount: organizationAccountsCount}) }}
           </div>
-          <div class="widget-message color-nav">
+          <div class="widget-message text-secondary">
             {{ t('widget.accountsLabel') }}
           </div>
-        </div>
+        </mat-card>
         
         <!-- Stats, jobs -->
-        <div class="widget widget-blue">
-          <div *ngIf="organizationStats.jobsCount > 0" class="widget-title-lg color-nav">
+        <mat-card class="widget">
+          <div *ngIf="organizationStats.jobsCount > 0" class="widget-title-lg">
             {{ t('widget.stats.jobsCount', {jobsCount: organizationStats.jobsCount | number }) }}
           </div>
           <mat-spinner *ngIf="organizationStats.jobsCount == 0" diameter="32" class="widget-spinner"></mat-spinner>
-          <div class="widget-message color-nav">
+          <div class="widget-message text-secondary">
             {{ t('widget.stats.jobsCountLabel') }}
           </div>
-        </div>
+        </mat-card>
 
         <!-- Stats, database size 
-        <div class="widget widget-blue">
-          <div class="widget-title-lg color-nav">
+        <mat-card class="widget">
+          <div class="widget-title-lg">
             {{ t('widget.stats.databaseSize', {databaseSize: organizationStats.databaseSize}) }}
           </div>
-          <div class="widget-message color-nav">
+          <div class="widget-message text-secondary">
             {{ t('widget.stats.databaseSizeLabel') }}
           </div>
-        </div>
+        </mat-card>
         -->
       </div>
 
       <!-- Members -->
-      <div class="widget widget-blue">
-        <div class="widget-title color-nav">
+      <mat-card class="widget">
+        <div class="widget-title">
           {{ t('widget.members', {members: organizationUsers.length}) }}
         </div>
 
@@ -118,18 +113,18 @@
           </ng-container>
         </div>
 
-        <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('members')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.members.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="color-blue hyperlink">chevron_right</mat-icon>
+        <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('members')">
+          <a class="hyperlink">{{ t('widget.members.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
         </div>
-      </div>
+      </mat-card>
     </div>
 
     <!-- Widgets row 2 -->
     <div class="flex-row-between flex-row-align-start">
       <!-- Account status -->
-      <div class="widget widget-size">
-        <div class="widget-title color-nav">
+      <mat-card class="widget widget-size">
+        <div class="widget-title">
           {{ t('widget.billing') }}
         </div>
 
@@ -140,15 +135,15 @@
           </div>
         </ng-container>
 
-        <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('billing')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.billing.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
+        <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('billing')">
+          <a class="hyperlink">{{ t('widget.billing.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
         </div>
-      </div>
+      </mat-card>
 
       <!-- Connectors -->
-      <div class="widget widget-size">
-        <div class="widget-title color-nav">
+      <mat-card class="widget widget-size">
+        <div class="widget-title">
           {{ t('widget.sources', {sources: organizationConnectorsUnique.length}) }}
         </div>
 
@@ -166,23 +161,23 @@
           <span *ngIf="organizationConnectorsTopCountOver > 0" class="connectors-over"> + {{ organizationConnectorsTopCountOver }}</span>
         </div>
 
-        <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('sources')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.sources.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
+        <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('sources')">
+          <a class="hyperlink">{{ t('widget.sources.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
         </div>
-      </div>
+      </mat-card>
 
       <!-- Outage monitor, hidden until V4 -->
-      <div *ngIf="false" class="widget">
-        <div class="widget-title color-nav">
+      <mat-card  *ngIf="false" class="widget">
+        <div class="widget-title">
           {{ t('widget.outage') }}
         </div>
 
         <div class="widget-content">
           <!-- No outages -->
           <div *ngIf="connectorsOutageCount == 0" class="flex-row-start flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
-            <span class="widget-message color-nav">{{ t('widget.outage.noOutages') }}</span>
+            <mat-icon fontSet="material-icons-outlined" class="color-green">check_circle</mat-icon>
+            <span class="widget-message text-secondary">{{ t('widget.outage.noOutages') }}</span>
           </div>
 
           <!-- Top connector outages -->
@@ -202,36 +197,36 @@
               </div>
               <div *ngIf="connectorsOutage[connector] !== undefined" class="outage-type">
                 <span *ngIf="connectorsOutage[connector]" class="color-warn">{{ t('widget.outage.isOutagePma') }}</span>
-                <span *ngIf="!connectorsOutage[connector]" class="color-warn-yellow">{{ t('widget.outage.isOutageNotPma') }}</span>
+                <span *ngIf="!connectorsOutage[connector]" class="color-yellow">{{ t('widget.outage.isOutageNotPma') }}</span>
               </div>
             </ng-container>
           </ng-container>
         </div>
 
-        <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('outage')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.outage.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
+        <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('outage')">
+          <a class="hyperlink">{{ t('widget.outage.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
         </div>
-      </div>
+      </mat-card>
 
       <!-- Support -->
-      <div class="widget">
-        <div class="widget-title color-nav">
+      <mat-card class="widget">
+        <div class="widget-title">
           {{ t('widget.support') }}
         </div>
 
         <div class="widget-content flex-row-start flex-row-align-center">
           <div class="flex-row-start flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="color-blue">help</mat-icon>
-            <span class="widget-message color-nav">{{ t('widget.support.message') }}</span>
+            <mat-icon fontSet="material-icons-outlined" class="support-icon">help</mat-icon>
+            <span class="widget-message support-message text-secondary">{{ t('widget.support.message') }}</span>
           </div>
         </div>
 
-        <div class="flex-row-end-nogap flex-row-align-center">
-          <a (click)="navigate('support')" class="hyperlink">&nbsp;&nbsp;{{ t('widget.support.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink">chevron_right</mat-icon>
+        <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('support')">
+          <a class="hyperlink">{{ t('widget.support.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
         </div>
-      </div>
+      </mat-card>
     </div>
   </ng-container>
 </ng-container>

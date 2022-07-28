@@ -4,7 +4,7 @@
   <div class="usage-header flex-row-start flex-row-align-center">
     <!-- Back to accounts list -->
     <button mat-icon-button class="button-back" (click)="toggleAccountDetail.emit([''])">
-      <mat-icon fontSet="material-icons-outlined" class="color-nav">arrow_back</mat-icon>
+      <mat-icon fontSet="material-icons-outlined">arrow_back</mat-icon>
     </button>
 
     <!-- Usage connector and name (subaccount or 'Main account') -->
@@ -17,7 +17,7 @@
                    [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"
                    [encapsulate]="'height'"></app-picture>
 
-      <span class="connector-title color-info">{{ connectors.entities[connectorUsage.connector].title }}</span>
+      <span class="connector-title text-secondary">{{ connectors.entities[connectorUsage.connector].title }}</span>
       <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
       <span *ngIf="!connectorUsage.usageName" class="usage-name">Main account</span>
       <mat-icon *ngIf="!connectorUsage.usageIsActive" fontSet="material-icons-outlined" class="color-warn"
@@ -82,6 +82,17 @@
           </mat-radio-button>
         </mat-radio-group>
 
+        <!-- Admins can select specfic backfill report types when there are multiple types -->
+        <ng-container *ngIf="isAdmin && backfillReportTypes.length > 1">
+          <mat-form-field class="backill-report-types">
+            <mat-label>{{ t('backfillReportTypes') }}</mat-label>
+            <mat-select [(ngModel)]="backfillReportTypesSelected" multiple>
+              <mat-option *ngIf="backfillReportTypesSelected.length > 0" (click)="unselectBackfillReportTypes()" [value]="''">-- Unselect All --</mat-option>
+              <mat-option *ngFor="let type of backfillReportTypes" [value]="type">{{type}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </ng-container>
+
         <!-- Backfill -->
         <div class="flex-row-between flex-row-align-center backfill-actions">
           <!-- Backfill action -->
@@ -96,11 +107,12 @@
           <mat-menu #backfillMenu="matMenu" xPosition="before">
             <app-backfill-menu [accountId]="connectorUsage.accountId"
                               [connector]="connectorUsage.connector"
-                              [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"></app-backfill-menu>
+                              [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"
+                              [reportTypes]="backfillReportTypesSelected"></app-backfill-menu>
           </mat-menu>
 
           <!-- Backfill history -->
-          <button mat-flat-button class="button-standard-stroked button-large backfill-button backfill-button-history"
+          <button mat-stroked-button class="button-large backfill-button-history"
                   (click)="backfillHistory(connectorUsage)"
                   [matTooltip]="t('actions.backfillHistoryTooltip')"
                   [matTooltipClass]="'explanation-tooltip'">
@@ -112,21 +124,21 @@
 
       <div class="flex-row-between flex-row-align-center">
         <!-- Remove account -->
-        <button mat-stroked-button class="button-warn usage-action"
+        <button mat-flat-button class="button-warn usage-action"
                 (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
           <mat-icon fontSet="material-icons-outlined" class="button-icon">link_off</mat-icon>
           {{ t('actions.remove') }}
         </button>
 
         <!-- Block/unblock account -->
-        <button mat-stroked-button class="button-warn usage-action"
+        <button mat-flat-button class="button-warn usage-action"
                 *ngIf="!connectorUsage.usageIsActive"
                 (click)="updateUsageActive(connectorUsage, true, t('actions.unBlockConfirm'))">
           <mat-icon fontSet="material-icons-outlined" class="button-icon">block</mat-icon>
           {{ t('actions.unBlock') }}
         </button>
 
-        <button mat-stroked-button class="button-warn usage-action"
+        <button mat-flat-button class="button-warn usage-action"
                 *ngIf="connectorUsage.usageIsActive"
                 (click)="updateUsageActive(connectorUsage, false, t('actions.blockConfirm'))">
           <mat-icon fontSet="material-icons-outlined" class="button-icon">block</mat-icon>
@@ -138,9 +150,11 @@
 
   <!-- Logs -->
   <div class="flex-row-start flex-row-align-center list-header">
-    <span class="list-title color-info">{{ t('logs') }}</span>
+    <span class="list-title">{{ t('logs') }}</span>
   </div>
 
-  <mat-progress-bar *ngIf="!isLogsAvailable" mode="indeterminate"></mat-progress-bar>
-  <app-logs-table *ngIf="isLogsAvailable" [logs]="logsFiltered"></app-logs-table>
+  <mat-progress-bar *ngIf="!isLogsAvailable" mode="indeterminate" color="accent"></mat-progress-bar>
+  <div class="table-wrapper">
+    <app-logs-table *ngIf="isLogsAvailable" [logs]="logsFiltered"></app-logs-table>
+  </div>
 </ng-container>

@@ -25,7 +25,6 @@ export class DummyConnector extends Connector {
 
   constructor(database: FirebaseDatabase, firestore?: FirebaseFirestore, auth?: FirebaseAuth) {
     super(database, firestore, auth);
-    this.init();
   }
 
   // Dummy account has nothing on it

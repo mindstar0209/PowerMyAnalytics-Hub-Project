@@ -49,9 +49,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     protected database: FirebaseDatabase,
     protected firestore?: FirebaseFirestore,
     protected auth?: FirebaseAuth
-  ) {
-    this.init();
-  }
+  ) {}
 
   protected init() {
     // Set metadata to be the provider metadata if not set

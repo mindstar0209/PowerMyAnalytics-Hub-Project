@@ -26,6 +26,8 @@ export enum Environment {
 export const environment: Environment =
   projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
 
+console.trace('SHOULD NOT RUN IN V4');
+
 admin.initializeApp({
   projectId,
   databaseURL: `https://${projectId}.firebaseio.com`,

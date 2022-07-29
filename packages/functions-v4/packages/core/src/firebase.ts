@@ -4,24 +4,24 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseStorage} from '@firebase/storage-types';
+// import 'firebase-functions/lib/logger/compat'; // Override console.log with logger
 
-console.trace('SHOULD NOT RUN DURING TESTING');
+if (process.env.JEST_WORKER_ID !== undefined) {
+  console.trace('SHOULD NOT RUN DURING TESTING');
+  process.exit(1);
+}
 
-const PROJECT_ID = 'power-my-analytics';
+const PROJECT_ID = process.env.GCLOUD_PROJECT;
 
-const appOptions: any = {
+console.log(JSON.stringify(process.env, null, 2));
+
+console.trace('SHOULD RUN IN V4');
+
+admin.initializeApp({
   projectId: PROJECT_ID,
   databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
   storageBucket: `${PROJECT_ID}.appspot.com`,
-};
-
-// process.env.GOOGLE_APPLICATION_CREDENTIALS = '/Users/amitmoryossef/Documents/Certificates/power-my-analytics-firebase-adminsdk-58yef-366209c092.json';
-if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-  const serviceAccount = require(process.env.GOOGLE_APPLICATION_CREDENTIALS as string);
-  appOptions.credential = admin.credential.cert(serviceAccount);
-}
-
-admin.initializeApp(appOptions);
+});
 
 export const defaultBucket = admin.storage().bucket() as unknown as Bucket;
 

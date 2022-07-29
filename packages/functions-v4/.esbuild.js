@@ -19,7 +19,7 @@ require('esbuild')
         ],
         outdir: 'lib',
         bundle: true,
-        sourcemap: true,
+        sourcemap: "inline",
         watch: args.has('--watch'),
         // minify: true,
         target: 'node16',

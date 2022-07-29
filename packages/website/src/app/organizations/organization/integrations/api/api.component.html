@@ -5,7 +5,7 @@
   <div class="container-vertical">
     <!-- Link to API documentation -->
     <div class="flex-row-start flex-row-align-center">
-      <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
+      <mat-icon fontSet="material-icons-outlined">lightbulb</mat-icon>
       <span>{{ t('apiDocumentation') }}</span>
       <a [href]="urlAPI" target="_blank" class="hyperlink hyperlink-offset">here.</a>
     </div>
@@ -13,7 +13,7 @@
     <!-- User API key -->
     <div *ngIf="userState$ | async as user">
       <h2 class="text-center">{{ t('yourKey') }}</h2>
-      <h1 class="text-center color-nav">{{user.apiToken}}</h1>
+      <h1 class="text-center text-secondary">{{ user.apiToken }}</h1>
     </div>
 
     <!-- Organization API tokens -->
@@ -40,36 +40,43 @@
         <div *ngIf="organizationTokens.length == 0" class="list-empty color-nav">
           {{ t('noTokensFound') }}
         </div>
-      
-        <table [dataSource]="dataSource" mat-table matSort [class.hidden]="!dataSource || dataSource.data && dataSource.data.length == 0">
+
+        <table
+          [dataSource]="dataSource"
+          mat-table
+          matSort
+          [class.hidden]="!dataSource || (dataSource.data && dataSource.data.length == 0)">
           <!-- Token -->
           <ng-container matColumnDef="apiToken">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.token') }}</th>
             <td *matCellDef="let token" mat-cell>{{ token.apiToken }}</td>
           </ng-container>
-      
+
           <!-- Created -->
           <ng-container matColumnDef="createdAt">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.createdAt') }}</th>
             <td *matCellDef="let token" mat-cell>{{ token.createdAt | date }}</td>
           </ng-container>
-      
+
           <!-- Actions -->
           <ng-container matColumnDef="actions">
             <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
             <td *matCellDef="let token" mat-cell>
               <div class="flex-row">
                 <!-- Delete token -->
-                <button mat-icon-button (click)="tokenDelete(token)"
-                        [matTooltip]="t('tokenDelete')" [matTooltipClass]="'explanation-tooltip'">
+                <button
+                  mat-icon-button
+                  (click)="tokenDelete(token)"
+                  [matTooltip]="t('tokenDelete')"
+                  [matTooltipClass]="'explanation-tooltip'">
                   <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
                 </button>
               </div>
             </td>
           </ng-container>
-      
+
           <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-          <tr *matRowDef="let token; columns: displayedColumns;" mat-row></tr>
+          <tr *matRowDef="let token; columns: displayedColumns" mat-row></tr>
         </table>
       </ng-container>
     </div>

@@ -5,8 +5,8 @@
 
       <div class="container-vertical">
         <!-- Hub settings -->
-        <div class="setting-group">
-          <div class="setting-title color-info">{{ t('hub.title') }}</div>
+        <mat-card class="setting-group">
+          <div class="setting-title">{{ t('hub.title') }}</div>
 
           <div class="flex-row-between flex-row-align-end">
             <!-- Left side -->
@@ -37,11 +37,7 @@
 
               <div class="setting">
                 <div class="setting-label">{{ t('subscriptionStatus') }}:</div>
-                <div
-                  class="setting-value-status"
-                  [class.color-blue-nav]="billingService.isBillingActive(organization.billing)"
-                  [class.color-warn]="billingService.isBillingCancelled(organization.billing)"
-                  [class.color-info]="billingService.isBillingPending(organization.billing)">
+                <div class="setting-value-status">
                   {{ 'organizations.organization.billing.status.' + organization.billing.status | transloco }}
                 </div>
               </div>
@@ -61,7 +57,7 @@
             <div class="flex-row-between flex-row-align-end">
               <!-- Remove self from organization (only non-owner) -->
               <button
-                mat-stroked-button
+                mat-flat-button
                 class="button-warn"
                 *ngIf="!billingService.isOwner(organization, user)"
                 (click)="removeMember(organization.id, user.uid, t('removeMemberConfirm'))">
@@ -71,7 +67,7 @@
 
               <!-- Cancel subscription  -->
               <button
-                mat-stroked-button
+                mat-flat-button
                 class="button-warn"
                 *ngIf="billingService.canCancel(organization, user)"
                 [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
@@ -88,7 +84,7 @@
 
               <!-- Re-activate subscription -->
               <button
-                mat-stroked-button
+                mat-flat-button
                 class="button-warn"
                 *ngIf="billingService.canReactivate(organization, user)"
                 [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
@@ -99,7 +95,7 @@
 
               <!-- Pause subscription -->
               <button
-                mat-stroked-button
+                mat-flat-button
                 class="button-warn"
                 *ngIf="billingService.canPause(organization, user)"
                 [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
@@ -112,7 +108,7 @@
 
               <!-- Resume subscription -->
               <button
-                mat-stroked-button
+                mat-flat-button
                 class="button-warn"
                 *ngIf="billingService.canUnpause(organization, user)"
                 [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
@@ -139,16 +135,16 @@
               </button>
             </div>
           </div>
-        </div>
+        </mat-card>
 
         <!-- Hub default -->
         <ng-container *ngIf="organizations$ | async as organizations">
           <ng-container *ngIf="organizations.length > 1">
-            <div class="setting-group">
-              <div class="setting-title color-info">{{ t('hubDefault.title') }}</div>
-              <div class="flex-row-start flex-row-align-baseline filter-input-font">
-                <span class="some">{{ t('hubDefault.title') }}:</span>
+            <mat-card class="setting-group">
+              <div class="setting-title">{{ t('hubDefaults.title') }}</div>
 
+              <div class="flex-row-start flex-row-align-baseline filter-input-font default-item">
+                <span class="default-title">{{ t('hubDefaults.hub') }}:</span>
                 <mat-form-field appearance="outline" class="filter-input">
                   <mat-select
                     [(ngModel)]="defaultOrganizationId"
@@ -159,20 +155,28 @@
                   </mat-select>
                 </mat-form-field>
               </div>
-            </div>
+
+              <div class="flex-row-start flex-row-align-baseline filter-input-font default-item">
+                <span class="default-title">{{ t('hubDefaults.modeDark') }}:</span>
+                <mat-slide-toggle
+                  [(ngModel)]="defaultModeDark"
+                  class="slide-toggle"
+                  (change)="changeMode()"></mat-slide-toggle>
+              </div>
+            </mat-card>
           </ng-container>
         </ng-container>
 
         <!-- Other settings -->
         <ng-container *ngFor="let group of settingGroups">
-          <div
+          <mat-card
             *ngIf="!group.groupIsHubOwner || (group.groupIsHubOwner && billingService.isOwner(organization, user))"
             class="setting-group">
             <!-- Setting group title and subtitle -->
-            <div class="setting-title color-info">{{ t(group.groupKey + '.title') }}</div>
+            <div class="setting-title">{{ t(group.groupKey + '.title') }}</div>
 
             <div class="setting-group-subtitle flex-row-start-nowrap flex-row-align-center">
-              <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
+              <mat-icon fontSet="material-icons-outlined">lightbulb</mat-icon>
               <div class="setting-group-subtitle-message">{{ t(group.groupKey + '.subtitle') }}</div>
             </div>
 
@@ -187,7 +191,7 @@
                 </div>
                 <div
                   *ngIf="!isSettingItemRepeated(group.groupKey, i) && item.itemIsSubtitle"
-                  class="item-subtitle color-info">
+                  class="item-subtitle text-secondary">
                   {{ t(group.groupKey + '.' + item.itemKey + '.subtitle') }}
                 </div>
 
@@ -216,10 +220,7 @@
 
                 <!-- Item options (slide-toggle) -->
                 <div *ngIf="item.itemType == 'slider'" class="flex-row-start flex-row-align-center item-control">
-                  <mat-slide-toggle
-                    color="primary"
-                    [(ngModel)]="item.itemOptionValue"
-                    class="slide-toggle"></mat-slide-toggle>
+                  <mat-slide-toggle [(ngModel)]="item.itemOptionValue" class="slide-toggle"></mat-slide-toggle>
 
                   <div class="item-option" [class.item-option-with-description]="item.itemIsDescription">
                     {{ t(group.groupKey + '.' + item.itemKey + '.' + item.itemOptions[0].optionKey + '.label') }}
@@ -252,7 +253,7 @@
                 </div>
               </div>
             </ng-container>
-          </div>
+          </mat-card>
         </ng-container>
       </div>
     </ng-container>

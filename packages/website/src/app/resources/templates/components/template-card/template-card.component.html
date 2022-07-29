@@ -1,73 +1,91 @@
 <ng-container *transloco="let t; read: 'resources.templates'">
+  <mat-card class="template-container">
+    <div class="{{ template.platform }} template-container-top">
+      <!-- Title -->
+      <div class="template-section template-title">
+        <img
+          *ngIf="template.platform == 'sheets' || template.platform == 'sheetsDataStudio'"
+          class="title-icon"
+          [src]="'assets/icons/google-sheets.png'" />
+        <span *ngIf="template.platform == 'sheetsDataStudio'">+&nbsp;&nbsp;</span>
+        <img
+          *ngIf="template.platform == 'dataStudio' || template.platform == 'sheetsDataStudio'"
+          class="title-icon"
+          [src]="'assets/icons/google-data-studio.png'" />
 
-  <div class="template {{template.platform}}">
-    <div class="template-container">
-      <div class="template-container-top">
-        <!-- Title -->
-        <div class="template-section template-title">
-          <img *ngIf="template.platform == 'sheets' || template.platform == 'sheetsDataStudio'" class="title-icon"
-               [src]="'assets/icons/google-sheets.png'"/>
-          <span *ngIf="template.platform == 'sheetsDataStudio'">+&nbsp;&nbsp;</span>
-          <img *ngIf="template.platform == 'dataStudio' || template.platform == 'sheetsDataStudio'" class="title-icon"
-               [src]="'assets/icons/google-data-studio.png'"/>
+        <span class="title-label">{{ template.title }}</span>
+      </div>
 
-          <span class="title-label">{{ template.title }}</span>
+      <!-- Screenshot -->
+      <div class="template-section">
+        <div *ngIf="template.images.length == 0" class="image-placeholder">
+          <mat-spinner *ngIf="false" class="image-placeholder-spinner"></mat-spinner>
         </div>
-
-        <!-- Screenshot -->
-        <div class="template-section">
-          <div *ngIf="template.images.length == 0" class="image-placeholder">
-            <mat-spinner *ngIf="false" class="image-placeholder-spinner"></mat-spinner>
-          </div>
-          <div *ngIf="template.images.length > 0">
-            <app-picture [src]="template.images[0].url" [alt]="template.images[0].title" [external]="true"
-                         [showSpinner]="false"></app-picture>
-          </div>
-        </div>
-
-        <!-- Connectors -->
-        <div *ngIf="connectors$ | async as connectors" class="connector-logos">
-          <ng-container *ngFor="let connector of template.connectors; index as i">
-            <div class="connector-wrapper">
-              <app-picture class="connector-logo"
-                           [formats]="['png']"
-                           [alt]="connectors.entities[connector]?.title"
-                           [matTooltip]="connectors.entities[connector]?.title"
-                           [matTooltipClass]="'explanation-tooltip'"
-                           [srcset]="connectors.entities[connector]?.logoPath"
-                           [encapsulate]="'height'"></app-picture>
-            </div>
-          </ng-container>
-        </div>
-
-        <!-- Description -->
-        <div class="template-section">
-          <span class="description">{{ template.description }}</span>
+        <div *ngIf="template.images.length > 0">
+          <app-picture
+            [src]="template.images[0].url"
+            [alt]="template.images[0].title"
+            [external]="true"
+            [showSpinner]="false"
+            [isBorder]="true"></app-picture>
         </div>
       </div>
 
-      <div class="template-container-bottom">
-        <!-- Theme -->
-        <div class="template-section flex-row-between flex-row-align-center">
-          <div class="flex-row-start flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="title-icon color-info"
-                      [class.color-nav]="template.devices?.indexOf('desktop') > -1">desktop_mac
-            </mat-icon>
-            <mat-icon fontSet="material-icons-outlined" class="title-icon color-info"
-                      [class.color-nav]="template.devices?.indexOf('mobile') > -1">phone_iphone
-            </mat-icon>
+      <!-- Connectors -->
+      <div *ngIf="connectors$ | async as connectors" class="connector-logos">
+        <ng-container *ngFor="let connector of template.connectors; index as i">
+          <div class="connector-wrapper">
+            <app-picture
+              class="connector-logo"
+              [formats]="['png']"
+              [alt]="connectors.entities[connector]?.title"
+              [matTooltip]="connectors.entities[connector]?.title"
+              [matTooltipClass]="'explanation-tooltip'"
+              [srcset]="connectors.entities[connector]?.logoPath"
+              [encapsulate]="'height'"></app-picture>
           </div>
+        </ng-container>
+      </div>
 
-          <div class="flex-row-end flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="title-icon color-info"
-                      [class.color-nav]="template.modes?.indexOf('light') > -1">light_mode
-            </mat-icon>
-            <mat-icon fontSet="material-icons-outlined" class="title-icon color-info"
-                      [class.color-nav]="template.modes?.indexOf('dark') > -1">dark_mode
-            </mat-icon>
-          </div>
+      <!-- Description -->
+      <div class="template-section">
+        <span class="template-description">{{ template.description }}</span>
+      </div>
+    </div>
+
+    <div class="template-container-bottom">
+      <!-- Theme -->
+      <div class="template-section flex-row-between flex-row-align-center">
+        <div class="flex-row-start flex-row-align-center">
+          <mat-icon
+            fontSet="material-icons-outlined"
+            class="title-icon color-gray-light"
+            [class.color-accent]="template.devices?.indexOf('desktop') > -1"
+            >desktop_mac
+          </mat-icon>
+          <mat-icon
+            fontSet="material-icons-outlined"
+            class="title-icon color-gray-light"
+            [class.color-accent]="template.devices?.indexOf('mobile') > -1"
+            >phone_iphone
+          </mat-icon>
+        </div>
+
+        <div class="flex-row-end flex-row-align-center">
+          <mat-icon
+            fontSet="material-icons-outlined"
+            class="title-icon color-gray-light"
+            [class.color-accent]="template.modes?.indexOf('light') > -1"
+            >light_mode
+          </mat-icon>
+          <mat-icon
+            fontSet="material-icons-outlined"
+            class="title-icon color-gray-light"
+            [class.color-accent]="template.modes?.indexOf('dark') > -1"
+            >dark_mode
+          </mat-icon>
         </div>
       </div>
     </div>
-  </div>
+  </mat-card>
 </ng-container>

@@ -131,6 +131,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
         report.orders_dimensions = res.map((datum: any) => {
           const orderDimensionsData: any = pick(datum, [
             'orderId',
+            'orderNumber',
             'createDate',
             'modifyDate',
             'paymentDate',

@@ -3,7 +3,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
-import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, filter, switchMap, takeUntil, tap, map} from 'rxjs/operators';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationModelConnectionUsage} from '../../sources.component';
@@ -17,8 +17,9 @@ import {EntityLogModel} from '@pma/shared/types/logs';
 import {ResetLogs, StreamLogs} from '@core/store/logs/logs.actions';
 import {LogsStateModel} from '@core/store/logs/logs.state';
 import {UsageHistoryDialogComponent} from '@shared/components/usage-history-dialog/usage-history-dialog.component';
-import {GetBackfillHistory} from '@core/store/connectors/connectors.actions';
+import {GetBackfillHistory, GetConnectorReportTypes} from '@core/store/connectors/connectors.actions';
 import {connectorsNotBackfillable} from '@pma/shared/utils/connectors/connectors';
+import {UserModel} from '@pma/shared/types/user';
 
 @Component({
   selector: 'app-account-detail',
@@ -28,7 +29,9 @@ import {connectorsNotBackfillable} from '@pma/shared/utils/connectors/connectors
 export class AccountDetailComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
+  @Select(state => state.connectors.backfillReportTypes) backfillReportTypes$: Observable<string[]>;
   @Select(state => state.logs) logs$: Observable<LogsStateModel>;
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   @Input() organizationId: string;
   @Input() account: OrganizationModelConnectionUsage;
@@ -41,6 +44,8 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   isMainAccount = true;
   backfillTarget = 'main';
   backfillAllKey = 'allUsage';
+  backfillReportTypes: string[] = [];
+  backfillReportTypesSelected: string[] = [];
 
   // Logs
   isLogsAvailable = false;
@@ -54,6 +59,8 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   ]; // Exclue organization added/removed
 
   connectorUsage: ConnectorUsage;
+
+  isAdmin = false;
 
   constructor(
     private dialog: MatDialog,
@@ -94,6 +101,29 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
           this.store.dispatch(new ResetLogs());
         }),
         takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+
+    // Get connector report types to backingfill specific types (tables)
+    this.store.dispatch(new GetConnectorReportTypes(this.accountConnector));
+
+    this.backfillReportTypes$
+      .pipe(
+        filter(Boolean),
+        filter((reportTypes: []) => reportTypes.length > 0),
+        tap((reportTypes: string[]) => {
+          this.backfillReportTypes = Array.from(reportTypes).sort((a, b) => (a > b ? 1 : -1));
+          // console.log('Backfill report types:', this.backfillReportTypes);
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+
+    this.user$
+      .pipe(
+        filter(Boolean),
+        map((user: UserModel) => Boolean(user.isAdmin)),
+        tap(isAdmin => (this.isAdmin = isAdmin))
       )
       .subscribe();
   }
@@ -204,7 +234,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
 
   private handleUsageRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000,
     });
 
@@ -228,5 +258,9 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
       return false;
     }
     return true;
+  }
+
+  unselectBackfillReportTypes() {
+    this.backfillReportTypesSelected = [];
   }
 }

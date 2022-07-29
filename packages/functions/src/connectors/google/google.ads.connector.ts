@@ -896,6 +896,34 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               adData.ad_name = datum.adGroupAd.ad.name;
               break;
 
+            case 'VIDEO_RESPONSIVE_AD':
+              adData.ad_name = datum.adGroupAd.ad.name;
+              adData.headline1 = datum.adGroupAd.ad.videoResponsiveAd.headlines[0]
+                ? datum.adGroupAd.ad.videoResponsiveAd.headlines[0].text
+                : null;
+              adData.description1 = datum.adGroupAd.ad.videoResponsiveAd.descriptions[0]
+                ? datum.adGroupAd.ad.videoResponsiveAd.descriptions[0].text
+                : null;
+              break;
+
+            case 'CALL_AD':
+              adData.ad_name = datum.adGroupAd.ad.name;
+              adData.headline1 = datum.adGroupAd.ad.callAd.headline1;
+              adData.headline2 = datum.adGroupAd.ad.callAd.headline2;
+              adData.description1 = datum.adGroupAd.ad.callAd.description1;
+              adData.description2 = datum.adGroupAd.ad.callAd.description2;
+              break;
+
+            case 'IN_FEED_VIDEO_AD':
+              adData.ad_name = datum.adGroupAd.ad.name;
+
+              if (datum.adGroupAd.ad.videoAd && datum.adGroupAd.ad.videoAd.inFeed) {
+                adData.headline1 = datum.adGroupAd.ad.videoAd.inFeed.headline;
+                adData.description1 = datum.adGroupAd.ad.videoAd.inFeed.description1;
+                adData.description2 = datum.adGroupAd.ad.videoAd.inFeed.description2;
+              }
+              break;
+
             default:
             // const util = require('util');
             // console.log(util.inspect(datum, {showHidden: false, depth: null}));

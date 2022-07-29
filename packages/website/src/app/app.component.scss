@@ -1,3 +1,5 @@
+@import 'variables';
+
 /* App container needs to have absolute positioning to allow sidenav to scroll separately */
 .app-container {
   display: flex;
@@ -14,6 +16,10 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 .sidenav-container {
   flex: 1;
   margin-top: 64px;
+
+  &.login-route {
+    margin-top: 0px !important;
+  }
 }
 
 /* When the sidenav is fixed, don't constrain the height of the sidenav container. This allows the
@@ -28,33 +34,103 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 }
 
 .sidenav-background {
-  background: repeat-x url('../assets/images/background.svg');
   background-size: 100vh;
   background-position: bottom;
 }
 
-/*
-.sidenav-background {
-  background: no-repeat url('../assets/images/background.svg');
-  background-size: 100vw;
-  background-position: bottom;
+.background-login {
+  background: radial-gradient(farthest-side at 0 100%, rgb(0 102 255 / 30%), transparent 60%),
+    radial-gradient(farthest-corner at 100% 0, rgb(255 0 92 / 30%), transparent 40%);
+  background-color: #101010;
 }
 
-.sidenav-background {
-  background: repeat-x url('../assets/images/background.svg');
-  background-origin: border-box;
-  background-size: 100vw 40vh;
+.background-login-bars {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background-image: url('../assets/images/bar-graph2.svg');
+  background-size: 140vh !important;
   background-position: bottom;
-}
-*/
-
-.sidenav-background-login {
-  background: no-repeat url('../assets/images/analytics-background.png');
-  background-size: 100vw 100vh !important;
-  background-position: initial;
+  background-repeat: repeat-x;
 }
 
 #wrap-router {
   flex-grow: 1;
   margin-bottom: 32px;
+}
+
+/* Select */
+
+::ng-deep mat-option.mat-selected:not(.mat-option-disabled) {
+  color: $color-accent !important;
+}
+
+::ng-deep .mat-form-field.mat-focused .mat-form-field-label {
+  color: $color-accent;
+}
+
+::ng-deep .mat-form-field.mat-focused.mat-primary .mat-select-arrow {
+  color: $color-accent;
+}
+
+/* Input */
+
+::ng-deep .mat-form-field.mat-focused .mat-form-field-ripple {
+  background-color: $color-accent !important;
+}
+
+::ng-deep input {
+  caret-color: $color-accent !important;
+}
+
+/* Slide toggle */
+
+::ng-deep .mat-slide-toggle-thumb {
+  background-color: lightgray !important;
+}
+
+::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
+  background-color: $color-accent !important;
+}
+
+::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
+  background-color: lightgray !important;
+}
+
+/* Radio button */
+
+::ng-deep .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle {
+  border-color: $color-accent !important;
+}
+
+::ng-deep .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-inner-circle {
+  background-color: $color-accent !important;
+}
+
+/* Checkbox */
+
+::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+  background-color: $color-accent !important;
+}
+
+::ng-deep .mat-pseudo-checkbox-checked {
+  background-color: $color-accent !important;
+}
+
+/* Chips */
+
+::ng-deep .field-chips-metrics .mat-chip-list-wrapper {
+  border: 1px solid $color-primary-light !important;
+}
+
+::ng-deep .field-chips-dimensions .mat-chip-list-wrapper {
+  border: 1px solid $color-accent !important;
+}
+
+/* Progress spinner */
+
+::ng-deep .mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: $color-accent;
 }

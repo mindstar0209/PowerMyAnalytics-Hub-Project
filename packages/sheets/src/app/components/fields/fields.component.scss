@@ -13,7 +13,6 @@ mat-chip {
   flex-direction: column !important;
   flex-wrap: wrap !important;
   align-items: flex-start !important;
-  border: 1px solid black !important;
   border-radius: 4px !important;
   padding: 6px !important;
   margin-bottom: 8px !important;
@@ -26,19 +25,10 @@ mat-chip {
 }
 */
 
-/* Colors */
-
-::ng-deep .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle {
-  border-color: #d3742c !important;
-}
-
-::ng-deep .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-inner-circle {
-  background-color: #d3742c !important;
-}
-
 /* Allow multiple lines in tooltip */
 
-::ng-deep .cdk-overlay-container, .cdk-global-overlay-wrapper {
+::ng-deep .cdk-overlay-container,
+.cdk-global-overlay-wrapper {
   white-space: pre-line;
 }
 

@@ -2,7 +2,7 @@
   <mat-tab-group>
     <mat-tab *ngIf="isAdmin">
       <ng-template mat-tab-label>
-        <mat-icon fontSet="material-icons-outlined" class="color-blue">admin_panel_settings</mat-icon>
+        <mat-icon fontSet="material-icons-outlined" class="color-accent">admin_panel_settings</mat-icon>
         &nbsp;Chart
       </ng-template>
 
@@ -17,7 +17,7 @@
     </mat-tab>
     <mat-tab *ngIf="isAdmin">
       <ng-template mat-tab-label>
-        <mat-icon fontSet="material-icons-outlined" class="color-blue">admin_panel_settings</mat-icon>
+        <mat-icon fontSet="material-icons-outlined" class="color-accent">admin_panel_settings</mat-icon>
         &nbsp;Data Gaps
       </ng-template>
 
@@ -27,5 +27,5 @@
 </ng-container>
 
 <ng-template #loadingLogs>
-  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
 </ng-template>

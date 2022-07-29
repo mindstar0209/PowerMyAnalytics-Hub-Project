@@ -1,0 +1,16 @@
+@import 'variables';
+@import 'font';
+
+@include mat-core($pma-typography);
+
+@include angular-material-theme($pma-theme);
+
+.light-mode {
+  @include angular-material-theme($pma-theme-light);
+  @include custom-theme($pma-theme-light);
+}
+
+.dark-mode {
+  @include angular-material-theme($pma-theme-dark);
+  @include custom-theme($pma-theme-dark);
+}

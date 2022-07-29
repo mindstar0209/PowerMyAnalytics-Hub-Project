@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 .nav-button-group {
   position: relative;
@@ -7,10 +7,9 @@
 }
 
 .nav-button {
-  border-color: $color-blue;
+  border-color: $color-accent;
 }
 
 .nav-button-active {
-  color: white;
-  background-color: $color-blue;
+  background-color: $color-accent;
 }

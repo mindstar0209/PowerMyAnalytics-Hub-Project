@@ -1,40 +1,45 @@
 <!-- Schedule definition -->
 
-<div class="pane pane-background font-14">
-  <span>All reports are refreshed on schedule</span>
+<div class="pane font-14">
+  <span>All reports are refreshed</span>
   &nbsp;
-  <mat-icon class="color-gray help-icon"
-            matTooltip="TIP: To ensure that the most recent data is available, choose the latest possible time of day." matTooltipPosition="left">help
+  <mat-icon
+    class="color-gray help-icon"
+    matTooltip="TIP: To ensure that the most recent data is available, choose the latest possible time of day."
+    matTooltipPosition="left"
+    >help
   </mat-icon>
 </div>
 
-<div class="pane pane-background">
+<div class="pane">
   <div class="pane-group">
     <mat-form-field>
       <mat-label>Refresh period</mat-label>
       <mat-select [(ngModel)]="refreshPeriod" (selectionChange)="refreshSetPeriod($event.value)">
-        <mat-option *ngFor="let period of refreshPeriods" [value]="period.id" [disabled]="period.disabled">{{period.name}}</mat-option>
+        <mat-option *ngFor="let period of refreshPeriods" [value]="period.id" [disabled]="period.disabled">{{
+          period.name
+        }}</mat-option>
       </mat-select>
     </mat-form-field>
 
     <mat-form-field *ngIf="refreshPeriod === 'month'">
       <mat-label>Refresh on</mat-label>
       <mat-select [(ngModel)]="refreshPeriodValue" (selectionChange)="refreshSetPeriodValue($event.value)">
-        <mat-option *ngFor="let month of refreshMonthDays" [value]="month.id">{{month.name}}</mat-option>
+        <mat-option *ngFor="let month of refreshMonthDays" [value]="month.id">{{ month.name }}</mat-option>
       </mat-select>
     </mat-form-field>
 
     <mat-form-field *ngIf="refreshPeriod === 'week'">
       <mat-label>Refresh on</mat-label>
       <mat-select [(ngModel)]="refreshPeriodValue" (selectionChange)="refreshSetPeriodValue($event.value)">
-        <mat-option *ngFor="let week of refreshWeekDays" [value]="week.id">{{week.name}}</mat-option>
+        <mat-option *ngFor="let week of refreshWeekDays" [value]="week.id">{{ week.name }}</mat-option>
       </mat-select>
     </mat-form-field>
 
     <mat-form-field *ngIf="refreshPeriod != 'none' && refreshPeriod != 'hour'">
       <mat-label>Refresh at hour</mat-label>
       <mat-select [(ngModel)]="refreshHour" (selectionChange)="refreshSetHour($event.value)">
-        <mat-option *ngFor="let hour of refreshHours" [value]="hour.id">{{hour.name}}</mat-option>
+        <mat-option *ngFor="let hour of refreshHours" [value]="hour.id">{{ hour.name }}</mat-option>
       </mat-select>
     </mat-form-field>
 
@@ -44,19 +49,20 @@
 
   <!-- Email configuration -->
   <form id="form" [formGroup]="form" (ngSubmit)="save()">
-
     <!-- Email alerts -->
     <div class="pane-group">
-      <mat-checkbox formControlName="isEmailOnError" labelPosition="after" class="font-14">Send email alert on report error</mat-checkbox>
+      <mat-checkbox formControlName="isEmailOnError" labelPosition="after" class="font-14"
+        >Send email alert on error</mat-checkbox
+      >
 
       <ng-container *ngIf="form.get('isEmailOnError').value">
-        <br/><br/>
+        <br /><br />
         <mat-form-field>
           <mat-label>Email alerts to</mat-label>
-          <input formControlName="toEmailErrorCsv" matInput/>
+          <input formControlName="toEmailErrorCsv" matInput />
           <mat-hint align="start"><strong>Separate emails with commas</strong></mat-hint>
           <div *ngIf="form.errors?.errorRequiredEmailOnErrorCsv && (form.touched || form.dirty)" class="form-error">
-            {{form.errors?.errorRequiredEmailOnErrorCsv }}
+            {{ form.errors?.errorRequiredEmailOnErrorCsv }}
           </div>
         </mat-form-field>
       </ng-container>
@@ -64,26 +70,28 @@
 
     <!-- Email reports -->
     <div class="pane-group">
-      <mat-checkbox formControlName="isEmail" labelPosition="after" class="font-14">Send email with reports</mat-checkbox>
+      <mat-checkbox formControlName="isEmail" labelPosition="after" class="font-14"
+        >Send email with reports</mat-checkbox
+      >
 
       <ng-container *ngIf="form.get('isEmail').value">
-        <br/><br/>
+        <br /><br />
         <mat-form-field>
           <mat-label>Email reports to</mat-label>
-          <input formControlName="toEmailCsv" matInput/>
+          <input formControlName="toEmailCsv" matInput />
           <mat-hint align="start"><strong>Separate emails with commas</strong></mat-hint>
           <div *ngIf="form.errors?.errorRequiredEmailCsv && (form.touched || form.dirty)" class="form-error">
-            {{form.errors?.errorRequiredEmailCsv }}
+            {{ form.errors?.errorRequiredEmailCsv }}
           </div>
         </mat-form-field>
 
         <!-- Attachements -->
-        <br/><br/>
+        <br /><br />
         <mat-form-field>
           <mat-label>Attach sheet(s)</mat-label>
           <mat-select formControlName="sheet">
             <mat-option [value]="'all'">All</mat-option>
-            <mat-option *ngFor="let sheet of emailConfigSheets" [value]="sheet">{{sheet}}</mat-option>
+            <mat-option *ngFor="let sheet of emailConfigSheets" [value]="sheet">{{ sheet }}</mat-option>
           </mat-select>
         </mat-form-field>
 
@@ -99,23 +107,48 @@
 
         <mat-form-field>
           <mat-label>Attachment filename</mat-label>
-          <input formControlName="attachmentFilename" matInput/>
+          <input formControlName="attachmentFilename" matInput />
           <mat-hint align="start"><strong>Leave blank to use sheet name(s)</strong></mat-hint>
         </mat-form-field>
 
-        <br/><br/>
-        <mat-checkbox formControlName="attachmentOptionSheetLink" labelPosition="after" class="font-14">Include spreadsheet link</mat-checkbox>
-        <br/>
-        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionPortrait" labelPosition="after" class="font-14">Portrait orientation</mat-checkbox>
-        <br/>
-        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionFitWidth" labelPosition="after" class="font-14">Fit to page width</mat-checkbox>
-        <br/>
+        <br /><br />
+        <mat-checkbox formControlName="attachmentOptionSheetLink" labelPosition="after" class="font-14"
+          >Include spreadsheet link</mat-checkbox
+        >
+        <br />
+        <mat-checkbox
+          *ngIf="form.get('attachmentType').value === 'pdf'"
+          formControlName="attachmentOptionPortrait"
+          labelPosition="after"
+          class="font-14"
+          >Portrait orientation</mat-checkbox
+        >
+        <br />
+        <mat-checkbox
+          *ngIf="form.get('attachmentType').value === 'pdf'"
+          formControlName="attachmentOptionFitWidth"
+          labelPosition="after"
+          class="font-14"
+          >Fit to page width</mat-checkbox
+        >
+        <br />
         <!-- Grid lines option doesn't work
-        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionGridLines" labelPosition="after" class="font-14">Grid lines</mat-checkbox><br/>-->
+        <mat-checkbox *ngIf="form.get('attachmentType').value === 'pdf'" formControlName="attachmentOptionGridLines" labelPosition="after" class="font-14">Grid lines</mat-checkbox>
+        <br/>-->
 
         <div class="layout_flex_row_end">
-          <a *ngIf="!isShowAdvanced" (click)="isShowAdvanced = !isShowAdvanced" class="color-blue font-14 cursor-pointer">Show advanced</a>
-          <a *ngIf="isShowAdvanced" (click)="isShowAdvanced = !isShowAdvanced" class="color-blue font-14 cursor-pointer">Hide advanced</a>
+          <a
+            *ngIf="!isShowAdvanced"
+            (click)="isShowAdvanced = !isShowAdvanced"
+            class="color-accent font-14 cursor-pointer"
+            >Show advanced</a
+          >
+          <a
+            *ngIf="isShowAdvanced"
+            (click)="isShowAdvanced = !isShowAdvanced"
+            class="color-accent font-14 cursor-pointer"
+            >Hide advanced</a
+          >
         </div>
       </ng-container>
     </div>
@@ -123,41 +156,43 @@
     <div *ngIf="form.get('isEmail').value && isShowAdvanced" class="pane-group">
       <mat-form-field>
         <mat-label>Subject</mat-label>
-        <input formControlName="subject" matInput/>
-        <mat-error *ngIf="form.get('subject').errors?.required" class="form-error">Field is required</mat-error>
+        <input formControlName="subject" matInput />
+        <mat-error *ngIf="form.get('subject').errors?.required" class="form-error color-warn"
+          >Field is required</mat-error
+        >
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>Body</mat-label>
-        <input formControlName="body" matInput/>
-        <mat-error *ngIf="form.get('body').errors?.required" class="form-error">Field is required</mat-error>
+        <input formControlName="body" matInput />
+        <mat-error *ngIf="form.get('body').errors?.required" class="form-error color-warn">Field is required</mat-error>
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>Body HTML</mat-label>
-        <input formControlName="bodyHtml" matInput/>
+        <input formControlName="bodyHtml" matInput />
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>Sender name</mat-label>
-        <input formControlName="senderName" matInput/>
+        <input formControlName="senderName" matInput />
         <mat-error *ngIf="form.get('senderName').errors?.required" class="form-error">Field is required</mat-error>
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>Reply to</mat-label>
-        <input formControlName="replyTo" matInput/>
+        <input formControlName="replyTo" matInput />
         <mat-error *ngIf="form.get('replyTo').errors?.required" class="form-error">Field is required</mat-error>
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>CC</mat-label>
-        <input formControlName="cc" matInput/>
+        <input formControlName="cc" matInput />
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>BCC</mat-label>
-        <input formControlName="bcc" matInput/>
+        <input formControlName="bcc" matInput />
       </mat-form-field>
     </div>
   </form>
@@ -165,13 +200,16 @@
   <!-- Test on save -->
 
   <div *ngIf="form.get('isEmail').value" class="test-email">
-    <br/>
+    <br />
     <mat-checkbox [(ngModel)]="isEmailTest" labelPosition="after" class="font-14">Send test email</mat-checkbox>
   </div>
 
   <!-- Save -->
-  <br/>
+  <br />
   <div class="layout_flex_row_center layout_flex_align_items_center">
-    <button mat-flat-button type="submit" form="form" class="width-120 button-orange" [disabled]="!form.valid">Save</button>
+    <button mat-flat-button type="submit" form="form" class="width-120 button-standard" [disabled]="!form.valid">
+      Save
+    </button>
   </div>
+  <br />
 </div>

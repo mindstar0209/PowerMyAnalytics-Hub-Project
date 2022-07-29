@@ -1,13 +1,21 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.exports'">
-  <app-page-title *ngIf="destinationType == 'ftp'" [title]="t('titleFtp')" [info]="t('description')" [iconImage]="'ftp.png'"></app-page-title>
-  <app-page-title *ngIf="destinationType == 'google_bigquery'" [title]="t('titleBigQuery')" [info]="t('description')" [iconImage]="'bigquery.svg'"></app-page-title>
-  <app-page-header [page]="'exports'"></app-page-header>
+  <ng-container *ngIf="destinationType == 'ftp'">
+    <app-page-title [title]="t('titleFtp')" [info]="t('description')" [iconImage]="'ftp.png'"></app-page-title>
+    <app-page-header [page]="'exportsFtp'"></app-page-header>
+  </ng-container>
+  <ng-container *ngIf="destinationType == 'google_bigquery'">
+    <app-page-title
+      [title]="t('titleBigQuery')"
+      [info]="t('description')"
+      [iconImage]="'bigquery.svg'"></app-page-title>
+    <app-page-header [page]="'exportsBigQuery'"></app-page-header>
+  </ng-container>
 
   <div class="container-vertical">
     <div *ngIf="exportsData$ | async as exportsData">
       <!-- Loading -->
       <ng-container *ngIf="!exportsData.isInitialized">
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
       </ng-container>
 
       <ng-container *ngIf="exportsData.isInitialized">
@@ -15,18 +23,24 @@
         <div class="flex-row-between flex-row-align-center list-header">
           <!-- Header title-->
           <div class="flex-row-start flex-row-align-center">
-            <span class="list-title color-info">{{ t('headerList') }}</span>
+            <span class="list-title">{{ t('headerList') }}</span>
           </div>
 
           <!-- Header controls -->
           <div class="flex-row-start flex-row-align-center filter-input-font">
-            <ng-container >
+            <ng-container>
               <!-- Filter on search string -->
               <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element">
                 <mat-label>{{ t('filterSearch') }}</mat-label>
-                <input [(ngModel)]="filterSearch" matInput (keyup)="filterExports()"/>
+                <input [(ngModel)]="filterSearch" matInput (keyup)="filterExports()" />
 
-                <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="filterSearch = ''; filterExports()">
+                <button
+                  mat-button
+                  *ngIf="filterSearch"
+                  matSuffix
+                  mat-icon-button
+                  aria-label="Clear"
+                  (click)="filterSearch = ''; filterExports()">
                   <mat-icon fontSet="material-icons-outlined">close</mat-icon>
                 </button>
                 <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -44,130 +58,200 @@
         </div>
 
         <!-- Exports table -->
-        <div *ngIf="exportsFiltered.length == 0" class="list-empty color-nav">
+        <div *ngIf="exportsFiltered.length == 0" class="list-empty">
           {{ t('noExportsFound') }}
         </div>
-      
-        <table [dataSource]="dataSource" mat-table matSort
-                [class.hidden]="!dataSource || dataSource.data && dataSource.data.length == 0">
 
-          <!-- Destination name -->
-          <ng-container matColumnDef="destination">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.destination') }}</th>
-            <td *matCellDef="let export" mat-cell>
-              <div class="flex-row-start-nowrap flex-row-align-center">
-                <img *ngIf="export.destination == 'google_bigquery'" src="assets/images/providers/google/third_party/google_bigquery.png" height="30"
-                      [matTooltip]="'Google BigQuery'" [matTooltipClass]="'explanation-tooltip'">
-                <img *ngIf="export.destination == 'ftp'" src="assets/images/providers/ftp/ftp.png" height="30"
-                      [matTooltip]="'FTP'" [matTooltipClass]="'explanation-tooltip'">
+        <div class="table-wrapper">
+          <table
+            [dataSource]="dataSource"
+            mat-table
+            matSort
+            [class.hidden]="!dataSource || (dataSource.data && dataSource.data.length == 0)">
+            <!-- Destination name -->
+            <ng-container matColumnDef="destination">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.destination') }}</th>
+              <td *matCellDef="let export" mat-cell>
+                <div class="flex-row-start-nowrap flex-row-align-center">
+                  <img
+                    *ngIf="export.destination == 'google_bigquery'"
+                    src="assets/icons/bigquery.svg"
+                    height="30"
+                    [matTooltip]="'Google BigQuery'"
+                    [matTooltipClass]="'explanation-tooltip'" />
+                  <img
+                    *ngIf="export.destination == 'ftp'"
+                    src="assets/images/providers/ftp/ftp.png"
+                    height="30"
+                    [matTooltip]="'FTP'"
+                    [matTooltipClass]="'explanation-tooltip'" />
 
-                <div class="margin-left">{{ export.destinationAccountName }}</div>
-              </div>
-            </td>
-          </ng-container>
-      
-          <!-- Destination config -->
-          <ng-container matColumnDef="destinationConfig">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.destinationConfig') }}</th>
-            <td *matCellDef="let export" mat-cell>{{ export.destinationConfigFriendly }}</td>
-          </ng-container>
+                  <div class="margin-left">{{ export.destinationAccountName }}</div>
+                </div>
+              </td>
+            </ng-container>
 
-          <!-- Report or report group name -->
-          <ng-container matColumnDef="report">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.report') }}</th>
-            <td *matCellDef="let export" mat-cell>
-              <div class="flex-row-start-nowrap flex-row-align-center">
-                <mat-icon *ngIf="export.reportOrGroup == 'group' && export.reportName !== ''" fontSet="material-icons-outlined" class="color-blue"
-                          [matTooltip]="t('columns.typeGroup')" [matTooltipClass]="'explanation-tooltip'">group_work</mat-icon>
-                <mat-icon *ngIf="export.reportOrGroup == 'report' && export.reportName !== ''" fontSet="material-icons-outlined" class="color-blue"
-                          [matTooltip]="t('columns.typeReport')" [matTooltipClass]="'explanation-tooltip'">summarize</mat-icon>
+            <!-- Destination config -->
+            <ng-container matColumnDef="destinationConfig">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.destinationConfig') }}</th>
+              <td *matCellDef="let export" mat-cell>{{ export.destinationConfigFriendly }}</td>
+            </ng-container>
 
-                <div class="margin-left">{{ export.reportName }}</div>
-              </div>
-            </td>
-          </ng-container>
+            <!-- Report or report group name -->
+            <ng-container matColumnDef="report">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.report') }}</th>
+              <td *matCellDef="let export" mat-cell>
+                <div class="flex-row-start-nowrap flex-row-align-center">
+                  <mat-icon
+                    *ngIf="export.reportOrGroup == 'group' && export.reportName !== ''"
+                    fontSet="material-icons-outlined"
+                    [matTooltip]="t('columns.typeGroup')"
+                    [matTooltipClass]="'explanation-tooltip'"
+                    >group_work</mat-icon
+                  >
+                  <mat-icon
+                    *ngIf="export.reportOrGroup == 'report' && export.reportName !== ''"
+                    fontSet="material-icons-outlined"
+                    [matTooltip]="t('columns.typeReport')"
+                    [matTooltipClass]="'explanation-tooltip'"
+                    >summarize</mat-icon
+                  >
 
-          <!-- Schedule -->
-          <ng-container matColumnDef="schedule">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.schedule') }}</th>
-            <td *matCellDef="let export" mat-cell>
-              <span>{{ export.scheduleFriendly }}</span>
-              <div class="timezone">({{ export.timezone }})</div>
-            </td>
-          </ng-container>
+                  <div class="margin-left">{{ export.reportName }}</div>
+                </div>
+              </td>
+            </ng-container>
 
-          <!-- Status -->
-          <ng-container matColumnDef="status">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.status') }}</th>
-            <td *matCellDef="let export" mat-cell>
-              <div class="flex-row-start flex-row-align-center">
-                <mat-icon *ngIf="export.status == 'active'" fontSet="material-icons" class="color-success"
-                          [matTooltip]="export.statusName" [matTooltipClass]="'explanation-tooltip'">check_circle</mat-icon>
-                <mat-icon *ngIf="export.status == 'paused'" fontSet="material-icons-outlined" class="color-info"
-                          [matTooltip]="export.statusName" [matTooltipClass]="'explanation-tooltip'">pause_circle_filled</mat-icon>
-                <mat-icon *ngIf="export.status == 'error'" fontSet="material-icons-outlined" class="color-warn"
-                          [matTooltip]="export.statusName" [matTooltipClass]="'explanation-tooltip'">error</mat-icon>
-                <!--<span>{{ export.statusName }}</span>-->
-              </div>
-            </td>
-          </ng-container>
+            <!-- Schedule -->
+            <ng-container matColumnDef="schedule">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.schedule') }}</th>
+              <td *matCellDef="let export" mat-cell>
+                <span>{{ export.scheduleFriendly }}</span>
+                <div class="timezone text-secondary">({{ export.timezone }})</div>
+              </td>
+            </ng-container>
 
-          <!-- Created Date Column -->
-          <ng-container matColumnDef="createdAt">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.createdAt') }}</th>
-            <td *matCellDef="let export" mat-cell>{{ export.createdAt | date }}</td>
-          </ng-container>
-      
-          <!-- Actions column -->
-          <ng-container matColumnDef="actions">
-            <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
-            <td *matCellDef="let export" mat-cell>
-              <div class="flex-row">
-                <button mat-icon-button
-                        [queryParams]="{'logs': 'exports/' + export.id}" [queryParamsHandling]="'merge'" [routerLink]="[]"
-                        [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined">description</mat-icon>
-                </button>
-        
-                <button mat-icon-button (click)="exportEdit(export)"
-                    [matTooltip]="t('exportEdit')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
-                </button>
-                
-                <button mat-icon-button *ngIf="export.status === 'active'" (click)="exportPause(export)"
-                    [matTooltip]="t('exportPause')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-info">pause</mat-icon>
-                </button>
-                <button mat-icon-button *ngIf="export.status === 'paused'" (click)="exportResume(export)"
-                    [matTooltip]="t('exportResume')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-info">play_arrow</mat-icon>
-                </button>
+            <!-- Status -->
+            <ng-container matColumnDef="status">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.status') }}</th>
+              <td *matCellDef="let export" mat-cell>
+                <div class="flex-row-start flex-row-align-center">
+                  <mat-icon
+                    *ngIf="export.status == 'active'"
+                    fontSet="material-icons"
+                    class="color-green"
+                    [matTooltip]="export.statusName"
+                    [matTooltipClass]="'explanation-tooltip'"
+                    >check_circle</mat-icon
+                  >
+                  <mat-icon
+                    *ngIf="export.status == 'paused'"
+                    fontSet="material-icons-outlined"
+                    class="color-gray"
+                    [matTooltip]="export.statusName"
+                    [matTooltipClass]="'explanation-tooltip'"
+                    >pause_circle_filled</mat-icon
+                  >
+                  <mat-icon
+                    *ngIf="export.status == 'error'"
+                    fontSet="material-icons-outlined"
+                    class="color-warn"
+                    [matTooltip]="export.statusName"
+                    [matTooltipClass]="'explanation-tooltip'"
+                    >error</mat-icon
+                  >
+                  <!--<span>{{ export.statusName }}</span>-->
+                </div>
+              </td>
+            </ng-container>
 
-                <button mat-icon-button (click)="exportDelete(export)"
-                    [matTooltip]="t('exportDelete')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
-                </button>
+            <!-- Created Date Column -->
+            <ng-container matColumnDef="createdAt">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.createdAt') }}</th>
+              <td *matCellDef="let export" mat-cell>{{ export.createdAt | date }}</td>
+            </ng-container>
 
-                <!-- Run export on demand -->
-                <button mat-icon-button *ngIf="export.isRunning !== undefined && export.isRunning"
-                    [matTooltip]="t('exportTaskRunning')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-info">pending</mat-icon>
-                </button>
+            <!-- Actions column -->
+            <ng-container matColumnDef="actions">
+              <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
+              <td *matCellDef="let export" mat-cell>
+                <div class="flex-row">
+                  <!-- Logs -->
+                  <button
+                    mat-icon-button
+                    [queryParams]="{logs: 'exports/' + export.id}"
+                    [queryParamsHandling]="'merge'"
+                    [routerLink]=""
+                    [matTooltip]="'actions.viewLogs' | transloco"
+                    [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">description</mat-icon>
+                  </button>
 
-                <button mat-icon-button *ngIf="export.isRunning == undefined || (export.isRunning !== undefined && !export.isRunning)" (click)="exportTaskRun(export)"
-                    [matTooltip]="t('exportTaskRun')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-success">play_circle</mat-icon>
-                </button>
-              </div>
-            </td>
-          </ng-container>
-      
-          <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-          <tr *matRowDef="let export; columns: displayedColumns;" mat-row></tr>
-        </table>
-      
-        <mat-paginator [pageSizeOptions]="[10, 25, 100]"
-                       [class.hidden]="!dataSource || (dataSource.data && dataSource.data.length == 0)"></mat-paginator>
+                  <!-- Edit -->
+                  <button
+                    mat-icon-button
+                    (click)="exportEdit(export)"
+                    [matTooltip]="t('exportEdit')"
+                    [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
+                  </button>
+
+                  <!-- Pause/unpause -->
+                  <button
+                    mat-icon-button
+                    *ngIf="export.status === 'active' || export.status === 'error'"
+                    (click)="exportPause(export)"
+                    [matTooltip]="t('exportPause')"
+                    [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">pause</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    *ngIf="export.status === 'paused'"
+                    (click)="exportResume(export)"
+                    [matTooltip]="t('exportResume')"
+                    [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">play_arrow</mat-icon>
+                  </button>
+
+                  <!-- Run export on demand -->
+                  <button
+                    mat-icon-button
+                    *ngIf="export.isRunning !== undefined && export.isRunning"
+                    [matTooltip]="t('exportTaskRunning')"
+                    [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">pending</mat-icon>
+                  </button>
+
+                  <button
+                    mat-icon-button
+                    *ngIf="export.isRunning == undefined || (export.isRunning !== undefined && !export.isRunning)"
+                    (click)="exportTaskRun(export)"
+                    [matTooltip]="t('exportTaskRun')"
+                    [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined">play_circle</mat-icon>
+                  </button>
+
+                  <!-- Delete -->
+                  <button
+                    mat-icon-button
+                    (click)="exportDelete(export)"
+                    [matTooltip]="t('exportDelete')"
+                    [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
+            <tr *matRowDef="let export; columns: displayedColumns" mat-row></tr>
+          </table>
+
+          <mat-paginator
+            [pageSizeOptions]="[10, 25, 100]"
+            [class.hidden]="!dataSource || (dataSource.data && dataSource.data.length == 0)"></mat-paginator>
+        </div>
       </ng-container>
     </div>
   </div>

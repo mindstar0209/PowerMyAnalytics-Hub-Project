@@ -1,7 +1,7 @@
-@import "variables";
+@import 'variables';
 
 ::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
-  padding-bottom: 0px
+  padding-bottom: 0px;
 }
 
 td.mat-column-content {
@@ -19,10 +19,6 @@ td.mat-column-type {
 
 td.mat-column-actions {
   width: 25%;
-}
-
-.has-not-read {
-  background-color: mat-color($app-accent, 50);
 }
 
 .message {

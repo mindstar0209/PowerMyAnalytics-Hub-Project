@@ -544,11 +544,45 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
   private handleAccountRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000,
     });
 
     return of(e);
+  }
+
+  canEditTimezone(account: any): boolean {
+    const isFacebook = account.provider === 'facebook';
+    const isPinterest = account.provider === 'pinterest';
+    return !(isFacebook || isPinterest);
+  }
+
+  isTimezoneNote(account: OrganizationModelConnectionUsage): boolean {
+    if (account.provider === 'pinterest' || account.provider === 'facebook') {
+      return true;
+    }
+
+    if (account.connectors.indexOf('google_youtube') !== -1) {
+      return true;
+    }
+
+    return false;
+  }
+
+  getTimezoneNotes(account: any): string {
+    // Some providers have a fixed timezone
+    if (account.provider === 'pinterest') {
+      return '* Fixed at midnight UTC';
+    }
+
+    if (account.provider === 'facebook') {
+      return '* Fixed at midnight Pacific time';
+    }
+
+    // Some connectors have a fixed timezeone
+    if (account.connectors.indexOf('google_youtube') !== -1) {
+      return '* YouTube: midnight Pacific time';
+    }
   }
 
   editTimezone(account: any) {
@@ -581,7 +615,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000,
     });
 

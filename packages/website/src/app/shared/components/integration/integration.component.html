@@ -2,29 +2,32 @@
   <!-- Things to show in the page title area -->
   <div *ngIf="layout == 'title'" class="flex-row-start flex-row-align-center">
     <!-- Enable/disable integration -->
-    <mat-slide-toggle color="primary" (change)="integrationSetStatusSlider($event)"></mat-slide-toggle>
+    <mat-slide-toggle (change)="integrationSetStatusSlider($event)"></mat-slide-toggle>
 
-    <div class="flex-row-start flex-row-align-center integration-message color-info">
+    <div class="flex-row-start flex-row-align-center integration-message text-secondary">
       <span>{{ 'organizations.organization.billing.status.integration.' + integrationStatus | transloco }}</span>
 
       <ng-container *ngIf="integrationMessagePricing">
-        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink">Pricing info</a>
+        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink"
+          >Pricing info</a
+        >
       </ng-container>
     </div>
   </div>
 
   <!-- Things to show below the page header area -->
-  <div class="integration-message-container"
-       *ngIf="layout == 'below' && (integrationMessage !== '' || (isTrialPeriod && integrationStatus == 'trial'))">
+  <div
+    class="integration-message-container"
+    *ngIf="layout == 'below' && (integrationMessage !== '' || (isTrialPeriod && integrationStatus == 'trial'))">
     <div class="flex-row-start flex-row-align-center">
-      <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
+      <mat-icon fontSet="material-icons-outlined">lightbulb</mat-icon>
 
       <!-- Message -->
-      <div class="integration-message color-info">
+      <div class="integration-message text-secondary">
         <!--<span *ngIf="integrationMessage !== ''">{{ integrationMessage }}</span>-->
-        
+
         <!-- Google Sheets -->
-        <div *ngIf="type == 'sheets' && integrationMessage !== ''" class="header-description color-info">
+        <div *ngIf="type == 'sheets' && integrationMessage !== ''" class="header-description text-secondary">
           <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
             <span>
               {{ t('link1') }}
@@ -35,7 +38,7 @@
         </div>
 
         <!-- Excel -->
-        <div *ngIf="type == 'excel' && integrationMessage !== ''" class="header-description color-info">
+        <div *ngIf="type == 'excel' && integrationMessage !== ''" class="header-description text-secondary">
           <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
             <span>
               {{ t('link1') }}

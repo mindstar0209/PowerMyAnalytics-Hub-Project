@@ -1,13 +1,13 @@
-<button [matMenuTriggerFor]="menu" class="color-blue" mat-icon-button>
+<button mat-icon-button [matMenuTriggerFor]="menu">
   <mat-icon class="button-icon">settings</mat-icon>
 </button>
 
 <mat-menu #menu>
   <ng-container *transloco="let t; read: 'organizations.organization.members.settings'">
-    <button (click)="changeRole()"
-            *ngIf="user && (organization.users[user.uid] === 'owner' || isAdmin)"
-            mat-menu-item>{{ t('changeRole') }}</button>
+    <button mat-menu-item (click)="changeRole()" *ngIf="user && (organization.users[user.uid] === 'owner' || isAdmin)">
+      {{ t('changeRole') }}
+    </button>
 
-    <button (click)="remove()" mat-menu-item>{{ t('remove') }}</button>
+    <button mat-menu-item (click)="remove()">{{ t('remove') }}</button>
   </ng-container>
 </mat-menu>

@@ -115,5 +115,18 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "revenue",
+    "tables": ["line_items"],
+    "label": "Revenue",
+    "description": "",
+    "formula": "SUM(unitPrice*quantity)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

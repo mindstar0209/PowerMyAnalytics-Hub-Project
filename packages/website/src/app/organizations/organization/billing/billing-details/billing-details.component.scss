@@ -1,13 +1,9 @@
-@import "variables";
+@import 'variables';
 
 /* Billing status and payment */
 
 #billing-details {
   margin-right: 32px;
-}
-
-.billing-highlight {
-  background-color: #fff6ed;
 }
 
 .billing-title-container {
@@ -16,8 +12,9 @@
 
 .billing-title {
   font-size: 24px;
-  font-weight: 400;
+  font-weight: 500;
   margin-right: 16px;
+  font-family: 'Eina03', Roboto, sans-serif;
 }
 
 /* Billing address */
@@ -35,13 +32,13 @@
 }
 
 #billing-icon-vat {
-  color: mat-color($mat-blue-gray, 500);
+  color: $color-accent;
 }
 
 /* Billing payment iframe */
 
 #billing-iframe-container {
-  min-width: 460px;
+  min-width: 650px;
   height: 800px;
 }
 
@@ -58,7 +55,8 @@ iframe {
   height: 100%;
   border: none;
   border-radius: 8px;
-  box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
+  box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14),
+    0px 1px 3px 0px rgba(0, 0, 0, 0.12);
 }
 
 .billing-note {

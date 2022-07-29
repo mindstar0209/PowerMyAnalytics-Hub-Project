@@ -1,16 +1,22 @@
-@import "variables";
+@import 'variables';
 
-#page-title {
-  font-family: 'Product Sans', Roboto sans-serif;
+#page-title-section {
+  font-family: 'Eina03', Roboto, sans-serif;
   font-size: 32px;
+  font-weight: 500;
   padding: 24px 0 24px 32px;
+}
+
+.page-title {
+  position: relative;
+  top: -4px;
 }
 
 .page-subtitle {
   margin-left: 12px;
 }
 
-.page-icon-info {
+.page-info {
   font-size: 24px;
   height: initial;
   width: initial;
@@ -27,4 +33,5 @@
 .page-icon-image {
   width: 30px;
   height: 30px;
+  margin-right: 16px;
 }

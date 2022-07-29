@@ -4,6 +4,7 @@
   "scripts": {},
   "dependencies": {
     "@pma-functions/templates": "file:../templates",
-    "@pma-functions/connectors-dummy": "file:../connectors/dummy"
+    "@pma-functions/connectors-dummy": "file:../connectors/dummy",
+    "@pma-functions/connectors-mailchimp": "file:../connectors/mailchimp"
   }
 }

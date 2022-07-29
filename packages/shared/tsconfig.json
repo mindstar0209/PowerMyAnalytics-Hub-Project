@@ -13,13 +13,7 @@
     "composite": true
   },
   "compileOnSave": true,
-  "include": [
-    "utils/**/*",
-    "types/**/*",
-    "interfaces/**/*"
-  ],
-  "exclude": [
-    "**/*.spec.ts"
-  ],
+  "include": ["utils/**/*", "types/**/*", "interfaces/**/*"],
+  "exclude": ["**/*.spec.ts"],
   "references": []
 }

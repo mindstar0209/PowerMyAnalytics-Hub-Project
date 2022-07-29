@@ -5,7 +5,7 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {MailchimpAccount} from '../../../mailchimp.account';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-type MailchimpCampaignsReportConfig = ReportDataConfig;
+export type MailchimpCampaignsReportConfig = ReportDataConfig;
 
 export class MailchimpCampaignsReport extends LifetimeConnectorReport<
   MailchimpAccount,

@@ -11,7 +11,7 @@ import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import cookieParser from 'cookie-parser';
-import {auth, firestore, functions} from '@pma-functions/core/src/firebase';
+import * as functions from 'firebase-functions';
 
 export const defaultCredentialsFields: ConfigItem[] = [
   {
@@ -98,7 +98,7 @@ export abstract class ClientCredentialsAuth<
       [
         pageViewMiddleware(this.type, 'token', 'Token ' + this.type),
         cookieParser(),
-        app.use(authMiddleware(auth(), firestore())),
+        app.use(authMiddleware(this.auth!, this.firestore!)),
         app.use(organizationMiddleware),
       ],
       this.tokenRequest.bind(this)

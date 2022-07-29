@@ -1,4 +1,4 @@
-import {FirebaseFirestore, DocumentReference} from '@firebase/firestore-types';
+import {DocumentReference, FirebaseFirestore} from '@firebase/firestore-types';
 
 export class LogsService {
   private static firestore: FirebaseFirestore;

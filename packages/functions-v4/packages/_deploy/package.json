@@ -1,7 +1,9 @@
 {
   "name": "@pma-functions/deploy",
   "version": "1.0.0",
-  "scripts": {},
+  "scripts": {
+    "test": ""
+  },
   "dependencies": {
     "@pma-functions/templates": "file:../templates",
     "@pma-functions/connectors-dummy": "file:../connectors/dummy",

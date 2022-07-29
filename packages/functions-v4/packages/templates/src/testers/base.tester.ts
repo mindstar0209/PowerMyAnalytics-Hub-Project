@@ -1,9 +1,8 @@
-import Puppeteer from 'puppeteer';
-import {BoundingBox, Browser, ElementHandle, JSHandle, Page} from 'puppeteer';
+import Puppeteer, {BoundingBox, Browser, ElementHandle, JSHandle, Page} from 'puppeteer';
 
-import {defaultBucket} from '@pma-functions/core/src/firebase';
 import {Template} from '@pma/shared/types/template/template.interface';
 import {Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {Bucket} from '@google-cloud/storage';
 
 export class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {
@@ -16,6 +15,8 @@ export abstract class TemplateTester {
   pageDim = 1920;
 
   static browser: Browser;
+
+  constructor(protected bucket: Bucket) {}
 
   async getBrowser(): Promise<Browser> {
     // For tests, where puppeteer is defined globally
@@ -61,7 +62,7 @@ export abstract class TemplateTester {
   abstract getReportBBOX(page: Page, pageIndex: number, template: Template): Promise<BoundingBox>;
 
   async upload(path: string, buffer: Buffer) {
-    const file = defaultBucket.file(path);
+    const file = this.bucket.file(path);
     await file.save(buffer);
   }
 

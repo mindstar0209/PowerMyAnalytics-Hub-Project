@@ -1,9 +1,9 @@
 import {Task} from '../../../../core/src/scheduler/scheduler';
-
-const moment = require('moment-timezone');
-import {mapGenerator, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
+import {isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
+
+const moment = require('moment-timezone');
 
 export type ComplexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 

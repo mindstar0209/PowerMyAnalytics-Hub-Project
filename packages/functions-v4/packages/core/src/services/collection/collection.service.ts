@@ -1,5 +1,5 @@
 import * as httpErrors from 'http-errors';
-import {FirebaseFirestore, CollectionReference} from '@firebase/firestore-types';
+import {CollectionReference, FirebaseFirestore} from '@firebase/firestore-types';
 
 export class CollectionService<T = any> {
   firestore!: FirebaseFirestore;

@@ -3,7 +3,7 @@ import {ConnectorReport} from './report/connector.report';
 import {ProviderAccountDocument} from '../account.document';
 import {Metadata} from '../metadata/metadata';
 import {ConnectorConfig} from './config/connector.config';
-import {auth, firestore, functions} from '@pma-functions/core/src/firebase';
+import * as functions from 'firebase-functions';
 import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
@@ -20,6 +20,9 @@ import {anyAuthMiddleware, jwtAuthMiddleware} from '@pma-functions/http/src/auth
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 import * as httpErrors from 'http-errors';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseAuth} from '@firebase/auth-types';
+import {FirebaseDatabase} from '@firebase/database-types';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -41,6 +44,15 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     type?: string; // Type for data studio, for connectors like instagram_ads
   };
 
+  // These parameters are only used for the exported cloud functions
+  constructor(
+    protected database: FirebaseDatabase,
+    protected firestore?: FirebaseFirestore,
+    protected auth?: FirebaseAuth
+  ) {
+    this.init();
+  }
+
   protected init() {
     // Set metadata to be the provider metadata if not set
     if (!this.metadata) {
@@ -53,7 +65,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
 
     if (!this.schema) {
-      this.schema = new ConnectorSchema(this.type);
+      this.schema = new ConnectorSchema(this.type, this.database);
     }
   }
 
@@ -102,10 +114,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.get(
       '/config',
       [
-        anyAuthMiddleware(firestore(), auth()),
+        anyAuthMiddleware(this.firestore!, this.auth!),
         organizationMiddleware,
         pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
-        accountMiddleware(firestore()),
+        accountMiddleware(this.firestore!),
       ],
       this.configRequest.bind(this)
     );
@@ -162,9 +174,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   exportSchemaEndpoint(app: core.Express): void {
     const middleware = [
-      optionalMiddleware(anyAuthMiddleware(firestore(), auth())),
+      optionalMiddleware(anyAuthMiddleware(this.firestore!, this.auth!)),
       optionalMiddleware(organizationMiddleware),
-      optionalMiddleware(accountMiddleware(firestore())),
+      optionalMiddleware(accountMiddleware(this.firestore!)),
       pageViewMiddleware(this.type, 'schema', 'Schema ' + this.metadata.title),
     ];
     app.get('/schema', middleware, this.schemaRequest.bind(this));
@@ -217,10 +229,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   exportReportEndpoint(app: core.Express): void {
     const middleware = [
       compression(),
-      jwtAuthMiddleware(firestore()),
+      jwtAuthMiddleware(this.firestore!),
       organizationMiddleware,
       pageViewMiddleware(this.type, 'report', 'Report ' + this.metadata.title),
-      accountMiddleware(firestore()),
+      accountMiddleware(this.firestore!),
     ];
 
     const reportMiddleware = [...middleware, query('start').exists(), query('end').exists(), query('fields').exists()];

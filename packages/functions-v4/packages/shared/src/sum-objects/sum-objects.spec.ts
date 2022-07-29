@@ -2,7 +2,7 @@ import expect from 'expect';
 import {calcFormula, sumObjects, sumObjectsMetrics} from './sum-objects';
 
 describe('Sum objects', () => {
-  it(`Sum object with empty first object`, () => {
+  it('Sum object with empty first object', () => {
     const firstObject = {};
     const secondObject = {a: 5, b: 0};
 
@@ -12,7 +12,7 @@ describe('Sum objects', () => {
     expect(sum['b']).toBe(0);
   });
 
-  it(`Sum object with empty second object`, () => {
+  it('Sum object with empty second object', () => {
     const firstObject = {a: 5, b: 0};
     const secondObject = {};
 
@@ -22,7 +22,7 @@ describe('Sum objects', () => {
     expect(sum['b']).toBe(0);
   });
 
-  it(`Sum two objects`, () => {
+  it('Sum two objects', () => {
     const firstObject = {a: 5, b: 0};
     const secondObject = {a: 1, b: 3};
 
@@ -43,7 +43,7 @@ describe('Sum objects by Metrics', () => {
     {d2: 'some text', m2: 8},
   ];
 
-  it(`Sum object by metrics should equal sum`, () => {
+  it('Sum object by metrics should equal sum', () => {
     const sums = sumObjectsMetrics(objs, ['m1', 'm2'], new Set());
     expect(sums.length).toBe(3);
 
@@ -52,7 +52,7 @@ describe('Sum objects by Metrics', () => {
     expect(sums[2]).toEqual({d2: 'some text', m1: 0, m2: 15});
   });
 
-  it(`Sum object by metrics, ignoring aux should equal sum`, () => {
+  it('Sum object by metrics, ignoring aux should equal sum', () => {
     const objs = [
       {date: '2020-11-13T00:38:32.000Z', m1: 1},
       {date: '2020-11-13T14:52:55.000Z', m1: 2},
@@ -190,13 +190,13 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should handle CAST formula over available REGEX - regression 1494', () => {
-    const formula = `CAST(REGEXP_EXTRACT(date, '(.*)') AS NUMBER)`;
+    const formula = "CAST(REGEXP_EXTRACT(date, '(.*)') AS NUMBER)";
     const calc = calcFormula(dimensions, data, sums, formula);
     expect(calc).toEqual(2020040113);
   });
 
   it('Should handle CAST formula over empty REGEX - regression 1494', () => {
-    const formula = `CAST(REGEXP_EXTRACT(date, '(.*?)') AS NUMBER)`;
+    const formula = "CAST(REGEXP_EXTRACT(date, '(.*?)') AS NUMBER)";
     const calc = calcFormula(dimensions, data, sums, formula);
     expect(calc).toEqual(0);
   });
@@ -343,7 +343,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate non-existing facebook custom field - regression 1881, 1884, 1892', () => {
-    const formula = `REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.1354407858241955":"(.*?)"')`;
+    const formula = 'REGEXP_EXTRACT(custom, \'actions_offsite_conversion.custom.1354407858241955":"(.*?)"\')';
 
     const dimensions: any = {
       custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}',
@@ -355,7 +355,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate existing facebook custom field - regression 1881, 1884, 1892', () => {
-    const formula = `REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.1382695908729493":"(.*?)"')`;
+    const formula = 'REGEXP_EXTRACT(custom, \'actions_offsite_conversion.custom.1382695908729493":"(.*?)"\')';
 
     const dimensions: any = {
       custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}',
@@ -367,7 +367,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate linkedin URN convert to ID - regression 2777', () => {
-    const formula = `REGEXP_EXTRACT(account_urn, 'urn:li:sponsoredAccount:(.*)')`;
+    const formula = "REGEXP_EXTRACT(account_urn, 'urn:li:sponsoredAccount:(.*)')";
 
     const dimensions: any = {
       account_urn: 'urn:li:sponsoredAccount:507148816',
@@ -378,7 +378,8 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate full facebook custom field - regression 1815', () => {
-    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(custom, 'action_values_offsite_conversion.custom.1821559674522891":"(.*?)"') AS NUMBER), 0)`;
+    const formula =
+      'NARY_MAX(CAST(REGEXP_EXTRACT(custom, \'action_values_offsite_conversion.custom.1821559674522891":"(.*?)"\') AS NUMBER), 0)';
 
     const dimensions: any = {
       custom:
@@ -390,7 +391,8 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate full facebook action field by attributions (not regression, #1868)', () => {
-    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(click_attribution, 'd_click":"(.*?)"')) AS NUMBER), 0) + NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(view_attribution, 'd_view":"(.*?)"')) AS NUMBER), 0)`;
+    const formula =
+      'NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, \'onsite_conversion.lead":{(.*?)}\'), CONCAT(click_attribution, \'d_click":"(.*?)"\')) AS NUMBER), 0) + NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, \'onsite_conversion.lead":{(.*?)}\'), CONCAT(view_attribution, \'d_view":"(.*?)"\')) AS NUMBER), 0)';
     const dimensions: any = {
       action_values_raw: '{"onsite_conversion.lead":{"1d_click":"1","7d_click":"2","1d_view":"3","7d_view":"4"}}',
       click_attribution: 1,
@@ -402,7 +404,8 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate full facebook action field by attributions (not regression, #1868)', () => {
-    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(click_attribution, 'd_click":"(.*?)"')) AS NUMBER), 0) + NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(view_attribution, 'd_view":"(.*?)"')) AS NUMBER), 0)`;
+    const formula =
+      'NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, \'onsite_conversion.lead":{(.*?)}\'), CONCAT(click_attribution, \'d_click":"(.*?)"\')) AS NUMBER), 0) + NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, \'onsite_conversion.lead":{(.*?)}\'), CONCAT(view_attribution, \'d_view":"(.*?)"\')) AS NUMBER), 0)';
     const dimensions: any = {
       action_values_raw: '{"onsite_conversion.lead":{"1d_click":"1","7d_click":"2","1d_view":"3","7d_view":"4"}}',
       click_attribution: 1,
@@ -414,7 +417,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate quarter from a date', () => {
-    const formula = `QUARTER(date)`;
+    const formula = 'QUARTER(date)';
     const dimensions: any = {date: '19910427'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -422,7 +425,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate week from a date', () => {
-    const formula = `WEEK(date)`;
+    const formula = 'WEEK(date)';
     const dimensions: any = {date: '19910427'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -430,7 +433,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate week day from a date', () => {
-    const formula = `WEEKDAY(date)`;
+    const formula = 'WEEKDAY(date)';
     const dimensions: any = {date: '19910427'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -438,7 +441,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate year week from a date (#2325)', () => {
-    const formula = `YEARWEEK(date)`;
+    const formula = 'YEARWEEK(date)';
     const dimensions: any = {date: '20210101'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -446,7 +449,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate year week from a date (#2513)', () => {
-    const formula = `YEARWEEK(date)`;
+    const formula = 'YEARWEEK(date)';
     const dimensions: any = {date: '20211227'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -454,7 +457,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate a single digit week from a date', () => {
-    const formula = `WEEK(date)`;
+    const formula = 'WEEK(date)';
     const dimensions: any = {date: '20210108'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -462,7 +465,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate year quarter from a date', () => {
-    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)`;
+    const formula = 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)';
     const dimensions: any = {year: '2021', quarter: '2'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -470,7 +473,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate year week from a date', () => {
-    const formula = `YEARWEEK(date)`;
+    const formula = 'YEARWEEK(date)';
     const dimensions: any = {date: '20210325'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, false);
@@ -478,7 +481,7 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate year week from a date zero pad', () => {
-    const formula = `YEARWEEK(date)`;
+    const formula = 'YEARWEEK(date)';
     const dimensions: any = {date: '20210109'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, false);
@@ -532,7 +535,8 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate concat with multiple values', () => {
-    const formula = `CONCAT("https://business.facebook.com/adsmanager/manage/adsets?act=", account_id, "&selected_campaign_ids=", campaign_id)`;
+    const formula =
+      'CONCAT("https://business.facebook.com/adsmanager/manage/adsets?act=", account_id, "&selected_campaign_ids=", campaign_id)';
     const dimensions: any = {account_id: '123', campaign_id: '456'};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);

@@ -1,0 +1,69 @@
+name: Functions
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/v4.yml'
+      - 'packages/shared/**'
+      - 'packages/functions-v4/**'
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/v4.yml'
+      - 'packages/shared/**'
+      - 'packages/functions-v4/**'
+
+jobs:
+  build:
+    name: Build Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Install Dependencies
+        working-directory: packages/functions-v4
+        run: bun install
+
+      - name: Build code
+        working-directory: packages/functions-v4
+        run: bun build
+
+      - name: Check for type errors
+        working-directory: packages/functions-v4
+        run: bun _tsc
+
+      - name: Check Circular Dependencies
+        working-directory: packages/functions-v4
+        run: |
+          npm i madge
+          npx madge --circular lib
+
+  lint:
+    name: Code Style Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Install Dependencies
+        working-directory: packages/functions-v4
+        run: bun install
+
+      - name: Analyze code style
+        working-directory: packages/functions
+        run: bun lint
+
+  core-tests:
+    name: Core Tests
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Install Dependencies
+        working-directory: packages/functions-v4/packages/core
+        run: bun install
+
+      - name: Run Tests
+        working-directory: packages/functions-v4/packages/core
+        run: bun test

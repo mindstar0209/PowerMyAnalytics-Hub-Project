@@ -12,6 +12,7 @@ import {
 import {NotImplementedError} from '@pma-functions/shared/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
 import {ReportParams} from '../reporter/connector.reporter.schema';
+
 const md5 = require('js-md5');
 
 export interface ConnectorReportJoin {
@@ -116,7 +117,9 @@ export abstract class ConnectorReport<
 
   /** For data requests **/
 
-  requestSetup(params: ReportParams) {}
+  requestSetup(params: ReportParams) {
+    return;
+  }
 
   filters(config: S): ReportFilters | undefined {
     return undefined;

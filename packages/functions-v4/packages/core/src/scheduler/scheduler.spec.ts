@@ -23,7 +23,7 @@ describe('Scheduler', () => {
       super('test', db, firestore, storage);
     }
 
-    async run(task: Task) {
+    async run(task: Task): Promise<Task[]> {
       return [];
     }
   }

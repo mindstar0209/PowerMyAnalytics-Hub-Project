@@ -3,10 +3,10 @@ import {SchemaItem} from '@pma/shared/types/connector';
 import * as httpErrors from 'http-errors';
 import * as path from 'path';
 import * as fs from 'fs';
-import {admin} from '@pma-functions/core/src/firebase';
 import {isEqual} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {sql} from '@pma-functions/core/src/services';
+import {FirebaseDatabase, Reference} from '@firebase/database-types';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
@@ -89,7 +89,7 @@ export class ConnectorSchema {
   );
   customSchemaNames: Set<string> = new Set(this.localCustomSchema.map(c => c.name));
 
-  constructor(private type: string) {}
+  constructor(private type: string, private database: FirebaseDatabase) {}
 
   // Get the information schema for all the columns in all the tables that match this connector type as prefix
   async informationSchemaColumns(): Promise<any[]> {
@@ -304,8 +304,8 @@ export class ConnectorSchema {
     );
   }
 
-  async getMetadata(lang: string): Promise<[admin.database.Reference, Dictionary<SchemaMetadataItem>]> {
-    const metadataRootRef = admin.database().ref().child('schema').child(this.type);
+  async getMetadata(lang: string): Promise<[Reference, Dictionary<SchemaMetadataItem>]> {
+    const metadataRootRef = this.database.ref().child('schema').child(this.type);
 
     // Try requested language
     let metadataRef = metadataRootRef.child(lang);

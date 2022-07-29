@@ -1,5 +1,6 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {FirebaseFirestore, CollectionReference} from '@firebase/firestore-types';
+import {CollectionReference, FirebaseFirestore} from '@firebase/firestore-types';
+
 const md5 = require('js-md5');
 
 export class TempService {

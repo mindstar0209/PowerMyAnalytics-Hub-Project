@@ -8,17 +8,10 @@
   "parserOptions": {
     "ecmaVersion": 2020,
     "sourceType": "module",
-    "project": "./tsconfig.eslint.json"
+    "project": "./tsconfig.dev.json"
   },
   "plugins": ["@typescript-eslint"],
-  "ignorePatterns": [
-    "src/playground.ts",
-    "**/*.spec.ts",
-    "**/*.d.ts",
-    "**/*.js",
-    "**/lib/*",
-    "packages/connectors/**/*"
-  ],
+  "ignorePatterns": ["src/playground.ts", "**/*.d.ts", "**/*.js", "**/lib/*"],
   "rules": {
     "indent": [
       "error",

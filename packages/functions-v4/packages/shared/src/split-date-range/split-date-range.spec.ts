@@ -2,7 +2,7 @@ import expect from 'expect';
 import {equallySplitDateRange, splitDateRange} from './split-date-range';
 
 describe('Date Array', () => {
-  it(`dateSensitive = 1 should return date ranges array where start date is the end date`, () => {
+  it('dateSensitive = 1 should return date ranges array where start date is the end date', () => {
     const start = new Date('2019-04-04');
     const end = new Date('2019-04-05');
 
@@ -14,7 +14,7 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(new Date('2019-04-05'));
   });
 
-  it(`dateSensitive = 5 should return date ranges array with 5 days gap`, () => {
+  it('dateSensitive = 5 should return date ranges array with 5 days gap', () => {
     const start = new Date('2019-04-04');
     const end = new Date('2019-04-15');
 
@@ -28,7 +28,7 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(new Date('2019-04-15'));
   });
 
-  it(`Falsy dateSensitive should return date ranges array with 60 days gap`, () => {
+  it('Falsy dateSensitive should return date ranges array with 60 days gap', () => {
     const start = new Date('2019-04-04');
     const end = new Date('2019-06-06');
 
@@ -41,7 +41,7 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(new Date('2019-06-06'));
   });
 
-  it(`Exclusive date range should return 3 objects in the array`, () => {
+  it('Exclusive date range should return 3 objects in the array', () => {
     const start = new Date('2019-06-01');
     const end = new Date('2019-06-08');
 
@@ -58,7 +58,7 @@ describe('Date Array', () => {
 });
 
 describe('Date Array', () => {
-  it(`Split Inclusive date range should return 2 objects in the array`, () => {
+  it('Split Inclusive date range should return 2 objects in the array', () => {
     const start = new Date('2019-06-01');
     const end = new Date('2019-06-06');
 
@@ -71,7 +71,7 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(new Date('2019-06-06'));
   });
 
-  it(`Split Exclusive date range should return 2 objects in the array`, () => {
+  it('Split Exclusive date range should return 2 objects in the array', () => {
     const start = new Date('2019-06-01');
     const end = new Date('2019-06-04');
 
@@ -84,7 +84,7 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(new Date('2019-06-04'));
   });
 
-  it(`Split Exclusive date range with 3 elements should return 2 objects in the array`, () => {
+  it('Split Exclusive date range with 3 elements should return 2 objects in the array', () => {
     const start = new Date('2019-06-01');
     const end = new Date('2019-06-03');
 
@@ -97,7 +97,7 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(new Date('2019-06-03'));
   });
 
-  it(`Split Exclusive date range with 3 elements should return 2 objects in the array with daylight saving time`, () => {
+  it('Split Exclusive date range with 3 elements should return 2 objects in the array with daylight saving time', () => {
     const start = new Date(2019, 9, 1);
     const end = new Date(2019, 9, 31);
 
@@ -110,7 +110,7 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(end);
   });
 
-  it(`Split Exclusive date range with 3 elements should return 2 objects in the array with daylight saving time`, () => {
+  it('Split Exclusive date range with 3 elements should return 2 objects in the array with daylight saving time', () => {
     const start = new Date(2019, 9, 24);
     const end = new Date(2019, 9, 31);
 

@@ -3,7 +3,6 @@ import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
-import {auth, firestore, functions, functionsURL} from '@pma-functions/core/src/firebase';
 import {v4 as uuid} from 'uuid';
 import express from 'express';
 import cors from 'cors';
@@ -12,12 +11,14 @@ import * as httpErrors from 'http-errors';
 import {TempService} from '@pma-functions/core/src/services/temp/temp.service';
 import cookieParser from 'cookie-parser';
 import * as core from 'express-serve-static-core';
-import {encrypt, decrypt} from '@pma-functions/encryption/src/encryption';
+import {decrypt, encrypt} from '@pma-functions/encryption/src/encryption';
 import {authMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 import {ProviderAccountDocument} from '../account.document';
+import * as functions from 'firebase-functions';
+import {functionsURL} from '@pma-functions/core/src/constants';
 
 /**
  * Redirect URLs:
@@ -147,7 +148,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     app.get(
       '/redirect',
       [
-        authMiddleware(auth(), firestore()),
+        authMiddleware(this.auth!, this.firestore!),
         organizationMiddleware,
         pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type),
         cookieParser(),

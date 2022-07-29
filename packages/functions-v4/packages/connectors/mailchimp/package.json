@@ -2,7 +2,7 @@
   "name": "@pma-functions/connectors-mailchimp",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest",
+    "test": "jest --collect-coverage --silent",
     "build": "tsc --build tsconfig.json"
   },
   "main": "src/index.ts",

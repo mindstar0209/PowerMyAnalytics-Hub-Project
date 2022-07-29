@@ -2,6 +2,7 @@ import {Connector} from './connector';
 import {ConnectorConfig} from './config/connector.config';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {ConnectorReport} from './report/connector.report';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 class PreDummyConnector extends Connector {
   type = 'mock';
@@ -11,13 +12,15 @@ class PreDummyConnector extends Connector {
 }
 
 describe('Connector', () => {
+  const testEnvironment = setupFirebaseTestEnvironment();
+
   describe('init', () => {
     it('connector should copy provider metadata when not specified', () => {
       class DummyConnector extends PreDummyConnector {
         provider = {metadata: {color: 1}} as any;
 
         constructor() {
-          super();
+          super(testEnvironment.database, testEnvironment.firestore);
           this.init();
         }
       }
@@ -32,7 +35,7 @@ describe('Connector', () => {
         metadata = {} as any;
 
         constructor() {
-          super();
+          super(testEnvironment.database, testEnvironment.firestore);
           this.init();
         }
       }
@@ -47,7 +50,7 @@ describe('Connector', () => {
         metadata = {color: 2} as any;
 
         constructor() {
-          super();
+          super(testEnvironment.database, testEnvironment.firestore);
           this.init();
         }
       }
@@ -77,7 +80,7 @@ describe('Connector', () => {
         config = config;
       }
 
-      const connector = new DummyConnector();
+      const connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore);
 
       const stub = jest.fn();
       jest.spyOn(connector, 'getAccount').mockImplementation(() => null as any);
@@ -99,7 +102,7 @@ describe('Connector', () => {
         reports = [new DummyReport()];
       }
 
-      const connector = new DummyConnector();
+      const connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore);
 
       const stub = jest.fn();
       jest.spyOn(connector, 'getAccount').mockImplementation(() => null as any);

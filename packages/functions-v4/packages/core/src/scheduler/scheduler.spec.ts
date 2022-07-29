@@ -23,7 +23,7 @@ describe('Scheduler', () => {
       super('test', db, firestore, storage);
     }
 
-    async run(task: Task, snapshot: FirebaseFirestore.DocumentSnapshot): Promise<Task[]> {
+    async run(task: Task) {
       return [];
     }
   }
@@ -127,7 +127,7 @@ describe('Scheduler', () => {
 
   it('"running" task with error, should move to "failed"', async () => {
     class MockScheduler extends MockSchedulerBase {
-      async run(task: Task, snapshot: FirebaseFirestore.DocumentSnapshot): Promise<Task[]> {
+      async run(task: Task): Promise<Task[]> {
         throw new Error('test error');
       }
     }

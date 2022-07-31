@@ -1,3 +1,6 @@
+@import "variables";
+
+/* Body */
 
 html, body {
   height: 100%;
@@ -5,47 +8,35 @@ html, body {
 
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-}
-
-/* Expansion panels */
-
-#panel-connectors .mat-expansion-panel-body {
-  padding: 0 !important;
+  font-family: 'Poppins', Roboto, sans-serif;
+  background-color: #eceff1;
 }
 
 .cursor-pointer {
   cursor: pointer;
 }
 
-/* Task pane */
+/* Panes */
 
 .pane {
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 16px;
+  margin: 16px;
+}
+
+.pane-header {
+  margin: 16px 16px 32px 16px;
 }
 
 .pane-group {
   padding: 10px;
   margin-bottom: 12px;
-  background-color: white;
   border: 1px solid lightgray;
   border-radius: 6px;
-}
-
-.pane-background {
-  background-color: #eceff1;
 }
 
 /* Angular material */
 
 .mat-spinner {
   margin: auto;
-}
-
-.mat-progress-spinner circle, .mat-spinner circle {
-  stroke: black;
 }
 
 .mat-select-panel {
@@ -63,6 +54,10 @@ body {
 
 .mat-menu-panel {
   min-height: 48px !important;
+}
+
+#panel-connectors .mat-expansion-panel-body {
+  padding: 0 !important;
 }
 
 /* Select control */
@@ -108,6 +103,10 @@ body {
   width: 60px;
 }
 
+.width-70 {
+  width: 70px;
+}
+
 .width-45 {
   width: 45px;
 }
@@ -118,55 +117,115 @@ body {
 
 /* Buttons */
 
-.button-orange {
-  background-color: #d3742c;
+.button-standard-primary:not(.mat-button-disabled) {
   color: white;
+  background-color: $color-primary;
+
+  &:hover {
+    background-color: $color-primary-light;
+  }
 }
 
-.button-orange-light {
-  background-color: #d4a079;
+.button-standard-outline:not(.mat-button-disabled) {
+  border: 1px solid lightgray;
+
+  &:hover {
+    border: 1px solid $color-accent;
+  }
+}
+
+.button-standard:not(.mat-button-disabled) {
   color: white;
+  background-color: $color-accent;
+
+  &:hover {
+    background-color: $color-accent-light;
+  }
 }
 
-.button-blue {
-  background-color: #008ccb;
+.button-warn:not(.mat-button-disabled) {
   color: white;
+  background-color: mat-color($app-warn, 500);
+
+  &:hover {
+    background-color: mat-color($app-warn, 300);
+  }
 }
 
-/* Border */
-
-.border-1px {
-  border: solid 1px;
+.button-margin {
+  margin-left: 8px !important;
 }
 
-.border-blue {
-  border-color: #008ccb;
+/* Theme colors */
+
+.color-primary {
+  color: $color-primary;
 }
 
-/* Colors */
-
-.color-orange {
-  color: #d3742c;
+.color-primary-dark {
+  color: $color-primary-dark;
 }
 
-.color-blue {
-  color: #008ccb;
+.color-primary-light {
+  color: $color-primary-light;
+}
+
+.color-accent {
+  color: $color-accent;
+}
+
+.color-accent-dark {
+  color: $color-accent-dark !important;
+}
+
+.color-accent-light {
+  color: $color-accent-light !important;
+}
+
+.color-warn {
+  color: mat-color($app-warn, 800);
+}
+
+.color-background-warn {
+  background-color: mat-color($app-warn, 800);
+}
+
+.color-background-primary {
+  background-color: $color-primary-background !important;
+}
+
+.color-background-accent {
+  background-color: $color-accent-background !important;
+}
+
+/* Secondary colors */
+
+.color-yellow {
+  color: $color-yellow;
 }
 
 .color-green {
-  color: green;
+  color: $color-green;
 }
 
-.color-error {
-  color: red;
+.color-pink {
+  color: $color-pink;
+}
+
+.color-violet {
+  color: $color-violet;
+}
+
+.color-turquoise {
+  color: $color-turquoise;
+}
+
+.color-iron {
+  color: $color-iron;
 }
 
 .color-gray {
-  color: #bbbbbb;
-}
-
-.color-preview {
-  background-color: #dadada;
+  color: $color-gray;
 }
 
 /* Font */
@@ -177,6 +236,10 @@ body {
 
 .font-14 {
   font-size: 14px;
+}
+
+.font-13 {
+  font-size: 13px;
 }
 
 .font-12 {
@@ -193,20 +256,12 @@ body {
 
 /* Layout */
 
-.padding-10 {
-  padding: 10px;
-}
-
 .layout_spacer {
   width: 16px;
 }
 
 .layout_spacer_small {
   width: 8px;
-}
-
-.layout_spacer_vertical {
-  height: 10px;
 }
 
 .layout_width_100 {

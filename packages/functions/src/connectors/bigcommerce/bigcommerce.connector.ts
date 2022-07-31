@@ -127,6 +127,11 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
           orderData.date = orderData.date_created;
           orderData.order_id = datum.id;
 
+          if (datum.billing_address) {
+            orderData.country = datum.billing_address.country;
+            orderData.country_iso2 = datum.billing_address.country_iso2;
+          }
+
           return orderData;
         });
 

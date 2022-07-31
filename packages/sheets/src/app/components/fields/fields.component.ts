@@ -105,8 +105,8 @@ export class FieldsComponent {
         // console.log('Fields changed:', fieldsValue, fieldsNames, template);
         if (fieldsValue && this.schema) {
           // Separate fields into dimensions and metrics, considering fields without semantics to be metrics
-          this.fieldsSelectedDimension = Array.from(fieldsValue).filter(f => this.schema[f].semantics && this.schema[f].semantics.conceptType === 'DIMENSION') as string[];
-          this.fieldsSelectedMetric = Array.from(fieldsValue).filter(f => !this.schema[f].semantics || this.schema[f].semantics.conceptType === 'METRIC') as string[];
+          this.fieldsSelectedDimension = Array.from(fieldsValue).filter(f => f in this.schema && this.schema[f].semantics && this.schema[f].semantics.conceptType === 'DIMENSION') as string[];
+          this.fieldsSelectedMetric = Array.from(fieldsValue).filter(f => f in this.schema && (!this.schema[f].semantics || this.schema[f].semantics.conceptType === 'METRIC')) as string[];
           // console.log('Dimensions, metrics:', this.fieldsSelectedDimension, this.fieldsSelectedMetric);
         }
 

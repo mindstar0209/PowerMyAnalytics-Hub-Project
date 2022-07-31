@@ -4,21 +4,9 @@
       <mat-spinner diameter="32"></mat-spinner>
     </ng-container>
 
-    <!-- User sign in -->
-    <!-- Do NOT show button in toolbar for now
-    <ng-container *ngIf="authState.isLoggedIn === false">
-      <button [matMenuTriggerFor]="guestMenu" class="auth-button" color="primary" mat-raised-button>
-        {{ t('auth.signIn') }}
-      </button>
-      <mat-menu #guestMenu="matMenu" class="guest-menu" xPosition="before">
-        <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
-      </mat-menu>
-    </ng-container>
-    -->
-
     <ng-container *ngIf="authState.isLoggedIn">
-      <!-- Notifications -->
-      <app-notifications></app-notifications>
+      <!-- Notifications (only on larger screens) -->
+      <app-notifications *ngIf="screenSize == 'md' || screenSize == 'lg' || screenSize == 'xl'"></app-notifications>
       <div class="nav-space"></div>
 
       <!-- Hub menu trigger -->
@@ -34,17 +22,17 @@
       <!-- Hub menu -->
       <mat-menu #authDetails="matMenu" class="auth-menu" xPosition="before">
         <ng-container *ngIf="organization$ | async as organization">
-          <!-- Current organization -->
-          <div class="nav-item-hub-current">{{ organization.name }}</div>
+          <!-- Current organization 
+          <div class="nav-item-hub-current">{{ organization.name }}</div>-->
 
           <!-- Navigation to pages in organization route -->
           <ng-container *ngFor="let menuItem of menuItems; index as i">
-            <div class="nav-item-org nav-item-group-routed"
+            <div mat-menu-item class="nav-item-org"
                  [routerLink]="['organizations', organization.id, menuItem.route]"
-                 routerLinkActive="color-blue-nav-active">
+                 routerLinkActive="color-background-nav-active">
 
-              <mat-icon fontSet="material-icons-outlined" class="nav-icon color-blue-nav">{{menuItem.icon}}</mat-icon>
-              <span>{{ t(menuItem.titleKey) }}</span>
+              <mat-icon fontSet="material-icons" class="nav-icon" routerLinkActive="color-accent-light">{{menuItem.icon}}</mat-icon>
+              <span class="nav-item-route">{{ t(menuItem.titleKey) }}</span>
             </div>
           </ng-container>
         </ng-container>
@@ -52,29 +40,29 @@
         <!-- Organization list, allow organization switching -->
         <ng-container *ngIf="organizations$ | async as organizations">
           <ng-container *ngIf="organizations.length > 1 || isAdmin">
-            <div class="nav-divider">{{ t('group.switchHub') }}</div>
+            <div mat-menu-item class="nav-divider">{{ t('group.switchHub') }}</div>
+
             <button mat-menu-item class="nav-item-hub-switch" *ngFor="let organization of organizations"
                     (click)="switchOrganization(organization)">
-              {{ organization.name }}
+              <span class="color-accent-light">{{ organization.name }}</span>
             </button>
           </ng-container>
         </ng-container>
 
         <!-- User info -->
-        <div class="nav-divider">{{ t('group.signedInAs') }}</div>
+        <div mat-menu-item class="nav-divider">{{ t('group.signedInAs') }}</div>
         <div class="nav-item-user">
           <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar borderless"
                [matTooltip]="authState.user.displayName"
                [matTooltipClass]="'explanation-tooltip'"/>
           <div>
-            <h4>{{authState.user.displayName}}</h4>
-            <h5>{{authState.user.email}}</h5>
+            <div class="user-info text-primary">{{authState.user.displayName}}</div>
+            <div class="user-info text-secondary">{{authState.user.email}}</div>
           </div>
         </div>
 
         <!-- User sign out -->
-        <hr>
-        <div (click)="signOut()" class="nav-item-sign-out" mat-menu-item>{{ t('auth.signOut') }}</div>
+        <div mat-menu-item class="nav-item-sign-out highlight-background-transparent" (click)="signOut()">{{ t('auth.signOut') }}</div>
       </mat-menu>
     </ng-container>
   </ng-container>

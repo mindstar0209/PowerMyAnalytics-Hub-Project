@@ -368,46 +368,46 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'ASIN1': 'asin1',
 
   // Spanish
-  'Ttulo del producto': 'item_name', // Título del producto
-  'Descripcin del producto': 'item_description', // Descripción del producto
+  'Título del producto': 'item_name',
+  'Descripción del producto': 'item_description',
   'Identificador del listing': 'listing_id',
   'SKU del vendedor': 'seller_sku',
   'Precio': 'price',
   'Cantidad': 'quantity',
-  'Fecha de creacin': 'open_date', // Fecha de creación
+  'Fecha de creación': 'open_date',
   'Columna en desuso': 'column_in_use', // not in regular report
   'Producto para vender': 'item_is_marketplace',
   'Tipo de identificador de producto': 'product_id_type',
   'Nota sobre el producto': 'item_note',
   'Estado del producto': 'item_condition',
-  'Envo internacional': 'will_ship_internationally', // Envío internacional
-  'Envo urgente': 'expedited_shipping', // Envío urgente
+  'Envío internacional': 'will_ship_internationally',
+  'Envío urgente': 'expedited_shipping',
   'Identificador del producto': 'product_id',
-  'Aadir o eliminar': 'add_delete', // Añadir o eliminar
+  'Añadir o eliminar': 'add_delete',
   'Cantidad pendiente': 'pending_quantity',
-  'Canal de gestin logstica': 'fulfillment_channel', // Canal de gestión logística
+  'Canal de gestión logística': 'fulfillment_channel',
   'Precio de negocio': 'Business_Price',
   'Tipo de precio por cantidad': 'Quantity_Price_Type',
-  'Lmite inferior 1 por cantidad': 'Quantity_Lower_Bound_1', // Límite inferior 1 por cantidad
+  'Límite inferior 1 por cantidad': 'Quantity_Lower_Bound_1',
   'Precio 1 por cantidad': 'Quantity_Price_1',
-  'Lmite inferior 2 por cantidad': 'Quantity_Lower_Bound_2', // Límite inferior 2 por cantidad
+  'Límite inferior 2 por cantidad': 'Quantity_Lower_Bound_2',
   'Precio 2 por cantidad': 'Quantity_Price_2',
-  'Lmite inferior 3 por cantidad': 'Quantity_Lower_Bound_3', // Límite inferior 3 por cantidad
+  'Límite inferior 3 por cantidad': 'Quantity_Lower_Bound_3',
   'Precio 3 por cantidad': 'Quantity_Price_3',
-  'Lmite inferior 4 por cantidad': 'Quantity_Lower_Bound_4', // Límite inferior 4 por cantidad
+  'Límite inferior 4 por cantidad': 'Quantity_Lower_Bound_4',
   'Precio 4 por cantidad': 'Quantity_Price_4',
-  'Lmite inferior 5 por cantidad': 'Quantity_Lower_Bound_5', // Límite inferior 5 por cantidad
+  'Límite inferior 5 por cantidad': 'Quantity_Lower_Bound_5',
   'Precio 5 por cantidad': 'Quantity_Price_5',
   'merchant-shipping-group': 'merchant_shipping_group',
   'Tipo de precio progresivo': 'type_price_progressive', // TODO not amazon name, change when got the English one
-  'Cantidad de pedido mnima': 'minimum_order_quantity', // Cantidad de pedido mínima TODO not amazon name, change when got the English one
+  'Cantidad de pedido mínima': 'minimum_order_quantity', // TODO not amazon name, change when got the English one
   'Vender el resto': 'sell_the_rest', // TODO not amazon name, change when got the English one
 
   // German
   'Artikelbezeichnung': 'item_name',
   'Artikelbeschreibung': 'item_description',
   'Angebotsnummer': 'listing_id',
-  'Hndler-SKU': 'seller_sku', // Händler SKU
+  'Händler SKU': 'seller_sku',
   'Preis': 'price',
   'Menge': 'quantity',
   'Erstellungsdatum': 'open_date',
@@ -418,10 +418,10 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Internationaler Versand': 'will_ship_internationally',
   'Expressversand': 'expedited_shipping',
   'Produkt-ID': 'product_id',
-  'hinzufgen-lschen': 'add_delete', // hinzufügen-löschen
+  'hinzufügen-löschen': 'add_delete',
   'Anzahl Bestellungen': 'pending_quantity',
   'Versender': 'fulfillment_channel',
-  'Geschftspreis': 'Business_Price', // Geschäftspreis
+  'Geschäftspreis': 'Business_Price',
   'Menge Preis Typ': 'Quantity_Price_Type',
   'Menge Untere Grenze 1': 'Quantity_Lower_Bound_1',
   'Menge Preis 1': 'Quantity_Price_1',
@@ -433,7 +433,7 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Menge Preis 4': 'Quantity_Price_4',
   'Menge Untere Grenze 5': 'Quantity_Lower_Bound_5',
   'Menge Preis 5': 'Quantity_Price_5',
-  'Hndlerversandgruppe': 'merchant_shipping_group', // Händlerversandgruppe
+  'Händlerversandgruppe': 'merchant_shipping_group',
 
   // French
   'nom-produit': 'item_name',
@@ -441,30 +441,30 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'id-offre': 'listing_id',
   'sku-vendeur': 'seller_sku',
   'prix': 'price',
-  'quantit': 'quantity', // quantité
+  'quantité': 'quantity',
   'date-ouverture': 'open_date',
   'article-est-marketplace': 'item_is_marketplace',
   'type-id-produit': 'product_id_type',
-  'note-tat-article': 'item_note', // note état article
-  'tat-produit': 'item_condition', // état-produit
-  'expdition-international': 'will_ship_internationally', // expédition-international
+  'note état article': 'item_note',
+  'état-produit': 'item_condition',
+  'expédition-international': 'will_ship_internationally',
   'livraison-express': 'expedited_shipping',
   'id-produit': 'product_id',
   'quantit-attente': 'pending_quantity',
   'canal-traitement': 'fulfillment_channel',
   'Prix professionnel': 'Business_Price',
-  'Type de prix selon la quantit': 'Quantity_Price_Type', // Type de prix selon la quantité
-  'Li  la quantit basse 1': 'Quantity_Lower_Bound_1', // Lié la quantité basse 1
-  'Prix selon la quantit 1': 'Quantity_Price_1', // Prix selon la quantité 1
-  'Li  la quantit basse 2': 'Quantity_Lower_Bound_2', // Lié la quantité basse 2
-  'Prix selon la quantit 2': 'Quantity_Price_2', // Prix selon la quantité 2
-  'Li  la quantit basse 3': 'Quantity_Lower_Bound_3', // Lié la quantité basse 3
-  'Prix selon la quantit 3': 'Quantity_Price_3', // Prix selon la quantité 3
-  'Li  la quantit basse 4': 'Quantity_Lower_Bound_4', // Lié la quantité basse 4
-  'Prix selon la quantit 4': 'Quantity_Price_4', // Prix selon la quantité 4
-  'Li  la quantit basse 5': 'Quantity_Lower_Bound_5', // Lié la quantité basse 5
-  'Prix selon la quantit 5': 'Quantity_Price_5', // Prix selon la quantité 5
-  'groupe-expdition-vendeur': 'merchant_shipping_group', // groupe-expédition-vendeur
+  'Type de prix selon la quantité': 'Quantity_Price_Type',
+  'Lié la quantité basse 1': 'Quantity_Lower_Bound_1',
+  'Prix selon la quantité 1': 'Quantity_Price_1',
+  'Lié la quantité basse 2': 'Quantity_Lower_Bound_2',
+  'Prix selon la quantité 2': 'Quantity_Price_2',
+  'Lié la quantité basse 3': 'Quantity_Lower_Bound_3',
+  'Prix selon la quantité 3': 'Quantity_Price_3',
+  'Lié la quantité basse 4': 'Quantity_Lower_Bound_4',
+  'Prix selon la quantité 4': 'Quantity_Price_4',
+  'Lié la quantité basse 5': 'Quantity_Lower_Bound_5',
+  'Prix selon la quantité 5': 'Quantity_Price_5',
+  'groupe-expédition-vendeur': 'merchant_shipping_group',
   'type-paiement-exclus-optionnel': 'type_excluded_payment_optional', // TODO not amazon name, change when got the English one
 
   // Italian
@@ -473,7 +473,7 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Numero offerta': 'listing_id',
   'SKU venditore': 'seller_sku',
   'Prezzo': 'price',
-  'Quantit': 'quantity', // quantità
+  'Quantità': 'quantity',
   'Data di creazione': 'open_date',
   'Articolo per la vendita': 'item_is_marketplace',
   'Tipo di identificativo del prodotto': 'product_id_type',
@@ -483,27 +483,27 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Spedizione Express': 'expedited_shipping',
   'Identificativo del prodotto': 'product_id',
   'Aggiungi o elimina': 'add_delete',
-  'Quantit in sospeso': 'pending_quantity', // Quantità in sospeso
+  'Quantità in sospeso': 'pending_quantity',
   'Canale di gestione': 'fulfillment_channel',
   'Prezzo commerciale': 'Business_Price',
-  'Tipo sconto per quantit': 'Quantity_Price_Type', // Tipo sconto per quantità
-  'Limite inferiore quantit 1': 'Quantity_Lower_Bound_1', // Limite inferiore quantità 1
-  'Prezzo per quantit 1': 'Quantity_Price_1', // Prezzo per quantità 1
-  'Limite inferiore quantit 2': 'Quantity_Lower_Bound_2', // Limite inferiore quantità 2
-  'Prezzo per quantit 2': 'Quantity_Price_2', // Prezzo per quantità 2
-  'Limite inferiore quantit 3': 'Quantity_Lower_Bound_3', // Limite inferiore quantità 3
-  'Prezzo per quantit 3': 'Quantity_Price_3', // Prezzo per quantità 3
-  'Limite inferiore quantit 4': 'Quantity_Lower_Bound_4', // Limite inferiore quantità 4
-  'Prezzo per quantit 4': 'Quantity_Price_4', // Prezzo per quantità 4
-  'Limite inferiore quantit 5': 'Quantity_Lower_Bound_5', // Limite inferiore quantità 5
-  'Prezzo per quantit 5': 'Quantity_Price_5', // Prezzo per quantità 5
+  'Tipo sconto per quantità': 'Quantity_Price_Type',
+  'Limite inferiore quantità 1': 'Quantity_Lower_Bound_1',
+  'Prezzo per quantità 1': 'Quantity_Price_1',
+  'Limite inferiore quantità 2': 'Quantity_Lower_Bound_2',
+  'Prezzo per quantità 2': 'Quantity_Price_2',
+  'Limite inferiore quantità 3': 'Quantity_Lower_Bound_3',
+  'Prezzo per quantità 3': 'Quantity_Price_3',
+  'Limite inferiore quantità 4': 'Quantity_Lower_Bound_4',
+  'Prezzo per quantità 4': 'Quantity_Price_4',
+  'Limite inferiore quantità 5': 'Quantity_Lower_Bound_5',
+  'Prezzo per quantità 5': 'Quantity_Price_5',
   'gruppo-spedizione-venditore': 'merchant_shipping_group',
 
   // Japanese
   '商品名': 'item_name',
   'コンディション説明': 'item_description',
   '出品ID': 'listing_id',
-  '出品者SKU': 'seller_sku', // Händler SKU
+  '出品者SKU': 'seller_sku',
   '価格': 'price',
   '数量': 'quantity',
   '出品日': 'open_date',

@@ -45,7 +45,8 @@ export enum AppState {
   SchedulingRefresh = 'Schedule Refresh',
   EditingReport = 'Edit Report',
   CreatingReport = 'Create Report',
-  CreatingBugReport = 'Create Support Request'
+  CreatingBugReport = 'Create Support Request',
+  ReportSummary = 'Report Summary'
 }
 
 @Component({
@@ -65,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   // App
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.2.1'; // PRODUCTION
+  version = '1.2.10'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -142,7 +143,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   ];
 
   // Microsoft certification - provide option to login with API key
-  isMicrosoftCertification = false; // PRODUCTION: Set to false after Microsoft certification
+  isMicrosoftCertification = true; // PRODUCTION: Set to false after Microsoft certification
 
   // For contact-less approval by Microsoft, use API key method for login
   isDebugStateReports = false;
@@ -515,7 +516,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     const apiKey = this.apiKeyCtrl.value || '';
 
     if (apiKey === '') {
-      this.snackbar.open('Please provide your API key.', 'Close', {verticalPosition: 'top'});
+      this.snackbar.open('Please provide your API key', null, {duration: 1500, verticalPosition: 'top'});
     } else {
       this.apiKeyCtrl.setValue('');
 
@@ -1056,6 +1057,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   previewReportClose() {
     this.reportPreview = null;
+    this.appState = AppState.None;
   }
 
   previewReport(report: Report) {
@@ -1094,6 +1096,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     preview['Show Readable Dates'] = report['Show Readable Dates'] ? 'Yes' : 'No';
 
     this.reportPreview = preview;
+    this.appState = AppState.ReportSummary;
   }
 
   previewScrollTo(element: HTMLElement) {
@@ -1197,7 +1200,9 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   toggleAdminCommands() {
-    this.isShowingAdmin = !this.isShowingAdmin;
+    if (this.pmaService.isSignedIn && this.isAdmin) {
+      this.isShowingAdmin = !this.isShowingAdmin;
+    }
   }
 
   async bugReportSubmit() {

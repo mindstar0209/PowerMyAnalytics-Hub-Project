@@ -1,5 +1,5 @@
 <ng-container>
-  <mat-toolbar>
+  <mat-toolbar [class.hidden]="isLoginRoute">
     <mat-toolbar-row>
       <div class="toolbar-container">
         <div class="toolbar-left">
@@ -12,22 +12,32 @@
           </button>
 
           <!-- Logo -->
-          <img [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-orange.png"/>
+          <img *ngIf="!isDarkMode" [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-horizontal-cb.png"/>
+          <img *ngIf="isDarkMode" [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-horizontal-cw.png"/>
         </div>
 
         <div class="toolbar-right" *transloco="let t; read: 'app.nav'">
-          <!-- Support -->
-          <a mat-icon-button href="https://support.powermyanalytics.com/portal/en/home" target="_blank" class="nav-button">
+          <!-- Dark mode toggle (only on larger screens) -->
+          <div *ngIf="screenSize == 'md' || screenSize == 'lg' || screenSize == 'xl'" class="nav-button dark-mode-toggle">
+            <button mat-icon-button (click)="toggleTheme.emit()">
+              <mat-icon *ngIf="isDarkMode" fontSet="material-icons" [matTooltip]="t('modeLight')" [matTooltipPosition]="'below'" [matTooltipClass]="'nav-tooltip'">light_mode</mat-icon>
+              <mat-icon *ngIf="!isDarkMode" fontSet="material-icons" [matTooltip]="t('modeDark')" [matTooltipPosition]="'below'" [matTooltipClass]="'nav-tooltip'">nightlight</mat-icon>
+            </button>
+          </div>
+
+          <!-- Support (only on larger screens) -->
+          <a mat-icon-button *ngIf="screenSize == 'md' || screenSize == 'lg' || screenSize == 'xl'" class="nav-button"
+             href="https://support.powermyanalytics.com/portal/en/home" target="_blank">
             <mat-icon class="nav-button-offset" fontSet="material-icons"
                       [matTooltip]="t('support')"
                       [matTooltipPosition]="'below'"
                       [matTooltipClass]="'nav-tooltip'">help
             </mat-icon>
           </a>
-
-          <!-- Hub menu -->
+          
+          <!-- Toolbar items that require user auth -->
           <div class="nav-space"></div>
-          <app-auth-nav-items></app-auth-nav-items>
+          <app-auth-nav-items [screenSize]="screenSize"></app-auth-nav-items>
         </div>
       </div>
     </mat-toolbar-row>

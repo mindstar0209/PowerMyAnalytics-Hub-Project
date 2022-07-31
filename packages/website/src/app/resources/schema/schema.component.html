@@ -1,5 +1,6 @@
 <ng-container *transloco="let t; read: 'resources.schema'">
   <app-page-title [title]="t('title')" [icon]="'schema'"></app-page-title>
+  <app-page-header [page]="'schema'"></app-page-header>
 
   <div class="container-vertical">
     <!-- List header -->
@@ -9,13 +10,15 @@
       <div class="flex-row-start flex-row-align-center">
         <!-- Connector logo -->
         <ng-container *ngIf="connectors$ | async as connectors">
-          <app-picture class="list-header-element connector-logo"
-                       [alt]="connectors.entities[connector.value]?.title"
-                       [formats]="['png']"
-                       [matTooltip]="connectors.entities[connector.value]?.title"
-                       [matTooltipClass]="'explanation-tooltip'"
-                       [srcset]="connectors.entities[connector.value]?.logoPath"
-                       [encapsulate]="'height'"></app-picture>
+          <div class="logo-wrapper">
+            <app-picture class="list-header-element connector-logo"
+                        [alt]="connectors.entities[connector.value]?.title"
+                        [formats]="['png']"
+                        [matTooltip]="connectors.entities[connector.value]?.title"
+                        [matTooltipClass]="'explanation-tooltip'"
+                        [srcset]="connectors.entities[connector.value]?.logoPath"
+                        [encapsulate]="'height'"></app-picture>
+          </div>
         </ng-container>
 
         <!-- Connector select -->
@@ -97,7 +100,7 @@
 
         <!-- Editing mode toggle -->
         <ng-container *ngIf="isAdmin">
-          <strong>{{t('editToggle')}}:&nbsp;&nbsp;</strong>
+          <span>{{t('editToggle')}}:&nbsp;&nbsp;</span>
           <mat-slide-toggle [(ngModel)]="isEditing" (change)="changeIsEditing()"></mat-slide-toggle>
         </ng-container>
       </div>
@@ -150,12 +153,12 @@
     <!-- Loading -->
     <div *ngIf="isLoadingSchema">
       <br/>
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
     </div>
 
     <!-- Schema table -->
     <br/>
-    <div class="table-wrapper">
+    <div class="table-wrapper table-schema">
       <table [dataSource]="dataSource" mat-table matSort>
 
         <ng-container matColumnDef="fieldSelect">
@@ -169,14 +172,14 @@
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.field') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
             <ng-container *ngIf="!isEditing">
-              <strong>{{imp.label}}</strong>
+              <strong [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip-no-break'">{{imp.label}}</strong>
               &nbsp;
-              <mat-icon fontSet="material-icons-outlined" *ngIf="imp.live" class="color-metric"
+              <mat-icon fontSet="material-icons-outlined" *ngIf="imp.live" class="color-yellow"
                         [matTooltip]="t('columns.fieldLive')" [matTooltipClass]="'explanation-tooltip'">bolt
               </mat-icon>
             </ng-container>
 
-            <mat-form-field *ngIf="isEditing" [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip-no-break'">
+            <mat-form-field *ngIf="isEditing" class="edit-text" [matTooltip]="imp.name" [matTooltipClass]="'explanation-tooltip-no-break'">
               <input (change)="change(imp, 'label', $event.target['value'])" [value]="imp.label" matInput/>
             </mat-form-field>
           </td>
@@ -197,8 +200,8 @@
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.description') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
             <ng-container *ngIf="!isEditing">{{imp.description}}</ng-container>
-            <mat-form-field *ngIf="isEditing" [matTooltip]="imp.description" [matTooltipClass]="'explanation-tooltip'">
-              <input (change)="change(imp, 'description', $event.target['value'])" [value]="imp.description" matInput/>
+            <mat-form-field *ngIf="isEditing" class="edit-text" [matTooltip]="imp.description" [matTooltipClass]="'explanation-tooltip'">
+              <textarea matInput (change)="change(imp, 'description', $event.target['value'])" [value]="imp.description" rows="2" cols="50"></textarea>
             </mat-form-field>
           </td>
         </ng-container>
@@ -251,7 +254,7 @@
           <td *matCellDef="let imp" mat-cell class="field-padding">
             <div *ngIf="fakerFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
               <button mat-icon-button (click)="fakerEdit(imp)">
-                <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
+                <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
               </button>
 
               <span *ngIf="!imp.faker">Default</span>
@@ -279,7 +282,7 @@
                 </mat-form-field>
 
                 <button mat-icon-button (click)="fakerExample()" class="faker-test">
-                  <mat-icon fontSet="material-icons-outlined" class="color-blue">quiz</mat-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="color-accent">quiz</mat-icon>
                 </button>
               </div>
 
@@ -293,7 +296,7 @@
 
               <!-- Faker form save/cancel -->
               <div class="flex-row-between flex-row-align-center">
-                <button mat-stroked-button class="button-warn button-large" (click)="fakerCancel()">
+                <button mat-flat-button class="button-warn button-large" (click)="fakerCancel()">
                   {{ t('columns.faker.fakerCancel') }}
                 </button>
 

@@ -4,7 +4,7 @@
       <p>{{t(field.name) || field.displayName }}</p>
       <ul>
         <ng-container *ngFor="let option of field.options">
-          <li *ngIf="option.value"><a [href]="option.value" target="_blank">{{option.label}}</a></li>
+          <li *ngIf="option.value"><a [href]="option.value" class="hyperlink" target="_blank">{{option.label}}</a></li>
           <li *ngIf="!option.value">{{option.label}}</li>
         </ng-container>
       </ul>

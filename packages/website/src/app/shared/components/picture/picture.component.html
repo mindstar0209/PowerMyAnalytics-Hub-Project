@@ -3,7 +3,8 @@
     <source *ngFor="let format of formats" [srcset]="srcset + '.' + format" [type]="'image/' + format">
   </ng-container>
   <img (load)="presentImage()" [alt]="alt" [src]="src || (srcset + '.' + formats[formats.length - 1])"
-       [style]="encapsulate == 'width' ? {width: '100%'} : {height: '100%'}"/>
+       [style]="encapsulate == 'width' ? {width: '100%'} : {height: '100%'}"
+       [class.isBorder]="isBorder"/>
 </picture>
 
 <mat-spinner *ngIf="this.loading && this.showSpinner"></mat-spinner>

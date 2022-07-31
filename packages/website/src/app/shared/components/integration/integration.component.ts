@@ -57,7 +57,7 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
 
         this.integrationStatus = 'none';
         this.integrationEnabled = false;
-        this.integrationMessage = '';
+        this.integrationMessage = 'Create a report to get started';
         this.integrationMessagePricing = false;
 
         if (organization.integrations && organization.integrations[this.type]) {
@@ -174,7 +174,7 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
 
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000
     });
 

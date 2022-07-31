@@ -52,21 +52,18 @@
 
                   <ng-container *ngIf="!notification.status">
                     <ng-container *ngFor="let action of notification.actions">
-
                       <!-- Button value -->
                       <ng-template #buttonTemplate>{{ t('actions.' + action.value) }}</ng-template>
 
                       <!-- Primary action button -->
-                      <button (click)="dispatch(notification, action.value)" *ngIf="action.primary" color="primary"
-                              mat-flat-button>
+                      <button mat-flat-button (click)="dispatch(notification, action.value)" *ngIf="action.primary" class="button-standard">
                         <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                       </button>
 
                       <!-- Secondary action button -->
-                      <button (click)="dispatch(notification, action.value)" *ngIf="!action.primary" mat-stroked-button>
+                      <button mat-stroked-button (click)="dispatch(notification, action.value)" *ngIf="!action.primary">
                         <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                       </button>
-
                     </ng-container>
                   </ng-container>
                 </div>

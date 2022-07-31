@@ -16,11 +16,6 @@
   width: 400px;
 }
 
-.submit-button:not(.mat-button-disabled) {
-  color: rgb(0, 0, 0, .5) !important;
-  background-color: mat-color($app-primary, 500);
-}
-
 mat-form-field {
   display: block;
   width: 100%;

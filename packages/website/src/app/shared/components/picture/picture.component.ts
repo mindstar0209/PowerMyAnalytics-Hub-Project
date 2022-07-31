@@ -13,6 +13,7 @@ export class PictureComponent implements OnInit {
   @Input() external = false;
   @Input() showSpinner = false;
   @Input() alt = 'picture';
+  @Input() isBorder = false;
 
   loading = true;
 

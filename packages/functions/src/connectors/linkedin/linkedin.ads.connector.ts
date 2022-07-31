@@ -17,8 +17,6 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';
 import {accountsService, sql} from '../../services';
 
-const util = require('util');
-
 export type LinkedInAdsType =
   'company'
   | 'account'
@@ -327,7 +325,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     const creatives = await this.provider.requestSync('/v2/adCreativesV2', token, 'creatives', {
       q: 'search',
-      count: 1000,
+      count: 100, // must be 100 because of #2923 that errored when asking for 1000, and also campaign should have maximum 100 creatives anyway
       ...searchParams,
       projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.TextAdCreativeVariables(*,vectorImage~:playableStreams),com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*),com.linkedin.ads.SponsoredUpdateCreativeVariables(*),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*)))))))'
     });
@@ -916,10 +914,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 break;
             }
           });
-          let sharesMap: any = null;
+          let sharesMap: any = {};
           const sharesIds = [...shares].filter(Boolean).map(s => s.split(':')[3]);
           if (sharesIds.length > 0) {
-            sharesMap = (await this.request('/v2/shares', account.token, 'shares', `ids=List(${sharesIds.join(',')})`)).results;
+            await Promise.all(chunkArray(sharesIds, 100).map(async chunk => {
+              const chunkRes = await this.request('/v2/shares', account.token, 'shares', `ids=List(${chunk.join(',')})`);
+              sharesMap = {sharesMap, ...chunkRes.results};
+            }));
           }
 
           // Sponsored videos - cannot get video creative name using projection
@@ -968,11 +969,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
               case 'SPONSORED_MESSAGE':
                 const inMailId = c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3];
                 entity = inMail[inMailId];
-                datum.creative_name = entity.name;
-                datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
+                if (entity) {
+                  datum.creative_name = entity.name;
+                  datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
 
-                destinationUrl = entity.subContent ? entity.subContent[Object.keys(entity.subContent)[0]].action : null;
-                this.utmUpdate(datum, destinationUrl);
+                  destinationUrl = entity.subContent ? entity.subContent[Object.keys(entity.subContent)[0]].action : null;
+                  this.utmUpdate(datum, destinationUrl);
+                }
                 break;
               case 'SPONSORED_VIDEO':
                 datum.ugc_urn = c.reference;
@@ -1052,16 +1055,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 }
 
                 break;
-              case 'UNSUPPORTED': // weird. unsupported but with status active.
-              case 'SPONSORED_UPDATE_EVENT':
-                break; // no data in the creative
-              case 'SPONSORED_UPDATE_NATIVE_DOCUMENT':
-                // TODO handle this type of ads
-                break;
-              default:
-                // 9 types of ads
-                console.log(util.inspect(c, {showHidden: false, depth: null}));
-                throw new Error('Need to investigate new type of ads: ' + c.type);
             }
 
             return {

@@ -244,14 +244,14 @@ export class SQLDatabaseService {
         } else if (value === undefined || value === null || value === '') {
           delete datum[c];
         } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof value === 'string') {
-          const noComma = value.replace(',', '').trim();
+          const noComma = value.replace(/,/g,'').trim();
           datum[c] = Number(noComma);
           let noTrailingZeros = noComma;
           if (noTrailingZeros.includes('.')) {
             noTrailingZeros = noTrailingZeros.replace(/(0*$)/g, '').replace(/(\.$)/g, '');
           }
 
-          if (isNaN(datum[c]) || datum[c] > Number.MAX_SAFE_INTEGER) {
+          if (isNaN(datum[c]) || (type === 'INTEGER' && datum[c] > Number.MAX_SAFE_INTEGER)) {
             const message = `Changing '${table} - ${c}' to be a text field - Number is not parsable - '${value}' or greater than max safe integer`;
             void LogsService.log(null, 'database.schemaChange', {message}).then().catch();
             console.error(message);

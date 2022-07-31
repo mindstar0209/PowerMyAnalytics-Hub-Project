@@ -1,17 +1,25 @@
+@import "variables";
+
 #payment {
-  width: 220px;
+  width: 240px;
 }
 
 .payment-value {
-  font-weight: bold;
+  font-weight: 500;
 }
 
 #expired-message {
   padding-bottom: 8px;
 }
 
-.title {
-  font-size: 22px;
-  font-weight: 400;
-  margin-top: 0px;
+.billing-title {
+  font-size: 24px;
+  font-weight: 500;
+  margin-right: 16px;
+  font-family: 'Eina03', Roboto, sans-serif;
+}
+
+.billing-explain {
+  margin-top: 10px;
+  border: 1px solid $color-accent !important;
 }

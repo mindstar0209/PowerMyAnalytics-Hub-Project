@@ -3,6 +3,7 @@
     "name": "CTR",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -21,6 +22,7 @@
     "name": "conv_rate",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -38,6 +40,7 @@
     "name": "interaction_rate",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -56,6 +59,7 @@
     "name": "engagement_rate",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -73,6 +77,7 @@
     "name": "impressions_if_video_views_not_zero",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -90,6 +95,7 @@
     "name": "view_rate",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -107,6 +113,7 @@
     "name": "all_conv_rate",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -125,11 +132,11 @@
     "name": "avg_cpc",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo",
       "shopping"
-
     ],
     "label": "Avg. CPC",
     "description": "Average cost-per-click is the amount you've paid for your ad divided by its total clicks.",
@@ -144,6 +151,7 @@
     "name": "avg_cpm",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -161,6 +169,7 @@
     "name": "avg_cpe",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -177,6 +186,7 @@
     "name": "cost_if_video_views_not_zero",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -194,6 +204,7 @@
     "name": "avg_cpv",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -211,6 +222,7 @@
     "name": "avg_cost",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -228,6 +240,7 @@
     "name": "all_conv_value_per_cost",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -245,6 +258,7 @@
     "name": "all_conv_value_per_click",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -262,6 +276,7 @@
     "name": "conv_value_per_cost",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -279,6 +294,7 @@
     "name": "conv_value_per_click",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -296,6 +312,7 @@
     "name": "value_per_conv",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -314,6 +331,7 @@
     "name": "value_per_all_conv",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo"
@@ -332,6 +350,7 @@
     "name": "cost_if_conv_not_zero",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search"
     ],
@@ -348,6 +367,7 @@
     "name": "cost_per_conv",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo",
@@ -366,6 +386,7 @@
     "name": "cost_per_all_conv",
     "tables": [
       "insights",
+      "campaigns_insights",
       "keywords",
       "search",
       "geo",
@@ -397,7 +418,8 @@
   {
     "name": "relative_ctr",
     "tables": [
-      "insights"
+      "insights",
+      "campaigns_insights"
     ],
     "requestColumn": "relative_ctr",
     "column": "`relative_ctr`",

@@ -83,7 +83,7 @@
                 <input #search autocomplete="off" placeholder="Search" aria-label="Search" matInput [formControl]="selectMultipleControlSearch">
 
                 <button *ngIf="!search.value" matSuffix mat-icon-button aria-label="Search" [disableRipple]="true">
-                  <mat-icon>search</mat-icon>
+                  <mat-icon class="color-accent">search</mat-icon>
                 </button>
 
                 <button *ngIf="search.value" matSuffix mat-icon-button aria-label="Clear" [disableRipple]="true" (click)="clearSearch($event)">
@@ -114,11 +114,11 @@
     <!-- Help text-->
     <ng-container *ngIf="row.helpText">
       <div class="layout_spacer_small"></div>
-      <mat-icon class="color-gray font-16" matTooltip="{{row.helpText}}" matTooltipPosition="left">help</mat-icon>
+      <mat-icon class="color-gray help-icon" matTooltip="{{row.helpText}}" matTooltipPosition="left">help</mat-icon>
     </ng-container>
   </div>
 
-  <button mat-raised-button (click)="setConfig()" [disabled]="!isValid()" class="width-90">
+  <button mat-raised-button (click)="setConfig()" [disabled]="!isValid()" class="width-90 button-standard-outline">
     Set Config
   </button>
 </div>

@@ -2,7 +2,7 @@
   <div id="header" class="flex-row-between flex-row-align-center">
     <h3>{{t('title')}}</h3>
 
-    <button (click)="close()" mat-icon-button>
+    <button mat-icon-button (click)="close()">
       <mat-icon fontSet="material-icons-outlined">close</mat-icon>
     </button>
   </div>
@@ -83,7 +83,7 @@
                   <button mat-icon-button (click)="addAccount()"
                           [matTooltipClass]="'explanation-tooltip'"
                           [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.addAccount')">
-                    <mat-icon fontSet="material-icons-outlined" class="color-blue">add</mat-icon>
+                    <mat-icon fontSet="material-icons-outlined" class="color-accent">add</mat-icon>
                   </button>
                 </div>
 
@@ -96,7 +96,7 @@
 
                 <!-- Step navigation -->
                 <div class="form-margin-top">
-                  <button mat-stroked-button matStepperNext type="button" class="stepper-button"
+                  <button mat-stroked-button matStepperNext class="stepper-button"
                           [disabled]="!form.get('destination').valid || !configGroup.valid || !isConfigFormValid()">Next</button>
                 </div>
             </ng-container>
@@ -159,14 +159,14 @@
                       (click)="addReport()"
                       [matTooltipClass]="'explanation-tooltip'"
                       [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.addReport')">
-                <mat-icon fontSet="material-icons-outlined" class="color-blue">add</mat-icon>
+                <mat-icon fontSet="material-icons-outlined" class="color-accent">add</mat-icon>
               </button>
             </div>
 
             <!-- Step navigation -->
             <div class="form-margin-top">
-              <button mat-stroked-button matStepperPrevious type="button" class="stepper-button">Back</button>
-              <button mat-stroked-button matStepperNext type="button" class="stepper-button">Next</button>
+              <button mat-stroked-button matStepperPrevious class="stepper-button">Back</button>
+              <button mat-stroked-button matStepperNext class="stepper-button">Next</button>
             </div>
           </ng-container>
         </mat-step>
@@ -218,7 +218,7 @@
     </form>
 
     <div id="footer" class="flex-row-end">
-      <button form="form" class="submit-button" (click)="submit()" [disabled]="!isFormValid()" mat-raised-button>
+      <button mat-flat-button form="form" class="button-standard" (click)="submit()" [disabled]="!isFormValid()">
         <span *ngIf="!exportEdit">{{t('form.add')}}</span>
         <span *ngIf="exportEdit">{{t('form.update')}}</span>
       </button>
@@ -226,6 +226,6 @@
   </ng-container>
 
   <ng-template #loadingOrganization>
-    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
   </ng-template>
 </ng-container>

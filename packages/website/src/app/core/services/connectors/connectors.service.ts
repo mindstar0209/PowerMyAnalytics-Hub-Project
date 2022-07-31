@@ -65,9 +65,18 @@ export class ConnectorsService extends BaseService {
     return this.db.object('schema/' + type + '/' + lang + '/' + field + '/' + key).set(value);
   }
 
-  backfill(organizationId: string, accountId: string, connector: string, usageKey: string, start: Date, end: Date) {
-    const path = `/http-accounts/backfill?organizationId=${organizationId}&accountId=${accountId}&connector=${connector}&usageKey=${usageKey}&start=${toShortISO(start)}&end=${toShortISO(end)}`;
-    return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
+  backfill(organizationId: string, accountId: string, connector: string, usageKey: string, start: Date, end: Date, reportTypes: string[]) {
+    const body = {
+      accountId,
+      connector,
+      usageKey,
+      reportTypes,
+      start: toShortISO(start),
+      end: toShortISO(end)
+    };
+
+    const path = `/http-accounts/backfill?organizationId=${organizationId}`;
+    return this.http.post(environment.apiEndpoint + path, body).pipe(first()).toPromise();
   }
 
   getBackfillHistory(organizationId: string, accountId: string, connector: string, usageKey: string) {
@@ -86,5 +95,10 @@ export class ConnectorsService extends BaseService {
 
   private connectorEndpoint(type: string) {
     return `connectors-${type.replace('_', '-')}`;
+  }
+
+  getConnectorReportTypes(connector: string) {
+    const path = `/http-connectors/report-types?connector=${connector}`;
+    return this.http.get<any[]>(environment.apiEndpoint + path).pipe(first()).toPromise();
   }
 }

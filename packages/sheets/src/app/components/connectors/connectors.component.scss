@@ -1,3 +1,4 @@
+
 #connectors {
   max-height: 300px;
   overflow-y: auto;
@@ -39,10 +40,6 @@ mat-action-list {
 .margin-choose {
   padding-top: 6px;
   padding-bottom: 6px;
-}
-
-::ng-deep .mat-pseudo-checkbox-checked {
-  background-color: #d3742c !important;
 }
 
 ::ng-deep .connector-multiselect .mat-list-item .mat-list-item-content {

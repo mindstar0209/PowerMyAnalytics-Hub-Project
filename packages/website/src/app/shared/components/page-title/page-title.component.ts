@@ -15,12 +15,13 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
   @Input() title: string;
   @Input() subtitle: string;
   @Input() info: string;
-  @Input() icon: string;
-  @Input() iconImage: string;
+  @Input() symbol: string; // Material symbol
+  @Input() icon: string; // Material icon
+  @Input() iconImage: string; // Image
 
   infoIsVisible = false;
 
-  private siteTitle = 'PMA'; // Shorten from 'Power My Analytics' so page name is visible
+  private siteTitle = 'Power My Analytics';
 
   constructor(private titleService: Title, private elRef: ElementRef, private translocoService: TranslocoService) {
     super();

@@ -36,7 +36,7 @@ export type HubSpotType =
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
   page?: any;
-  filter?: 'created' | 'modified'
+  filter?: 'created' | 'modified';
 }
 
 export interface HubSpotCustomProperty {

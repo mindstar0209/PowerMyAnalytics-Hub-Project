@@ -16,7 +16,7 @@
 }
 
 .auth-button {
-  box-shadow: 0 0 0 3px mat-color($app-primary, 500, 0.24);
+  box-shadow: 0 0 0 3px mat-color($app-primary-pma, 500, 0.24);
 }
 
 /* Hub nav button, includes hub name on larger screens */
@@ -26,13 +26,12 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  border: 1px solid white;
-  color: white;
+  border: 2px solid;
   margin-left: 12px;
 
   &:hover {
-    color: mat-color($app-primary, 500);
-    border-color: mat-color($app-primary, 500);
+    color: $color-primary;
+    border-color: $color-primary;
   }
 
   .hubnav-organization {
@@ -56,14 +55,13 @@
     border-radius: 50%;
 
     &:hover {
-      color: mat-color($app-primary, 500);
-      border: 1px solid mat-color($app-primary, 500);
+      color: $color-primary;
+      border: 1px solid $color-primary;
       border-radius: 100%;
     }
 
     &.hubnav-open {
-      color: white;
-      border: 1px solid white;
+      border: 1px solid;
       border-radius: 100%;
     }
   }
@@ -82,10 +80,6 @@
 /* Hub nav */
 
 .nav-item-org {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: flex-start;
   padding-left: 16px;
 }
 
@@ -94,13 +88,17 @@
   line-height: 36px;
   font-size: 16px;
   text-align: center;
-  background-color: $color-gray-light;
+  background-color: lightgray;
 }
 
 .nav-item-hub-switch {
   height: 36px;
   line-height: 36px;
-  color: $color-blue-nav;
+  font-size: 16px;
+}
+
+.nav-item-route {
+  font-size: 16px;
 }
 
 .nav-item-user {
@@ -108,16 +106,11 @@
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
-  margin-left: 10px;
+  margin: 6px 0px 12px 10px;
 
-  h4 {
-    margin: 8px 16px;
-  }
-
-  h5 {
-    margin: 8px 16px;
+  .user-info {
+    margin: 6px 12px 6px 12px;
     font-size: 14px;
-    color: rgb(0, 0, 0, .5);
   }
 }
 
@@ -127,14 +120,18 @@ hr {
 
 .nav-item-sign-out {
   font-size: 14px;
+  font-weight: 500;
   text-align: center;
 }
 
 .nav-divider {
-  width: 100%;
   height: 22px;
   line-height: 23px;
-  font-size: 13px;
+  padding-top: 6px;
   text-align: center;
-  background-color: $color-gray-light;
+  border-top: 1px solid lightgray;
+
+  &:hover {
+    background: initial !important;
+  }
 }

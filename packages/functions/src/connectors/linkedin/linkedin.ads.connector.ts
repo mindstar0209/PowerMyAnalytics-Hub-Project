@@ -823,6 +823,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       throw new UnrecoverableError('Ad account not found');
     }
 
+    if (config.fields && config.fields.includes('approximateUniqueImpressions')) { // reach deprecation #2839
+      throw new BadRequestError('LinkedIn Ads has deprecated Reach and Frequency metrics. See this article for information on how to repair your report: https://support.powermyanalytics.com/portal/en/kb/articles/linkedin-ads-reach-and-average-frequency-field-changes-july-31-2022');
+    }
+
     // dimensions tables
     switch (config.type) {
       case 'functions':

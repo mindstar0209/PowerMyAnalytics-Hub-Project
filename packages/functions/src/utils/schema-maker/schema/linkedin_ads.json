@@ -337,27 +337,5 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
-  },
-  {
-    "name": "average_frequency",
-    "tables": [
-      "account",
-      "campaign",
-      "campaign_group",
-      "card_index",
-      "company",
-      "conversion",
-      "creative",
-      "serving_location"
-    ],
-    "label": "Average Frequency",
-    "description": "Average Frequency = Impressions / Approximate Unique Impressions",
-    "dataType": "NUMBER",
-    "formula": "SUM(impressions)/SUM(approximateUniqueImpressions)",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
-    }
   }
 ]

@@ -13,14 +13,7 @@
     "composite": true
   },
   "compileOnSave": true,
-  "include": [
-    "utils/**/*",
-    "types/**/*",
-    "interfaces/**/*",
-    "../../../../AppData/Local/JetBrains/WebStorm2022.1/javascript/typings/node/16.11.45/node_modules/@types/node/globals.d.ts"
-  ],
-  "exclude": [
-    "**/*.spec.ts"
-  ],
+  "include": ["utils/**/*", "types/**/*", "interfaces/**/*"],
+  "exclude": ["**/*.spec.ts"],
   "references": []
 }

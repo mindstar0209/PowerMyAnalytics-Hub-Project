@@ -358,7 +358,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return this.subAccounts(token, accountId, accountId);
       }));
       const reducedAccounts = flatArrayList(accounts);
-      const reducedAccountsWithoutMangers = reducedAccounts.filter((a: any) => !a.manager).map((a: any) => ({
+      const reducedAccountsWithoutMangers = reducedAccounts.filter((a: any) => !a.manager && a.status === 'ENABLED').map((a: any) => ({
         id: a.id,
         name: a.descriptiveName ? a.descriptiveName : a.id,
         currency: a.currencyCode,

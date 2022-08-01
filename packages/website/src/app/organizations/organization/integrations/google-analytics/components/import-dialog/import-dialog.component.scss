@@ -2,6 +2,15 @@
   width: auto !important;
 }
 
+#form-container {
+  max-height: 80vh;
+  overflow-y: scroll;
+}
+
+#form-import {
+  margin-right: 16px;
+}
+
 mat-spinner {
   display: inline-block;
   zoom: 0.12;

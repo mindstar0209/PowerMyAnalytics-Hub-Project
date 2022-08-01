@@ -143,7 +143,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   ];
 
   // Microsoft certification - provide option to login with API key
-  isMicrosoftCertification = false; // PRODUCTION: Set to false after Microsoft certification
+  isMicrosoftCertification = true; // PRODUCTION: Set to false after Microsoft certification
 
   // For contact-less approval by Microsoft, use API key method for login
   isDebugStateReports = false;
@@ -516,7 +516,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     const apiKey = this.apiKeyCtrl.value || '';
 
     if (apiKey === '') {
-      this.snackbar.open('Please provide your API key.', 'Close', {verticalPosition: 'top'});
+      this.snackbar.open('Please provide your API key', null, {duration: 1500, verticalPosition: 'top'});
     } else {
       this.apiKeyCtrl.setValue('');
 

@@ -85,10 +85,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   // Table
   isLoadingSchema = true;
   displayedColumns: string[];
-  displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join'];
-  displayedColumnsStandardWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join'];
-  displayedColumnsEditing: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
-  displayedColumnsEditingWithCompetitor: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'competitor', 'type', 'tables', 'join', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
+  displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'description', 'fieldType', 'type', 'tables', 'join'];
+  displayedColumnsStandardWithCompetitor: string[] = ['fieldSelect', 'label', 'description', 'fieldType', 'competitor', 'type', 'tables', 'join'];
+  displayedColumnsEditing: string[] = ['label', 'description', 'fieldType', 'type', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
+  displayedColumnsEditingWithCompetitor: string[] = ['label', 'description', 'fieldType', 'competitor', 'type', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
   dataSource: MatTableDataSource<ExtendedSchemaItem>;
   data: ExtendedSchemaItem[] = [];
 
@@ -114,7 +114,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   // Competitor field mapping
   isCompetitorMapping = false;
-  competitors = [{ value: 'supermetrics', label: 'Supermetrics' }];
+  competitors = [{value: 'supermetrics', label: 'Supermetrics'}];
   competitorSelected = 'NONE';
   competitorFields: any[] = [];
   competitorFieldsAvailable: any[] = [];
@@ -328,11 +328,21 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   getDependents(item: SchemaItem): Set<string> {
-    if (!item.formula) {
-      return new Set();
+    const dependencies = new Set<string>();
+
+    if (item.dependencies) {
+      for (const dependency of item.dependencies) {
+        dependencies.add(dependency);
+      }
     }
 
-    return new Set(item.formula.split(/[^a-zA-Z0-9_]/g));
+    if (item.formula) {
+      for (const dependency of item.formula.split(/[^a-zA-Z0-9_]/g)) {
+        dependencies.add(dependency);
+      }
+    }
+
+    return dependencies;
   }
 
   addDependees() {

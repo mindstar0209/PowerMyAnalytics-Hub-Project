@@ -21,7 +21,7 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
 
   infoIsVisible = false;
 
-  private siteTitle = 'PMA'; // Shorten from 'Power My Analytics' so page name is visible
+  private siteTitle = 'Power My Analytics';
 
   constructor(private titleService: Title, private elRef: ElementRef, private translocoService: TranslocoService) {
     super();

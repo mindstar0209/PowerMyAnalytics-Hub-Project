@@ -522,11 +522,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     // add UTM dependencies - for fixing UTM variables in formatReportData #2651
     utmFields.forEach(f => {
-      schemaDict[f].dependencies = Object.values(utmVariableMapping);
+      if (schemaDict[f]) {
+        schemaDict[f].dependencies = Object.values(utmVariableMapping);
+      }
     });
 
     // for creatives that not contain image_hash - use image url value in formatReportData #2786
-    schemaDict['image_url'].dependencies = ['image_url_old'];
+    if (schemaDict['image_url']) {
+      schemaDict['image_url'].dependencies = ['image_url_old'];
+    }
 
     const newSchema = Object.values(schemaDict);
     this.fixSchemaCurrency(newSchema, req);

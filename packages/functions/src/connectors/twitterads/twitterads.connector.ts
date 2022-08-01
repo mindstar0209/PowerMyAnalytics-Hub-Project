@@ -263,8 +263,8 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
       {
         type: 'SELECT_SINGLE',
         name: 'country_id',
-        displayName: 'Countries',
-        helpText: 'Select the country to report on by regions',
+        displayName: 'Countries (needed only for region-specific reporting)',
+        helpText: 'Select the country for region-specific reporting',
         integrations: {
           ga: false
         },

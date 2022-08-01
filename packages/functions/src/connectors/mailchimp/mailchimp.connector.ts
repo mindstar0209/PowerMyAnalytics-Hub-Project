@@ -153,8 +153,6 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           delete c.id;
 
           if (c.list_stats) {
-            c.list_stats.sub_rate /= 100;
-            c.list_stats.unsub_rate /= 100;
             c.list_stats.open_rate /= 100;
             c.list_stats.click_rate /= 100;
           }

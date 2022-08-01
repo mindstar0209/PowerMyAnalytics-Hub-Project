@@ -483,7 +483,7 @@ export class ConnectorSchema {
         ...metadata[c.name],
         label: c.label,
         description: c.description || '',
-        isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,
+        isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : false) : false,
         isAdvanced: c.name in metadata ? Boolean(metadata[c.name].isAdvanced) : false,
       };
 

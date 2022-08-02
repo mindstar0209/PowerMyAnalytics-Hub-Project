@@ -51,6 +51,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
 
   form: FormGroup = new FormGroup({
     host: new FormControl(null, [Validators.required, hostValidator()]),
+    port: new FormControl(null, [Validators.required, Validators.pattern('^[0-9]*$')]),
     database: new FormControl({value: 'pma_warehouse', disabled: true}, []),
     user: new FormControl(null, [Validators.required]),
     password: new FormControl(null, [Validators.required])
@@ -69,44 +70,48 @@ export class SqlComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.organization$.pipe(
       filter(Boolean),
-      distinctUntilChanged((x: OrganizationModel, y: OrganizationModel) => x.id === y.id && Boolean(x.sqlDatabase) === Boolean(y.sqlDatabase)),
-      tap(() => {
-        // Initialize form
-        this.form.reset({database: 'pma_warehouse'});
-        this.form.markAsPristine();
-        this.form.controls.host.enable();
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => {
+        if (a.id !== b.id) {
+          return false;
+        }
+        if (Boolean(a.sqlDatabase) !== Boolean(b.sqlDatabase)) {
+          return false;
+        }
+        if (a.sqlDatabase && b.sqlDatabase) {
+          if (Boolean(a.sqlDatabase.status) !== Boolean(b.sqlDatabase.status)) {
+            return false;
+          }
+          if (a.sqlDatabase.status && b.sqlDatabase.status && a.sqlDatabase.status.isValid !== b.sqlDatabase.status.isValid) {
+            return false;
+          }
+        }
+        return true;
       }),
-      map(org => org.sqlDatabase),
-      filter(Boolean),
-      tap<OrganizationSQLDatabase>(sqlDatabase => {
-        // Populate form values
-        this.form.patchValue({
-          host: sqlDatabase.host,
-          database: sqlDatabase.database,
-          user: sqlDatabase.user
-        });
-        this.form.controls.host.disable();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    // Handle configuration state
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
         this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
-
         this.isConnectionDefined = false;
         this.isConnectionConfigured = false;
         this.isConnectionEditing = false;
-        const sqlDatabase = organization.sqlDatabase;
 
-        if (sqlDatabase && sqlDatabase.status) {
+        // Initialize connection form
+        this.form.reset({database: 'pma_warehouse', port: '3306'});
+        this.form.markAsPristine();
+        this.form.controls.host.enable();
+
+        const sqlDatabase = organization.sqlDatabase;
+        if (sqlDatabase) {
           this.isConnectionDefined = true;
 
-          if (sqlDatabase.status.isValid) {
+          // Populate form values
+          this.form.patchValue({
+            host: sqlDatabase.host,
+            port: sqlDatabase.port || '3306',
+            database: sqlDatabase.database,
+            user: sqlDatabase.user
+          });
+
+          if (sqlDatabase.status && sqlDatabase.status.isValid) {
             this.isConnectionConfigured = true;
           }
         }
@@ -145,6 +150,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
       tap(() => {
         this.isConnectionConfigured = false;
         this.isConnectionDefined = false;
+        this.isConnectionEditing = false;
         dialogRef.close();
 
         const messageNotify = this.transloco.translate('organizations.organization.integrations.sql.removeSqlDone');

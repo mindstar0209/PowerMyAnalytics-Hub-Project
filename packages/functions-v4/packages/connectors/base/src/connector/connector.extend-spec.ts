@@ -18,6 +18,14 @@ export function testConnector(context: {connector: Connector}) {
     });
   });
 
+  describe('Connector Reports', () => {
+    it('should have unique report types', () => {
+      const existingReports = context.connector.reports.map(r => r.type);
+
+      expect(existingReports.length).toEqual((new Set(existingReports)).size);
+    });
+  });
+
   describe('Connector Joins', () => {
     it('should only join to existing reports', () => {
       const existingReports = context.connector.reports.map(r => r.type);

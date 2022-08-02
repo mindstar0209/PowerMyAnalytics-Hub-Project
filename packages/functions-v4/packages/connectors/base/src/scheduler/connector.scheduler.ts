@@ -11,9 +11,8 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {FirebaseStorage} from '@firebase/storage-types';
 import {DocumentReference, DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
-import {Bucket} from '@google-cloud/storage';
+import {Bucket, Storage} from '@google-cloud/storage';
 import * as httpErrors from 'http-errors';
 
 export interface ConnectorReportTask extends Task {
@@ -27,12 +26,7 @@ export class ConnectorScheduler extends Scheduler {
 
   protected readonly tasksBucket: Bucket;
 
-  constructor(
-    private connector: Connector,
-    rtdb: FirebaseDatabase,
-    firestore: FirebaseFirestore,
-    storage: FirebaseStorage
-  ) {
+  constructor(private connector: Connector, rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('connectors/' + connector.type, rtdb, firestore, storage);
     this.tasksBucket = (storage as any).bucket('tasks-data-production');
   }

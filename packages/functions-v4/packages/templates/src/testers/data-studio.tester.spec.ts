@@ -1,5 +1,5 @@
 import {DataStudioTemplateTester} from './data-studio.tester';
-import {Template} from '../../../../../shared/types/template/template.interface';
+import {Template} from '@pma/shared/types/template/template.interface';
 import {toMatchImageSnapshot} from 'jest-image-snapshot';
 import {Task} from '../../../core/src/scheduler/scheduler';
 

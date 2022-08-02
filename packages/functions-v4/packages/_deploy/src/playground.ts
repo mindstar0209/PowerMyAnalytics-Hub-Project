@@ -1,16 +1,14 @@
-// import {admin} from '@pma-functions/core/src/firebase';
-// import {TemplatesScheduler} from '@pma-functions/templates/src/templates.scheduler';
+import {storage} from '@pma-functions/core/src/firebase';
+import {SchemaMonitor} from '@pma-functions/monitoring/src/monitors/schema.monitor';
 
-// async function main() {
-//   // await admin.database().ref('scheduler').remove();
+async function main() {
+  const scheduler = new SchemaMonitor((<any>storage()).bucket());
+  await scheduler.monitor({query: {connectorType: 'facebook_ads'}} as any);
+}
 
-//   const scheduler = new TemplatesScheduler(admin.database(), <any>admin.firestore(), admin.storage());
-//   await scheduler.addPeriodicJobs();
-// }
-
-// main()
-//   .then(() => process.exit(0))
-//   .catch((e) => {
-//     console.error(e);
-//     process.exit(1);
-//   });
+main()
+  .then(() => process.exit(0))
+  .catch(e => {
+    console.error(e);
+    process.exit(1);
+  });

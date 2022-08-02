@@ -5,22 +5,16 @@ import {DataStudioTemplateTester} from './testers/data-studio.tester';
 import {Template} from '@pma/shared/types/template/template.interface';
 import {GoogleSheetsTemplateTester} from './testers/google-sheets.tester';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {FirebaseStorage} from '@firebase/storage-types';
-// import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
-import {Bucket} from '@google-cloud/storage';
+import {Storage} from '@google-cloud/storage';
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
 
-  private storageBucket: Bucket = this.storage.bucket() as any;
-  testers: TemplateTester[] = [
-    new DataStudioTemplateTester(this.storageBucket),
-    new GoogleSheetsTemplateTester(this.storageBucket),
-  ];
+  testers: TemplateTester[] = [new DataStudioTemplateTester(this.bucket), new GoogleSheetsTemplateTester(this.bucket)];
 
-  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: FirebaseStorage | any) {
+  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('templates', rtdb, firestore, storage);
   }
 

@@ -1,4 +1,4 @@
-name: Functions
+name: V4
 
 on:
   push:
@@ -54,7 +54,7 @@ jobs:
         run: bun lint
 
   core-tests:
-    name: Core Tests
+    name: Firebase Tests
     runs-on: ubuntu-latest
     needs: build
     steps:
@@ -65,5 +65,5 @@ jobs:
         run: bun install
 
       - name: Run Tests
-        working-directory: packages/functions-v4/packages/core
-        run: bun test
+        working-directory: packages/functions-v4/
+        run: firebase emulators:exec --only database,firestore,storage "npm run test --exit"

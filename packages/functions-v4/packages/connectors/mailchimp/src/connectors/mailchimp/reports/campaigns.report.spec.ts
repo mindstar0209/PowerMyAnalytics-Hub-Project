@@ -10,18 +10,18 @@ import {MailchimpConnector} from '../mailchimp.connector';
 const moment = require('moment-timezone');
 
 describe('Mailchimp Campaigns report', () => {
-  let reporter: MailchimpCampaignsReport;
+  let report: MailchimpCampaignsReport;
   let account: MailchimpAccount;
   let dateRange: DateRange;
   let config: MailchimpCampaignsReportConfig;
-  let report: any[];
+  let data: any[];
 
   beforeEach(() => {
-    reporter = new MailchimpCampaignsReport();
+    report = new MailchimpCampaignsReport();
     account = {id: '33369841'} as unknown as MailchimpAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'campaigns'};
-    report = [
+    data = [
       {
         id: '820676c633',
         send_time: '2022-07-30T15:00:00+00:00',
@@ -53,7 +53,7 @@ describe('Mailchimp Campaigns report', () => {
   });
 
   it('should get the correct queries', async () => {
-    const queries = reporter.queries(account as any);
+    const queries = report.queries(account as any);
 
     expect(queries).toEqual([{account_id: '33369841'}]);
   });
@@ -70,14 +70,14 @@ describe('Mailchimp Campaigns report', () => {
     return jest.spyOn(api, 'campaignsReport');
   }
 
-  testConnectorReport(new MailchimpConnector(), new MailchimpCampaignsReport(), () =>  setupMockReport(() => new DataResponse(report)));
+  testConnectorReport(new MailchimpConnector(), new MailchimpCampaignsReport(), () =>  setupMockReport(() => new DataResponse(data)));
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const report = await reporter.report(account, dateRange, config);
+    const res = await report.report(account, dateRange, config);
 
-    expect(report).toEqual(new DataResponse([]));
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should pass extras', async () => {
@@ -85,76 +85,76 @@ describe('Mailchimp Campaigns report', () => {
 
     const campaignsReportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const report = await reporter.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(campaignsReportSpyOn).toHaveBeenCalledWith(1000);
 
-    expect(report).toEqual(new DataResponse([], extras));
+    expect(res).toEqual(new DataResponse([], extras));
   });
 
   it('should have campaign id field', async () => {
-    setupMockReport(() => new DataResponse(report));
+    setupMockReport(() => new DataResponse(data));
 
-    const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignsReportData = campaignsReport.data;
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignsReportData[0].campaign_id).toBeDefined();
+    expect(res[0].campaign_id).toBeDefined();
   });
 
   it('should convert list stats from numbers to percent', async () => {
-    setupMockReport(() => new DataResponse(report));
+    setupMockReport(() => new DataResponse(data));
 
-    const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignsReportData = campaignsReport.data;
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignsReportData[0].list_stats.open_rate).toBeGreaterThanOrEqual(0);
-    expect(campaignsReportData[0].list_stats.open_rate).toBeLessThanOrEqual(1);
+    expect(res[0].list_stats.open_rate).toBeGreaterThanOrEqual(0);
+    expect(res[0].list_stats.open_rate).toBeLessThanOrEqual(1);
 
-    expect(campaignsReportData[0].list_stats.click_rate).toBeGreaterThanOrEqual(0);
-    expect(campaignsReportData[0].list_stats.click_rate).toBeLessThanOrEqual(1);
+    expect(res[0].list_stats.click_rate).toBeGreaterThanOrEqual(0);
+    expect(res[0].list_stats.click_rate).toBeLessThanOrEqual(1);
   });
 
   it('should handle unique send time (#1030)', async () => {
-    report[0].send_time = '';
-    report[1].send_time = '-';
-    setupMockReport(() => new DataResponse(report));
+    data[0].send_time = '';
+    data[1].send_time = '-';
+    setupMockReport(() => new DataResponse(data));
 
-    const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignsReportData = campaignsReport.data;
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignsReportData[0].send_time).toEqual(null);
-    expect(campaignsReportData[1].send_time).toEqual(null);
+    expect(res[0].send_time).toEqual(null);
+    expect(res[1].send_time).toEqual(null);
   });
 
   it('should handle datum with no open rate', async () => {
-    delete report[0].opens.open_rate;
-    setupMockReport(() => new DataResponse(report));
+    delete data[0].opens.open_rate;
+    setupMockReport(() => new DataResponse(data));
 
-    const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignsReportData = campaignsReport.data;
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignsReportData[0].recipients.recipient_count).toEqual(0);
+    expect(res[0].recipients.recipient_count).toEqual(0);
   });
 
   it('should apply timezone settings #1', async () => {
-    setupMockReport(() => new DataResponse(report));
+    setupMockReport(() => new DataResponse(data));
 
     account.timezone = 'Asia/Jerusalem';
 
-    const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignsReportData = campaignsReport.data;
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignsReportData[0].send_time).toEqual(moment.tz(report[0].send_time, account.timezone).format().substr(0, 19));
+    expect(res[0].send_time).toEqual(moment.tz(data[0].send_time, account.timezone).format().substr(0, 19));
   });
 
   it('should apply timezone settings #2', async () => {
-    setupMockReport(() => new DataResponse(report));
+    setupMockReport(() => new DataResponse(data));
 
     account.timezone = 'America/New_York';
 
-    const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignsReportData = campaignsReport.data;
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignsReportData[0].send_time).toEqual(moment.tz(report[0].send_time, account.timezone).format().substr(0, 19));
+    expect(res[0].send_time).toEqual(moment.tz(data[0].send_time, account.timezone).format().substr(0, 19));
   });
 });

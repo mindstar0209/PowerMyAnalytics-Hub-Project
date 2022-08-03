@@ -2,24 +2,50 @@
 <style>
   a:link {
     font-size: 24px;
-    color: #008ccb !important;
+    color: #0066ff !important;
     text-decoration: none !important;
     cursor: pointer;
   }
+
+  .button-styled {
+    border: 0;
+    border-radius: 8px;
+    width: 200px;
+    font-size: 18px;
+    line-height: 40px;
+    text-align: center;
+    color: #fff;
+    background-color: #0066ff;
+  }
+
+  .button-styled:hover {
+    background-color: #4d94ff;
+  }
+
+  .background-login-bars {
+    height: 275px;
+    background-image: url('https://hub.powermyanalytics.com/assets/images/background.svg');
+    background-size: 180vh !important;
+    background-position: bottom;
+    background-repeat: no-repeat;
+  }
+
 </style>
 
-<div style="font-family: Roboto,Helvetica Neue,sans-serif">
+<div style="font-family: Roboto,Helvetica Neue,sans-serif" class="background-login-bars">
   <p style="text-align:center">
-      <img src="https://www.powermyanalytics.com/images/powermyanalytics2.png" width="260" alt="Power My Analytics"> <!-- 300px originally-->
+    <img src="https://hub.powermyanalytics.com/assets/images/logo-horizontal-cb.svg" width="300" alt="Power My Analytics">
+  </p>
+
+  <br/>
+  <p style="text-align:center; font-size: 18px">
+    Refresh this page when the authentication is complete.
   </p>
 
   <br/>
   <p style="text-align:center">
-      <a href="<?= authorizationUrl ?>" target="_blank">Log In</a>
-  </p>
-
-  <p style="text-align:center; font-size: 18px">
-      Refresh this page when the authentication is complete.
+    <!--<a href="<?= authorizationUrl ?>" target="_blank">Log In</a>-->
+    <button type="button" class="button-styled" onclick="window.open('<?= authorizationUrl ?>', '_blank')">Log In</button>
   </p>
 
   <!-- Notification

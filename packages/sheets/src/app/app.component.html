@@ -313,9 +313,9 @@
   </div>
 
   <!-- List -->
-  <div *ngIf="reportsService.isReportListLoading" class="pane">
-    <mat-spinner [diameter]="30"></mat-spinner>
-    <div class="reports-list-loading">Loading reports</div>
+  <div *ngIf="reportsService.isReportListLoading" class="pane layout_flex_row_start layout_flex_align_items_center">
+    <div>Loading reports</div>
+    <mat-spinner [diameter]="30" class="reports-list-loading"></mat-spinner>
   </div>
 
   <mat-list *ngIf="!reportsService.isReportListLoading">

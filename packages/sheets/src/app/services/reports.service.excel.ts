@@ -47,6 +47,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
   async initialize() {
     this.isReportListLoading = true;
     await this.refreshReportsList();
+    this.isReportListLoading = false;
 
     // Excel-specific initialization which expects the PMA config sheet to exist
 
@@ -160,8 +161,6 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
   async getReportsList(spreadsheetId: string = '') {
     // Get a list of reports in the PMA config sheet
-
-    // this.isReportListLoading = true; // Only show loading progress on initial loading of report list
     const reports: Report[] = [];
 
     let isUpdateColumnsRequired = '';
@@ -412,7 +411,6 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       await this.setReports(reports);
     }
 
-    this.isReportListLoading = false;
     return Promise.resolve(reports);
   }
 

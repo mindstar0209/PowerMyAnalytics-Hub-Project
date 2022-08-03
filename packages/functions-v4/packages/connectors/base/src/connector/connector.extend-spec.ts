@@ -1,7 +1,7 @@
 import {Connector} from './connector';
 import {ConnectorReport} from './report/connector.report';
 
-export function testConnector(context: {connector: Connector}) {
+export function testConnector(context: { connector: Connector }) {
   describe('Extended connector spec', () => {
     it('should create', () => {
       expect(context.connector).toBeTruthy();
@@ -31,7 +31,10 @@ export function testConnector(context: {connector: Connector}) {
       const existingReports = context.connector.reports.map(r => r.type);
 
       for (const report of context.connector.reports) {
-        for (const joinType of Object.keys(report.joins)) {
+        const joinTypes = Object.keys(report.joins);
+        expect(joinTypes).not.toContain(report.type);
+
+        for (const joinType of joinTypes) {
           expect(existingReports).toContain(joinType);
         }
       }

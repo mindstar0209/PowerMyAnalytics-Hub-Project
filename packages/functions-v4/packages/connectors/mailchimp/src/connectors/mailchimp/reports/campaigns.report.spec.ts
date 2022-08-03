@@ -4,6 +4,8 @@ import {MailchimpAPIClient} from '../../../api/mailchimp.api';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {MailchimpAccount} from '../../../mailchimp.account';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {MailchimpConnector} from '../mailchimp.connector';
 
 const moment = require('moment-timezone');
 
@@ -68,6 +70,8 @@ describe('Mailchimp Campaigns report', () => {
     return jest.spyOn(api, 'campaignsReport');
   }
 
+  testConnectorReport(new MailchimpConnector(), new MailchimpCampaignsReport(), () =>  setupMockReport(() => new DataResponse(report)));
+
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
@@ -88,27 +92,26 @@ describe('Mailchimp Campaigns report', () => {
     expect(report).toEqual(new DataResponse([], extras));
   });
 
-  it('should not have id field', async () => {
+  it('should have campaign id field', async () => {
     setupMockReport(() => new DataResponse(report));
 
     const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignReportData = campaignsReport.data;
+    const campaignsReportData = campaignsReport.data;
 
-    expect(campaignReportData[0].id).not.toBeDefined();
-    expect(campaignReportData[0].campaign_id).toBeDefined();
+    expect(campaignsReportData[0].campaign_id).toBeDefined();
   });
 
   it('should convert list stats from numbers to percent', async () => {
     setupMockReport(() => new DataResponse(report));
 
     const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignReportData = campaignsReport.data;
+    const campaignsReportData = campaignsReport.data;
 
-    expect(campaignReportData[0].list_stats.open_rate).toBeGreaterThanOrEqual(0);
-    expect(campaignReportData[0].list_stats.open_rate).toBeLessThanOrEqual(1);
+    expect(campaignsReportData[0].list_stats.open_rate).toBeGreaterThanOrEqual(0);
+    expect(campaignsReportData[0].list_stats.open_rate).toBeLessThanOrEqual(1);
 
-    expect(campaignReportData[0].list_stats.click_rate).toBeGreaterThanOrEqual(0);
-    expect(campaignReportData[0].list_stats.click_rate).toBeLessThanOrEqual(1);
+    expect(campaignsReportData[0].list_stats.click_rate).toBeGreaterThanOrEqual(0);
+    expect(campaignsReportData[0].list_stats.click_rate).toBeLessThanOrEqual(1);
   });
 
   it('should handle unique send time (#1030)', async () => {
@@ -117,10 +120,10 @@ describe('Mailchimp Campaigns report', () => {
     setupMockReport(() => new DataResponse(report));
 
     const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignReportData = campaignsReport.data;
+    const campaignsReportData = campaignsReport.data;
 
-    expect(campaignReportData[0].send_time).toEqual(null);
-    expect(campaignReportData[1].send_time).toEqual(null);
+    expect(campaignsReportData[0].send_time).toEqual(null);
+    expect(campaignsReportData[1].send_time).toEqual(null);
   });
 
   it('should handle datum with no open rate', async () => {
@@ -128,9 +131,9 @@ describe('Mailchimp Campaigns report', () => {
     setupMockReport(() => new DataResponse(report));
 
     const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignReportData = campaignsReport.data;
+    const campaignsReportData = campaignsReport.data;
 
-    expect(campaignReportData[0].recipients.recipient_count).toEqual(0);
+    expect(campaignsReportData[0].recipients.recipient_count).toEqual(0);
   });
 
   it('should apply timezone settings #1', async () => {
@@ -139,9 +142,9 @@ describe('Mailchimp Campaigns report', () => {
     account.timezone = 'Asia/Jerusalem';
 
     const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignReportData = campaignsReport.data;
+    const campaignsReportData = campaignsReport.data;
 
-    expect(campaignReportData[0].send_time).toEqual(moment.tz(report[0].send_time, account.timezone).format().substr(0, 19));
+    expect(campaignsReportData[0].send_time).toEqual(moment.tz(report[0].send_time, account.timezone).format().substr(0, 19));
   });
 
   it('should apply timezone settings #2', async () => {
@@ -150,8 +153,8 @@ describe('Mailchimp Campaigns report', () => {
     account.timezone = 'America/New_York';
 
     const campaignsReport = await reporter.report(account, dateRange, config);
-    const campaignReportData = campaignsReport.data;
+    const campaignsReportData = campaignsReport.data;
 
-    expect(campaignReportData[0].send_time).toEqual(moment.tz(report[0].send_time, account.timezone).format().substr(0, 19));
+    expect(campaignsReportData[0].send_time).toEqual(moment.tz(report[0].send_time, account.timezone).format().substr(0, 19));
   });
 });

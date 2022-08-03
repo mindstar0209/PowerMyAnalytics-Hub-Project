@@ -217,6 +217,7 @@ export class AppComponent implements OnInit {
   manageAppErrors() {
     this.error$.pipe(
       filter(Boolean),
+      distinctUntilChanged((prev, curr) => prev === curr),
       tap((error: string) => {
         this.store.dispatch(new ResetError());
 

@@ -1,101 +1,117 @@
-<div class="color-preview padding-10">
+<div class="pane font-13">
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute" *ngIf="platform != 'hub'">
-    <span class="font-bold font-14 preview-attribute-name">Sheet:</span>
-    <span class="font-14 preview-attribute-value"
-          matTooltip="{{ report['Sheet'] }} {{ report['Cell'] }}" matTooltipPosition="left">{{ report['Sheet'] }}&nbsp;{{ report['Cell'] }}</span>
+    <span class="font-bold preview-attribute-name">Sheet:</span>
+    <span
+      class="preview-attribute-value"
+      matTooltip="{{ report['Sheet'] }} {{ report['Cell'] }}"
+      matTooltipPosition="left"
+      >{{ report['Sheet'] }}&nbsp;{{ report['Cell'] }}</span
+    >
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Connector:</span>
-    <span class="font-14 preview-attribute-value"
-          matTooltip="{{ report['Connector ID'] }}" matTooltipPosition="left">{{ report['Connector ID'] }}</span>
+    <span class="font-bold preview-attribute-name">Connector:</span>
+    <span class="preview-attribute-value" matTooltip="{{ report['Connector ID'] }}" matTooltipPosition="left">{{
+      report['Connector ID']
+    }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Organization:</span>
-    <span class="font-14 preview-attribute-value"
-          matTooltip="{{ report['Organization ID'] }}" matTooltipPosition="left">{{ report['Organization ID'] }}</span>
+    <span class="font-bold preview-attribute-name">Organization:</span>
+    <span class="preview-attribute-value" matTooltip="{{ report['Organization ID'] }}" matTooltipPosition="left">{{
+      report['Organization ID']
+    }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Account:</span>
-    <span class="font-14 preview-attribute-value"
-          matTooltip="{{ report['Account ID'] }}" matTooltipPosition="left">{{ report['Account ID'] }}</span>
+    <span class="font-bold preview-attribute-name">Account:</span>
+    <span class="preview-attribute-value" matTooltip="{{ report['Account ID'] }}" matTooltipPosition="left">{{
+      report['Account ID']
+    }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Configuration:</span>
-    <span class="font-14 preview-attribute-value"
-          matTooltip="{{ report['Configuration'] }}" matTooltipPosition="left">{{ report['Configuration'] }}</span>
+    <span class="font-bold preview-attribute-name">Configuration:</span>
+    <span class="preview-attribute-value" matTooltip="{{ report['Configuration'] }}" matTooltipPosition="left">{{
+      report['Configuration']
+    }}</span>
   </div>
 
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Fields (dimensions):</span>
+    <span class="font-bold preview-attribute-name">Fields (dimensions):</span>
     <div class="preview-attribute-value-width">
       <div *ngFor="let field of report['fieldsDimension']; index as i; last as isLast">
-        <span class="font-14 preview-attribute-value preview-block" matTooltip="{{ field }}" matTooltipPosition="left">{{ field }}</span>
-        <br *ngIf="isLast"/>
+        <span class="preview-attribute-value" matTooltip="{{ field }}" matTooltipPosition="left">{{ field }}</span>
+        <br *ngIf="isLast" />
       </div>
     </div>
   </div>
+  <br />
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Fields (metrics):</span>
+    <span class="font-bold preview-attribute-name">Fields (metrics):</span>
     <div class="preview-attribute-value-width">
       <div *ngFor="let field of report['fieldsMetric']; index as i; last as isLast">
-        <span class="font-14 preview-attribute-value preview-block" matTooltip="{{ field }}" matTooltipPosition="left">{{ field }}</span>
-        <br *ngIf="isLast"/>
+        <span class="preview-attribute-value" matTooltip="{{ field }}" matTooltipPosition="left">{{ field }}</span>
+        <br *ngIf="isLast" />
       </div>
     </div>
   </div>
+  <br />
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Filters:</span>
+    <span class="font-bold preview-attribute-name">Filters:</span>
     <div>
-      <span class="font-14 preview-attribute-value preview-block" matTooltip="{{ report['filters'] }}" matTooltipPosition="left">{{ report['filters'] }}</span>
-      <br/>
+      <span class="preview-attribute-value" matTooltip="{{ report['filters'] }}" matTooltipPosition="left">{{
+        report['filters']
+      }}</span>
+      <br />
     </div>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Date Range Name:</span>
-    <span class="font-14">{{ report['Date Range Name'] }}</span>
+    <span class="font-bold preview-attribute-name">Date Range Name:</span>
+    <span>{{ report['Date Range Name'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Date Range:</span>
+    <span class="font-bold preview-attribute-name">Date Range:</span>
     <div>
-      <div><span class="font-14">{{ report['Start Date'] }}&nbsp;to</span></div>
-      <div><span class="font-14">{{ report['End Date'] }}</span></div>
-      <br/>
+      <div>
+        <span>{{ report['Start Date'] }}&nbsp;to</span>
+      </div>
+      <div>
+        <span>{{ report['End Date'] }}</span>
+      </div>
+      <br />
     </div>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Dates Include Today:</span>
-    <span class="font-14">{{ report['Include Today'] }}</span>
+    <span class="font-bold preview-attribute-name">Dates Include Today:</span>
+    <span>{{ report['Include Today'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Order By:</span>
-    <span class="font-14">{{ report['Order By'] }}&nbsp;{{ report['Descending'] }}</span>
+    <span class="font-bold preview-attribute-name">Order By:</span>
+    <span>{{ report['Order By'] }}&nbsp;{{ report['Descending'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Limit:</span>
-    <span class="font-14">{{ report['Limit'] }}</span>
+    <span class="font-bold preview-attribute-name">Limit:</span>
+    <span>{{ report['Limit'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Show Report Header:</span>
-    <span class="font-14">{{ report['Show Header'] }}</span>
+    <span class="font-bold preview-attribute-name">Report Header:</span>
+    <span>{{ report['Show Header'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Show Column Headers:</span>
-    <span class="font-14">{{ report['Show Header Columns'] }}</span>
+    <span class="font-bold preview-attribute-name">Column Headers:</span>
+    <span>{{ report['Show Header Columns'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Show All Time:</span>
-    <span class="font-14">{{ report['Show All Time'] }}</span>
+    <span class="font-bold preview-attribute-name">Readable Dates:</span>
+    <span>{{ report['Show Readable Dates'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Show 'No data':</span>
-    <span class="font-14">{{ report['Show No Data'] }}</span>
+    <span class="font-bold preview-attribute-name">Show All Time:</span>
+    <span>{{ report['Show All Time'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Show Grid Lines:</span>
-    <span class="font-14">{{ report['Show Grid Lines'] }}</span>
+    <span class="font-bold preview-attribute-name">Show 'No data':</span>
+    <span>{{ report['Show No Data'] }}</span>
   </div>
   <div class="layout_flex_row_start layout_flex_align_items_top preview-attribute">
-    <span class="font-bold font-14 preview-attribute-name">Show Readable Dates:</span>
-    <span class="font-14">{{ report['Show Readable Dates'] }}</span>
+    <span class="font-bold preview-attribute-name">Show Grid Lines:</span>
+    <span>{{ report['Show Grid Lines'] }}</span>
   </div>
 </div>

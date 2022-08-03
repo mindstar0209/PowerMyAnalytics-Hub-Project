@@ -1,5 +1,5 @@
 import {DataStudioTemplateTester} from './data-studio.tester';
-import {Template} from '../../../../../shared/types/template/template.interface';
+import {Template} from '@pma/shared/types/template/template.interface';
 import {toMatchImageSnapshot} from 'jest-image-snapshot';
 import {Task} from '../../../core/src/scheduler/scheduler';
 
@@ -15,7 +15,7 @@ describe('DataStudioTemplateTester', () => {
   });
 
   beforeEach(async () => {
-    templateTester = new DataStudioTemplateTester();
+    templateTester = new DataStudioTemplateTester(null as any);
   });
 
   const expectNoPages = async () => {
@@ -44,7 +44,7 @@ describe('DataStudioTemplateTester', () => {
 
     expect(uploadSpy).toHaveBeenCalledTimes(1);
     const [path, buffer]: [string, Buffer] = uploadSpy.mock.calls[0];
-    expect(path).toEqual(`screenshots/test-refId/1. Working.png`);
+    expect(path).toEqual('screenshots/test-refId/1. Working.png');
     (expect(buffer) as any).toMatchImageSnapshot({failureThreshold: 1, failureThresholdType: 'percent'});
 
     await expectNoPages();

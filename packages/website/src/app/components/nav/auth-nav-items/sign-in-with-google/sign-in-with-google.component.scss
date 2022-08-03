@@ -1,12 +1,23 @@
-
-.sign-in-google {
+.sign-in-google-sm {
   cursor: pointer;
-  width: 392px;
-  height: 92px;
-  background: url("../../../../../assets/images/sign-in-with-google-light-lg.png") no-repeat;
+  width: 191px;
+  height: 46px;
+  background: url('../../../../../assets/images/sign-in-with-google-light-sm.png') no-repeat;
   display: inline-block;
 
   &:hover {
-    background: url("../../../../../assets/images/sign-in-with-google-light-lg-focus.png") no-repeat;
+    background: url('../../../../../assets/images/sign-in-with-google-light-sm-focus.png') no-repeat;
+  }
+}
+
+.sign-in-google-lg {
+  cursor: pointer;
+  width: 382px;
+  height: 92px;
+  background: url('../../../../../assets/images/sign-in-with-google-light-lg.png') no-repeat;
+  display: inline-block;
+
+  &:hover {
+    background: url('../../../../../assets/images/sign-in-with-google-light-lg-focus.png') no-repeat;
   }
 }

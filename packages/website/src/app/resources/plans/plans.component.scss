@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 div.container {
   width: 100%;
@@ -12,12 +12,18 @@ div.container {
   padding-left: 0px;
 }
 
-.mat-tab-nav-bar, .mat-tab-header {
+.mat-tab-nav-bar,
+.mat-tab-header {
   border-bottom: 0px;
 }
 
 .card-margin-top {
   margin-top: 20px;
+}
+
+strong {
+  font-size: 14px;
+  font-weight: 500;
 }
 
 table {
@@ -33,20 +39,8 @@ tr {
   height: 36px;
 }
 
-tr:nth-child(even) {
-  background: #f0f8fb;
-}
-
-tr:nth-child(odd) {
-  background: white;
-}
-
-.tr-background-white {
-  background: white !important;
-}
-
 .tr-height-medium {
-  height: 60px !important;
+  height: 80px !important;
 }
 
 .tr-height-large {
@@ -73,6 +67,10 @@ td {
   line-height: 30px;
 }
 
+.plan-active {
+  border-bottom: 1px solid $color-primary !important;
+}
+
 .plan-title {
   font-weight: bold;
 }
@@ -80,40 +78,35 @@ td {
 .plan-selected {
   border-left: 2px solid !important;
   border-right: 2px solid !important;
-  border-left-color: mat-color($app-primary, 500) !important;
-  border-right-color: mat-color($app-primary, 500) !important;
-  background: rgb(255, 199, 121, .2) !important;
+  border-left-color: $color-primary !important;
+  border-right-color: $color-primary !important;
+  background: rgb(255, 199, 121, 0.2) !important;
 }
 
 .plan-selected-top {
   border-top: 2px solid !important;
-  border-top-color: mat-color($app-primary, 500) !important;
+  border-top-color: $color-primary !important;
 }
 
 .plan-selected-bottom {
   border-bottom: 2px solid !important;
-  border-bottom-color: mat-color($app-primary, 500) !important;
+  border-bottom-color: $color-primary !important;
 }
 
-::ng-deep .mat-slide-toggle-thumb {
-  background-color: $color-gray-light !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
-  background-color: $color-blue !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
-  background-color: $color-orange-light !important;
-}
-
-#action-pause, #action-resume {
-  color: $color-warn;
+#action-pause,
+#action-resume {
+  color: mat-color($app-warn, 800);
   margin-bottom: 0;
 }
 
 #toggle-period {
   font-size: 14px;
+}
+
+.icon-action {
+  margin: 6px;
+  cursor: pointer;
+  outline-width: 0px;
 }
 
 /* Cost estimator inputs */
@@ -133,8 +126,8 @@ td {
 .estimator-slider-value {
   width: 40px;
   margin-left: 20px;
-  font-weight: bold;
-  color: mat-color($app-primary, 500);
+  font-weight: 500;
+  color: $color-primary;
 }
 
 /* Cost estimator output table */
@@ -144,15 +137,11 @@ h3 {
 }
 
 #table-estimator {
-  background-color: white;
-
   tr.mat-row {
     height: 42px;
-    background: white;
   }
 
   td.mat-cell {
-    color: rgb(0, 0, 0, .5);
     font-size: 14px;
     text-align: left;
     border-top: 0px solid;
@@ -173,36 +162,31 @@ h3 {
 .td-estimate-best {
   border-top: 2px solid !important;
   border-bottom: 2px solid !important;
-  border-top-color: mat-color($app-primary, 500) !important;
-  border-bottom-color: mat-color($app-primary, 500) !important;
-  background: rgb(255, 199, 121, .2) !important;
+  border-top-color: $color-primary !important;
+  border-bottom-color: $color-primary !important;
+  background: rgb(255, 199, 121, 0.2) !important;
 
   &:first-of-type {
     border-left: 2px solid !important;
-    border-left-color: mat-color($app-primary, 500) !important;
+    border-left-color: $color-primary !important;
   }
 
   &:last-of-type {
     border-right: 2px solid !important;
-    border-right-color: mat-color($app-primary, 500) !important;
+    border-right-color: $color-primary !important;
   }
 }
 
 .estimate-best {
   margin-left: 20px;
   font-size: 18px;
-  color: $color-success;
+  color: mat-color($mat-green, 600);
 }
 
 .estimate-header {
-  font-weight: bold;
+  font-weight: 500;
 }
 
 .estimate-price-per {
   font-size: 12px;
-  color: rgb(0, 0, 0, .5);
-}
-
-.estimate-total {
-  color: black;
 }

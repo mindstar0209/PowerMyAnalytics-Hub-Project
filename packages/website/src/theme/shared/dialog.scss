@@ -1,4 +1,4 @@
-@import "src/theme/variables";
+@import 'src/theme/variables';
 
 .main-dialog mat-dialog-container > *:first-child {
   display: flex;
@@ -10,7 +10,7 @@
   .close-dialog {
     align-self: flex-end;
     font-size: 24px;
-    color: mat-color($mat-blue-gray, 500);
+    margin-bottom: 8px;
   }
 }
 

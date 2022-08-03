@@ -5,6 +5,7 @@ import {
   BackfillEntity,
   FetchConnectors,
   GetBackfillHistory,
+  GetConnectorReportTypes,
   StopSyncTemplateStatuses,
   SyncTemplateStatuses,
 } from '@store/connectors/connectors.actions';
@@ -34,6 +35,7 @@ export interface ConnectorsStateModel {
   templateStatus: Dictionary<number>;
   historicStatuses: EntityLogModel[];
   backfillHistory: BackfillJobItem[];
+  backfillReportTypes: string[];
 }
 
 const initialState: ConnectorsStateModel = {
@@ -43,6 +45,7 @@ const initialState: ConnectorsStateModel = {
   templateStatus: {},
   historicStatuses: [],
   backfillHistory: null,
+  backfillReportTypes: [],
 };
 
 @Injectable()
@@ -114,15 +117,15 @@ export class ConnectorsState implements NgxsOnInit {
 
   @Action(BackfillEntity)
   async backfillEntity(
-    {patchState, dispatch}: StateContext<ConnectorsStateModel>,
-    {accountId, connector, usageKey, start, end}: BackfillEntity
+    {dispatch}: StateContext<ConnectorsStateModel>,
+    {accountId, connector, usageKey, start, end, reportTypes}: BackfillEntity
   ) {
     dispatch(StartLoading);
     const organizationId = this.store.snapshot().organizations.selectedId;
 
     let backfill;
     try {
-      backfill = await this.service.backfill(organizationId, accountId, connector, usageKey, start, end);
+      backfill = await this.service.backfill(organizationId, accountId, connector, usageKey, start, end, reportTypes);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
@@ -144,6 +147,21 @@ export class ConnectorsState implements NgxsOnInit {
     try {
       const backfillHistory = await this.service.getBackfillHistory(organizationId, accountId, connector, usageKey);
       patchState({backfillHistory});
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+  }
+
+  @Action(GetConnectorReportTypes)
+  async getConnectorReportTypes(
+    {patchState, dispatch}: StateContext<ConnectorsStateModel>,
+    {connector}: GetConnectorReportTypes
+  ) {
+    patchState({backfillReportTypes: []});
+
+    try {
+      const backfillReportTypes = await this.service.getConnectorReportTypes(connector);
+      patchState({backfillReportTypes});
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

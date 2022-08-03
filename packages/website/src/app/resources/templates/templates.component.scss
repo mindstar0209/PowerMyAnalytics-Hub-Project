@@ -1,8 +1,8 @@
-@import "breakpoints";
-@import "variables";
+@import 'breakpoints';
+@import 'variables';
 
 ::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
-  padding-bottom: 0px
+  padding-bottom: 0px;
 }
 
 .template-list-empty {
@@ -16,19 +16,47 @@
   grid-gap: 16px;
   grid-template-columns: repeat(1, 1fr);
 
-  @include media-breakpoint-up(sm, (xs: 0, sm: 614px, md: 1150px, lg: 1434px, xl: 1600px)) {
+  @include media-breakpoint-up(
+    sm,
+    (
+      xs: 0,
+      sm: 614px,
+      md: 1150px,
+      lg: 1434px,
+      xl: 1600px,
+    )
+  ) {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  @include media-breakpoint-up(md, (xs: 0, sm: 614px, md: 1150px, lg: 1434px, xl: 1600px)) {
+  @include media-breakpoint-up(
+    md,
+    (
+      xs: 0,
+      sm: 614px,
+      md: 1150px,
+      lg: 1434px,
+      xl: 1600px,
+    )
+  ) {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  @include media-breakpoint-up(lg, (xs: 0, sm: 614px, md: 1150px, lg: 1434px, xl: 1600px)) {
+  @include media-breakpoint-up(
+    lg,
+    (
+      xs: 0,
+      sm: 614px,
+      md: 1150px,
+      lg: 1434px,
+      xl: 1600px,
+    )
+  ) {
     grid-template-columns: repeat(4, 1fr);
   }
 }
 
 .template-grid-item {
   min-width: 260px;
+  margin-bottom: 16px;
 }

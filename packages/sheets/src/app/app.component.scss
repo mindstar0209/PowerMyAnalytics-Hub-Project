@@ -1,69 +1,46 @@
-/* Expansion panels */
+/* Toolbar */
 
-.mat-expansion-panel-header-description {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 43%;
-  position: absolute;
-  right: 7%;
-  font-size: 12px;
+.toolbar {
+  height: 36px;
+  padding: 12px;
 }
 
-.panel-border {
-  border: 1px solid black;
+.toolbar-admin {
+  padding: 0 12px 12px 12px;
 }
 
-/* Pane header */
+.toolbar-background {
+  background-color: rgba(0, 0, 0, 0.87);
+}
 
 .toolbar-hidden {
   height: 0px !important;
 }
 
 .logo-image {
-  height: 42px;
-  margin: 6px;
+  height: 30px;
 }
 
 .api-key-input {
   position: relative;
   top: 0px;
-  width: 65px;
+  width: 32px;
+  height: 48px;
   padding: 6px !important;
   padding-bottom: 0px !important;
   border-radius: 4px;
-}
-
-.pane-header {
-  background-color: rgba(0, 0, 0, 0.87);
-  height: 70px;
-}
-
-.pane-header-admin {
-  background-color: rgba(0, 0, 0, 0.87);
-  height: 55px;
+  background-color: white;
 }
 
 /* Reports list */
 
-.report-header {
-  position: relative;
-  top: 2px;
-  font-size: 16px;
-  font-weight: bold;
-  color: black;
-}
-
-.report-header-template {
-  font-size: 16px;
-  font-weight: normal;
-  color: black;
-}
-
 .reports-list-loading {
   position: relative;
-  top: -16px;
-  left: 6px;
+  top: -24px;
+}
+
+.report-list-header {
+  margin-top: 16px;
 }
 
 .report-list {
@@ -72,14 +49,51 @@
   text-overflow: ellipsis;
 }
 
-.report-list-item {
-  margin-bottom: 6px !important;
-}
-
-.report-list-error {
+.report-list-item-error {
   position: relative;
   top: 5px;
-  left: 5px;
+  margin-left: 6px;
+}
+
+.report-list-item-italic {
+  font-style: italic;
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+#menuReport {
+  height: 250px !important;
+}
+
+/* Report editing panels */
+
+.mat-expansion-panel-header {
+  padding: 0 12px;
+}
+
+.mat-expansion-panel-header-description {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 43%;
+  position: absolute;
+  right: 7%;
+  top: 16px;
+  font-size: 12px;
+}
+
+.mat-expanded .mat-expansion-panel-header-description {
+  top: 24px !important;
+}
+
+.panel-border {
+  border: 1px solid lightgray;
+}
+
+/* Report editing */
+
+.report-header-container {
+  margin: 16px 0 16px 0;
 }
 
 .report-sort-margin {
@@ -90,12 +104,19 @@
   margin-top: 16px;
 }
 
-.report-name {
-  font-style: italic;
+.report-header {
+  position: relative;
+  top: 2px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.report-header-template {
+  font-size: 16px;
+  font-weight: normal;
 }
 
 .report-name-input {
-  background-color: white;
   width: 110px;
   padding: 10px 10px 0px 10px;
   margin-left: 10px;
@@ -103,19 +124,10 @@
 }
 
 .report-create-update {
-  margin-top: 30px;
+  margin-top: 24px;
 }
 
-#menuReport {
-  height: 250px !important;
-}
-
-/* Plain text */
-
-.message {
-  padding-left: 10px;
-  padding-right: 10px;
-}
+/* PMA value proposition */
 
 ul {
   margin-top: 0px;
@@ -127,8 +139,115 @@ li {
   margin-bottom: 6px;
 }
 
-/* Remove extra space around form field */
+/* Forms */
+
+.form-bug {
+  background-color: white;
+}
 
 ::ng-deep .api-key-input .mat-form-field-infix {
   padding-top: 0px !important;
+}
+
+/* Colors */
+
+$color-primary: #fb5110;
+$color-primary-dark: #f82705;
+$color-primary-light: #fc8558;
+
+$color-accent: #0066ff;
+$color-accent-dark: #0038ff;
+$color-accent-light: #4d94ff;
+
+$color-gray: gray;
+$color-gray-background: gray;
+$color-link: #00c2ff;
+$color-yellow: #ffe000;
+$color-green: #10bb66;
+$color-green-background: #10bb661a;
+$color-pink: #ff005c;
+$color-pink-background: #ff005c1a;
+$color-violet: #9a00ff;
+$color-violet-background: #9a00ff1a;
+$color-turquoise: #00c2ff;
+$color-iron: #dee1e2;
+$color-iron-background: #dee1e21a;
+
+/* Select */
+
+::ng-deep mat-option.mat-selected:not(.mat-option-disabled) {
+  color: $color-accent !important;
+}
+
+::ng-deep .mat-form-field.mat-focused .mat-form-field-label {
+  color: $color-accent;
+}
+
+::ng-deep .mat-form-field.mat-focused.mat-primary .mat-select-arrow {
+  color: $color-accent;
+}
+
+/* Input */
+
+::ng-deep .mat-form-field.mat-focused .mat-form-field-ripple {
+  background-color: $color-accent !important;
+}
+
+::ng-deep input {
+  caret-color: $color-accent !important;
+}
+
+::ng-deep .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
+  color: $color-accent;
+}
+
+/* Slide toggle */
+
+::ng-deep .mat-slide-toggle-thumb {
+  background-color: lightgray !important;
+}
+
+::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
+  background-color: $color-accent !important;
+}
+
+::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
+  background-color: lightgray !important;
+}
+
+/* Radio button */
+
+::ng-deep .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle {
+  border-color: $color-accent !important;
+}
+
+::ng-deep .mat-radio-button.mat-accent.mat-radio-checked .mat-radio-inner-circle {
+  background-color: $color-accent !important;
+}
+
+/* Checkbox */
+
+::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+  background-color: $color-accent !important;
+}
+
+::ng-deep .mat-pseudo-checkbox-checked {
+  background-color: $color-accent !important;
+}
+
+/* Chips */
+
+::ng-deep .field-chips-metrics .mat-chip-list-wrapper {
+  border: 1px solid $color-primary-light !important;
+}
+
+::ng-deep .field-chips-dimensions .mat-chip-list-wrapper {
+  border: 1px solid $color-accent !important;
+}
+
+/* Progress spinner */
+
+::ng-deep .mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: $color-accent;
 }

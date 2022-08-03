@@ -7,7 +7,6 @@ import {NotificationsService} from './notifications/notifications.service';
 // import {DatabaseServiceConfig} from '../../../functions-v4/packages/core/src/services/sql-database.config/sql-database';
 //
 // export const subscriptionService = new SubscriptionsService(SubscriptionsServiceConfig);
-
 import {SystemLogsService} from './system-logs/system-logs.service';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {DatabaseServiceConfig} from '@pma-functions/database/src/database.config';

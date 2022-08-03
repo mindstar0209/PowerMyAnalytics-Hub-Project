@@ -1,9 +1,9 @@
-import {functions} from '../firebase';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import {v4 as uuid} from 'uuid';
+import * as functions from 'firebase-functions';
 import {Change, EventContext} from 'firebase-functions';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
@@ -12,9 +12,8 @@ import {retryPromise} from '@pma/shared/utils/retry/retry';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {sql} from '../services';
 import {DataSnapshot, FirebaseDatabase, Reference} from '@firebase/database-types';
-import {FirebaseStorage} from '@firebase/storage-types';
-import {FirebaseFirestore, DocumentSnapshot} from '@firebase/firestore-types';
-import {Bucket} from '@google-cloud/storage';
+import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
+import {Bucket, Storage} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
 
 export interface Job {
@@ -66,7 +65,7 @@ export abstract class Scheduler {
     public path: string,
     protected rtdb: FirebaseDatabase,
     protected firestore: FirebaseFirestore,
-    private storage: FirebaseStorage | any
+    protected storage: Storage
   ) {
     if ('bucket' in this.storage) {
       this.bucket = this.storage.bucket('tasks-data-production') as unknown as Bucket;

@@ -4,5 +4,5 @@
     "outDir": "lib"
   },
   "include": ["packages"],
-  "exclude": ["packages/database", "**/*.spec.ts", "**/*.extend-spec.ts"]
+  "exclude": ["**/*.spec.ts", "**/*.extend-spec.ts"]
 }

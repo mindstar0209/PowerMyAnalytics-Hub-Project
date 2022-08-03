@@ -1,70 +1,75 @@
 <ng-container *transloco="let t; read: 'app.page.header'">
-
-  <!-- Page-specfic extras positioned relatively in the page title area-->
+  <!-- Page-specfic extras positioned relatively in the page title -->
   <div class="layout-title-container">
-    <div class="layout-title"
-          [class.layout-title-sm]="page == 'api'"
-          [class.layout-title-md]="page == 'sql' || page == 'reportsGoogleSheets' || page == 'reportsExcel'"
-          [class.layout-title-lg]="page == 'exports'">
+    <div
+      class="layout-title"
+      [class.layout-title-sm]="page == 'api'"
+      [class.layout-title-md]="page == 'reportsGoogleSheets' || page == 'reportsExcel'"
+      [class.layout-title-lg]="page == 'sql' || page == 'exportsFtp' || page == 'exportsBigQuery'">
       <!-- Spreadsheets integration -->
       <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="title"></app-integration>
       <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="title"></app-integration>
 
       <!-- Enterprise plan requirement -->
-      <div *ngIf="!isPlanEnterprise && (page == 'sql' || page == 'api' || page == 'exports')" class="flex-row-start flex-row-align-center color-info">
+      <div
+        *ngIf="
+          !isPlanEnterprise && (page == 'sql' || page == 'api' || page == 'exportsFtp' || page == 'exportsBigQuery')
+        "
+        class="flex-row-start flex-row-align-center text-secondary">
         <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>
         <span>{{ 'organizations.organization.billing.enterprise.' + page | transloco }}</span>
-        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink">Pricing info</a>
+        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink">Upgrade</a>
       </div>
     </div>
   </div>
 
   <!-- Page header -->
-  <div id="page-header" class="flex-row-between">
-    <!-- Image -->
-    <img class="header-image" [src]="'assets/images/' + image"/>
+  <mat-card id="page-header">
+    <div class="flex-row-between flex-row-start">
+      <!-- Image -->
+      <img class="header-image" [src]="'assets/images/' + image" />
 
-    <!-- Text -->
-    <div class="header-text">
-      <div class="header-title color-nav">{{title}}</div>
-      <div class="header-description color-info">{{description}}</div>
+      <!-- Text -->
+      <div class="header-text">
+        <div class="header-title">{{ title }}</div>
+        <div class="header-description text-secondary">{{ description }}</div>
 
-      <!-- Page-specfic extras (Google Sheets) 
-      <div *ngIf="page == 'reportsGoogleSheets' && extras" class="header-description color-info">
-        <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
-          <span>
-            {{ t('link1') }}
-            <a [href]="extras['linkAddon']" target="_blank">{{ t('link2') }}</a>
-            {{ t('link3') }}
-          </span>
-        </ng-container>
-      </div>-->
+        <!-- Page-specfic extras (Google Sheets) 
+        <div *ngIf="page == 'reportsGoogleSheets' && extras" class="header-description text-secondary">
+          <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
+            <span>
+              {{ t('link1') }}
+              <a [href]="extras['linkAddon']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
+              {{ t('link3') }}
+            </span>
+          </ng-container>
+        </div>-->
 
-      <!-- Page-specfic extras (Excel)
-      <div *ngIf="page == 'reportsExcel' && extras" class="header-description color-info">
-        <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
-          <span>
-            {{ t('link1') }}
-            <a [href]="extras['linkAddon']" target="_blank">{{ t('link2') }}</a>
-            {{ t('link3') }}
-          </span>
-        </ng-container>
-      </div> -->
+        <!-- Page-specfic extras (Excel)
+        <div *ngIf="page == 'reportsExcel' && extras" class="header-description text-secondary">
+          <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
+            <span>
+              {{ t('link1') }}
+              <a [href]="extras['linkAddon']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
+              {{ t('link3') }}
+            </span>
+          </ng-container>
+        </div> -->
 
-      <!-- Page-specfic extras (API) 
-      <div *ngIf="page == 'api' && extras" class="header-description color-info">
-        <ng-container *transloco="let t; read: 'app.page.header.api'">
-          <span>
-            {{ t('link1') }}
-            <a [href]="extras['linkAPI']" target="_blank">{{ t('link2') }}</a>
-          </span>
-        </ng-container>
-      </div>-->
-
+        <!-- Page-specfic extras (API)
+        <div *ngIf="page == 'api' && extras" class="header-description text-secondary">
+          <ng-container *transloco="let t; read: 'app.page.header.api'">
+            <span>
+              {{ t('link1') }}
+              <a [href]="extras['linkAPI']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
+            </span>
+          </ng-container>
+        </div>-->
+      </div>
     </div>
-  </div>
+  </mat-card>
 
-  <!-- Page-specfic extras (spreadsheet integration message) -->
+  <!-- Page-specfic extras (spreadsheet integration) -->
   <ng-container *ngIf="page == 'reportsGoogleSheets' || page == 'reportsExcel'">
     <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="below"></app-integration>
     <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="below"></app-integration>

@@ -21,7 +21,8 @@ In the `$PROVIDER/auth/$PROVIDER.auth.ts` file, implement some authentication sc
 - [Two-Step](TODO)
 - [Grant-or-Credentials](TODO)
 
-Please include a comment with relevant links to the oauth application for that provider (for ease of finding the relevant app).
+Please include a comment with relevant links to the oauth application for that provider (for ease of finding the
+relevant app).
 
 ##### Endpoints:
 

@@ -59,9 +59,12 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   // Currrent organiztion and user
   organizationId: string;
-  defaultOrganizationId: string;
   organization: OrganizationModel;
   user: UserModel;
+
+  // Hub defaults
+  defaultOrganizationId: string;
+  defaultModeDark = false;
 
   // Hub settings
   form: FormGroup;
@@ -249,6 +252,15 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     });
   }
 
+  changeMode() {
+    this.settingsService.updateSettingUser(this.user.uid, 'defaultModeDark', this.defaultModeDark);
+
+    const messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultModeUpdated');
+    this.snackBar.open(messageNotify, null, {
+      duration: 3000,
+    });
+  }
+
   hyphenateId(id: string): string {
     let hyphenated = '';
 
@@ -402,7 +414,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
+      panelClass: 'color-background-warn',
       duration: 5000,
     });
 
@@ -568,6 +580,11 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     // Default hub
     if (this.user && this.user.settings && this.user.settings.defaultOrganization) {
       this.defaultOrganizationId = this.user.settings.defaultOrganization;
+    }
+
+    // Default mode
+    if (this.user && this.user.settings && this.user.settings.defaultModeDark) {
+      this.defaultModeDark = this.user.settings.defaultModeDark;
     }
   }
 }

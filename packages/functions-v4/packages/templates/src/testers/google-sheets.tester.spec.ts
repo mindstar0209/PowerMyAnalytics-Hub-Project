@@ -1,7 +1,7 @@
 import {GoogleSheetsTemplateTester} from './google-sheets.tester';
-import {Template} from '../../../../../shared/types/template/template.interface';
+import {Template} from '@pma/shared/types/template/template.interface';
 import {toMatchImageSnapshot} from 'jest-image-snapshot';
-import {Task} from '../../../core/src/scheduler/scheduler';
+import {Task} from '@pma-functions/core/src/scheduler/scheduler';
 
 expect.extend({toMatchImageSnapshot});
 
@@ -15,7 +15,7 @@ describe('GoogleSheetsTemplateTester', () => {
   });
 
   beforeEach(async () => {
-    templateTester = new GoogleSheetsTemplateTester();
+    templateTester = new GoogleSheetsTemplateTester(null as any);
   });
 
   const expectNoPages = async () => {

@@ -21,21 +21,22 @@
           <!-- Job type gaps -->
           <div id="scrollable" dir="rtl">
             <div id="chart-body" [style]="chartSize">
-
-              <div *ngFor="let datum of displayData"
-                    class="job" [style]="datum.style" dir="ltr"
-                    [matTooltip]="datum.tooltip"
-                    [matTooltipClass]="'explanation-tooltip-break-newline'">
-              </div>
+              <div
+                *ngFor="let datum of displayData"
+                class="job"
+                [style]="datum.style"
+                dir="ltr"
+                [matTooltip]="datum.tooltip"
+                [matTooltipClass]="'explanation-tooltip-break-newline'"></div>
             </div>
           </div>
         </div>
 
         <!-- X scale scrollbar -->
         <div id="x-scale" class="flex-row-between flex-row-align-items-center">
-          <mat-icon fontSet="material-icons-outlined" class="color-blue">zoom_out</mat-icon>
+          <mat-icon fontSet="material-icons-outlined" class="color-accent">zoom_out</mat-icon>
           <mat-slider min="0.05" max=".95" step="0.1" formControlName="xScale" id="x-slider"></mat-slider>
-          <mat-icon fontSet="material-icons-outlined" class="color-blue">zoom_in</mat-icon>
+          <mat-icon fontSet="material-icons-outlined" class="color-accent">zoom_in</mat-icon>
         </div>
       </div>
     </form>

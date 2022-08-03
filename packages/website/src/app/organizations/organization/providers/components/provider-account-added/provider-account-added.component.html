@@ -1,13 +1,13 @@
 <ng-container *transloco="let t; read: 'organizations.organization.providers.account-added'">
   <!-- Title -->
   <div *ngIf="connectors$ | async as connectors" class="diaglog-header flex-row-between flex-row-align-center">
-    <div class="dailog-title ">
+    <div class="dailog-title">
       <span>{{ t('titlePrefix') }}</span>
-      <span class="dailog-title-provider color-nav">&nbsp;{{ account.type | titlecase }}&nbsp;</span>
+      <span class="dailog-title-provider">&nbsp;{{ account.type | titlecase }}&nbsp;</span>
       <span>{{ t('title') }}</span>
     </div>
 
-    <button (click)="close()" mat-icon-button>
+    <button mat-icon-button (click)="close()">
       <mat-icon fontSet="material-icons-outlined">close</mat-icon>
     </button>
   </div>
@@ -16,42 +16,50 @@
   <div class="dialog-body">
     <ng-container *transloco="let t; read: 'app.nav.side'">
       <ng-container *ngFor="let menuGroup of menuGroups; index as i">
-
-        <div class="nav-group">
+        <mat-card class="nav-group">
           <!-- Group title -->
           <div class="nav-group-title flex-row-start flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined"
-                      class="nav-icon-group color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
-            <span
-              class="color-blue-nav">{{ 'organizations.organization.providers.account-added.' + menuGroup.groupTitleKey | transloco}}</span>
+            <mat-icon fontSet="material-icons-outlined" class="nav-icon-group">{{ menuGroup.groupIcon }}</mat-icon>
+            <span>{{
+              'organizations.organization.providers.account-added.' + menuGroup.groupTitleKey | transloco
+            }}</span>
           </div>
 
           <!-- Group children -->
           <ng-container *ngIf="menuGroup.groupRouteIsOrganization">
-            <div *ngFor="let groupItem of menuGroup.groupItems"
-                 class="nav-item-routed flex-row-start flex-row-align-center"
-                 [routerLink]="['organizations', organizationId, menuGroup.groupRoute, groupItem.route]"
-                 (click)="close()">
-
-              <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage"/>
-              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined"
-                        class="nav-icon color-blue-nav">{{groupItem.icon}}</mat-icon>
+            <div
+              *ngFor="let groupItem of menuGroup.groupItems"
+              class="nav-item-routed hover-background flex-row-start flex-row-align-center"
+              [routerLink]="['organizations', organizationId, menuGroup.groupRoute, groupItem.route]"
+              (click)="close()">
+              <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage" />
+              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon">{{
+                groupItem.icon
+              }}</mat-icon>
+              <span *ngIf="groupItem.symbol" class="material-symbols-outlined nav-icon-image">{{
+                groupItem.symbol
+              }}</span>
               {{ t(groupItem.titleKey) }}
             </div>
           </ng-container>
 
           <!-- Group children (explicitly for "Connect Another Source") -->
           <ng-container *ngIf="menuGroup.groupTitleKey == 'sources'">
-            <div class="nav-item-routed flex-row-start flex-row-align-center"
-                 [routerLink]="['organizations', organizationId, 'providers']"
-                 (click)="close()">
-
-              <mat-icon fontSet="material-icons-outlined"
-                        class="nav-icon color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
+            <div
+              class="nav-item-routed hover-background flex-row-start flex-row-align-center"
+              [routerLink]="['organizations', organizationId, 'providers']"
+              (click)="close()">
+              <mat-icon *ngIf="menuGroup.groupIcon" fontSet="material-icons-outlined" class="nav-icon">{{
+                menuGroup.groupIcon
+              }}</mat-icon>
+              <img
+                *ngIf="menuGroup.groupIconImage"
+                class="nav-icon"
+                [src]="'assets/icons/' + menuGroup.groupIconImage" />
               {{ t(menuGroup.groupTitleKey) }}
             </div>
           </ng-container>
-        </div>
+        </mat-card>
       </ng-container>
     </ng-container>
   </div>

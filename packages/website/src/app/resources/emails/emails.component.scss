@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 #container-emails {
   width: 100%;
@@ -40,16 +40,8 @@
   align-items: center;
 }
 
-.action-button {
-  background-color: mat-color($app-primary, 500);
-}
-
 .table-emails {
   overflow-x: scroll;
-}
-
-tr:hover {
-  background: #ccc;
 }
 
 tr.mat-row {
@@ -133,10 +125,6 @@ textarea {
 
 .template-name {
   font-size: 16px;
-}
-
-.action-edit {
-  color: mat-color($app-primary, 700);
 }
 
 mat-form-field {

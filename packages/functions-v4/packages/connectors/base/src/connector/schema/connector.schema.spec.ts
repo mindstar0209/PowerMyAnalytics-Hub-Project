@@ -1,9 +1,12 @@
 import {ConnectorSchema, NUMBER_FIELDS, TEXT_FIELDS} from './connector.schema';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('ConnectorSchema', () => {
+  const testEnvironment = setupFirebaseTestEnvironment();
+
   let schema: ConnectorSchema;
   beforeEach(() => {
-    schema = new ConnectorSchema('test');
+    schema = new ConnectorSchema('test', testEnvironment.database);
   });
 
   it('should create', () => {

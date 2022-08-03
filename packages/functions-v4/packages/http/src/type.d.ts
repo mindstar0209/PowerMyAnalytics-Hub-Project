@@ -1,5 +1,4 @@
 // eslint-disable-next-line @typescript-eslint/no-namespace
-import {DocumentSnapshot} from '@firebase/firestore-types';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {UserDocument} from '@pma/shared/types/user';
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';

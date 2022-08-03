@@ -21,9 +21,10 @@ export class NavSideComponent implements OnInit {
 
   organizationId: string;
   isAdmin = false;
+  isPlanEnterprise = false;
   menuGroups: NavItemGroup[] = [];
 
-  socials: Array<{ icon: string, href: string }> = [
+  socials: Array<{icon: string; href: string}> = [
     {icon: 'linkedin-in', href: 'https://www.linkedin.com/company/power-my-analytics/'},
     {icon: 'twitter', href: 'https://twitter.com/ShowMeROI'},
     {icon: 'facebook-f', href: 'https://www.facebook.com/PowerMyAnalytics/'},
@@ -34,18 +35,23 @@ export class NavSideComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.organization$.pipe(
-      filter<OrganizationModel>(Boolean),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-      })
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter<OrganizationModel>(Boolean),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+          this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
+        })
+      )
+      .subscribe();
 
-    this.user$.pipe(
-      filter(Boolean),
-      map((user: UserModel) => Boolean(user.isAdmin)),
-      tap(isAdmin => this.isAdmin = isAdmin),
-    ).subscribe();
+    this.user$
+      .pipe(
+        filter(Boolean),
+        map((user: UserModel) => Boolean(user.isAdmin)),
+        tap(isAdmin => (this.isAdmin = isAdmin))
+      )
+      .subscribe();
   }
 
   getRoute(menuGroup: any, groupItem: any): string[] {

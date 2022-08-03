@@ -51,10 +51,10 @@
         <!-- Backfill import, when account token is valid -->
         <ng-container *ngIf="isBackfillAllowed && usage.account.isTokenValid !== false">
           <button
+            mat-icon-button
             [matMenuTriggerFor]="backfillMenu"
             [matTooltip]="t('actions.backfillConnection')"
-            [matTooltipClass]="'explanation-tooltip'"
-            mat-icon-button>
+            [matTooltipClass]="'explanation-tooltip'">
             <mat-icon class="button-icon">cloud_upload</mat-icon>
           </button>
           <mat-menu #backfillMenu="matMenu" xPosition="before">
@@ -65,20 +65,13 @@
           </mat-menu>
         </ng-container>
 
-        <!--        &lt;!&ndash; View Logs Button &ndash;&gt;-->
-        <!--        <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"-->
-        <!--                [routerLink]="[]" [queryParams]="{'logs': 'gaImports/' + imp.id}" [queryParamsHandling]="'merge'">-->
-        <!--          <mat-icon fontSet="material-icons-outlined">description</mat-icon>-->
-        <!--        </button>-->
-
         <!-- Remove Button -->
         <button
+          mat-icon-button
           (click)="removeUsage(usage)"
           [matTooltip]="t('actions.remove')"
-          [matTooltipClass]="'explanation-tooltip'"
-          color="warn"
-          mat-icon-button>
-          <mat-icon fontSet="material-icons">delete</mat-icon>
+          [matTooltipClass]="'explanation-tooltip'">
+          <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
         </button>
       </td>
     </ng-container>

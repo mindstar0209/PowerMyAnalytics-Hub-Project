@@ -14,12 +14,10 @@ import {NotificationsComponent} from './components/nav/notifications/notificatio
 import {BannerComponent} from './components/banner/banner.component';
 import {StaticNavItemsComponent} from './components/nav/static-nav-items/static-nav-items.component';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
-import {ProgressComponent} from './components/progress/progress.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatSortModule} from '@angular/material/sort';
-import {GetStartedComponent} from './components/get-started/get-started.component';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {ServiceWorkerModule} from '@angular/service-worker';
 import {environment} from '../environments/environment';
@@ -37,9 +35,7 @@ import {MatListModule} from '@angular/material/list';
     NotificationsComponent,
     BannerComponent,
     LogsDialogComponent,
-    ProgressComponent,
-    GetStartedComponent,
-    NavSideComponent
+    NavSideComponent,
   ],
   imports: [
     AppRoutingModule,
@@ -57,12 +53,9 @@ import {MatListModule} from '@angular/material/list';
     ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
     ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
     MatSidenavModule,
-    MatListModule
+    MatListModule,
   ],
-  exports: [
-    AuthNavItemsComponent
-  ],
-  bootstrap: [AppComponent]
+  exports: [AuthNavItemsComponent],
+  bootstrap: [AppComponent],
 })
-export class AppModule {
-}
+export class AppModule {}

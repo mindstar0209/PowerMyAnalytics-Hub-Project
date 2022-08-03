@@ -5,13 +5,13 @@
     <div mat-dialog-content>
       <p id="explanation">{{ t('p') }}</p>
       <mat-form-field>
-        <input [placeholder]="t('form.placeholder')" formControlName="name" matInput>
+        <input [placeholder]="t('form.placeholder')" formControlName="name" matInput />
         <mat-error *ngIf="form.controls['name'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
       </mat-form-field>
     </div>
 
     <mat-dialog-actions align="end">
-      <button [disabled]="!this.form.valid" color="primary" mat-flat-button type="submit">
+      <button mat-flat-button [disabled]="!this.form.valid" class="button-standard" type="submit">
         {{ t('button.value') }}
       </button>
     </mat-dialog-actions>

@@ -1,16 +1,10 @@
-
 mat-form-field {
   width: 100%;
   font-size: 14px !important;
 }
 
 .form-error {
-  color: red;
   font-size: 12px;
-}
-
-::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
-  background-color: #d3742c !important;
 }
 
 .test-email {

@@ -7,16 +7,17 @@ import {BaseComponent} from '@shared/components/base/base.component';
 @Component({
   selector: 'app-page-title',
   templateUrl: './page-title.component.html',
-  styleUrls: ['./page-title.component.scss']
+  styleUrls: ['./page-title.component.scss'],
 })
 export class PageTitleComponent extends BaseComponent implements AfterViewInit, OnInit, OnDestroy {
   @HostBinding('style.background')
-
-  @Input() title: string;
+  @Input()
+  title: string;
   @Input() subtitle: string;
   @Input() info: string;
-  @Input() icon: string;
-  @Input() iconImage: string;
+  @Input() symbol: string; // Material symbol
+  @Input() icon: string; // Material icon
+  @Input() iconImage: string; // Image
 
   infoIsVisible = false;
 
@@ -27,11 +28,13 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
   }
 
   ngOnInit() {
-    this.translocoService.events$.pipe(
-      filter(e => e.type === 'translationLoadSuccess'),
-      tap(() => setTimeout(this.setTitle.bind(this), 0)), // Wait for one change detection and update the title
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.translocoService.events$
+      .pipe(
+        filter(e => e.type === 'translationLoadSuccess'),
+        tap(() => setTimeout(this.setTitle.bind(this), 0)), // Wait for one change detection and update the title
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   ngAfterViewInit() {

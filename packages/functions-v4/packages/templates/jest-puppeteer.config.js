@@ -2,7 +2,8 @@ const fs = require('fs');
 
 const puppeteerConfig = {
   launch: {
-    headless: process.env.CI === 'true',
+    // headless: process.env.CI === 'true',
+    headless: true,
     args: ['--lang=en-US,en'],
   },
 };

@@ -11,6 +11,9 @@ import {Connector} from '@pma-functions/connectors-base/src/connector/connector'
 import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {MailchimpLandingPagesReport} from './reports/landing_pages.report';
 import {MailchimpAccount} from '../../mailchimp.account';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseAuth} from '@firebase/auth-types';
+import {FirebaseDatabase} from '@firebase/database-types';
 
 export class MailchimpConnector extends Connector<MailchimpAccount> {
   type = 'mailchimp';
@@ -42,8 +45,8 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
     templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920',
   };
 
-  constructor() {
-    super();
+  constructor(database: FirebaseDatabase, firestore?: FirebaseFirestore, auth?: FirebaseAuth) {
+    super(database, firestore, auth);
     this.init();
   }
 }

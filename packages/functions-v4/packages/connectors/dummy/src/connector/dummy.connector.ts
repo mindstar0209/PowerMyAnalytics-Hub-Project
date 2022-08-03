@@ -8,6 +8,9 @@ import {ConnectorReporter} from '@pma-functions/connectors-base/src/connector/re
 import {DummyData} from '../data/data';
 import fetch from 'node-fetch';
 import {SchemaItem} from '@pma/shared/types/connector';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseAuth} from '@firebase/auth-types';
 
 export class DummyConnector extends Connector {
   type = 'dummy';
@@ -20,9 +23,8 @@ export class DummyConnector extends Connector {
   reports = [];
   dataStudioConfig = {appsScriptId: '', deploymentId: ''};
 
-  constructor() {
-    super();
-    this.init();
+  constructor(database: FirebaseDatabase, firestore?: FirebaseFirestore, auth?: FirebaseAuth) {
+    super(database, firestore, auth);
   }
 
   // Dummy account has nothing on it
@@ -38,7 +40,7 @@ export class DummyConnector extends Connector {
     const cId = connector.replace(/_/g, '-');
     const url = `https://us-central1-power-my-analytics.cloudfunctions.net/connectors-${cId}-schema`;
     const req = await fetch(url);
-    return req.json();
+    return req.json() as Promise<SchemaItem[]>;
   }
 
   async reportRequest(req: express.Request, res: express.Response) {

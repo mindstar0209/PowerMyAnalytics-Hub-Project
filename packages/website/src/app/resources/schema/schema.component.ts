@@ -90,39 +90,33 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   // Table
   isLoadingSchema = true;
   displayedColumns: string[];
-  displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'fieldType', 'description', 'type', 'tables', 'join'];
+  displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'description', 'fieldType', 'type', 'tables', 'join'];
   displayedColumnsStandardWithCompetitor: string[] = [
     'fieldSelect',
     'label',
-    'fieldType',
     'description',
+    'fieldType',
     'competitor',
     'type',
     'tables',
     'join',
   ];
   displayedColumnsEditing: string[] = [
-    'fieldSelect',
     'label',
-    'fieldType',
     'description',
+    'fieldType',
     'type',
-    'tables',
-    'join',
     'isAdvanced',
     'isHidden',
     'isPII',
     'faker',
   ];
   displayedColumnsEditingWithCompetitor: string[] = [
-    'fieldSelect',
     'label',
-    'fieldType',
     'description',
+    'fieldType',
     'competitor',
     'type',
-    'tables',
-    'join',
     'isAdvanced',
     'isHidden',
     'isPII',

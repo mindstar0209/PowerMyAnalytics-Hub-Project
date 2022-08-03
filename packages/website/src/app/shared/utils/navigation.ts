@@ -6,6 +6,7 @@ export interface NavItem {
   route: string;
   iconImage?: string;
   icon?: string;
+  symbol?: string;
   image: string;
   isAdmin?: boolean;
   isEnterprise?: boolean;
@@ -13,7 +14,8 @@ export interface NavItem {
 
 export interface NavItemGroup {
   groupTitleKey: string;
-  groupIcon: string;
+  groupIcon?: string;
+  groupIconImage?: string;
   groupRoute: string;
   groupRouteNav: string;
   groupRouteIsOrganization: boolean;
@@ -24,15 +26,17 @@ export interface NavItemGroup {
 export const menuGroups: NavItemGroup[] = [
   {
     groupTitleKey: 'overview',
-    groupIcon: 'dashboard',
+    // groupIcon: 'dashboard',
+    groupIconImage: 'icon_overview.png',
     groupRoute: 'overview',
     groupRouteNav: '',
     groupRouteIsOrganization: true,
-    groupItems: []
+    groupItems: [],
   },
   {
     groupTitleKey: 'reports',
-    groupIcon: 'analytics',
+    // groupIcon: 'analytics',
+    groupIconImage: 'icon_reports.png',
     groupRoute: 'integrations',
     groupRouteNav: 'reports',
     groupRouteIsOrganization: true,
@@ -41,44 +45,46 @@ export const menuGroups: NavItemGroup[] = [
         titleKey: 'reports.dataStudio',
         route: 'google-data-studio',
         iconImage: 'google-data-studio.png',
-        image: 'data-studio.svg',
-        textKey: 'reportsDataStudio'
+        image: 'header-data-studio.svg',
+        textKey: 'reportsDataStudio',
       },
       {
         titleKey: 'reports.googleSheets',
         route: 'google-sheets',
         iconImage: 'google-sheets.png',
-        image: 'google-sheets.png',
-        textKey: 'reportsGoogleSheets'
+        image: 'header-google-sheets.svg',
+        textKey: 'reportsGoogleSheets',
       },
       {
         titleKey: 'reports.excel',
         route: 'excel',
         iconImage: 'excel.png',
-        image: 'excel.png',
-        textKey: 'reportsExcel'
+        image: 'header-excel.svg',
+        textKey: 'reportsExcel',
       },
       {
         titleKey: 'reports.dataExplorer',
         route: 'explorer',
         iconImage: '',
         icon: 'explore',
-        image: 'tools-explorer.svg',
-        textKey: 'dataExplorer'
-      }
-    ]
+        image: 'header-data-explorer.svg',
+        textKey: 'dataExplorer',
+      },
+    ],
   },
   {
     groupTitleKey: 'sources',
-    groupIcon: 'layers',
+    // groupIcon: 'layers',
+    groupIconImage: 'icon_sources.png',
     groupRoute: 'sources',
     groupRouteNav: '',
     groupRouteIsOrganization: true,
-    groupItems: []
+    groupItems: [],
   },
   {
     groupTitleKey: 'exports',
-    groupIcon: 'exit_to_app',
+    // groupIcon: 'exit_to_app',
+    groupIconImage: 'icon_exports.png',
     groupRoute: 'integrations',
     groupRouteNav: 'exports',
     groupRouteIsOrganization: true,
@@ -87,46 +93,47 @@ export const menuGroups: NavItemGroup[] = [
         titleKey: 'exports.googleAnalytics',
         route: 'google-analytics',
         iconImage: 'google-analytics.png',
-        image: 'export-ga.svg',
-        textKey: 'googleAnalytics'
+        image: 'header-google-analytics.svg',
+        textKey: 'googleAnalytics',
       },
       {
         titleKey: 'exports.sql',
         route: 'sql',
-        iconImage: 'sql.png',
-        image: 'export-sql.svg',
+        symbol: 'database',
+        image: 'header-sql-warehouse.svg',
         textKey: 'sql',
-        isEnterprise: true
+        isEnterprise: true,
       },
       {
         titleKey: 'exports.bigQuery',
         route: 'exports',
         iconImage: 'bigquery.svg',
-        image: 'export-bigquery.svg',
+        image: 'header-big-query.svg',
         textKey: 'bigQuery',
-        isEnterprise: true
+        isEnterprise: true,
       },
       {
         titleKey: 'exports.ftp',
         route: 'exports',
         iconImage: 'ftp.png',
-        image: 'export-bigquery.svg',
+        image: 'header-ftp.svg',
         textKey: 'ftp',
-        isEnterprise: true
+        isEnterprise: true,
       },
       {
         titleKey: 'exports.api',
         route: 'api',
         icon: 'api',
-        image: 'export-api.svg',
+        image: 'header-api.svg',
         textKey: 'api',
-        isEnterprise: true
-      }
-    ]
+        isEnterprise: true,
+      },
+    ],
   },
   {
     groupTitleKey: 'tools',
     groupIcon: 'construction',
+    // groupIconImage: 'icon_tools.png',
     groupRoute: 'resources',
     groupRouteNav: 'tools',
     groupRouteIsOrganization: false,
@@ -135,28 +142,28 @@ export const menuGroups: NavItemGroup[] = [
         titleKey: 'tools.templates',
         route: 'templates',
         icon: 'analytics',
-        image: 'tools-templates.svg',
-        textKey: 'templates'
+        image: 'header-templates.svg',
+        textKey: 'templates',
       },
       {
         titleKey: 'tools.schemaExplorer',
         route: 'schema',
         icon: 'schema',
-        image: 'tools-schema.svg',
-        textKey: 'schema'
+        image: 'header-schema-explorer.svg',
+        textKey: 'schema',
       },
       {
         titleKey: 'tools.plans',
         route: 'plans',
         icon: 'credit_card',
         image: '',
-        textKey: ''
+        textKey: '',
       },
       {
         titleKey: 'tools.downtimeMonitor',
         route: 'status',
         icon: 'health_and_safety',
-        image: 'tools-downtime.svg',
+        image: 'header-downtime.svg',
         textKey: 'downtime',
         isAdmin: true,
       },
@@ -167,7 +174,7 @@ export const menuGroups: NavItemGroup[] = [
         image: '',
         textKey: '',
         isAdmin: true,
-      }
-    ]
-  }
+      },
+    ],
+  },
 ];

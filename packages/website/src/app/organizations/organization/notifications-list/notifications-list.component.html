@@ -4,23 +4,28 @@
   <div class="container-vertical">
     <ng-container *ngIf="notificationsState$ | async as notificationsState">
       <!-- Loading indicator -->
-      <mat-progress-bar *ngIf="!notificationsState.isInitialized" mode="indeterminate"></mat-progress-bar>
+      <mat-progress-bar
+        *ngIf="!notificationsState.isInitialized"
+        mode="indeterminate"
+        color="accent"></mat-progress-bar>
 
       <ng-container *ngIf="notificationsState.isInitialized">
         <!-- Header -->
         <div class="flex-row-between flex-row-align-center list-header">
           <div class="flex-row-start flex-row-align-center">
             <!-- Notifications count -->
-            <span class="list-title color-info">{{ t('count', {count: notificationsState.unreadCount}) }}</span>
+            <span class="list-title">{{ t('count', {count: notificationsState.unreadCount}) }}</span>
           </div>
 
           <div class="flex-row-start flex-row-align-center filter-input-font">
             <!-- Filter on type -->
             <mat-form-field appearance="outline" class="filter-input list-header-element">
               <mat-label>{{ t('filterType') }}</mat-label>
-              <mat-select [(ngModel)]="filterType" (selectionChange)="filterType = $event.value; getNotificationsByType()">
+              <mat-select
+                [(ngModel)]="filterType"
+                (selectionChange)="filterType = $event.value; getNotificationsByType()">
                 <mat-option *ngFor="let type of notificationGroups" [value]="type.id">
-                  {{type.label}}
+                  {{ type.label }}
                 </mat-option>
               </mat-select>
             </mat-form-field>
@@ -28,10 +33,15 @@
             <!-- Filter on search string -->
             <mat-form-field appearance="outline" class="filter-input list-header-element">
               <mat-label>{{ t('filterSearch') }}</mat-label>
-              <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()"/>
+              <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()" />
 
-              <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
-                      (click)="filterSearch = ''; updateDataSource()">
+              <button
+                mat-button
+                *ngIf="filterSearch"
+                matSuffix
+                mat-icon-button
+                aria-label="Clear"
+                (click)="filterSearch = ''; updateDataSource()">
                 <mat-icon fontSet="material-icons-outlined">close</mat-icon>
               </button>
               <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -40,90 +50,135 @@
             </mat-form-field>
 
             <!-- View all notifications -->
-            <button *ngIf="false" mat-flat-button class="button-standard button-large" (click)="viewAll()">
+            <button mat-flat-button *ngIf="false" class="button-standard button-large" (click)="viewAll()">
               <mat-icon class="button-icon">open_in_new</mat-icon>
-              {{ t('viewAll') }}</button>
+              {{ t('viewAll') }}
+            </button>
           </div>
         </div>
 
         <!-- Table -->
         <ng-container *ngIf="organization$ | async as organization">
-          <table [dataSource]="dataSource" mat-table matSort matSortActive="timestamp" matSortDirection="desc">
-            <!-- Notification content -->
-            <ng-container matColumnDef="content">
-              <th *matHeaderCellDef mat-header-cell>{{ t('columns.content') }}</th>
-              <td *matCellDef="let notification" mat-cell>
-                <div class="flex-row-start-nowrap flex-row-align-center">
-                  <!-- Icon -->
-                  <mat-icon *ngIf="notification.icon == 'success'" fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
-                  <mat-icon *ngIf="notification.icon == 'warning'" fontSet="material-icons-outlined" class="color-warn-yellow">warning</mat-icon>
-                  <mat-icon *ngIf="notification.icon == 'error'" fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
-                  <mat-icon *ngIf="notification.icon == 'membership'" fontSet="material-icons-outlined">groups</mat-icon>
-                  <mat-icon *ngIf="notification.icon == 'announcement'" fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
+          <div class="table-wrapper">
+            <table [dataSource]="dataSource" mat-table matSort matSortActive="timestamp" matSortDirection="desc">
+              <!-- Notification content -->
+              <ng-container matColumnDef="content">
+                <th *matHeaderCellDef mat-header-cell>{{ t('columns.content') }}</th>
+                <td *matCellDef="let notification" mat-cell>
+                  <div class="flex-row-start-nowrap flex-row-align-center">
+                    <!-- Icon -->
+                    <mat-icon
+                      *ngIf="notification.icon == 'success'"
+                      fontSet="material-icons-outlined"
+                      class="color-green"
+                      >check_circle</mat-icon
+                    >
+                    <mat-icon
+                      *ngIf="notification.icon == 'warning'"
+                      fontSet="material-icons-outlined"
+                      class="color-yellow"
+                      >warning</mat-icon
+                    >
+                    <mat-icon *ngIf="notification.icon == 'error'" fontSet="material-icons-outlined" class="color-warn"
+                      >warning</mat-icon
+                    >
+                    <mat-icon *ngIf="notification.icon == 'membership'" fontSet="material-icons-outlined"
+                      >groups</mat-icon
+                    >
+                    <mat-icon
+                      *ngIf="notification.icon == 'announcement'"
+                      fontSet="material-icons-outlined"
+                      class="color-accent"
+                      >lightbulb</mat-icon
+                    >
 
-                  <!-- Message -->
-                  <span class="message">{{ t(notification.type + '.contents', flatten(notification)) }}</span>
-                </div>
-              </td>
-            </ng-container>
+                    <!-- Message -->
+                    <span class="message">{{ t(notification.type + '.contents', flatten(notification)) }}</span>
+                  </div>
+                </td>
+              </ng-container>
 
-            <!-- Notification type -->
-            <ng-container matColumnDef="type">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.type') }}</th>
-              <td *matCellDef="let notification" mat-cell>
-                <div>{{ t(notification.type + '.title') }}</div>
-              </td>
-            </ng-container>
+              <!-- Notification type -->
+              <ng-container matColumnDef="type">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.type') }}</th>
+                <td *matCellDef="let notification" mat-cell>
+                  <div>{{ t(notification.type + '.title') }}</div>
+                </td>
+              </ng-container>
 
-            <!-- Notification timestamp -->
-            <ng-container matColumnDef="timestamp">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.timestamp') }}</th>
-              <td *matCellDef="let notification" mat-cell>
-                <div>{{ notification.createdAt | date }}</div>
-              </td>
-            </ng-container>
+              <!-- Notification timestamp -->
+              <ng-container matColumnDef="timestamp">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.timestamp') }}</th>
+                <td *matCellDef="let notification" mat-cell>
+                  <div>{{ notification.createdAt | date }}</div>
+                </td>
+              </ng-container>
 
-            <!-- Notification actions -->
-            <ng-container matColumnDef="actions">
-              <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
-              <td *matCellDef="let notification" mat-cell>
-                <div *ngIf="notification.actions">
+              <!-- Notification actions -->
+              <ng-container matColumnDef="actions">
+                <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
+                <td *matCellDef="let notification" mat-cell>
+                  <div *ngIf="notification.actions">
+                    <!-- Notification status, when action has happened (except for some types) -->
+                    <span
+                      *ngIf="
+                        notification.status &&
+                        notification.type !== 'generic' &&
+                        notification.type !== 'accountTokenExpired'
+                      ">
+                      {{ t('states.' + notification.type + '.' + notification.status) }}
+                    </span>
 
-                  <!-- Notification status, when action has happened (except for some types) -->
-                  <span *ngIf="notification.status && notification.type !== 'generic' && notification.type !== 'accountTokenExpired'">
-                    {{ t('states.' + notification.type + '.' + notification.status) }}
-                  </span>
+                    <!-- Notification status, when action has NOT happened (except for some types) -->
+                    <ng-container
+                      *ngIf="
+                        !notification.status ||
+                        notification.type == 'generic' ||
+                        notification.type == 'accountTokenExpired'
+                      ">
+                      <div class="flex-row-start-nowrap flex-row-align-center">
+                        <ng-container *ngFor="let action of notification.actions">
+                          <!-- Primary action button -->
+                          <button
+                            mat-flat-button
+                            (click)="dispatch(notification, action.value, action.actionCustom)"
+                            *ngIf="action.primary"
+                            class="button-standard button-action">
+                            <span *ngIf="action.actionCustom && action.actionCustom.label">{{
+                              action.actionCustom.label
+                            }}</span>
+                            <span *ngIf="!action.actionCustom">{{ t('actions.' + action.value) }}</span>
+                          </button>
 
-                  <!-- Notification status, when action has NOT happened (except for some types) -->
-                  <ng-container *ngIf="!notification.status || notification.type == 'generic' || notification.type == 'accountTokenExpired'">
-                    <div class="flex-row-start-nowrap flex-row-align-center">
-                      <ng-container *ngFor="let action of notification.actions">
+                          <!-- Secondary action button -->
+                          <button
+                            mat-stroked-button
+                            (click)="dispatch(notification, action.value, action.actionCustom)"
+                            *ngIf="!action.primary"
+                            class="button-action">
+                            <span *ngIf="action.actionCustom && action.actionCustom.label">{{
+                              action.actionCustom.label
+                            }}</span>
+                            <span *ngIf="!action.actionCustom">{{ t('actions.' + action.value) }}</span>
+                          </button>
+                        </ng-container>
+                      </div>
+                    </ng-container>
+                  </div>
+                </td>
+              </ng-container>
 
-                        <!-- Primary action button -->
-                        <button (click)="dispatch(notification, action.value, action.actionCustom)" *ngIf="action.primary" class="button-standard button-action" mat-flat-button>
-                          <span *ngIf="action.actionCustom && action.actionCustom.label">{{ action.actionCustom.label }}</span>
-                          <span *ngIf="!action.actionCustom">{{ t('actions.' + action.value) }}</span>
-                        </button>
-
-                        <!-- Secondary action button -->
-                        <button (click)="dispatch(notification, action.value, action.actionCustom)" *ngIf="!action.primary" class="button-standard-stroked button-action" mat-stroked-button>
-                          <span *ngIf="action.actionCustom && action.actionCustom.label">{{ action.actionCustom.label }}</span>
-                          <span *ngIf="!action.actionCustom">{{ t('actions.' + action.value) }}</span>
-                        </button>
-                      </ng-container>
-                    </div>
-                  </ng-container>
-                </div>
-              </td>
-            </ng-container>
-
-            <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" mat-row [class.has-not-read]="!row.hasRead"></tr>
-          </table>
+              <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
+              <tr
+                *matRowDef="let row; columns: displayedColumns"
+                mat-row
+                [class.highlight-background]="!row.hasRead"></tr>
+            </table>
+          </div>
         </ng-container>
 
         <!-- No notifications -->
-        <div *ngIf="dataSource && dataSource.data && dataSource.data.length == 0" class="list-empty color-nav">
+        <div *ngIf="dataSource && dataSource.data && dataSource.data.length == 0" class="list-empty">
           {{ t('noNotificationsFound') }}
         </div>
 

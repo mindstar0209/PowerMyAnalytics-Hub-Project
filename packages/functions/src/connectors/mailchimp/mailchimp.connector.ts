@@ -57,13 +57,16 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     campaigns: ['send_time', ['campaign_id']],
     lists: [this.dateColumn, ['list_id']],
     unsubscribes: [this.dateColumn, [this.dateColumn]],
-    automations: ['start_time', ['automation_id']],
-    automation_emails: ['start_time', ['email_id']],
     landing_pages: [this.dateColumn, ['landing_page_id']],
   };
 
   tasksIncludeQuery = false;
-  dateRangeInvariant = new Set<MailChimpType>(['campaigns_dimensions', 'list_growth']);
+  dateRangeInvariant = new Set<MailChimpType>([
+    'campaigns_dimensions',
+    'list_growth',
+    'automations',
+    'automation_emails',
+  ]);
 
   tablesJoin = {
     campaigns: {

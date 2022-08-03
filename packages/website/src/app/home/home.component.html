@@ -1,58 +1,56 @@
 <ng-container *transloco="let t; read: 'app.home'">
   <div class="container-vertical">
-    <div class="home-login flex-row-between flex-row-align-end">
-      <div class="home-left">
-        <img class="home-section-lg home-logo" src="assets/images/logo-orange-black-lg.png"/>
+    <div class="home-login">
+      <div class="home-section">
+        <img class="home-logo" src="assets/images/logo-horizontal-cb.png" />
+      </div>
 
-        <div class="home-message color-blue-nav" [class.home-section-md]="texts['messageTextAdditional'] == ''">
-          {{ t('message', {message: texts['message']}) }}
-        </div>
+      <div class="home-section home-message font-bold" [class.home-section-md]="texts['messageTextAdditional'] == ''">
+        {{ t('message', {message: texts['message']}) }}
+      </div>
 
-        <div *ngIf="texts['messageTextAdditional'] != ''" class="home-message-additional home-section-md color-info">
-          {{ t('message', {message: texts['messageAdditional']}) }}
-        </div>
+      <div
+        *ngIf="texts['messageTextAdditional'] != ''"
+        class="home-section home-message-additional home-section-md text-secondary">
+        {{ t('message', {message: texts['messageAdditional']}) }}
+      </div>
 
-        <div class="home-section-lg">
-          <div class="flex-row-start-nowrap flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
-            <span class="home-bullet color-info">{{ t('bullet1') }}</span>
+      <div class="home-section home-section-lg">
+        <div>
+          <div class="flex-row-start-nowrap flex-row-align-start">
+            <mat-icon fontSet="material-icons" class="color-green">check_circle</mat-icon>
+            <span class="home-bullet">{{ t('bullet1') }}</span>
           </div>
-          <div class="flex-row-start-nowrap flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
-            <span class="home-bullet color-info">{{ t('bullet2') }}</span>
+          <div class="flex-row-start-nowrap flex-row-align-start">
+            <mat-icon fontSet="material-icons" class="color-green">check_circle</mat-icon>
+            <span class="home-bullet">{{ t('bullet2') }}</span>
           </div>
-          <div class="flex-row-start-nowrap flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
-            <span class="home-bullet color-info">{{ t('bullet3') }}</span>
-          </div>
-        </div>
-
-        <div class="centered">
-          <div class="home-section">
-            <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
-          </div>
-
-          <div class="home-section-lg policy color-info">
-            <div>
-              {{ t('accept') }}
-            </div>
-            <div>
-              <a class="policy-link" href="https://www.powermyanalytics.com/privacy" target="_blank">{{ t('privacy') }}</a> and
-              <a class="policy-link" href="https://www.powermyanalytics.com/terms" target="_blank">{{ t('terms') }}</a>
-            </div>
-          </div>
-
-          <div class="color-info">
-            {{ t('rating') }}
-          </div>
-          <div>
-            <img src="assets/images/rating-stars.png"/>
+          <div class="flex-row-start-nowrap flex-row-align-start">
+            <mat-icon fontSet="material-icons" class="color-green">check_circle</mat-icon>
+            <span class="home-bullet">{{ t('bullet3') }}</span>
           </div>
         </div>
       </div>
 
-      <div class="home-right">
-        <img src="assets/images/super-girl.png" width="300">
+      <div class="home-section home-section-sm">
+        <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
+      </div>
+
+      <div class="home-section home-fineprint home-policy-accept">
+        {{ t('accept') }}
+      </div>
+      <div class="home-section home-fineprint home-section-sm">
+        <a href="https://www.powermyanalytics.com/privacy" target="_blank">{{ t('privacy') }}</a>
+        &nbsp;and&nbsp;
+        <a href="https://www.powermyanalytics.com/terms" target="_blank">{{ t('terms') }}</a>
+      </div>
+
+      <div class="home-section home-section-sm">
+        <hr />
+      </div>
+
+      <div class="home-section home-fineprint">
+        <img src="assets/images/login-rating.svg" />
       </div>
     </div>
   </div>

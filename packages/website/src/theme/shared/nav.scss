@@ -1,7 +1,8 @@
-@import "variables";
+@import 'variables';
 
 /* Prevent resizing toolbar to height of 56px on very small screen widths */
-::ng-deep .mat-toolbar-row, .mat-toolbar-single-row {
+::ng-deep .mat-toolbar-row,
+.mat-toolbar-single-row {
   height: 64px !important;
 }
 
@@ -10,29 +11,29 @@
 .nav-item-routed {
   padding: 6px 0 6px 0;
   cursor: pointer;
-
-  &:hover {
-    background-color: $color-orange-light;
-  }
 }
 
 .nav-item-group-routed {
   padding: 10px 0 10px 0;
   cursor: pointer;
-
-  &:hover {
-    background-color: $color-orange-light;
-  }
 }
 
-/* Nav icons and images */
+/* Nav group icons and images */
 
 .nav-icon-group {
-  font-size: 32px;
+  font-size: 24px;
   width: initial !important;
   height: initial !important;
   margin-right: 16px;
 }
+
+.nav-icon-image-group {
+  width: 20px !important;
+  height: 20px !important;
+  margin-right: 16px;
+}
+
+/* Nav icons and images */
 
 .nav-icon {
   font-size: 24px;

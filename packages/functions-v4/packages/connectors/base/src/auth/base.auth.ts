@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {OAuth2} from 'oauth';
-import {functions} from '@pma-functions/core/src/firebase';
+import * as functions from 'firebase-functions';
 import {CodedError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {wait} from '@pma/shared/utils/wait/wait';
@@ -12,7 +12,8 @@ import {Analytics} from '@pma-functions/shared/src/ga/ga';
 import express from 'express';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {OrganizationDocument} from '@pma/shared/types/organization';
-import {DocumentReference, DocumentSnapshot} from '@firebase/firestore-types';
+import {DocumentReference, DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseAuth} from '@firebase/auth-types';
 import * as httpErrors from 'http-errors';
 
 const md5 = require('js-md5');
@@ -45,7 +46,12 @@ export abstract class Auth<
 
   protected readonly oAuthScope: string | string[] | null = this.config.authScope || null;
 
-  protected constructor(public type: string, public config: R) {}
+  protected constructor(
+    public type: string,
+    public config: R,
+    protected firestore?: FirebaseFirestore,
+    protected auth?: FirebaseAuth
+  ) {}
 
   private static formatExpiresAt(token: oauth2.Token) {
     if (token.expires_at) {

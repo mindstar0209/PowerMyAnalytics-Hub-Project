@@ -1,22 +1,20 @@
 import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
-import {admin} from '@pma-functions/core/src/firebase';
 import {v4 as uuid} from 'uuid';
 import {TemplateTester} from './testers/base.tester';
 import {DataStudioTemplateTester} from './testers/data-studio.tester';
 import {Template} from '@pma/shared/types/template/template.interface';
 import {GoogleSheetsTemplateTester} from './testers/google-sheets.tester';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {FirebaseStorage} from '@firebase/storage-types';
-// import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
+import {Storage} from '@google-cloud/storage';
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
 
-  static testers: TemplateTester[] = [new DataStudioTemplateTester(), new GoogleSheetsTemplateTester()];
+  testers: TemplateTester[] = [new DataStudioTemplateTester(this.bucket), new GoogleSheetsTemplateTester(this.bucket)];
 
-  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: FirebaseStorage | any) {
+  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('templates', rtdb, firestore, storage);
   }
 
@@ -25,7 +23,7 @@ export class TemplatesScheduler extends Scheduler {
       throw new Error('Missing template snapshot');
     }
 
-    const tester = TemplatesScheduler.testers.find(t => t.types.includes(task.type));
+    const tester = this.testers.find(t => t.types.includes(task.type));
     if (!tester) {
       throw new Error(`Missing tester for type '${task.type}'`);
     }
@@ -71,7 +69,7 @@ export class TemplatesScheduler extends Scheduler {
   }
 
   getTemplatesCollection() {
-    return admin.firestore().collection('templates');
+    return this.firestore.collection('templates');
   }
 
   async periodicJobs(): Promise<Job[]> {

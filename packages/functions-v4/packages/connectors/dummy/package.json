@@ -2,7 +2,7 @@
   "name": "@pma-functions/connectors-dummy",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest",
+    "test": "jest --collect-coverage --silent",
     "build": "tsc --build tsconfig.json"
   },
   "main": "src/index.ts",
@@ -11,7 +11,7 @@
     "@pma-functions/shared": "file:../../shared",
     "@pma/shared": "file:../../../../shared",
     "faker": "5.5.3",
-    "node-fetch": "^2.6.7"
+    "node-fetch": "2.6.7"
   },
   "devDependencies": {
     "@types/jest": "^28.1.1",

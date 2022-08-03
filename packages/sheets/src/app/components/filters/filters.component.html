@@ -4,22 +4,32 @@
   <mat-form-field class="fiilter-include">
     <mat-label>Method</mat-label>
     <mat-select [(ngModel)]="behaviorIncludeExclude" (selectionChange)="setIncludeExclude($event.value)">
-      <mat-option *ngFor="let filterInclude of filtersInclude" [value]="filterInclude.value">{{filterInclude.name}}</mat-option>
+      <mat-option *ngFor="let filterInclude of filtersInclude" [value]="filterInclude.value">{{
+        filterInclude.name
+      }}</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-icon class="color-gray help-icon"
-            matTooltip="Choose whether to include or exclude data that matches the filter conditions." matTooltipPosition="right">help
+  <mat-icon
+    class="color-gray help-icon"
+    matTooltip="Choose whether to include or exclude data that matches the filter conditions."
+    matTooltipPosition="right"
+    >help
   </mat-icon>
 
   <div class="layout_spacer"></div>
   <mat-form-field class="fiilter-andor">
     <mat-label>And / Or</mat-label>
     <mat-select [(ngModel)]="behaviorAndOr" (selectionChange)="setAndOr($event.value)">
-      <mat-option *ngFor="let filterAndOr of filtersAndOr" [value]="filterAndOr.value">{{filterAndOr.name}}</mat-option>
+      <mat-option *ngFor="let filterAndOr of filtersAndOr" [value]="filterAndOr.value">{{
+        filterAndOr.name
+      }}</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-icon class="color-gray help-icon"
-            matTooltip="Choose whether all filter conditions must be met (AND), or whether any condition must be met (OR)." matTooltipPosition="right">help
+  <mat-icon
+    class="color-gray help-icon"
+    matTooltip="Choose whether all filter conditions must be met (AND), or whether any condition must be met (OR)."
+    matTooltipPosition="right"
+    >help
   </mat-icon>
 </div>
 
@@ -28,9 +38,14 @@
 <div *ngIf="!isEditing" class="layout_flex_row layout_flex_align_items_center">
   <span class="font-bold">Filter conditions:</span>
 
-  <button *ngIf="!isEditing" mat-raised-button color="secondary" class="height-40"
-          matTooltip="Add filter condition" matTooltipPosition="left" (click)="addFilter()">
-    <mat-icon class="color-blue">add</mat-icon>
+  <button
+    mat-raised-button
+    *ngIf="!isEditing"
+    class="height-40"
+    matTooltip="Add filter condition"
+    matTooltipPosition="left"
+    (click)="addFilter()">
+    <mat-icon class="color-accent">add</mat-icon>
   </button>
 </div>
 
@@ -41,18 +56,19 @@
   <mat-list-item *ngFor="let filter of conditions; index as i">
     <div class="layout_flex_row layout_width_100">
       <div class="layout_flex_row_start">
-        <span class="font-14 color-blue" matTooltip="Filter on {{ getFilterFieldName(filter.field.name) }}" matTooltipPosition="left">{{ filter.name }}</span>
+        <span
+          class="font-14 color-accent"
+          matTooltip="Filter on {{ getFilterFieldName(filter.field.name) }}"
+          matTooltipPosition="left"
+          >{{ filter.name }}</span
+        >
         <div class="layout_spacer_small"></div>
       </div>
       <div class="layout_flex_row_end">
         <mat-icon [matMenuTriggerFor]="menuFilter" class="cursor-pointer">more_vert</mat-icon>
         <mat-menu #menuFilter="matMenu">
-          <button mat-menu-item (click)="editFilter(filter, i)">
-            <mat-icon>edit</mat-icon>&nbsp;Edit
-          </button>
-          <button mat-menu-item (click)="deleteFilter(i)">
-            <mat-icon>delete</mat-icon>&nbsp;Delete
-          </button>
+          <button mat-menu-item (click)="editFilter(filter, i)"><mat-icon>edit</mat-icon>&nbsp;Edit</button>
+          <button mat-menu-item (click)="deleteFilter(i)"><mat-icon>delete</mat-icon>&nbsp;Delete</button>
         </mat-menu>
       </div>
     </div>
@@ -61,44 +77,55 @@
 
 <!-- Filter definition -->
 
-<br *ngIf="isEditing"/>
+<br *ngIf="isEditing" />
 <div *ngIf="isEditing" class="filter-edit-panel">
   <form id="formFilter" [formGroup]="form" (ngSubmit)="saveFilter()" (keydown.enter)="$event.preventDefault()">
     <!-- Condition description -->
     <mat-form-field>
       <mat-label>Description</mat-label>
-      <input matInput formControlName="filterName">
+      <input matInput formControlName="filterName" />
     </mat-form-field>
 
     <!-- Condition field -->
     <mat-form-field>
       <mat-chip-list #chipList aria-label="Field Selection">
-        <mat-chip class="select-font-xs"
-                  *ngFor="let field of filtersFieldSelected"
-                  [removable]="true"
-                  (removed)="removeFieldSelected(field)" selected
-                  [style.color]="'white'"
-                  [style.background-color]="field.type === 'NUMBER' || field.type === 'CURRENCY' || field.type === 'PERCENT' ? '#d3742c90' : '#008ccb90'"
-                  matTooltip="{{field.label}} &#13;&#13; {{field.description}}">
-
-          {{field.label}}
+        <mat-chip
+          class="select-font-xs"
+          *ngFor="let field of filtersFieldSelected"
+          [removable]="true"
+          (removed)="removeFieldSelected(field)"
+          selected
+          [style.color]="'white'"
+          [style.background-color]="
+            field.type === 'NUMBER' || field.type === 'CURRENCY' || field.type === 'PERCENT' ? '#fc8558' : '#4d94ff'
+          "
+          matTooltip="{{ field.label }} &#13;&#13; {{ field.description }}">
+          {{ field.label }}
           <mat-icon matChipRemove>cancel</mat-icon>
         </mat-chip>
 
-        <input matInput #input placeholder="Select field" formControlName="fieldInput" style="width: 60px"
-               [matAutocomplete]="auto"
-               [matChipInputFor]="chipList"/>
+        <input
+          matInput
+          #input
+          placeholder="Select field"
+          formControlName="fieldInput"
+          style="width: 60px"
+          [matAutocomplete]="auto"
+          [matChipInputFor]="chipList" />
       </mat-chip-list>
 
       <mat-autocomplete #auto="matAutocomplete" (optionSelected)="addField($event)">
-        <mat-option class="select-font-sm"
-                    *ngFor="let fieldOption of getFieldsMatchingSearch()"
-                    matTooltip="{{fieldOption.label}} &#13;&#13; {{fieldOption.description}}"
-                    [value]="fieldOption.name">{{fieldOption.label}}</mat-option>
+        <mat-option
+          class="select-font-sm"
+          *ngFor="let fieldOption of getFieldsMatchingSearch()"
+          matTooltip="{{ fieldOption.label }} &#13;&#13; {{ fieldOption.description }}"
+          [value]="fieldOption.name"
+          >{{ fieldOption.label }}</mat-option
+        >
       </mat-autocomplete>
 
-      <div *ngIf="form.errors?.errorFieldMissing && (form.touched || form.dirty)" class="filter-error">
-        {{form.errors?.errorFieldMissing }}
+      <div *ngIf="form.errors?.errorFieldMissing && (form.touched || form.dirty)" class="filter-error color-warn">
+        {{ form.errors?.errorFieldMissing }}
       </div>
     </mat-form-field>
 
@@ -106,49 +133,64 @@
     <mat-form-field>
       <mat-label>Comparison Operator</mat-label>
       <mat-select (selectionChange)="setOperator($event.value)" formControlName="filterComparisonOperator">
-        <mat-option *ngFor="let filterOperator of filtersOperator" [value]="filterOperator.value">{{filterOperator.name}}</mat-option>
+        <mat-option *ngFor="let filterOperator of filtersOperator" [value]="filterOperator.value">{{
+          filterOperator.name
+        }}</mat-option>
       </mat-select>
     </mat-form-field>
 
     <!-- Condition comparison value is string or number -->
     <mat-form-field *ngIf="conditionEditing.field.type !== 'YEAR_MONTH_DAY'">
       <mat-label>Comparison Value</mat-label>
-      <input matInput formControlName="filterComparisonValue">
+      <input matInput formControlName="filterComparisonValue" />
 
-      <div *ngIf="form.errors?.errorFieldNotNumeric && (form.touched || form.dirty)" class="filter-error">
-        {{form.errors?.errorFieldNotNumeric }}
+      <div *ngIf="form.errors?.errorFieldNotNumeric && (form.touched || form.dirty)" class="filter-error color-warn">
+        {{ form.errors?.errorFieldNotNumeric }}
       </div>
     </mat-form-field>
 
     <!-- Condition comparison value is a date -->
     <mat-form-field *ngIf="conditionEditing.field.type === 'YEAR_MONTH_DAY'">
       <mat-label>Comparison Date</mat-label>
-      <input matInput formControlName="filterComparisonValueDate" [matDatepicker]="datePicker"/>
+      <input matInput formControlName="filterComparisonValueDate" [matDatepicker]="datePicker" />
       <mat-datepicker-toggle matSuffix [for]="datePicker" [disabled]="false"></mat-datepicker-toggle>
       <mat-datepicker #datePicker disabled="false"></mat-datepicker>
 
-      <div *ngIf="form.errors?.errorFieldNotDate && (form.touched || form.dirty)" class="filter-error">
-        {{form.errors?.errorFieldNotDate }}
+      <div *ngIf="form.errors?.errorFieldNotDate && (form.touched || form.dirty)" class="filter-error color-warn">
+        {{ form.errors?.errorFieldNotDate }}
       </div>
     </mat-form-field>
   </form>
 
-  <br/>
+  <br />
   <div class="layout_flex_row">
-    <button mat-raised-button type="submit" form="formFilter" [disabled]="!form.valid" class="width-90 button-orange">Save</button>
-    <button mat-raised-button (click)="cancelFilter()" class="width-90 button-blue">Cancel</button>
+    <button mat-raised-button type="submit" form="formFilter" [disabled]="!form.valid" class="width-90 button-standard">
+      Save
+    </button>
+    <button mat-raised-button (click)="cancelFilter()" class="width-90 button-warn">Cancel</button>
   </div>
 </div>
 
 <!-- Filters set -->
 
-<br/>
+<br />
 <div class="layout_flex_row_start">
-  <button mat-raised-button *ngIf="!template || template.action === 'none'" (click)="setFilters()" [disabled]="!isValid()" class="width-160">
+  <button
+    mat-raised-button
+    *ngIf="!template || template.action === 'none'"
+    (click)="setFilters()"
+    [disabled]="!isValid()"
+    class="width-160 button-standard-outline">
     Set Conditions
   </button>
 
   <!-- When editing a template report this is the last step -->
-  <button mat-raised-button *ngIf="template && template.action === 'edit'" (click)="setFilters()" [disabled]="!isValid()" class="width-200">Set Conditions and Finish
+  <button
+    mat-raised-button
+    *ngIf="template && template.action === 'edit'"
+    (click)="setFilters()"
+    [disabled]="!isValid()"
+    class="width-200 button-standard-outline">
+    Set Conditions and Finish
   </button>
 </div>

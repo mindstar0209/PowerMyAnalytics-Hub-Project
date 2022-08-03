@@ -6,14 +6,14 @@
     <!-- Organization lookup -->
     <div class="flex-row-between flex-row-align-center list-header">
       <div class="flex-row-start flex-row-align-center">
-        <span class="list-title color-info">{{ t('titleLookup') }}</span>
+        <span class="list-title">{{ t('titleLookup') }}</span>
       </div>
 
       <div class="flex-row-start flex-row-align-center filter-input-font">
         <!-- Search field -->
         <mat-form-field appearance="outline" class="filter-input list-header-element" *ngIf="isEntitiesLoaded">
           <mat-label>{{ t('search') }}</mat-label>
-          <input [(ngModel)]="search" matInput (keyup)="lookup()"/>
+          <input [(ngModel)]="search" matInput (keyup)="lookup()" />
 
           <button mat-icon-button matSuffix aria-label="Clear" *ngIf="search != ''" (click)="search = ''; lookup()">
             <mat-icon fontSet="material-icons-outlined">close</mat-icon>
@@ -22,18 +22,22 @@
 
         <!-- Fetch ogranizations list -->
         <mat-checkbox [(ngModel)]="isEntitiesExtendedList">{{ t('fetchExtended') }}</mat-checkbox>
-        <button mat-flat-button class="button-standard" (click)="fetchOrganizationsLookup()" [disabled]="isEntitiesLoading">
+        <button
+          mat-flat-button
+          class="button-standard"
+          (click)="fetchOrganizationsLookup()"
+          [disabled]="isEntitiesLoading">
           {{ t('fetchOrganizationsLookup') }}
         </button>
       </div>
     </div>
 
     <!-- Loading lookup data -->
-    <br/>
-    <mat-progress-bar *ngIf="isEntitiesLoading" mode="indeterminate"></mat-progress-bar>
+    <br />
+    <mat-progress-bar *ngIf="isEntitiesLoading" mode="indeterminate" color="accent"></mat-progress-bar>
 
     <!-- Organizations in lookup -->
-    <div *ngIf="isEntitiesLoaded && search == ''" class="lookup-results color-blue-nav">
+    <div *ngIf="isEntitiesLoaded && search == ''" class="lookup-results">
       {{ entities.length }} {{ t('lookupCount') }}
     </div>
 

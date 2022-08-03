@@ -1,23 +1,17 @@
-@import "variables";
+@import 'variables';
 
-#users-title, #datasources-title {
+#users-title,
+#datasources-title {
   width: 250px;
 }
 
 .addons-message {
-  background-color: #fff6ed;
   margin-left: -17px;
   margin-right: -17px;
-  height: 48px
+  height: 48px;
 }
 
 /* Connector breakdown */
-
-th.mat-header-cell {
-  color: rgb(0, 0, 0, .5);
-  font-size: 14px;
-  font-weight: 500;
-}
 
 td.mat-footer-cell {
   border-bottom-width: 0px;
@@ -25,7 +19,7 @@ td.mat-footer-cell {
 
 .limit-exceeded {
   font-weight: bold;
-  color: mat-color($app-primary, 500);
+  color: $color-primary;
 }
 
 .limit-exceeded-note {
@@ -59,8 +53,6 @@ app-picture {
   height: 32px;
   overflow: hidden;
   margin-left: -8px;
-  background-color: white;
-  border: 3px solid white;
 }
 
 .user-logo {
@@ -72,14 +64,11 @@ app-picture {
 /* Cost breakdown */
 
 #table-cost-breakdown {
-  background-color: white;
-
   tr.mat-row {
     height: 42px;
   }
 
   td.mat-cell {
-    color: rgb(0, 0, 0, .5);
     font-size: 14px;
     text-align: left;
   }
@@ -99,7 +88,7 @@ app-picture {
 .td-totals {
   border-top-style: double !important;
   border-top-width: unset !important;
-  border-color: rgb(0, 0, 0, .1);
+  border-color: rgb(0, 0, 0, 0.1);
 }
 
 .plan-title {
@@ -113,11 +102,11 @@ app-picture {
 #totals-section {
   width: 200px;
   font-size: 16px;
-  color: rgb(0, 0, 0, .5) !important;
 }
 
 #totals-grand {
   font-size: 18px;
+  white-space: nowrap;
 }
 
 .total-line-item {

@@ -9,9 +9,10 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output}
 export class NavComponent {
   @Input() isSidenavOpen: boolean;
   @Input() isLoginRoute: boolean;
+  @Input() isDarkMode: boolean;
+  @Input() screenSize: string;
   @Output() toggleSidenav = new EventEmitter<void>();
+  @Output() toggleTheme = new EventEmitter<void>();
 
-  constructor() {
-  }
-
+  constructor() {}
 }

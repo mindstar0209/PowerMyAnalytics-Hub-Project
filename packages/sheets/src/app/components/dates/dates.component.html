@@ -1,76 +1,85 @@
-
 <!-- Pre-defined date ranges -->
 <mat-form-field>
   <mat-label>Choose date range</mat-label>
   <mat-select #selectDefaults [(ngModel)]="predefinedRange" (selectionChange)="selectRange($event.value)">
-    <mat-option *ngFor="let range of datesService.ranges" [value]="range">{{range.title}}</mat-option>
+    <mat-option *ngFor="let range of datesService.ranges" [value]="range">{{ range.title }}</mat-option>
   </mat-select>
 </mat-form-field>
 
 <!-- Options for "Last X periods" -->
-<br *ngIf="islastXPeriods"/>
+<br *ngIf="islastXPeriods" />
 <div *ngIf="islastXPeriods" class="layout_flex_row_start layout_flex_align_items_center">
   <span>Last {{ lastXPeriodsName }}:</span>
   <div class="layout_spacer_small"></div>
-  <input matInput [(ngModel)]="lastXPeriods" class="last-days-input">
+  <input matInput [(ngModel)]="lastXPeriods" class="last-days-input" />
 
   <div class="layout_spacer_small"></div>
-  <button mat-raised-button (click)="updateRange()" [disabled]="!isValidXPeriods()" class="width-60 last-days-button">Set</button>
+  <button mat-raised-button (click)="updateRange()" [disabled]="!isValidXPeriods()" class="width-60 last-days-button">
+    Set
+  </button>
 </div>
 
 <!-- Options for "X periods ago" -->
-<br *ngIf="isXPeriodsAgo"/>
+<br *ngIf="isXPeriodsAgo" />
 <div *ngIf="isXPeriodsAgo" class="layout_flex_row_start layout_flex_align_items_center">
   <span>{{ xPeriodsAgoName | titlecase }} ago:</span>
   <div class="layout_spacer_small"></div>
-  <input matInput [(ngModel)]="xPeriodsAgo" class="last-days-input">
+  <input matInput [(ngModel)]="xPeriodsAgo" class="last-days-input" />
 
   <div class="layout_spacer_small"></div>
-  <button mat-raised-button (click)="updateRange()" [disabled]="!isValidXPeriods()" class="width-60 last-days-button">Set</button>
+  <button mat-raised-button (click)="updateRange()" [disabled]="!isValidXPeriods()" class="width-60 last-days-button">
+    Set
+  </button>
 </div>
 
 <!-- Validation for options "Last X periods" and "X periods ago" -->
-<div *ngIf="isRangeXDays() && !isValidXPeriods()" class="last-days-error">
+<div *ngIf="isRangeXDays() && !isValidXPeriods()" class="last-days-error color-warn">
   Days must be between 1 and 730
 </div>
-<div *ngIf="isRangeXWeeks() && !isValidXPeriods()" class="last-days-error">
+<div *ngIf="isRangeXWeeks() && !isValidXPeriods()" class="last-days-error color-warn">
   Weeks must be between 1 and 104
 </div>
-<div *ngIf="isRangeXMonths() && !isValidXPeriods()" class="last-days-error">
+<div *ngIf="isRangeXMonths() && !isValidXPeriods()" class="last-days-error color-warn">
   Months must be between 1 and 24
 </div>
 
 <!-- Option to include today's date -->
-<br *ngIf="isIncludeTodayVisible"/>
+<br *ngIf="isIncludeTodayVisible" />
 <div *ngIf="isIncludeTodayVisible">
-  <mat-checkbox
-    [checked]="isIncludeToday"
-    (change)="setIsIncludeToday($event.checked)">
-    Include Today
-  </mat-checkbox>
+  <mat-checkbox [checked]="isIncludeToday" (change)="setIsIncludeToday($event.checked)"> Include Today </mat-checkbox>
 </div>
 
 <!-- Date picker controls -->
-<br/>
+<br />
 <mat-form-field>
-  <input matInput [matDatepicker]="startDatePicker" [(ngModel)]="startDate" placeholder="Start date" disabled/>
+  <input matInput [matDatepicker]="startDatePicker" [(ngModel)]="startDate" placeholder="Start date" disabled />
   <mat-datepicker-toggle matSuffix [for]="startDatePicker" [disabled]="startDisabled"></mat-datepicker-toggle>
   <mat-datepicker #startDatePicker disabled="false"></mat-datepicker>
 </mat-form-field>
 
-<br/>
+<br />
 <mat-form-field>
-  <input matInput [matDatepicker]="endDatePicker" [(ngModel)]="endDate" placeholder="End date" disabled/>
+  <input matInput [matDatepicker]="endDatePicker" [(ngModel)]="endDate" placeholder="End date" disabled />
   <mat-datepicker-toggle matSuffix [for]="endDatePicker" [disabled]="endDisabled"></mat-datepicker-toggle>
   <mat-datepicker #endDatePicker disabled="false"></mat-datepicker>
 </mat-form-field>
 
-<br/>
-<button mat-raised-button *ngIf="!template || (template.action === 'none' || template.action === 'edit')"
-        (click)="setDateRange()" [disabled]="!isValid()" class="width-90">Set Range
+<br />
+<button
+  mat-raised-button
+  *ngIf="!template || template.action === 'none' || template.action === 'edit'"
+  (click)="setDateRange()"
+  [disabled]="!isValid()"
+  class="width-90 button-standard-outline">
+  Set Range
 </button>
 
 <!-- When creating a template this is the last step -->
-<button mat-raised-button *ngIf="template && (template.action === 'create' || template.action === 'add')"
-        (click)="setDateRange()" [disabled]="!isValid()" class="width-160">Set Range and Finish
+<button
+  mat-raised-button
+  *ngIf="template && (template.action === 'create' || template.action === 'add')"
+  (click)="setDateRange()"
+  [disabled]="!isValid()"
+  class="width-160 button-standard-outline">
+  Set Range and Finish
 </button>

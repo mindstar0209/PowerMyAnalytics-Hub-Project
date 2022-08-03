@@ -1,23 +1,10 @@
-@import "variables";
+@import 'variables';
 
 .integration-message-container {
   margin: 0px 32px 24px 32px;
   padding: 16px;
-  background-color: white;
 }
 
 .integration-message {
   font-size: 16px;
-}
-
-::ng-deep .mat-slide-toggle-thumb {
-  background-color: $color-gray-light !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
-  background-color: $color-blue !important;
-}
-
-::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
-  background-color: $color-orange-light !important;
 }

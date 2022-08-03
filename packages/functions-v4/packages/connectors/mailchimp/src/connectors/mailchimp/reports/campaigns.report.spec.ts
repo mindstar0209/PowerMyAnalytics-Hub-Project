@@ -6,6 +6,7 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {MailchimpAccount} from '../../../mailchimp.account';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {MailchimpConnector} from '../mailchimp.connector';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 const moment = require('moment-timezone');
 
@@ -70,7 +71,8 @@ describe('Mailchimp Campaigns report', () => {
     return jest.spyOn(api, 'campaignsReport');
   }
 
-  testConnectorReport(new MailchimpConnector(), new MailchimpCampaignsReport(), () =>  setupMockReport(() => new DataResponse(data)));
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(new MailchimpConnector(testEnvironment.database, testEnvironment.firestore), new MailchimpCampaignsReport(), () =>  setupMockReport(() => new DataResponse(data)));
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));

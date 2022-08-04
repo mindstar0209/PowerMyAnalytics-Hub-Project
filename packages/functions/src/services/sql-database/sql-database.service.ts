@@ -1,4 +1,4 @@
-import {createPool as mysqlCreatePool, MysqlError, Pool, QueryOptions} from 'mysql';
+import {createPool as mysqlCreatePool, QueryError, Pool, QueryOptions} from 'mysql2';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -9,6 +9,7 @@ import {LogsService} from '../logs/logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {NotificationsService} from '../notifications/notifications.service';
+//import { Query } from 'express-serve-static-core';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
@@ -135,7 +136,7 @@ export class SQLDatabaseService {
       if (log) {
         console.info('SQL Executing', rawSql.slice(0, 1000));
       }
-      this.db.query({...options, sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+      this.db.query({...options, sql: rawSql, values}, function (err: QueryError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.

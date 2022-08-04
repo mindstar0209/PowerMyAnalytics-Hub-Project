@@ -54,9 +54,4 @@ export class DummyConnector extends Connector {
 
     const relevantSchema = schema.filter(({name}) => params.fields.has(name));
 
-    const seed = config.seed ?? Math.floor(Date.now() / 10000); // New seed every 10 seconds
-    const data = new DummyData(seed).data(relevantSchema, params.dateRange);
-
-    res.send({data, schema: relevantSchema});
-  }
-}
+ 

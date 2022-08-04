@@ -7,5 +7,4 @@ const mailchimpScheduler = new ConnectorScheduler(mailchimpConnector, database()
 
 module.exports = {
   ...mailchimpConnector.exports(),
-  ...mailchimpScheduler.exports(),
-};
+  ...mailchi

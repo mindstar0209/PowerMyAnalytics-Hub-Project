@@ -138,7 +138,7 @@ describe('Mailchimp Campaigns report', () => {
     expect(res[0].recipients.recipient_count).toEqual(0);
   });
 
-  it('should apply timezone settings #1', async () => {
+  it('should apply timezone settings #1 (Asia/Jerusalem)', async () => {
     setupMockReport(() => new DataResponse(data));
 
     account.timezone = 'Asia/Jerusalem';
@@ -149,7 +149,7 @@ describe('Mailchimp Campaigns report', () => {
     expect(res[0].send_time).toEqual(moment.tz(data[0].send_time, account.timezone).format().substr(0, 19));
   });
 
-  it('should apply timezone settings #2', async () => {
+  it('should apply timezone settings #2 (America/New_York)', async () => {
     setupMockReport(() => new DataResponse(data));
 
     account.timezone = 'America/New_York';

@@ -8,5 +8,4 @@ export * from '@pma-functions/templates';
 export * from '@pma-functions/monitoring';
 
 export const connectors = {
-  ...dummyConnectorFunctions,
-};
+ 

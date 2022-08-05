@@ -20,9 +20,7 @@ export class SchemaMonitor extends Monitor {
   composeChanges(connectorType: string, changes: Change[]): string {
     let message = `Changes to *${connectorType}*\n`;
     for (const change of changes) {
-      message += `
-        *${change.title}*\n
-        ${JSON.stringify(change.value)}\n`.replace(/\n/g, '\n>');
+      message += (`*${change.title}*\n` + `${JSON.stringify(change.value)}\n`).replace(/\n/g, '\n>');
     }
     return message;
   }

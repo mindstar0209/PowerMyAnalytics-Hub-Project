@@ -242,7 +242,22 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     // app.get('/poll-report', pollMiddleware, this.pollReportRequest.bind(this));
   }
 
+  exportIndexEndpoint(app: core.Express): void {
+    app.get('/', (req, res) => {
+      res.json({
+        type: this.type,
+        metadata: {
+          title: this.metadata.title,
+          color: this.metadata.color,
+          logo: this.metadata.logo,
+        },
+        endpoints: ['/config', '/schema', '/report'],
+      });
+    });
+  }
+
   exportEndpoints(app: core.Express): void {
+    this.exportIndexEndpoint(app);
     this.exportConfigEndpoint(app);
     this.exportSchemaEndpoint(app);
     this.exportReportEndpoint(app);

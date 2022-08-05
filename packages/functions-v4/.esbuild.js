@@ -1,6 +1,7 @@
 const path = require('path');
 const builtinModules = require('builtin-modules');
-
+const textReplace = require('esbuild-plugin-text-replace');
+const fs = require('fs').promises;
 const args = new Set(process.argv);
 
 // let makeAllPackagesExternalPlugin = {
@@ -10,6 +11,31 @@ const args = new Set(process.argv);
 //         build.onResolve({ filter }, args => ({ path: args.path, external: true }))
 //     },
 // }
+
+function myPlugin() {
+  return {
+    name: 'my-plugin',
+
+    setup(build) {
+      const options = build.initialOptions;
+      options.write = true;
+
+      build.onLoad({filter: /.*.js$/}, async args => {
+        let contents = await fs.readFile(args.path);
+        if (contents.includes('uuid/v4')) {
+          console.log(args.path);
+          const replaced = String(contents).replace(/require\(["']uuid\/v4["']\)/g, 'require("uuid").v4'); // Fix old uuid dependencies
+          contents = Buffer.from(replaced);
+        }
+
+        return {
+          contents: contents,
+          loader: 'js',
+        };
+      });
+    },
+  };
+}
 
 require('esbuild')
   .build({
@@ -25,7 +51,6 @@ require('esbuild')
     target: 'node16',
     format: 'cjs',
     external: [
-
       // Builtin node modules
       ...builtinModules,
       /^.*/,
@@ -38,7 +63,14 @@ require('esbuild')
       'node-fetch', // Uses browser build instead of server :(
       'express', // using 'require_streams'
       'express-async-errors',
-      '@slack/web-api' // https://github.com/form-data/form-data/issues/485
-    ]
+      '@slack/web-api', // https://github.com/form-data/form-data/issues/485
+    ],
+    define: {
+      window: '{}',
+    },
+    plugins: [myPlugin()],
   })
-  .catch(() => process.exit(1));
+  .catch(e => {
+    console.error(e);
+    process.exit(1);
+  });

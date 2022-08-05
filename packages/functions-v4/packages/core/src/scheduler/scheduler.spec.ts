@@ -2,15 +2,15 @@ import {QueueEmptyError, Scheduler, Task} from './scheduler';
 import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
 import {v4 as uuid} from 'uuid';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {FirebaseStorage} from '@firebase/storage-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
+import {Storage} from '@google-cloud/storage';
 
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 
 describe('Scheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   let db: FirebaseDatabase;
-  let storage: FirebaseStorage;
+  let storage: Storage;
   let firestore: FirebaseFirestore;
   beforeAll(async () => {
     db = testEnvironment.database;

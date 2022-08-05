@@ -26,9 +26,9 @@ relevant app).
 
 ##### Endpoints:
 
-- `connectors-$PROVIDER/auth/fields` - when requiring additional user input in the hub (e.g. credentials)
-- `connectors-$PROVIDER/auth/redirect` - for redirecting to a third-party authentication screen (e.g user-grant)
-- `connectors-$PROVIDER/auth/token` - always required, to get the user's access token after any auth process
+- `providers-$PROVIDER/fields` - when requiring additional user input in the hub (e.g. credentials)
+- `providers-$PROVIDER/redirect` - for redirecting to a third-party authentication screen (e.g user-grant)
+- `providers-$PROVIDER/token` - always required, to get the user's access token after any auth process
 
 ## Connector Setup
 
@@ -36,18 +36,35 @@ For a connector `$CONNECTOR` related to the provider `$PROVIDER`, create a direc
 
 ### Connector
 
-Create a class in `$CONNECTOR.connector.ts` extending [Connector](base/src/connector/connector.ts).
+Create a class in `$PROVIDER/connectors/$CONNECTOR/$CONNECTOR.connector.ts`
+extending [Connector](base/src/connector/connector.ts).
 
 ### Config
 
-TODO
+Create a class in `$PROVIDER/connectors/$CONNECTOR/config/$CONNECTOR.connector.ts`
+extending [ConnectorConfig](base/src/connector/config/connector.config.ts).
+
+Endpoint exposed as:
+
+- `connectors-$CONNECTOR/config`
+
+Query parameters:
+
+- `organizationId` (required)
+- `accountId` (required)
+-
+
+### Schema
+
+Endpoint exposed as:
+
+- `connectors-$CONNECTOR/schema`
+
+Query parameters:
+
+- `organizationId` (optional)
+- `accountId` (optional)
 
 ### Reports
 
 TODO
-
----
-
-Next steps:
-
-1. Connector should export HTTP endpoint for config, schema, report

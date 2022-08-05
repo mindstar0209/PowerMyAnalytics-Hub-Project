@@ -6,7 +6,7 @@
     "test:watch": "jest --collect-coverage --watchAll"
   },
   "dependencies": {
-    "@google-cloud/storage": "^6.2.3",
+    "@google-cloud/storage": "^6.3.0",
     "@pma-functions/database": "file:../database",
     "@pma-functions/logs": "file:../logs",
     "@pma-functions/shared": "file:../shared",

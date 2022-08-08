@@ -34,7 +34,6 @@ import {
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
 import {ExportsService} from '@core/services/exports/exports.service';
 import {Router} from '@angular/router';
-import {ConnectorProviderModel} from '@pma/shared/types/connector-provider';
 
 interface DialogData {
   exportEdit: ExportModel;
@@ -136,7 +135,12 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
       filter(Boolean),
       distinctUntilChanged(),
       tap((destinations: ExportDestination[]) => {
-        this.destinationTypes = destinations;
+        this.destinationTypes = [];
+
+        destinations.map(destination => {
+          this.destinationTypes.push(Object.assign({}, destination));
+        });
+        // console.log('Destinations:', this.destinationTypes);
 
         // Set destination type
         if (this.destinationType) {

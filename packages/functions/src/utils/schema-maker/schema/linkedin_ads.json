@@ -273,10 +273,7 @@
   },
   {
     "name": "results",
-    "tables": [
-      "campaign",
-      "creative"
-    ],
+    "tables": ["campaign", "creative"],
     "label": "Key Results",
     "description": "Results is calculated depending on the objective",
     "dataType": "NUMBER",
@@ -288,10 +285,7 @@
   },
   {
     "name": "cost_per_result",
-    "tables": [
-      "campaign",
-      "creative"
-    ],
+    "tables": ["campaign", "creative"],
     "label": "Cost per Result",
     "description": "Amount Spent / Results",
     "dataType": "NUMBER",
@@ -336,28 +330,6 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
-    }
-  },
-  {
-    "name": "average_frequency",
-    "tables": [
-      "account",
-      "campaign",
-      "campaign_group",
-      "card_index",
-      "company",
-      "conversion",
-      "creative",
-      "serving_location"
-    ],
-    "label": "Average Frequency",
-    "description": "Average Frequency = Impressions / Approximate Unique Impressions",
-    "dataType": "NUMBER",
-    "formula": "SUM(impressions)/SUM(approximateUniqueImpressions)",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
     }
   }
 ]

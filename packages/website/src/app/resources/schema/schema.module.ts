@@ -4,7 +4,7 @@ import {FormsModule} from '@angular/forms';
 import {NgxsModule} from '@ngxs/store';
 import {SchemaRoutingModule} from './schema-routing.module';
 import {SharedModule} from '@shared/shared.module';
-import {AngularFireStorageModule} from '@angular/fire/compat/storage';
+import {AngularFireStorageModule} from '@angular/fire/storage';
 import {TranslocoModule} from '@ngneat/transloco';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatTooltipModule} from '@angular/material/tooltip';
@@ -19,7 +19,7 @@ import {MatCardModule} from '@angular/material/card';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {SchemaComponent} from './schema.component';
 import {ConnectorsState} from '@store/connectors/connectors.state';
-import {ConnectorState} from '@store/connector/connector.state';
+import {ConnectorState} from '@store//connector/connector.state';
 
 @NgModule({
   declarations: [SchemaComponent],
@@ -41,8 +41,7 @@ import {ConnectorState} from '@store/connector/connector.state';
     MatCheckboxModule,
     MatInputModule,
     MatCardModule,
-    MatSlideToggleModule
-  ]
+    MatSlideToggleModule,
+  ],
 })
-export class SchemaModule {
-}
+export class SchemaModule {}

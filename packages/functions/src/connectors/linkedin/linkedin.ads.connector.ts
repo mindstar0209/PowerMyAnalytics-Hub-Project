@@ -15,6 +15,7 @@ import {
   LinkedInAdsCompanySizeMap,
   LinkedInAdsMetrics,
   LinkedInAdsNonDemographicMetrics,
+  LinkedInAdsReachMetrics,
   LinkedInAdsReportKey,
   LinkedInAdsRequiredFields,
   LinkedInAdsReverseDictionary,
@@ -900,6 +901,14 @@ export class LinkedInAdsConnector extends DataConnector<
           delete datum.pivotValues;
           delete datum['pivotValues~'];
 
+          // max column name length is 64
+          LinkedInAdsReachMetrics.forEach(t => {
+            if (datum[t]) {
+              datum[t]['approximateCost'] = datum[t]['approximateCostInCurrencyPerThousandMembersReached'];
+              delete datum[t]['approximateCostInCurrencyPerThousandMembersReached'];
+            }
+          });
+
           return {
             campaign_urn,
             campaigngroup_urn,
@@ -1001,6 +1010,13 @@ export class LinkedInAdsConnector extends DataConnector<
     const adAccount = (account.accounts || []).find(a => this.buildURN('account', a.id) === config.account_urn);
     if (!adAccount) {
       throw new UnrecoverableError('Ad account not found');
+    }
+
+    if (config.fields && config.fields.includes('approximateUniqueImpressions')) {
+      // reach deprecation #2839
+      throw new BadRequestError(
+        'LinkedIn Ads has deprecated Reach and Frequency metrics. See this article for information on how to repair your report: https://support.powermyanalytics.com/portal/en/kb/articles/linkedin-ads-reach-and-average-frequency-field-changes-july-31-2022'
+      );
     }
 
     // dimensions tables
@@ -1409,6 +1425,10 @@ export class LinkedInAdsConnector extends DataConnector<
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
+    if (type === 'CAMPAIGN') {
+      // Reach metrics supported only in the campaign level report
+      availableFields = availableFields.concat(LinkedInAdsReachMetrics);
+    }
     const requestFields = subsetFields(availableFields, config.fields);
 
     const indexFields = ['date']; // indexes for building the results objects

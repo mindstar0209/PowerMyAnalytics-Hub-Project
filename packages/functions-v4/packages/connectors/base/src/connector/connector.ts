@@ -79,6 +79,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       return this.config.parse(req.body.config);
     }
 
+    if (!req.query.config) {
+      throw new httpErrors.BadRequest('Must include a config');
+    }
+
     // For GET requests
     let config;
     try {
@@ -88,6 +92,18 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
 
     return this.config.parse(config);
+  }
+
+  optionalReqConfig(req: express.Request) {
+    let config: any;
+    try {
+      config = this.reqConfig(req);
+    } catch (e) {
+      if (e.message !== 'Must include a config') {
+        throw e;
+      }
+    }
+    return config;
   }
 
   /** Config **/
@@ -150,9 +166,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     for (const date of dates) {
       schemaItems.push(...this.schema.dateSchemaItems(schemaItems, date));
     }
-
     schemaItems = await this.schema.internationalize(schemaItems, lang, hideFields);
-
+    // TODO cache up to here
     // TODO add custom schema?
 
     this.schema.applyCurrency(schemaItems, config);
@@ -165,7 +180,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   async schemaRequest(req: express.Request, res: express.Response) {
     const lang = req && req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : undefined;
     const isAdmin = req && res.locals.userSnapshot ? Boolean(res.locals.userSnapshot.get('isAdmin')) : false;
-    const config = this.reqConfig(req);
+    const config = this.optionalReqConfig(req);
     const schema = await this.getSchema(config, !isAdmin, lang);
     res.json(schema);
   }

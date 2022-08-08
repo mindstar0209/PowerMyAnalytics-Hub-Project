@@ -6,7 +6,6 @@
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "strict": false,
-    "skipLibCheck": true,
     "noImplicitReturns": false,
     "noFallthroughCasesInSwitch": true,
     "sourceMap": true,
@@ -15,29 +14,15 @@
     "experimentalDecorators": true,
     "moduleResolution": "node",
     "importHelpers": true,
-    "target": "es2017",
+    "target": "es5",
     "module": "es2020",
-    "lib": [
-      "es2018",
-      "dom"
-    ],
-    "types": [
-      "office-js"
-    ],
+    "lib": ["es2018", "dom"],
+    "types": ["office-js"],
     "paths": {
-      "@shared/*": [
-        "src/app/shared/*"
-      ],
-      "@core/*": [
-        "src/app/core/*"
-      ],
-      "@store/*": [
-        "src/app/core/store/*"
-      ],
-      "@sheets": [
-        "sheets/sheets",
-        "sheets"
-      ]
+      "@shared/*": ["src/app/shared/*"],
+      "@core/*": ["src/app/core/*"],
+      "@store/*": ["src/app/core/store/*"],
+      "@sheets": ["sheets/sheets", "sheets"]
     }
   },
   "angularCompilerOptions": {

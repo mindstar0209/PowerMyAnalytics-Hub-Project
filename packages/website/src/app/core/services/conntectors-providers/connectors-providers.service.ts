@@ -8,7 +8,7 @@ import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/conne
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Observable, of} from 'rxjs';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
-import {deleteField} from '@angular/fire/firestore';
+import firebase from 'firebase/app';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
@@ -84,12 +84,12 @@ export class ConnectorsProvidersService extends BaseService {
     const pathUsageKey = ['connections', accountId, 'usage', connector, usageKey].join('.');
     const pathUsageName = ['connections', accountId, 'usageNames', connector, usageKey].join('.');
 
-    await this.organizations.update(organizationId, {[pathUsageKey]: deleteField()});
-    await this.organizations.update(organizationId, {[pathUsageName]: deleteField()});
+    await this.organizations.update(organizationId, {[pathUsageKey]: firebase.firestore.FieldValue.delete()});
+    await this.organizations.update(organizationId, {[pathUsageName]: firebase.firestore.FieldValue.delete()});
 
     // Remove usage in new format
     const pathUsage = ['usage', connector, accountId, usageKey].join('.');
-    await this.organizations.update(organizationId, {[pathUsage]: deleteField()});
+    await this.organizations.update(organizationId, {[pathUsage]: firebase.firestore.FieldValue.delete()});
 
     const ref = this.logs.getLogRef('organizations', organizationId);
     const params = {

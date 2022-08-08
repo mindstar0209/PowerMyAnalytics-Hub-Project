@@ -378,11 +378,21 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   getDependents(item: SchemaItem): Set<string> {
-    if (!item.formula) {
-      return new Set();
+    const dependencies = new Set<string>();
+
+    if (item.dependencies) {
+      for (const dependency of item.dependencies) {
+        dependencies.add(dependency);
+      }
     }
 
-    return new Set(item.formula.split(/[^a-zA-Z0-9_]/g));
+    if (item.formula) {
+      for (const dependency of item.formula.split(/[^a-zA-Z0-9_]/g)) {
+        dependencies.add(dependency);
+      }
+    }
+
+    return dependencies;
   }
 
   addDependees() {

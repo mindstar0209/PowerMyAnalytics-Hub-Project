@@ -6,7 +6,7 @@ import {Connector} from '@pma/shared/types/connector';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {environment} from '../../../../environments/environment';
-import {AngularFireDatabase} from '@angular/fire/compat/database';
+import {AngularFireDatabase} from '@angular/fire/database';
 import {LogsService} from '@core/services/logs/logs.service';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Observable} from 'rxjs';

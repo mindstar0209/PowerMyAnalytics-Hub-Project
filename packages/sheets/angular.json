@@ -46,11 +46,7 @@
               "index": {
                 "input": "src/index.excel.html",
                 "output": "index.html"
-              },
-              "buildOptimizer": false,
-              "optimization": false,
-              "sourceMap": true,
-              "aot": false
+              }
             },
             "devSheets": {
               "outputPath": "dist/sheets",
@@ -63,8 +59,7 @@
               "index": {
                 "input": "src/index.sheets.html",
                 "output": "index.html"
-              },
-              "buildOptimizer": false
+              }
             },
             "prodExcel": {
               "outputPath": "../../../pma-excel-deploy",
@@ -81,6 +76,7 @@
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
+              "extractCss": true,
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
@@ -114,6 +110,7 @@
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
+              "extractCss": true,
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
@@ -142,6 +139,7 @@
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
+              "extractCss": true,
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,

@@ -2,14 +2,23 @@ import {Injectable} from '@angular/core';
 import {AuthService} from '@core/services/auth/auth.service';
 import {Navigate} from '@ngxs/router-plugin';
 import {Action, NgxsOnInit, State, StateContext, Store} from '@ngxs/store';
-import {PatchStreamedAuth, RedirectAfterSignIn, RedirectThirdParty, SignInWithGoogle, SignOut, StreamAuth, UserSignUp} from '@store/auth/auth.actions';
+import {
+  PatchStreamedAuth,
+  RedirectAfterSignIn,
+  RedirectThirdParty,
+  SignInWithGoogle,
+  SignOut,
+  StreamAuth,
+  UserSignUp,
+} from '@store/auth/auth.actions';
 import {filter, first, map, tap} from 'rxjs/operators';
 import {UserModel} from '@pma/shared/types/user';
-import {DisplayError, StartLoading} from '@store/app/app.actions';
-import {AngularFireAuth} from '@angular/fire/compat/auth';
+import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
+import {AngularFireAuth} from '@angular/fire/auth';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
+import firebase from 'firebase/app';
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -20,18 +29,16 @@ export interface AuthStateModel {
 const initialState: AuthStateModel = {
   isInitialized: false,
   isLoggedIn: false,
-  user: null
+  user: null,
 };
 
 @Injectable()
 @State<AuthStateModel>({
   name: 'auth',
-  defaults: initialState
+  defaults: initialState,
 })
 export class AuthState implements NgxsOnInit {
-
-  constructor(private afAuth: AngularFireAuth, private auth: AuthService, private store: Store) {
-  }
+  constructor(private afAuth: AngularFireAuth, private auth: AuthService, private store: Store) {}
 
   /**
    * On initializing AuthState
@@ -62,7 +69,7 @@ export class AuthState implements NgxsOnInit {
     return this.auth.user$.pipe(
       tap((user: UserModel | null) => {
         dispatch(new PatchStreamedAuth({isInitialized: true, isLoggedIn: Boolean(user), user}));
-      }),
+      })
     );
   }
 
@@ -71,24 +78,24 @@ export class AuthState implements NgxsOnInit {
    */
   @Action(SignInWithGoogle)
   async signInWithGoogle({dispatch, patchState}: StateContext<AuthStateModel>, {isPopup}: SignInWithGoogle) {
-    // try {
-    //   dispatch(StartLoading);
-    //   await this.auth.signInWithGoogle(isPopup);
+    try {
+      dispatch(StartLoading);
+      await this.auth.signInWithGoogle(isPopup);
 
-    //   // Check if this is a sign up event
-    //   const firebaseUser = getAuth().currentUser;
-    //   if (firebaseUser && firebaseUser.metadata.creationTime === firebaseUser.metadata.lastSignInTime) {
-    //     dispatch(UserSignUp);
-    //   }
+      // Check if this is a sign up event
+      const firebaseUser = firebase.auth().currentUser;
+      if (firebaseUser && firebaseUser.metadata.creationTime === firebaseUser.metadata.lastSignInTime) {
+        dispatch(UserSignUp);
+      }
 
-    //   dispatch(RedirectAfterSignIn);
-    // } catch (e) {
-    //   if (e.code !== 'auth/popup-closed-by-user') {
-    //     dispatch(new DisplayError(e));
-    //   }
-    // } finally {
-    //   dispatch(StopLoading);
-    // }
+      dispatch(RedirectAfterSignIn);
+    } catch (e) {
+      if (e.code !== 'auth/popup-closed-by-user') {
+        dispatch(new DisplayError(e));
+      }
+    } finally {
+      dispatch(StopLoading);
+    }
   }
 
   /**
@@ -96,20 +103,23 @@ export class AuthState implements NgxsOnInit {
    */
   @Action(RedirectAfterSignIn)
   async redirectUser({dispatch}: StateContext<AuthStateModel>) {
-    this.auth.isAuthenticated().pipe(
-      filter(Boolean),
-      first(),
-      tap(() => {
-        // Get redirect url if exists after login
-        const afterLogin = sessionStorage.getItem('afterLogin');
-        const navigate = afterLogin ? JSON.parse(afterLogin) : {path: '/organizations'};
-        dispatch(new Navigate([navigate.path], navigate.params));
+    this.auth
+      .isAuthenticated()
+      .pipe(
+        filter(Boolean),
+        first(),
+        tap(() => {
+          // Get redirect url if exists after login
+          const afterLogin = sessionStorage.getItem('afterLogin');
+          const navigate = afterLogin ? JSON.parse(afterLogin) : {path: '/organizations'};
+          dispatch(new Navigate([navigate.path], navigate.params));
 
-        if (afterLogin) {
-          sessionStorage.removeItem('afterLogin');
-        }
-      })
-    ).subscribe();
+          if (afterLogin) {
+            sessionStorage.removeItem('afterLogin');
+          }
+        })
+      )
+      .subscribe();
   }
 
   /**
@@ -117,25 +127,28 @@ export class AuthState implements NgxsOnInit {
    */
   @Action(UserSignUp)
   signUp({dispatch}: StateContext<OrganizationsStateModel>) {
-    this.store.select(state => state).pipe(
-      map(state => state.organizations && OrganizationsState.selected(state.organizations)),
-      filter<OrganizationModel>(Boolean),
-      first(),
-      tap((organization: OrganizationModel) => {
-        if (Object.keys(organization.users).length === 1) {
-          dispatch(CreatedOrganization);
+    this.store
+      .select(state => state)
+      .pipe(
+        map(state => state.organizations && OrganizationsState.selected(state.organizations)),
+        filter<OrganizationModel>(Boolean),
+        first(),
+        tap((organization: OrganizationModel) => {
+          if (Object.keys(organization.users).length === 1) {
+            dispatch(CreatedOrganization);
 
-          // Change to requested plan for new user
-          const signUpPlan = sessionStorage.getItem('signUpPlan');
-          if (signUpPlan) {
-            sessionStorage.removeItem('signUpPlan');
+            // Change to requested plan for new user
+            const signUpPlan = sessionStorage.getItem('signUpPlan');
+            if (signUpPlan) {
+              sessionStorage.removeItem('signUpPlan');
 
-            // console.log('Sign up plan:', signUpPlan);
-            this.store.dispatch(new ChangeOrganizationBillingCode(signUpPlan));
+              // console.log('Sign up plan:', signUpPlan);
+              this.store.dispatch(new ChangeOrganizationBillingCode(signUpPlan));
+            }
           }
-        }
-      })
-    ).subscribe();
+        })
+      )
+      .subscribe();
   }
 
   /**
@@ -146,7 +159,7 @@ export class AuthState implements NgxsOnInit {
     await this.auth.signOut();
 
     // Properly refresh the page to avoid issues between users
-    return (window as any).location = '/';
+    return ((window as any).location = '/');
   }
 
   /**
@@ -165,12 +178,10 @@ export class AuthState implements NgxsOnInit {
    * Redirect user to third party they came from for token exchange
    */
   @Action(RedirectThirdParty)
-  async redirectThirdParty({dispatch}: StateContext<AuthStateModel>, {redirectUri, state}: RedirectThirdParty) {
-    const currentUser = await this.afAuth.currentUser;
-
+  redirectThirdParty({dispatch}: StateContext<AuthStateModel>, {redirectUri, state}: RedirectThirdParty) {
     dispatch(new StartLoading());
     const redirect = new URL(redirectUri);
-    redirect.searchParams.append('code', String(currentUser.uid));
+    redirect.searchParams.append('code', String(this.auth.uid));
     redirect.searchParams.append('state', state);
     location.href = redirect.href;
   }

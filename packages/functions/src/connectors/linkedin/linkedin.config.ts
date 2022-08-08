@@ -28,7 +28,6 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
 export const LinkedInAdsMetrics = [
   'actionClicks',
   'adUnitClicks',
-  'approximateUniqueImpressions',
   'clicks',
   'commentLikes',
   'comments',
@@ -83,6 +82,11 @@ export const LinkedInAdsMetrics = [
   'viralVideoStarts',
   'viralVideoThirdQuartileCompletions',
   'viralVideoViews',
+];
+export const LinkedInAdsReachMetrics = [
+  'averageDailyReachMetrics',
+  'averagePreviousSevenDayReachMetrics',
+  'averagePreviousThirtyDayReachMetrics',
 ];
 export const LinkedInAdsNonDemographicMetrics = [
   'conversionValueInLocalCurrency',

@@ -306,7 +306,6 @@ export class ConnectorSchema {
 
   async getMetadata(lang: string): Promise<[Reference, Dictionary<SchemaMetadataItem>]> {
     const metadataRootRef = this.database.ref().child('schema').child(this.type);
-
     // Try requested language
     let metadataRef = metadataRootRef.child(lang);
     let metadataSnapshot = await metadataRef.once('value');
@@ -324,7 +323,9 @@ export class ConnectorSchema {
     lang?: string,
     hideFields = true
   ): Promise<InitialPartialColumn[]> {
+    console.log('before metadata', Date.now());
     const [metadataRef, metadata] = await this.getMetadata(lang || DEFAULT_LANG);
+    console.log('after metadata', Date.now());
 
     // Update items
     for (const item of items) {

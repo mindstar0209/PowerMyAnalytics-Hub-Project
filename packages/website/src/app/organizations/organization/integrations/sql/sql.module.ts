@@ -8,7 +8,7 @@ import {AccountDialogComponent} from './components/account-dialog/account-dialog
 import {OrganizationsState} from '../../../../core/store/organizations/organizations.state';
 import {SqlState} from '../../../../core/store/sql/sql.state';
 import {RouterModule} from '@angular/router';
-import {SharedModule} from '@pma/shared/shared.module';
+import {SharedModule} from '../../../../shared/shared.module';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -25,17 +25,16 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatCardModule} from '@angular/material/card';
 
 @NgModule({
-  declarations: [
-    SqlComponent,
-    AccountDialogComponent
-  ],
+  declarations: [SqlComponent, AccountDialogComponent],
   imports: [
     CommonModule,
     TranslocoModule,
-    RouterModule.forChild([{
-      path: '',
-      component: SqlComponent
-    }]),
+    RouterModule.forChild([
+      {
+        path: '',
+        component: SqlComponent,
+      },
+    ]),
     NgxsModule.forFeature([OrganizationsState, SqlState]),
     NgxsFormPluginModule,
     SharedModule,
@@ -52,8 +51,7 @@ import {MatCardModule} from '@angular/material/card';
     MatPaginatorModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    MatCardModule
-  ]
+    MatCardModule,
+  ],
 })
-export class SqlIntegrationModule {
-}
+export class SqlIntegrationModule {}

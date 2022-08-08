@@ -6,7 +6,7 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output}
   styleUrls: ['./nav.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NavComponent {
+export class NavComponent implements OnInit {
   @Input() isSidenavOpen: boolean;
   @Input() isLoginRoute: boolean;
   @Input() isDarkMode: boolean;
@@ -15,4 +15,6 @@ export class NavComponent {
   @Output() toggleTheme = new EventEmitter<void>();
 
   constructor() {}
+
+  ngOnInit() {}
 }

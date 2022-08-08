@@ -4,6 +4,7 @@ export interface StripeAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
 }
 
+// app is under morgan.jones@powermyanalytics.com
 // client id - https://dashboard.stripe.com/settings/applications (Integration -> Live mode client ID)
 // client secret - https://dashboard.stripe.com/apikeys (Standard keys -> Secret key)
 export const stripeAuthenticationConfig: StripeAuthenticationConfig = {

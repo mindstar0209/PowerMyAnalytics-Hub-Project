@@ -384,22 +384,40 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Envío urgente': 'expedited_shipping',
   'Identificador del producto': 'product_id',
   'Añadir o eliminar': 'add_delete',
+  'Agregar o eliminar': 'add_delete',
   'Cantidad pendiente': 'pending_quantity',
   'Canal de gestión logística': 'fulfillment_channel',
   'Precio de negocio': 'Business_Price',
-  'Tipo de precio por cantidad': 'Quantity_Price_Type',
+  'Tipo de precio por cantidad': 'commercial_price',
+  'Precio comercial': 'Quantity_Price_Type',
   'Límite inferior 1 por cantidad': 'Quantity_Lower_Bound_1',
+  'Vínculo a precio menor por cantidad 1': 'Link_To_Lower_Bound_Per_Quantity_1', // TODO not amazon name, change when got the English one
   'Precio 1 por cantidad': 'Quantity_Price_1',
+  'Precio por cantidad 1': 'Quantity_Price_1',
   'Límite inferior 2 por cantidad': 'Quantity_Lower_Bound_2',
+  'Vínculo a precio menor por cantidad 2': 'Link_To_Lower_Bound_Per_Quantity_2', // TODO not amazon name, change when got the English one
   'Precio 2 por cantidad': 'Quantity_Price_2',
+  'Precio por cantidad 2': 'Quantity_Price_2',
   'Límite inferior 3 por cantidad': 'Quantity_Lower_Bound_3',
+  'Vínculo a precio menor por cantidad 3': 'Link_To_Lower_Bound_Per_Quantity_3', // TODO not amazon name, change when got the English one
   'Precio 3 por cantidad': 'Quantity_Price_3',
+  'Precio por cantidad 3': 'Quantity_Price_3',
   'Límite inferior 4 por cantidad': 'Quantity_Lower_Bound_4',
+  'Vínculo a precio menor por cantidad 4': 'Link_To_Lower_Bound_Per_Quantity_4', // TODO not amazon name, change when got the English one
   'Precio 4 por cantidad': 'Quantity_Price_4',
+  'Precio por cantidad 4': 'Quantity_Price_4',
   'Límite inferior 5 por cantidad': 'Quantity_Lower_Bound_5',
+  'Vínculo a precio menor por cantidad 5': 'Link_To_Lower_Bound_Per_Quantity_5', // TODO not amazon name, change when got the English one
   'Precio 5 por cantidad': 'Quantity_Price_5',
+  'Precio por cantidad 5': 'Quantity_Price_5',
   'merchant-shipping-group': 'merchant_shipping_group',
-  'Tipo de precio progresivo': 'type_price_progressive', // TODO not amazon name, change when got the English one
+  'Tipo de precio progresivo': 'Progressive_Price_Type',
+  'Límite inferior progresivo 1': 'lower_limit_progressive_1', // TODO not amazon name, change when got the English one
+  'Precio progresivo 1': 'price_progressive_1', // TODO not amazon name, change when got the English one
+  'Límite inferior progresivo 2': 'lower_limit_progressive_2', // TODO not amazon name, change when got the English one
+  'Precio progresivo 2': 'price_progressive_2', // TODO not amazon name, change when got the English one
+  'Límite inferior progresivo 3': 'lower_limit_progressive_3', // TODO not amazon name, change when got the English one
+  'Precio progresivo 3': 'price_progressive_3', // TODO not amazon name, change when got the English one
   'Cantidad de pedido mínima': 'minimum_order_quantity', // TODO not amazon name, change when got the English one
   'Vender el resto': 'sell_the_rest', // TODO not amazon name, change when got the English one
 
@@ -408,6 +426,7 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Artikelbeschreibung': 'item_description',
   'Angebotsnummer': 'listing_id',
   'Händler SKU': 'seller_sku',
+  'Händler-SKU': 'seller_sku',
   'Preis': 'price',
   'Menge': 'quantity',
   'Erstellungsdatum': 'open_date',
@@ -434,6 +453,15 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Menge Untere Grenze 5': 'Quantity_Lower_Bound_5',
   'Menge Preis 5': 'Quantity_Price_5',
   'Händlerversandgruppe': 'merchant_shipping_group',
+  'Preis mit kumulativem Rabatt-Typ': 'Progressive_Price_Type',
+  'Preis mit kumulativem Rabatt 1': 'lower_limit_progressive_1', // TODO not amazon name, change when got the English one
+  'Progressive Untergrenze 1': 'price_progressive_1', // TODO not amazon name, change when got the English one
+  'Preis mit kumulativem Rabatt 2': 'lower_limit_progressive_2', // TODO not amazon name, change when got the English one
+  'Progressive Untergrenze 2': 'price_progressive_2', // TODO not amazon name, change when got the English one
+  'Preis mit kumulativem Rabatt 3': 'lower_limit_progressive_3', // TODO not amazon name, change when got the English one
+  'Progressive Untergrenze 3': 'price_progressive_3', // TODO not amazon name, change when got the English one
+  'Mindestbestellmenge': 'minimum_order_quantity', // TODO not amazon name, change when got the English one
+  'Restposten verkaufen': 'sell_the_rest', // TODO not amazon name, change when got the English one
 
   // French
   'nom-produit': 'item_name',
@@ -446,25 +474,38 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'article-est-marketplace': 'item_is_marketplace',
   'type-id-produit': 'product_id_type',
   'note état article': 'item_note',
+  'note-état-article': 'item_note',
   'état-produit': 'item_condition',
   'expédition-international': 'will_ship_internationally',
   'livraison-express': 'expedited_shipping',
   'id-produit': 'product_id',
   'quantit-attente': 'pending_quantity',
+  'quantité-attente': 'pending_quantity',
   'canal-traitement': 'fulfillment_channel',
   'Prix professionnel': 'Business_Price',
   'Type de prix selon la quantité': 'Quantity_Price_Type',
   'Lié la quantité basse 1': 'Quantity_Lower_Bound_1',
+  'Lié à la quantité basse 1': 'Quantity_Lower_Bound_1',
   'Prix selon la quantité 1': 'Quantity_Price_1',
   'Lié la quantité basse 2': 'Quantity_Lower_Bound_2',
+  'Lié à la quantité basse 2': 'Quantity_Lower_Bound_2',
   'Prix selon la quantité 2': 'Quantity_Price_2',
-  'Lié la quantité basse 3': 'Quantity_Lower_Bound_3',
+  'Lié à la quantité basse 3': 'Quantity_Lower_Bound_3',
   'Prix selon la quantité 3': 'Quantity_Price_3',
-  'Lié la quantité basse 4': 'Quantity_Lower_Bound_4',
+  'Lié à la quantité basse 4': 'Quantity_Lower_Bound_4',
   'Prix selon la quantité 4': 'Quantity_Price_4',
-  'Lié la quantité basse 5': 'Quantity_Lower_Bound_5',
+  'Lié à la quantité basse 5': 'Quantity_Lower_Bound_5',
   'Prix selon la quantité 5': 'Quantity_Price_5',
   'groupe-expédition-vendeur': 'merchant_shipping_group',
+  'Type de prix progressif': 'Progressive_Price_Type',
+  'Limite inférieure progressive 1': 'lower_limit_progressive_1', // TODO not amazon name, change when got the English one
+  'Prix progressif 1': 'price_progressive_1', // TODO not amazon name, change when got the English one
+  'Limite inférieure progressive 2': 'lower_limit_progressive_2', // TODO not amazon name, change when got the English one
+  'Prix progressif 2': 'price_progressive_2', // TODO not amazon name, change when got the English one
+  'Limite inférieure progressive 3': 'lower_limit_progressive_3', // TODO not amazon name, change when got the English one
+  'Prix progressif 3': 'price_progressive_3', // TODO not amazon name, change when got the English one
+  'Quantité minimum de commande': 'minimum_order_quantity', // TODO not amazon name, change when got the English one
+  'Vendre le stock restant': 'sell_the_rest', // TODO not amazon name, change when got the English one
   'type-paiement-exclus-optionnel': 'type_excluded_payment_optional', // TODO not amazon name, change when got the English one
 
   // Italian
@@ -498,6 +539,15 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Limite inferiore quantità 5': 'Quantity_Lower_Bound_5',
   'Prezzo per quantità 5': 'Quantity_Price_5',
   'gruppo-spedizione-venditore': 'merchant_shipping_group',
+  'Tipo di prezzo con sconto': 'Progressive_Price_Type',
+  'Limite inferiore con sconto 1': 'lower_limit_progressive_1', // TODO not amazon name, change when got the English one
+  'Prezzo con sconto 1': 'price_progressive_1', // TODO not amazon name, change when got the English one
+  'Limite inferiore con sconto 2': 'lower_limit_progressive_2', // TODO not amazon name, change when got the English one
+  'Prezzo con sconto 2': 'price_progressive_2', // TODO not amazon name, change when got the English one
+  'Limite inferiore con sconto 3': 'lower_limit_progressive_3', // TODO not amazon name, change when got the English one
+  'Prezzo con sconto 3': 'price_progressive_3', // TODO not amazon name, change when got the English one
+  'Quantità minima per ordine': 'minimum_order_quantity', // TODO not amazon name, change when got the English one
+  'Vendi rimanenze': 'sell_the_rest', // TODO not amazon name, change when got the English one
 
   // Japanese
   '商品名': 'item_name',

@@ -35,7 +35,7 @@ export class FieldsComponent {
 
   fieldsType = 'all';
   fieldCtrl = new FormControl();
-  fieldLengthMax = 35;
+  fieldLengthMax = 27; // Limit mat-chip with
 
   fieldsSelectedDimension: string[] = [];
   fieldsSelectedMetric: string[] = [];

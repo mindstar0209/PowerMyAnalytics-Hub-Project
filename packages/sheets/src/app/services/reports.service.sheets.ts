@@ -49,12 +49,15 @@ export class ReportsServiceGoogleSheets extends ReportsService {
 
   constructor(private pmaService: PMAService) {
     super();
+
     this.initialize();
     // console.log("window['google']", window['google']);
   }
 
   async initialize() {
+    this.isReportListLoading = true;
     await this.refreshReportsList();
+    this.isReportListLoading = false;
 
     // Detect changes in selected range by polling the server-side state, but allow time to load the add-in before polling for selection changes
     // NOTE: Don't do this, it is too expensive and unncessary.
@@ -93,9 +96,7 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   }
 
   async getReportsList(spreadsheetId: string = '') {
-    this.isReportListLoading = true;
     const result = this.scriptRunner.getReportsList(spreadsheetId);
-    this.isReportListLoading = false;
     return result;
   }
 

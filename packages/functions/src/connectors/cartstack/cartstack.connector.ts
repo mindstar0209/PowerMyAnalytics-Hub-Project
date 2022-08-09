@@ -12,22 +12,18 @@ interface CartStackReportDataConfig extends ReportDataConfig {
   type: CartStackType;
 }
 
-export class CartStackConnector extends DataConnector<
-  CartStackAccount,
-  CartStackOAuthProvider,
-  CartStackReportDataConfig
-> {
+export class CartStackConnector extends DataConnector<CartStackAccount, CartStackOAuthProvider, CartStackReportDataConfig> {
   mainKey = 'site_id';
   dateRangeSensitive = {
     sites: 365,
-    orders: 365,
+    orders: 365
   };
   firstCronDays = 365;
 
   dataStudioConfig = {
     appsScriptId: '17aZbo-8iwOWfFuiANKM7tHsdM7Ss-tkLrEv5F-r3MUjMzjEqk48pc-T0',
     deploymentId: 'AKfycbwR8jy5ilri4LENMrSIXPfc6rN7UNs4KXU4NfkAQISnY0XyAhFa3-CAFVz7GtOwOvg',
-    templateId: '44130281-be1f-4b8b-b3e7-6fd148910d61',
+    templateId: '44130281-be1f-4b8b-b3e7-6fd148910d61'
   };
 
   reportTypes: CartStackType[] = ['sites', 'orders'];
@@ -52,11 +48,7 @@ export class CartStackConnector extends DataConnector<
     });
   }
 
-  async reportData(
-    account: CartStackAccount,
-    dateRange: DateRange,
-    config: CartStackReportDataConfig
-  ): Promise<DataResponse> {
+  async reportData(account: CartStackAccount, dateRange: DateRange, config: CartStackReportDataConfig): Promise<DataResponse> {
     let req, res;
 
     let multiplier: number;
@@ -86,7 +78,7 @@ export class CartStackConnector extends DataConnector<
         req = await this.provider.request('cartstack_api_dashboardstats.php', account.token, {
           startdate: start,
           enddate: end,
-          returntype: 'day',
+          returntype: 'day'
         });
         res = this.buildData(req.data);
 
@@ -94,7 +86,7 @@ export class CartStackConnector extends DataConnector<
       case 'orders':
         req = await this.provider.request('cartstack_api_recoveries.php', account.token, {
           startdate: start,
-          enddate: end,
+          enddate: end
         });
         res = req.data;
 
@@ -102,7 +94,7 @@ export class CartStackConnector extends DataConnector<
           return {
             email_address: datum['Email Address'],
             date: datum['Recovery Date'],
-            order_amount: datum['Order Amount'],
+            order_amount: datum['Order Amount']
           };
         });
 

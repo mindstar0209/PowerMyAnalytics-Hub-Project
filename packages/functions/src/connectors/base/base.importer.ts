@@ -14,10 +14,7 @@ import {ExportError, UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {functionsURL} from '../../firebase';
 import fetch from 'node-fetch';
-import {
-  OrganizationDocument,
-  OrganizationDocumentBilling,
-} from '../../../../shared/types/organization/organization.document';
+import {OrganizationDocument, OrganizationDocumentBilling} from '../../../../shared/types/organization/organization.document';
 import {UserDocument} from '../../../../shared/types/user';
 import DocumentReference = firestore.DocumentReference;
 import {LogsService} from '../../services/logs/logs.service';
@@ -33,14 +30,11 @@ export interface DataImporterDataConfig extends ReportDataConfig {
   type: DataImporterTypes;
 }
 
-export abstract class DataImporter<
-  T extends ProviderAccountDocument = ProviderAccountDocument,
-  R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>
-> extends DataConnector<T, R> {
+export abstract class DataImporter<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>> extends DataConnector<T, R> {
   dataStudioConfig = {
     appsScriptId: '',
     deploymentId: '',
-    templateId: '',
+    templateId: ''
   };
 
   reportTypes: DataImporterTypes[] = ['imports'];
@@ -57,7 +51,7 @@ export abstract class DataImporter<
 
   queries(account: T) {
     return {
-      imports: [{}],
+      imports: [{}]
     };
   }
 
@@ -65,19 +59,20 @@ export abstract class DataImporter<
     // Simplify filters
     let filtersSimple = {};
     if (report.filters && report.filters.conditions) {
-      const conditions = report.filters.conditions.map((f: any) => {
-        return {
-          field: f.field.name,
-          operator: f.operator,
-          value: f.value,
-          type: f.field.type,
-        };
-      });
+      const conditions = report.filters.conditions
+        .map((f: any) => {
+          return {
+            field: f.field.name,
+            operator: f.operator,
+            value: f.value,
+            type: f.field.type
+          };
+        });
 
       filtersSimple = {
         behaviorIncludeExclude: report.filters.behaviorIncludeExclude,
         behaviorAndOr: report.filters.behaviorAndOr,
-        conditions,
+        conditions
       };
     }
 
@@ -89,17 +84,17 @@ export abstract class DataImporter<
       options: JSON.stringify({
         orderBy: report.options.orderBy,
         descending: report.options.descending,
-        limit: report.options.limit,
+        limit: report.options.limit
       }),
       start: report.dateRange.dateStart,
       end: report.dateRange.dateEnd,
       aggregate: '',
-      source: `exports_${this.type}`,
+      source: `exports_${this.type}`
     });
 
     const body = {
       filters: filtersSimple,
-      config: report.config,
+      config: report.config
     };
 
     // Make request
@@ -110,21 +105,17 @@ export abstract class DataImporter<
       body: JSON.stringify(body),
       headers: {
         'Content-Type': 'application/json',
-        authorization: 'Bearer ' + accessToken,
-      },
+        authorization: 'Bearer ' + accessToken
+      }
     });
   }
 
-  abstract exportReports(
-    account: T,
-    exportData: any,
-    reportsData: Dictionary<{report: any; request: Promise<Response>}>
-  ): Promise<void>;
+  abstract exportReports(account: T, exportData: any, reportsData: Dictionary<{report: any, request: Promise<Response>}>): Promise<void>;
 
   async organizationAccessToken(organizationRef: DocumentReference): Promise<string> {
     const organizationSnap = await organizationRef.get();
     if (!organizationSnap.exists) {
-      throw new UnrecoverableError("Reference for organization doesn't exist");
+      throw new UnrecoverableError('Reference for organization doesn\'t exist');
     }
     const organization = organizationSnap.data() as OrganizationDocument;
     const users = Object.keys(organization.users);
@@ -133,7 +124,7 @@ export abstract class DataImporter<
     }
     const userSnap = await admin.firestore().collection('users').doc(users[0]).get();
     if (!userSnap.exists) {
-      throw new UnrecoverableError("Reference for organization doesn't exist");
+      throw new UnrecoverableError('Reference for organization doesn\'t exist');
     }
     const user = userSnap.data() as UserDocument;
 
@@ -143,7 +134,7 @@ export abstract class DataImporter<
   async run(task: Task): Promise<Task[]> {
     const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError("Reference for task doesn't exist");
+      throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
 
     // Mark the export as running
@@ -166,11 +157,11 @@ export abstract class DataImporter<
           }
         }
       }
-
+      
       if (!exportData.destinationAccount) {
         throw new ExportError(['Destination account is not defined for export']);
       }
-
+      
       // Get destination account
       const accountSnapshot = await exportData.destinationAccount.get();
       if (!accountSnapshot.exists) {
@@ -189,52 +180,44 @@ export abstract class DataImporter<
         reports = await exportsService.getReportGroup(exportData.report.id);
       }
 
-      const reportsData: Dictionary<{report: any; request: Promise<Response>}> = {};
-      await Promise.all(
-        reports.map(async r => {
-          // Get report
-          const reportSnapshot = await r.get();
-          if (!reportSnapshot.exists) {
-            throw new ExportError(['Trying to export a non-existing report']);
-          }
-          const report = reportSnapshot.data() as ReportDocument;
+      const reportsData: Dictionary<{report: any, request: Promise<Response>}> = {};
+      await Promise.all(reports.map(async r => {
+        // Get report
+        const reportSnapshot = await r.get();
+        if (!reportSnapshot.exists) {
+          throw new ExportError(['Trying to export a non-existing report']);
+        }
+        const report = reportSnapshot.data() as ReportDocument;
 
-          // Update report date range
-          if (report.dateRange.dateRangeName !== 'Custom') {
-            const startCustom = fromShortISO(report.dateRange.dateStart);
-            // TODO: Convert custom start date (in timezone of report creator) to local time
-            const {start, end} = getDateRange(
-              report.dateRange.dateRangeName,
-              startCustom,
-              report.dateRange.isIncludeToday
-            );
-            report.dateRange.dateStart = toShortString(start);
-            report.dateRange.dateEnd = toShortString(end);
-            // TODO: Convert locally-generated date range into timezone of report creator
+        // Update report date range
+        if (report.dateRange.dateRangeName !== 'Custom') {
+          const startCustom = fromShortISO(report.dateRange.dateStart);
+          // TODO: Convert custom start date (in timezone of report creator) to local time
+          const {start, end} = getDateRange(report.dateRange.dateRangeName, startCustom, report.dateRange.isIncludeToday);
+          report.dateRange.dateStart = toShortString(start);
+          report.dateRange.dateEnd = toShortString(end);
+          // TODO: Convert locally-generated date range into timezone of report creator
 
-            await reportSnapshot.ref.update({dateRange: report.dateRange});
-            console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
-          }
+          await reportSnapshot.ref.update({dateRange: report.dateRange});
+          console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
+        }
 
-          // Add report/request
-          const request = this.getReport(report, accessToken) as any;
-          reportsData[r.id] = {report, request};
-        })
-      );
+        // Add report/request
+        const request = this.getReport(report, accessToken) as any;
+        reportsData[r.id] = {report, request};
+      }));
 
       // Export reports
       await this.exportReports(account, exportData, reportsData);
       await LogsService.log(snapshot.ref, 'exports.successExecution', {});
-    } catch (e) {
+    } catch(e) {
       if (e instanceof ExportError) {
         // Log export errors
         exportStatus = 'error';
         console.log('Export errors:', e.messages);
-        await Promise.all(
-          e.messages.map(async error => {
-            return LogsService.log(snapshot.ref, 'exports.errorExecution.' + exportData.destination, {error});
-          })
-        );
+        await Promise.all(e.messages.map(async error => {
+          return LogsService.log(snapshot.ref, 'exports.errorExecution.' + exportData.destination, {error});
+        }));
       } else {
         console.log(e);
         throw e;
@@ -243,7 +226,7 @@ export abstract class DataImporter<
 
     // Update export status
     await snapshot.ref.update({status: exportStatus, isRunning: false});
-
+    
     return [];
   }
 
@@ -254,7 +237,7 @@ export abstract class DataImporter<
     const almostNow = new Date();
     almostNow.setMinutes(-1); // Last hour at 59 minutes
 
-    let exports = (await exportsService.listByDestination(this.type)) as ExportDocument[];
+    let exports = await exportsService.listByDestination(this.type) as ExportDocument[];
     console.log('Got all exports', currentTotalMemory(), exports.length);
 
     // Filter exports that are paused or already running
@@ -277,13 +260,13 @@ export abstract class DataImporter<
       priority: true,
       subType: 'imports',
       query: {},
-      dates: {start: now, end: now, exclusive: false},
+      dates: {start: now, end: now, exclusive: false}
     }));
   }
 
-  exports(runTimeOpts: functions.RuntimeOptions): {[key: string]: any} {
+  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
     return {
-      config: this.exportConfig(runTimeOpts),
+      config: this.exportConfig(runTimeOpts)
     };
   }
 }

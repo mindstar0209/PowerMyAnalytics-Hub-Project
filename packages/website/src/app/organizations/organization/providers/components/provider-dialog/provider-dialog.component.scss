@@ -1,5 +1,5 @@
-@import 'variables';
-@import 'breakpoints';
+@import "variables";
+@import "breakpoints";
 
 ::ng-deep .provider-dialog mat-dialog-container {
   overflow: initial;
@@ -81,4 +81,8 @@ app-provider-accounts {
 .subtitle-pma {
   font-size: 18px;
   margin-bottom: 32px;
+}
+
+#bars {
+  height: 70px;
 }

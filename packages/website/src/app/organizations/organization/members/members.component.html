@@ -7,7 +7,7 @@
       <!-- Filter on search string -->
       <mat-form-field appearance="outline" class="filter-input list-header-element">
         <mat-label>{{ t('filterSearch') }}</mat-label>
-        <input [(ngModel)]="filterSearch" matInput (keyup)="applyFilter($event.target['value'])" />
+        <input [(ngModel)]="filterSearch" matInput (keyup)="applyFilter($event.target['value'])"/>
 
         <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="applyFilter('')">
           <mat-icon fontSet="material-icons-outlined">close</mat-icon>
@@ -20,8 +20,7 @@
       <!-- Invite member -->
       <button mat-flat-button class="button-standard button-large" (click)="addMemberDialog()">
         <mat-icon class="button-icon">person_add</mat-icon>
-        {{ t('actions.invite') }}
-      </button>
+        {{ t('actions.invite') }}</button>
     </div>
 
     <!-- Members table -->
@@ -39,17 +38,16 @@
           <!-- Roles Column -->
           <ng-container matColumnDef="role">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('roles') }}</th>
-            <td *matCellDef="let user" mat-cell>{{ organization.users[user.uid] | titlecase }}</td>
+            <td *matCellDef="let user" mat-cell>{{organization.users[user.uid] | titlecase }}</td>
           </ng-container>
 
           <!-- Billing Column -->
           <ng-container matColumnDef="billing">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('billing') }}</th>
             <td *matCellDef="let user" mat-cell>
-              <mat-checkbox
-                (change)="setBillingUsers(user, $event.checked)"
-                [checked]="usersBilling[user.uid]"
-                [disabled]="!billingService.isOwner(organization, userCurrent) && !isAdmin"></mat-checkbox>
+              <mat-checkbox (change)="setBillingUsers(user, $event.checked)"
+                            [checked]="usersBilling[user.uid]"
+                            [disabled]="!billingService.isOwner(organization, userCurrent) && !isAdmin"></mat-checkbox>
             </td>
           </ng-container>
 
@@ -57,17 +55,16 @@
           <ng-container matColumnDef="actions">
             <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
             <td *matCellDef="let user" mat-cell>
-              <app-member-settings
-                (setBillingUsers)="setBillingUsers($event)"
-                *ngIf="organization.users[user.uid] !== 'owner'"
-                [member]="user"
-                [organization]="organization">
+              <app-member-settings (setBillingUsers)="setBillingUsers($event)"
+                                  *ngIf="organization.users[user.uid] !== 'owner'"
+                                  [member]="user"
+                                  [organization]="organization">
               </app-member-settings>
             </td>
           </ng-container>
 
           <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-          <tr *matRowDef="let row; columns: displayedColumns" mat-row></tr>
+          <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
         </table>
       </div>
     </ng-container>

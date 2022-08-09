@@ -1,6 +1,7 @@
 import * as DMA_CODES from './codes.json';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
+
 export function dmaName2Code(name: string): number {
   const dmaName = name.toUpperCase();
   const dmaNameSpace = dmaName.split('-').join(' - ').split('&').join(' & ');

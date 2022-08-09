@@ -9,15 +9,15 @@ import {UserDocument, UserModel} from '@pma/shared/types/user';
 import firebase from 'firebase/app';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class AuthService {
-  constructor(
-    private afAuth: AngularFireAuth,
-    private userPipe: UserPipe,
-    private afs: AngularFirestore,
-    private analytics: AngularFireAnalytics
-  ) {}
+
+  constructor(private afAuth: AngularFireAuth,
+              private userPipe: UserPipe,
+              private afs: AngularFirestore,
+              private analytics: AngularFireAnalytics) {
+  }
 
   get uid(): string | undefined {
     return firebase.auth().currentUser?.uid;
@@ -32,16 +32,18 @@ export class AuthService {
         return !firebaseUser
           ? of(null)
           : this.getDoc$(firebaseUser).pipe(
-              filter((doc: any) => Boolean(doc)),
-              map<UserDocument, UserModel>((doc: UserDocument) => this.mapToModel(doc, firebaseUser)),
-              tap(user => this.trackUserAnalytics(user))
-            );
+            filter((doc: any) => Boolean(doc)),
+            map<UserDocument, UserModel>((doc: UserDocument) => this.mapToModel(doc, firebaseUser)),
+            tap(user => this.trackUserAnalytics(user))
+          );
       })
     );
   }
 
   isAuthenticated(): Observable<boolean> {
-    return this.afAuth.authState.pipe(map(firebaseUser => Boolean(firebaseUser)));
+    return this.afAuth.authState.pipe(
+      map(firebaseUser => Boolean(firebaseUser))
+    );
   }
 
   /**

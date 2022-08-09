@@ -13,23 +13,18 @@ export interface ShareASaleReportDataConfig extends ReportDataConfig {
   type: ShareASaleType;
 }
 
-export class ShareASaleConnector extends DataConnector<
-  ShareASaleAccount,
-  ShareASaleOAuthProvider,
-  ShareASaleReportDataConfig
-> {
+export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareASaleOAuthProvider, ShareASaleReportDataConfig> {
   lifetimeReporting: any = {
-    balance: ['date', [this.mainKey]],
+    balance: ['date', [this.mainKey]]
   };
 
   onlyLastDay: TypedDictionary<ShareASaleType, number> = {progress_lifetime: 2}; // do not have values for today and yesterday
 
   childTables: TypedDictionary<ShareASaleType, ShareASaleType[]> = {
-    progress: ['progress_daily', 'progress_lifetime'],
+    progress: ['progress_daily', 'progress_lifetime']
   };
 
-  dateRangeSensitive = {
-    // limit of 200 reports oer month. no limit on the date range
+  dateRangeSensitive = { // limit of 200 reports oer month. no limit on the date range
     transactions: Infinity,
     progress: Infinity,
     progress_daily: Infinity,
@@ -45,7 +40,7 @@ export class ShareASaleConnector extends DataConnector<
   dataStudioConfig = {
     appsScriptId: '1XpTNLArdTiLY_qM7G5e2Sus7hFstJZRk6D0OUsFYPSRvdkRyGpbVF4A-',
     deploymentId: 'AKfycbyLETMhRLQdtDBzIJGFs0iWcIUrrGvsoO3qWuqh653c7Wt0qFfNG7YIMVMPX8SEnLnX',
-    templateId: '7dae7143-f529-4d58-a361-755182b446b5',
+    templateId: '7dae7143-f529-4d58-a361-755182b446b5'
   };
 
   reportTypes: ShareASaleType[] = ['transactions', 'balance', 'progress', 'progress_daily', 'progress_lifetime'];
@@ -55,11 +50,7 @@ export class ShareASaleConnector extends DataConnector<
     this.init();
   }
 
-  async reportData(
-    account: ShareASaleAccount,
-    dateRange: DateRange,
-    config: ShareASaleReportDataConfig
-  ): Promise<DataResponse> {
+  async reportData(account: ShareASaleAccount, dateRange: DateRange, config: ShareASaleReportDataConfig): Promise<DataResponse> {
     // only tasker requests are allowed. only 200 reports per month
     if (config.fields) {
       return new DataResponse([]);
@@ -81,7 +72,7 @@ export class ShareASaleConnector extends DataConnector<
           dateEnd: end,
           merchantId: account.token.merchantId,
           token: account.token.token,
-          format: 'csv',
+          format: 'csv'
         });
 
         res = req.data.map((datum: any) => {
@@ -98,7 +89,7 @@ export class ShareASaleConnector extends DataConnector<
           action: 'balance',
           version: 2.9,
           merchantId: account.token.merchantId,
-          token: account.token.token,
+          token: account.token.token
         });
 
         res = req.data;
@@ -117,7 +108,7 @@ export class ShareASaleConnector extends DataConnector<
           lengthofreport: numOfDays,
           merchantId: account.token.merchantId,
           token: account.token.token,
-          format: 'csv',
+          format: 'csv'
         });
 
         const daily: any[] = [];
@@ -128,17 +119,17 @@ export class ShareASaleConnector extends DataConnector<
           delete datum.RepDate;
 
           Object.keys(datum).forEach(key => {
-            datum[key] = datum[key].replace(',', '').replace('$', '').replace('(', '').replace(')', '');
+            datum[key] = datum[key]
+              .replace(',', '')
+              .replace('$', '')
+              .replace('(', '')
+              .replace(')', '');
           });
 
           datum.ga_cost = Number(datum.NetSales) + Number(datum.Commissions); // TODO remove when support calculated fields in GA
 
           daily.push({...datum, Affiliates_: datum.Affiliates, ActiveAffiliates_: datum.ActiveAffiliates}); // preserve old formulas names
-          lifetime.push({
-            date: datum.date,
-            Affiliates_Lifetime: datum.Affiliates,
-            ActiveAffiliates_Lifetime: datum.ActiveAffiliates,
-          });
+          lifetime.push({date: datum.date, Affiliates_Lifetime: datum.Affiliates, ActiveAffiliates_Lifetime: datum.ActiveAffiliates});
         });
 
         return new DataResponse({progress_daily: daily, progress_lifetime: lifetime});

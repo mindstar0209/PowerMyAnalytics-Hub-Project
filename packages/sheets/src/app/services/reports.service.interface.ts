@@ -6,7 +6,7 @@ import {Subject} from 'rxjs';
 // Report service abstraction
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export abstract class ReportsService {
   sheetPmaConfig = 'PMA Config';
@@ -18,7 +18,8 @@ export abstract class ReportsService {
   rangeReports = 'A1:Y99';
   rangeCurrent = '';
 
-  constructor() {}
+  constructor() {
+  }
 
   // Communicate changes in range selection to the app
 
@@ -28,7 +29,7 @@ export abstract class ReportsService {
   // Local settings
 
   getLocalStorage(key: string) {
-    return localStorage.getItem(key);
+    return localStorage.getItem(key);;
   }
 
   setLocalStorage(key: string, value: string) {
@@ -52,11 +53,11 @@ export abstract class ReportsService {
     }
 
     if (this.reportListSort === 'report') {
-      this.reportList.sort((a, b) => (a.Name.toLowerCase() < b.Name.toLowerCase() ? -1 : 1));
+      this.reportList.sort((a, b) => a.Name.toLowerCase() < b.Name.toLowerCase() ? -1 : 1);
     } else if (this.reportListSort === 'sheet') {
-      this.reportList.sort((a, b) => (a.Sheet + a.Cell < b.Sheet + b.Cell ? -1 : 1));
+      this.reportList.sort((a, b) => (a.Sheet + a.Cell) < (b.Sheet + b.Cell) ? -1 : 1);
     } else if (this.reportListSort === 'connector') {
-      this.reportList.sort((a, b) => (a['Connector ID'] < b['Connector ID'] ? -1 : 1));
+      this.reportList.sort((a, b) => a['Connector ID'] < b['Connector ID'] ? -1 : 1);
     }
   }
 
@@ -66,19 +67,9 @@ export abstract class ReportsService {
 
   abstract validateReportCreate(fieldsCount: number, rowsCount: number): Promise<string>;
 
-  abstract validateReportUpdate(
-    id: string,
-    reportAddress: string,
-    fieldsCount: number,
-    rowsCount: number
-  ): Promise<string>;
+  abstract validateReportUpdate(id: string, reportAddress: string, fieldsCount: number, rowsCount: number): Promise<string>;
 
-  abstract validateReportMove(
-    id: string,
-    reportAddress: string,
-    fieldsCount: number,
-    rowsCount: number
-  ): Promise<string>;
+  abstract validateReportMove(id: string, reportAddress: string, fieldsCount: number, rowsCount: number): Promise<string>;
 
   abstract validateReportLocation(sheetName: string, cellName: string): Promise<string>;
 
@@ -95,63 +86,32 @@ export abstract class ReportsService {
   abstract refreshReports(id: string): Promise<any[]>;
 
   abstract addReport(
-    id: string,
-    name: string,
-    sheet: string,
-    cell: string,
-    connector: string,
-    organizationId: string,
-    accountId: string,
-    config: any,
-    fields: string[],
-    fieldNames: string[],
-    filters: ReportFilter,
-    dateRange: DateRange,
-    options: ReportOptions,
-    friendly: string
-  ): Promise<void>;
+    id: string, name: string,
+    sheet: string, cell: string,
+    connector: string, organizationId: string, accountId: string,
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter,
+    dateRange: DateRange, options: ReportOptions, friendly: string): Promise<void>;
 
   abstract addReports(reports: Report[]);
 
   abstract updateReport(
-    id: string,
-    name: string,
-    sheet: string,
-    cell: string,
-    connector: string,
-    organizationId: string,
-    accountId: string,
-    config: any,
-    fields: string[],
-    fieldNames: string[],
-    filters: ReportFilter,
-    dateRange: DateRange,
-    options: ReportOptions,
-    friendly: string,
-    templateId: string
-  ): Promise<void>;
+    id: string, name: string,
+    sheet: string, cell: string,
+    connector: string, organizationId: string, accountId: string,
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter,
+    dateRange: DateRange, options: ReportOptions, friendly: string, templateId: string): Promise<void>;
 
   abstract updateReportTemplateDateRange(dateRange: DateRange): Promise<void>;
 
   abstract updateReportResult(id: string, executionId: string, error: string): Promise<void>;
 
-  abstract addReportIsOverlap(
-    id: string,
-    reportAddress: string,
-    columnsCount: number,
-    rowsCount: number
-  ): Promise<Report>;
+  abstract addReportIsOverlap(id: string, reportAddress: string, columnsCount: number, rowsCount: number): Promise<Report>;
 
   abstract addReportIsOverlapCompare(
-    startColumn: number,
-    endColumn: number,
-    startColumnExisting: number,
-    endColumnExisting: number,
-    startRow: number,
-    endRow: number,
-    startRowExisting: number,
-    endRowExisting: number
-  ): boolean;
+    startColumn: number, endColumn: number,
+    startColumnExisting: number, endColumnExisting: number,
+    startRow: number, endRow: number,
+    startRowExisting: number, endRowExisting: number): boolean;
 
   // Helper methods
 
@@ -169,18 +129,8 @@ export abstract class ReportsService {
   }
 
   getReportFriendly(
-    isTemplate: boolean,
-    apiData: APIDataModel,
-    templateDataAccounts: any[],
-    templateDataConfig: any[],
-    connector: string,
-    organizationId: string,
-    accountId: string,
-    config: any,
-    fields: string[],
-    fieldOrder: string,
-    filters: any
-  ): string {
+    isTemplate: boolean, apiData: APIDataModel, templateDataAccounts: any[], templateDataConfig: any[],
+    connector: string, organizationId: string, accountId: string, config: any, fields: string[], fieldOrder: string, filters: any): string {
     // Get friendly report info as a JSON string
 
     let accountConfigLabel = '';
@@ -280,8 +230,7 @@ export abstract class ReportsService {
 
       let filtersInfo = 'None';
       if (filters && filters.conditions && filters.conditions.length > 0) {
-        filtersInfo =
-          (filters.behaviorIncludeExclude === 'include' ? 'Include data' : 'Exclude data') + ' based on fields: ';
+        filtersInfo = (filters.behaviorIncludeExclude === 'include' ? 'Include data' : 'Exclude data') + ' based on fields: ';
         filtersInfo = filtersInfo + filters.conditions.map(c => c.field.label).join(', ');
       }
 
@@ -295,7 +244,7 @@ export abstract class ReportsService {
         fieldsMetric,
         fieldsDimension,
         fieldOrderBy,
-        filters: filtersInfo,
+        filters: filtersInfo
       };
 
       // console.log('Friendly:', friendlyObject, JSON.stringify(friendlyObject));
@@ -307,10 +256,8 @@ export abstract class ReportsService {
   }
 
   cleanFieldName(field: any) {
-    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label).replace(
-      ' [collection]',
-      ''
-    );
+    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
+      .replace(' [collection]', '');
   }
 
   refreshReportsPrepareResults(refreshWhat: string, results: any) {
@@ -337,7 +284,7 @@ export abstract class ReportsService {
     // Build result message
     if (!isError) {
       // No errors occurred, but include non-error messages
-      messageFinal = refreshWhat === 'all' ? 'All reports refreshed' : 'Report refreshed';
+      messageFinal = (refreshWhat === 'all') ? 'All reports refreshed' : 'Report refreshed';
 
       if (message !== '') {
         messageFinal = messageFinal + '\n\n' + message;
@@ -356,7 +303,7 @@ export abstract class ReportsService {
 
     return {
       message: messageFinal,
-      isSnackbarRequireClose,
+      isSnackbarRequireClose
     };
   }
 
@@ -384,14 +331,7 @@ export abstract class ReportsService {
 
   abstract getSchedledRefresh(spreadsheetId: string): Promise<any>;
 
-  abstract setSchedledRefresh(
-    spreadsheetId: string,
-    organizationId: string,
-    schedule: string,
-    timezoneName: string,
-    apiKey: string,
-    emailConfig: any
-  ): Promise<string>;
+  abstract setSchedledRefresh(spreadsheetId: string, organizationId: string, schedule: string, timezoneName: string, apiKey: string, emailConfig: any): Promise<string>;
 
   abstract testSchedledRefresh(triggerId: string): Promise<string>;
 
@@ -407,12 +347,7 @@ export abstract class ReportsService {
 
   abstract addTemplateMerged(sheetNameMerged: string, formulaTotals: string): Promise<void>;
 
-  abstract copySheet(
-    spreadsheetIdSource: string,
-    spreadsheetIdDestination: string,
-    sheetsInclude: string[],
-    sheetsExclude: string[]
-  ): Promise<void>;
+  abstract copySheet(spreadsheetIdSource: string, spreadsheetIdDestination: string, sheetsInclude: string[], sheetsExclude: string[]): Promise<void>;
 
   abstract getChartRanges(spreadsheetIdSource: string, sheetsExclude: string[]): Promise<any>;
 

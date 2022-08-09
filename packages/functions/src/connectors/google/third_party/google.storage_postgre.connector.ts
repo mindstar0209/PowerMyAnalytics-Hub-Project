@@ -12,7 +12,7 @@ export class GoogleStoragePostgreConnector extends DataConnector<GoogleAccount, 
   thirdPartyConnector = true;
 
   dataStudioConfig = {
-    deploymentId: '15', // connectorId
+    deploymentId: '15' // connectorId
   };
 
   constructor() {
@@ -28,15 +28,7 @@ export class GoogleStoragePostgreConnector extends DataConnector<GoogleAccount, 
     return {};
   }
 
-  async getTasks(
-    timeOffset: number | null,
-    organizations: Set<string>,
-    days?: number,
-    from?: string,
-    subType?: string,
-    refId?: string,
-    isUsage?: boolean
-  ): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     return [];
   }
 

@@ -1,6 +1,6 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.exports.dialog'">
   <div id="header" class="flex-row-between flex-row-align-center">
-    <h3>{{ t('title') }}</h3>
+    <h3>{{t('title')}}</h3>
 
     <button mat-icon-button (click)="close()">
       <mat-icon fontSet="material-icons-outlined">close</mat-icon>
@@ -9,299 +9,223 @@
 
   <ng-container *ngIf="exports$ | async as exports">
     <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
-      <form id="form" [formGroup]="form">
-        <mat-vertical-stepper orientation="vertical" [linear]="true" #stepper>
-          <!-- Step: Destination -->
-          <mat-step
-            [stepControl]="form.get('destination')"
-            formGroupName="destination"
-            [errorMessage]="t('form.stepError')"
-            [label]="t('form.step.destination')">
-            <ng-container *ngIf="providersState$ | async as providers">
-              <ng-container *ngIf="providers.isInitialized">
+
+    <form id="form" [formGroup]="form">
+      <mat-vertical-stepper orientation="vertical" [linear]="true" #stepper>
+        <!-- Step: Destination -->
+        <mat-step [stepControl]="form.get('destination')" formGroupName="destination"
+                  [errorMessage]="t('form.stepError')" [label]="t('form.step.destination')">
+
+          <ng-container *ngIf="providersState$ | async as providers">
+            <ng-container *ngIf="providers.isInitialized">
+                    
                 <!-- Choose destination type -->
                 <mat-spinner *ngIf="destinationTypes.length == 0" [diameter]="50"></mat-spinner>
-                <mat-form-field
-                  *ngIf="destinationTypes.length > 0"
-                  appearance="fill"
-                  class="form-margin-top"
-                  [matTooltipClass]="'explanation-tooltip'"
-                  [matTooltipPosition]="'right'"
-                  [matTooltip]="t('form.tooltips.destinationType')">
-                  <mat-label>{{ t('form.destinationType') }}</mat-label>
+                <mat-form-field *ngIf="destinationTypes.length > 0" appearance="fill" class="form-margin-top"
+                                [matTooltipClass]="'explanation-tooltip'"
+                                [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.destinationType')">
+
+                  <mat-label>{{t('form.destinationType')}}</mat-label>
                   <mat-select formControlName="destinationType">
                     <mat-option *ngFor="let destination of destinationTypes" [value]="destination.type">
                       <!-- Provider logo and name -->
                       <div class="flex-row-start-nowrap flex-row-align-center">
-                        <app-picture
-                          class="connector-logo"
-                          [formats]="['png']"
-                          [alt]="providers.entities[destination.provider].title"
-                          [matTooltip]="providers.entities[destination.provider].title"
-                          [matTooltipClass]="'explanation-tooltip'"
-                          [srcset]="providers.entities[destination.provider].logoPath"
-                          [encapsulate]="'height'"></app-picture>
-
+                        <app-picture class="connector-logo"
+                              [formats]="['png']"
+                              [alt]="providers.entities[destination.provider].title"
+                              [matTooltip]="providers.entities[destination.provider].title"
+                              [matTooltipClass]="'explanation-tooltip'"
+                              [srcset]="providers.entities[destination.provider].logoPath"
+                              [encapsulate]="'height'"></app-picture>
+          
                         <div class="option-bold provider-title">{{ destination.title }}</div>
                       </div>
                     </mat-option>
                   </mat-select>
 
-                  <mat-error *ngIf="form.get('destination.destinationType').errors?.required">{{
-                    'forms.errors.required' | transloco
-                  }}</mat-error>
+                  <mat-error *ngIf="form.get('destination.destinationType').errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
                 </mat-form-field>
 
                 <!-- Choose destination account after a provider is selected -->
-                <div
-                  *ngIf="form.get('destination.destinationType').value"
-                  class="flex-row-between flex-row-align-center">
+                <div *ngIf="form.get('destination.destinationType').value" class="flex-row-between flex-row-align-center">
                   <!-- No account exists-->
-                  <span *ngIf="destinationAccountsFiltered.length == 0" class="color-warn">{{
-                    t('form.destinationsNone')
-                  }}</span>
+                  <span *ngIf="destinationAccountsFiltered.length == 0" class="color-warn">{{t('form.destinationsNone')}}</span>
 
                   <!-- Select account -->
-                  <mat-form-field
-                    *ngIf="destinationAccountsFiltered.length > 0"
-                    appearance="fill"
-                    class="field-smaller"
-                    [matTooltipClass]="'explanation-tooltip'"
-                    [matTooltipPosition]="'right'"
-                    [matTooltip]="t('form.tooltips.destination')">
-                    <mat-label>{{ t('form.destination') }}</mat-label>
+                  <mat-form-field *ngIf="destinationAccountsFiltered.length > 0" appearance="fill" class="field-smaller"
+                                  [matTooltipClass]="'explanation-tooltip'"
+                                  [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.destination')">
+
+                    <mat-label>{{t('form.destination')}}</mat-label>
                     <mat-select formControlName="destinationAccount">
-                      <mat-option
-                        *ngFor="let destination of destinationAccountsFiltered"
-                        [value]="destination.accountId">
+                      <mat-option *ngFor="let destination of destinationAccountsFiltered" [value]="destination.accountId">
                         <!-- Provider logo and account info -->
                         <div class="flex-row-start-nowrap flex-row-align-center">
-                          <app-picture
-                            class="connector-logo"
-                            [formats]="['png']"
-                            [alt]="providers.entities[destination.provider].title"
-                            [matTooltip]="providers.entities[destination.provider].title"
-                            [matTooltipClass]="'explanation-tooltip'"
-                            [srcset]="providers.entities[destination.provider].logoPath"
-                            [encapsulate]="'height'"></app-picture>
-
-                          <div class="option-bold provider-title">
-                            {{ providers.entities[destination.provider].title }}
-                          </div>
+                          <app-picture class="connector-logo"
+                                [formats]="['png']"
+                                [alt]="providers.entities[destination.provider].title"
+                                [matTooltip]="providers.entities[destination.provider].title"
+                                [matTooltipClass]="'explanation-tooltip'"
+                                [srcset]="providers.entities[destination.provider].logoPath"
+                                [encapsulate]="'height'"></app-picture>
+            
+                          <div class="option-bold provider-title">{{ providers.entities[destination.provider].title }}</div>
                           <span>&nbsp;{{ destination.account.displayName }}</span>
                           <span *ngIf="destination.account.email"> ({{ destination.account.email }})</span>
                         </div>
                       </mat-option>
                     </mat-select>
 
-                    <mat-error
-                      *ngIf="
-                        form.get('destination.destinationAccount').errors?.required && (form.touched || form.dirty)
-                      "
-                      >{{ 'forms.errors.required' | transloco }}</mat-error
-                    >
+                    <mat-error *ngIf="form.get('destination.destinationAccount').errors?.required && (form.touched || form.dirty)">{{ 'forms.errors.required' | transloco }}</mat-error>
                   </mat-form-field>
 
                   <!-- Add account -->
-                  <button
-                    mat-icon-button
-                    (click)="addAccount()"
-                    [matTooltipClass]="'explanation-tooltip'"
-                    [matTooltipPosition]="'right'"
-                    [matTooltip]="t('form.tooltips.addAccount')">
+                  <button mat-icon-button (click)="addAccount()"
+                          [matTooltipClass]="'explanation-tooltip'"
+                          [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.addAccount')">
                     <mat-icon fontSet="material-icons-outlined" class="color-accent">add</mat-icon>
                   </button>
                 </div>
 
                 <!-- Configure destination account -->
                 <mat-spinner *ngIf="exports.destinationConfigIsLoading" [diameter]="50"></mat-spinner>
-                <app-config-form
-                  *ngIf="exports.destinationConfig"
-                  [fields]="exports.destinationConfig"
-                  [form]="configGroup"
-                  [isStyleFill]="true"></app-config-form>
+                <app-config-form *ngIf="exports.destinationConfig"
+                                [fields]="exports.destinationConfig"
+                                [form]="configGroup"
+                                [isStyleFill]="true"></app-config-form>
 
                 <!-- Step navigation -->
                 <div class="form-margin-top">
-                  <button
-                    mat-stroked-button
-                    matStepperNext
-                    class="stepper-button"
-                    [disabled]="!form.get('destination').valid || !configGroup.valid || !isConfigFormValid()">
-                    Next
-                  </button>
+                  <button mat-stroked-button matStepperNext class="stepper-button"
+                          [disabled]="!form.get('destination').valid || !configGroup.valid || !isConfigFormValid()">Next</button>
                 </div>
-              </ng-container>
             </ng-container>
-          </mat-step>
+          </ng-container>
+        </mat-step>
 
-          <!-- Step: Reports -->
-          <mat-step
-            [stepControl]="form.get('report')"
-            formGroupName="report"
-            [errorMessage]="t('form.stepError')"
-            [label]="t('form.step.report')">
-            <ng-container *ngIf="reportsData$ | async as reportsData">
-              <!-- Choose whether to export a single report or group of reports -->
-              <mat-form-field
-                appearance="fill"
-                class="form-margin-top"
-                [matTooltipClass]="'explanation-tooltip'"
-                [matTooltipPosition]="'right'"
-                [matTooltip]="t('form.tooltips.report')">
-                <mat-label>{{ t('form.reports') }}</mat-label>
-                <mat-select formControlName="reportOrGroup">
-                  <mat-option [value]="'report'">Single report</mat-option>
-                  <mat-option [value]="'group'">Group of reports</mat-option>
+        <!-- Step: Reports -->
+        <mat-step [stepControl]="form.get('report')" formGroupName="report"
+                  [errorMessage]="t('form.stepError')" [label]="t('form.step.report')">
+
+          <ng-container *ngIf="reportsData$ | async as reportsData">
+            <!-- Choose whether to export a single report or group of reports -->
+            <mat-form-field appearance="fill" class="form-margin-top"
+                            [matTooltipClass]="'explanation-tooltip'"
+                            [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.report')">
+
+              <mat-label>{{t('form.reports')}}</mat-label>
+              <mat-select formControlName="reportOrGroup">
+                <mat-option [value]="'report'">Single report</mat-option>
+                <mat-option [value]="'group'">Group of reports</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <!-- Choose the report or report group -->
+            <div class="flex-row-between flex-row-align-center">
+              <!-- No report or group exists -->
+              <span *ngIf="form.get('report.reportOrGroup').value == 'report' && reports.length == 0" class="color-warn">{{t('form.reportsNone')}}</span>
+              <span *ngIf="form.get('report.reportOrGroup').value == 'group' && reportGroups.length == 0" class="color-warn">{{t('form.reportGroupsNone')}}</span>
+
+              <!-- Select a report or group -->
+              <mat-form-field *ngIf="(form.get('report.reportOrGroup').value == 'report' && reports.length > 0) || (form.get('report.reportOrGroup').value == 'group' && reportGroups.length > 0)"
+                              appearance="fill" class="form-margin-top field-smaller"
+                              [matTooltipClass]="'explanation-tooltip'"
+                              [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.reportGroup')">
+
+                <mat-label *ngIf="form.get('report.reportOrGroup').value == 'report'">{{t('form.report')}}</mat-label>
+                <mat-label *ngIf="form.get('report.reportOrGroup').value == 'group'">{{t('form.reportGroup')}}</mat-label>
+                <mat-select formControlName="report">
+                  <!-- Report groups -->
+                  <ng-container *ngIf="form.get('report.reportOrGroup').value == 'group'">
+                    <ng-container *ngFor="let group of reportGroups">
+                      <mat-option [value]="group.id"><span class="option-bold">{{group.groupName}}</span>&nbsp;{{group.countInfo}}</mat-option>
+                    </ng-container>
+                  </ng-container>
+
+                  <!-- Reports -->
+                  <ng-container *ngIf="form.get('report.reportOrGroup').value == 'report'">
+                    <ng-container *ngFor="let report of reports">
+                      <mat-option [value]="report.id">{{report.name}}</mat-option>
+                    </ng-container>
+                  </ng-container>
                 </mat-select>
+
+                <mat-error *ngIf="form.get('report.report').errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
               </mat-form-field>
 
-              <!-- Choose the report or report group -->
-              <div class="flex-row-between flex-row-align-center">
-                <!-- No report or group exists -->
-                <span
-                  *ngIf="form.get('report.reportOrGroup').value == 'report' && reports.length == 0"
-                  class="color-warn"
-                  >{{ t('form.reportsNone') }}</span
-                >
-                <span
-                  *ngIf="form.get('report.reportOrGroup').value == 'group' && reportGroups.length == 0"
-                  class="color-warn"
-                  >{{ t('form.reportGroupsNone') }}</span
-                >
-
-                <!-- Select a report or group -->
-                <mat-form-field
-                  *ngIf="
-                    (form.get('report.reportOrGroup').value == 'report' && reports.length > 0) ||
-                    (form.get('report.reportOrGroup').value == 'group' && reportGroups.length > 0)
-                  "
-                  appearance="fill"
-                  class="form-margin-top field-smaller"
-                  [matTooltipClass]="'explanation-tooltip'"
-                  [matTooltipPosition]="'right'"
-                  [matTooltip]="t('form.tooltips.reportGroup')">
-                  <mat-label *ngIf="form.get('report.reportOrGroup').value == 'report'">{{
-                    t('form.report')
-                  }}</mat-label>
-                  <mat-label *ngIf="form.get('report.reportOrGroup').value == 'group'">{{
-                    t('form.reportGroup')
-                  }}</mat-label>
-                  <mat-select formControlName="report">
-                    <!-- Report groups -->
-                    <ng-container *ngIf="form.get('report.reportOrGroup').value == 'group'">
-                      <ng-container *ngFor="let group of reportGroups">
-                        <mat-option [value]="group.id"
-                          ><span class="option-bold">{{ group.groupName }}</span
-                          >&nbsp;{{ group.countInfo }}</mat-option
-                        >
-                      </ng-container>
-                    </ng-container>
-
-                    <!-- Reports -->
-                    <ng-container *ngIf="form.get('report.reportOrGroup').value == 'report'">
-                      <ng-container *ngFor="let report of reports">
-                        <mat-option [value]="report.id">{{ report.name }}</mat-option>
-                      </ng-container>
-                    </ng-container>
-                  </mat-select>
-
-                  <mat-error *ngIf="form.get('report.report').errors?.required">{{
-                    'forms.errors.required' | transloco
-                  }}</mat-error>
-                </mat-form-field>
-
-                <!-- Add report -->
-                <button
-                  mat-icon-button
-                  *ngIf="
-                    form.get('report.reportOrGroup').value == 'report' ||
-                    form.get('report.reportOrGroup').value == 'group'
-                  "
-                  (click)="addReport()"
-                  [matTooltipClass]="'explanation-tooltip'"
-                  [matTooltipPosition]="'right'"
-                  [matTooltip]="t('form.tooltips.addReport')">
-                  <mat-icon fontSet="material-icons-outlined" class="color-accent">add</mat-icon>
-                </button>
-              </div>
-
-              <!-- Step navigation -->
-              <div class="form-margin-top">
-                <button mat-stroked-button matStepperPrevious class="stepper-button">Back</button>
-                <button mat-stroked-button matStepperNext class="stepper-button">Next</button>
-              </div>
-            </ng-container>
-          </mat-step>
-
-          <!-- Step: Schedule -->
-          <mat-step
-            [stepControl]="form.get('schedule')"
-            formGroupName="schedule"
-            [errorMessage]="t('form.stepError')"
-            [label]="t('form.step.schedule')">
-            <mat-form-field appearance="fill" class="form-margin-top">
-              <mat-label>Refresh period</mat-label>
-              <mat-select formControlName="schedulePeriod">
-                <mat-option *ngFor="let period of schedulePeriods" [value]="period.id" [disabled]="period.disabled">{{
-                  period.name
-                }}</mat-option>
-              </mat-select>
-            </mat-form-field>
-
-            <mat-form-field
-              appearance="fill"
-              *ngIf="
-                form.get('schedule.schedulePeriod').value &&
-                form.get('schedule.schedulePeriod').value !== 'day' &&
-                form.get('schedule.schedulePeriod').value !== 'hour'
-              ">
-              <mat-label>Refresh on</mat-label>
-              <mat-select formControlName="schedulePeriodValue">
-                <ng-container *ngIf="form.get('schedule.schedulePeriod').value === 'month'">
-                  <mat-option *ngFor="let month of scheduleMonthDays" [value]="month.id">{{ month.name }}</mat-option>
-                </ng-container>
-                <ng-container *ngIf="form.get('schedule.schedulePeriod').value === 'week'">
-                  <mat-option *ngFor="let week of scheduleWeekDays" [value]="week.id">{{ week.name }}</mat-option>
-                </ng-container>
-              </mat-select>
-            </mat-form-field>
-
-            <mat-form-field
-              appearance="fill"
-              *ngIf="
-                form.get('schedule.schedulePeriod').value &&
-                form.get('schedule.schedulePeriod').value !== 'hour' &&
-                (form.get('schedule.schedulePeriod').value == 'day' || form.get('schedule.schedulePeriodValue').value)
-              ">
-              <mat-label>Refresh at hour</mat-label>
-              <mat-select formControlName="schedulePeriodHour">
-                <mat-option *ngFor="let hour of scheduleHours" [value]="hour.id">{{ hour.name }}</mat-option>
-              </mat-select>
-            </mat-form-field>
-
-            <mat-hint *ngIf="form.get('schedule.schedulePeriod').value && !isScheduleValid()" class="mat-error">{{
-              t('form.scheduleInvalid')
-            }}</mat-hint>
-
-            <div class="form-margin-top">
-              <span class="timezone-label">Timezone:&nbsp;</span>
-              <span>{{ timezoneName }}</span>
+              <!-- Add report -->
+              <button mat-icon-button
+                      *ngIf="form.get('report.reportOrGroup').value == 'report' || form.get('report.reportOrGroup').value == 'group'"
+                      (click)="addReport()"
+                      [matTooltipClass]="'explanation-tooltip'"
+                      [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.addReport')">
+                <mat-icon fontSet="material-icons-outlined" class="color-accent">add</mat-icon>
+              </button>
             </div>
-          </mat-step>
-        </mat-vertical-stepper>
-      </form>
 
-      <div id="footer" class="flex-row-end">
-        <button mat-flat-button form="form" class="button-standard" (click)="submit()" [disabled]="!isFormValid()">
-          <span *ngIf="!exportEdit">{{ t('form.add') }}</span>
-          <span *ngIf="exportEdit">{{ t('form.update') }}</span>
-        </button>
-      </div>
-    </ng-container>
+            <!-- Step navigation -->
+            <div class="form-margin-top">
+              <button mat-stroked-button matStepperPrevious class="stepper-button">Back</button>
+              <button mat-stroked-button matStepperNext class="stepper-button">Next</button>
+            </div>
+          </ng-container>
+        </mat-step>
 
-    <ng-template #loadingOrganization>
-      <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
-    </ng-template>
+        <!-- Step: Schedule -->
+        <mat-step [stepControl]="form.get('schedule')" formGroupName="schedule"
+                  [errorMessage]="t('form.stepError')" [label]="t('form.step.schedule')">
+
+          <mat-form-field appearance="fill" class="form-margin-top">
+            <mat-label>Refresh period</mat-label>
+            <mat-select formControlName="schedulePeriod">
+              <mat-option *ngFor="let period of schedulePeriods" [value]="period.id" [disabled]="period.disabled">{{period.name}}</mat-option>
+            </mat-select>
+          </mat-form-field>    
+          
+          <mat-form-field appearance="fill" *ngIf=
+                          "form.get('schedule.schedulePeriod').value &&
+                          form.get('schedule.schedulePeriod').value !== 'day' &&
+                          form.get('schedule.schedulePeriod').value !== 'hour'">
+            <mat-label>Refresh on</mat-label>
+            <mat-select formControlName="schedulePeriodValue">
+              <ng-container *ngIf="form.get('schedule.schedulePeriod').value === 'month'">
+                <mat-option *ngFor="let month of scheduleMonthDays" [value]="month.id">{{month.name}}</mat-option>
+              </ng-container>
+              <ng-container *ngIf="form.get('schedule.schedulePeriod').value === 'week'">
+                <mat-option *ngFor="let week of scheduleWeekDays" [value]="week.id">{{week.name}}</mat-option>
+              </ng-container>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" *ngIf=
+                  "form.get('schedule.schedulePeriod').value && 
+                  form.get('schedule.schedulePeriod').value !== 'hour' &&
+                  (form.get('schedule.schedulePeriod').value == 'day' || form.get('schedule.schedulePeriodValue').value)">
+            <mat-label>Refresh at hour</mat-label>
+            <mat-select formControlName="schedulePeriodHour">
+              <mat-option *ngFor="let hour of scheduleHours" [value]="hour.id">{{hour.name}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          
+          <mat-hint *ngIf="form.get('schedule.schedulePeriod').value && !isScheduleValid()" class="mat-error">{{t('form.scheduleInvalid')}}</mat-hint>
+
+          <div class="form-margin-top">
+            <span class="timezone-label">Timezone:&nbsp;</span>
+            <span>{{ timezoneName }}</span>
+          </div>
+        </mat-step>
+      </mat-vertical-stepper>
+    </form>
+
+    <div id="footer" class="flex-row-end">
+      <button mat-flat-button form="form" class="button-standard" (click)="submit()" [disabled]="!isFormValid()">
+        <span *ngIf="!exportEdit">{{t('form.add')}}</span>
+        <span *ngIf="exportEdit">{{t('form.update')}}</span>
+      </button>
+    </div>
   </ng-container>
+
+  <ng-template #loadingOrganization>
+    <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+  </ng-template>
 </ng-container>

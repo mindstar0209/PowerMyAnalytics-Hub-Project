@@ -12,7 +12,9 @@ export class TemplatesService {
    * Get all active templates
    */
   static async listActive(): Promise<TemplateModel[]> {
-    const query = await TemplatesService.collection.where('status', '==', 'active').get();
+    const query = await TemplatesService.collection
+      .where('status', '==', 'active')
+      .get();
 
     if (query.docs.length === 0) {
       throw new EntityNotFoundError('templates');

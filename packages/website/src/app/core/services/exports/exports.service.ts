@@ -14,25 +14,23 @@ import {AccountsService} from '../accounts/accounts.service';
 import {ReportsService} from '../reports/reports.service';
 import {environment} from 'src/environments/environment';
 import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connectors-provider.pipe';
-import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/connector-provider';
-import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import { ConnectorProvider, ConnectorProviderModel } from '@pma/shared/types/connector-provider';
+import { OAUTH_TYPES } from '@pma/shared/interfaces/oauth';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class ExportsService extends BaseService {
   dbPathExports = 'exports';
   endpoint = environment.apiEndpoint + '/http-connectors';
 
-  constructor(
-    private afs: AngularFirestore,
-    private http: HttpClient,
-    private organizationsService: OrganizationsService,
-    private accountsService: AccountsService,
-    private reportsService: ReportsService,
-    private exportPipe: ExportPipe,
-    private transformer: ConnectorsProviderPipe
-  ) {
+  constructor(private afs: AngularFirestore,
+              private http: HttpClient,
+              private organizationsService: OrganizationsService,
+              private accountsService: AccountsService,
+              private reportsService: ReportsService,
+              private exportPipe: ExportPipe,
+              private transformer: ConnectorsProviderPipe) {
     super();
   }
 
@@ -44,28 +42,25 @@ export class ExportsService extends BaseService {
     // Get reports for the organization
     const organizationRef = this.afs.collection('organizations').doc(organizationId).ref;
 
-    return this.afs
-      .collection(this.dbPathExports, ref => {
-        let q: any = ref;
-        q = q.where('organization', '==', organizationRef);
-        return q;
-      })
+    return this.afs.collection(this.dbPathExports, ref => {
+      let q: any = ref;
+      q = q.where('organization', '==', organizationRef);
+      return q;
+    })
       .snapshotChanges()
       .pipe(
-        map((destinations: DocumentChangeAction<ExportDocument>[]) =>
-          destinations.map(s => {
-            const data = s.payload.doc.data();
-            const id = s.payload.doc.id;
-            return this.exportPipe.transform(data, id);
-          })
-        )
+        map((destinations: DocumentChangeAction<ExportDocument>[]) => destinations.map(s => {
+          const data = s.payload.doc.data();
+          const id = s.payload.doc.id;
+          return this.exportPipe.transform(data, id);
+        }))
       );
   }
 
   listDestinations(): Observable<ConnectorProviderModel[]> {
-    return this.http
-      .get(environment.apiEndpoint + '/http-destinations')
-      .pipe(map((providers: ConnectorProvider[]) => providers.map(this.transformer.transform)));
+    return this.http.get(environment.apiEndpoint + '/http-destinations').pipe(
+      map((providers: ConnectorProvider[]) => providers.map(this.transformer.transform))
+    );
   }
 
   listDestinationsMock(): Observable<ConnectorProviderModel[]> {
@@ -76,7 +71,7 @@ export class ExportsService extends BaseService {
         title: 'BigQuery',
         color: {base: '#4285F4', contrast: 'white', iconColors: ['#4285F4', '#DB4437', '#F4B400', '#0F9D58']},
         logoName: 'google/google',
-        logoPath: 'assets/images/providers/google/google',
+        logoPath: 'assets/images/providers/google/google'
       } as any as ConnectorProviderModel,
       {
         type: 'ftp',
@@ -84,8 +79,8 @@ export class ExportsService extends BaseService {
         title: 'FTP',
         color: {base: '#4285F4', contrast: 'white', iconColors: ['#4285F4', '#DB4437', '#F4B400', '#0F9D58']},
         logoName: 'ftp/ftp',
-        logoPath: 'assets/images/providers/ftp/ftp',
-      } as any as ConnectorProviderModel,
+        logoPath: 'assets/images/providers/ftp/ftp'
+      } as any as ConnectorProviderModel
     ];
 
     return of(destinations);
@@ -98,43 +93,35 @@ export class ExportsService extends BaseService {
 
   getConfig(type: string, organizationId: string, accountId: string) {
     const path = `/${this.destinationEndpoint(type)}-config/?organizationId=${organizationId}&accountId=${accountId}`;
-    return this.http
-      .get(environment.apiEndpoint + path)
-      .pipe(first())
-      .toPromise();
+    return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
   }
 
   getConfigMock(type: string, organizationId: string, accountId: string) {
     if (type === 'ftp') {
-      return [
-        {
+      return [{
           type: 'TEXTINPUT',
           name: 'path',
           displayName: 'Directory Path (mock)',
-          helpText: 'Where do you want your files saved?',
-        },
-      ];
+          helpText: 'Where do you want your files saved?'
+        }];
     } else if (type === 'google_bigquery') {
-      return [
-        {
+      return [{
           type: 'SELECT_SINGLE',
           name: 'dataset',
           displayName: 'Dataset',
           helpText: 'Select the dataset',
           options: [
             {label: 'Dataset1', value: 'Dataset1'},
-            {label: 'Dataset2', value: 'Dataset2'},
+            {label: 'Dataset2', value: 'Dataset2'}
           ],
-          optional: false,
-        },
-        {
+          optional: false
+        }, {
           type: 'TEXTINPUT',
           name: 'table',
           displayName: 'Table Name',
           helpText: 'Provide the name of the destination table',
-          optional: false,
-        },
-      ];
+          optional: false
+        }];
     }
   }
 
@@ -143,28 +130,19 @@ export class ExportsService extends BaseService {
       ...theExport,
       organization: this.organizationsService.ref(organizationId).ref,
       destinationAccount: this.accountsService.ref(theExport.destinationAccount).ref,
-      report:
-        theExport.reportOrGroup === 'report'
-          ? this.reportsService.ref(theExport.report).ref
-          : this.reportsService.refGroup(theExport.report).ref,
+      report: theExport.reportOrGroup === 'report' ? this.reportsService.ref(theExport.report).ref : this.reportsService.refGroup(theExport.report).ref,
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   }
 
   updateExport(id: string, theExport: Partial<ExportModel>): Promise<void> {
-    return this.afs
-      .collection(this.dbPathExports)
-      .doc(id)
-      .update({
-        ...theExport,
-        destinationAccount: this.accountsService.ref(theExport.destinationAccount).ref,
-        report:
-          theExport.reportOrGroup === 'report'
-            ? this.reportsService.ref(theExport.report).ref
-            : this.reportsService.refGroup(theExport.report).ref,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      });
+      return this.afs.collection(this.dbPathExports).doc(id).update({
+      ...theExport,
+      destinationAccount: this.accountsService.ref(theExport.destinationAccount).ref,
+      report: theExport.reportOrGroup === 'report' ? this.reportsService.ref(theExport.report).ref : this.reportsService.refGroup(theExport.report).ref,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
   }
 
   updateExportStatus(id: string, status: ExportStatus): Promise<void> {
@@ -181,10 +159,7 @@ export class ExportsService extends BaseService {
 
   async runExportTask(id: string): Promise<void> {
     const path = `/http-exports/export-run/${id}`;
-    const result: any = await this.http
-      .post(environment.apiEndpoint + path, {})
-      .pipe(first())
-      .toPromise();
+    const result: any = await this.http.post(environment.apiEndpoint + path, {}).pipe(first()).toPromise();
     console.log('runExportTask:', result);
     return;
   }

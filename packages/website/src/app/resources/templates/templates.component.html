@@ -13,11 +13,10 @@
         <!-- Filter on platform -->
         <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element">
           <mat-label>{{ t('filterPlatform') }}</mat-label>
-          <mat-select
-            [(ngModel)]="filterPlatform"
-            (selectionChange)="filterPlatform = $event.value; updateTemplatesList()">
+          <mat-select [(ngModel)]="filterPlatform"
+                      (selectionChange)="filterPlatform = $event.value; updateTemplatesList()">
             <mat-option *ngFor="let filter of filtersPlatform" [value]="filter.value">
-              {{ filter.name }}
+              {{filter.name}}
             </mat-option>
           </mat-select>
         </mat-form-field>
@@ -25,24 +24,20 @@
         <!-- Filter on category -->
         <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element">
           <mat-label>{{ t('filterCategory') }}</mat-label>
-          <mat-select
-            [(ngModel)]="filterCategory"
-            (selectionChange)="filterCategory = $event.value; updateTemplatesList()">
+          <mat-select [(ngModel)]="filterCategory"
+                      (selectionChange)="filterCategory = $event.value; updateTemplatesList()">
             <mat-option *ngFor="let filter of filtersCategory" [value]="filter.value">
-              {{ filter.name }}
+              {{filter.name}}
             </mat-option>
           </mat-select>
         </mat-form-field>
 
         <!-- Filter on connector type -->
-        <mat-form-field
-          appearance="outline"
-          class="filter-input filter-input-sm list-header-element"
-          *ngIf="connectors$ | async as connectors">
+        <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element"
+                        *ngIf="connectors$ | async as connectors">
           <mat-label>{{ t('filterConnector') }}</mat-label>
-          <mat-select
-            [(ngModel)]="filterConnectorType"
-            (selectionChange)="filterConnectorType = $event.value; updateTemplatesList()">
+          <mat-select [(ngModel)]="filterConnectorType"
+                      (selectionChange)="filterConnectorType = $event.value; updateTemplatesList()">
             <mat-option [value]="''">-- ALL --</mat-option>
             <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
               {{ connector.title }}
@@ -53,15 +48,10 @@
         <!-- Filter on search string -->
         <mat-form-field appearance="outline" class="filter-input list-header-element">
           <mat-label>{{ t('filterSearch') }}</mat-label>
-          <input [(ngModel)]="filterSearch" matInput (keyup)="updateTemplatesList()" />
+          <input [(ngModel)]="filterSearch" matInput (keyup)="updateTemplatesList()"/>
 
-          <button
-            mat-button
-            *ngIf="filterSearch"
-            matSuffix
-            mat-icon-button
-            aria-label="Clear"
-            (click)="filterSearch = ''; updateTemplatesList()">
+          <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                  (click)="filterSearch = ''; updateTemplatesList()">
             <mat-icon fontSet="material-icons-outlined">close</mat-icon>
           </button>
           <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -70,18 +60,10 @@
         </mat-form-field>
 
         <!-- Clear filters -->
-        <button
-          mat-icon-button
-          aria-label="Clear"
-          (click)="
-            filterSearch = '';
-            filterConnectorType = '';
-            filterPlatform = 'all';
-            filterCategory = 'all';
-            updateTemplatesList()
-          "
-          [matTooltip]="t('filterClear')"
-          [matTooltipClass]="'explanation-tooltip'">
+        <button mat-icon-button aria-label="Clear"
+                (click)="filterSearch = ''; filterConnectorType = ''; filterPlatform = 'all'; filterCategory = 'all'; updateTemplatesList()"
+                [matTooltip]="t('filterClear')"
+                [matTooltipClass]="'explanation-tooltip'">
           <mat-icon fontSet="material-icons-outlined">close</mat-icon>
         </button>
       </div>

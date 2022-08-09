@@ -15,10 +15,7 @@ export interface CampaignMonitorAccount extends ProviderAccountDocument {
   clients?: CampaignMonitorSubAccount[];
 }
 
-export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAuthProvider<
-  CampaignMonitorAccount,
-  CampaignMonitorAuthenticationConfig
-> {
+export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAuthProvider<CampaignMonitorAccount, CampaignMonitorAuthenticationConfig> {
   title = 'Campaign Monitor';
   color = {base: '#7856ff', contrast: 'white'};
 
@@ -27,35 +24,29 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
       type: 'INFO_LIST',
       name: 'campaignMonitorInstructions',
       displayName: 'Obtain your API Key',
-      options: [],
-    },
-    {
+      options: []
+    }, {
       type: 'TEXTINPUT',
       name: 'apiKey',
       displayName: 'API Key',
-      helpText: 'Your API Key',
-    },
-    {
+      helpText: 'Your API Key'
+    }, {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Name',
-      helpText: 'Give account a nickname',
-    },
+      helpText: 'Give account a nickname'
+    }
   ]);
 
   constructor() {
     super('campaignmonitor', campaignMonitorAuthenticationConfig);
   }
 
-  protected async getAccessToken(
-    code: any,
-    grantType: GRANT_TYPE = 'authorization_code',
-    extra: any = null
-  ): Promise<oauth2.AccessToken> {
+  protected async getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
     if (grantType === 'client_credentials') {
       return this.simpleOAuth2Client.accessToken.create({
         apiKey: code.apiKey,
-        name: code.name,
+        name: code.name
       });
     } else {
       return super.getAccessToken(code, grantType, extra);
@@ -73,12 +64,10 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
     console.info('Requesting Campaign Monitor', reqUrl, token, type, otherParams);
 
     let headers = {};
-    if (token.apiKey) {
-      // Client Credentials
-      headers = {authorization: 'Basic ' + base64encode(`${token.apiKey}:x`)};
-    } else {
-      // User Grant
-      headers = {authorization: 'Bearer ' + token.access_token};
+    if (token.apiKey) { // Client Credentials
+      headers = {'authorization': 'Basic ' + base64encode(`${token.apiKey}:x`)};
+    } else { // User Grant
+      headers = {'authorization': 'Bearer ' + token.access_token};
     }
 
     const res = await fetch(reqUrl, {headers});
@@ -88,11 +77,8 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
     if (!res.ok) {
       console.error(json);
       const errorDetails = json.Code + ': ' + json.Message;
-      if (
-        json.Message === 'Revoked OAuth Token' || // User Grant
-        json.Message === 'Must supply a valid HTTP Basic Authorization header'
-      ) {
-        // Client Credentials
+      if (json.Message === 'Revoked OAuth Token' // User Grant
+        || json.Message === 'Must supply a valid HTTP Basic Authorization header') { // Client Credentials
         throw new AuthorizationError(errorDetails);
       }
       throw new Error(errorDetails);
@@ -101,18 +87,17 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
     return json;
   }
 
+
   async account(token: Token) {
-    if (token.apiKey) {
-      // Client Credentials
+    if (token.apiKey) { // Client Credentials
       await this.getClients(token); // dummy request for checking keys
       return {
         id: md5(token.apiKey),
         name: token.name,
         email: null,
-        photoURL: null,
+        photoURL: null
       };
-    } else {
-      // User Grant
+    } else { // User Grant
       // https://www.campaignmonitor.com/api/account/#getting-primary-contact
       const primaryReq = await this.request('primarycontact.json', token, 'profile');
       const primaryEmail = primaryReq.EmailAddress;
@@ -124,7 +109,7 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
         id: primaryEmail,
         name: primaryDetails.Name,
         email: primaryEmail,
-        photoURL: null,
+        photoURL: null
       };
     }
   }

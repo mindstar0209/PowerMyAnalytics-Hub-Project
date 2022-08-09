@@ -1,21 +1,17 @@
 <ng-container *transloco="let t; read: 'app.page.header'">
+
   <!-- Page-specfic extras positioned relatively in the page title -->
   <div class="layout-title-container">
-    <div
-      class="layout-title"
-      [class.layout-title-sm]="page == 'api'"
-      [class.layout-title-md]="page == 'reportsGoogleSheets' || page == 'reportsExcel'"
-      [class.layout-title-lg]="page == 'sql' || page == 'exportsFtp' || page == 'exportsBigQuery'">
+    <div class="layout-title"
+          [class.layout-title-sm]="page == 'api'"
+          [class.layout-title-md]="page == 'reportsGoogleSheets' || page == 'reportsExcel'"
+          [class.layout-title-lg]="page == 'sql' || page == 'exportsFtp' || page == 'exportsBigQuery'">
       <!-- Spreadsheets integration -->
       <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="title"></app-integration>
       <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="title"></app-integration>
 
       <!-- Enterprise plan requirement -->
-      <div
-        *ngIf="
-          !isPlanEnterprise && (page == 'sql' || page == 'api' || page == 'exportsFtp' || page == 'exportsBigQuery')
-        "
-        class="flex-row-start flex-row-align-center text-secondary">
+      <div *ngIf="!isPlanEnterprise && (page == 'sql' || page == 'api' || page == 'exportsFtp' || page == 'exportsBigQuery')" class="flex-row-start flex-row-align-center text-secondary">
         <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>
         <span>{{ 'organizations.organization.billing.enterprise.' + page | transloco }}</span>
         <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink">Upgrade</a>
@@ -27,12 +23,12 @@
   <mat-card id="page-header">
     <div class="flex-row-between flex-row-start">
       <!-- Image -->
-      <img class="header-image" [src]="'assets/images/' + image" />
+      <img class="header-image" [src]="'assets/images/' + image"/>
 
       <!-- Text -->
       <div class="header-text">
-        <div class="header-title">{{ title }}</div>
-        <div class="header-description text-secondary">{{ description }}</div>
+        <div class="header-title">{{title}}</div>
+        <div class="header-description text-secondary">{{description}}</div>
 
         <!-- Page-specfic extras (Google Sheets) 
         <div *ngIf="page == 'reportsGoogleSheets' && extras" class="header-description text-secondary">
@@ -65,6 +61,7 @@
             </span>
           </ng-container>
         </div>-->
+
       </div>
     </div>
   </mat-card>

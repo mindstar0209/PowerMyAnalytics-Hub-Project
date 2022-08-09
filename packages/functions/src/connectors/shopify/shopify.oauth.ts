@@ -24,8 +24,8 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
       type: 'TEXTINPUT',
       name: 'shop_id',
       displayName: 'Store address',
-      helpText: 'Example: greekmarket.myshopify.com',
-    },
+      helpText: 'Example: greekmarket.myshopify.com'
+    }
   ]);
 
   constructor() {
@@ -41,8 +41,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     }
 
     shop = shop.split('.')[0];
-    if (shop.startsWith('https://')) {
-      // remove https:// from shop id #1819
+    if (shop.startsWith('https://')) { // remove https:// from shop id #1819
       shop = shop.split('https://')[1];
     }
 
@@ -54,25 +53,21 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     return false;
   }
 
-  async getAccessToken(
-    code: any,
-    grantType: GRANT_TYPE = 'client_credentials',
-    extra: any = null
-  ): Promise<oauth2.AccessToken> {
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
     const shop = extra.query.shop.split('.')[0];
 
     const body = {
       client_id: this.config.clientId,
       client_secret: this.config.clientSecret,
-      code,
+      code
     };
 
     const res = await fetch(this.config.tokenHost.replace('shop_id', shop) + this.config.tokenPath, {
       headers: {
-        'content-type': 'application/json',
+        'content-type': 'application/json'
       },
       body: JSON.stringify(body),
-      method: 'POST',
+      method: 'POST'
     });
 
     const token: oauth2.Token = await res.json();
@@ -92,8 +87,8 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     const res = await fetch(url, {
       headers: {
         // new users use our public app with access_token, old users use their private app with admin_api_password
-        'x-shopify-access-token': token.access_token || token.admin_api_password,
-      },
+        'x-shopify-access-token': token.access_token || token.admin_api_password
+      }
     });
 
     const json = await res.json();
@@ -121,8 +116,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
       return await graphQLClient.request(query);
     } catch (e) {
       console.error(e);
-      if (e.response.errors === 'Unavailable Shop') {
-        // 402 Payment Required
+      if (e.response.errors === 'Unavailable Shop') { // 402 Payment Required
         throw new UnrecoverableError(e.response.errors);
       }
       if (e.response.errors && e.response.errors.indexOf('Invalid API key') > -1) {
@@ -143,7 +137,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
       photoURL: null,
       currency: res.currency,
       plan_name: res.plan_name,
-      timezone: res.iana_timezone,
+      timezone: res.iana_timezone
     };
   }
 }

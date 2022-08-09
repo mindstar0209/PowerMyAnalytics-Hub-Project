@@ -6,7 +6,7 @@
       <div class="container-vertical">
         <!-- Hub settings -->
         <mat-card class="setting-group">
-          <div class="setting-title">{{ t('hub.title') }}</div>
+          <div class="setting-title">{{t('hub.title')}}</div>
 
           <div class="flex-row-between flex-row-align-end">
             <!-- Left side -->
@@ -17,7 +17,7 @@
                   <div class="setting">
                     <div class="setting-label">{{ t('organizationName') }}:</div>
                     <mat-form-field id="org-title" appearance="outline">
-                      <input formControlName="organizationName" [value]="organization.name" matInput />
+                      <input formControlName="organizationName" [value]="organization.name" matInput/>
                     </mat-form-field>
                   </div>
                 </form>
@@ -25,111 +25,82 @@
 
               <div class="setting" *ngIf="organization.users[user.uid] && organization.users[user.uid] !== 'owner'">
                 <div class="setting-label">{{ t('organizationName') }}:</div>
-                <div class="setting-value">{{ organization.name }}</div>
+                <div class="setting-value">{{organization.name}}</div>
               </div>
 
               <div class="setting">
                 <div class="setting-label">{{ t('userRole') }}:</div>
-                <div *ngIf="organization.users[user.uid]" class="setting-value">
-                  {{ organization.users[user.uid] | titlecase }}
-                </div>
+                <div *ngIf="organization.users[user.uid]"
+                     class="setting-value">{{organization.users[user.uid] | titlecase}}</div>
               </div>
 
               <div class="setting">
                 <div class="setting-label">{{ t('subscriptionStatus') }}:</div>
-                <div class="setting-value-status">
-                  {{ 'organizations.organization.billing.status.' + organization.billing.status | transloco }}
-                </div>
+                <div class="setting-value-status">{{ 'organizations.organization.billing.status.' + organization.billing.status | transloco }}</div>
               </div>
 
               <div class="setting">
                 <div class="setting-label">{{ t('subscriptionId') }}:</div>
-                <div class="setting-value">{{ organization.billing.subscriptionId }}</div>
+                <div class="setting-value">{{organization.billing.subscriptionId}}</div>
               </div>
 
               <div class="setting">
                 <div class="setting-label">{{ t('customerId') }}:</div>
-                <div class="setting-value">{{ organization.billing.customerId }}</div>
+                <div class="setting-value">{{organization.billing.customerId}}</div>
               </div>
             </div>
 
             <!-- Right side -->
             <div class="flex-row-between flex-row-align-end">
               <!-- Remove self from organization (only non-owner) -->
-              <button
-                mat-flat-button
-                class="button-warn"
-                *ngIf="!billingService.isOwner(organization, user)"
-                (click)="removeMember(organization.id, user.uid, t('removeMemberConfirm'))">
+              <button mat-flat-button class="button-warn"
+                      *ngIf="!billingService.isOwner(organization, user)"
+                      (click)="removeMember(organization.id, user.uid, t('removeMemberConfirm'))">
                 <mat-icon class="button-icon">person_remove</mat-icon>
                 {{ t('removeMember') }}
               </button>
 
               <!-- Cancel subscription  -->
-              <button
-                mat-flat-button
-                class="button-warn"
-                *ngIf="billingService.canCancel(organization, user)"
-                [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
-                (click)="
-                  cancelSubscription(
-                    organization.id,
-                    t('cancelSubscriptionConfirm'),
-                    t('cancelSubscriptionConfirmContent')
-                  )
-                ">
+              <button mat-flat-button class="button-warn"
+                      *ngIf="billingService.canCancel(organization, user)"
+                      [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
+                      (click)="cancelSubscription(organization.id, t('cancelSubscriptionConfirm'), t('cancelSubscriptionConfirmContent'))">
                 <mat-icon class="button-icon">logout</mat-icon>
                 {{ t('cancelSubscription') }}
               </button>
 
               <!-- Re-activate subscription -->
-              <button
-                mat-flat-button
-                class="button-warn"
-                *ngIf="billingService.canReactivate(organization, user)"
-                [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
-                (click)="reactivateSubscription(organization.id, t('reactivateSubscriptionConfirm'))">
+              <button mat-flat-button class="button-warn"
+                      *ngIf="billingService.canReactivate(organization, user)"
+                      [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
+                      (click)="reactivateSubscription(organization.id, t('reactivateSubscriptionConfirm'))">
                 <mat-icon class="button-icon">sync</mat-icon>
                 {{ t('reactivateSubscription') }}
               </button>
 
               <!-- Pause subscription -->
-              <button
-                mat-flat-button
-                class="button-warn"
-                *ngIf="billingService.canPause(organization, user)"
-                [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
-                (click)="
-                  pauseTogglePlan(organization.billing.status, t('pauseSubscriptionConfirm', {name: organization.name}))
-                ">
+              <button mat-flat-button class="button-warn"
+                      *ngIf="billingService.canPause(organization, user)"
+                      [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
+                      (click)="pauseTogglePlan(organization.billing.status, t('pauseSubscriptionConfirm', {name: organization.name}))">
                 <mat-icon class="button-icon">pause</mat-icon>
-                {{ t('pauseSubscription') }}
+                {{t('pauseSubscription')}}
               </button>
 
               <!-- Resume subscription -->
-              <button
-                mat-flat-button
-                class="button-warn"
-                *ngIf="billingService.canUnpause(organization, user)"
-                [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
-                (click)="
-                  pauseTogglePlan(
-                    organization.billing.status,
-                    t('resumeSubscriptionConfirm', {name: organization.name})
-                  )
-                ">
+              <button mat-flat-button class="button-warn"
+                      *ngIf="billingService.canUnpause(organization, user)"
+                      [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
+                      (click)="pauseTogglePlan(organization.billing.status, t('resumeSubscriptionConfirm', {name: organization.name}))">
                 <mat-icon class="button-icon">play_arrow</mat-icon>
-                {{ t('resumeSubscription') }}
+                {{t('resumeSubscription')}}
               </button>
 
               <!-- Save hub name (only owner) -->
-              <button
-                mat-flat-button
-                class="button-standard"
-                *ngIf="billingService.isOwner(organization, user)"
-                [disabled]="!form.valid"
-                (click)="setOrganizationName()"
-                form="form">
+              <button mat-flat-button class="button-standard"
+                      *ngIf="billingService.isOwner(organization, user)"
+                      [disabled]="!form.valid"
+                      (click)="setOrganizationName()" form="form">
                 <mat-icon class="button-icon">save</mat-icon>
                 {{ t('save') }}
               </button>
@@ -139,39 +110,28 @@
 
         <!-- Hub default -->
         <ng-container *ngIf="organizations$ | async as organizations">
-          <ng-container *ngIf="organizations.length > 1">
-            <mat-card class="setting-group">
-              <div class="setting-title">{{ t('hubDefaults.title') }}</div>
+          <mat-card class="setting-group">
+            <div class="setting-title">{{t('hubDefaults.title')}}</div>
 
-              <div class="flex-row-start flex-row-align-baseline filter-input-font default-item">
-                <span class="default-title">{{ t('hubDefaults.hub') }}:</span>
-                <mat-form-field appearance="outline" class="filter-input">
-                  <mat-select
-                    [(ngModel)]="defaultOrganizationId"
-                    (selectionChange)="setDefaultOrganization($event.value)">
-                    <mat-option *ngFor="let organization of organizations" [value]="organization.id">{{
-                      organization.name
-                    }}</mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </div>
+            <div *ngIf="organizations.length > 1" class="flex-row-start flex-row-align-baseline filter-input-font default-item">
+              <span class="default-title">{{t('hubDefaults.hub')}}:</span>
+              <mat-form-field appearance="outline" class="filter-input">
+                <mat-select [(ngModel)]="defaultOrganizationId" (selectionChange)="setDefaultOrganization($event.value)">
+                  <mat-option *ngFor="let organization of organizations" [value]="organization.id">{{ organization.name }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
 
-              <div class="flex-row-start flex-row-align-baseline filter-input-font default-item">
-                <span class="default-title">{{ t('hubDefaults.modeDark') }}:</span>
-                <mat-slide-toggle
-                  [(ngModel)]="defaultModeDark"
-                  class="slide-toggle"
-                  (change)="changeMode()"></mat-slide-toggle>
-              </div>
-            </mat-card>
-          </ng-container>
+            <div class="flex-row-start flex-row-align-baseline filter-input-font default-item">
+              <span class="default-title">{{t('hubDefaults.modeDark')}}:</span>
+              <mat-slide-toggle [(ngModel)]="defaultModeDark" class="slide-toggle" (change)="changeMode()"></mat-slide-toggle>
+            </div>
+          </mat-card>
         </ng-container>
 
         <!-- Other settings -->
         <ng-container *ngFor="let group of settingGroups">
-          <mat-card
-            *ngIf="!group.groupIsHubOwner || (group.groupIsHubOwner && billingService.isOwner(organization, user))"
-            class="setting-group">
+          <mat-card *ngIf="!group.groupIsHubOwner || (group.groupIsHubOwner && billingService.isOwner(organization, user))" class="setting-group">
             <!-- Setting group title and subtitle -->
             <div class="setting-title">{{ t(group.groupKey + '.title') }}</div>
 
@@ -182,30 +142,24 @@
 
             <!-- Setting group items -->
             <ng-container *ngFor="let item of group.groupItems; index as i">
-              <div
-                *ngIf="!item.itemIsHubOwner || (item.itemIsHubOwner && billingService.isOwner(organization, user))"
-                class="setting-item">
+              <div *ngIf="!item.itemIsHubOwner || (item.itemIsHubOwner && billingService.isOwner(organization, user))"
+                   class="setting-item">
                 <!-- Item title and subtitle (don't repeat) -->
-                <div *ngIf="!isSettingItemRepeated(group.groupKey, i)" class="item-title">
-                  {{ t(group.groupKey + '.' + item.itemKey + '.title') }}:
+                <div *ngIf="!isSettingItemRepeated(group.groupKey, i)"
+                     class="item-title">{{ t(group.groupKey + '.' + item.itemKey + '.title') }}:
                 </div>
-                <div
-                  *ngIf="!isSettingItemRepeated(group.groupKey, i) && item.itemIsSubtitle"
-                  class="item-subtitle text-secondary">
-                  {{ t(group.groupKey + '.' + item.itemKey + '.subtitle') }}
-                </div>
+                <div *ngIf="!isSettingItemRepeated(group.groupKey, i) && item.itemIsSubtitle"
+                     class="item-subtitle text-secondary">{{ t(group.groupKey + '.' + item.itemKey + '.subtitle') }}</div>
 
                 <!-- Item options (radio-group) -->
                 <ng-container *ngIf="item.itemType == 'radio'">
-                  <mat-radio-group
-                    class="item-radio-group"
-                    [(ngModel)]="item.itemOptionValue"
-                    [disabled]="isSettingDisabled(group.groupKey)">
-                    <mat-radio-button
-                      *ngFor="let option of item.itemOptions"
-                      class="item-control"
-                      [value]="option.optionValue"
-                      (change)="settingChange(group.groupKey, $event)">
+                  <mat-radio-group class="item-radio-group"
+                                   [(ngModel)]="item.itemOptionValue"
+                                   [disabled]="isSettingDisabled(group.groupKey)">
+
+                    <mat-radio-button *ngFor="let option of item.itemOptions" class="item-control"
+                                      [value]="option.optionValue"
+                                      (change)="settingChange(group.groupKey, $event)">
                       <div class="flex-row-start flex-row-align-center">
                         <div class="item-option" [class.item-option-with-description]="item.itemIsDescription">
                           {{ t(group.groupKey + '.' + item.itemKey + '.' + option.optionKey + '.label') }}
@@ -221,7 +175,7 @@
                 <!-- Item options (slide-toggle) -->
                 <div *ngIf="item.itemType == 'slider'" class="flex-row-start flex-row-align-center item-control">
                   <mat-slide-toggle [(ngModel)]="item.itemOptionValue" class="slide-toggle"></mat-slide-toggle>
-
+                  
                   <div class="item-option" [class.item-option-with-description]="item.itemIsDescription">
                     {{ t(group.groupKey + '.' + item.itemKey + '.' + item.itemOptions[0].optionKey + '.label') }}
                   </div>
@@ -233,23 +187,15 @@
                 <!-- Item action (SQL warehouse) -->
                 <div *ngIf="group.groupKey == 'sql'" class="flex-row-end flex-row-align-center">
                   <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">
-                    <span *ngIf="isSettingDisabled(group.groupKey)">{{
-                      t(group.groupKey + '.' + item.itemKey + '.save.contactSupport')
-                    }}</span>
+                    <span *ngIf="isSettingDisabled(group.groupKey)">{{ t(group.groupKey + '.' + item.itemKey + '.save.contactSupport') }}</span>
                     <!-- Disabled because not Enterprise plan -->
-                    <span *ngIf="!isSettingDisabled(group.groupKey) && item.itemOptionValue == 'self'">{{
-                      t(group.groupKey + '.' + item.itemKey + '.save.configureSql')
-                    }}</span>
+                    <span *ngIf="!isSettingDisabled(group.groupKey) && item.itemOptionValue == 'self'">{{ t(group.groupKey + '.' + item.itemKey + '.save.configureSql') }}</span>
                   </button>
                 </div>
 
                 <!-- Item action (generic) -->
-                <div
-                  *ngIf="group.groupKey != 'sql' && isSettingItemActionable(group.groupKey, i)"
-                  class="flex-row-end flex-row-align-center">
-                  <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">
-                    {{ t('update') }}
-                  </button>
+                <div *ngIf="group.groupKey != 'sql' && isSettingItemActionable(group.groupKey, i)" class="flex-row-end flex-row-align-center">
+                  <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">{{ t('update') }}</button>
                 </div>
               </div>
             </ng-container>

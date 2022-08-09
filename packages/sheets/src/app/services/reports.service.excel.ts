@@ -6,7 +6,7 @@ import {PMAService} from '../services/pma.service.interface';
 // Implement Reports service for Excel
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class ReportsServiceMicrosoftExcel extends ReportsService {
   sheetPmaConfigID = '';
@@ -14,41 +14,27 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     ['Power My Analytics Reports'],
     [''],
     ['All of the Power My Analytics reports are defined here, each in its own row.'],
-    [
-      'In general it is recommended to use the sidebar to create and edit reports. However, you can edit the following parameters of a report directly in this sheet.',
-    ],
-    [
-      "Do NOT change the parameters 'Connector ID', 'Organization ID', 'Configuration', or 'Filters' fields since these have special formatting.",
-    ],
+    ['In general it is recommended to use the sidebar to create and edit reports. However, you can edit the following parameters of a report directly in this sheet.'],
+    ['Do NOT change the parameters \'Connector ID\', \'Organization ID\', \'Configuration\', or \'Filters\' fields since these have special formatting.'],
     [''],
-    ["1. The report 'Name'."],
-    ["2. The report location, as 'Sheet' and 'Cell'.  The cell should be formatted simply like 'A1'."],
-    ["3. The report 'Account ID' (if you know the correct accounts IDs for the specfic connector platform)."],
-    [
-      "4. The report 'Start Date' and 'End Date'.  Changing these dates will only take effect if you are NOT using one of the predfined date ranges which updates automatically.",
-    ],
-    [
-      "5. The report 'Fields'. Because the field names are NOT the same as the more friendly field labels, the field names should only be copied from another report which was defined using the sidebar.",
-    ],
-    ["6. The report options which have 'TRUE' or 'FALSE' values."],
+    ['1. The report \'Name\'.'],
+    ['2. The report location, as \'Sheet\' and \'Cell\'.  The cell should be formatted simply like \'A1\'.'],
+    ['3. The report \'Account ID\' (if you know the correct accounts IDs for the specfic connector platform).'],
+    ['4. The report \'Start Date\' and \'End Date\'.  Changing these dates will only take effect if you are NOT using one of the predfined date ranges which updates automatically.'],
+    ['5. The report \'Fields\'. Because the field names are NOT the same as the more friendly field labels, the field names should only be copied from another report which was defined using the sidebar.'],
+    ['6. The report options which have \'TRUE\' or \'FALSE\' values.'],
     [''],
     ['You can also add new reports and remove existing reports.'],
     [''],
-    [
-      '1. To add a new report, copy and paste an existing report row, and modify the location of the new report so that it does not overlap any existing reports.',
-    ],
-    [
-      "    Provide the name of an existing sheet for the new report in the 'Sheet' column, and provide the cell for the new report in the 'Cell' column.  You can leave the report 'ID' as is. A unique 'ID' for the report will be generated automatically.",
-    ],
+    ['1. To add a new report, copy and paste an existing report row, and modify the location of the new report so that it does not overlap any existing reports.'],
+    ['    Provide the name of an existing sheet for the new report in the \'Sheet\' column, and provide the cell for the new report in the \'Cell\' column.  You can leave the report \'ID\' as is. A unique \'ID\' for the report will be generated automatically.'],
     [''],
     ['2. To delete a report, simply delete the report row.'],
     [''],
-    [
-      "AFTER editing this sheet, refresh the report list in the sidebar by clicking the button with 3 dots, and choosing 'Update Report List' from the menu.",
-    ],
+    ['AFTER editing this sheet, refresh the report list in the sidebar by clicking the button with 3 dots, and choosing \'Update Report List\' from the menu.'],
     ['Do NOT delete or rename this sheet. You CAN hide this sheet.'],
     ['Do NOT delete or modify the report column headers on this sheet.'],
-    [''],
+    ['']
   ];
 
   isDebug = false; // PRODUCTION: Set to false
@@ -61,6 +47,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
   async initialize() {
     this.isReportListLoading = true;
     await this.refreshReportsList();
+    this.isReportListLoading = false;
 
     // Excel-specific initialization which expects the PMA config sheet to exist
 
@@ -174,8 +161,6 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
   async getReportsList(spreadsheetId: string = '') {
     // Get a list of reports in the PMA config sheet
-
-    // this.isReportListLoading = true; // Only show loading progress on initial loading of report list
     const reports: Report[] = [];
 
     let isUpdateColumnsRequired = '';
@@ -239,7 +224,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
             const obj: any = {};
             columnHeaders.forEach((t, j) => {
-              if (rangeRow.values[0][j] !== '' || typeof rangeRow.values[0][j] === 'boolean') {
+              if (rangeRow.values[0][j] !== '' || typeof (rangeRow.values[0][j]) === 'boolean') {
                 obj[t] = rangeRow.values[0][j];
               }
             });
@@ -286,8 +271,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
             }
 
             if (obj['Show Grid Lines'] === undefined) {
-              obj['Show Grid Lines'] = 'TRUE';
-              isUpdateColumnsRequired = 'Show Grid Lines';
+                obj['Show Grid Lines'] = 'TRUE';
+                isUpdateColumnsRequired = 'Show Grid Lines';
             }
 
             if (obj['Show Readable Dates'] === undefined) {
@@ -372,8 +357,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
             try {
               obj.Fields = obj.Fields.split(',');
-              obj['Field Names'] =
-                obj['Field Names'] === '' || obj['Field Names'] === ' ' ? [] : obj['Field Names'].split(',');
+              obj['Field Names'] = (obj['Field Names'] === '' || obj['Field Names'] === ' ') ? [] : obj['Field Names'].split(',');
 
               obj['Include Today'] = obj['Include Today'] === 'TRUE' || obj['Include Today'] === true;
               obj.Descending = obj.Descending === 'TRUE' || obj.Descending === true;
@@ -427,7 +411,6 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       await this.setReports(reports);
     }
 
-    this.isReportListLoading = false;
     return Promise.resolve(reports);
   }
 
@@ -508,7 +491,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
         // Fail if the current sheet is the PMA config sheet
 
         if (currentWorksheet.name === this.sheetPmaConfig) {
-          throw new Error("You can't create a report on the PMA configuration sheet.");
+          throw new Error('You can\'t create a report on the PMA configuration sheet.');
         }
 
         // Verify a cell is selected
@@ -529,13 +512,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
         const tableOverlapping = await this.addReportIsOverlap('', range.address, fieldsCount, rowsCount);
         if (tableOverlapping) {
-          const error =
-            'The new report which spans ' +
-            rowsCount.toString() +
-            ' rows would overlap the existing report at ' +
-            tableOverlapping.Sheet +
-            ':' +
-            tableOverlapping.Cell;
+          const error = 'The new report which spans ' + rowsCount.toString() + ' rows would overlap the existing report at ' +
+            tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
 
           throw new Error(error);
         }
@@ -556,13 +534,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
         const tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount, rowsCount);
         if (tableOverlapping) {
-          const error =
-            'The report which spans ' +
-            rowsCount.toString() +
-            ' rows would overlap the existing report at ' +
-            tableOverlapping.Sheet +
-            ':' +
-            tableOverlapping.Cell;
+          const error = 'The report which spans ' + rowsCount.toString() + ' rows would overlap the existing report at '
+            + tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
 
           throw new Error(error);
         }
@@ -585,7 +558,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       // Verify range is not on config sheet
 
       if (sheetName === this.sheetPmaConfig) {
-        throw new Error("You can't create a report on the PMA configuration sheet.");
+        throw new Error('You can\'t create a report on the PMA configuration sheet.');
       }
 
       // Verify a single cell is selected
@@ -599,13 +572,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
         const tableOverlapping = await this.addReportIsOverlap(id, reportAddress, fieldsCount, rowsCount);
         if (tableOverlapping) {
-          const error =
-            'The report which spans ' +
-            rowsCount.toString() +
-            ' rows would overlap the existing report at ' +
-            tableOverlapping.Sheet +
-            ':' +
-            tableOverlapping.Cell;
+          const error = 'The report which spans ' + rowsCount.toString() + ' rows would overlap the existing report at ' +
+            tableOverlapping.Sheet + ':' + tableOverlapping.Cell;
 
           throw new Error(error);
         }
@@ -671,63 +639,60 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
     let reportWasUpdated = false;
 
-    await Promise.all(
-      reports.map(async report => {
-        if (report['Date Range Name'] !== 'Custom') {
-          reportWasUpdated = true;
+    await Promise.all(reports.map(async report => {
+      if (report['Date Range Name'] !== 'Custom') {
+        reportWasUpdated = true;
 
-          // Update date range
-          let start = this.pmaService.getDateFromString(report['Start Date']);
-          let end = this.pmaService.getDateFromString(report['End Date']);
+        // Update date range
+        let start = this.pmaService.getDateFromString(report['Start Date']);
+        let end = this.pmaService.getDateFromString(report['End Date']);
 
-          if (this.isDebug) {
-            console.log('Date range (before update) 1:', report['Start Date'], report['End Date']);
-            console.log('Date range (before update) 2:', start, end);
-          }
-
-          const dateRange = this.pmaService.getDateRange(report['Date Range Name'], start, report['Include Today']);
-          start = dateRange.start;
-          end = dateRange.end;
-
-          if (this.isDebug) {
-            console.log('Date range (after update):', start, end);
-          }
-
-          await this.updateReport(
-            report.ID,
-            report.Name,
-            report.Sheet,
-            report.Cell,
-            report['Connector ID'],
-            report['Organization ID'],
-            report['Account ID'],
-            report.Configuration,
-            report.Fields,
-            report['Field Names'],
-            report.Filters,
-            {
-              start,
-              end,
-              predefinedRangeName: report['Date Range Name'],
-              isIncludeToday: report['Include Today'],
-            },
-            {
-              limit: report.Limit,
-              orderBy: report['Order By'],
-              descending: report.Descending,
-              showHeader: report['Show Header'],
-              showHeaderColumns: report['Show Header Columns'],
-              showAllTimeValues: report['Show All Time'],
-              showNoData: report['Show No Data'],
-              showGridLines: report['Show Grid Lines'],
-              showReadableDates: report['Show Readable Dates'],
-            },
-            report.Friendly,
-            report['Template ID']
-          );
+        if (this.isDebug) {
+          console.log('Date range (before update) 1:', report['Start Date'], report['End Date']);
+          console.log('Date range (before update) 2:', start, end);
         }
-      })
-    );
+
+        const dateRange = this.pmaService.getDateRange(report['Date Range Name'], start, report['Include Today']);
+        start = dateRange.start;
+        end = dateRange.end;
+
+        if (this.isDebug) {
+          console.log('Date range (after update):', start, end);
+        }
+
+        await this.updateReport(
+          report.ID,
+          report.Name,
+          report.Sheet,
+          report.Cell,
+          report['Connector ID'],
+          report['Organization ID'],
+          report['Account ID'],
+          report.Configuration,
+          report.Fields,
+          report['Field Names'],
+          report.Filters,
+          {
+            start,
+            end,
+            predefinedRangeName: report['Date Range Name'],
+            isIncludeToday: report['Include Today']
+          },
+          {
+            limit: report.Limit,
+            orderBy: report['Order By'],
+            descending: report.Descending,
+            showHeader: report['Show Header'],
+            showHeaderColumns: report['Show Header Columns'],
+            showAllTimeValues: report['Show All Time'],
+            showNoData: report['Show No Data'],
+            showGridLines: report['Show Grid Lines'],
+            showReadableDates: report['Show Readable Dates'],
+          },
+          report.Friendly,
+          report['Template ID']);
+      }
+    }));
 
     // Get updated list of reports if necessary
 
@@ -741,56 +706,50 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
     // Refresh reports
 
-    const results = await Promise.all(
-      reports.map(report => {
-        console.log('Refreshing report:', report);
+    const results = await Promise.all(reports.map(report => {
+      console.log('Refreshing report:', report);
 
-        return this.pmaService.addReportData(
-          report.ID,
-          report.Sheet,
-          report.Cell,
-          report['Show Header'],
-          report['Connector ID'],
-          report['Connector ID'] === 'facebook_instagram_ads' ? 'facebook_ads' : report['Connector ID'], // connectorApiType is not in PMA config sheet
-          report['Organization ID'],
-          report['Account ID'],
-          report.Configuration,
-          report.Fields,
-          report['Field Names'],
-          report.Filters,
-          {
-            start: report['Start Date'],
-            end: report['End Date'],
-            predefinedRangeName: report['Date Range Name'],
-            isIncludeToday: report['Include Today'],
-          },
-          {
-            limit: report.Limit,
-            orderBy: report['Order By'],
-            descending: report.Descending,
-            showHeader: report['Show Header'],
-            showHeaderColumns: report['Show Header Columns'],
-            showAllTimeValues: report['Show All Time'],
-            showNoData: report['Show No Data'],
-            showGridLines: report['Show Grid Lines'],
-            showReadableDates: report['Show Readable Dates'],
-          },
-          false
-        );
-      })
-    );
+      return this.pmaService.addReportData(
+        report.ID,
+        report.Sheet,
+        report.Cell,
+        report['Show Header'],
+        report['Connector ID'],
+        report['Connector ID'] === 'facebook_instagram_ads' ? 'facebook_ads' : report['Connector ID'], // connectorApiType is not in PMA config sheet
+        report['Organization ID'],
+        report['Account ID'],
+        report.Configuration,
+        report.Fields,
+        report['Field Names'],
+        report.Filters,
+        {
+          start: report['Start Date'],
+          end: report['End Date'],
+          predefinedRangeName: report['Date Range Name'],
+          isIncludeToday: report['Include Today']
+        },
+        {
+          limit: report.Limit,
+          orderBy: report['Order By'],
+          descending: report.Descending,
+          showHeader: report['Show Header'],
+          showHeaderColumns: report['Show Header Columns'],
+          showAllTimeValues: report['Show All Time'],
+          showNoData: report['Show No Data'],
+          showGridLines: report['Show Grid Lines'],
+          showReadableDates: report['Show Readable Dates']
+        },
+        false);
+    }));
 
     // Update latest executionId and error for each report
 
-    await Promise.all(
-      results.map(result => {
-        return this.updateReportResult(
-          result.reportId,
-          result.executionId ? result.executionId : ' ',
-          result.isError ? result.message : ' '
-        );
-      })
-    );
+    await Promise.all(results.map(result => {
+      return this.updateReportResult(
+        result.reportId,
+        result.executionId ? result.executionId : ' ',
+        result.isError ? result.message : ' ');
+    }));
 
     return results;
   }
@@ -802,28 +761,15 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
   }
 
   async addReport(
-    id: string,
-    name: string,
-    sheet: string,
-    cell: string,
-    connector: string,
-    organizationId: string,
-    accountId: string,
-    config: any,
-    fields: string[],
-    fieldNames: string[],
-    filters: ReportFilter,
-    dateRange: DateRange,
-    options: ReportOptions,
-    friendly: string
-  ) {
+    id: string, name: string,
+    sheet: string, cell: string,
+    connector: string, organizationId: string, accountId: string,
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
+    friendly: string) {
+
     const stringDateRange = {
-      start:
-        dateRange.start instanceof Date
-          ? this.pmaService.getStringFromDate(dateRange.start)
-          : dateRange.start.substr(0, 10),
-      end:
-        dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
+      start: dateRange.start instanceof Date ? this.pmaService.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
+      end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10)
     };
 
     const reports: Report[] = await this.getReportsList();
@@ -856,36 +802,21 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',
-      'Template ID': ' ', // Method addReports() is used to add template reports
+      'Template ID': ' ' // Method addReports() is used to add template reports
     } as Report);
 
     await this.setReports(reports);
   }
 
   async updateReport(
-    id: string,
-    name: string,
-    sheetName: string,
-    cell: string,
-    connector: string,
-    organizationId: string,
-    accountId: string,
-    config: any,
-    fields: string[],
-    fieldNames: string[],
-    filters: ReportFilter,
-    dateRange: DateRange,
-    options: ReportOptions,
-    friendly: string,
-    templateId: string
-  ) {
+    id: string, name: string,
+    sheetName: string, cell: string,
+    connector: string, organizationId: string, accountId: string,
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions, friendly: string, templateId: string) {
+
     const stringDateRange = {
-      start:
-        dateRange.start instanceof Date
-          ? this.pmaService.getStringFromDate(dateRange.start)
-          : dateRange.start.substr(0, 10),
-      end:
-        dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
+      start: dateRange.start instanceof Date ? this.pmaService.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
+      end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10)
     };
 
     const reportUpdated = {
@@ -916,7 +847,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',
-      'Template ID': templateId,
+      'Template ID': templateId
     } as Report;
 
     const reports: Report[] = await this.getReportsList();
@@ -1013,7 +944,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           start: report['Start Date'],
           end: report['End Date'],
           predefinedRangeName: report['Date Range Name'],
-          isIncludeToday: report['Include Today'],
+          isIncludeToday: report['Include Today']
         },
         {
           limit: report.Limit,
@@ -1024,10 +955,9 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           showAllTimeValues: report['Show All Time'],
           showNoData: report['Show No Data'],
           showGridLines: report['Show Grid Lines'],
-          showReadableDates: report['Show Readable Dates'],
+          showReadableDates: report['Show Readable Dates']
         },
-        false
-      );
+        false);
 
       // Add the report to the config sheet
 
@@ -1047,7 +977,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           start: report['Start Date'],
           end: report['End Date'],
           predefinedRangeName: report['Date Range Name'],
-          isIncludeToday: report['Include Today'],
+          isIncludeToday: report['Include Today']
         },
         {
           limit: report.Limit,
@@ -1058,16 +988,14 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
           showAllTimeValues: report['Show All Time'],
           showNoData: report['Show No Data'],
           showGridLines: report['Show Grid Lines'],
-          showReadableDates: report['Show Readable Dates'],
+          showReadableDates: report['Show Readable Dates']
         },
-        report.Friendly
-      );
+        report.Friendly);
 
       await this.updateReportResult(
         reportId,
         result.executionId ? result.executionId : ' ',
-        result.isError ? result.message : ' '
-      );
+        result.isError ? result.message : ' ');
     }
   }
 
@@ -1118,46 +1046,26 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     let overlapReport: Report = {} as Report;
 
     const reports: Report[] = await this.getReportsList();
-    reports.forEach(report => {
+    reports.forEach((report) => {
       // Check for overlap with existing report, using count of fields to determine table columns
 
       if (report.ID !== id) {
         const reportAddressExisting = report.Sheet + '!' + report.Cell;
         const sheetExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'sheet') as string;
-        const startColumnExisting = this.pmaService.spreadsheetGetRangeComponent(
-          reportAddressExisting,
-          'startColumn'
-        ) as string;
-        const startRowExisting = this.pmaService.spreadsheetGetRangeComponent(
-          reportAddressExisting,
-          'startRow'
-        ) as number;
+        const startColumnExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'startColumn') as string;
+        const startRowExisting = this.pmaService.spreadsheetGetRangeComponent(reportAddressExisting, 'startRow') as number;
         const columnsCountExisting = report.Fields.length;
-        const rowsCountExisting =
-          report.Limit + (report['Show Header'] ? 1 : 0) + (report['Show Header Columns'] ? 1 : 0);
+        const rowsCountExisting = report.Limit + (report['Show Header'] ? 1 : 0) + (report['Show Header Columns'] ? 1 : 0);
 
-        console.log(
-          'Check report overlap, compare to report at:',
-          sheetExisting,
-          startColumnExisting,
-          columnsCountExisting,
-          startRowExisting,
-          rowsCountExisting
-        );
+        console.log('Check report overlap, compare to report at:', sheetExisting, startColumnExisting, columnsCountExisting, startRowExisting, rowsCountExisting);
 
-        if (
-          report.Sheet === sheet &&
-          this.addReportIsOverlapCompare(
-            this.pmaService.spreadsheetColumnLetterToNum(startColumn),
-            this.pmaService.spreadsheetColumnLetterToNum(startColumn) + columnsCount - 1,
-            this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting),
-            this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting) + columnsCountExisting - 1,
-            startRow,
-            startRow + rowsCount - 1,
-            startRowExisting,
-            startRowExisting + rowsCountExisting - 1
-          )
-        ) {
+        if (report.Sheet === sheet && this.addReportIsOverlapCompare(
+          this.pmaService.spreadsheetColumnLetterToNum(startColumn),
+          this.pmaService.spreadsheetColumnLetterToNum(startColumn) + columnsCount - 1,
+          this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting),
+          this.pmaService.spreadsheetColumnLetterToNum(startColumnExisting) + columnsCountExisting - 1,
+          startRow, startRow + rowsCount - 1,
+          startRowExisting, startRowExisting + rowsCountExisting - 1)) {
           // Overlap exists
 
           overlapExists = true;
@@ -1174,33 +1082,25 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
   }
 
   addReportIsOverlapCompare(
-    startColumn: number,
-    endColumn: number,
-    startColumnExisting: number,
-    endColumnExisting: number,
-    startRow: number,
-    endRow: number,
-    startRowExisting: number,
-    endRowExisting: number
-  ): boolean {
+    startColumn: number, endColumn: number,
+    startColumnExisting: number, endColumnExisting: number,
+    startRow: number, endRow: number,
+    startRowExisting: number, endRowExisting: number): boolean {
+
     let isOverlapColumns = false;
     let isOverlapRows = false;
 
-    if (
-      (startColumn >= startColumnExisting && startColumn <= endColumnExisting) ||
-      (endColumn >= startColumnExisting && endColumn <= endColumnExisting)
-    ) {
+    if ((startColumn >= startColumnExisting && startColumn <= endColumnExisting) ||
+        (endColumn >= startColumnExisting && endColumn <= endColumnExisting)) {
       isOverlapColumns = true;
     }
 
-    if (
-      (startRow >= startRowExisting && startRow <= endRowExisting) ||
-      (endRow >= startRowExisting && endRow <= endRowExisting)
-    ) {
+    if ((startRow >= startRowExisting && startRow <= endRowExisting) ||
+        (endRow >= startRowExisting && endRow <= endRowExisting)) {
       isOverlapRows = true;
     }
 
-    return isOverlapColumns && isOverlapRows;
+    return (isOverlapColumns && isOverlapRows);
   }
 
   // Excel-specfic methods
@@ -1307,7 +1207,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
           // Set the report rows, converting report fields to strings
 
-          const rows = reports.map(o => {
+          const rows = reports.map((o) => {
             return this.getReportRow(o);
           });
 
@@ -1338,12 +1238,11 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
   getReportRow(report: Report) {
     const r: any = {};
-    Object.keys(report).forEach(k => (r[k] = report[k as keyof Report]));
+    Object.keys(report).forEach((k) => r[k] = report[k as keyof Report]);
 
     r.Configuration = JSON.stringify(r.Configuration);
     r.Fields = r.Fields ? r.Fields.join(',') : '';
-    r['Field Names'] =
-      r['Field Names'] && r['Field Names'].length > 0 && r['Field Names'][0] !== ' ' ? r['Field Names'].join(',') : ' '; // Space intended
+    r['Field Names'] = (r['Field Names'] && r['Field Names'].length > 0 && r['Field Names'][0] !== ' ') ? r['Field Names'].join(',') : ' '; // Space intended
     r.Filters = JSON.stringify(r.Filters);
     r.Descending = r.Descending ? 'TRUE' : 'FALSE';
     r['Include Today'] = r['Include Today'] ? 'TRUE' : 'FALSE';
@@ -1407,14 +1306,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     return scheduleInfo;
   }
 
-  async setSchedledRefresh(
-    spreadsheetId: string,
-    organizationId: string,
-    schedule: string,
-    timezoneName: string,
-    apiKey: string,
-    emailConfig: any
-  ) {
+  async setSchedledRefresh(spreadsheetId: string, organizationId: string, schedule: string, timezoneName: string, apiKey: string, emailConfig: any) {
     const triggerId = '';
     return triggerId;
   }
@@ -1480,12 +1372,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     return; // Can only be done in Google Sheets
   }
 
-  async copySheet(
-    spreadsheetIdSource: string,
-    spreadsheetIdDestination: string,
-    sheetsInclude: string[],
-    sheetsExclude: string[]
-  ): Promise<void> {
+  async copySheet(spreadsheetIdSource: string, spreadsheetIdDestination: string, sheetsInclude: string[], sheetsExclude: string[]): Promise<void> {
     return; // Can only be done in Google Sheets
   }
 
@@ -1537,28 +1424,27 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     await this.addReport(
       'PMA_test1',
       'PMA_test1 name',
-      'Sheet1',
-      'A1',
+      'Sheet1', 'A1',
       'facebook_ads',
       'LythOlpWZHzQFv6XPeRV',
       'facebook-1580411788887233',
       {
         currency: '',
         account: 'act_776524575746118',
-        action_attribution_windows: '',
+        action_attribution_windows: ''
       },
       ['date', 'impressions', 'spend', 'reach'],
       [],
       {
         behaviorIncludeExclude: 'include',
         behaviorAndOr: 'and',
-        conditions: [],
+        conditions: []
       },
       {
         start: new Date(2020, 3, 3),
         end: new Date(2020, 3, 5),
         predefinedRangeName: 'Last month',
-        isIncludeToday: true,
+        isIncludeToday: true
       },
       {
         limit: 50,
@@ -1569,9 +1455,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
         showAllTimeValues: false,
         showNoData: true,
         showGridLines: true,
-        showReadableDates: true,
+        showReadableDates: true
       },
-      '{}'
-    );
+      '{}');
   }
 }

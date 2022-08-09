@@ -14,14 +14,10 @@
     </div>
 
     <!-- Trial ended -->
-    <div
-      *ngIf="trialDaysRemaining <= 0 && organizationBillingStatus === 'trial_expired'"
-      class="flex-row-start flex-row-align-center trial-note">
+    <div *ngIf="trialDaysRemaining <= 0 && organizationBillingStatus === 'trial_expired'" class="flex-row-start flex-row-align-center trial-note">
       <mat-icon fontSet="material-icons-outlined" class="color-yellow">warning</mat-icon>
       <span>{{ t('trialEnded') }}</span>
-      <a href="{{ urlTrialExtend }}" target="_blank" class="trial-note-extend hyperlink">{{
-        t('trialExtensionRequest')
-      }}</a>
+      <a href="{{urlTrialExtend}}" target="_blank" class="trial-note-extend hyperlink">{{ t('trialExtensionRequest') }}</a>
     </div>
 
     <!-- Steps -->
@@ -38,14 +34,10 @@
         <div class="step-desc step-desc-short text-secondary">{{ t('step' + i + '.short') }}</div>
         <div class="step-desc step-desc-long text-secondary">
           <span *ngIf="i !== 2">{{ t('step' + i + '.long') }}</span>
-          <span *ngIf="i == 2 && trialDaysRemaining > 0">{{
-            t('step' + i + '.long', {days: trialDaysRemaining})
-          }}</span>
+          <span *ngIf="i == 2 && trialDaysRemaining > 0">{{ t('step' + i + '.long', {days: trialDaysRemaining}) }}</span>
 
           <!-- Step link -->
-          &nbsp;&nbsp;<a *ngIf="step.isCompleted" (click)="navigate(step.navigateKey)" class="hyperlink">{{
-            t('step' + i + '.go')
-          }}</a>
+          &nbsp;&nbsp;<a *ngIf="step.isCompleted" (click)="navigate(step.navigateKey)" class="hyperlink">{{ t('step' + i + '.go') }}</a>
         </div>
 
         <!-- Step action button -->
@@ -57,11 +49,7 @@
           </button>
 
           <!-- Additional action -->
-          <button
-            mat-flat-button
-            *ngIf="step.navigateKeyAdditional && trialDaysRemaining <= 0"
-            class="button-standard button-large"
-            (click)="navigate(step.navigateKey)">
+          <button mat-flat-button *ngIf="step.navigateKeyAdditional && trialDaysRemaining <= 0" class="button-standard button-large" (click)="navigate(step.navigateKey)">
             <mat-icon fontSet="material-icons-outlined" class="button-icon">add</mat-icon>
             {{ t('step' + i + '.actionAdditional') }}
           </button>
@@ -73,6 +61,7 @@
 
   <!-- Widgets -->
   <ng-container *ngIf="stepsCompleted == stepsTotal || isExtendedTrial">
+
     <!-- Widgets row 1 -->
     <div class="flex-row-between flex-row-align-start">
       <!-- Account stats and jobs stats-->
@@ -86,11 +75,11 @@
             {{ t('widget.accountsLabel') }}
           </div>
         </mat-card>
-
+        
         <!-- Stats, jobs -->
         <mat-card class="widget">
           <div *ngIf="organizationStats.jobsCount > 0" class="widget-title-lg">
-            {{ t('widget.stats.jobsCount', {jobsCount: organizationStats.jobsCount | number}) }}
+            {{ t('widget.stats.jobsCount', {jobsCount: organizationStats.jobsCount | number }) }}
           </div>
           <mat-spinner *ngIf="organizationStats.jobsCount == 0" diameter="32" class="widget-spinner"></mat-spinner>
           <div class="widget-message text-secondary">
@@ -118,18 +107,15 @@
 
         <div class="widget-content users-container">
           <ng-container *ngFor="let user of organizationUsers">
-            <img
-              [src]="user.photoURL"
-              alt="avatar"
-              class="user-photo"
-              [matTooltip]="user.displayName"
-              [matTooltipClass]="'explanation-tooltip'" />
+            <img [src]="user.photoURL" alt="avatar" class="user-photo"
+                [matTooltip]="user.displayName"
+                [matTooltipClass]="'explanation-tooltip'"/>
           </ng-container>
         </div>
 
         <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('members')">
-          <a class="hyperlink">{{ t('widget.members.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
+          <a class="hyperlink widget-link">{{ t('widget.members.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline widget-link">chevron_right</mat-icon>
         </div>
       </mat-card>
     </div>
@@ -144,16 +130,14 @@
 
         <ng-container *ngIf="organization$ | async as organization">
           <div *ngIf="organization?.billing as billing" class="widget-content widget-content-billing">
-            <app-billing-status
-              [organizationId]="organizationId"
-              [billing]="billing"
-              [isBillingRoute]="false"></app-billing-status>
+            <app-billing-status [organizationId]="organizationId" [billing]="billing"
+                                [isBillingRoute]="false"></app-billing-status>
           </div>
         </ng-container>
 
         <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('billing')">
-          <a class="hyperlink">{{ t('widget.billing.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
+          <a class="hyperlink widget-link">{{ t('widget.billing.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline widget-link">chevron_right</mat-icon>
         </div>
       </mat-card>
 
@@ -165,29 +149,26 @@
 
         <div *ngIf="connectors$ | async as connectors" class="widget-content connectors-container">
           <ng-container *ngFor="let connector of organizationConnectorsTop; index as i">
-            <app-picture
-              class="connector-logo"
-              [formats]="['png']"
-              [alt]="connectors.entities[connector]?.title"
-              [matTooltip]="connectors.entities[connector]?.title"
-              [matTooltipClass]="'explanation-tooltip'"
-              [srcset]="connectors.entities[connector]?.logoPath"
-              [encapsulate]="'height'"></app-picture>
+            <app-picture class="connector-logo"
+                        [formats]="['png']"
+                        [alt]="connectors.entities[connector]?.title"
+                        [matTooltip]="connectors.entities[connector]?.title"
+                        [matTooltipClass]="'explanation-tooltip'"
+                        [srcset]="connectors.entities[connector]?.logoPath"
+                        [encapsulate]="'height'"></app-picture>
           </ng-container>
 
-          <span *ngIf="organizationConnectorsTopCountOver > 0" class="connectors-over">
-            + {{ organizationConnectorsTopCountOver }}</span
-          >
+          <span *ngIf="organizationConnectorsTopCountOver > 0" class="connectors-over"> + {{ organizationConnectorsTopCountOver }}</span>
         </div>
 
         <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('sources')">
-          <a class="hyperlink">{{ t('widget.sources.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
+          <a class="hyperlink widget-link">{{ t('widget.sources.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline widget-link">chevron_right</mat-icon>
         </div>
       </mat-card>
 
       <!-- Outage monitor, hidden until V4 -->
-      <mat-card *ngIf="false" class="widget">
+      <mat-card  *ngIf="false" class="widget">
         <div class="widget-title">
           {{ t('widget.outage') }}
         </div>
@@ -202,34 +183,29 @@
           <!-- Top connector outages -->
           <ng-container *ngIf="connectors$ | async as connectors">
             <ng-container *ngFor="let connector of organizationConnectorsUnique; index as i">
-              <div
-                *ngIf="connectorsOutage[connector] !== undefined"
-                class="flex-row-start-nowrap flex-row-align-center outage">
-                <app-picture
-                  class="outage-connector-logo"
-                  [formats]="['png']"
-                  [alt]="connectors.entities[connector]?.title"
-                  [matTooltip]="connectors.entities[connector]?.title"
-                  [matTooltipClass]="'explanation-tooltip'"
-                  [srcset]="connectors.entities[connector]?.logoPath"
-                  [encapsulate]="'height'"></app-picture>
+              <div *ngIf="connectorsOutage[connector] !== undefined" class="flex-row-start-nowrap flex-row-align-center outage">
+                <app-picture class="outage-connector-logo"
+                            [formats]="['png']"
+                            [alt]="connectors.entities[connector]?.title"
+                            [matTooltip]="connectors.entities[connector]?.title"
+                            [matTooltipClass]="'explanation-tooltip'"
+                            [srcset]="connectors.entities[connector]?.logoPath"
+                            [encapsulate]="'height'"></app-picture>
 
                 <span class="outage-message">{{ connectors.entities[connector]?.title }}</span>
                 <span>&nbsp;{{ t('widget.outage.isOutage') }}</span>
               </div>
               <div *ngIf="connectorsOutage[connector] !== undefined" class="outage-type">
                 <span *ngIf="connectorsOutage[connector]" class="color-warn">{{ t('widget.outage.isOutagePma') }}</span>
-                <span *ngIf="!connectorsOutage[connector]" class="color-yellow">{{
-                  t('widget.outage.isOutageNotPma')
-                }}</span>
+                <span *ngIf="!connectorsOutage[connector]" class="color-yellow">{{ t('widget.outage.isOutageNotPma') }}</span>
               </div>
             </ng-container>
           </ng-container>
         </div>
 
         <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('outage')">
-          <a class="hyperlink">{{ t('widget.outage.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
+          <a class="hyperlink widget-link">{{ t('widget.outage.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline widget-link">chevron_right</mat-icon>
         </div>
       </mat-card>
 
@@ -247,8 +223,8 @@
         </div>
 
         <div class="flex-row-end-nogap flex-row-align-center" (click)="navigate('support')">
-          <a class="hyperlink">{{ t('widget.support.go') }}</a>
-          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline">chevron_right</mat-icon>
+          <a class="hyperlink widget-link">{{ t('widget.support.go') }}</a>
+          &nbsp;<mat-icon fontSet="material-icons" class="hyperlink-no-underline widget-link">chevron_right</mat-icon>
         </div>
       </mat-card>
     </div>

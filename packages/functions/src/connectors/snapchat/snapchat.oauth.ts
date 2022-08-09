@@ -26,16 +26,10 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
     let data: any[] = [];
     while (pagination) {
-      const response: DataResponse = await this.request(
-        pagination.page || path,
-        token,
-        type,
-        otherParams,
-        Boolean(pagination.page)
-      );
+      const response: DataResponse = await this.request(pagination.page || path, token, type, otherParams, Boolean(pagination.page));
       data = data.concat(response.data[type]);
 
-      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
     }
 
     return data;
@@ -43,7 +37,7 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
 
   async APILockRetryTime(): Promise<number> {
     return new Promise<number>(async (resolve, reject) => {
-      await this.ref.transaction(lock => {
+      await this.ref.transaction((lock) => {
         const currentSec = Math.floor(Date.now() / 1000);
         if (lock) {
           if (currentSec === lock.sec) {
@@ -61,13 +55,7 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
     });
   }
 
-  async request(
-    path: string,
-    token: Token,
-    type: string,
-    otherParams: any = {},
-    isPaging = false
-  ): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging = false): Promise<DataResponse> {
     // lock, app rate limit is 100 requests per second.
     let timeToWait;
     do {
@@ -79,14 +67,13 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
 
     console.info('Requesting Snapchat', reqUrl, token, type, otherParams);
 
-    const res = await fetch(reqUrl, {headers: {authorization: 'Bearer ' + token.access_token}});
+    const res = await fetch(reqUrl, {headers: {'authorization': 'Bearer ' + token.access_token}});
 
     const json = await res.json();
 
     if (!res.ok) {
       console.error(json);
-      if (json.error_code) {
-        // weird non-standard error
+      if (json.error_code) { // weird non-standard error
         throw new Error(`${json.error_code}: ${json.display_message}, ${json.debug_message}`);
       }
       throw new Error(json.code + ': ' + json.message);
@@ -111,7 +98,7 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
       organization_id: account.organization_id,
       name: account.display_name,
       email: account.email,
-      photoURL: null,
+      photoURL: null
     };
   }
 }

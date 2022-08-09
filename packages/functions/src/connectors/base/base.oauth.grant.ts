@@ -19,6 +19,7 @@ import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {organizationsService} from '../../services';
 import {TempService} from '../../services/temp.service';
 
+
 export interface GrantAuthenticationConfig extends AuthenticationConfig {
   clientId: string;
   clientSecret: string;
@@ -35,20 +36,17 @@ export interface GrantAuthenticationConfig extends AuthenticationConfig {
  * https://us-central1-pma-auth-dev.cloudfunctions.net/connectors-{}-token
  * http://127.0.0.1:5000/pma-auth-dev/us-central1/connectors-{}-token
  */
-export abstract class ConnectorGrantOAuthProvider<
-  T extends ProviderAccountDocument = ProviderAccountDocument,
-  R extends GrantAuthenticationConfig = GrantAuthenticationConfig
-> extends ConnectorOAuthProvider<T, R> {
+export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends GrantAuthenticationConfig = GrantAuthenticationConfig> extends ConnectorOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.USER_GRANT;
 
   // Redirect URI for authentication
   public readonly redirectUri: string = this.config.redirectUri || functionsURL + `connectors-${this.type}-token`;
 
   // Some connectors need additional fields for redirect
-  protected additionalRedirectAuthFields: {[key: string]: string} = {
+  protected additionalRedirectAuthFields: { [key: string]: string } = {
     approval_prompt: 'force',
     prompt: 'select_account',
-    auth_type: 'reauthenticate',
+    auth_type: 'reauthenticate'
   };
 
   // We need two clients because both have something different missing
@@ -63,16 +61,12 @@ export abstract class ConnectorGrantOAuthProvider<
       throw new BadRequestError(req.query.error + ' - ' + req.query.error_description);
     }
     if (!req.cookies.state) {
-      if (req.query.state) {
-        // For people that didn't manage to set cookie
+      if (req.query.state) { // For people that didn't manage to set cookie
         req.cookies.state = req.query.state;
       } else {
         console.warn('State cookie not set');
-        const supportURL =
-          'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
-        res.send(
-          `Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`
-        );
+        const supportURL = 'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
+        res.send(`Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`);
         return;
       }
     }
@@ -119,7 +113,7 @@ export abstract class ConnectorGrantOAuthProvider<
       redirect_uri: this.redirectUri,
       scope: this.oAuthScope || '',
       state: this.getState(organizationId, res),
-      ...this.additionalRedirectAuthFields,
+      ...this.additionalRedirectAuthFields
     });
 
     // The simple-oauth2 Library has a bug, might add three slashes which fails on safari
@@ -158,11 +152,7 @@ export abstract class ConnectorGrantOAuthProvider<
     return this.OAuth2Client;
   }
 
-  protected getAccessToken(
-    code: any,
-    grantType: GRANT_TYPE = 'authorization_code',
-    extra: any = null
-  ): Promise<oauth2.AccessToken> {
+  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
 
     if (!code) {

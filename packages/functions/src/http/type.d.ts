@@ -12,6 +12,6 @@ declare namespace Express {
   }
 
   export interface Response {
-    authToken: any;
+    authToken: any
   }
 }

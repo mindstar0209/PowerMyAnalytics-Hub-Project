@@ -17,10 +17,7 @@ export interface AmazonAdsAccount extends ProviderAccountDocument {
   profiles?: AmazonAdsSubAccount[];
 }
 
-export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
-  AmazonAdsAccount,
-  AmazonAdsAuthenticationConfig
-> {
+export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<AmazonAdsAccount, AmazonAdsAuthenticationConfig> {
   title = 'Amazon Ads';
   color = {base: '#ff9900', contrast: 'black'};
 
@@ -34,10 +31,9 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
       options: [
         {
           label: 'How to connect to Amazon Ads.',
-          value:
-            'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-amazon-ads#Create_a_security_profile',
-        },
-      ],
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-amazon-ads#Create_a_security_profile'
+        }
+      ]
     },
     {
       type: 'SELECT_SINGLE',
@@ -46,8 +42,8 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
       helpText: 'Select your region',
       options: Object.keys(amazonAdsRegions).map((a: string) => ({
         label: amazonAdsRegions[a].name,
-        value: a,
-      })),
+        value: a
+      }))
     },
   ];
 
@@ -87,17 +83,13 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
     const config: oAuth2Config = Object.assign({}, this.config, {
       clientId: extra[path].clientId,
       clientSecret: extra[path].clientSecret,
-      tokenHost,
+      tokenHost
     });
 
     return this.createOAuth2Client(config);
   }
 
-  async getAccessToken(
-    code: any,
-    grantType: GRANT_TYPE = 'authorization_code',
-    extra: any = null
-  ): Promise<oauth2.AccessToken> {
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
     console.log('extra', extra);
     console.log('extra.query', extra.query);
 
@@ -112,13 +104,7 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(
-    path: string,
-    method = 'GET',
-    headers: any = {},
-    body: any = null,
-    other_params: any = {}
-  ): Promise<DataResponse> {
+  async request(path: string, method = 'GET', headers: any = {}, body: any = null, other_params: any = {}): Promise<DataResponse> {
     const url = path + '?' + new URLSearchParams(other_params);
 
     console.info('requesting Amazon Ads', url, headers, other_params);
@@ -127,8 +113,7 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
 
     const res = await fetch(url, {headers, ...actualBody, method});
 
-    if (res.status === 429) {
-      // #2828 may support exponential backoff https://advertising.amazon.com/API/docs/en-us/concepts/rate-limiting
+    if (res.status === 429) { // #2828 may support exponential backoff https://advertising.amazon.com/API/docs/en-us/concepts/rate-limiting
       throw new TryAgainSoonError();
     }
 
@@ -156,7 +141,7 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
 
   async account(token: Token) {
     const req = await this.request(this.config.apiUrl.account, 'GET', {
-      Authorization: 'Bearer ' + token.access_token,
+      'Authorization': 'Bearer ' + token.access_token
     });
     const res = req.data;
 
@@ -166,7 +151,7 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
       id: `${res.user_id}_${region}`,
       name: `${res.name} (${region})`,
       email: res.email,
-      photoURL: null,
+      photoURL: null
     };
   }
 }

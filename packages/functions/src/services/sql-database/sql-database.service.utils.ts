@@ -14,8 +14,9 @@ const sqlTypeToJavascriptType: Dictionary<string> = {
   bigint: 'INTEGER',
   tinyint: 'INTEGER',
   double: 'DOUBLE',
-  float: 'DOUBLE',
+  float: 'DOUBLE'
 };
+
 
 function strToDate(str: string) {
   if (str.match(/^[a-zA-Z]/g) !== null) {
@@ -35,7 +36,7 @@ export class SQLGenerator {
   static columnType(values: any[]) {
     const cleanValues = values.filter(Boolean); // Remove nulls, undefined, empty string
 
-    if (cleanValues.every(v => !(v instanceof Date) && !isNaN(v))) {
+    if (cleanValues.every((v) => !(v instanceof Date) && !isNaN(v))) {
       const numbers = cleanValues.map(Number);
       if (numbers.every(n => Number.isInteger(n))) {
         return 'bigint';
@@ -43,10 +44,9 @@ export class SQLGenerator {
       return 'double';
     }
 
-    const timestamps = cleanValues.map(v => (v instanceof Date ? v.getTime() : strToDate(v)));
+    const timestamps = cleanValues.map(v => v instanceof Date ? v.getTime() : strToDate(v));
     if (timestamps.every(d => !isNaN(d))) {
-      if (timestamps.every(d => d % (1000 * 60 * 60 * 24) === 0)) {
-        // Just date no time
+      if (timestamps.every(d => d % (1000 * 60 * 60 * 24) === 0)) { // Just date no time
         return 'date';
       }
       return 'datetime';
@@ -82,9 +82,7 @@ export class SQLGenerator {
       .filter(c => c.length <= 63)
       .map(c => `\`${c}\` ${SQLGenerator.columnType(sampleData.map(r => r[c]))} NULL`);
 
-    return `CREATE TABLE IF NOT EXISTS \`${table}\` (id bigint NOT NULL AUTO_INCREMENT, ${columnString.join(
-      ', '
-    )}, PRIMARY KEY (id))`;
+    return `CREATE TABLE IF NOT EXISTS \`${table}\` (id bigint NOT NULL AUTO_INCREMENT, ${columnString.join(', ')}, PRIMARY KEY (id))`;
   }
 
   static sqlTypeToJavascriptType(type: string): string {
@@ -94,3 +92,6 @@ export class SQLGenerator {
     return sqlTypeToJavascriptType[type];
   }
 }
+
+
+

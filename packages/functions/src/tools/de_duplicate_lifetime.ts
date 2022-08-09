@@ -2,6 +2,7 @@ import {ConnectorsList} from '../connectors';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {sql} from '../services';
 
+
 async function main() {
   const queries: Dictionary<string> = {};
 
@@ -19,9 +20,7 @@ async function main() {
 
       const table = connector.type + '_' + type;
 
-      const keys = value[1].concat(
-        ([connector.configMainKey, connector.configSecondaryKey] as string[]).filter(Boolean)
-      );
+      const keys = value[1].concat(([connector.configMainKey, connector.configSecondaryKey] as string[]).filter(Boolean));
 
       queries[table] = `DELETE a FROM ${table} a
         INNER JOIN ${table} b ON ${keys.map(v => `a.${v} = b.${v}`).join(' AND ')}
@@ -30,20 +29,19 @@ async function main() {
     }
   }
 
-  await Promise.all(
-    Object.entries(queries).map(async ([table, query]) => {
-      const res = await sql.query(query);
-      console.log(table, (res as any).affectedRows);
-    })
-  );
+  await Promise.all(Object.entries(queries).map(async ([table, query]) => {
+    const res = await sql.query(query);
+    console.log(table, (res as any).affectedRows);
+  }));
 }
 
 main()
   .then(() => process.exit(0))
-  .catch(e => {
+  .catch((e) => {
     console.error(e);
     process.exit(1);
   });
+
 
 // INSERT INTO table_name(c1)
 // VALUES(c1)

@@ -12,8 +12,20 @@
     "useUnknownInCatchVariables": false
   },
   "compileOnSave": true,
-  "include": ["src/**/*", "src/**/*.json", "../shared/**/*.ts"],
-  "exclude": ["src/connectors-new/**/*.ts", "**/*.spec.ts", "../shared/**/*.spec.ts"],
-  "files": ["src/http/type.d.ts"],
-  "types": ["src/http/type.d.ts"]
+  "include": [
+    "src/**/*",
+    "src/**/*.json",
+    "../shared/**/*.ts"
+  ],
+  "exclude": [
+    "src/connectors-new/**/*.ts",
+    "**/*.spec.ts",
+    "../shared/**/*.spec.ts"
+  ],
+  "files": [
+    "src/http/type.d.ts"
+  ],
+  "types": [
+    "src/http/type.d.ts"
+  ]
 }

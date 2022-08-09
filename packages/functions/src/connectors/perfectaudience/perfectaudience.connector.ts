@@ -23,16 +23,12 @@ export interface PerfectAudienceSubAccount {
   url: string;
 }
 
-export class PerfectAudienceConnector extends DataConnector<
-  PerfectAudienceAccount,
-  PerfectAudienceOAuthProvider,
-  PerfectAudienceReportDataConfig
-> {
+export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccount, PerfectAudienceOAuthProvider, PerfectAudienceReportDataConfig> {
   configMainKey = 'site_id';
 
   lifetimeReporting: any = {
     campaigns: ['date', ['campaign_nid']],
-    ads: ['date', ['ad_nid']],
+    ads: ['date', ['ad_nid']]
   };
 
   dateRangeInvariant = new Set<PerfectAudienceType>(['ad_data']);
@@ -43,8 +39,8 @@ export class PerfectAudienceConnector extends DataConnector<
       ad_data: {
         isUnique: true,
         keys: ['ad_id'],
-      },
-    },
+      }
+    }
   };
 
   googleAnalyticsConfig = {
@@ -57,13 +53,13 @@ export class PerfectAudienceConnector extends DataConnector<
     adDestinationUrl: ['click_url'],
     adCost: ['costs'],
     adClicks: ['clicks'],
-    impressions: ['impressions'],
+    impressions: ['impressions']
   };
 
   dataStudioConfig = {
     appsScriptId: '1GmrfAh_MDjbzqIiOS1Cttww1MNjiJ87md7yfgCVYPwroKpZz5NAhLPSP',
     deploymentId: 'AKfycbyTbmUgMCEiMbj1LQ66tP6k8xcLjgefxLowATuQzMoSjWhv2f5gLmhEujyxbPU9AyPm',
-    templateId: '53756dc0-97fe-439e-9b64-84db3599a704',
+    templateId: '53756dc0-97fe-439e-9b64-84db3599a704'
   };
 
   reportTypes: PerfectAudienceType[] = ['campaigns', 'ads', 'ad_data'];
@@ -100,22 +96,16 @@ export class PerfectAudienceConnector extends DataConnector<
     const sites: any[] = await this.sites(account.token);
     await accountsService.update(this.provider.id(account), {sites});
 
-    return [
-      {
-        type: 'SELECT_SINGLE',
-        name: this.configMainKey,
-        displayName: 'Sites',
-        helpText: 'Select the site you want to report on',
-        options: sites.map(a => ({label: this.adAccountName(a), value: a.id})),
-      },
-    ];
+    return [{
+      type: 'SELECT_SINGLE',
+      name: this.configMainKey,
+      displayName: 'Sites',
+      helpText: 'Select the site you want to report on',
+      options: sites.map(a => ({label: this.adAccountName(a), value: a.id}))
+    }];
   }
 
-  async reportData(
-    account: PerfectAudienceAccount,
-    dateRange: DateRange,
-    config: PerfectAudienceReportDataConfig
-  ): Promise<DataResponse> {
+  async reportData(account: PerfectAudienceAccount, dateRange: DateRange, config: PerfectAudienceReportDataConfig): Promise<DataResponse> {
     const today = toShortISO(new Date());
 
     let req: DataResponse, res: any, report: any[];
@@ -126,7 +116,7 @@ export class PerfectAudienceConnector extends DataConnector<
 
         req = await this.provider.request(`reports/${singular}_report`, account.token, {
           interval: 'lifetime',
-          site_id: config.site_id,
+          site_id: config.site_id
         });
 
         res = req.data;
@@ -138,7 +128,7 @@ export class PerfectAudienceConnector extends DataConnector<
         return new DataResponse(report);
       case 'ad_data':
         req = await this.provider.request('ads', account.token, {
-          site_id: config.site_id,
+          site_id: config.site_id
         });
 
         res = req.data;
@@ -159,7 +149,7 @@ export class PerfectAudienceConnector extends DataConnector<
 
           return {
             ...ad,
-            utm,
+            utm
           };
         });
 
@@ -175,7 +165,7 @@ export class PerfectAudienceConnector extends DataConnector<
     const configs = sites.map(a => ({site_id: a.id}));
 
     const tasks: Dictionary<Omit<PerfectAudienceReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => (tasks[t] = configs));
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

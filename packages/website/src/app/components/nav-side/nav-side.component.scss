@@ -1,5 +1,5 @@
 @use '../../../theme/mixins/constants';
-@import 'variables';
+@import "variables";
 
 :host {
   display: block;
@@ -69,30 +69,30 @@
   transition: all 50ms ease;
 
   &.linkedin-in {
-    color: #0e76a8;
+    color: #0E76A8;
   }
 
   &.twitter {
-    color: #00acee;
+    color: #00ACEE;
   }
 
   &.facebook-f {
-    color: #3b5998;
+    color: #3B5998;
   }
 
   &.linkedin-in:hover {
     border-radius: 100%;
-    border: 1px solid #0e76a8;
+    border: 1px solid #0E76A8;
   }
 
   &.twitter:hover {
     border-radius: 100%;
-    border: 1px solid #00acee;
+    border: 1px solid #00ACEE;
   }
 
   &.facebook-f:hover {
     border-radius: 100%;
-    border: 1px solid #3b5998;
+    border: 1px solid #3B5998;
   }
 }
 

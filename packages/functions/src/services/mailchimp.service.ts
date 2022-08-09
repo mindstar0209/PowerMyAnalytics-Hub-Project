@@ -34,8 +34,7 @@ export class MailchimpListService {
   }
 
   async getTagsForMember(email: string) {
-    const path =
-      '/lists/' + mailchimpApiConfig.listId + '/members/' + MailchimpListService.hashEmail(email) + '/tags?count=500';
+    const path = '/lists/' + mailchimpApiConfig.listId + '/members/' + MailchimpListService.hashEmail(email) + '/tags?count=500';
 
     const updatePayload: Dictionary = {};
     const startTime = Date.now();
@@ -43,7 +42,7 @@ export class MailchimpListService {
       date: mysqlDate(new Date()),
       organizationId: this.organizationId,
       type: 'get-tags',
-      payload: path,
+      payload: path
     });
 
     let tags: string[] = [];
@@ -51,8 +50,7 @@ export class MailchimpListService {
       const results = await retry(() => client.get(path));
       tags = results.tags.map((tag: any) => tag.name);
     } catch (error) {
-      if (error.status === 404) {
-        // User not part of mailchimp list.
+      if (error.status === 404) { // User not part of mailchimp list.
         updatePayload.error = 'User not found.';
         updatePayload.executionTime = (Date.now() - startTime) / 1000;
         await log.update(updatePayload);
@@ -72,7 +70,7 @@ export class MailchimpListService {
   getStagedTags() {
     return {
       tags: this.newTags,
-      members: this.members,
+      members: this.members
     };
   }
 
@@ -105,7 +103,7 @@ export class MailchimpListService {
     const removeTags = Object.values(currentTags).filter(tag => this.newTags.indexOf(tag) < 0);
     const mailchimpTags = [
       ...this.newTags.map(tag => ({name: tag, status: 'active'})),
-      ...removeTags.map(tag => ({name: tag, status: 'inactive'})),
+      ...removeTags.map(tag => ({name: tag, status: 'inactive'}))
     ];
 
     const payload: any[] = [];
@@ -116,17 +114,18 @@ export class MailchimpListService {
         method: 'put',
         body: {
           status_if_new: 'subscribed',
-          email_address: email,
-        },
+          email_address: email
+        }
       });
       payload.push({
         path: '/lists/' + mailchimpApiConfig.listId + '/members/' + MailchimpListService.hashEmail(email) + '/tags',
         method: 'post',
         body: {
-          tags: mailchimpTags,
-        },
+          tags: mailchimpTags
+        }
       });
     });
+
 
     const updatePayload: Dictionary = {};
     const startTime = Date.now();
@@ -134,7 +133,7 @@ export class MailchimpListService {
       date: mysqlDate(new Date()),
       organizationId: this.organizationId,
       type: 'set-tags',
-      payload: JSON.stringify(payload),
+      payload: JSON.stringify(payload)
     });
 
     try {
@@ -142,7 +141,7 @@ export class MailchimpListService {
         wait: true,
         interval: 2000,
         unpack: true,
-        verbose: false,
+        verbose: false
       });
     } catch (error) {
       updatePayload.executionTime = (Date.now() - startTime) / 1000;
@@ -160,4 +159,7 @@ export class MailchimpListService {
       this.members = members;
     }
   }
+
 }
+
+

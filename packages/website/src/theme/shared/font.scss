@@ -1,13 +1,14 @@
+
 // Primary
 @font-face {
   font-family: 'Eina03';
-  src: url('../../assets/fonts/eina/Eina 03 Regular.otf') format('opentype');
+  src: url('../../assets/fonts/eina/Eina 03 Regular.otf') format("opentype");
   font-weight: 300 500;
 }
 
 @font-face {
   font-family: 'Eina03';
-  src: url('../../assets/fonts/eina/Eina 03 Bold.otf') format('opentype');
+  src: url('../../assets/fonts/eina/Eina 03 Bold.otf') format("opentype");
   font-weight: bold;
 }
 
@@ -27,7 +28,7 @@
 
 // Use secondary font by default
 $pma-typography: mat-typography-config(
-  $font-family: 'Poppins',
+  $font-family: 'Poppins'
 );
 
 .font-primary {

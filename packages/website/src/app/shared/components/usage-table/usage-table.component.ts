@@ -17,9 +17,10 @@ import {ConnectorUsage} from '@pma/shared/types/organization';
 @Component({
   selector: 'app-usage-table',
   templateUrl: './usage-table.component.html',
-  styleUrls: ['./usage-table.component.scss'],
+  styleUrls: ['./usage-table.component.scss']
 })
 export class UsageTableComponent extends BaseComponent implements AfterViewInit {
+
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
   displayedColumns: string[] = ['connector', 'account', 'usageName', 'lastUsed', 'actions'];
@@ -33,12 +34,10 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
 
   usageSelected: any[] = [];
 
-  constructor(
-    private store: Store,
-    private snackBar: MatSnackBar,
-    private transloco: TranslocoService,
-    private dialog: MatDialog
-  ) {
+  constructor(private store: Store,
+              private snackBar: MatSnackBar,
+              private transloco: TranslocoService,
+              private dialog: MatDialog) {
     super();
   }
 
@@ -71,36 +70,21 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     const title = this.transloco.translate('organizations.organization.usage.table.actions.removeConfirm');
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
 
-    const sub = dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() =>
-          this.store.dispatch(
-            new RemoveAccountUsage(
-              this.organizationId,
-              usage.accountId,
-              usage.connector,
-              usage.usageKey,
-              usage.usageName
-            )
-          )
-        ),
-        tap(() => this.notifyUsageRemoved(usage)),
-        tap(() => dialogRef.close()),
-        catchError(this.handleUsageRemovalError.bind(this)),
-        tap(() => dialogRef.close()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveAccountUsage(this.organizationId, usage.accountId, usage.connector, usage.usageKey, usage.usageName))),
+      tap(() => this.notifyUsageRemoved(usage)),
+      tap(() => dialogRef.close()),
+      catchError(this.handleUsageRemovalError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
-    dialogRef
-      .afterClosed()
-      .pipe(
-        tap(() => sub.unsubscribe()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   private getSortingDataAccessor() {
@@ -125,9 +109,7 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     if (isChecked) {
       this.usageSelected.push({accountId, type, usageKey, usageName});
     } else {
-      this.usageSelected = this.usageSelected.filter(
-        u => !(u.accountId === accountId && u.type === type && u.usageKey === usageKey)
-      );
+      this.usageSelected = this.usageSelected.filter(u => !(u.accountId === accountId && u.type === type && u.usageKey === usageKey));
     }
 
     this.selectUsage.emit(this.usageSelected);
@@ -136,7 +118,7 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
   private handleUsageRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'color-background-warn',
-      duration: 5000,
+      duration: 5000
     });
 
     return of(e);

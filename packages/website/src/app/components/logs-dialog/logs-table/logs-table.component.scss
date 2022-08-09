@@ -15,5 +15,6 @@ td.mat-column-createdAt {
 }
 
 #logs-table {
-  max-height: 95vh;
+  max-height: 90vh;
+  overflow-x: scroll;
 }

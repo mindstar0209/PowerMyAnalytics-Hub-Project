@@ -15,79 +15,68 @@ const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
 const TEXT_FIELDS = new Set(['text', 'mediumtext', 'char', 'varchar', 'enum']);
 
 // Added in the beginning, includes multi language support
-const PRE_EXTRA_COLUMNS = [
-  {
-    name: 'configName',
-    label: 'Entity Name',
-    description: 'Individual page, profile, ads account or account for the data source.',
-    dataType: 'STRING',
-    semantics: {
-      conceptType: 'DIMENSION',
-      semanticType: 'TEXT',
-    },
-  },
-];
+const PRE_EXTRA_COLUMNS = [{
+  name: 'configName',
+  label: 'Entity Name',
+  description: 'Individual page, profile, ads account or account for the data source.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'TEXT'
+  }
+}];
 
 // Added in the end, does not includes multi language support
-const POST_EXTRA_COLUMNS = [
-  {
-    name: 'Subscription',
-    label: 'PMA Subscription ID',
-    description: 'Used by Power My Analytics for billing and user-identification with our support staff.',
-    dataType: 'STRING',
-  },
-  {
-    name: 'Trial',
-    label: 'PMA Trial Status',
-    description: 'Used by Power My Analytics to show trial as Active, Expired or number of days remaining.',
-    dataType: 'STRING',
-  },
-  {
-    name: 'Payment',
-    label: 'PMA Payment URL',
-    description:
-      'Used by Power My Analytics to provide URL to activate your account, or to see the billing information.',
-    dataType: 'STRING',
-  },
-  {
-    name: 'MinDate',
-    label: 'PMA Minimum Cached Data Date',
-    description: 'Used by Power My Analytics to indicate minimum cached data date.',
-    dataType: 'STRING',
-    semantics: {
-      conceptType: 'DIMENSION',
-      semanticType: 'YEAR_MONTH_DAY',
-      semanticGroup: 'DATETIME',
-    },
-  },
-  {
-    name: 'MaxDate',
-    label: 'PMA Maximum Cached Data Date',
-    description: 'Used by Power My Analytics to indicate maximum cached data date.',
-    dataType: 'STRING',
-    semantics: {
-      conceptType: 'DIMENSION',
-      semanticType: 'YEAR_MONTH_DAY',
-      semanticGroup: 'DATETIME',
-    },
-  },
-  {
-    name: 'isInterpolated',
-    label: 'PMA Is Interpolated?',
-    description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
-    dataType: 'BOOLEAN',
-  },
-  {
-    name: 'dataSource',
-    label: 'Data Source',
-    description: 'Data source title.',
-    dataType: 'STRING',
-    semantics: {
-      conceptType: 'DIMENSION',
-      semanticType: 'TEXT',
-    },
-  },
-];
+const POST_EXTRA_COLUMNS = [{
+  name: 'Subscription',
+  label: 'PMA Subscription ID',
+  description: 'Used by Power My Analytics for billing and user-identification with our support staff.',
+  dataType: 'STRING'
+}, {
+  name: 'Trial',
+  label: 'PMA Trial Status',
+  description: 'Used by Power My Analytics to show trial as Active, Expired or number of days remaining.',
+  dataType: 'STRING'
+}, {
+  name: 'Payment',
+  label: 'PMA Payment URL',
+  description: 'Used by Power My Analytics to provide URL to activate your account, or to see the billing information.',
+  dataType: 'STRING'
+}, {
+  name: 'MinDate',
+  label: 'PMA Minimum Cached Data Date',
+  description: 'Used by Power My Analytics to indicate minimum cached data date.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'YEAR_MONTH_DAY',
+    semanticGroup: 'DATETIME'
+  }
+}, {
+  name: 'MaxDate',
+  label: 'PMA Maximum Cached Data Date',
+  description: 'Used by Power My Analytics to indicate maximum cached data date.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'YEAR_MONTH_DAY',
+    semanticGroup: 'DATETIME'
+  }
+}, {
+  name: 'isInterpolated',
+  label: 'PMA Is Interpolated?',
+  description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
+  dataType: 'BOOLEAN'
+}, {
+  name: 'dataSource',
+  label: 'Data Source',
+  description: 'Data source title.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'TEXT'
+  }
+}];
 
 export interface DBColumn {
   name: string;
@@ -102,7 +91,8 @@ export class ConnectorSchema {
   customSchema = this.loadCustomSchema();
   customSchemaNames: Set<string> = new Set(this.customSchema.map((c: SchemaItem) => c.name));
 
-  constructor(public connector: DataConnector, public ttl: number) {}
+  constructor(public connector: DataConnector, public ttl: number) {
+  }
 
   static consolidateType(dataType: string): string {
     if (NUMBER_FIELDS.has(dataType.toLowerCase())) {
@@ -121,10 +111,7 @@ export class ConnectorSchema {
   }
 
   loadCustomSchema() {
-    const schema: SchemaItem[] = loadFileOrDefault(
-      path.resolve(__dirname, 'schema/' + this.connector.type + '.json'),
-      []
-    );
+    const schema: SchemaItem[] = loadFileOrDefault(path.resolve(__dirname, 'schema/' + this.connector.type + '.json'), []);
     schema.forEach(c => {
       c.name = this.formatColumnName(c.name);
     });
@@ -147,7 +134,7 @@ export class ConnectorSchema {
         label: readableName(COLUMN_NAME),
         tables: TABLE_NAMES.split(',').map((t: string) => t.replace(this.connector.type + '_', '')),
         dataType: ConnectorSchema.consolidateType(typeComment ? typeComment.substr(5) : DATA_TYPE),
-        comments: new Set(comments),
+        comments: new Set(comments)
       };
     });
   }
@@ -309,8 +296,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'YEAR',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'year_quarter',
@@ -320,8 +307,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'YEAR_QUARTER',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'month',
@@ -331,8 +318,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'YEAR_MONTH',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'year_week',
@@ -342,8 +329,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'YEAR_WEEK',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'quarter',
@@ -353,8 +340,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'QUARTER',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'month_only',
@@ -364,8 +351,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'MONTH',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'week',
@@ -375,8 +362,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'WEEK',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'month_day',
@@ -386,8 +373,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'MONTH_DAY',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'day_of_week',
@@ -397,8 +384,8 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'DAY_OF_WEEK',
-          semanticGroup: 'DATETIME',
-        },
+          semanticGroup: 'DATETIME'
+        }
       },
       {
         name: 'day_of_month',
@@ -408,10 +395,11 @@ export class ConnectorSchema {
         semantics: {
           conceptType: 'DIMENSION',
           semanticType: 'DAY',
-          semanticGroup: 'DATETIME',
-        },
-      },
+          semanticGroup: 'DATETIME'
+        }
+      }
     ]);
+
 
     // add date-hour columns
     if (date.semantics && date.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
@@ -426,8 +414,8 @@ export class ConnectorSchema {
           semantics: {
             conceptType: 'DIMENSION',
             semanticType: 'YEAR_MONTH_DAY',
-            semanticGroup: 'DATETIME',
-          },
+            semanticGroup: 'DATETIME'
+          }
         },
         {
           name: 'hour',
@@ -437,9 +425,9 @@ export class ConnectorSchema {
           semantics: {
             conceptType: 'DIMENSION',
             semanticType: 'HOUR',
-            semanticGroup: 'DATETIME',
-          },
-        },
+            semanticGroup: 'DATETIME'
+          }
+        }
       ]);
     }
 
@@ -447,14 +435,12 @@ export class ConnectorSchema {
     const names = new Set(columns.map(c => c.name));
     dateColumns = dateColumns.filter(c => !names.has(c.name));
 
-    return columns.concat(
-      dateColumns.map(c => ({
-        ...c,
-        description: 'The dimension that determines how date-based data in a chart is handled.',
-        tables: date.tables,
-        join: date.join,
-      })) as SchemaItem[]
-    );
+    return columns.concat(dateColumns.map(c => ({
+      ...c,
+      description: 'The dimension that determines how date-based data in a chart is handled.',
+      tables: date.tables,
+      join: date.join
+    })) as SchemaItem[]);
   }
 
   async getMetadata(lang: string): Promise<[admin.database.Reference, any]> {
@@ -476,7 +462,7 @@ export class ConnectorSchema {
 
     // Get tables from columns
     const tablesSet = new Set<string>();
-    columns.forEach(c => (c.tables || ([] as string[])).forEach(t => tablesSet.add(t)));
+    columns.forEach(c => (c.tables || [] as string[]).forEach(t => tablesSet.add(t)));
     const tables = Array.from(tablesSet);
 
     // Adding pre-columns
@@ -491,14 +477,13 @@ export class ConnectorSchema {
     });
 
     // Metadata from Database
-    const newMetadata: Dictionary<{label: string; description: string; isHidden: boolean; isAdvanced: boolean}> = {};
+    const newMetadata: Dictionary<{ label: string, description: string, isHidden: boolean, isAdvanced: boolean }> = {};
     columns.forEach((c: any) => {
       newMetadata[c.name] = {
         ...metadata[c.name],
         label: c.label,
         description: c.description || '',
-        isHidden:
-          c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,
+        isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,
         isAdvanced: c.name in metadata ? Boolean(metadata[c.name].isAdvanced) : false,
       };
 
@@ -508,15 +493,10 @@ export class ConnectorSchema {
     const formulaColumns = columns.filter(c => c.formula);
 
     // make all formula fields not hidden
-    formulaColumns.forEach(c => (newMetadata[c.name as string].isHidden = false));
+    formulaColumns.forEach(c => newMetadata[c.name as string].isHidden = false);
 
     // Make sure all formula fields dependencies are not hidden
-    const notHiddenFormulas = new Set(
-      formulaColumns
-        .map(c => c.formula)
-        .join(',')
-        .split(/[^a-zA-Z0-9_]/g)
-    );
+    const notHiddenFormulas = new Set(formulaColumns.map(c => c.formula).join(',').split(/[^a-zA-Z0-9_]/g));
     notHiddenFormulas.forEach(f => {
       // If a formula dependency is hidden, unhide it
       if (f in newMetadata && newMetadata[f].isHidden) {
@@ -562,7 +542,7 @@ export class ConnectorSchema {
     });
 
     // Change "join" tables from Set to Array
-    columns.forEach((c: any) => (c.join = Array.from(c.join)));
+    columns.forEach((c: any) => c.join = Array.from(c.join));
 
     // Adding post-columns
     const postColumns = buildPostColumns(tables);

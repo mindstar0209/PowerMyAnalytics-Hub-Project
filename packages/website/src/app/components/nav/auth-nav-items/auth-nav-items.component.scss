@@ -1,6 +1,6 @@
 @use '../../../../theme/mixins/constants';
-@import 'variables';
-@import 'shared/nav';
+@import "variables";
+@import "shared/nav";
 
 :host {
   display: flex;

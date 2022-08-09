@@ -13,7 +13,9 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatCardModule} from '@angular/material/card';
 
 @NgModule({
-  declarations: [OverviewComponent],
+  declarations: [
+    OverviewComponent,
+  ],
   imports: [
     CommonModule,
     OverviewRoutingModule,
@@ -24,7 +26,8 @@ import {MatCardModule} from '@angular/material/card';
     MatProgressBarModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
-    MatCardModule,
-  ],
+    MatCardModule
+  ]
 })
-export class OverviewModule {}
+export class OverviewModule {
+}

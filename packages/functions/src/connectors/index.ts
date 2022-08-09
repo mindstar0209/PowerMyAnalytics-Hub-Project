@@ -205,20 +205,25 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleSheetsConnector(),
   new GoogleStorageConnector(),
   new GoogleStoragePostgreConnector(),
-  new GoogleSearchAds360Connector(),
+  new GoogleSearchAds360Connector()
 ];
 
-export const DestinationsList: DataImporter[] = [new FtpDestination(), new GoogleBigQueryDestination()];
+
+export const DestinationsList: DataImporter[] = [
+  new FtpDestination(),
+  new GoogleBigQueryDestination()
+];
 
 const staticVPCConnector: functions.RuntimeOptions = {
   vpcConnector: 'pma-static-connector',
-  vpcConnectorEgressSettings: 'ALL_TRAFFIC',
+  vpcConnectorEgressSettings: 'ALL_TRAFFIC'
 };
 
 const providerRuntimeOpts: Dictionary<functions.RuntimeOptions> = {
   sql: staticVPCConnector,
-  ftp: staticVPCConnector,
+  ftp: staticVPCConnector
 };
+
 
 // for staging
 if (environment === Environment.staging) {
@@ -241,10 +246,7 @@ ConnectorsList.forEach(connector => {
 
   const remainingType = connector.type.split('_').slice(1).join('_');
   if (remainingType === '') {
-    connectorsFunctions[connector.provider.type] = Object.assign(
-      connectorsFunctions[connector.provider.type],
-      functions
-    );
+    connectorsFunctions[connector.provider.type] = Object.assign(connectorsFunctions[connector.provider.type], functions);
   } else {
     const prev = connectorsFunctions[connector.provider.type][remainingType] || {};
     connectorsFunctions[connector.provider.type][remainingType] = {...prev, ...functions};
@@ -268,7 +270,7 @@ const taskRunners: TaskManager[] = [
   ...DestinationsList,
   importer,
   taskerSQLDatabase,
-  sqlIntegration,
+  sqlIntegration
 ];
 export const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();

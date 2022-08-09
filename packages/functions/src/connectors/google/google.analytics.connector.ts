@@ -1,10 +1,5 @@
 import {GoogleAPIClient} from './google.helper';
-import {
-  GoogleAnalyticsFields,
-  GoogleAnalyticsMCFFields,
-  GoogleAnalyticsRateMetrics,
-  googleAuthenticationConfig,
-} from './google.config';
+import {GoogleAnalyticsFields, GoogleAnalyticsMCFFields, GoogleAnalyticsRateMetrics, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
@@ -42,11 +37,7 @@ export interface GoogleAnalyticsViews {
   name: string;
 }
 
-export class GoogleAnalyticsConnector extends DataConnector<
-  GoogleAccount,
-  GoogleOAuthProvider,
-  GoogleAnalyticsReportDataConfig
-> {
+export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAnalyticsReportDataConfig> {
   title = 'Google Analytics';
   logoName = 'google/google_analytics';
 
@@ -65,7 +56,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
   dataStudioConfig = {
     appsScriptId: '1_1-kjpMoB6oI1ae1bR16SJZEWbaOnoGzhq3ryDVd7D8hc4_jD2_RQ3FO',
     deploymentId: 'AKfycbwebD-1vWo8s3Ybj1iHq5CkEiIc1myd9VZQ2rU3YeGOrZjKgE9MAzmhArdNU5UlkGQ',
-    templateId: '8541b5e8-6aec-4943-a9a2-af550e2424ce',
+    templateId: '8541b5e8-6aec-4943-a9a2-af550e2424ce'
   };
 
   reportTypes: GoogleAnalyticsType[] = ['insights', 'mcf'];
@@ -77,7 +68,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
 
   async accounts(token: Token): Promise<GoogleAnalyticsViews[]> {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.main);
-    let data: {items: GoogleAnalyticsAccounts[]};
+    let data: { items: GoogleAnalyticsAccounts[] };
     try {
       data = await client.request('management/accountSummaries', token);
     } catch (e) {
@@ -88,20 +79,16 @@ export class GoogleAnalyticsConnector extends DataConnector<
       }
     }
 
-    return data.items
-      .map(account => {
-        return account.webProperties
-          .map(property => {
-            return property.profiles.map(view => {
-              return {
-                id: view.id,
-                name: `${account.name} -> ${property.name} -> ${view.name}`,
-              };
-            });
-          })
-          .reduce((a: any, b: any) => a.concat(b), []);
-      })
-      .reduce((a: any, b: any) => a.concat(b), []);
+    return data.items.map(account => {
+      return account.webProperties.map(property => {
+        return property.profiles.map(view => {
+          return {
+            id: view.id,
+            name: `${account.name} -> ${property.name} -> ${view.name}`,
+          };
+        });
+      }).reduce((a: any, b: any) => a.concat(b), []);
+    }).reduce((a: any, b: any) => a.concat(b), []);
   }
 
   getConfigName(account: GoogleAccount, config: any) {
@@ -122,15 +109,13 @@ export class GoogleAnalyticsConnector extends DataConnector<
       await accountsService.update(this.provider.id(account), {analyticsAccounts: accounts});
     }
 
-    return [
-      {
-        type: 'SELECT_MULTIPLE',
-        name: this.configMainKey,
-        displayName: 'Account',
-        helpText: 'Select the account you want to report on',
-        options: accounts.map(a => ({label: this.accountName(a), value: a.id})),
-      },
-    ];
+    return [{
+      type: 'SELECT_MULTIPLE',
+      name: this.configMainKey,
+      displayName: 'Account',
+      helpText: 'Select the account you want to report on',
+      options: accounts.map(a => ({label: this.accountName(a), value: a.id}))
+    }];
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -147,8 +132,8 @@ export class GoogleAnalyticsConnector extends DataConnector<
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
-          semanticType: 'TEXT',
-        },
+          semanticType: 'TEXT'
+        }
       });
     }
 
@@ -164,8 +149,8 @@ export class GoogleAnalyticsConnector extends DataConnector<
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'NUMERIC',
-          semanticType: 'NUMBER',
-        },
+          semanticType: 'NUMBER'
+        }
       });
     }
 
@@ -191,11 +176,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
     return path.join(' >> ');
   }
 
-  async reportData(
-    account: GoogleAccount,
-    dateRange: DateRange,
-    config: GoogleAnalyticsReportDataConfig
-  ): Promise<DataResponse> {
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig): Promise<DataResponse> {
     if (!account.analyticsAccounts) {
       throw new BadRequestError('Account has no Google Analytics accounts. Please reconnect. | ');
     }
@@ -210,22 +191,20 @@ export class GoogleAnalyticsConnector extends DataConnector<
     const end = toShortISO(dateRange.end);
 
     switch (config.type) {
-      case 'insights': // live only
+      case 'insights':  // live only
         const requestDimensions = subsetFields(GoogleAnalyticsFields['dimensions'], config.fields);
         const requestMetrics = subsetFields(GoogleAnalyticsFields['metrics'], config.fields);
         const rateMetrics = subsetFields(GoogleAnalyticsRateMetrics, config.fields);
         const datesDimensions = subsetFields(GoogleAnalyticsFields['datesDimensions'], config.fields);
 
         const query = {
-          reportRequests: [
-            {
-              viewId: `${config.view_id}`,
-              pageSize: 100000,
-              dateRanges: [{startDate: `${start}`, endDate: `${end}`}],
-              dimensions: requestDimensions.map((d: string) => ({name: 'ga:' + d})),
-              metrics: requestMetrics.concat(rateMetrics).map((m: string) => ({expression: 'ga:' + m})),
-            },
-          ],
+          'reportRequests': [{
+            'viewId': `${config.view_id}`,
+            'pageSize': 100000,
+            'dateRanges': [{'startDate': `${start}`, 'endDate': `${end}`}],
+            'dimensions': requestDimensions.map((d: string) => ({name: 'ga:' + d})),
+            'metrics': requestMetrics.concat(rateMetrics).map((m: string) => ({expression: 'ga:' + m}))
+          }]
         };
 
         const client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.report);
@@ -233,17 +212,15 @@ export class GoogleAnalyticsConnector extends DataConnector<
 
         // Figure out response dimensions and metrics
         const responseFields = res.reports[0].columnHeader;
-        const responseDimensions = responseFields.dimensions
-          ? responseFields.dimensions.map((d: string) => d.substr(3))
-          : [];
+        const responseDimensions = responseFields.dimensions ? responseFields.dimensions.map((d: string) => d.substr(3)) : [];
         const responseMetrics = responseFields.metricHeader.metricHeaderEntries.map((m: any) => m.name.substr(3));
 
         const responseData = res.reports.map((r: any) => r.data.rows || []).reduce((a: any, b: any) => a.concat(b), []);
 
         report = responseData.map((datum: any) => {
           const fixed: Dictionary = {};
-          responseDimensions.forEach((d: any, i: any) => (fixed[d] = datum.dimensions[i]));
-          responseMetrics.forEach((m: any, i: any) => (fixed[m] = datum.metrics[0].values[i]));
+          responseDimensions.forEach((d: any, i: any) => fixed[d] = datum.dimensions[i]);
+          responseMetrics.forEach((m: any, i: any) => fixed[m] = datum.metrics[0].values[i]);
 
           datesDimensions.map(d => {
             fixed[d] = client.dateFormatting(fixed[d]);
@@ -260,19 +237,17 @@ export class GoogleAnalyticsConnector extends DataConnector<
         });
 
         return new DataResponse(report);
-      case 'mcf': // live only, multi_channel_funnels
+      case 'mcf':  // live only, multi_channel_funnels
         const requestMCFDimensions = subsetFields(GoogleAnalyticsMCFFields['dimensions'], config.fields); // maximum of 7 dimensions for any query
-        const requestMCFMetrics = subsetFields(GoogleAnalyticsMCFFields['metrics'], config.fields, [
-          'totalConversions',
-        ]); // maximum of 10 metrics for any query
+        const requestMCFMetrics = subsetFields(GoogleAnalyticsMCFFields['metrics'], config.fields, ['totalConversions']); // maximum of 10 metrics for any query
 
         const queryParameters: Dictionary<string> = {
-          ids: `ga:${config.view_id}`,
+          'ids': `ga:${config.view_id}`,
           'max-results': '10000',
           'start-date': `${start}`,
           'end-date': `${end}`,
-          dimensions: requestMCFDimensions.map((d: string) => 'mcf:' + d).join(),
-          metrics: requestMCFMetrics.map((m: string) => 'mcf:' + m).join(),
+          'dimensions': requestMCFDimensions.map((d: string) => 'mcf:' + d).join(),
+          'metrics': requestMCFMetrics.map((m: string) => 'mcf:' + m).join()
         };
 
         const clientMCF = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.multiChannelFunnels);
@@ -284,9 +259,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
 
         report = (res.rows || []).map((datum: any) => {
           const fixed: Dictionary = {};
-          fields.forEach(
-            (f: any, i: any) => (fixed[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue))
-          );
+          fields.forEach((f: any, i: any) => fixed[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
 
           if (fixed.conversionDate) {
             fixed.conversionDate = clientMCF.dateFormatting(fixed.conversionDate);
@@ -309,7 +282,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
     const configs = accounts.map(a => ({view_id: a.id}));
 
     const tasks: Dictionary<Omit<GoogleAnalyticsReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => (tasks[t] = configs));
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

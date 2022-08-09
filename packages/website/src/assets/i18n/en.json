@@ -24,6 +24,7 @@
   "forms.errors.required": "Field is required",
   "forms.errors.whitespace": "Field starts or ends with a whitespace",
   "forms.errors.host": "Invalid host. Provide the host IP address or domain name.",
+  "forms.errors.port": "Invalid port. Provide the host port number.",
   "forms.errors.email": "Email is invalid",
   "forms.errors.emailNotGoogle": "The email is not a Google account",
   "forms.errors.in": "Value is not recognized",
@@ -117,7 +118,7 @@
 
   "app.nav.modeLight": "Switch to light mode",
   "app.nav.modeDark": "Switch to dark mode",
-
+  
   "app.nav.auth.notifications.titlePage": "Notifications",
   "app.nav.auth.notifications.count": " {count, plural, =0 {} one {You've got 1 new notification} other {You've got # new notifications}}",
   "app.nav.auth.notifications.noNotificationsFound": "No notifications found",
@@ -414,7 +415,7 @@
   "organizations.organization.settings.security.subscriptionAndBilling.billingOnlyOwnerAndContacts.label": "Only the hub owner and billing contacts can change the billing plan or billing information",
   "organizations.organization.settings.security.dataSecurity.title": "Data Security",
   "organizations.organization.settings.security.dataSecurity.personallyIdentifiableInfo.label": "Store Personally Identifiable Information (name, email, address, telephone, etc.)",
-
+  
   "organizations.organization.usage.title": "Usage",
   "organizations.organization.usage.description": "Your connections usage",
   "organizations.organization.usage.successfullyRemoved": "Connection successfully removed",
@@ -433,7 +434,7 @@
   "organizations.organization.usage.table.lastUsed": "Last Used",
   "organizations.organization.usage.table.actions": "Actions",
   "organizations.organization.usage.table.blocked": "Connection blocked",
-
+  
   "organizations.organization.usage.history.table.backfillType": "Table",
   "organizations.organization.usage.history.table.date": "Job Created",
   "organizations.organization.usage.history.table.subType": "Type",
@@ -567,7 +568,7 @@
     "message.configureError": "There is a problem with the connection. Please update the credentials.",
     "message.configureSuccess": "Your connection is configured properly.",
     "message.accounts": "Accounts Usage",
-    "button.configureConnection": "SQL Settings",
+    "button.configureConnection": "SQL Connection Settings",
     "button.addAccounts": "Add Accounts",
     "button.removeUsage": "Remove Selected Accounts",
     "removeSqlConfirm": "Are you sure you want to remove the database connection?",
@@ -575,7 +576,9 @@
     "updateSqlDone": "Successfully updated database credentials",
     "form": {
       "host.placeholder": "Host",
-      "host.tooltip": "Provide the IP address or domain name of the SQL server",
+      "host.tooltip": "Provide the IP address or domain name of the MySQL server",
+      "port.placeholder": "Port number",
+      "port.tooltip": "The default port for MySQL is 3306",
       "database.placeholder": "Database",
       "user.placeholder": "User",
       "password.placeholder": "Password",
@@ -819,7 +822,7 @@
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultMedium": "Set the fallback medium reported for your traffic (e.g. cpc, ppc, paid social) if no UTM parameters are detected in destination URLs",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.filter.includeExclude": "Choose whether to include or exclude data that matches the filter conditions",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.filter.andOr": "Choose whether all filter conditions must be met (AND), or whether any condition must be met (OR).",
-
+  
   "organizations.organization.billing.title": "Hub status - {{status}}",
   "organizations.organization.billing.trial": "Trial started",
   "organizations.organization.billing.lastBilling": "Last Payment",
@@ -1136,7 +1139,7 @@
   "resources.templates.dialog.title": "Template",
   "resources.templates.dialog.close": "Close",
   "resources.templates.dialog.useTemplate": "Use This Template",
-
+  
   "resources.downtime-status.title": "Downtime Monitor",
   "resources.downtime-status.description": "Downtime Monitor is designed to monitor the uptime of Data Studio templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",
   "resources.downtime-status.descriptionNonAdmin": "Downtime Monitor is designed to monitor the uptime of Data Studio templates. Each template is checked hourly for errors. If you are experiencing any problem not mentioned here, please contact our support staff.",

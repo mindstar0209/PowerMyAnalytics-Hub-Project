@@ -123,3 +123,4 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(end);
   });
 });
+

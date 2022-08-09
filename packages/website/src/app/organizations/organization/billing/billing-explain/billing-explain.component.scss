@@ -1,14 +1,13 @@
-@import 'variables';
+@import "variables";
 
-#users-title,
-#datasources-title {
+#users-title, #datasources-title {
   width: 250px;
 }
 
 .addons-message {
   margin-left: -17px;
   margin-right: -17px;
-  height: 48px;
+  height: 48px
 }
 
 /* Connector breakdown */
@@ -88,7 +87,7 @@ app-picture {
 .td-totals {
   border-top-style: double !important;
   border-top-width: unset !important;
-  border-color: rgb(0, 0, 0, 0.1);
+  border-color: rgb(0, 0, 0, .1);
 }
 
 .plan-title {

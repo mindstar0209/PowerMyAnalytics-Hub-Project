@@ -12,7 +12,7 @@ export class GoogleSearchAds360Connector extends DataConnector<GoogleAccount, Go
   thirdPartyConnector = true;
 
   dataStudioConfig = {
-    deploymentId: '26', // connectorId
+    deploymentId: '26' // connectorId
   };
 
   constructor() {
@@ -28,15 +28,7 @@ export class GoogleSearchAds360Connector extends DataConnector<GoogleAccount, Go
     return {};
   }
 
-  async getTasks(
-    timeOffset: number | null,
-    organizations: Set<string>,
-    days?: number,
-    from?: string,
-    subType?: string,
-    refId?: string,
-    isUsage?: boolean
-  ): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     return [];
   }
 

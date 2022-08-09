@@ -9,10 +9,7 @@ import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 
 export type ActiveCampaignAccount = ProviderAccountDocument;
 
-export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvider<
-  ActiveCampaignAccount,
-  ActiveCampaignAuthenticationConfig
-> {
+export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvider<ActiveCampaignAccount, ActiveCampaignAuthenticationConfig> {
   title = 'ActiveCampaign (Beta)';
   color = {base: '#356ae6', contrast: 'white'};
   providerDetails = new OAuthDetailsProvider(this, [
@@ -23,21 +20,21 @@ export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvid
       options: [
         {label: 'In your Account Go To -> My Settings -> Developer tab', value: ''},
         {label: 'Find your API URL and API key', value: ''},
-        {label: 'Use them as an input.', value: ''},
-      ],
+        {label: 'Use them as an input.', value: ''}
+      ]
     },
     {
       type: 'TEXTINPUT',
       name: 'apiURL',
       displayName: 'API URL',
-      helpText: 'https://youraccountname.api-us1.com',
+      helpText: 'https://youraccountname.api-us1.com'
     },
     {
       type: 'TEXTINPUT',
       name: 'apiKey',
       displayName: 'API Key',
-      helpText: 'Your API Key',
-    },
+      helpText: 'Your API Key'
+    }
   ]);
 
   constructor() {
@@ -98,7 +95,7 @@ export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvid
       id: accountName,
       name: accountName,
       email: null,
-      photoURL: null,
+      photoURL: null
     };
   }
 }

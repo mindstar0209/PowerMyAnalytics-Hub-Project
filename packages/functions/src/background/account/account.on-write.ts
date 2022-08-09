@@ -21,24 +21,24 @@ export class OnWriteAccount extends OnWriteDocument {
     {
       description: 'Account Organizations Changed',
       fields: ['organizations'],
-      handler: this.onUpdateOrganizations.bind(this),
+      handler: this.onUpdateOrganizations.bind(this)
     },
     {
       description: 'Token validity changed',
       fields: ['token.invalid'],
-      handler: this.onTokenValidityChange.bind(this),
+      handler: this.onTokenValidityChange.bind(this)
     },
     {
       description: 'Timezone changed',
       fields: ['timezone'],
-      handler: this.onTimezoneChanged.bind(this),
-    },
+      handler: this.onTimezoneChanged.bind(this)
+    }
   ];
 
   initialDateRange(connector: DataConnector): DateRange<string> {
     return {
       start: toShortISO(new Date(Date.now() - connector.firstCronDays * dayTime)),
-      end: toShortISO(new Date()),
+      end: toShortISO(new Date())
     };
   }
 
@@ -49,14 +49,10 @@ export class OnWriteAccount extends OnWriteDocument {
     let tasks = connectors.map(c => c.getConfigTask(account, true));
 
     // Add account tasks for accounts with no config
-    await Promise.all(
-      connectors
-        .filter(c => !c.configMainKey)
-        .map(async c => {
-          const defaultDateRange = this.initialDateRange(c);
-          tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
-        })
-    );
+    await Promise.all(connectors.filter(c => !c.configMainKey).map(async c => {
+      const defaultDateRange = this.initialDateRange(c);
+      tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
+    }));
 
     for (const task of tasks) {
       task.priority = true;
@@ -71,46 +67,40 @@ export class OnWriteAccount extends OnWriteDocument {
 
     const tasks: InitialTask[] = [];
 
-    await Promise.all(
-      this.getAccountConnectors(after).map(async connector => {
-        // Check if there are any new tasks to run, from this change.
-        const beforeQueries: Dictionary<any[]> = (await connector.queries(before)) as Dictionary<any[]>;
-        const afterQueries: Dictionary<any[]> = (await connector.queries(after)) as Dictionary<any[]>;
+    await Promise.all(this.getAccountConnectors(after).map(async connector => {
+      // Check if there are any new tasks to run, from this change.
+      const beforeQueries: Dictionary<any[]> = await connector.queries(before) as Dictionary<any[]>;
+      const afterQueries: Dictionary<any[]> = await connector.queries(after) as Dictionary<any[]>;
 
-        const queryKey = (obj: any) =>
-          Object.keys(obj)
-            .map(k => obj[k])
-            .join('@@');
+      const queryKey = (obj: any) => Object.keys(obj).map(k => obj[k]).join('@@');
 
-        const initialDateRange: DateRange<string> = this.initialDateRange(connector);
-        Object.keys(afterQueries).forEach(type => {
-          // Only create tasks for date invariant / lifetime reporting types
-          // if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {
-          //   return;
-          // }
+      const initialDateRange: DateRange<string> = this.initialDateRange(connector);
+      Object.keys(afterQueries).forEach(type => {
+        // Only create tasks for date invariant / lifetime reporting types
+        // if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {
+        //   return;
+        // }
 
-          // Remove don't fetch types
-          if (connector.dontFetch.has(type)) {
-            return;
+        // Remove don't fetch types
+        if (connector.dontFetch.has(type)) {
+          return;
+        }
+
+        const beforeTasks = new Set();
+        if (type in beforeQueries) {
+          beforeQueries[type].forEach(q => beforeTasks.add(queryKey(q)));
+        }
+        afterQueries[type].forEach(q => {
+          const k = queryKey(q);
+          if (!beforeTasks.has(k)) {
+            const task = connector.getSingleTask(after, initialDateRange, type, q);
+            // Split tasks by their maximum date sensitivity
+            splitDateRange(task.dates, connector.dateRangeSensitive, task.subType)
+              .forEach(dates => tasks.push({...task, dates, priority: true}));
           }
-
-          const beforeTasks = new Set();
-          if (type in beforeQueries) {
-            beforeQueries[type].forEach(q => beforeTasks.add(queryKey(q)));
-          }
-          afterQueries[type].forEach(q => {
-            const k = queryKey(q);
-            if (!beforeTasks.has(k)) {
-              const task = connector.getSingleTask(after, initialDateRange, type, q);
-              // Split tasks by their maximum date sensitivity
-              splitDateRange(task.dates, connector.dateRangeSensitive, task.subType).forEach(dates =>
-                tasks.push({...task, dates, priority: true})
-              );
-            }
-          });
         });
-      })
-    );
+      });
+    }));
 
     console.log('Account update triggered', tasks.length, 'tasks');
     console.log(tasks);
@@ -124,11 +114,8 @@ export class OnWriteAccount extends OnWriteDocument {
       return;
     }
 
-    await Promise.all(
-      before.organizations.map(organization =>
-        organizationsService.removeConnection(organization.id, this.snapshot.before.id, before)
-      )
-    );
+    await Promise.all(before.organizations.map(organization =>
+      organizationsService.removeConnection(organization.id, this.snapshot.before.id, before)));
   }
 
   /**
@@ -140,29 +127,27 @@ export class OnWriteAccount extends OnWriteDocument {
 
     const existingOrgs = new Set((before.organizations || []).map(org => org.id));
 
-    return Promise.all(
-      (after.organizations || [])
-        .filter(org => !existingOrgs.has(org.id))
-        .map(organization => {
-          const connection: OrganizationDocumentConnection = {
-            ref: this.snapshot.after.ref,
-            type: after.type,
-            data: {
-              displayName: after.name,
-              email: after.email,
-              photoURL: after.photoURL,
-              isTokenValid: !after.token.invalid,
-              timezone: after.timezone || null,
-            },
-            usage: {},
-            createdAt: admin.firestore.Timestamp.fromDate(new Date()),
-          };
+    return Promise.all((after.organizations || [])
+      .filter(org => !existingOrgs.has(org.id))
+      .map(organization => {
+        const connection: OrganizationDocumentConnection = {
+          ref: this.snapshot.after.ref,
+          type: after.type,
+          data: {
+            displayName: after.name,
+            email: after.email,
+            photoURL: after.photoURL,
+            isTokenValid: !after.token.invalid,
+            timezone: after.timezone || null
+          },
+          usage: {},
+          createdAt: admin.firestore.Timestamp.fromDate(new Date())
+        };
 
-          console.log(connection);
+        console.log(connection);
 
-          return organizationsService.addConnection(organization.id, connection);
-        })
-    );
+        return organizationsService.addConnection(organization.id, connection);
+      }));
   }
 
   /**
@@ -172,11 +157,10 @@ export class OnWriteAccount extends OnWriteDocument {
     const account = this.snapshot.after.data() as ProviderAccountDocument;
     const path = `connections.${account.type}-${account.id}.data.timezone`;
 
-    return Promise.all(
-      (account.organizations || []).map(organizationRef => {
+    return Promise.all((account.organizations || [])
+      .map(organizationRef => {
         return organizationRef.update({[path]: account.timezone});
-      })
-    );
+      }));
   }
 
   async onTokenValidityChange() {
@@ -208,7 +192,7 @@ export class OnWriteAccount extends OnWriteDocument {
             'PROVIDER-NAME': providerName,
             'PROVIDER-TYPE': account.type,
             'ACCOUNT-NAME': account.name,
-            'ACCOUNT-EMAIL': account.email ? account.email : '',
+            'ACCOUNT-EMAIL': account.email ? account.email : ''
           };
 
           await emailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
@@ -216,11 +200,8 @@ export class OnWriteAccount extends OnWriteDocument {
       }
     }
 
-    return Promise.all(
-      account.organizations.map(org =>
-        organizationsService.updateConnectionTokenValidity(org.id, this.snapshot.after.ref.id, !account.token.invalid)
-      )
-    );
+    return Promise.all(account.organizations.map(org =>
+      organizationsService.updateConnectionTokenValidity(org.id, this.snapshot.after.ref.id, !account.token.invalid)));
   }
 
   private getAccountConnectors(account: ProviderAccountDocument) {
@@ -234,6 +215,4 @@ export class OnWriteAccount extends OnWriteDocument {
 
 export const onWriteAccount = functions.firestore
   .document('accounts/{id}')
-  .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) =>
-    new OnWriteAccount().init(snap, context)
-  );
+  .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) => new OnWriteAccount().init(snap, context));

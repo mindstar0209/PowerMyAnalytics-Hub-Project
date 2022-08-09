@@ -21,7 +21,7 @@ interface EmailTemplateExtended extends EmailTemplate {
 @Component({
   selector: 'app-emails',
   templateUrl: './emails.component.html',
-  styleUrls: ['./emails.component.scss'],
+  styleUrls: ['./emails.component.scss']
 })
 export class EmailsComponent extends BaseComponent implements OnInit {
   @Select(state => state.emails) emailsState$: Observable<EmailsStateModel>;
@@ -32,20 +32,7 @@ export class EmailsComponent extends BaseComponent implements OnInit {
   @ViewChild('inputClone', {static: false}) inputClone: ElementRef;
   @ViewChild('inputTest', {static: false}) inputTest: ElementRef;
 
-  displayedColumns: string[] = [
-    'action',
-    'name',
-    'template',
-    'subject',
-    'titleText',
-    'subtitleHtml',
-    'footerHtml',
-    'buttonText',
-    'buttonUrl',
-    'isHubNotification',
-    'hubNotification',
-    'tokens',
-  ];
+  displayedColumns: string[] = ['action', 'name', 'template', 'subject', 'titleText', 'subtitleHtml', 'footerHtml', 'buttonText', 'buttonUrl', 'isHubNotification', 'hubNotification', 'tokens'];
   dataSource: MatTableDataSource<EmailTemplateExtended>;
   data: EmailTemplateExtended[] = [];
 
@@ -65,66 +52,62 @@ export class EmailsComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     // Get email templates
-    this.emailsState$
-      .pipe(
-        filter(Boolean),
-        tap((emailsData: EmailTemplates) => {
-          // console.log('Email template data received', emailsData);
+    this.emailsState$.pipe(
+      filter(Boolean),
+      tap((emailsData: EmailTemplates) => {
+        // console.log('Email template data received', emailsData);
 
-          this.data = [];
-          this.groups = ['all'];
-          this.languages = [];
+        this.data = [];
+        this.groups = ['all'];
+        this.languages = [];
 
-          // Build an array of EmailTemplateExtended from the nested Firestore data
-          if (emailsData.templates) {
-            Object.keys(emailsData.templates).map(group => {
-              const groupData = emailsData.templates[group];
-              this.groups.push(group);
+        // Build an array of EmailTemplateExtended from the nested Firestore data
+        if (emailsData.templates) {
+          Object.keys(emailsData.templates).map(group => {
+            const groupData = emailsData.templates[group];
+            this.groups.push(group);
 
-              Object.keys(groupData).map(name => {
-                const templateData = groupData[name];
+            Object.keys(groupData).map(name => {
+              const templateData = groupData[name];
 
-                Object.keys(templateData).map(lang => {
-                  const langData = templateData[lang];
-                  if (this.languages.indexOf(lang) === -1) {
-                    this.languages.push(lang);
-                  }
+              Object.keys(templateData).map(lang => {
+                const langData = templateData[lang];
+                if (this.languages.indexOf(lang) === -1) {
+                  this.languages.push(lang);
+                }
 
-                  const template = {
-                    group,
-                    name,
-                    language: lang,
-                    ...langData,
-                  } as EmailTemplateExtended;
+                const template = {
+                  group,
+                  name,
+                  language: lang,
+                  ...langData
+                } as EmailTemplateExtended;
 
-                  // Create array of tokens
-                  if (langData.tokens) {
-                    template.tokensList = langData.tokens.replace(/\s+/g, '').split(',');
-                  }
+                // Create array of tokens
+                if (langData.tokens) {
+                  template.tokensList = langData.tokens.replace(/\s+/g, '').split(',');
+                }
 
-                  // console.log('Email template:', template);
-                  this.data.push(template);
-                });
+                // console.log('Email template:', template);
+                this.data.push(template);
               });
             });
-          }
+          });
+        }
 
-          // console.log('Email templates', this.data);
-          this.updateTable();
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+        // console.log('Email templates', this.data);
+        this.updateTable();
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
     // Check if user is admin
-    this.user$
-      .pipe(
-        filter(Boolean),
-        map((user: UserModel) => Boolean(user.isAdmin)),
-        tap(isAdmin => (this.isAdmin = isAdmin)),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    this.user$.pipe(
+      filter(Boolean),
+      map((user: UserModel) => Boolean(user.isAdmin)),
+      tap(isAdmin => this.isAdmin = isAdmin),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   get getFilteredTemplates() {
@@ -138,10 +121,7 @@ export class EmailsComponent extends BaseComponent implements OnInit {
       const cleanFilter = this.search.toLowerCase();
 
       templatesFiltered = templatesFiltered.filter(d =>
-        [d.template, d.subject, d.titleText, d.subtitleHtml, d.footerHtml, d.hubNotification].some(
-          s => s.toLowerCase().indexOf(cleanFilter) > -1
-        )
-      );
+        [d.template, d.subject, d.titleText, d.subtitleHtml, d.footerHtml, d.hubNotification].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
     }
 
     return templatesFiltered;
@@ -216,9 +196,7 @@ export class EmailsComponent extends BaseComponent implements OnInit {
       this.snackBar.open('Provide the email to send the test to', null, {duration: 2000});
     } else {
       // console.log('Test template', template.group, template.name, template.language, email, this.testEndToEnd);
-      this.store.dispatch(
-        new TestEmailTemplate(template.group, template.name, template.language, email, this.testEndToEnd)
-      );
+      this.store.dispatch(new TestEmailTemplate(template.group, template.name, template.language, email, this.testEndToEnd));
       this.snackBar.open('Sending email ...', null, {duration: 2000});
     }
   }

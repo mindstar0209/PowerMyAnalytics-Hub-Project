@@ -18,7 +18,7 @@ interface DialogData {
 @Component({
   selector: 'app-invite-member-dialog',
   templateUrl: './invite-member-dialog.component.html',
-  styleUrls: ['./invite-member-dialog.component.scss'],
+  styleUrls: ['./invite-member-dialog.component.scss']
 })
 export class InviteMemberDialogComponent extends BaseComponent {
   // For now only allow Editor role
@@ -36,15 +36,13 @@ export class InviteMemberDialogComponent extends BaseComponent {
   isGoogleAccountOverrideAllowed = false;
   isGoogleAccountOverride = false;
 
-  constructor(
-    private store: Store,
-    private transloco: TranslocoService,
-    private snackBar: MatSnackBar,
-    private organizationsService: OrganizationsService,
-    private httpErrorsService: HttpErrorsService,
-    private dialogRef: MatDialogRef<InviteMemberDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) private data: DialogData
-  ) {
+  constructor(private store: Store,
+              private transloco: TranslocoService,
+              private snackBar: MatSnackBar,
+              private organizationsService: OrganizationsService,
+              private httpErrorsService: HttpErrorsService,
+              private dialogRef: MatDialogRef<InviteMemberDialogComponent>,
+              @Inject(MAT_DIALOG_DATA) private data: DialogData) {
     super();
   }
 
@@ -65,14 +63,11 @@ export class InviteMemberDialogComponent extends BaseComponent {
       this.form.controls.email.setErrors({emailNotGoogle: true});
       this.isLoading = false;
     } else {
-      this.store
-        .dispatch(new InviteOrganizationMember(this.data.organizationId, email, role))
-        .pipe(
-          tap(this.handleInvitationSuccess.bind(this)),
-          tap(() => (this.isLoading = false)),
-          takeUntil(this.ngUnsubscribe)
-        )
-        .subscribe();
+      this.store.dispatch(new InviteOrganizationMember(this.data.organizationId, email, role)).pipe(
+        tap(this.handleInvitationSuccess.bind(this)),
+        tap(() => this.isLoading = false),
+        takeUntil(this.ngUnsubscribe)
+      ).subscribe();
     }
   }
 
@@ -83,11 +78,11 @@ export class InviteMemberDialogComponent extends BaseComponent {
   private handleInvitationSuccess() {
     const translationPath = 'organizations.organization.members.dialogs.invite.response.success';
     const message = this.transloco.translate(translationPath, {
-      receiver: this.form.get('email').value,
+      receiver: this.form.get('email').value
     });
 
     this.snackBar.open(message, null, {
-      duration: 5000,
+      duration: 5000
     });
 
     this.dialogRef.close();

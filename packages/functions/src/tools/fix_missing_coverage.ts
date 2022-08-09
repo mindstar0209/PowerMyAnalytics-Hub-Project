@@ -5,6 +5,7 @@ import {dayTime, toShortISO} from '../../../shared/utils/date/date';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {DateRange} from '../../../shared/interfaces/date-range';
 
+
 // Get all dates between two dates
 function getDaysArray(s: Date, e: Date) {
   const a = [];
@@ -57,10 +58,7 @@ async function getAccountNonCoverage(connector: DataConnector, accounts: Provide
 }
 
 function getLastRange(dates: Set<string>): DateRange<string> {
-  const arr = [...dates]
-    .sort()
-    .reverse()
-    .slice(0, 30 + 1); // Max 31 days
+  const arr = [...dates].sort().reverse().slice(0, 30 + 1); // Max 31 days
   let i;
   for (i = 1; i < arr.length; i++) {
     if (new Date(arr[i - 1]).getTime() - new Date(arr[i]).getTime() > dayTime * 1.5) {
@@ -83,14 +81,7 @@ export async function getMissingCoverageTasks(connector: DataConnector, accounts
 
     const queries = connector.queries(account);
     for (const key of Object.keys(queries)) {
-      if (
-        !nonCoverage ||
-        !(key in nonCoverage) ||
-        key in connector.lifetimeReporting ||
-        key in connector.overrideQueryDays ||
-        connector.dontFetch.has(key) ||
-        connector.dateRangeInvariant.has(key)
-      ) {
+      if (!nonCoverage || !(key in nonCoverage) || key in connector.lifetimeReporting || key in connector.overrideQueryDays || connector.dontFetch.has(key) || connector.dateRangeInvariant.has(key)) {
         continue;
       }
       for (const query of queries[key] as any[]) {

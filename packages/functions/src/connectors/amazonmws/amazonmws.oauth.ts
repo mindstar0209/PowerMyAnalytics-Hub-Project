@@ -18,17 +18,14 @@ export interface AmazonMWSAccount extends ProviderAccountDocument {
   isFBA?: string;
 }
 
-export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
-  AmazonMWSAccount,
-  AmazonMWSAuthenticationConfig
-> {
+export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<AmazonMWSAccount, AmazonMWSAuthenticationConfig> {
   title = 'Amazon Seller';
   color = {base: '#ff9900', contrast: 'black'};
 
   logoName = 'amazon/amazon';
 
   additionalRedirectAuthFields = {
-    application_id: this.config.application_id,
+    application_id: this.config.application_id
   };
 
   providerDetails = new OAuthDetailsProvider(this, [
@@ -39,19 +36,15 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
       options: [
         {
           label: 'Select 1 "Marketplace" from the Region you want to report.',
-          value: '',
-        },
-        {
-          label:
-            'FYI: All Marketplaces in the Region will be available with this 1 data source. The purpose of selecting the "Marketplace" is to set language and date formatting.',
-          value: '',
-        },
-        {
+          value: ''
+        }, {
+          label: 'FYI: All Marketplaces in the Region will be available with this 1 data source. The purpose of selecting the "Marketplace" is to set language and date formatting.',
+          value: ''
+        }, {
           label: 'See this article for more information. ',
-          value:
-            'https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws#Connect_to_Amazon_in_your_Hub',
-        },
-      ],
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws#Connect_to_Amazon_in_your_Hub'
+        }
+      ]
     },
     {
       type: 'SELECT_SINGLE',
@@ -60,22 +53,22 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
       helpText: 'Select your default marketplace',
       options: Object.keys(amazonMWSMarketplaces).map((a: string) => ({
         label: `${amazonMWSMarketplaces[a].region.toUpperCase()} - ${amazonMWSMarketplaces[a].name}`,
-        value: a,
-      })),
+        value: a
+      }))
     },
     {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Name',
-      helpText: 'Give account a nickname',
+      helpText: 'Give account a nickname'
     },
     {
       type: 'CHECKBOX', // Can't use checkbox https://github.com/angular/components/issues/7891
       name: 'isFBA',
       displayName: 'Using FBA',
       helpText: 'Is using Fulfillment By Amazon services',
-      default: true,
-    },
+      default: true
+    }
   ]);
 
   constructor() {
@@ -111,19 +104,12 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
     }
   }
 
-  async getAccessToken(
-    code: any,
-    grantType: GRANT_TYPE = 'client_credentials',
-    extra: any = null
-  ): Promise<oauth2.AccessToken> {
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
     console.log('extra', extra.query);
 
-    const token = (await super.getAccessToken(extra.query ? extra.query.spapi_oauth_code : code, grantType, extra))
-      .token;
+    const token = (await super.getAccessToken(extra.query ? extra.query.spapi_oauth_code : code, grantType, extra)).token;
 
-    switch (
-      grantType // store keys in token
-    ) {
+    switch (grantType) { // store keys in token
       case 'authorization_code':
         token.seller_id = extra.query.selling_partner_id;
         break;
@@ -136,38 +122,30 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
   }
 
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
-    if (req.query.amazon_callback_uri) {
-      // Amazon SCPN authorization workflow ("Renew" #2867) https://developer-docs.amazon.com/sp-api/docs/amazon-seller-central-partner-network-authorization-workflow
+    if (req.query.amazon_callback_uri) { // Amazon SCPN authorization workflow ("Renew" #2867) https://developer-docs.amazon.com/sp-api/docs/amazon-seller-central-partner-network-authorization-workflow
       // if account and organization exists, add state and redirect (then amazon will send a standard token request)
       const accountId = req.query.selling_partner_id;
       const accountOrgs = await accountsService.listAccountOrganization(`amazonmws-${accountId as string}`);
 
-      const redirectUri =
-        decodeURIComponent(req.query.amazon_callback_uri as string) +
-        '?' +
-        new URLSearchParams({
-          redirect_uri: this.redirectUri,
-          amazon_state: req.query.amazon_state as string,
-          state: this.getState(accountOrgs[0].id, res),
-        });
+      const redirectUri = decodeURIComponent(req.query.amazon_callback_uri as string) + '?' + new URLSearchParams({
+        redirect_uri: this.redirectUri,
+        amazon_state: req.query.amazon_state as string,
+        state: this.getState(accountOrgs[0].id, res),
+      });
 
       res.redirect(redirectUri);
-    } else {
-      // Website authorization workflow https://developer-docs.amazon.com/sp-api/docs/website-authorization-workflow
+    } else { // Website authorization workflow https://developer-docs.amazon.com/sp-api/docs/website-authorization-workflow
       return super.tokenRequest(req, res);
     }
   }
 
   async userMarketplaces(account: AmazonMWSAccount) {
     const marketplacesReq: DataResponse = await this.request(account, 'sellers', 'search', {
-      operation: 'sellers.getMarketplaceParticipations',
+      operation: 'sellers.getMarketplaceParticipations'
     });
     const marketplacesRes = marketplacesReq.data;
 
-    return subsetFields(
-      marketplacesRes.map((m: any) => m.marketplace.id),
-      Object.keys(amazonMWSMarketplaces)
-    );
+    return subsetFields(marketplacesRes.map((m: any) => m.marketplace.id), Object.keys(amazonMWSMarketplaces));
   }
 
   client(account: AmazonMWSAccount) {
@@ -182,21 +160,16 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
         SELLING_PARTNER_APP_CLIENT_SECRET: 'Mock',
         AWS_ACCESS_KEY_ID: this.config.aws_access_key_id,
         AWS_SECRET_ACCESS_KEY: this.config.aws_secret_access_key,
-        AWS_SELLING_PARTNER_ROLE: this.config.aws_selling_partner_role,
+        AWS_SELLING_PARTNER_ROLE: this.config.aws_selling_partner_role
       },
       options: {
         auto_request_throttled: false,
-      },
+      }
     });
   }
 
   // support regular pagination for non-report entities
-  async requestSync(
-    account: AmazonMWSAccount,
-    type: string,
-    method: string,
-    otherParams: any = {}
-  ): Promise<DataResponse> {
+  async requestSync(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     const started = Date.now();
 
@@ -208,13 +181,13 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
 
       let req: DataResponse;
       try {
-        if ((Date.now() - started) / 1000 / 60 > 6) {
-          // run sync 6 minutes and then create new run
+        if ((Date.now() - started) / 1000 / 60 > 6) { // run sync 6 minutes and then create new run
           console.log('in before timeout');
           return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
         }
 
         req = await this.request(account, type, method, otherParams);
+
       } catch (e) {
         if (e instanceof TryAgainSoonError) {
           console.log('in tryAgainSoon');
@@ -225,18 +198,15 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
 
       data = data.concat(req.data);
 
-      pagination = req.extras.length > 0 ? (req.extras[0] as PaginationComplexResponse) : null;
+      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
     }
 
     return new DataResponse(data);
   }
 
   async request(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
-    if (account.token.keys) {
-      // #1663 added 2021-05-06
-      throw new AuthorizationError(
-        'Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.'
-      );
+    if (account.token.keys) { // #1663 added 2021-05-06
+      throw new AuthorizationError('Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.');
     }
 
     console.info('requesting Amazon SP', account.token, type, method, otherParams);
@@ -248,26 +218,13 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
       json = await sellingPartner.callAPI(otherParams);
     } catch (e) {
       console.error(e);
-      if (
-        e.message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
-        (type === 'reports' &&
-          method === 'submit' &&
-          (e.code === 'RequestThrottled' ||
-            e.message === 'Request is throttled' ||
-            e.message.indexOf('You exceeded your quota') > -1)) || // creating report failed because of throttling
-        (type === 'finances' &&
-          method === 'search' &&
-          (e.code === 'RequestThrottled' ||
-            e.message === 'Request is throttled' ||
-            e.message.indexOf('You exceeded your quota') > -1))
-      ) {
+      if (e.message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
+        (type === 'reports' && method === 'submit' && (e.code === 'RequestThrottled' || e.message === 'Request is throttled' || e.message.indexOf('You exceeded your quota') > -1)) || // creating report failed because of throttling
+        (type === 'finances' && method === 'search' && (e.code === 'RequestThrottled' || e.message === 'Request is throttled' || e.message.indexOf('You exceeded your quota') > -1))) {
         throw new TryAgainSoonError(e.message);
       }
-      if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') {
-        // TODO old MWS API error structure, will update when seeing it again
-        throw new AuthorizationError(
-          'Please ensure you have minimum required access to the Amazon Account to get data. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws'
-        ); // readable authorization error #2499
+      if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') { // TODO old MWS API error structure, will update when seeing it again
+        throw new AuthorizationError('Please ensure you have minimum required access to the Amazon Account to get data. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws'); // readable authorization error #2499
       }
       throw new Error(e.message);
     }
@@ -280,8 +237,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
         data = json.FinancialEvents.ShipmentEventList;
         json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
 
-        if (nextToken) {
-          // fees pagination
+        if (nextToken) { // fees pagination
           extras.push(new PaginationComplexResponse(nextToken));
         }
         break;
@@ -301,7 +257,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
       marketplace: extra.marketplace,
       email: null,
       photoURL: null,
-      isFBA: extra.isFBA,
+      isFBA: extra.isFBA
     };
   }
 }

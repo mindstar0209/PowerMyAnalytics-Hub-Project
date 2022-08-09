@@ -7,13 +7,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {AdRollAccount, AdRollOAuthProvider} from './adroll.oauth';
 import * as url from 'url';
-import {
-  adrollDomainMetrics,
-  adrollDomainRequiredFields,
-  adrollFields,
-  adrollMetrics,
-  adrollRequiredFields,
-} from './adroll.config';
+import {adrollDomainMetrics, adrollDomainRequiredFields, adrollFields, adrollMetrics, adrollRequiredFields} from './adroll.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {Request} from 'express';
 import {accountsService} from '../../services';
@@ -43,7 +37,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
   dateRangeSensitive = {
     advertisables: 30,
     campaigns: 30,
-    ads: 30,
+    ads: 30
   };
 
   dateRangeExclusive = new Set<AdRollType>(['advertisables', 'campaigns', 'ads', 'domain']);
@@ -60,13 +54,13 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     adDestinationUrl: ['destination_url'],
     adCost: ['cost'],
     adClicks: ['clicks'],
-    impressions: ['impressions'],
+    impressions: ['impressions']
   };
 
   dataStudioConfig = {
     appsScriptId: '1y1lZcM1Dg6WNYj4GpNRY-InT3X6gyqx8vCTAWxbDxrvWp2tYh4TrzsNn',
     deploymentId: 'AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8',
-    templateId: '59d86a1a-4bc2-45fa-bd98-2ce31f1150b2',
+    templateId: '59d86a1a-4bc2-45fa-bd98-2ce31f1150b2'
   };
 
   reportTypes: AdRollType[] = ['advertisables', 'campaigns', 'ads', 'domain'];
@@ -104,15 +98,13 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
       }
     }
 
-    return [
-      {
-        type: 'SELECT_SINGLE',
-        name: 'eid',
-        displayName: 'Advertisables',
-        helpText: 'Select the advertisable you want to report on',
-        options: advertisables.map(a => ({label: this.adAccountName(a), value: a.eid})),
-      },
-    ];
+    return [{
+      type: 'SELECT_SINGLE',
+      name: 'eid',
+      displayName: 'Advertisables',
+      helpText: 'Select the advertisable you want to report on',
+      options: advertisables.map(a => ({label: this.adAccountName(a), value: a.eid}))
+    }];
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -129,20 +121,13 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
         throw new BadRequestError('Can not access one or more of these adroll accounts. Please reconnect. | ');
       }
 
-      this.accountSchemaCurrency(
-        schema,
-        accounts.map(a => a.currency)
-      );
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
     return schema;
   }
 
-  async reportData(
-    account: AdRollAccount,
-    dateRange: DateRange,
-    config: AdRollReportDataConfig
-  ): Promise<DataResponse> {
+  async reportData(account: AdRollAccount, dateRange: DateRange, config: AdRollReportDataConfig): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
@@ -171,18 +156,16 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
         }`;
         req = await this.provider.requestReport(account.token, query);
         res = req.data;
-        report = res.advertisable.byEID.campaigns
-          .map((campaign: any) => {
-            return campaign.metrics.byDate.map((datum: any) => {
-              return {
-                eid: config.eid,
-                campaign_eid: campaign.eid,
-                campaign_name: campaign.name,
-                ...datum,
-              };
-            });
-          })
-          .reduce((a: any, b: any) => a.concat(b), []);
+        report = res.advertisable.byEID.campaigns.map((campaign: any) => {
+          return campaign.metrics.byDate.map((datum: any) => {
+            return {
+              eid: config.eid,
+              campaign_eid: campaign.eid,
+              campaign_name: campaign.name,
+              ...datum
+            };
+          });
+        }).reduce((a: any, b: any) => a.concat(b), []);
 
         return new DataResponse(report);
       case 'ads':
@@ -209,43 +192,37 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
         }`;
         req = await this.provider.requestReport(account.token, query);
         res = req.data;
-        report = res.advertisable.byEID.campaigns
-          .map((campaign: any) => {
-            return campaign.adgroups
-              .map((adgroup: any) => {
-                return adgroup.ads
-                  .map((ad: any) => {
-                    const destination_url = ad.destinationURL;
-                    const utm: any = {};
-                    // destination_url not always contains utm data.
-                    if (destination_url.indexOf('utm') > -1) {
-                      const params = new url.URLSearchParams(url.parse(destination_url).query || undefined);
-                      utm.source = params.get('utm_source');
-                      utm.medium = params.get('utm_medium');
-                      utm.campaign = params.get('utm_campaign');
-                      utm.content = params.get('utm_content');
-                      utm.term = params.get('utm_term');
-                    }
-                    return ad.metrics.byDate.map((datum: any) => {
-                      return {
-                        eid: config.eid,
-                        campaign_eid: campaign.eid,
-                        campaign_name: campaign.name,
-                        adgroup_eid: adgroup.eid,
-                        adgroup_name: adgroup.name,
-                        ad_eid: ad.eid,
-                        ad_name: ad.name,
-                        destination_url,
-                        utm,
-                        ...datum,
-                      };
-                    });
-                  })
-                  .reduce((a: any, b: any) => a.concat(b), []);
-              })
-              .reduce((a: any, b: any) => a.concat(b), []);
-          })
-          .reduce((a: any, b: any) => a.concat(b), []);
+        report = res.advertisable.byEID.campaigns.map((campaign: any) => {
+          return campaign.adgroups.map((adgroup: any) => {
+            return adgroup.ads.map((ad: any) => {
+              const destination_url = ad.destinationURL;
+              const utm: any = {};
+              // destination_url not always contains utm data.
+              if (destination_url.indexOf('utm') > -1) {
+                const params = new url.URLSearchParams(url.parse(destination_url).query || undefined);
+                utm.source = params.get('utm_source');
+                utm.medium = params.get('utm_medium');
+                utm.campaign = params.get('utm_campaign');
+                utm.content = params.get('utm_content');
+                utm.term = params.get('utm_term');
+              }
+              return ad.metrics.byDate.map((datum: any) => {
+                return {
+                  eid: config.eid,
+                  campaign_eid: campaign.eid,
+                  campaign_name: campaign.name,
+                  adgroup_eid: adgroup.eid,
+                  adgroup_name: adgroup.name,
+                  ad_eid: ad.eid,
+                  ad_name: ad.name,
+                  destination_url,
+                  utm,
+                  ...datum
+                };
+              });
+            }).reduce((a: any, b: any) => a.concat(b), []);
+          }).reduce((a: any, b: any) => a.concat(b), []);
+        }).reduce((a: any, b: any) => a.concat(b), []);
 
         return new DataResponse(report);
       case 'advertisables':
@@ -267,7 +244,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
           return {
             eid: res.advertisable.byEID.eid,
             name: res.advertisable.byEID.name,
-            ...datum,
+            ...datum
           };
         });
 
@@ -293,7 +270,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
           return {
             eid: config.eid,
             domain: datum.domain,
-            ...datum.summary,
+            ...datum.summary
           };
         });
 
@@ -309,7 +286,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     const configs = advertisables.map(a => ({eid: a.eid}));
 
     const tasks: Dictionary<Omit<AdRollReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => (tasks[t] = configs));
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

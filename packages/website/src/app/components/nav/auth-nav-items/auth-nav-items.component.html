@@ -10,13 +10,11 @@
       <div class="nav-space"></div>
 
       <!-- Hub menu trigger -->
-      <button
-        mat-button
-        class="hubnav-button"
-        [class.hubnav-open]="isHubnavOpen"
-        [matMenuTriggerFor]="authDetails"
-        (menuOpened)="navMenuToggle(true)"
-        (menuClosed)="navMenuToggle(false)">
+      <button mat-button class="hubnav-button" [class.hubnav-open]="isHubnavOpen"
+              [matMenuTriggerFor]="authDetails"
+              (menuOpened)="navMenuToggle(true)"
+              (menuClosed)="navMenuToggle(false)">
+
         <span *ngIf="organization$ | async as organization" class="hubnav-organization">{{ organization.name }}</span>
         <mat-icon fontSet="material-icons-outlined" class="hubnav-icon">more_vert</mat-icon>
       </button>
@@ -29,14 +27,11 @@
 
           <!-- Navigation to pages in organization route -->
           <ng-container *ngFor="let menuItem of menuItems; index as i">
-            <div
-              mat-menu-item
-              class="nav-item-org"
-              [routerLink]="['organizations', organization.id, menuItem.route]"
-              routerLinkActive="color-background-nav-active">
-              <mat-icon fontSet="material-icons" class="nav-icon" routerLinkActive="color-accent-light">{{
-                menuItem.icon
-              }}</mat-icon>
+            <div mat-menu-item class="nav-item-org"
+                 [routerLink]="['organizations', organization.id, menuItem.route]"
+                 routerLinkActive="color-background-nav-active">
+
+              <mat-icon fontSet="material-icons" class="nav-icon" routerLinkActive="color-accent-light">{{menuItem.icon}}</mat-icon>
               <span class="nav-item-route">{{ t(menuItem.titleKey) }}</span>
             </div>
           </ng-container>
@@ -47,11 +42,8 @@
           <ng-container *ngIf="organizations.length > 1 || isAdmin">
             <div mat-menu-item class="nav-divider">{{ t('group.switchHub') }}</div>
 
-            <button
-              mat-menu-item
-              class="nav-item-hub-switch"
-              *ngFor="let organization of organizations"
-              (click)="switchOrganization(organization)">
+            <button mat-menu-item class="nav-item-hub-switch" *ngFor="let organization of organizations"
+                    (click)="switchOrganization(organization)">
               <span class="color-accent-light">{{ organization.name }}</span>
             </button>
           </ng-container>
@@ -60,22 +52,17 @@
         <!-- User info -->
         <div mat-menu-item class="nav-divider">{{ t('group.signedInAs') }}</div>
         <div class="nav-item-user">
-          <img
-            [src]="authState.user.photoURL"
-            alt="avatar"
-            class="auth-avatar borderless"
-            [matTooltip]="authState.user.displayName"
-            [matTooltipClass]="'explanation-tooltip'" />
+          <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar borderless"
+               [matTooltip]="authState.user.displayName"
+               [matTooltipClass]="'explanation-tooltip'"/>
           <div>
-            <div class="user-info text-primary">{{ authState.user.displayName }}</div>
-            <div class="user-info text-secondary">{{ authState.user.email }}</div>
+            <div class="user-info text-primary">{{authState.user.displayName}}</div>
+            <div class="user-info text-secondary">{{authState.user.email}}</div>
           </div>
         </div>
 
         <!-- User sign out -->
-        <div mat-menu-item class="nav-item-sign-out highlight-background-transparent" (click)="signOut()">
-          {{ t('auth.signOut') }}
-        </div>
+        <div mat-menu-item class="nav-item-sign-out highlight-background-transparent" (click)="signOut()">{{ t('auth.signOut') }}</div>
       </mat-menu>
     </ng-container>
   </ng-container>

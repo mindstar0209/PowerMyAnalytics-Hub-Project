@@ -3,6 +3,7 @@ import {dayTime, monthTime, yearTime} from '../../../shared/utils/date/date';
 import {admin, tasksBucket} from '../firebase';
 import {emailsService, organizationsService, sql} from '../services';
 
+
 export class CleanupCron {
   async deleteTasksFiles() {
     const delDate = new Date(Date.now() - 7 * dayTime);
@@ -11,7 +12,7 @@ export class CleanupCron {
       const [files]: any[][] = await tasksBucket.getFiles({
         startOffset: startOffset,
         maxResults: 1000,
-        autoPaginate: true,
+        autoPaginate: true
       });
       if (files.length <= 1) {
         break;
@@ -43,11 +44,7 @@ export class CleanupCron {
         uids.delete(user.id);
       } else if (existingOrganizations.length !== organizations.length) {
         // Update the user's organizations
-        console.log(
-          'Updating',
-          user.id,
-          existingOrganizations.map((o: any) => o.id)
-        );
+        console.log('Updating', user.id, existingOrganizations.map((o: any) => o.id));
         await user.ref.update({organizations: existingOrganizations});
       }
     }
@@ -95,11 +92,7 @@ export class CleanupCron {
           await account.ref.delete();
         } else if (existingOrganizations.length !== organizations.length) {
           // Update the account's organizations
-          console.log(
-            'Updating',
-            account.id,
-            existingOrganizations.map((o: any) => o.id)
-          );
+          console.log('Updating', account.id, existingOrganizations.map((o: any) => o.id));
           await account.ref.update({organizations: existingOrganizations});
         }
       }
@@ -160,12 +153,9 @@ export class CleanupCron {
     const commands = [];
     for (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
-      const isFirebaseLongQuery =
-        connection.Command !== 'Sleep' &&
-        connection.State !== 'Waiting for table metadata lock' &&
-        !connection.Info.startsWith('ALTER TABLE') &&
-        connection.User == 'firebase' &&
-        Number(connection.Time) > 600;
+      const isFirebaseLongQuery = connection.Command !== 'Sleep' &&
+        connection.State !== 'Waiting for table metadata lock' && !connection.Info.startsWith('ALTER TABLE') &&
+        connection.User == 'firebase' && Number(connection.Time) > 600;
       if (isFirebaseLongQuery) {
         await emailsService.sendFreeFormEmail(
           'amit.moryossef@powermyanalytics.com',
@@ -190,35 +180,21 @@ export class CleanupCron {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '2GB',
-      maxInstances: 150,
+      maxInstances: 150
     };
 
     return {
-      deleteTasksFiles: functions
-        .runWith(opts)
-        .pubsub.schedule('0 0 * * *')
-        .timeZone('Europe/London')
+      deleteTasksFiles: functions.runWith(opts).pubsub.schedule('0 0 * * *').timeZone('Europe/London')
         .onRun(() => this.deleteTasksFiles()),
-      deleteBrokenUsers: functions
-        .runWith(opts)
-        .pubsub.schedule('0 0 * * *')
-        .timeZone('Europe/London')
+      deleteBrokenUsers: functions.runWith(opts).pubsub.schedule('0 0 * * *').timeZone('Europe/London')
         .onRun(() => this.deleteBrokenUsers()),
-      deleteOldOrganizations: functions
-        .runWith(opts)
-        .pubsub.schedule('0 23 * * *')
-        .timeZone('Europe/London')
+      deleteOldOrganizations: functions.runWith(opts).pubsub.schedule('0 23 * * *').timeZone('Europe/London')
         .onRun(() => this.deleteUnattachedAccounts()),
-      deleteUnattachedAccounts: functions
-        .runWith(opts)
-        .pubsub.schedule('30 23 * * *')
-        .timeZone('Europe/London')
+      deleteUnattachedAccounts: functions.runWith(opts).pubsub.schedule('30 23 * * *').timeZone('Europe/London')
         .onRun(() => this.deleteUnattachedAccounts()),
-      killSleepingDatabaseConnections: functions
-        .runWith(opts)
-        .pubsub.schedule('* * * * *')
-        .timeZone('Europe/London')
+      killSleepingDatabaseConnections: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London')
         .onRun(() => this.killSleepingDatabaseConnections()),
     };
   }
 }
+

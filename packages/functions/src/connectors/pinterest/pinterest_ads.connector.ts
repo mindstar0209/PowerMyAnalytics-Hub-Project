@@ -7,20 +7,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {BadRequestError, ServerError, TooManyRequestsError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {
-  pinterestAdsAnalyticsActions,
-  pinterestAdsAnalyticsCurrencyFields,
-  pinterestAdsAnalyticsDimensions,
-  pinterestAdsAnalyticsFields,
-  pinterestAdsAnalyticsKeys,
-  pinterestAdsAnalyticsLevel,
-  pinterestAdsAttributionWindows,
-  pinterestAdsConversionTimeOptions,
-  pinterestAdsDateFields,
-  pinterestAdsKeys,
-  pinterestAdsMicroCurrencyFields,
-  pinterestAdsToDeleteFields,
-} from './pinterest.config';
+import {pinterestAdsAnalyticsActions, pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsDimensions, pinterestAdsAnalyticsFields, pinterestAdsAnalyticsKeys, pinterestAdsAnalyticsLevel, pinterestAdsAttributionWindows, pinterestAdsConversionTimeOptions, pinterestAdsDateFields, pinterestAdsKeys, pinterestAdsMicroCurrencyFields, pinterestAdsToDeleteFields} from './pinterest.config';
 import * as url from 'url';
 import {ShopifyAccount} from '../shopify/shopify.oauth';
 import fetch from 'node-fetch';
@@ -29,21 +16,9 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {accountsService} from '../../services';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
-export type PinterestAdsType =
-  | 'analytics_advertiser'
-  | 'analytics_campaigns'
-  | 'analytics_adgroups'
-  | 'analytics'
-  | 'campaigns'
-  | 'ad_groups'
-  | 'ads';
+export type PinterestAdsType = 'analytics_advertiser' | 'analytics_campaigns' | 'analytics_adgroups' | 'analytics' | 'campaigns' | 'ad_groups' | 'ads';
 export const pinterestAdsAccountReportTypes: PinterestAdsType[] = ['campaigns', 'ad_groups', 'ads'];
-export const pinterestAdsAttributionReportTypes: PinterestAdsType[] = [
-  'analytics_advertiser',
-  'analytics_campaigns',
-  'analytics_adgroups',
-  'analytics',
-]; // analytics tables only
+export const pinterestAdsAttributionReportTypes: PinterestAdsType[] = ['analytics_advertiser', 'analytics_campaigns', 'analytics_adgroups', 'analytics']; // analytics tables only
 
 export interface PinterestAdsReportDataConfig extends ReportDataConfig {
   type: PinterestAdsType;
@@ -59,11 +34,7 @@ export interface PinterestAdsSubAccount {
   currency: string;
 }
 
-export class PinterestAdsConnector extends DataConnector<
-  PinterestAccount,
-  PinterestOAuthProvider,
-  PinterestAdsReportDataConfig
-> {
+export class PinterestAdsConnector extends DataConnector<PinterestAccount, PinterestOAuthProvider, PinterestAdsReportDataConfig> {
   title = 'Pinterest Ads';
 
   configMainKey = 'advertiser_id';
@@ -74,7 +45,7 @@ export class PinterestAdsConnector extends DataConnector<
     analytics_advertiser: 185, // date range must be less than 186 days
     analytics_campaigns: 185,
     analytics_adgroups: 185,
-    analytics: 185,
+    analytics: 185
   };
 
   tablesPriority = ['analytics_advertiser', 'analytics_campaigns', 'analytics_adgroups', 'analytics'];
@@ -83,8 +54,8 @@ export class PinterestAdsConnector extends DataConnector<
     analytics_campaigns: {
       campaigns: {
         isUnique: true,
-        keys: ['CAMPAIGN_ID'],
-      },
+        keys: ['CAMPAIGN_ID']
+      }
     },
     analytics_adgroups: {
       ad_groups: {
@@ -93,10 +64,10 @@ export class PinterestAdsConnector extends DataConnector<
         extra: {
           campaigns: {
             isUnique: true,
-            keys: ['CAMPAIGN_ID'],
-          },
-        },
-      },
+            keys: ['CAMPAIGN_ID']
+          }
+        }
+      }
     },
     analytics: {
       ads: {
@@ -109,12 +80,12 @@ export class PinterestAdsConnector extends DataConnector<
             extra: {
               campaigns: {
                 isUnique: true,
-                keys: ['CAMPAIGN_ID'],
-              },
-            },
-          },
-        },
-      },
+                keys: ['CAMPAIGN_ID']
+              }
+            }
+          }
+        }
+      }
     },
     ads: {
       ad_groups: {
@@ -123,37 +94,36 @@ export class PinterestAdsConnector extends DataConnector<
         extra: {
           campaigns: {
             isUnique: true,
-            keys: ['CAMPAIGN_ID'],
-          },
-        },
+            keys: ['CAMPAIGN_ID']
+          }
+        }
       },
       campaigns: {
         isUnique: true,
-        keys: ['CAMPAIGN_ID'],
-      },
+        keys: ['CAMPAIGN_ID']
+      }
     },
     ad_groups: {
       campaigns: {
         isUnique: true,
-        keys: ['CAMPAIGN_ID'],
-      },
-    },
+        keys: ['CAMPAIGN_ID']
+      }
+    }
   };
 
-  googleAnalyticsConfig = {
-    // removed ad level fields, ad level reporting is not reliable #2690
+  googleAnalyticsConfig = { // removed ad level fields, ad level reporting is not reliable #2690
     date: [this.dateColumn],
     campaign: ['campaign_name'],
     adContent: ['ad_group_name'],
     adCost: ['SPEND_IN_MICRO_DOLLAR'],
     adClicks: ['CLICKTHROUGHS'],
-    impressions: ['IMPRESSIONS'],
+    impressions: ['IMPRESSIONS']
   };
 
   dataStudioConfig = {
     appsScriptId: '1aKJ39L9SobAI-TTURbnfX7mj5_eSBUC3HJMRCaeJTUMw65rQ-rfoSdsi',
     deploymentId: 'AKfycbyXwkZCuW8YOjNrOJaPs1kQ6Xx8j3Baur08VbumE7pcHxt92AkaZZGvAu56z04K2uSi',
-    templateId: 'ca1907b3-79af-4a81-8e19-ce1ef43a82b6',
+    templateId: 'ca1907b3-79af-4a81-8e19-ce1ef43a82b6'
   };
 
   reportTypes: PinterestAdsType[] = pinterestAdsAccountReportTypes.concat(pinterestAdsAttributionReportTypes);
@@ -168,38 +138,40 @@ export class PinterestAdsConnector extends DataConnector<
 
     // add "cost per action" formulas
     pinterestAdsAnalyticsActions.forEach(f => {
-      schema.push({
-        name: `${f}_COST_PER_ACTION`,
-        tables: pinterestAdsAttributionReportTypes,
-        label: 'Cost per ' + readableName(f),
-        description: 'Cost per ' + readableName(f),
-        dataType: 'NUMBER',
-        formula: `SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_${f})`,
-        semantics: {
-          conceptType: 'METRIC',
-          semanticGroup: 'CURRENCY',
-          semanticType: 'CURRENCY_USD',
-        },
-      });
+      schema.push(
+        {
+          name: `${f}_COST_PER_ACTION`,
+          tables: pinterestAdsAttributionReportTypes,
+          label: 'Cost per ' + readableName(f),
+          description: 'Cost per ' + readableName(f),
+          dataType: 'NUMBER',
+          formula: `SUM(SPEND_IN_MICRO_DOLLAR)/SUM(TOTAL_${f})`,
+          semantics: {
+            conceptType: 'METRIC',
+            semanticGroup: 'CURRENCY',
+            semanticType: 'CURRENCY_USD'
+          }
+        }
+      );
     });
 
     // add "ROAS" formulas
     pinterestAdsAnalyticsActions.forEach(f => {
-      schema.push({
-        name: `${f}_ROAS`,
-        tables: pinterestAdsAttributionReportTypes,
-        label: `${readableName(f)} ROAS`,
-        description: `The Total ${readableName(f)} ROAS, determined by Total ${readableName(
-          f
-        )} Value divided by Spend.`,
-        dataType: 'NUMBER',
-        formula: `SUM(TOTAL_${f}_VALUE_IN_MICRO_DOLLAR)/SUM(SPEND_IN_MICRO_DOLLAR)`,
-        semantics: {
-          conceptType: 'METRIC',
-          semanticGroup: 'NUMERIC',
-          semanticType: 'PERCENT',
-        },
-      });
+      schema.push(
+        {
+          name: `${f}_ROAS`,
+          tables: pinterestAdsAttributionReportTypes,
+          label: `${readableName(f)} ROAS`,
+          description: `The Total ${readableName(f)} ROAS, determined by Total ${readableName(f)} Value divided by Spend.`,
+          dataType: 'NUMBER',
+          formula: `SUM(TOTAL_${f}_VALUE_IN_MICRO_DOLLAR)/SUM(SPEND_IN_MICRO_DOLLAR)`,
+          semantics: {
+            conceptType: 'METRIC',
+            semanticGroup: 'NUMERIC',
+            semanticType: 'PERCENT',
+          }
+        }
+      );
     });
 
     if (req && 'accountSnapshot' in req) {
@@ -213,10 +185,7 @@ export class PinterestAdsConnector extends DataConnector<
         throw new BadRequestError('You seem to not have access to one or more of these pinterest ads advertisers');
       }
 
-      this.accountSchemaCurrency(
-        schema,
-        accounts.map(a => a.currency)
-      );
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
     return schema;
@@ -227,15 +196,13 @@ export class PinterestAdsConnector extends DataConnector<
 
     const adAccounts = adAccountsReq.data;
 
-    return adAccounts
-      .filter((a: any) => a.status === 'ACTIVE')
-      .map((account: any) => {
-        return {
-          id: account.id,
-          name: account.name,
-          currency: account.currency,
-        };
-      });
+    return adAccounts.filter((a: any) => a.status === 'ACTIVE').map((account: any) => {
+      return {
+        id: account.id,
+        name: account.name,
+        currency: account.currency,
+      };
+    });
   }
 
   getConfigName(account: PinterestAccount, config: any) {
@@ -262,8 +229,8 @@ export class PinterestAdsConnector extends DataConnector<
         helpText: 'Select the advertiser you want to report on',
         options: adAccounts.map(a => ({
           label: this.adAccountName(a),
-          value: a.id,
-        })),
+          value: a.id
+        }))
       },
       {
         type: 'SELECT_SINGLE',
@@ -271,9 +238,9 @@ export class PinterestAdsConnector extends DataConnector<
         displayName: 'Conversion window (days after click / days after engage / days after view)',
         helpText: 'Select the conversion window to report on',
         integrations: {
-          ga: false,
+          ga: false
         },
-        options: Object.entries(windows).map(([value, label]) => ({label: label, value})),
+        options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
       },
       {
         type: 'SELECT_SINGLE',
@@ -281,10 +248,10 @@ export class PinterestAdsConnector extends DataConnector<
         displayName: 'Conversion date for daily reporting',
         helpText: 'Select report conversion report time by',
         integrations: {
-          ga: false,
+          ga: false
         },
-        options: Object.entries(pinterestAdsConversionTimeOptions).map(([value, label]) => ({label: label, value})),
-      },
+        options: Object.entries(pinterestAdsConversionTimeOptions).map(([value, label]) => ({label: label, value}))
+      }
     ];
   }
 
@@ -297,26 +264,20 @@ export class PinterestAdsConnector extends DataConnector<
             const attribution = [att, att1, att2].join('/');
             windows[attribution] = attribution;
           }
-        })
-      )
-    );
+        })));
 
     return {
       '': 'Default (30/30/30)',
-      ...windows,
+      ...windows
     };
   }
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
     let req: DataResponse;
     try {
-      req = await this.provider.request(
-        `ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`,
-        account.token,
-        {
-          token: reportInfo,
-        }
-      );
+      req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, {
+        token: reportInfo
+      });
     } catch (error) {
       console.error(error);
       if (error instanceof TooManyRequestsError) {
@@ -341,13 +302,7 @@ export class PinterestAdsConnector extends DataConnector<
     throw new ServerError(`Explore report status - ${reportStatus.report_status}`);
   }
 
-  async asyncReportData(
-    account: PinterestAccount,
-    dateRange: DateRange,
-    config: PinterestAdsReportDataConfig,
-    reportInfo: any,
-    reportStatus: any
-  ) {
+  async asyncReportData(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsReportDataConfig, reportInfo: any, reportStatus: any) {
     const res = await fetch(reportStatus.url);
     const text = await res.text();
     const content = JSON.parse(text.replace(/_ID": ?(\d+)/g, '_ID":"$1"'));
@@ -355,18 +310,12 @@ export class PinterestAdsConnector extends DataConnector<
 
     let report = [{DATE: toShortISO(dateRange.start)}, {DATE: toShortISO(dateRange.end)}]; // padding, because of live requests limit of 186 days
 
-    if (Object.keys(content).length === 0) {
-      // done no data
+    if (Object.keys(content).length === 0) {  // done no data
       return new DataResponse(report);
     }
 
     const currencyFields = subsetFields(pinterestAdsAnalyticsCurrencyFields, config.fields);
-    report = report.concat(
-      this.buildData(
-        Object.values(content).reduce((a: any[], b) => a.concat(b), []),
-        currencyFields
-      )
-    );
+    report = report.concat(this.buildData(Object.values(content).reduce((a: any[], b) => a.concat(b), []), currencyFields));
 
     return new DataResponse(report, []);
   }
@@ -395,7 +344,7 @@ export class PinterestAdsConnector extends DataConnector<
       case 'ads':
         req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/${config.type}`, account.token, {
           page_size: 250,
-          ...config.page,
+          ...config.page
         });
 
         res = req.data.map((datum: any) => {
@@ -443,16 +392,11 @@ export class PinterestAdsConnector extends DataConnector<
       case 'analytics_campaigns':
       case 'analytics_adgroups':
       case 'analytics':
-        const fields = subsetFields(
-          pinterestAdsAnalyticsDimensions[config.type]
-            .concat(pinterestAdsAnalyticsFields)
-            .concat(pinterestAdsAnalyticsCurrencyFields),
-          config.fields
-        );
+        const fields = subsetFields(pinterestAdsAnalyticsDimensions[config.type].concat(pinterestAdsAnalyticsFields).concat(pinterestAdsAnalyticsCurrencyFields), config.fields);
 
         let granularity = 'DAY';
         if (config.fields) {
-          granularity = !config.fields.includes(this.dateColumn) ? 'TOTAL' : 'DAY';
+          granularity = !(config.fields.includes(this.dateColumn)) ? 'TOTAL' : 'DAY';
         }
 
         // extract windows
@@ -467,14 +411,10 @@ export class PinterestAdsConnector extends DataConnector<
           conversion_report_time: config.conversion_report_time ? config.conversion_report_time : 'TIME_OF_AD_ACTION',
           start_date: toShortISO(dateRange.start),
           end_date: toShortISO(dateRange.end),
-          columns: fields,
+          columns: fields
         };
 
-        const asyncReq = await this.provider.asyncRequest(
-          `ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`,
-          account.token,
-          body
-        );
+        const asyncReq = await this.provider.asyncRequest(`ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`, account.token, body);
 
         return new AsyncDataResponse(asyncReq);
       default:
@@ -489,12 +429,12 @@ export class PinterestAdsConnector extends DataConnector<
     const attributionsConfigs = adAccounts.map(a => ({
       advertiser_id: a.id,
       attributions: '',
-      conversion_report_time: '',
+      conversion_report_time: ''
     }));
 
     const tasks: Dictionary<Omit<PinterestAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
-    pinterestAdsAccountReportTypes.forEach(t => (tasks[t] = configs));
-    pinterestAdsAttributionReportTypes.forEach(t => (tasks[t] = attributionsConfigs));
+    pinterestAdsAccountReportTypes.forEach(t => tasks[t] = configs);
+    pinterestAdsAttributionReportTypes.forEach(t => tasks[t] = attributionsConfigs);
 
     return tasks;
   }

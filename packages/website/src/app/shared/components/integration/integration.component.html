@@ -8,24 +8,21 @@
       <span>{{ 'organizations.organization.billing.status.integration.' + integrationStatus | transloco }}</span>
 
       <ng-container *ngIf="integrationMessagePricing">
-        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink"
-          >Pricing info</a
-        >
+        <a [routerLink]="['/organizations', organizationId, 'billing', 'plans', 'all']" class="hyperlink">Pricing info</a>
       </ng-container>
     </div>
   </div>
 
   <!-- Things to show below the page header area -->
-  <div
-    class="integration-message-container"
-    *ngIf="layout == 'below' && (integrationMessage !== '' || (isTrialPeriod && integrationStatus == 'trial'))">
+  <div class="integration-message-container"
+       *ngIf="layout == 'below' && (integrationMessage !== '' || (isTrialPeriod && integrationStatus == 'trial'))">
     <div class="flex-row-start flex-row-align-center">
       <mat-icon fontSet="material-icons-outlined">lightbulb</mat-icon>
 
       <!-- Message -->
       <div class="integration-message text-secondary">
         <!--<span *ngIf="integrationMessage !== ''">{{ integrationMessage }}</span>-->
-
+        
         <!-- Google Sheets -->
         <div *ngIf="type == 'sheets' && integrationMessage !== ''" class="header-description text-secondary">
           <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">

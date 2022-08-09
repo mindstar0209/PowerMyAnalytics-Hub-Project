@@ -60,7 +60,7 @@ import {CommonModule} from '@angular/common';
     ScheduleComponent,
     PreviewComponent,
     FiltersComponent,
-    ArraySortPipe,
+    ArraySortPipe
   ],
   imports: [
     CommonModule,
@@ -87,7 +87,13 @@ import {CommonModule} from '@angular/common';
     MatMenuModule,
     DragDropModule,
   ],
-  entryComponents: [ConnectorsComponent, DatesComponent, ConfigComponent, FieldsComponent, OptionsComponent],
+  entryComponents: [
+    ConnectorsComponent,
+    DatesComponent,
+    ConfigComponent,
+    FieldsComponent,
+    OptionsComponent,
+  ],
   providers: [
     DatesService,
     TrackingService,
@@ -121,11 +127,11 @@ import {CommonModule} from '@angular/common';
               return service;
           }
         }
-      },
+      }
     },
     {
       provide: ReportsService,
-      useFactory: pmaService => {
+      useFactory: (pmaService) => {
         const urlParams = new URLSearchParams(window.location.search);
         const paramPlatform = urlParams.get('platform');
 
@@ -146,7 +152,7 @@ import {CommonModule} from '@angular/common';
             return new ReportsServiceHub(pmaService);
         }
       },
-      deps: [PMAService],
+      deps: [PMAService]
     },
   ],
   exports: [
@@ -158,7 +164,8 @@ import {CommonModule} from '@angular/common';
     ConfigComponent,
     FieldsComponent,
     FiltersComponent,
-    OptionsComponent,
-  ],
+    OptionsComponent
+  ]
 })
-export class DataExplorerModule {}
+export class DataExplorerModule {
+}

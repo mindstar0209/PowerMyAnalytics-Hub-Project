@@ -78,7 +78,7 @@ const sharedPipes = [
   ConnectorsProviderPipe,
   LogPipe,
   SheetPipe,
-  ExportPipe,
+  ExportPipe
 ];
 
 const sharedComponents = [
@@ -103,11 +103,14 @@ const sharedComponents = [
   UsageHistoryDialogComponent,
   UsageHistoryTableComponent,
   UsageHistoryChartComponent,
-  UsageHistoryGapsComponent,
+  UsageHistoryGapsComponent
 ];
 
 @NgModule({
-  declarations: [...sharedPipes, ...sharedComponents],
+  declarations: [
+    ...sharedPipes,
+    ...sharedComponents
+  ],
   exports: [
     ...sharedPipes,
     ...sharedComponents,
@@ -115,7 +118,7 @@ const sharedComponents = [
     MatDialogModule,
     PageTitleComponent,
     PageHeaderComponent,
-    ConfigFormComponent,
+    ConfigFormComponent
   ],
   imports: [
     CommonModule,
@@ -146,8 +149,11 @@ const sharedComponents = [
     MatIconModule,
     MatCheckboxModule,
     MatTabsModule,
-    MatSliderModule,
+    MatSliderModule
   ],
-  providers: [...sharedPipes],
+  providers: [
+    ...sharedPipes,
+  ]
 })
-export class SharedModule {}
+export class SharedModule {
+}

@@ -19,9 +19,10 @@ import {Router} from '@angular/router';
 @Component({
   selector: 'app-provider-accounts',
   templateUrl: './provider-accounts.component.html',
-  styleUrls: ['./provider-accounts.component.scss'],
+  styleUrls: ['./provider-accounts.component.scss']
 })
 export class ProviderAccountsComponent extends BaseComponent implements OnInit, AfterViewInit {
+
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   relevantConnectors$: Observable<ConnectorModel[]>;
 
@@ -36,14 +37,12 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   supportsGoogleAnalytics = false;
   @Output() addAccount: EventEmitter<any> = new EventEmitter();
 
-  constructor(
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar,
-    private transloco: TranslocoService,
-    private router: Router,
-    private dialogRef: MatDialogRef<ProviderAccountsComponent>,
-    private store: Store
-  ) {
+  constructor(private dialog: MatDialog,
+              private snackBar: MatSnackBar,
+              private transloco: TranslocoService,
+              private router: Router,
+              private dialogRef: MatDialogRef<ProviderAccountsComponent>,
+              private store: Store) {
     super();
   }
 
@@ -76,8 +75,7 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   ngAfterViewInit(): void {
     this.dataSource.sort = this.sort;
 
-    setTimeout(() => {
-      // Avoid error ExpressionChangedAfterItHasBeenCheckedError
+    setTimeout(() => { // Avoid error ExpressionChangedAfterItHasBeenCheckedError
       // Sort on accounts with errors, otherwise sort alphabetically on displayName
       if (this.isAccountError) {
         this.sort.active = 'actions';
@@ -97,28 +95,21 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   async removeAccount(account: OrganizationModelConnection) {
     const dialogRef = this.dialog.open(ConfirmDialogComponent);
 
-    const sub = dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() =>
-          this.store.dispatch(new RemoveProviderAccount(account.id, account.type, account.data.displayName))
-        ),
-        tap(() => this.notifyAccountRemoved(account)),
-        tap(() => dialogRef.close()),
-        catchError(this.handleAccountRemovalError.bind(this)),
-        tap(() => dialogRef.close()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveProviderAccount(account.id, account.type, account.data.displayName))),
+      tap(() => this.notifyAccountRemoved(account)),
+      tap(() => dialogRef.close()),
+      catchError(this.handleAccountRemovalError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
-    dialogRef
-      .afterClosed()
-      .pipe(
-        tap(() => sub.unsubscribe()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   openDataStudio(connector: ConnectorModel) {
@@ -132,8 +123,8 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
       queryParams: {
         'new-import': '',
         accountId: account.id,
-        type: account.type,
-      },
+        type: account.type
+      }
     });
   }
 
@@ -167,7 +158,7 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   private handleAccountRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'color-background-warn',
-      duration: 5000,
+      duration: 5000
     });
 
     return of(e);

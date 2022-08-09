@@ -12,7 +12,7 @@
       <ng-container *ngIf="sheetsData.isInitialized">
         <!-- No connections message -->
         <div *ngIf="connectionsCount == 0">
-          {{ 'organizations.organization.integrations.google-sheets.no-connections' | transloco }}
+          {{'organizations.organization.integrations.google-sheets.no-connections' | transloco}}
         </div>
 
         <!-- Filter -->
@@ -27,7 +27,7 @@
               <mat-label>{{ t('filterUser') }}</mat-label>
               <mat-select [(ngModel)]="filter" (selectionChange)="filter = $event.value; filterSheets()">
                 <mat-option *ngFor="let filter of filters" [value]="filter.value">
-                  {{ filter.name }}
+                  {{filter.name}}
                 </mat-option>
               </mat-select>
             </mat-form-field>
@@ -35,15 +35,10 @@
             <!-- Filter on search string -->
             <mat-form-field appearance="outline" class="filter-input list-header-element">
               <mat-label>{{ t('filterSearch') }}</mat-label>
-              <input [(ngModel)]="filterSearch" matInput (keyup)="filterSheets()" />
+              <input [(ngModel)]="filterSearch" matInput (keyup)="filterSheets()"/>
 
-              <button
-                mat-button
-                *ngIf="filterSearch"
-                matSuffix
-                mat-icon-button
-                aria-label="Clear"
-                (click)="filterSearch = ''; filterSheets()">
+              <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                      (click)="filterSearch = ''; filterSheets()">
                 <mat-icon fontSet="material-icons-outlined">close</mat-icon>
               </button>
               <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -54,16 +49,13 @@
             <!-- Open Google Sheets -->
             <button mat-flat-button class="button-standard button-large" (click)="openGoogleSheets()">
               <mat-icon class="button-icon">open_in_new</mat-icon>
-              {{ t('openGoogleSheets') }}
-            </button>
+              {{ t('openGoogleSheets') }}</button>
           </div>
         </div>
 
         <!-- Sheets table -->
-        <app-sheets-table
-          *ngIf="sheetsFiltered.length > 0"
-          [sheets]="sheetsFiltered"
-          platform="sheets"></app-sheets-table>
+        <app-sheets-table *ngIf="sheetsFiltered.length > 0" [sheets]="sheetsFiltered"
+                          platform="sheets"></app-sheets-table>
 
         <div *ngIf="sheetsFiltered.length == 0" class="list-empty">
           {{ t('noReportsFound') }}

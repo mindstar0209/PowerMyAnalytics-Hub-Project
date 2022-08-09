@@ -25,15 +25,15 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     campaigns: {
       campaigns_dimensions: {
         isUnique: true,
-        keys: ['campaign_id'],
-      },
-    },
+        keys: ['campaign_id']
+      }
+    }
   };
 
   dataStudioConfig = {
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
     deploymentId: 'AKfycbzwtBTyrAB3mfVq_9ksNOCwBPRiJkUsno57y0uNK5aEbFMlMzkQ6Tw',
-    templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6',
+    templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6'
   };
 
   reportTypes: ConstantContactType[] = ['campaigns', 'campaigns_dimensions', 'lists', 'contacts'];
@@ -51,21 +51,15 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
       case 'campaigns':
         // retrieves top 500 campaigns
         // https://v3.developer.constantcontact.com/api_reference/index.html#!/Email_Reporting/getAllBulkEmailCampaignSummaries
-        req = await this.provider.request(
-          'reports/summary_reports/email_campaign_summaries',
-          account.token,
-          'campaigns',
-          {
-            limit: 500,
-            ...config.page,
-          }
-        );
+        req = await this.provider.request('reports/summary_reports/email_campaign_summaries', account.token, 'campaigns', {
+          limit: 500,
+          ...config.page
+        });
 
         res = req.data.bulk_email_campaign_summaries;
 
         report = res.map((datum: any) => {
-          if (datum.unique_counts) {
-            // preserve metrics from v2
+          if (datum.unique_counts) { // preserve metrics from v2
             datum.unique_counts.unsubscribes = datum.unique_counts.optouts;
             datum.unique_counts.spam_count = datum.unique_counts.abuse;
 
@@ -80,7 +74,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
               id: datum.campaign_id,
               last_run_date: datum.last_sent_date,
             },
-            ...datum.unique_counts,
+            ...datum.unique_counts
           };
         });
 
@@ -91,7 +85,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         // https://v3.developer.constantcontact.com/api_reference/index.html#!/Email_Campaigns/retrieveEmailCampaignsUsingGET
         req = await this.provider.request('emails', account.token, 'campaigns_dimensions', {
           limit: 500,
-          ...config.page,
+          ...config.page
         });
 
         res = req.data.campaigns;
@@ -116,15 +110,14 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
           limit: 1000,
           include_count: true,
           // include_membership_count: 'all', // valid values are 'all' or 'active', not sure which one we need, using default for now
-          ...config.page,
+          ...config.page
         });
         res = req.data.lists;
 
         report = res.map((datum: any) => {
           return {
             date: today,
-            list: {
-              // preserve v2 fields names
+            list: { // preserve v2 fields names
               id: datum.list_id,
               name: datum.name,
               created_date: datum.created_at,
@@ -132,7 +125,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
               contact_count: datum.membership_count,
               description: datum.description,
               favorite: datum.favorite,
-            },
+            }
           };
         });
 
@@ -145,12 +138,10 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         });
         res = req.data.contacts_count;
 
-        report = [
-          {
-            date: today,
-            contacts_count: res,
-          },
-        ];
+        report = [{
+          date: today,
+          contacts_count: res
+        }];
 
         return new DataResponse(report);
       default:
@@ -172,8 +163,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   }
 
   queries(account: ConstantContactAccount) {
-    if (!account.migrated) {
-      // for V2 accounts
+    if (!account.migrated) { // for V2 accounts
       return {};
     }
 

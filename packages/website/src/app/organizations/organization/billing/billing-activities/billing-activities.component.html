@@ -1,5 +1,6 @@
 <div class="container-vertical">
   <ng-container *transloco="let t; read: 'organizations.organization.billing.activities'">
+
     <mat-card class="billing-card">
       <mat-card-content>
         <h2>{{ t('title') }}</h2>
@@ -7,13 +8,13 @@
         <mat-progress-bar *ngIf="isLoading" mode="indeterminate" color="accent"></mat-progress-bar>
         <ng-container *ngIf="!isLoading">
           <div *ngIf="history.length === 0">
-            {{ t('noActivities') }}
+            {{t('noActivities')}}
           </div>
 
           <table *ngIf="history.length > 0" [dataSource]="dataSource" mat-table>
             <ng-container matColumnDef="date">
               <th *matHeaderCellDef mat-header-cell id="table-column-date">{{ t('columnDate') }}</th>
-              <td *matCellDef="let activity" mat-cell>{{ activity.date | date: 'medium' }}</td>
+              <td *matCellDef="let activity" mat-cell>{{ activity.date | date : 'medium' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="source">
@@ -23,7 +24,7 @@
 
             <ng-container matColumnDef="description">
               <th *matHeaderCellDef mat-header-cell>{{ t('columnDescription') }}</th>
-              <td *matCellDef="let activity" class="th-left" mat-cell>{{ activity.description }}</td>
+              <td *matCellDef="let activity" class="th-left" mat-cell>{{ activity.description }} </td>
             </ng-container>
 
             <ng-container matColumnDef="context">
@@ -32,7 +33,7 @@
             </ng-container>
 
             <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-            <tr *matRowDef="let datum; columns: displayedColumns" mat-row></tr>
+            <tr *matRowDef="let datum; columns: displayedColumns;" mat-row></tr>
           </table>
         </ng-container>
       </mat-card-content>

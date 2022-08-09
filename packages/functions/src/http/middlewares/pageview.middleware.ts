@@ -14,8 +14,7 @@ export const pageViewMiddleware = (type: string, action: string, title: string):
     if (req.organizationSnapshot) {
       const organization: OrganizationDocument = req.organizationSnapshot.data() as OrganizationDocument;
       organizationId = req.organizationSnapshot.ref.id;
-      latestClientId =
-        organization.trackers && organization.trackers.ga ? organization.trackers.ga.latestClientId || null : null;
+      latestClientId = organization.trackers && organization.trackers.ga ? organization.trackers.ga.latestClientId || null : null;
     }
 
     const source = req.query.source ? req.query.source : 'api';

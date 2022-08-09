@@ -13,7 +13,7 @@ import {FieldsService} from '../../services/fields.service';
 @Component({
   selector: 'app-fields',
   templateUrl: './fields.component.html',
-  styleUrls: ['./fields.component.scss'],
+  styleUrls: ['./fields.component.scss']
 })
 export class FieldsComponent {
   @Select(state => state.data.schema) schema$: Observable<any[]>;
@@ -35,7 +35,7 @@ export class FieldsComponent {
 
   fieldsType = 'all';
   fieldCtrl = new FormControl();
-  fieldLengthMax = 35;
+  fieldLengthMax = 27; // Limit mat-chip with
 
   fieldsSelectedDimension: string[] = [];
   fieldsSelectedMetric: string[] = [];
@@ -55,8 +55,7 @@ export class FieldsComponent {
     this.schema$.subscribe(schema => {
       // console.log('Schema changed:', schema);
 
-      if (schema && Array.isArray(schema)) {
-        // When there is an error retrieving the schema it is not an array
+      if (schema && Array.isArray(schema)) { // When there is an error retrieving the schema it is not an array
         this.schema = {};
 
         schema.forEach(field => {
@@ -65,7 +64,7 @@ export class FieldsComponent {
           this.schema[field.name] = {
             ...field,
             labelNoTables: this.cleanFieldName(field.label, false),
-            labelNoTablesShort: this.cleanFieldName(field.label, true),
+            labelNoTablesShort: this.cleanFieldName(field.label, true)
           };
 
           // Check if all fields are either dimensions or metrics
@@ -101,37 +100,31 @@ export class FieldsComponent {
       });
     });
 
-    combineLatest([this.fieldsValue$, this.fieldNames$, this.template$])
-      .pipe(
-        tap(([fieldsValue, fieldsNames, template]: [string[], string[], TemplateStateModel]) => {
-          // console.log('Fields changed:', fieldsValue, fieldsNames, template);
-          if (fieldsValue && this.schema) {
-            // Separate fields into dimensions and metrics, considering fields without semantics to be metrics
-            this.fieldsSelectedDimension = Array.from(fieldsValue).filter(
-              f => f in this.schema && this.schema[f].semantics && this.schema[f].semantics.conceptType === 'DIMENSION'
-            ) as string[];
-            this.fieldsSelectedMetric = Array.from(fieldsValue).filter(
-              f => f in this.schema && (!this.schema[f].semantics || this.schema[f].semantics.conceptType === 'METRIC')
-            ) as string[];
-            // console.log('Dimensions, metrics:', this.fieldsSelectedDimension, this.fieldsSelectedMetric);
-          }
+    combineLatest([this.fieldsValue$, this.fieldNames$, this.template$]).pipe(
+      tap(([fieldsValue, fieldsNames, template]: [string[], string[], TemplateStateModel]) => {
+        // console.log('Fields changed:', fieldsValue, fieldsNames, template);
+        if (fieldsValue && this.schema) {
+          // Separate fields into dimensions and metrics, considering fields without semantics to be metrics
+          this.fieldsSelectedDimension = Array.from(fieldsValue).filter(f => f in this.schema && this.schema[f].semantics && this.schema[f].semantics.conceptType === 'DIMENSION') as string[];
+          this.fieldsSelectedMetric = Array.from(fieldsValue).filter(f => f in this.schema && (!this.schema[f].semantics || this.schema[f].semantics.conceptType === 'METRIC')) as string[];
+          // console.log('Dimensions, metrics:', this.fieldsSelectedDimension, this.fieldsSelectedMetric);
+        }
 
-          this.updateAvailableFields();
+        this.updateAvailableFields();
 
-          // When editing a template report, require the metrics to match the intended metrics in quantity, order, and meaning
-          this.template = template;
-          if (this.template && this.template.action === 'edit' && this.templateIsOriginalFields) {
-            this.templateIsOriginalFields = false;
+        // When editing a template report, require the metrics to match the intended metrics in quantity, order, and meaning
+        this.template = template;
+        if (this.template && this.template.action === 'edit' && this.templateIsOriginalFields) {
+          this.templateIsOriginalFields = false;
 
-            // Template metric labels are the field names (excluding the first one, which is a date field)
-            const metricsLabels = fieldsNames.filter((f, index) => index > 0).map(f => this.cleanFieldName(f, false));
-            this.templateMetricsLabels = metricsLabels.join(', ');
-            this.templateMetricsCount = this.fieldsSelectedMetric.length;
-            // console.log('Template fields requirements:', this.templateMetricsCount, fieldsNames, this.templateMetricsLabels);
-          }
-        })
-      )
-      .subscribe();
+          // Template metric labels are the field names (excluding the first one, which is a date field)
+          const metricsLabels = fieldsNames.filter((f, index) => index > 0).map(f => this.cleanFieldName(f, false));
+          this.templateMetricsLabels = metricsLabels.join(', ');
+          this.templateMetricsCount = this.fieldsSelectedMetric.length;
+          // console.log('Template fields requirements:', this.templateMetricsCount, fieldsNames, this.templateMetricsLabels);
+        }
+      }),
+    ).subscribe();
   }
 
   isRemovableDimension(): boolean {
@@ -143,10 +136,8 @@ export class FieldsComponent {
   }
 
   cleanFieldName(field: string, isShortened: boolean) {
-    let fieldNew = (field.indexOf('(') > 0 ? field.split(' (').slice(0, 2).join(' (') : field).replace(
-      ' [collection]',
-      ''
-    );
+    let fieldNew = (field.indexOf('(') > 0 ? field.split(' (').slice(0, 2).join(' (') : field)
+      .replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
 
@@ -161,10 +152,7 @@ export class FieldsComponent {
     // Disable field-name tooltip when the label does not exceed the width of the mat-select
     // This is very expensive and slows down the UI !
 
-    return (
-      element._getHostElement().firstElementChild.scrollWidth ===
-      element._getHostElement().firstElementChild.clientWidth
-    );
+    return element._getHostElement().firstElementChild.scrollWidth === element._getHostElement().firstElementChild.clientWidth;
   }
 
   onChangeFieldsType(fieldType: string) {
@@ -209,21 +197,11 @@ export class FieldsComponent {
 
     switch (this.fieldsType) {
       case 'all':
-        return this.availableSchemaNoTables.filter(
-          f => search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1
-        );
+        return this.availableSchemaNoTables.filter(f => search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1);
       case 'metrics':
-        return this.availableSchemaNoTables.filter(
-          f =>
-            f.semantics.conceptType === 'METRIC' &&
-            (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1)
-        );
+        return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'METRIC' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1));
       case 'dimensions':
-        return this.availableSchemaNoTables.filter(
-          f =>
-            f.semantics.conceptType === 'DIMENSION' &&
-            (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1)
-        );
+        return this.availableSchemaNoTables.filter(f => f.semantics.conceptType === 'DIMENSION' && (search === '' || f.labelNoTables.toLowerCase().indexOf(search) > -1));
     }
   }
 
@@ -236,9 +214,7 @@ export class FieldsComponent {
     }
 
     // First get fields which have a 'semantics' member
-    const fieldsAll = Object.keys(this.schema)
-      .map(f => this.schema[f])
-      .filter(f => 'semantics' in f);
+    const fieldsAll = Object.keys(this.schema).map(f => this.schema[f]).filter(f => 'semantics' in f);
 
     // Now get other fields which are compatible with the fields already selected
     if (this.fieldsSelectedDimension.length === 0 && this.fieldsSelectedMetric.length === 0) {
@@ -255,16 +231,14 @@ export class FieldsComponent {
   availableSchemaRemoveTables() {
     // Clean up fields (remove tables)
 
-    this.availableSchemaNoTables = this.availableSchema.map(field => ({
+    this.availableSchemaNoTables = this.availableSchema.map((field) => ({
       ...field,
-      labelNoTables: this.cleanFieldName(field.label, false),
+      labelNoTables: this.cleanFieldName(field.label, false)
     }));
 
     // Sort fields alphabetically
 
-    this.availableSchemaNoTables.sort((a, b) =>
-      a.labelNoTables.toLowerCase() < b.labelNoTables.toLowerCase() ? -1 : 1
-    );
+    this.availableSchemaNoTables.sort((a, b) => a.labelNoTables.toLowerCase() < b.labelNoTables.toLowerCase() ? -1 : 1);
   }
 
   resetFormField() {
@@ -318,10 +292,7 @@ export class FieldsComponent {
         let message;
         // console.log('Template metric labels:', this.templateMetricsLabels, this.templateMetricsLabels !== '');
         if (this.templateMetricsLabels !== '') {
-          message =
-            'The template metrics are expected to match the following metrics in quantity and order: "' +
-            this.templateMetricsLabels +
-            '"';
+          message = 'The template metrics are expected to match the following metrics in quantity and order: "' + this.templateMetricsLabels + '"';
         } else {
           message = 'The template metrics are expected to match the original metrics in quantity and order';
         }

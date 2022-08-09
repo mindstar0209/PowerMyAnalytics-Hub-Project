@@ -29,7 +29,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
   lifetimeReporting: any = {
     items: ['date', ['ItemID']],
     item_variations: ['date', ['ItemID', 'variation']],
-    profiles: ['date', ['ebayId']],
+    profiles: ['date', ['ebayId']]
   };
   dateRangeExclusive = new Set<EbayType>(['orders']);
 
@@ -38,15 +38,15 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     item_variations: {
       items: {
         isUnique: true,
-        keys: ['ItemID'],
-      },
-    },
+        keys: ['ItemID']
+      }
+    }
   };
 
   dataStudioConfig = {
     appsScriptId: '1CCxHmpX0ZkwIbfQMuv13g-LIotDtwIt6kcTR-f48t6XCHLrObxGtZYE0',
     deploymentId: 'AKfycbzKSXD-PGJJYLK0TntMgMKYPdqSeyluF9xVcMWsNMRaNsRi-iXTpWJR',
-    templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1',
+    templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1'
   };
 
   reportTypes: EbayType[] = ['orders', 'profiles', 'traffic_day', 'traffic_listing', 'items', 'item_variations'];
@@ -63,15 +63,11 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     return date.substr(0, 4) + '-' + date.substr(4, 2) + '-' + date.substr(6, 2);
   }
 
-  async reportData(
-    account: EbayAccount,
-    dateRange: DateRange,
-    config: EbayReportDataConfig
-  ): Promise<AsyncDataResponse> {
+  async reportData(account: EbayAccount, dateRange: DateRange, config: EbayReportDataConfig): Promise<AsyncDataResponse> {
     // let marketplace: string, beforLastUpdatedDate: Date, metricsKeys: any; // TODO uncomment when traffic reports will be live again
 
     // prevent user to run ConnectorReport because of calls limit
-    if ('fields' in config && (config.type === 'traffic_day' || config.type === 'traffic_listing')) {
+    if (('fields' in config) && (config.type === 'traffic_day' || config.type === 'traffic_listing')) {
       return new DataResponse([]);
     }
 
@@ -99,16 +95,10 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         end = new Date(dateRange.end).toISOString();
 
         // request orders
-        req = await this.provider.request(
-          (config.page as string) || 'sell/fulfillment/v1/order',
-          account.token,
-          config.type,
-          {
-            limit: 200,
-            filter: `creationdate:[${start}..${end}]`,
-          },
-          Boolean(config.page)
-        );
+        req = await this.provider.request(config.page as string || 'sell/fulfillment/v1/order', account.token, config.type, {
+          limit: 200,
+          filter: `creationdate:[${start}..${end}]`
+        }, Boolean(config.page));
         res = req.data;
 
         report = [];
@@ -118,19 +108,12 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
           delete order.paymentSummary;
           delete order.fulfillmentHrefs;
 
-          const shipTo = order.fulfillmentStartInstructions.find(
-            (f: any) => f.fulfillmentInstructionsType === 'SHIP_TO'
-          );
+          const shipTo = order.fulfillmentStartInstructions.find((f: any) => f.fulfillmentInstructionsType === 'SHIP_TO');
           order.buyer = shipTo ? shipTo.shippingStep.shipTo : null;
           delete order.fulfillmentStartInstructions;
 
           order.lineItems.forEach((item: any) => {
-            const tax =
-              order.ebayCollectAndRemitTax && item.ebayCollectAndRemitTaxes
-                ? item.ebayCollectAndRemitTaxes
-                    .map((t: any) => Number(t.amount.value))
-                    .reduce((a: number, b: number) => a + b, 0)
-                : 0;
+            const tax = order.ebayCollectAndRemitTax && item.ebayCollectAndRemitTaxes ? item.ebayCollectAndRemitTaxes.map((t: any) => Number(t.amount.value)).reduce((a: number, b: number) => a + b, 0) : 0;
             report.push({
               date: order.creationDate.substr(0, 10),
               line_item_id: item.lineItemId,
@@ -142,7 +125,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
               total: item.total,
               deliveryCost: item.deliveryCost,
               tax,
-              ...order,
+              ...order
             });
           });
         });
@@ -168,7 +151,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
         report = data.map((d: any) => ({
           date: toShortISO(today),
-          ...d,
+          ...d
         }));
 
         return new DataResponse(report);
@@ -323,32 +306,25 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
             return item;
           });
-        } else {
-          // config.type is item_variations
-          report = data
-            .filter((item: any) => item.Variations)
-            .map((item: any) => {
-              let variations = item.Variations.Variation;
-              variations = Array.isArray(variations) ? variations : [variations]; // if single variation
+        } else { // config.type is item_variations
+          report = data.filter((item: any) => item.Variations).map((item: any) => {
+            let variations = item.Variations.Variation;
+            variations = Array.isArray(variations) ? variations : [variations]; // if single variation
 
-              return variations.map((variation: any) => {
-                variation.date = toShortISO(today);
-                variation.ItemID = item.ItemID;
+            return variations.map((variation: any) => {
+              variation.date = toShortISO(today);
+              variation.ItemID = item.ItemID;
 
-                variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
+              variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
 
-                variation.SellingStatus_CurrentPrice = variation.StartPrice;
-                variation.variation =
-                  variation.VariationSpecifics.NameValueList.Name +
-                  ': ' +
-                  variation.VariationSpecifics.NameValueList.Value;
-                delete variation.VariationSpecifics;
-                delete variation.VariationTitle;
+              variation.SellingStatus_CurrentPrice = variation.StartPrice;
+              variation.variation = variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
+              delete variation.VariationSpecifics;
+              delete variation.VariationTitle;
 
-                return variation;
-              });
-            })
-            .reduce((a: any[], b: any[]) => a.concat(b), []);
+              return variation;
+            });
+          }).reduce((a: any[], b: any[]) => a.concat(b), []);
         }
 
         return new DataResponse(report);
@@ -365,7 +341,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     const account = await accountsService.accountRef(accountId).get();
 
     if (!account.exists) {
-      res.status(200).send("Account doesn't exists");
+      res.status(200).send('Account doesn\'t exists');
       return;
     }
 
@@ -383,8 +359,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     console.log('challenge_code', challenge_code);
 
     // calculate challengeResponse
-    const responseHash = crypto
-      .createHash('sha256')
+    const responseHash = crypto.createHash('sha256')
       .update(challenge_code as string)
       .update(this.provider.config.verificationToken)
       .update(this.provider.config.accountDeletionEndpoint)
@@ -393,6 +368,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
     res.status(200).json({challengeResponse});
   }
+
 
   // eBay data retention webhook
   // https://developer.ebay.com/marketplace-account-deletion
@@ -405,7 +381,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exports(runTimeOpts: functions.RuntimeOptions): {[key: string]: any} {
+  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
     const exports = super.exports(runTimeOpts);
     exports.deleteAccount = this.exportMarketplaceAccountDeletion(runTimeOpts);
 

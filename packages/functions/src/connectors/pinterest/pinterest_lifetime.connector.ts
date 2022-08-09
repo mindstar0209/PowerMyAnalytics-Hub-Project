@@ -9,21 +9,7 @@ type PinterestLifetimeType = 'users' | 'pins' | 'boards';
 const pinterestLifetimeDeleteFields = {
   users: ['id', 'image_medium_url', 'image_large_url', 'image_xlarge_url'],
   boards: ['id'],
-  pins: [
-    'id',
-    'rich_metadata',
-    'image_medium_size_pixels',
-    'image_large_size_pixels',
-    'image_square_size_pixels',
-    'image_medium_size_points',
-    'image_large_size_points',
-    'image_square_size_points',
-    'image_large_url',
-    'image_square_url',
-    'parent_pin',
-    'video_signature',
-    'dominant_color',
-  ],
+  pins: ['id', 'rich_metadata', 'image_medium_size_pixels', 'image_large_size_pixels', 'image_square_size_pixels', 'image_medium_size_points', 'image_large_size_points', 'image_square_size_points', 'image_large_url', 'image_square_url', 'parent_pin', 'video_signature', 'dominant_color']
 };
 
 export interface PinterestLifetimeReportDataConfig extends ReportDataConfig {
@@ -31,17 +17,13 @@ export interface PinterestLifetimeReportDataConfig extends ReportDataConfig {
   page?: any;
 }
 
-export class PinterestLifetimeConnector extends DataConnector<
-  PinterestAccount,
-  PinterestOAuthProvider,
-  PinterestLifetimeReportDataConfig
-> {
+export class PinterestLifetimeConnector extends DataConnector<PinterestAccount, PinterestOAuthProvider, PinterestLifetimeReportDataConfig> {
   title = 'Pinterest Lifetime Analytics';
 
   lifetimeReporting: any = {
     boards: ['date', ['board_id']],
     pins: ['date', ['pin_id']],
-    users: ['date', [this.mainKey]],
+    users: ['date', [this.mainKey]]
   };
 
   tablesPriority = ['users', 'boards', 'pins'];
@@ -49,7 +31,7 @@ export class PinterestLifetimeConnector extends DataConnector<
   dataStudioConfig = {
     appsScriptId: '1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS',
     deploymentId: 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k',
-    templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf',
+    templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf'
   };
 
   reportTypes: PinterestLifetimeType[] = ['users', 'pins', 'boards'];
@@ -77,32 +59,30 @@ export class PinterestLifetimeConnector extends DataConnector<
       case 'boards':
         req = await this.provider.request('v3/users/me/boards/feed/', account.token, {
           page_size: 150,
-          ...config.page,
+          ...config.page
         });
 
-        res = await Promise.all(
-          req.data.map(async (datum: any) => {
-            datum.date = today;
-            datum.created_at = new Date(datum.created_at);
-            datum.board_id = datum.id;
-            delete datum.id;
+        res = await Promise.all(req.data.map(async (datum: any) => {
+          datum.date = today;
+          datum.created_at = new Date(datum.created_at);
+          datum.board_id = datum.id;
+          delete datum.id;
 
-            datum.url = datum.url ? 'https://www.pinterest.com' + datum.url : null;
+          datum.url = datum.url ? 'https://www.pinterest.com' + datum.url : null;
 
-            const board: any = (await this.provider.request(`v3/boards/${datum.board_id}/`, account.token)).data;
-            datum.pin_count = board.pin_count;
-            datum.follower_count = board.follower_count;
-            datum.collaborator_count = board.collaborator_count;
+          const board: any = (await this.provider.request(`v3/boards/${datum.board_id}/`, account.token)).data;
+          datum.pin_count = board.pin_count;
+          datum.follower_count = board.follower_count;
+          datum.collaborator_count = board.collaborator_count;
 
-            return datum;
-          })
-        );
+          return datum;
+        }));
 
         return new DataResponse(res, req.extras);
       case 'pins':
         req = await this.provider.request('v3/users/me/pins/', account.token, {
           page_size: 150,
-          ...config.page,
+          ...config.page
         });
 
         res = req.data.map((datum: any) => {

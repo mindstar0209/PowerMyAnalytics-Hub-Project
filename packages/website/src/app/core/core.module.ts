@@ -41,21 +41,21 @@ import {ConnectorsProvidersState} from '@store/providers/providers.state';
     AngularFireAnalyticsModule,
     AngularFireDatabaseModule,
     AngularFireStorageModule,
-    NgxsModule.forRoot(
-      [AppState, AuthState, NotificationsState, LogsState, OrganizationsState, ConnectorsProvidersState],
-      ngxsConfig
-    ),
+    NgxsModule.forRoot([AppState, AuthState, NotificationsState, LogsState, OrganizationsState, ConnectorsProvidersState], ngxsConfig),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),
     NgxsFormPluginModule.forRoot(),
     TranslocoMessageFormatModule.init(),
   ],
-  exports: [BrowserModule, TranslocoModule],
+  exports: [
+    BrowserModule,
+    TranslocoModule,
+  ],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
       useClass: TokenInterceptor,
-      multi: true,
+      multi: true
     },
     {
       provide: TRANSLOCO_CONFIG,
@@ -63,12 +63,13 @@ import {ConnectorsProvidersState} from '@store/providers/providers.state';
         availableLangs: ['en', 'es'],
         defaultLang: 'en',
         prodMode: environment.production,
-      } as TranslocoConfig,
+      } as TranslocoConfig
     },
     customTranslocoMissingHandler,
     translocoLoader,
     LogsService,
-    {provide: BUCKET, useValue: environment.firebase.storageBucket},
+    {provide: BUCKET, useValue: environment.firebase.storageBucket}
   ],
 })
-export class CoreModule {}
+export class CoreModule {
+}

@@ -25,16 +25,17 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatCardModule} from '@angular/material/card';
 
 @NgModule({
-  declarations: [SqlComponent, AccountDialogComponent],
+  declarations: [
+    SqlComponent,
+    AccountDialogComponent
+  ],
   imports: [
     CommonModule,
     TranslocoModule,
-    RouterModule.forChild([
-      {
-        path: '',
-        component: SqlComponent,
-      },
-    ]),
+    RouterModule.forChild([{
+      path: '',
+      component: SqlComponent
+    }]),
     NgxsModule.forFeature([OrganizationsState, SqlState]),
     NgxsFormPluginModule,
     SharedModule,
@@ -51,7 +52,8 @@ import {MatCardModule} from '@angular/material/card';
     MatPaginatorModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    MatCardModule,
-  ],
+    MatCardModule
+  ]
 })
-export class SqlIntegrationModule {}
+export class SqlIntegrationModule {
+}

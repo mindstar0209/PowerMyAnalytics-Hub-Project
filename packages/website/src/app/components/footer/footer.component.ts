@@ -9,12 +9,15 @@ import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
 export class FooterComponent implements OnInit {
   @Input() isLoginRoute: boolean;
 
-  links: Array<{text: string; href: string}> = [
+  links: Array<{ text: string, href: string }> = [
     {text: 'privacy', href: 'https://www.powermyanalytics.com/privacy/'},
-    {text: 'terms', href: 'https://www.powermyanalytics.com/terms/'},
+    {text: 'terms', href: 'https://www.powermyanalytics.com/terms/'}
   ];
 
-  constructor() {}
+  constructor() {
+  }
 
-  ngOnInit() {}
+  ngOnInit() {
+  }
+
 }

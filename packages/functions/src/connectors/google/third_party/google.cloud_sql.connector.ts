@@ -12,7 +12,7 @@ export class GoogleCloudSQLConnector extends DataConnector<GoogleAccount, Google
   thirdPartyConnector = true;
 
   dataStudioConfig = {
-    deploymentId: '9', // connectorId
+    deploymentId: '9' // connectorId
   };
 
   constructor() {
@@ -28,15 +28,7 @@ export class GoogleCloudSQLConnector extends DataConnector<GoogleAccount, Google
     return {};
   }
 
-  async getTasks(
-    timeOffset: number | null,
-    organizations: Set<string>,
-    days?: number,
-    from?: string,
-    subType?: string,
-    refId?: string,
-    isUsage?: boolean
-  ): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     return [];
   }
 

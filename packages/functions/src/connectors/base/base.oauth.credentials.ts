@@ -9,6 +9,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 
+
 export type CredentialsAuthenticationConfig = AuthenticationConfig;
 
 export const defaultCredentialsFields: ConfigItem[] = [
@@ -16,33 +17,26 @@ export const defaultCredentialsFields: ConfigItem[] = [
     type: 'TEXTINPUT',
     name: 'clientId',
     displayName: 'Client ID',
-    helpText: 'Your Client ID',
-  },
-  {
+    helpText: 'Your Client ID'
+  }, {
     type: 'TEXTINPUT',
     name: 'clientSecret',
     displayName: 'Client Secret',
-    helpText: 'Your Client Secret',
-  },
+    helpText: 'Your Client Secret'
+  }
 ];
 
-export abstract class ConnectorCredentialsOAuthProvider<
-  T extends ProviderAccountDocument = ProviderAccountDocument,
-  R extends CredentialsAuthenticationConfig = CredentialsAuthenticationConfig
-> extends ConnectorOAuthProvider<T, R> {
+export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends CredentialsAuthenticationConfig = CredentialsAuthenticationConfig> extends ConnectorOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.CLIENT_CREDENTIALS;
 
-  providerDetails: OAuthDetailsProvider = new OAuthDetailsProvider(
-    this,
-    defaultCredentialsFields.concat([
-      {
-        type: 'TEXTINPUT',
-        name: 'name',
-        displayName: 'Name',
-        helpText: 'Give account a nickname',
-      },
-    ])
-  );
+  providerDetails: OAuthDetailsProvider = new OAuthDetailsProvider(this, defaultCredentialsFields.concat([
+    {
+      type: 'TEXTINPUT',
+      name: 'name',
+      displayName: 'Name',
+      helpText: 'Give account a nickname'
+    }
+  ]));
 
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     // Get access token
@@ -51,6 +45,7 @@ export abstract class ConnectorCredentialsOAuthProvider<
     await this.createAccount(req.query.organizationId as string, token);
     res.status(201).send('');
   }
+
 
   protected getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
@@ -63,7 +58,7 @@ export abstract class ConnectorCredentialsOAuthProvider<
     const config: oAuth2Config = Object.assign({}, this.config, {
       clientId: code.clientId,
       clientSecret: code.clientSecret,
-      authorizationPath: '',
+      authorizationPath: ''
     });
     const client = this.createOAuth2Client(config);
 
@@ -73,16 +68,14 @@ export abstract class ConnectorCredentialsOAuthProvider<
   exports(runTimeOpts: functions.RuntimeOptions) {
     return {
       ...super.exports(runTimeOpts),
-      ...this.providerDetails.exports(runTimeOpts),
+      ...this.providerDetails.exports(runTimeOpts)
     };
   }
 }
 
 export class OAuthDetailsProvider {
-  constructor(
-    private oAuthProvider: ConnectorOAuthProvider,
-    private credentialsFields: ConfigItem[] = defaultCredentialsFields
-  ) {}
+  constructor(private oAuthProvider: ConnectorOAuthProvider, private credentialsFields: ConfigItem[] = defaultCredentialsFields) {
+  }
 
   credentialsFieldsRequest(req: express.Request, res: express.Response) {
     res.json(this.credentialsFields);
@@ -100,4 +93,5 @@ export class OAuthDetailsProvider {
   exports(runTimeOpts: functions.RuntimeOptions) {
     return {fields: this.exportFields(runTimeOpts)};
   }
+
 }

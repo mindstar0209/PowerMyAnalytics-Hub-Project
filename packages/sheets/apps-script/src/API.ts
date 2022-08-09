@@ -1,1512 +1,1298 @@
 interface DateRange {
-  start: string | Date;
-  end: string | Date;
-  predefinedRangeName: string;
-  isIncludeToday: boolean;
+    start: string | Date;
+    end: string | Date;
+    predefinedRangeName: string;
+    isIncludeToday: boolean;
 }
 
 interface ReportOptions {
-  orderBy: string;
-  descending: boolean;
-  limit: number;
-  showHeader: boolean; // Date range header
-  showHeaderColumns: boolean; // Column headers
-  showAllTimeValues: boolean;
-  showNoData: boolean;
-  showGridLines: boolean;
-  showReadableDates: boolean;
+    orderBy: string;
+    descending: boolean;
+    limit: number;
+    showHeader: boolean; // Date range header
+    showHeaderColumns: boolean; // Column headers
+    showAllTimeValues: boolean;
+    showNoData: boolean;
+    showGridLines: boolean;
+    showReadableDates: boolean;
 }
 
 export interface FilterField {
-  type: string; // Same as values of schema.semanticType: ['NUMBER', 'TEXT', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY']
-  name: string;
-  label: string;
-  description: string;
+    type: string; // Same as values of schema.semanticType: ['NUMBER', 'TEXT', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY']
+    name: string;
+    label: string;
+    description: string;
 }
 
 export interface FilterCondition {
-  name: string;
-  field: FilterField;
-  operator: string; // ['equal', 'startsWith', 'contains', 'isWhiteSpace', 'regexMatch, 'regexMatchSensitive', 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
-  value: any;
+    name: string,
+    field: FilterField;
+    operator: string; // ['equal', 'startsWith', 'contains', 'isWhiteSpace', 'regexMatch, 'regexMatchSensitive', 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
+    value: any;
 }
 
 export interface ReportFilter {
-  behaviorIncludeExclude: string;
-  behaviorAndOr: string;
-  conditions: FilterCondition[];
+    behaviorIncludeExclude: string;
+    behaviorAndOr: string;
+    conditions: FilterCondition[];
 }
 
 class OAuth {
-  readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/';
+    readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/';
 
-  readonly oAuth = {
-    serviceName: 'pma', // Authentication service
-    type: 'OAUTH2', // oAuth type
-    clientId: 'PMA-GDS-YW1pdA', // Public client/application ID
-    clientSecret: '79ca3fdc7d11e22763adaa6c08e31c1c99eababe', // Private key/secret
-    //authorizationURL: 'https://hub.powermyanalytics.com/organizations/', // Authorization URL
-    authorizationURL: 'https://hub.powermyanalytics.com/organizations/?orgRoute=providers', // Authorization URL
-    tokenURL: this.backend + 'http-thirdParty-token', // Access token URL
-  };
+    readonly oAuth = {
+        serviceName: 'pma', // Authentication service
+        type: 'OAUTH2', // oAuth type
+        clientId: 'PMA-GDS-YW1pdA', // Public client/application ID
+        clientSecret: '79ca3fdc7d11e22763adaa6c08e31c1c99eababe', // Private key/secret
+        //authorizationURL: 'https://hub.powermyanalytics.com/organizations/', // Authorization URL
+        authorizationURL: 'https://hub.powermyanalytics.com/organizations/?orgRoute=providers', // Authorization URL
+        tokenURL: this.backend + 'http-thirdParty-token' // Access token URL
+    };
 
-  constructor() {}
-
-  getAuthType() {
-    return {type: this.oAuth.type};
-  }
-
-  getOAuthService(): GoogleAppsScriptOAuth2.OAuth2Service {
-    // This builds an OAuth2 service
-    return OAuth2.createService(this.oAuth.serviceName)
-      .setAuthorizationBaseUrl(this.oAuth.authorizationURL)
-      .setTokenUrl(this.oAuth.tokenURL)
-      .setClientId(this.oAuth.clientId)
-      .setClientSecret(this.oAuth.clientSecret)
-      .setPropertyStore(PropertiesService.getUserProperties())
-      .setScope('')
-      .setCallbackFunction('authCallback')
-      .setParam('approval_prompt', 'force');
-  }
-
-  authCallback(request: object) {
-    // returns the OAuth2Service
-    const autoClose = '<script>if (window.top) { window.top.close() }</script>';
-    const authorized = this.getOAuthService().handleCallback(request);
-    if (authorized) {
-      //return HtmlService.createHtmlOutput('Success! You can close this tab.' + autoClose);
-      // TESTING: http://localhost:4200/organizations?sheets=1
-      // PRODUCTION: https://hub.powermyanalytics.com/organizations?sheets=1
-      return HtmlService.createHtmlOutput(
-        '<html>' +
-          '<head><meta http-equiv="refresh" content="0;url=https://hub.powermyanalytics.com/organizations?sheets=1" /><title>Login successful</title></head>' +
-          '<body>Login successful</body>' +
-          '</html>'
-      );
+    constructor() {
     }
-    return HtmlService.createHtmlOutput('Denied. You can close this tab');
-  }
 
-  isAuthValid() {
-    const service = this.getOAuthService();
-    return service ? service.hasAccess() : false;
-  }
+    getAuthType() {
+        return { type: this.oAuth.type };
+    }
 
-  resetAuth() {
-    // This will allow the user to re-authenticate with the external OAuth2 provider.
-    this.getOAuthService().reset();
-  }
+    getOAuthService(): GoogleAppsScriptOAuth2.OAuth2Service { // This builds an OAuth2 service
+        return OAuth2.createService(this.oAuth.serviceName)
+            .setAuthorizationBaseUrl(this.oAuth.authorizationURL)
+            .setTokenUrl(this.oAuth.tokenURL)
+            .setClientId(this.oAuth.clientId)
+            .setClientSecret(this.oAuth.clientSecret)
+            .setPropertyStore(PropertiesService.getUserProperties())
+            .setScope('')
+            .setCallbackFunction('authCallback')
+            .setParam('approval_prompt', 'force');
+    }
 
-  get3PAuthorizationUrls() {
-    // Returns the authorization url if service is defined.
-    const service = this.getOAuthService();
-    return service ? service.getAuthorizationUrl() : false;
-  }
+    authCallback(request: object) { // returns the OAuth2Service
+        const autoClose = '<script>if (window.top) { window.top.close() }</script>';
+        const authorized = this.getOAuthService().handleCallback(request);
+        if (authorized) {
+            //return HtmlService.createHtmlOutput('Success! You can close this tab.' + autoClose);
+            // TESTING: http://localhost:4200/organizations?sheets=1
+            // PRODUCTION: https://hub.powermyanalytics.com/organizations?sheets=1
+            return HtmlService.createHtmlOutput(
+                '<html>' +
+                '<head><meta http-equiv="refresh" content="0;url=https://hub.powermyanalytics.com/organizations?sheets=1" /><title>Login successful</title></head>' +
+                '<body>Login successful</body>' +
+                '</html>');
+        }
+        return HtmlService.createHtmlOutput('Denied. You can close this tab');
+    }
+
+    isAuthValid() {
+        const service = this.getOAuthService();
+        return service ? service.hasAccess() : false;
+    }
+
+    resetAuth() { // This will allow the user to re-authenticate with the external OAuth2 provider.
+        this.getOAuthService().reset();
+    }
+
+    get3PAuthorizationUrls() { // Returns the authorization url if service is defined.
+        const service = this.getOAuthService();
+        return service ? service.getAuthorizationUrl() : false;
+    }
 }
 
 class API extends OAuth {
-  isAdminUser() {
-    try {
-      const email: string = Session.getEffectiveUser().getEmail();
-      return (
-        [
-          'brian.diloreto@powermyanalytics.com',
-          'morgan.jones@powermyanalytics.com',
-          'amit.moryossef@powermyanalytics.com',
-          'amitmoryossef@gmail.com',
-          'snir.yadid@powermyanalytics.com',
-          'amichay.miara@powermyanalytics.com',
-          'michi.miara@gmail.com',
-          'matthew.kretman@powermyanalytics.com',
-          'chris.araldi@powermyanalytics.com',
-          'support@powermyanalytics.com',
-        ].indexOf(email) > -1
-      );
-    } catch (e) {
-      // Could fail with unknown error if no access to effective user
-      console.log('Sheets: ' + 'Exception in isAdminUser():', e);
-      return false;
-    }
-  }
 
-  makeRequest(endpoint: string, tokenOverride: string, requestMethod: string, requestPayload?: any) {
-    const errorPma = 'Request failed! Please contact Power My Analytics for support.';
-    const errorAuth = 'Please re-authenticate with Power My Analytics';
-    const errorServer =
-      'The server encountered an error and could not complete your request. Please try again in 30 seconds.';
-    const errorServerTimout =
-      'Request timed out. Please try again later, or reduce the date range or number of accounts requested.';
-    const errorServerUnable =
-      'Unable to handle the request. Please reduce the date range or number of accounts requested.';
-
-    let token;
-
-    if (tokenOverride != '') {
-      token = tokenOverride; // Used for scheduled refresh or admin override
-    } else {
-      token = this.getOAuthService().getAccessToken();
+    isAdminUser() {
+        try {
+            const email: string = Session.getEffectiveUser().getEmail();
+            return [
+                'brian.diloreto@powermyanalytics.com',
+                'morgan.jones@powermyanalytics.com',
+                'amit.moryossef@powermyanalytics.com',
+                'amitmoryossef@gmail.com',
+                'snir.yadid@powermyanalytics.com',
+                'amichay.miara@powermyanalytics.com',
+                'michi.miara@gmail.com',
+                'matthew.kretman@powermyanalytics.com',
+                'chris.araldi@powermyanalytics.com',
+                'support@powermyanalytics.com'
+            ].indexOf(email) > -1;
+        } catch (e) {
+            // Could fail with unknown error if no access to effective user
+            console.log('Sheets: ' + 'Exception in isAdminUser():', e);
+            return false;
+        }
     }
 
-    const separator = endpoint.indexOf('?') > -1 ? '&' : '?';
-    let url = this.backend + endpoint + separator + 'source=google_sheets';
+    makeRequest(endpoint: string, tokenOverride: string, requestMethod: string, requestPayload?: any) {
+        const errorPma = 'Request failed! Please contact Power My Analytics for support.';
+        const errorAuth = 'Please re-authenticate with Power My Analytics';
+        const errorServer = 'The server encountered an error and could not complete your request. Please try again in 30 seconds.';
+        const errorServerTimout = 'Request timed out. Please try again later, or reduce the date range or number of accounts requested.';
+        const errorServerUnable = 'Unable to handle the request. Please reduce the date range or number of accounts requested.';
 
-    // Request compressed report data
-    if (url.indexOf('-report') > -1) {
-      url = url + '&compress=1';
-    }
+        let token;
 
-    console.log('Sheets: ' + 'Requesting:', url, token, requestMethod, JSON.stringify(requestPayload));
-
-    let response;
-    let resCode;
-    let text = '';
-    let json;
-    let errorMessage;
-    let exceptionMessage;
-    let asyncId;
-    let asyncTimeout = false;
-    let requestStart = Date.now();
-
-    let tries = 0;
-    let triesMax = 3;
-    while (tries < triesMax || (asyncId && !asyncTimeout)) {
-      try {
-        if (requestMethod === 'get') {
-          response = UrlFetchApp.fetch(url, {
-            headers: {Authorization: 'Bearer ' + token},
-            muteHttpExceptions: true,
-          });
-        } else if (requestMethod === 'post') {
-          response = UrlFetchApp.fetch(url, {
-            method: 'post',
-            headers: {Authorization: 'Bearer ' + token},
-            contentType: 'application/json',
-            payload: JSON.stringify(requestPayload),
-            muteHttpExceptions: true,
-          });
+        if (tokenOverride != '') {
+            token = tokenOverride; // Used for scheduled refresh or admin override
+        }
+        else {
+            token = this.getOAuthService().getAccessToken();
         }
 
-        resCode = response.getResponseCode();
-        text = response.getContentText();
-        json = JSON.parse(text);
-        tries = triesMax;
+        const separator = endpoint.indexOf('?') > -1 ? '&' : '?';
+        let url = this.backend + endpoint + separator + 'source=google_sheets';
 
-        // Handle async report requests
-        if ('asyncId' in json) {
-          // The async request did not complete yet so try again after a delay
-          asyncId = json.asyncId;
-          if (url.indexOf('asyncId') === -1) {
-            url = url + '&asyncId=' + asyncId;
-          }
-
-          // Try up to 5 minutes, since apps-script can run for 6 minutes and the original request (which timed out) took 60 seconds, and allow time to add data to sheet
-          const elapsedSeconds = (Date.now() - requestStart) / 1000;
-          if (elapsedSeconds > 4 * 60) {
-            asyncTimeout = true;
-          } else {
-            Utilities.sleep(10000);
-          }
-
-          //console.log('Sheets: ' + 'Report request async check:', asyncId, (Date.now() - requestStart) / 1000, url);
-        } else if (!('asyncId' in json) && url.indexOf('asyncId') > -1) {
-          // The async request completed
-          console.log('Sheets: ' + 'Report request async completed.', asyncId);
-          asyncId = undefined;
+        // Request compressed report data
+        if (url.indexOf('-report') > -1) {
+            url = url + '&compress=1';
         }
-      } catch (e) {
-        // Retry request for specific errors when JSON is not returned
-        exceptionMessage = e.message;
 
-        if (resCode === 408 && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
-          // The synchronous report request timed out so use async method
-          url += '&async';
-          requestStart = Date.now();
-          tries = 0;
-          console.log(
-            'Sheets: ' + 'Report request async, try async method after synchronous timeout.',
-            url,
-            JSON.stringify(requestPayload),
-            token
-          );
-        } else if (
-          text.indexOf('Please try again in 30 seconds') > -1 ||
-          text.indexOf('Error: could not handle the request') > -1
-        ) {
-          console.log('Sheets: ' + 'Retry request:', resCode, tries, text, url);
-          tries++;
-        } else {
-          tries = triesMax;
+        console.log('Sheets: ' + 'Requesting:', url, token, requestMethod, JSON.stringify(requestPayload));
+
+        let response;
+        let resCode;
+        let text = '';
+        let json;
+        let errorMessage;
+        let exceptionMessage;
+        let asyncId;
+        let asyncTimeout = false;
+        let requestStart = Date.now();
+
+        let tries = 0;
+        let triesMax = 3;
+        while (tries < triesMax || (asyncId && !asyncTimeout)) {
+            try {
+                if (requestMethod === 'get') {
+                    response = UrlFetchApp.fetch(url, {
+                        headers: { Authorization: 'Bearer ' + token },
+                        muteHttpExceptions: true
+                    });
+                } else if (requestMethod === 'post') {
+                    response = UrlFetchApp.fetch(url, {
+                        method: 'post',
+                        headers: { Authorization: 'Bearer ' + token },
+                        contentType: 'application/json',
+                        payload: JSON.stringify(requestPayload),
+                        muteHttpExceptions: true
+                    });
+                }
+
+                resCode = response.getResponseCode();
+                text = response.getContentText();
+                json = JSON.parse(text);
+                tries = triesMax;
+
+                // Handle async report requests
+                if ('asyncId' in json) {
+                    // The async request did not complete yet so try again after a delay
+                    asyncId = json.asyncId;
+                    if (url.indexOf('asyncId') === -1) {
+                        url = url + '&asyncId=' + asyncId;
+                    }
+
+                    // Try up to 5 minutes, since apps-script can run for 6 minutes and the original request (which timed out) took 60 seconds, and allow time to add data to sheet
+                    const elapsedSeconds = (Date.now() - requestStart) / 1000;
+                    if (elapsedSeconds > 4 * 60) {
+                        asyncTimeout = true;
+                    } else {
+                        Utilities.sleep(10000);
+                    }
+
+                    //console.log('Sheets: ' + 'Report request async check:', asyncId, (Date.now() - requestStart) / 1000, url);
+                } else if (!('asyncId' in json) && url.indexOf('asyncId') > -1) {
+                    // The async request completed
+                    console.log('Sheets: ' + 'Report request async completed.', asyncId);
+                    asyncId = undefined;
+                }
+            } catch (e) {
+                // Retry request for specific errors when JSON is not returned
+                exceptionMessage = e.message;
+
+                if (resCode === 408 && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
+                    // The synchronous report request timed out so use async method
+                    url += '&async';
+                    requestStart = Date.now();
+                    tries = 0;
+                    console.log('Sheets: ' + 'Report request async, try async method after synchronous timeout.', url, JSON.stringify(requestPayload), token);
+                } else if (text.indexOf('Please try again in 30 seconds') > -1 || text.indexOf('Error: could not handle the request') > -1) {
+                    console.log('Sheets: ' + 'Retry request:', resCode, tries, text, url);
+                    tries++;
+                }
+                else {
+                    tries = triesMax;
+                }
+            }
         }
-      }
-    }
 
-    // Handle errors
-    if (resCode !== 200 || !json) {
-      errorMessage = errorPma;
+        // Handle errors
+        if (resCode !== 200 || !json) {
+            errorMessage = errorPma;
 
-      if (resCode === 401) {
-        // Show connector auth error if one exists
-        if (json && json.message) {
-          errorMessage = json.message;
-        } else {
-          errorMessage = errorAuth;
+            if (resCode === 401) {
+                // Show connector auth error if one exists
+                if (json && json.message) {
+                    errorMessage = json.message;
+                } else {
+                    errorMessage = errorAuth;
+                }
+            } else if (resCode === 408 || (resCode === 202 && asyncTimeout)) {
+                errorMessage = errorServerTimout;
+            } else if (resCode === 502 || text.indexOf('could not handle the request') > -1) {
+                errorMessage = errorServerUnable;
+            } else if (text.indexOf('Please try again in 30 seconds') > -1) {
+                errorMessage = errorServer;
+            } else if (json && json.message) {
+                errorMessage = json.message;
+            }
         }
-      } else if (resCode === 408 || (resCode === 202 && asyncTimeout)) {
-        errorMessage = errorServerTimout;
-      } else if (resCode === 502 || text.indexOf('could not handle the request') > -1) {
-        errorMessage = errorServerUnable;
-      } else if (text.indexOf('Please try again in 30 seconds') > -1) {
-        errorMessage = errorServer;
-      } else if (json && json.message) {
-        errorMessage = json.message;
-      }
-    }
 
-    // Test error containing a hyperlink
-    if (false && url.indexOf('-report') > -1) {
-      errorMessage =
-        'Test this error handling. Go to Xhttp://something.blah/blah/blah/blahblah/blah/blah/blahblahblah/blah/blah/blah/blah1 X';
-    }
-
-    if (errorMessage) {
-      // Add Execution ID to the error message
-      if (json && json.executionId) {
-        errorMessage = errorMessage + ' (Execution ID: ' + json.executionId + ')';
-      }
-
-      const requestInfo = 'Code: ' + resCode + ', URL: ' + url;
-      console.log('Sheets: ' + 'Request error:', requestInfo, token, errorMessage, exceptionMessage, text, json);
-
-      // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
-      if (url.indexOf('-report') === -1) {
-        // Handle error message containing a hyperlink
-        if (errorMessage.indexOf('http') > -1) {
-          showAlertWithLink(errorMessage, '');
-        } else {
-          showAlert(errorMessage);
+        // Test error containing a hyperlink
+        if (false && url.indexOf('-report') > -1) {
+            errorMessage = 'Test this error handling. Go to Xhttp://something.blah/blah/blah/blahblah/blah/blah/blahblahblah/blah/blah/blah/blah1 X';
         }
-      }
 
-      return {
-        isError: true,
-        message: errorMessage,
-        executionId: json && json.executionId ? json.executionId : null,
-        asyncId: asyncId || '',
-      };
+        if (errorMessage) {
+            // Add Execution ID to the error message
+            if (json && json.executionId) {
+                errorMessage = errorMessage + ' (Execution ID: ' + json.executionId + ')';
+            }
+
+            const requestInfo = 'Code: ' + resCode + ', URL: ' + url;
+            console.log('Sheets: ' + 'Request error:', requestInfo, token, errorMessage, exceptionMessage, text, json);
+
+            // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
+            if (url.indexOf('-report') === -1) {
+                // Handle error message containing a hyperlink
+                if (errorMessage.indexOf('http') > -1) {
+                    showAlertWithLink(errorMessage, '');
+                } else {
+                    showAlert(errorMessage);
+                }
+            }
+
+            return {
+                isError: true,
+                message: errorMessage,
+                executionId: json && json.executionId ? json.executionId : null,
+                asyncId: asyncId || ''
+            };
+        }
+
+        return json;
     }
 
-    return json;
-  }
-
-  wait(ms: number) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
-
-  setTable(
-    data: any[],
-    schema: any[],
-    fieldNames: string[],
-    sheet: GoogleAppsScript.Spreadsheet.Sheet,
-    cell: GoogleAppsScript.Spreadsheet.Range,
-    dateRange: DateRange,
-    options: ReportOptions
-  ) {
-    // Build column names (optionally using explicit column names for multi-connector templates)
-
-    let columns;
-    if (fieldNames && fieldNames.length > 0 && fieldNames[0] == 'template') {
-      // Single-connector templates do not use explicit column names
-      fieldNames = [];
+    wait(ms: number) {
+        return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    if (fieldNames && fieldNames.length > 0 && fieldNames[0] != ' ') {
-      columns = fieldNames;
-      //console.log('Sheets: ' + 'Using fieldNames', columns, fieldNames.length, 'x1', fieldNames[0], 'x2');
-    } else {
-      columns = schema.map(f => this.cleanFieldName(f));
-      //console.log('Sheets: ' + 'Using schema', columns);
-    }
+    setTable(
+        data: any[],
+        schema: any[],
+        fieldNames: string[],
+        sheet: GoogleAppsScript.Spreadsheet.Sheet,
+        cell: GoogleAppsScript.Spreadsheet.Range,
+        dateRange: DateRange,
+        options: ReportOptions) {
+        // Build column names (optionally using explicit column names for multi-connector templates)
 
-    const table: any[] = [];
-    if (options.showHeaderColumns) {
-      table.push(columns);
-    }
+        let columns;
+        if (fieldNames && fieldNames.length > 0 && fieldNames[0] == 'template') {
+            // Single-connector templates do not use explicit column names
+            fieldNames = [];
+        }
+        
+        if (fieldNames && fieldNames.length > 0 && fieldNames[0] != ' ') {
+            columns = fieldNames;
+            //console.log('Sheets: ' + 'Using fieldNames', columns, fieldNames.length, 'x1', fieldNames[0], 'x2');
+        }
+        else {
+            columns = schema.map(f => this.cleanFieldName(f));
+            //console.log('Sheets: ' + 'Using schema', columns);
+        }
 
-    // Build table data, optionally showing 'No data' when there is no data
+        const table: any[] = [];
+        if (options.showHeaderColumns) {
+            table.push(columns);
+        }
 
-    data.forEach(d => table.push(schema.map(f => d[f.name])));
-    if (data.length == 0 && options.showNoData) {
-      table.push(schema.map(f => 'No data'));
-    }
+        // Build table data, optionally showing 'No data' when there is no data
 
-    // Set table range (excluding date-range header)
+        data.forEach((d) => table.push(schema.map(f => d[f.name])));
+        if (data.length == 0 && options.showNoData) {
+            table.push(schema.map(f => 'No data'));
+        }
 
-    const column = cell.getColumn();
-    const row = cell.getRow();
-    const rowOffsetHeaderDateRange = options.showHeader ? 1 : 0;
-    const rowOffsetHeaderColumns = options.showHeaderColumns ? 1 : 0;
-    const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
-    //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
+        // Set table range (excluding date-range header)
 
-    // Clear report range
-    /*
+        const column = cell.getColumn();
+        const row = cell.getRow();
+        const rowOffsetHeaderDateRange = options.showHeader ? 1 : 0;
+        const rowOffsetHeaderColumns = options.showHeaderColumns ? 1 : 0;
+        const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
+        //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
+
+        // Clear report range
+        /*
         If the report limit is very large, like 100K, then clearing the full report range can "consume" more than Google Sheets limit of 10M usable cells
         In this case, clear the report range only up to the first empty cell after the data to avoid "consuming" more than necessary of the 10M usable cells
         If the report range is small enough, then simply clear the full range
         */
-    if (options.limit <= 1000) {
-      const rangeClear = sheet.getRange(
-        row,
-        column,
-        options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
-        schema.length
-      );
-      rangeClear.clear();
-    } else {
-      // console.log('Sheets: ' + 'Clear start', new Date().toISOString());
-      let rowFirstEmpty = options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
-      let rangeClear;
-      try {
-        // Find the first empty cell after the report data
-        const rowStep = options.limit >= 100000 ? 5000 : 2000;
-        const rowStartSearch = row + 2; // Start looking after 2 header rows
-        const rowMax = rowStartSearch + options.limit + rowStep; // Check rowStep rows beyond last possible row
-
-        for (let i = rowStartSearch; i <= rowMax; i += rowStep) {
-          let rangeCheck: any[] = sheet.getRange(i, column, 1, 1).getValues()[0];
-
-          // console.log('Sheets: ' + 'Clear test:', i, rangeCheck[0] === '', rangeCheck[0]);
-          if (rangeCheck[0] === '') {
-            rowFirstEmpty = i;
-            break;
-          }
-        }
-
-        // console.log('Sheets: ' + 'Clear to first empty cell:', row, rowFirstEmpty - row + 1);
-        rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
-        rangeClear.clear();
-      } catch (e: any) {
-        console.log('Sheets: ' + 'Clear exception:', e);
-
-        if (e.message && e.message.indexOf('limit of 10000000') > -1) {
-          // Remove all report rows up to the last used row to fix a spreadsheet that has already consumed the 10M cells
-          const rowLast = sheet.getLastRow();
-          if (rowLast > row) {
-            sheet.deleteRows(row, rowLast - row + 1);
-            console.log('Sheets: ' + 'Clear up to last row:', rowLast);
-          }
-        }
-
-        // Clear report range again
-        // console.log('Sheets: ' + 'Clear to first empty cell (again):', row, rowFirstEmpty - row + 1);
-        rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
-        rangeClear.clear();
-      }
-      // console.log('Sheets: ' + 'Clear done', new Date().toISOString());
-    }
-
-    // Set optional grid lines (including header columns)
-
-    if (options.showGridLines) {
-      const rowCount = data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
-      if (rowCount > 0) {
-        const fullRangeData = sheet.getRange(row, column, rowCount, schema.length);
-        fullRangeData.setBorder(true, true, true, true, true, true);
-      }
-    }
-
-    // Set table column names with bold font
-
-    if (options.showHeaderColumns) {
-      const theadRange = sheet.getRange(row + rowOffsetHeaderDateRange, column, 1, schema.length);
-      theadRange.setFontWeight('bold');
-    }
-
-    // Set table date-range header with bold font
-
-    if (options.showHeader) {
-      const tableDateRange = sheet.getRange(row, column, 1, schema.length);
-      tableDateRange.mergeAcross();
-      const startText = dateRange.start instanceof Date ? getStringFromDate(dateRange.start) : dateRange.start;
-      const endText = dateRange.end instanceof Date ? getStringFromDate(dateRange.end) : dateRange.end;
-      tableDateRange.setValue('Report between ' + startText + ' and ' + endText);
-      tableDateRange.setFontWeight('bold');
-    }
-
-    // Set table data
-
-    range.setValues(table);
-
-    // Set column formatting. https://developers.google.com/sheets/api/guides/formats
-    // NOTE: Formula fields may not have the semanticType property
-
-    // Distinguish decimal versus integer values for metrics by looking at values in first row
-
-    let columnDecimalIndecies: number[] = [];
-    schema.forEach((f: any, index: number) => {
-      if (
-        f.semantics &&
-        f.semantics.conceptType === 'METRIC' &&
-        (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')
-      ) {
-        if (data.length > 0 && data[0][f.name] && data[0][f.name].toString().indexOf('.') != -1) {
-          columnDecimalIndecies.push(index);
-        }
-      }
-    });
-    //console.log('Sheets: Decimal column indecies:', columnDecimalIndecies);
-
-    schema.forEach((f, i) => {
-      if (f.semantics) {
-        const colRange = sheet.getRange(
-          row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
-          column + i,
-          table.length,
-          1
-        );
-
-        if (f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') > -1) {
-          // Allow spreadsheet locale to determine the date format instead of setting the format explicitly
-          //colRange.setNumberFormat('yyyy-MM-dd');
-        } else if (f.semantics.semanticGroup === 'CURRENCY') {
-          const countryCode = f.semantics.semanticType.replace('CURRENCY_', '');
-          const currencySymbol = '[$' + this.spreadsheetGetCurrencyUnicode(countryCode) + ']'; // [$CHF]
-          const numberFormat = currencySymbol + '#,##0.00;' + currencySymbol + '(#,##0.00)';
-          //console.log('Sheets: ' + 'Format column as currency:', countryCode, numberFormat);
-          colRange.setNumberFormat(numberFormat);
-        } else if (f.semantics.semanticType === 'PERCENT') {
-          colRange.setNumberFormat('#0.##%'); // Percent
-        } else if (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC') {
-          // Format as number (integer or decimal), ensuring zero values are displayed
-          if (columnDecimalIndecies && columnDecimalIndecies.indexOf(i) > -1) {
-            colRange.setNumberFormat('#,##0.00');
-          } else {
-            colRange.setNumberFormat('#,##0');
-          }
+        if (options.limit <= 1000) {
+            const rangeClear = sheet.getRange(row, column, options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
+            rangeClear.clear();
         } else {
-          colRange.setNumberFormat('@'); // Plain Text
+            // console.log('Sheets: ' + 'Clear start', new Date().toISOString());
+            let rowFirstEmpty = options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
+            let rangeClear;
+            try {
+                // Find the first empty cell after the report data 
+                const rowStep = options.limit >= 100000 ? 5000 : 2000;
+                const rowStartSearch = row + 2; // Start looking after 2 header rows
+                const rowMax = rowStartSearch + options.limit + rowStep; // Check rowStep rows beyond last possible row
+
+                for (let i = rowStartSearch; i <= rowMax; i += rowStep) {
+                    let rangeCheck: any[] = sheet.getRange(i, column, 1, 1).getValues()[0];
+
+                    // console.log('Sheets: ' + 'Clear test:', i, rangeCheck[0] === '', rangeCheck[0]);
+                    if (rangeCheck[0] === '') {
+                        rowFirstEmpty = i;
+                        break;
+                    }
+                }
+
+                // console.log('Sheets: ' + 'Clear to first empty cell:', row, rowFirstEmpty - row + 1);
+                rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
+                rangeClear.clear();
+            } catch(e: any) {
+                console.log('Sheets: ' + 'Clear exception:', e);
+
+                if (e.message && e.message.indexOf('limit of 10000000') > -1) {
+                    // Remove all report rows up to the last used row to fix a spreadsheet that has already consumed the 10M cells
+                    const rowLast = sheet.getLastRow();
+                    if (rowLast > row) {
+                        sheet.deleteRows(row, rowLast - row + 1);
+                        console.log('Sheets: ' + 'Clear up to last row:', rowLast);
+                    }
+                }
+
+                // Clear report range again
+                // console.log('Sheets: ' + 'Clear to first empty cell (again):', row, rowFirstEmpty - row + 1);
+                rangeClear = sheet.getRange(row, column, rowFirstEmpty - row + 1, schema.length);
+                rangeClear.clear();
+            }
+            // console.log('Sheets: ' + 'Clear done', new Date().toISOString());
         }
-      }
-    });
 
-    // For templates, add datasource in additional column. TODO: remove when V1 templates are obsolete
+        // Set optional grid lines (including header columns)
 
-    if (false && fieldNames && fieldNames.length > 0) {
-      let sheetName = sheet.getSheetName();
-      let tableAdditional = [];
+        if (options.showGridLines) {
+            const rowCount = data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
+            if (rowCount > 0) {
+                const fullRangeData = sheet.getRange(row, column, rowCount, schema.length);
+                fullRangeData.setBorder(true, true, true, true, true, true);
+            }
+        }
 
-      tableAdditional.push(['Source']);
-      for (let i = 0; i < table.length - 1; i++) {
-        // Table includes header
-        tableAdditional.push([sheetName]);
-      }
+        // Set table column names with bold font
 
-      const columnDataSource = range.getLastColumn() + 1;
-      const rangeDataSource = sheet.getRange(row + rowOffsetHeaderDateRange, columnDataSource, table.length, 1);
-      rangeDataSource.setValues(tableAdditional);
-    }
-  }
+        if (options.showHeaderColumns) {
+            const theadRange = sheet.getRange(row + rowOffsetHeaderDateRange, column, 1, schema.length);
+            theadRange.setFontWeight('bold');
+        }
 
-  spreadsheetGetCurrencyUnicode(countryCode: string): string {
-    // Get Unicode symbol for given country currency
+        // Set table date-range header with bold font
 
-    const currencies: any = {
-      '': {name: 'US Dollar', symbol: '$'},
-      EUR: {name: 'Euro', symbol: '€'},
-      GBP: {name: 'British Pound Sterling', symbol: '£'},
-      ILS: {name: 'Israeli New Shekel', symbol: '₪'},
-      AED: {name: 'United Arab Emirates Dirham', symbol: 'dh'},
-      ALL: {name: 'Albanian Lek', symbol: 'Lek'},
-      ARS: {name: 'Argentine Pesos', symbol: '$'},
-      AUD: {name: 'Australian Dollar', symbol: '$'},
-      BDT: {name: 'Bangladeshi Taka', symbol: '৳'},
-      BGN: {name: 'Bulgarian Lev', symbol: 'lev'},
-      BOB: {name: 'Bolivian Boliviano', symbol: 'Bs'},
-      BRL: {name: 'Brazilian Real', symbol: 'R$'},
-      CAD: {name: 'Canadian Dollar', symbol: '$'},
-      CDF: {name: 'Congolese Franc', symbol: 'FrCD'},
-      CHF: {name: 'Swiss Franc', symbol: 'CHF'},
-      CLP: {name: 'Chilean Peso', symbol: '$'},
-      CNY: {name: 'Chinese Yuan', symbol: '¥'},
-      COP: {name: 'Colombian Peso', symbol: '$'},
-      CRC: {name: 'Costa Rican Colon', symbol: '₡'},
-      CZK: {name: 'Czech Koruna', symbol: 'Kč'},
-      DKK: {name: 'Danish Krone', symbol: 'kr.'},
-      DOP: {name: 'Dominican Peso', symbol: 'RD$'},
-      EGP: {name: 'Egyptian Pound', symbol: '£'},
-      ETB: {name: 'Ethiopian Birr', symbol: 'Birr'},
-      HKD: {name: 'Hong Kong Dollar', symbol: '$'},
-      HRK: {name: 'Croatian Kuna', symbol: 'kn'},
-      HUF: {name: 'Hungarian Forint', symbol: 'Ft'},
-      IDR: {name: 'Indonesian Rupiah', symbol: 'Rp'},
-      INR: {name: 'Indian Rupee', symbol: '₹'},
-      IRR: {name: 'Iranian Rial', symbol: 'Rial'},
-      ISK: {name: 'Icelandic Krona', symbol: 'kr'},
-      JMD: {name: 'Jamaican Dollar', symbol: '$'},
-      JPY: {name: 'Japanese Yen', symbol: '¥'},
-      KRW: {name: 'South Korean Won', symbol: '₩'},
-      LKR: {name: 'Sri Lankan Rupee', symbol: 'Rs'},
-      LTL: {name: 'Lithuanian Litas', symbol: 'Lt'},
-      MNT: {name: 'Mongolian Tugrik', symbol: '₮'},
-      MVR: {name: 'Maldivian Rufiyaa', symbol: 'Rf'},
-      MXN: {name: 'Mexican Peso', symbol: '$'},
-      MYR: {name: 'Malaysian Ringgit', symbol: 'RM'},
-      NOK: {name: 'Norwegian Krone', symbol: 'kr'},
-      NZD: {name: 'New Zealand Dollar', symbol: '$'},
-      PAB: {name: 'Panamanian Balboa', symbol: 'B/.'},
-      PEN: {name: 'Peruvian Nuevo Sol', symbol: 'S/.'},
-      PHP: {name: 'Philippine Peso', symbol: '₱'},
-      PKR: {name: 'Pakistani Rupee', symbol: 'Rs'},
-      PLN: {name: 'Polish Zloty', symbol: 'zł'},
-      RON: {name: 'Romanian Leu', symbol: 'RON'},
-      RSD: {name: 'Serbian Dinar', symbol: 'din'},
-      RUB: {name: 'Russian Ruble', symbol: '₽'},
-      SAR: {name: 'Saudi Riyal', symbol: 'Rial'},
-      SEK: {name: 'Swedish Krona', symbol: 'kr'},
-      SGD: {name: 'Singapore Dollar', symbol: '$'},
-      THB: {name: 'Thai Baht', symbol: '฿'},
-      TRY: {name: 'Turkish Lira', symbol: '₺'},
-      TWD: {name: 'New Taiwan Dollar', symbol: 'NT$'},
-      TZS: {name: 'Tanzanian Shilling', symbol: 'TSh'},
-      UAH: {name: 'Ukrainian Hryvnia', symbol: 'грн.'},
-      USD: {name: 'US Dollar', symbol: '$'},
-      UYU: {name: 'Uruguayan Peso', symbol: '$'},
-      VEF: {name: 'Venezuela Bolivar Fuerte', symbol: 'Bs'},
-      VND: {name: 'Vietnamese Dong', symbol: '₫'},
-      YER: {name: 'Yemeni Rial', symbol: 'Rial'},
-      ZAR: {name: 'South African Rand', symbol: 'R'},
-    };
+        if (options.showHeader) {
+            const tableDateRange = sheet.getRange(row, column, 1, schema.length);
+            tableDateRange.mergeAcross();
+            const startText = dateRange.start instanceof Date ? getStringFromDate(dateRange.start) : dateRange.start;
+            const endText = dateRange.end instanceof Date ? getStringFromDate(dateRange.end) : dateRange.end;
+            tableDateRange.setValue('Report between ' + startText + ' and ' + endText);
+            tableDateRange.setFontWeight('bold');
+        }
 
-    var currency = currencies[countryCode];
+        // Set table data
 
-    if (!currency) {
-      currency = currencies[''];
-    }
+        range.setValues(table);
 
-    return currency.symbol;
-  }
+        // Set column formatting. https://developers.google.com/sheets/api/guides/formats
+        // NOTE: Formula fields may not have the semanticType property
 
-  cleanFieldName(field: any) {
-    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label).replace(
-      ' [collection]',
-      ''
-    );
-  }
+        // Distinguish decimal versus integer values for metrics by looking at values in first row
 
-  getData(
-    connector: string,
-    connectorApiType: string,
-    organizationId: string,
-    accountId: string,
-    config: any,
-    fields: string[],
-    filters: ReportFilter,
-    dateRange: DateRange,
-    options: ReportOptions,
-    tokenOverride: string
-  ) {
-    let optionsBasic = {
-      orderBy: options.orderBy,
-      descending: options.descending,
-      limit: options.limit,
-    };
+        let columnDecimalIndecies: number[] = [];
+        schema.forEach((f: any, index: number) => {
+            if (f.semantics && f.semantics.conceptType === 'METRIC' && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')) {
+                if (data.length > 0 && data[0][f.name] && data[0][f.name].toString().indexOf('.') != -1) {
+                    columnDecimalIndecies.push(index);
+                }
+            }
+        });
+        //console.log('Sheets: Decimal column indecies:', columnDecimalIndecies);
 
-    // Simplify filters
+        schema.forEach((f, i) => {
+            if (f.semantics) {
+                const colRange = sheet.getRange(row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, column + i, table.length, 1);
 
-    let filtersSimple = {};
-    if (filters && filters.conditions) {
-      const conditions = filters.conditions.map((f: any) => {
-        return {
-          field: f.field.name,
-          operator: f.operator,
-          value: f.value,
-          type: f.field.type,
-        };
-      });
-
-      filtersSimple = {
-        behaviorIncludeExclude: filters.behaviorIncludeExclude,
-        behaviorAndOr: filters.behaviorAndOr,
-        conditions: conditions,
-      };
-    }
-
-    let url = 'connectors-' + connectorApiType.replace('_', '-') + '-report';
-    url += '?organizationId=' + organizationId;
-    url += '&accountId=' + encodeURIComponent(accountId);
-    url += '&options=' + encodeURIComponent(JSON.stringify(optionsBasic));
-    url +=
-      '&start=' + encodeURIComponent(String(dateRange.start)) + '&end=' + encodeURIComponent(String(dateRange.end));
-    url += '&fields=' + fields.join(',');
-    url += '&aggregate';
-
-    const body = {config: config, filters: filtersSimple};
-    return this.makeRequest(url, tokenOverride, 'post', body);
-  }
-
-  async addReportData(
-    reportId: string,
-    sheetName: string,
-    cellName: string,
-    isAddHeader: boolean,
-    connector: string,
-    connectorApiType: string,
-    organizationId: string,
-    accountId: string,
-    config: any,
-    fields: string[],
-    fieldNames: string[],
-    filters: ReportFilter,
-    dateRange: DateRange,
-    options: ReportOptions,
-    tokenOverride: string,
-    spreadsheetId: string
-  ) {
-    const isDebug = false; // PRODUCTION: Set to false
-
-    const reportName = sheetName + ':' + cellName;
-    let message = ''; // Non-error message
-    let response;
-    let sheet;
-    let cell;
-
-    try {
-      const spreadsheet = getSpreadsheet(spreadsheetId);
-      const timezoneName = spreadsheet.getSpreadsheetTimeZone();
-      const locale = this.getLocale(spreadsheet);
-      //console.log('Sheets: ' + 'Locale and timezone:', locale, timezoneName);
-
-      // Validate sheetName and cellName
-
-      sheet = spreadsheet.getSheetByName(sheetName);
-      if (!sheet) {
-        let errorInfo = {
-          isError: true,
-          message: 'Sheet does not exist: "' + sheetName + '"',
-          reportId: reportId,
-          reportName: reportName,
-        };
-        //console.log('Sheets: ' + 'Error:', errorInfo);
-        return errorInfo;
-      }
-
-      try {
-        cell = spreadsheet.getRange(cellName);
-      } catch (e) {
-        let errorInfo = {
-          isError: true,
-          message: 'Cell does not exist: "' + cellName + '"',
-          reportId: reportId,
-          reportName: reportName,
-        };
-        //console.log('Sheets: ' + 'Error:', errorInfo);
-        return errorInfo;
-      }
-
-      // Get data from the server
-
-      response = this.getData(
-        connector,
-        connectorApiType,
-        organizationId,
-        accountId,
-        config,
-        fields,
-        filters,
-        dateRange,
-        options,
-        tokenOverride
-      );
-
-      // Handle error
-
-      if (response == undefined) {
-        let errorInfo = {
-          isError: true,
-          message: 'No response',
-          reportId: reportId,
-          reportName: reportName,
-        };
-        console.log('Sheets: ' + 'Response with error:', errorInfo);
-        return errorInfo;
-      } else if (response.isError) {
-        let errorInfo = {
-          ...response,
-          reportId: reportId,
-          reportName: reportName,
-        };
-        console.log('Sheets: ' + 'Response with error:', errorInfo);
-        return errorInfo;
-      }
-
-      if (isDebug) {
-        console.log('Sheets: ' + 'Report response schema:', response.schema);
-        console.log('Sheets: ' + 'Report response data sample:', response.data.slice(0, 20));
-      }
-
-      // Remove fields that were not requested
-
-      let schema = response.schema.filter((f: any) => fields.indexOf(f.name) > -1);
-      let data = response.data;
-
-      // Reformat data to be objects instead of arrays
-
-      if (data.length > 0 && Array.isArray(data[0])) {
-        const dataObjects: any[] = [];
-
-        data.forEach((d: any) => {
-          const dataObject: any = {};
-
-          schema.forEach((f: any, i: number) => {
-            dataObject[f.name] = d[i];
-          });
-
-          dataObjects.push(dataObject);
+                if (f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') > -1) {    
+                    // Allow spreadsheet locale to determine the date format instead of setting the format explicitly
+                    //colRange.setNumberFormat('yyyy-MM-dd'); 
+                } else if (f.semantics.semanticGroup === 'CURRENCY') {
+                    const countryCode = f.semantics.semanticType.replace('CURRENCY_', '');
+                    const currencySymbol = '[$' + this.spreadsheetGetCurrencyUnicode(countryCode) + ']'; // [$CHF]
+                    const numberFormat = currencySymbol + '#,##0.00;' + currencySymbol + '(#,##0.00)';
+                    //console.log('Sheets: ' + 'Format column as currency:', countryCode, numberFormat);
+                    colRange.setNumberFormat(numberFormat);
+                } else if (f.semantics.semanticType === 'PERCENT') {
+                    colRange.setNumberFormat('#0.##%'); // Percent
+                } else if (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC') {
+                    // Format as number (integer or decimal), ensuring zero values are displayed
+                    if (columnDecimalIndecies && columnDecimalIndecies.indexOf(i) > -1) {
+                        colRange.setNumberFormat('#,##0.00');
+                    }
+                    else {
+                        colRange.setNumberFormat('#,##0');
+                    }
+                } else {
+                    colRange.setNumberFormat('@'); // Plain Text
+                }
+            }
         });
 
-        if (isDebug) {
-          console.log('Sheets: ' + 'Data original:', data.slice(0, 20));
-          console.log('Sheets: ' + 'Data reformatted:', dataObjects.slice(0, 20));
-        }
+        // For templates, add datasource in additional column. TODO: remove when V1 templates are obsolete
 
-        data = dataObjects;
-      }
+        if (false && fieldNames && fieldNames.length > 0) {
+            let sheetName = sheet.getSheetName();
+            let tableAdditional = [];
 
-      // Sort fields, dimensions first then metrics in the order selected by the user
-
-      schema = schema.sort((f1: any, f2: any) => {
-        const f1_type = f1.semantics ? f1.semantics.conceptType : 'METRIC';
-        const f2_type = f2.semantics ? f2.semantics.conceptType : 'METRIC';
-
-        if (f1_type == 'DIMENSION' && f2_type == 'METRIC') {
-          return -1;
-        }
-
-        if (f2_type == 'DIMENSION' && f1_type == 'METRIC') {
-          return 1;
-        }
-
-        return fields.indexOf(f1.name) > fields.indexOf(f2.name) ? 1 : -1;
-      });
-
-      // Fill in gaps in the data (if possible)
-
-      let showAllTimeWasApplied = false;
-
-      if (options.showAllTimeValues) {
-        const results = this.addReportDataGaps(schema, data, options, dateRange, timezoneName);
-        message = results.message;
-
-        if (message === '') {
-          showAllTimeWasApplied = true;
-          data = results.dataAmended;
-
-          // Truncate data to report limit
-          data = data.slice(0, options.limit);
-        }
-      }
-
-      // Format dates
-
-      schema.forEach((f: any) => {
-        if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
-          let index = 0;
-          for (const datum of data) {
-            if (f.name in datum) {
-              if (isDebug && index === 0) {
-                console.log('Sheets: ' + 'DATETIME field senamtics:', f, datum[f.name]);
-              }
-
-              if (f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') === -1) {
-                let dateFormatted = datum[f.name];
-
-                if (options.showReadableDates) {
-                  switch (f.semantics.semanticType) {
-                    case 'YEAR_QUARTER':
-                      if (dateFormatted.length == 5) {
-                        dateFormatted = 'Q' + dateFormatted.substr(4, 1) + ', ' + dateFormatted.substr(0, 4);
-                      }
-                      break; // '20213' => 'Q3, 2021'
-                    case 'YEAR_MONTH':
-                      if (dateFormatted.length == 6) {
-                        dateFormatted =
-                          this.getMonthName(Number(dateFormatted.substr(4, 2)) - 1, locale, false) +
-                          ' ' +
-                          dateFormatted.substr(0, 4);
-                      }
-                      break; // '202107' => 'Jul 2021'
-                    case 'YEAR_WEEK':
-                      dateFormatted = dateFormatted.toString();
-                      if (dateFormatted.length == 6) {
-                        dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2);
-                      }
-                      break; // '202128' => '2021 Week 28'
-                    case 'YEAR':
-                      if (dateFormatted.length == 4) {
-                        dateFormatted = dateFormatted.substr(0, 4);
-                      }
-                      break; // '2021' => '2021'
-                    case 'QUARTER':
-                      dateFormatted = 'Q' + dateFormatted;
-                      break; // '3' => 'Q3'
-                    case 'WEEK':
-                      dateFormatted = 'Week ' + dateFormatted;
-                      break; // '28' => 'Week 28'
-                    case 'MONTH':
-                      if (dateFormatted.length == 2) {
-                        dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true);
-                      }
-                      break; // '07' => 'July'
-                    case 'MONTH_DAY':
-                      if (dateFormatted.length == 4) {
-                        dateFormatted =
-                          this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, false) +
-                          ' ' +
-                          dateFormatted.substr(2, 2);
-                      }
-                      break; // '0717' => 'Jul 17'
-                    case 'DAY':
-                      dateFormatted = dateFormatted;
-                      break; // '17' => '17'
-                    case 'DAY_OF_WEEK':
-                      dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale);
-                      break; // '6' => 'Saturday'
-                  }
-                }
-
-                datum[f.name] = dateFormatted;
-              } else {
-                // Convert string to date (if the value was not already been converted to a date when filling in gaps)
-                if (!showAllTimeWasApplied) {
-                  // Create a date in the timzeone of the spreadsheet
-                  if (isDebugTimezone && index == 0) {
-                    console.log('Sheets: ' + 'Report date (adjust):', datum[f.name]);
-                  }
-                  if (datum[f.name] === null) {
-                    // Catch bug
-                    // console.log('Sheets: ' + 'Report date was null:', f.name, datum);
-                  } else {
-                    const dateString = getProperDateString(datum[f.name]);
-                    datum[f.name] = moment.tz(dateString, timezoneName).toDate();
-                  }
-                  if (isDebugTimezone && index == 0) {
-                    console.log('Sheets: ' + 'Report date (adjusted):', datum[f.name]);
-                  }
-                }
-              }
+            tableAdditional.push(['Source']);
+            for (let i = 0; i < table.length - 1; i++) { // Table includes header
+                tableAdditional.push([sheetName]);
             }
 
-            index++;
-          }
+            const columnDataSource = range.getLastColumn() + 1;
+            const rangeDataSource = sheet.getRange(row + rowOffsetHeaderDateRange, columnDataSource, table.length, 1);
+            rangeDataSource.setValues(tableAdditional);
         }
-      });
+    }
 
-      // Handle null values in numeric fields
+    spreadsheetGetCurrencyUnicode(countryCode: string): string {
+        // Get Unicode symbol for given country currency
 
-      schema.forEach((f: any) => {
-        if (
-          f.semantics &&
-          (f.semantics.semanticType === 'NUMBER' ||
-            f.semantics.semanticGroup === 'NUMERIC' ||
-            f.semantics.semanticGroup === 'CURRENCY')
-        ) {
-          for (const datum of data) {
-            if (f.name in datum) {
-              datum[f.name] = Number(datum[f.name]);
+        const currencies: any = {
+            '': { name: 'US Dollar', symbol: '$' },
+            'EUR': { name: 'Euro', symbol: '€' },
+            'GBP': { name: 'British Pound Sterling', symbol: '£' },
+            'ILS': { name: 'Israeli New Shekel', symbol: '₪' },
+            'AED': { name: 'United Arab Emirates Dirham', symbol: 'dh' },
+            'ALL': { name: 'Albanian Lek', symbol: 'Lek' },
+            'ARS': { name: 'Argentine Pesos', symbol: '$' },
+            'AUD': { name: 'Australian Dollar', symbol: '$' },
+            'BDT': { name: 'Bangladeshi Taka', symbol: '৳' },
+            'BGN': { name: 'Bulgarian Lev', symbol: 'lev' },
+            'BOB': { name: 'Bolivian Boliviano', symbol: 'Bs' },
+            'BRL': { name: 'Brazilian Real', symbol: 'R$' },
+            'CAD': { name: 'Canadian Dollar', symbol: '$' },
+            'CDF': { name: 'Congolese Franc', symbol: 'FrCD' },
+            'CHF': { name: 'Swiss Franc', symbol: 'CHF' },
+            'CLP': { name: 'Chilean Peso', symbol: '$' },
+            'CNY': { name: 'Chinese Yuan', symbol: '¥' },
+            'COP': { name: 'Colombian Peso', symbol: '$' },
+            'CRC': { name: 'Costa Rican Colon', symbol: '₡' },
+            'CZK': { name: 'Czech Koruna', symbol: 'Kč' },
+            'DKK': { name: 'Danish Krone', symbol: 'kr.' },
+            'DOP': { name: 'Dominican Peso', symbol: 'RD$' },
+            'EGP': { name: 'Egyptian Pound', symbol: '£' },
+            'ETB': { name: 'Ethiopian Birr', symbol: 'Birr' },
+            'HKD': { name: 'Hong Kong Dollar', symbol: '$' },
+            'HRK': { name: 'Croatian Kuna', symbol: 'kn' },
+            'HUF': { name: 'Hungarian Forint', symbol: 'Ft' },
+            'IDR': { name: 'Indonesian Rupiah', symbol: 'Rp' },
+            'INR': { name: 'Indian Rupee', symbol: '₹' },
+            'IRR': { name: 'Iranian Rial', symbol: 'Rial' },
+            'ISK': { name: 'Icelandic Krona', symbol: 'kr' },
+            'JMD': { name: 'Jamaican Dollar', symbol: '$' },
+            'JPY': { name: 'Japanese Yen', symbol: '¥' },
+            'KRW': { name: 'South Korean Won', symbol: '₩' },
+            'LKR': { name: 'Sri Lankan Rupee', symbol: 'Rs' },
+            'LTL': { name: 'Lithuanian Litas', symbol: 'Lt' },
+            'MNT': { name: 'Mongolian Tugrik', symbol: '₮' },
+            'MVR': { name: 'Maldivian Rufiyaa', symbol: 'Rf' },
+            'MXN': { name: 'Mexican Peso', symbol: '$' },
+            'MYR': { name: 'Malaysian Ringgit', symbol: 'RM' },
+            'NOK': { name: 'Norwegian Krone', symbol: 'kr' },
+            'NZD': { name: 'New Zealand Dollar', symbol: '$' },
+            'PAB': { name: 'Panamanian Balboa', symbol: 'B/.' },
+            'PEN': { name: 'Peruvian Nuevo Sol', symbol: 'S/.' },
+            'PHP': { name: 'Philippine Peso', symbol: '₱' },
+            'PKR': { name: 'Pakistani Rupee', symbol: 'Rs' },
+            'PLN': { name: 'Polish Zloty', symbol: 'zł' },
+            'RON': { name: 'Romanian Leu', symbol: 'RON' },
+            'RSD': { name: 'Serbian Dinar', symbol: 'din' },
+            'RUB': { name: 'Russian Ruble', symbol: '₽' },
+            'SAR': { name: 'Saudi Riyal', symbol: 'Rial' },
+            'SEK': { name: 'Swedish Krona', symbol: 'kr' },
+            'SGD': { name: 'Singapore Dollar', symbol: '$' },
+            'THB': { name: 'Thai Baht', symbol: '฿' },
+            'TRY': { name: 'Turkish Lira', symbol: '₺' },
+            'TWD': { name: 'New Taiwan Dollar', symbol: 'NT$' },
+            'TZS': { name: 'Tanzanian Shilling', symbol: 'TSh' },
+            'UAH': { name: 'Ukrainian Hryvnia', symbol: 'грн.' },
+            'USD': { name: 'US Dollar', symbol: '$' },
+            'UYU': { name: 'Uruguayan Peso', symbol: '$' },
+            'VEF': { name: 'Venezuela Bolivar Fuerte', symbol: 'Bs' },
+            'VND': { name: 'Vietnamese Dong', symbol: '₫' },
+            'YER': { name: 'Yemeni Rial', symbol: 'Rial' },
+            'ZAR': { name: 'South African Rand', symbol: 'R' },
+        };
+
+        var currency = currencies[countryCode];
+
+        if (!currency) {
+            currency = currencies[''];
+        }
+
+        return currency.symbol;
+    }
+
+    cleanFieldName(field: any) {
+        return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
+            .replace(' [collection]', '');
+    }
+
+    getData(
+        connector: string,
+        connectorApiType: string,
+        organizationId: string,
+        accountId: string,
+        config: any,
+        fields: string[],
+        filters: ReportFilter,
+        dateRange: DateRange,
+        options: ReportOptions,
+        tokenOverride: string) {
+
+        let optionsBasic = {
+            orderBy: options.orderBy,
+            descending: options.descending,
+            limit: options.limit
+        };
+
+        // Simplify filters
+
+        let filtersSimple = {};
+        if (filters && filters.conditions) {
+            const conditions = filters.conditions
+                .map((f: any) => {
+                    return {
+                        field: f.field.name,
+                        operator: f.operator,
+                        value: f.value,
+                        type: f.field.type
+                    };
+                });
+
+            filtersSimple = {
+                behaviorIncludeExclude: filters.behaviorIncludeExclude,
+                behaviorAndOr: filters.behaviorAndOr,
+                conditions: conditions
             }
-          }
         }
-      });
 
-      // Add data to sheet
+        let url = 'connectors-' + connectorApiType.replace('_', '-') + '-report';
+        url += '?organizationId=' + organizationId;
+        url += '&accountId=' + encodeURIComponent(accountId);
+        url += '&options=' + encodeURIComponent(JSON.stringify(optionsBasic));
+        url += '&start=' + encodeURIComponent(String(dateRange.start)) + '&end=' + encodeURIComponent(String(dateRange.end));
+        url += '&fields=' + fields.join(',');
+        url += '&aggregate';
 
-      this.setTable(data, schema, fieldNames, sheet, cell, dateRange, options);
-    } catch (e) {
-      console.log('Sheets: ' + 'Exception in addReportData():', e);
-      dbLog(organizationId, arguments.callee.name, e.name, e.message);
-      throw e;
+        const body = { config: config, filters: filtersSimple };
+        return this.makeRequest(url, tokenOverride, 'post', body);
     }
 
-    // Return response for success
+    async addReportData(
+        reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
+        connector: string, connectorApiType: string, organizationId: string, accountId: string,
+        config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
+        tokenOverride: string, spreadsheetId: string) {
 
-    let responseInfo = {
-      isError: false,
-      message: message,
-      reportId: reportId,
-      reportName: reportName,
-      executionId: response.executionId ? response.executionId : '',
-    };
+        const isDebug = false; // PRODUCTION: Set to false
 
-    return responseInfo;
-  }
+        const reportName = sheetName + ':' + cellName;
+        let message = ''; // Non-error message
+        let response;
+        let sheet;
+        let cell;
+        
+        try {
+            const spreadsheet = getSpreadsheet(spreadsheetId);
+            const timezoneName = spreadsheet.getSpreadsheetTimeZone();
+            const locale = this.getLocale(spreadsheet);
+            //console.log('Sheets: ' + 'Locale and timezone:', locale, timezoneName);
 
-  addReportDataGaps(schema: any, data: any, options: any, dateRange: any, timezoneName: string): any {
-    const dataAmended: any = [];
-    let fieldNameDate = '';
-    let timeGranularity = '';
-    let isDebugShowAllTime = false; // PRODUCTION: Set to false
-    let message = '';
+            // Validate sheetName and cellName
 
-    // Remove some data for testing
-    if (isDebugShowAllTime && false) {
-      data.splice(1, 1);
-      data.splice(5, 1);
-    }
+            sheet = spreadsheet.getSheetByName(sheetName);
+            if (!sheet) {
+                let errorInfo = {
+                    isError: true,
+                    message: 'Sheet does not exist: "' + sheetName + '"',
+                    reportId: reportId,
+                    reportName: reportName
+                };
+                //console.log('Sheets: ' + 'Error:', errorInfo);
+                return errorInfo;
+            }
 
-    // Use left-most date field
+            try {
+                cell = spreadsheet.getRange(cellName);
+            } catch (e) {
+                let errorInfo = {
+                    isError: true,
+                    message: 'Cell does not exist: "' + cellName + '"',
+                    reportId: reportId,
+                    reportName: reportName
+                };
+                //console.log('Sheets: ' + 'Error:', errorInfo);
+                return errorInfo;
+            }
 
-    let countDateFields = 0;
-    for (const f of schema) {
-      if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
-        fieldNameDate = f.name;
-        timeGranularity = f.semantics.semanticType;
-        countDateFields++;
-      }
-    }
+            // Get data from the server
 
-    // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
+            response = this.getData(connector, connectorApiType, organizationId, accountId, config, fields, filters, dateRange, options, tokenOverride);
 
-    if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-      message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
-      fieldNameDate = '';
-    }
+            // Handle error
 
-    // First verify there are no duplicate dates in the data which can happen if multiple dimension values are selected
+            if (response == undefined) {
+                let errorInfo = {
+                    isError: true,
+                    message: 'No response',
+                    reportId: reportId,
+                    reportName: reportName
+                };
+                console.log('Sheets: ' + 'Response with error:', errorInfo);
+                return errorInfo;
+            }
+            else if (response.isError) {
+                let errorInfo = {
+                    ...response,
+                    reportId: reportId,
+                    reportName: reportName
+                };
+                console.log('Sheets: ' + 'Response with error:', errorInfo);
+                return errorInfo;
+            }
 
-    let dateUnique: StringHash = {};
-    let dateIsDuplicate = false;
+            if (isDebug) {
+                console.log('Sheets: ' + 'Report response schema:', response.schema);
+                console.log('Sheets: ' + 'Report response data sample:', response.data.slice(0, 20));
+            }
 
-    if (fieldNameDate !== '') {
-      for (let i = 0; i < data.length; i++) {
-        const datum = data[i];
+            // Remove fields that were not requested
 
-        if (dateUnique[datum[fieldNameDate]]) {
-          dateIsDuplicate = true;
-          message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
-          //console.log('Sheets: ' + 'Show All Time warning for data:', data);
-          console.log('Sheets: ' + 'Show All Time warning for duplicate dates:', fieldNameDate, dateUnique);
-          break;
-        } else {
-          dateUnique[datum[fieldNameDate]] = true;
-        }
-      }
-    }
+            let schema = response.schema.filter((f: any) => fields.indexOf(f.name) > -1);
+            let data = response.data;
+            
+            // Reformat data to be objects instead of arrays
 
-    // If a date field was found, step through its values identifying and filling in gaps
+            if (data.length > 0 && Array.isArray(data[0])) {
+                const dataObjects: any[] = [];
 
-    if (fieldNameDate !== '' && !dateIsDuplicate) {
-      // Get expected start and end dates
+                data.forEach((d: any) => {
+                    const dataObject: any = {};
 
-      let dateRangeStart = moment.tz((dateRange.start as string) + 'T00:00:00', timezoneName).toDate();
-      let dateRangeEnd = moment.tz((dateRange.end as string) + 'T00:00:00', timezoneName).toDate();
+                    schema.forEach((f: any, i: number) => {
+                        dataObject[f.name] = d[i];
+                    });
 
-      if (timeGranularity === 'YEAR_MONTH') {
-        // Adjust date range to use the 1st day of each month
+                    dataObjects.push(dataObject);
+                });
 
-        dateRangeStart.setDate(1);
-        dateRangeEnd.setDate(1);
-      }
-
-      // Move the end date one tick beyond the desired end date
-
-      //dateRangeEnd = dateAdvance(dateRangeEnd, timeGranularity);
-      dateRangeEnd = dateAdvanceTimezone(dateRangeEnd, timeGranularity, timezoneName);
-
-      // Step through data
-
-      let dateExpected = new Date(dateRangeStart.getTime());
-      if (isDebugShowAllTime) {
-        console.log(
-          'Sheets: ' + 'Amending data for date range:',
-          fieldNameDate,
-          timeGranularity,
-          dateRangeStart,
-          dateRangeEnd,
-          dateExpected
-        );
-      }
-
-      let j = 0,
-        jMax = 10000; // Failsafe to prevent infinite loop
-      let i = 0;
-
-      if (options.descending) {
-        i = data.length - 1;
-      }
-
-      while ((options.descending && i >= 0) || (!options.descending && i < data.length)) {
-        const datum = data[i];
-        if (isDebugShowAllTime) {
-          console.log('Sheets: ' + 'Amending. Data date:', datum[fieldNameDate]);
-        }
-
-        // Handle null date
-        if (datum[fieldNameDate] === null) {
-          console.log('Sheets: ' + 'Amending. Data date is null. Skipping.');
-          options.descending ? i-- : i++;
-          continue;
-        }
-
-        let date;
-        if (timeGranularity === 'YEAR_MONTH_DAY') {
-          date = moment.tz(getProperDateString(datum[fieldNameDate]), timezoneName).toDate();
-        } else if (timeGranularity === 'YEAR_MONTH') {
-          // '202109' using months 1-12
-          const year = datum[fieldNameDate].substr(0, 4);
-          const month = datum[fieldNameDate].substr(4, 2);
-          date = new Date(year, month - 1, 1);
-
-          const dateString = getStringFromDate(date) + 'T00:00:00';
-          date = moment.tz(dateString, timezoneName).toDate();
-        }
-
-        // Fill in gap
-
-        if (isDebugShowAllTime) {
-          console.log(
-            'Sheets: ' + 'Amended data (compare):',
-            dateExpected,
-            date,
-            dateExpected.toISOString().substr(0, 10),
-            date.toISOString().substr(0, 10)
-          );
-        }
-        while (!dateIsEqual(dateExpected, date, timeGranularity) && dateExpected <= dateRangeEnd) {
-          const datumNew: any = {};
-
-          for (const f of schema) {
-            switch (f.semantics.conceptType) {
-              case 'METRIC':
-                datumNew[f.name] = 0;
-                break;
-
-              case 'DIMENSION':
-                switch (f.semantics.semanticType.split('_')[0]) {
-                  case 'NUMBER':
-                    datumNew[f.name] = 0;
-                    break;
-                  case 'PERCENT':
-                    datumNew[f.name] = 0;
-                    break;
-                  case 'CURRENCY':
-                    datumNew[f.name] = 0;
-                    break;
-                  case 'TEXT':
-                    datumNew[f.name] = '';
-                    break;
+                if (isDebug) {
+                    console.log('Sheets: ' + 'Data original:', data.slice(0,20));
+                    console.log('Sheets: ' + 'Data reformatted:', dataObjects.slice(0,20));
                 }
-                break;
+
+                data = dataObjects;
             }
-          }
+            
+            // Sort fields, dimensions first then metrics in the order selected by the user
 
-          const dateGap = dateExpected;
+            schema = schema.sort((f1: any, f2: any) => {
+                const f1_type = f1.semantics ? f1.semantics.conceptType : 'METRIC';
+                const f2_type = f2.semantics ? f2.semantics.conceptType : 'METRIC';
 
-          if (timeGranularity === 'YEAR_MONTH_DAY') {
-            datumNew[fieldNameDate] = dateGap;
-          } else if (timeGranularity === 'YEAR_MONTH') {
-            const month = (dateGap.getMonth() + 1).toString();
-            datumNew[fieldNameDate] = dateGap.getFullYear().toString() + (month.length === 2 ? month : '0' + month);
-          }
+                if (f1_type == 'DIMENSION' && f2_type == 'METRIC') {
+                    return -1;
+                }
 
-          options.descending ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
-          if (isDebugShowAllTime) {
-            console.log('Sheets: ' + 'Amended data (gap):', dateExpected, datumNew);
-          }
+                if (f2_type == 'DIMENSION' && f1_type == 'METRIC') {
+                    return 1;
+                }
 
-          //dateExpected = dateAdvance(dateExpected, timeGranularity);
-          dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
+                return fields.indexOf(f1.name) > fields.indexOf(f2.name) ? 1 : -1;
+            });
 
-          j++;
-          if (j > jMax) {
-            break;
-          }
+            // Fill in gaps in the data (if possible)
+
+            let showAllTimeWasApplied = false;
+
+            if (options.showAllTimeValues) {
+                const results = this.addReportDataGaps(schema, data, options, dateRange, timezoneName);
+                message = results.message;
+
+                if (message === '') {
+                    showAllTimeWasApplied = true;
+                    data = results.dataAmended;
+
+                    // Truncate data to report limit
+                    data = data.slice(0, options.limit);
+                }
+            }
+
+            // Format dates
+
+            schema.forEach((f: any) => {
+                if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
+                    let index = 0;
+                    for (const datum of data) {
+                        if (f.name in datum) {
+                            if (isDebug && index === 0) {
+                                console.log('Sheets: ' + 'DATETIME field senamtics:', f, datum[f.name]);
+                            }
+
+                            if (f.semantics.semanticType.indexOf('YEAR_MONTH_DAY') === -1) {
+                                let dateFormatted = datum[f.name];
+
+                                if (options.showReadableDates) {
+                                    switch (f.semantics.semanticType) {
+                                        case 'YEAR_QUARTER': if (dateFormatted.length == 5) { dateFormatted = 'Q' + dateFormatted.substr(4, 1) + ', ' + dateFormatted.substr(0, 4); } break; // '20213' => 'Q3, 2021'
+                                        case 'YEAR_MONTH': if (dateFormatted.length == 6) { dateFormatted = this.getMonthName(Number(dateFormatted.substr(4, 2)) - 1, locale, false) + ' ' + dateFormatted.substr(0, 4); } break; // '202107' => 'Jul 2021'
+                                        case 'YEAR_WEEK': dateFormatted = dateFormatted.toString(); if (dateFormatted.length == 6) { dateFormatted = dateFormatted.substr(0, 4) + ' Week ' + dateFormatted.substr(4, 2); } break; // '202128' => '2021 Week 28'
+                                        case 'YEAR': if (dateFormatted.length == 4) { dateFormatted = dateFormatted.substr(0, 4); } break; // '2021' => '2021'
+                                        case 'QUARTER': dateFormatted = 'Q' + dateFormatted; break; // '3' => 'Q3'
+                                        case 'WEEK': dateFormatted = 'Week ' + dateFormatted; break; // '28' => 'Week 28'
+                                        case 'MONTH': if (dateFormatted.length == 2) { dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, true); } break; // '07' => 'July'
+                                        case 'MONTH_DAY': if (dateFormatted.length == 4) { dateFormatted = this.getMonthName(Number(dateFormatted.substr(0, 2)) - 1, locale, false) + ' ' + dateFormatted.substr(2, 2); } break; // '0717' => 'Jul 17'
+                                        case 'DAY': dateFormatted = dateFormatted; break; // '17' => '17'
+                                        case 'DAY_OF_WEEK': dateFormatted = this.getDayOfWeekName(Number(dateFormatted), locale); break; // '6' => 'Saturday'
+                                    }
+                                }
+
+                                datum[f.name] = dateFormatted;
+                            } else {
+                                // Convert string to date (if the value was not already been converted to a date when filling in gaps)
+                                if (!showAllTimeWasApplied) {
+                                    // Create a date in the timzeone of the spreadsheet
+                                    if (isDebugTimezone && index == 0) { console.log('Sheets: ' + 'Report date (adjust):', datum[f.name]); }
+                                    if (datum[f.name] === null) { // Catch bug
+                                        // console.log('Sheets: ' + 'Report date was null:', f.name, datum);
+                                    } else {
+                                        const dateString = getProperDateString(datum[f.name]);
+                                        datum[f.name] = moment.tz(dateString, timezoneName).toDate();
+                                    }
+                                    if (isDebugTimezone && index == 0) { console.log('Sheets: ' + 'Report date (adjusted):', datum[f.name]); }
+                                }
+                            }
+                        }
+
+                        index++;
+                    }
+                }
+            });
+
+            // Handle null values in numeric fields
+
+            schema.forEach((f: any) => {
+                if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC' || f.semantics.semanticGroup === 'CURRENCY')) {
+                    for (const datum of data) {
+                        if (f.name in datum) {
+                            datum[f.name] = Number(datum[f.name]);
+                        }
+                    }
+                }
+            });
+
+            // Add data to sheet
+
+            this.setTable(data, schema, fieldNames, sheet, cell, dateRange, options);
+        } catch (e) {
+            console.log('Sheets: ' + 'Exception in addReportData():', e);
+            dbLog(organizationId, arguments.callee.name, e.name, e.message);
+            throw e;
         }
 
-        // Now add the current row of data, then advance date unless at end of date range
+        // Return response for success
 
-        if (timeGranularity === 'YEAR_MONTH_DAY') {
-          datum[fieldNameDate] = moment.tz(getProperDateString(datum[fieldNameDate]), timezoneName).toDate(); // Convert to date for consistency with added rows
+        let responseInfo = {
+            isError: false,
+            message: message,
+            reportId: reportId,
+            reportName: reportName,
+            executionId: response.executionId ? response.executionId : ''
+        };
+
+        return responseInfo;
+    }
+
+    addReportDataGaps(schema: any, data: any, options: any, dateRange: any, timezoneName: string): any {
+        const dataAmended: any = [];
+        let fieldNameDate = ''
+        let timeGranularity = '';
+        let isDebugShowAllTime = false; // PRODUCTION: Set to false
+        let message = '';
+
+        // Remove some data for testing
+        if (isDebugShowAllTime && false) {
+            data.splice(1, 1);
+            data.splice(5, 1);
         }
+      
+        // Use left-most date field
 
-        options.descending ? dataAmended.unshift(datum) : dataAmended.push(datum);
-        if (isDebugShowAllTime) {
-          console.log('Sheets: ' + 'Existing data:', dateExpected, datum, datum[fieldNameDate] instanceof Date);
-        }
-        //if (isDebugShowAllTime) { console.log('Sheets: ' + 'Compare current date to end date:', dateExpected, dateRangeEnd); }
-
-        if (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
-          //dateExpected = dateAdvance(dateExpected, timeGranularity);
-          dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
-          if (isDebugShowAllTime) {
-            console.log('Sheets: ' + 'Expected date advanced to:', dateExpected);
-          }
-        }
-
-        // Next data
-
-        options.descending ? i-- : i++;
-      }
-
-      // Add data at end if necessary
-
-      if (isDebugShowAllTime) {
-        console.log('Sheets: ' + 'Amended data (compare end):', dateExpected, dateRangeEnd);
-      }
-      while (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity) && dateExpected <= dateRangeEnd) {
-        const datumNew: any = {};
-
+        let countDateFields = 0;
         for (const f of schema) {
-          switch (f.semantics.conceptType) {
-            case 'METRIC':
-              datumNew[f.name] = 0;
-              break;
-
-            case 'DIMENSION':
-              switch (f.semantics.semanticType.split('_')[0]) {
-                case 'NUMBER':
-                  datumNew[f.name] = 0;
-                  break;
-                case 'PERCENT':
-                  datumNew[f.name] = 0;
-                  break;
-                case 'CURRENCY':
-                  datumNew[f.name] = 0;
-                  break;
-                case 'TEXT':
-                  datumNew[f.name] = '';
-                  break;
-              }
-              break;
-          }
+            if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
+                fieldNameDate = f.name;
+                timeGranularity = f.semantics.semanticType;
+                countDateFields++;
+            }
+        }
+      
+        // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
+    
+        if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
+          message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
+          fieldNameDate = '';
         }
 
-        const dateEnd = dateExpected;
+        // First verify there are no duplicate dates in the data which can happen if multiple dimension values are selected
 
-        if (timeGranularity === 'YEAR_MONTH_DAY') {
-          datumNew[fieldNameDate] = dateEnd;
-        } else if (timeGranularity === 'YEAR_MONTH') {
-          const month = (dateEnd.getMonth() + 1).toString();
-          datumNew[fieldNameDate] = dateEnd.getFullYear().toString() + (month.length === 2 ? month : '0' + month);
+        let dateUnique: StringHash = {};
+        let dateIsDuplicate = false;
+
+        if (fieldNameDate !== '') {
+            for (let i = 0; i < data.length; i++) {
+                const datum = data[i];
+
+                if (dateUnique[datum[fieldNameDate]]) {
+                    dateIsDuplicate = true;
+                    message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
+                    //console.log('Sheets: ' + 'Show All Time warning for data:', data);
+                    console.log('Sheets: ' + 'Show All Time warning for duplicate dates:', fieldNameDate, dateUnique);
+                    break;
+                }
+                else {
+                    dateUnique[datum[fieldNameDate]] = true;
+                }
+            }
         }
 
-        options.descending ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
-        if (isDebugShowAllTime) {
-          console.log('Sheets: ' + 'Amended data (end):', dateExpected, datumNew);
+        // If a date field was found, step through its values identifying and filling in gaps
+
+        if (fieldNameDate !== '' && !dateIsDuplicate) {
+            // Get expected start and end dates
+
+            let dateRangeStart = moment.tz((dateRange.start as string) + 'T00:00:00', timezoneName).toDate();
+            let dateRangeEnd = moment.tz((dateRange.end as string) + 'T00:00:00', timezoneName).toDate();
+
+            if (timeGranularity === 'YEAR_MONTH') {
+                // Adjust date range to use the 1st day of each month
+
+                dateRangeStart.setDate(1);
+                dateRangeEnd.setDate(1);
+            }
+      
+            // Move the end date one tick beyond the desired end date
+
+            //dateRangeEnd = dateAdvance(dateRangeEnd, timeGranularity);
+            dateRangeEnd = dateAdvanceTimezone(dateRangeEnd, timeGranularity, timezoneName);
+
+            // Step through data
+
+            let dateExpected = new Date(dateRangeStart.getTime());
+            if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amending data for date range:', fieldNameDate, timeGranularity, dateRangeStart, dateRangeEnd, dateExpected); }
+ 
+            let j = 0, jMax = 10000; // Failsafe to prevent infinite loop
+            let i = 0;
+
+            if (options.descending) {
+                i = data.length - 1;
+            }
+
+            while ((options.descending && i >= 0) || (!options.descending && i < data.length)) {
+                const datum = data[i];
+                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amending. Data date:', datum[fieldNameDate]); }
+    
+                // Handle null date
+                if (datum[fieldNameDate] === null) {
+                    console.log('Sheets: ' + 'Amending. Data date is null. Skipping.');
+                    (options.descending) ? i-- : i++;
+                    continue;
+                }
+
+                let date;
+                if (timeGranularity === 'YEAR_MONTH_DAY') {
+                    date = moment.tz(getProperDateString(datum[fieldNameDate]), timezoneName).toDate();
+                } else if (timeGranularity === 'YEAR_MONTH') { // '202109' using months 1-12
+                    const year = datum[fieldNameDate].substr(0, 4);
+                    const month = datum[fieldNameDate].substr(4, 2);
+                    date = new Date(year, month - 1, 1);
+
+                    const dateString = getStringFromDate(date) + 'T00:00:00';
+                    date = moment.tz(dateString, timezoneName).toDate();
+                }
+
+                // Fill in gap
+
+                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (compare):', dateExpected, date, dateExpected.toISOString().substr(0,10), date.toISOString().substr(0,10)); }
+                while (!dateIsEqual(dateExpected, date, timeGranularity) && dateExpected <= dateRangeEnd) {
+                    const datumNew: any = {};
+
+                    for (const f of schema) {
+                        switch (f.semantics.conceptType) {
+                            case 'METRIC':
+                                datumNew[f.name] = 0;
+                                break;
+
+                            case 'DIMENSION':
+                                switch (f.semantics.semanticType.split('_')[0]) {
+                                    case 'NUMBER': datumNew[f.name] = 0; break;
+                                    case 'PERCENT': datumNew[f.name] = 0; break;
+                                    case 'CURRENCY': datumNew[f.name] = 0; break;
+                                    case 'TEXT': datumNew[f.name] = ''; break;
+                                }
+                                break;
+                        }
+                    }
+
+                    const dateGap = dateExpected;
+
+                    if (timeGranularity === 'YEAR_MONTH_DAY') {
+                        datumNew[fieldNameDate] = dateGap;
+                    } else if (timeGranularity === 'YEAR_MONTH') {
+                        const month = (dateGap.getMonth() + 1).toString();
+                        datumNew[fieldNameDate] = dateGap.getFullYear().toString() + (month.length === 2 ? month : '0' + month);
+                    }
+
+                    (options.descending) ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
+                    if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (gap):', dateExpected, datumNew); }
+
+                    //dateExpected = dateAdvance(dateExpected, timeGranularity);
+                    dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
+
+                    j++; if (j > jMax) { break; }
+                }
+
+                // Now add the current row of data, then advance date unless at end of date range
+
+                if (timeGranularity === 'YEAR_MONTH_DAY') {
+                    datum[fieldNameDate] = moment.tz(getProperDateString(datum[fieldNameDate]), timezoneName).toDate(); // Convert to date for consistency with added rows
+                }
+
+                (options.descending) ? dataAmended.unshift(datum) : dataAmended.push(datum);
+                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Existing data:', dateExpected, datum, datum[fieldNameDate] instanceof Date); }
+                //if (isDebugShowAllTime) { console.log('Sheets: ' + 'Compare current date to end date:', dateExpected, dateRangeEnd); }
+                
+                if (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
+                    //dateExpected = dateAdvance(dateExpected, timeGranularity);
+                    dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
+                    if (isDebugShowAllTime) { console.log('Sheets: ' + 'Expected date advanced to:', dateExpected); }
+                }
+
+                // Next data
+
+                (options.descending) ? i-- : i++;
+            }
+
+            // Add data at end if necessary
+
+            if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (compare end):', dateExpected, dateRangeEnd); }
+            while (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity) && dateExpected <= dateRangeEnd) {
+                const datumNew: any = {};
+
+                for (const f of schema) {
+                    switch (f.semantics.conceptType) {
+                        case 'METRIC':
+                            datumNew[f.name] = 0;
+                            break;
+
+                        case 'DIMENSION':
+                            switch (f.semantics.semanticType.split('_')[0]) {
+                                case 'NUMBER': datumNew[f.name] = 0; break;
+                                case 'PERCENT': datumNew[f.name] = 0; break;
+                                case 'CURRENCY': datumNew[f.name] = 0; break;
+                                case 'TEXT': datumNew[f.name] = ''; break;
+                            }
+                            break;
+                    }
+                }
+
+                const dateEnd = dateExpected;
+   
+                if (timeGranularity === 'YEAR_MONTH_DAY') {
+                    datumNew[fieldNameDate] = dateEnd;
+                } else if (timeGranularity === 'YEAR_MONTH') {
+                    const month = (dateEnd.getMonth() + 1).toString();
+                    datumNew[fieldNameDate] = dateEnd.getFullYear().toString() + (month.length === 2 ? month : '0' + month);
+                }
+
+                (options.descending) ? dataAmended.unshift(datumNew) : dataAmended.push(datumNew);
+                if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (end):', dateExpected, datumNew); }
+
+                //dateExpected = dateAdvance(dateExpected, timeGranularity);
+                dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
+
+                j++; if (j > jMax) { break; }
+            }
+
+            // Set amended data
+
+            data = dataAmended;
+
+            // Sort now that rows have been added
+
+            if (options.orderBy) {
+                // Sort null values after everything else
+                const asc = options.descending ? -1 : 1;
+                data.sort((a: any, b: any) => {
+                    if (a[options.orderBy] === b[options.orderBy]) {
+                        return 0;
+                    } else if (a[options.orderBy] === null) {
+                        return 1;
+                    } else if (b[options.orderBy] === null) {
+                        return -1;
+                    } else if (a[options.orderBy] > b[options.orderBy]) {
+                        return asc;
+                    } else {
+                        return -asc;
+                    }
+                });
+            }
         }
 
-        //dateExpected = dateAdvance(dateExpected, timeGranularity);
-        dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
+        if (isDebugShowAllTime) { console.log('Sheets: ' + 'Amended data (final):', data.slice(0,20)); }
 
-        j++;
-        if (j > jMax) {
-          break;
+        return { message, dataAmended };
+    }
+
+    getLocale(spreadsheet: GoogleAppsScript.Spreadsheet.Spreadsheet): string {
+        return spreadsheet.getSpreadsheetLocale().replace('_', '-');
+    }
+
+    getDayOfWeekName(dayOfWeek: number, locale: string) {
+        const date = new Date();
+        var resultDate = new Date(date.getTime());
+        resultDate.setDate(date.getDate() + (7 + dayOfWeek - date.getDay()) % 7);
+        return resultDate.toLocaleDateString(locale, { weekday: 'long' });
+    }
+
+    getMonthName(monthNumber: number, locale: string, isLong: boolean) {
+        const date = new Date(2021, monthNumber, 1);
+        return isLong ? date.toLocaleDateString(locale, { month: 'long' }) : date.toLocaleDateString(locale, { month: 'short' });
+    }
+
+    updateSpreadsheetUsage(organizationId: string) {
+        const url = this.backend + 'http-organizations/' + organizationId + '/spreadsheet';
+        const tokenAuth = this.getOAuthService().getAccessToken();
+
+        try {
+            const response = UrlFetchApp.fetch(url, {
+                method: 'post',
+                headers: { Authorization: 'Bearer ' + tokenAuth },
+                contentType: 'application/json',
+                payload: '{}',
+                muteHttpExceptions: true
+            });
+        } catch (e) {
+            console.log('Sheets: ' + 'Exception in updateSpreadsheetUsage():', e);
+            dbLog(organizationId, arguments.callee.name, e.name, e.message);
         }
-      }
-
-      // Set amended data
-
-      data = dataAmended;
-
-      // Sort now that rows have been added
-
-      if (options.orderBy) {
-        // Sort null values after everything else
-        const asc = options.descending ? -1 : 1;
-        data.sort((a: any, b: any) => {
-          if (a[options.orderBy] === b[options.orderBy]) {
-            return 0;
-          } else if (a[options.orderBy] === null) {
-            return 1;
-          } else if (b[options.orderBy] === null) {
-            return -1;
-          } else if (a[options.orderBy] > b[options.orderBy]) {
-            return asc;
-          } else {
-            return -asc;
-          }
-        });
-      }
     }
 
-    if (isDebugShowAllTime) {
-      console.log('Sheets: ' + 'Amended data (final):', data.slice(0, 20));
-    }
+    bugReport(endpoint: string, token: string, ticketData: any) {
+        // Create a ticket in Zoho Desk, and PMA support as viewer of Spreadsheet
 
-    return {message, dataAmended};
-  }
+        const bugEmail = 'support@powermyanalytics.com';
+        const url = this.backend + endpoint;
+        const tokenAuth = this.getOAuthService().getAccessToken(); // Param token is not used in Sheets version of this method
 
-  getLocale(spreadsheet: GoogleAppsScript.Spreadsheet.Spreadsheet): string {
-    return spreadsheet.getSpreadsheetLocale().replace('_', '-');
-  }
+        let json;
+        try {
+            const response = UrlFetchApp.fetch(url, {
+                method: 'post',
+                headers: { Authorization: 'Bearer ' + tokenAuth },
+                contentType: 'application/json',
+                payload: JSON.stringify(ticketData),
+                muteHttpExceptions: true
+            });
 
-  getDayOfWeekName(dayOfWeek: number, locale: string) {
-    const date = new Date();
-    var resultDate = new Date(date.getTime());
-    resultDate.setDate(date.getDate() + ((7 + dayOfWeek - date.getDay()) % 7));
-    return resultDate.toLocaleDateString(locale, {weekday: 'long'});
-  }
+            json = JSON.parse(response.getContentText());
+        } catch (e) {
+            console.log('Sheets: ' + 'Exception in bugReport():', e);
+            dbLog('', arguments.callee.name, e.name, e.message);
+            return {};
+        }
 
-  getMonthName(monthNumber: number, locale: string, isLong: boolean) {
-    const date = new Date(2021, monthNumber, 1);
-    return isLong
-      ? date.toLocaleDateString(locale, {month: 'long'})
-      : date.toLocaleDateString(locale, {month: 'short'});
-  }
+        // Add PMA support as viewer of Spreadsheet
 
-  updateSpreadsheetUsage(organizationId: string) {
-    const url = this.backend + 'http-organizations/' + organizationId + '/spreadsheet';
-    const tokenAuth = this.getOAuthService().getAccessToken();
+        SpreadsheetApp.getActiveSpreadsheet().addViewers([bugEmail]);
 
-    try {
-      const response = UrlFetchApp.fetch(url, {
-        method: 'post',
-        headers: {Authorization: 'Bearer ' + tokenAuth},
-        contentType: 'application/json',
-        payload: '{}',
-        muteHttpExceptions: true,
-      });
-    } catch (e) {
-      console.log('Sheets: ' + 'Exception in updateSpreadsheetUsage():', e);
-      dbLog(organizationId, arguments.callee.name, e.name, e.message);
-    }
-  }
-
-  bugReport(endpoint: string, token: string, ticketData: any) {
-    // Create a ticket in Zoho Desk, and PMA support as viewer of Spreadsheet
-
-    const bugEmail = 'support@powermyanalytics.com';
-    const url = this.backend + endpoint;
-    const tokenAuth = this.getOAuthService().getAccessToken(); // Param token is not used in Sheets version of this method
-
-    let json;
-    try {
-      const response = UrlFetchApp.fetch(url, {
-        method: 'post',
-        headers: {Authorization: 'Bearer ' + tokenAuth},
-        contentType: 'application/json',
-        payload: JSON.stringify(ticketData),
-        muteHttpExceptions: true,
-      });
-
-      json = JSON.parse(response.getContentText());
-    } catch (e) {
-      console.log('Sheets: ' + 'Exception in bugReport():', e);
-      dbLog('', arguments.callee.name, e.name, e.message);
-      return {};
-    }
-
-    // Add PMA support as viewer of Spreadsheet
-
-    SpreadsheetApp.getActiveSpreadsheet().addViewers([bugEmail]);
-
-    return json;
-  }
-
-  getDocumentUrl() {
-    return SpreadsheetApp.getActiveSpreadsheet().getUrl();
-  }
-
-  getUserEmail() {
-    return Session.getActiveUser().getEmail();
-  }
-
-  getSpreadsheetTimeZone(): Promise<string> {
-    const spreadsheet = getSpreadsheet('');
-    //console.log('Sheets: getSpreadsheetTimeZone', spreadsheet.getSpreadsheetTimeZone());
-    return spreadsheet.getSpreadsheetTimeZone();
-  }
-
-  getAccessToken() {
-    return this.getOAuthService().getAccessToken();
-  }
-
-  async getSheetsIntegration(organizationId: string) {
-    const endpoint = 'http-organizations/' + organizationId + '/integration/sheets';
-    const url = this.backend + endpoint;
-    const tokenAuth = this.getOAuthService().getAccessToken();
-
-    let json = 'No integration';
-
-    try {
-      const response = UrlFetchApp.fetch(url, {
-        method: 'get',
-        headers: {Authorization: 'Bearer ' + tokenAuth},
-        muteHttpExceptions: true,
-      });
-
-      const responseCode = response.status;
-      if (responseCode == 400) {
         return json;
-      }
-
-      json = JSON.parse(response.getContentText());
-    } catch (e) {
-      console.log('Sheets: ' + 'Exception in getSheetsIntegration():', e);
-      dbLog(organizationId, arguments.callee.name, e.name, e.message);
     }
 
-    return json;
-  }
+    getDocumentUrl() {
+        return SpreadsheetApp.getActiveSpreadsheet().getUrl();
+    }
+
+    getUserEmail() {
+        return Session.getActiveUser().getEmail();
+    }
+
+    getSpreadsheetTimeZone(): Promise<string> {
+        const spreadsheet = getSpreadsheet('');
+        //console.log('Sheets: getSpreadsheetTimeZone', spreadsheet.getSpreadsheetTimeZone());
+        return spreadsheet.getSpreadsheetTimeZone();
+    }
+
+    getAccessToken() {
+        return this.getOAuthService().getAccessToken();
+    }
+
+    async getSheetsIntegration(organizationId: string) {
+        const endpoint = 'http-organizations/' + organizationId + '/integration/sheets';
+        const url = this.backend + endpoint;
+        const tokenAuth = this.getOAuthService().getAccessToken();
+
+        let json = 'No integration';
+
+        try {
+            const response = UrlFetchApp.fetch(url, {
+                method: 'get',
+                headers: { Authorization: 'Bearer ' + tokenAuth },
+                muteHttpExceptions: true
+            });
+
+            const responseCode = response.status;
+            if (responseCode == 400) {
+                return json;
+            }
+
+            json = JSON.parse(response.getContentText());
+        } catch (e) {
+            console.log('Sheets: ' + 'Exception in getSheetsIntegration():', e);
+            dbLog(organizationId, arguments.callee.name, e.name, e.message);
+        }
+
+        return json;
+    }
 }
+
 
 const api = new API();
 
 // Auth
 function authCallback(request: object) {
-  return api.authCallback(request);
+    return api.authCallback(request);
 }
 
 function get3PAuthorizationUrls() {
-  return api.get3PAuthorizationUrls();
+    return api.get3PAuthorizationUrls();
 }
 
 // Utility function to list all available connectors
 function getConnectors(tokenOverride: string) {
-  return api.makeRequest('http-connectors', tokenOverride, 'get');
+    return api.makeRequest('http-connectors', tokenOverride, 'get');
 }
 
 // Utility function to list all user's organizations
 function getOrganizations(tokenOverride: string) {
-  return api.makeRequest('http-organizations', tokenOverride, 'get');
+    return api.makeRequest('http-organizations', tokenOverride, 'get');
 }
 
 // Utility function to list all user's organization accounts
 function getOrganizationAccounts(organizationId: string, connector: string, tokenOverride: string) {
-  return api.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, tokenOverride, 'get');
+    return api.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, tokenOverride, 'get');
 }
 
 // Utility function to get config for a connector
-function getConfig(
-  connector: string,
-  connectorApiType: string,
-  organizationId: string,
-  accountId: string,
-  tokenOverride: string
-) {
-  let url = 'connectors-' + connectorApiType.replace('_', '-') + '-config';
-  url += '?organizationId=' + organizationId;
-  url += '&accountId=' + encodeURIComponent(accountId);
+function getConfig(connector: string, connectorApiType: string, organizationId: string, accountId: string, tokenOverride: string) {
+    let url = 'connectors-' + connectorApiType.replace('_', '-') + '-config';
+    url += '?organizationId=' + organizationId;
+    url += '&accountId=' + encodeURIComponent(accountId);
 
-  return api.makeRequest(url, tokenOverride, 'get');
+    return api.makeRequest(url, tokenOverride, 'get')
 }
 
 // Utility function to get schema for a connector given a config
-function getSchema(
-  connector: string,
-  connectorApiType: string,
-  organizationId: string,
-  accountId: string,
-  config: any,
-  tokenOverride: string
-) {
-  let url = 'connectors-' + connectorApiType.replace('_', '-') + '-schema';
-  url += '?organizationId=' + organizationId;
-  url += '&accountId=' + encodeURIComponent(accountId);
-  url += '&lang=' + SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale();
+function getSchema(connector: string, connectorApiType: string, organizationId: string, accountId: string, config: any, tokenOverride: string) {
+    let url = 'connectors-' + connectorApiType.replace('_', '-') + '-schema';
+    url += '?organizationId=' + organizationId;
+    url += '&accountId=' + encodeURIComponent(accountId);
+    url += '&lang=' + SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale();
 
-  const configPost = {config: config};
-  return api.makeRequest(url, tokenOverride, 'post', configPost);
+    const configPost = { config: config };
+    return api.makeRequest(url, tokenOverride, 'post', configPost);
 }
 
 // Utility function to get report data
 function getData(
-  connector: string,
-  connectorApiType: string,
-  organizationId: string,
-  accountId: string,
-  config: any,
-  fields: string[],
-  filters: ReportFilter,
-  dateRange: DateRange,
-  options: ReportOptions,
-  tokenOverride: string
-) {
-  return api.getData(
-    connector,
-    connectorApiType,
-    organizationId,
-    accountId,
-    config,
-    fields,
-    filters,
-    dateRange,
-    options,
-    tokenOverride
-  );
+    connector: string, connectorApiType: string, organizationId: string, accountId: string,
+    config: any, fields: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions, tokenOverride: string) {
+
+    return api.getData(connector, connectorApiType, organizationId, accountId, config, fields, filters, dateRange, options, tokenOverride);
 }
 
 function addReportData(
-  reportId: string,
-  sheetName: string,
-  cellName: string,
-  isAddHeader: boolean,
-  connector: string,
-  connectorApiType: string,
-  organizationId: string,
-  accountId: string,
-  config: any,
-  fields: string[],
-  fieldNames: string[],
-  filters: ReportFilter,
-  dateRange: DateRange,
-  options: ReportOptions,
-  tokenOverride: string,
-  spreadsheetId: string
-) {
-  return api.addReportData(
-    reportId,
-    sheetName,
-    cellName,
-    isAddHeader,
-    connector,
-    connectorApiType,
-    organizationId,
-    accountId,
-    config,
-    fields,
-    fieldNames,
-    filters,
-    dateRange,
-    options,
-    tokenOverride,
-    spreadsheetId
-  );
+    reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
+    connector: string, connectorApiType: string, organizationId: string, accountId: string,
+    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
+    tokenOverride: string, spreadsheetId: string) {
+
+    return api.addReportData(
+        reportId, sheetName, cellName, isAddHeader,
+        connector, connectorApiType, organizationId, accountId,
+        config, fields, fieldNames, filters, dateRange, options,
+        tokenOverride, spreadsheetId);
 }
 
 // Bug report
 
 function bugReport(endpoint: string, token: string, ticketData: any) {
-  return api.bugReport(endpoint, token, ticketData);
+    return api.bugReport(endpoint, token, ticketData);
 }
 
 // Spreadsheet usage for scheduled refresh
 
 function updateSpreadsheetUsage(organizationId: string) {
-  return api.updateSpreadsheetUsage(organizationId);
+    return api.updateSpreadsheetUsage(organizationId);
 }
 
 // Helpers
 
 function getDocumentUrl() {
-  return api.getDocumentUrl();
+    return api.getDocumentUrl();
 }
 
 function getUserEmail() {
-  return api.getUserEmail();
+    return api.getUserEmail();
 }
 
 function getSpreadsheetTimeZone() {
-  return api.getSpreadsheetTimeZone();
+    return api.getSpreadsheetTimeZone();
 }
 
 function getAccessToken() {
-  return api.getAccessToken();
+    return api.getAccessToken();
 }
 
 function isAdminUser() {
-  return api.isAdminUser();
+    return api.isAdminUser();
 }
 
 function getAppsScriptVersion() {
-  return '163'; // PRODUCTION: Change to the next deployed version of apps script
+    return '164'; // PRODUCTION: Change to the next deployed version of apps script
 }

@@ -11,7 +11,7 @@ import {MatDialog} from '@angular/material/dialog';
 @Component({
   selector: 'app-dates',
   templateUrl: './dates.component.html',
-  styleUrls: ['./dates.component.scss'],
+  styleUrls: ['./dates.component.scss']
 })
 export class DatesComponent {
   @Select(state => state.template) template$: Observable<any>;
@@ -82,7 +82,7 @@ export class DatesComponent {
             this.xPeriodsAgoName = 'months';
           } else if (rangeName.indexOf('years') > -1) {
             this.xPeriodsAgoName = 'years';
-          }
+          } 
         }
 
         this.predefinedRangeName = rangeName;
@@ -127,26 +127,16 @@ export class DatesComponent {
       this.setLastXPeriods('days');
       this.lastXPeriodsName = 'days';
       this.islastXPeriods = true;
-    } else if (
-      this.predefinedRange.title === 'Last X weeks (Sun-Sat)' ||
-      this.predefinedRange.title === 'Last X weeks (Mon-Sun)' ||
-      this.predefinedRange.title === 'Last X weeks, excluding current (Sun-Sat)' ||
-      this.predefinedRange.title === 'Last X weeks, excluding current (Mon-Sun)'
-    ) {
+    } else if (this.predefinedRange.title === 'Last X weeks (Sun-Sat)' || this.predefinedRange.title === 'Last X weeks (Mon-Sun)' ||
+    this.predefinedRange.title === 'Last X weeks, excluding current (Sun-Sat)' || this.predefinedRange.title === 'Last X weeks, excluding current (Mon-Sun)') {
       this.setLastXPeriods('weeks');
       this.lastXPeriodsName = 'weeks';
       this.islastXPeriods = true;
-    } else if (
-      this.predefinedRange.title === 'X weeks ago (Sun-Sat)' ||
-      this.predefinedRange.title === 'X weeks ago (Mon-Sun)'
-    ) {
+    } else if (this.predefinedRange.title === 'X weeks ago (Sun-Sat)' || this.predefinedRange.title === 'X weeks ago (Mon-Sun)') {
       this.setXPeriodsAgo('weeks');
       this.xPeriodsAgoName = 'weeks';
       this.isXPeriodsAgo = true;
-    } else if (
-      this.predefinedRange.title === 'Last X months' ||
-      this.predefinedRange.title === 'Last X months, excluding current'
-    ) {
+    } else if (this.predefinedRange.title === 'Last X months' || this.predefinedRange.title === 'Last X months, excluding current') {
       this.setLastXPeriods('months');
       this.lastXPeriodsName = 'months';
       this.islastXPeriods = true;
@@ -179,13 +169,11 @@ export class DatesComponent {
       this.endDate.setDate(this.endDate.getDate() - 1);
 
       // Also adjust start date unless the start date should be fixed
-      if (
-        this.predefinedRange.title !== 'Custom start to date' &&
-        this.predefinedRange.title !== 'This month to date' &&
-        this.predefinedRange.title !== 'This year to date' &&
-        this.predefinedRange.title !== 'Last 13 months' &&
-        this.predefinedRangeName.indexOf('Last X months') === -1
-      ) {
+      if (this.predefinedRange.title !== 'Custom start to date' &&
+          this.predefinedRange.title !== 'This month to date' &&
+          this.predefinedRange.title !== 'This year to date' &&
+          this.predefinedRange.title !== 'Last 13 months' &&
+          this.predefinedRangeName.indexOf('Last X months') === -1) {
         this.startDate.setDate(this.startDate.getDate() - 1);
       }
     }
@@ -195,15 +183,13 @@ export class DatesComponent {
     // Set whether to show option 'Include Today'
     this.isIncludeTodayVisible = true;
 
-    if (
-      ['Custom', 'Today', 'Last month', 'This month to date'].indexOf(predefinedRange.title) !== -1 ||
-      predefinedRange.title.toLowerCase().indexOf('yesterday') !== -1 ||
-      predefinedRange.title.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
-      predefinedRange.title.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
-      predefinedRange.title.toLowerCase().indexOf('last x weeks') !== -1 || // Weeks is complicated
-      predefinedRange.title.toLowerCase().indexOf('ago') !== -1 ||
-      predefinedRange.title.toLowerCase().indexOf('excluding') !== -1
-    ) {
+    if (['Custom', 'Today', 'Last month', 'This month to date'].indexOf(predefinedRange.title) !== -1 ||
+        predefinedRange.title.toLowerCase().indexOf('yesterday') !== -1 ||
+        predefinedRange.title.toLowerCase().indexOf('this week') !== -1 || // Weeks is complicated
+        predefinedRange.title.toLowerCase().indexOf('last week') !== -1 || // Weeks is complicated
+        predefinedRange.title.toLowerCase().indexOf('last x weeks') !== -1 || // Weeks is complicated
+        predefinedRange.title.toLowerCase().indexOf('ago') !== -1 ||
+        predefinedRange.title.toLowerCase().indexOf('excluding') !== -1) {
       this.isIncludeTodayVisible = false;
     }
   }
@@ -268,7 +254,7 @@ export class DatesComponent {
       case 'months':
         range = this.datesService.getXMonthsAgo(periods);
         break;
-
+      
       case 'years':
         const isYesterday = this.predefinedRangeName.indexOf('yesterday') > -1;
         range = this.datesService.getXYearsAgo(periods, isYesterday);

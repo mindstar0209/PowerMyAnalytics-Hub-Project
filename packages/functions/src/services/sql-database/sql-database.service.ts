@@ -1,4 +1,4 @@
-import {createPool as mysqlCreatePool, MysqlError, Pool, QueryOptions} from 'mysql';
+import {createPool as mysqlCreatePool, QueryError, Pool, QueryOptions} from 'mysql2';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -9,6 +9,7 @@ import {LogsService} from '../logs/logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {NotificationsService} from '../notifications/notifications.service';
+//import { Query } from 'express-serve-static-core';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
@@ -32,10 +33,11 @@ export class SQLDatabaseService {
       connectTimeout: 60000,
       ...this.config,
       charset: 'utf8mb4_unicode_ci',
-      multipleStatements: true,
+      multipleStatements: true
     });
 
     this.manageOpenConnections();
+
 
     this.database = config.database;
   }
@@ -68,8 +70,8 @@ export class SQLDatabaseService {
       return SQLDatabaseService.organizationsService.update(organizationId, {
         'sqlDatabase.status': {
           isValid: isConnected,
-          lastCheck: now,
-        },
+          lastCheck: now
+        }
       });
     };
 
@@ -78,16 +80,13 @@ export class SQLDatabaseService {
       delete config.status;
     }
 
-    const db = new SQLDatabaseService(
-      {
-        ...config,
-        password: decrypt(config.password),
-        connectionLimit: 1,
-      },
-      destructor
-    );
+    const db = new SQLDatabaseService({
+      ...config,
+      password: decrypt(config.password),
+      connectionLimit: 1
+    }, destructor);
 
-    let flagsQuery = "SET sql_mode = 'STRICT_TRANS_TABLES';";
+    let flagsQuery = 'SET sql_mode = \'STRICT_TRANS_TABLES\';';
 
     const maxPacketRows = await db.query('SHOW GLOBAL VARIABLES LIKE "max_allowed_packet"');
     const maxPacket = maxPacketRows.length > 0 ? Number(maxPacketRows[0].Value) : 0;
@@ -121,12 +120,11 @@ export class SQLDatabaseService {
         }
 
         return mainWhere;
-      })
-      .join(' AND ');
+      }).join(' AND ');
   }
 
   static buildWhereFromKeys(keys: any[], table?: string) {
-    return '(' + Array.from(new Set(keys.map(k => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
+    return '(' + Array.from(new Set(keys.map((k) => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
   }
 
   query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}): Promise<any[]> {
@@ -138,7 +136,7 @@ export class SQLDatabaseService {
       if (log) {
         console.info('SQL Executing', rawSql.slice(0, 1000));
       }
-      this.db.query({...options, sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+      this.db.query({...options, sql: rawSql, values}, function (err: QueryError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
@@ -179,21 +177,17 @@ export class SQLDatabaseService {
     const allKeys = this.getAllKeys(list);
 
     const keys = '`' + allKeys.join('`, `') + '`';
-    const values = list.map(o => allKeys.map(k => (k in o ? o[k] : null)));
+    const values = list.map(o => allKeys.map(k => k in o ? o[k] : null));
 
-    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, {
-      timeout: 540000,
-      ...options,
-    });
+    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values], true, {timeout: 540000, ...options});
   }
 
   update(table: string, obj: Dictionary, where: Dictionary, options: Partial<QueryOptions> = {}) {
     const whereStr = SQLDatabaseService.buildWhere(where);
 
+
     const values = Object.values(obj);
-    const set = Object.keys(obj)
-      .map(k => '`' + k + '` = ?')
-      .join(', ');
+    const set = Object.keys(obj).map(k => '`' + k + '` = ?').join(', ');
 
     return this.query('UPDATE `' + table + '` SET ' + set + ' WHERE ' + whereStr, values, true, options);
   }
@@ -212,9 +206,7 @@ export class SQLDatabaseService {
   }
 
   async getTableColumns(table: string) {
-    return this.query(
-      `SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${this.database}'`
-    );
+    return this.query(`SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${this.database}'`);
   }
 
   async createTable(table: string, sampleData: Dictionary[]) {
@@ -232,16 +224,17 @@ export class SQLDatabaseService {
     const coverage = (await this.query(query))[0];
     return {
       start: new Date(coverage.start),
-      end: new Date(coverage.end),
+      end: new Date(coverage.end)
     };
   }
 
   async formatDataByTable(table: string, data: Dictionary[]): Promise<void> {
+
     const tableSchema = await this.getTableSchema(table, data);
     console.log('Get table schema done');
 
     const modifications: Dictionary = {};
-    data.forEach(datum => {
+    data.forEach((datum) => {
       Object.keys(datum).forEach(c => {
         const value = datum[c];
 
@@ -252,7 +245,7 @@ export class SQLDatabaseService {
         } else if (value === undefined || value === null || value === '') {
           delete datum[c];
         } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof value === 'string') {
-          const noComma = value.replace(/,/g, '').trim();
+          const noComma = value.replace(/,/g,'').trim();
           datum[c] = Number(noComma);
           let noTrailingZeros = noComma;
           if (noTrailingZeros.includes('.')) {
@@ -269,11 +262,7 @@ export class SQLDatabaseService {
 
           if (String(datum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
             if (!noTrailingZeros.match(SCIENTIFIC_NUMBER)) {
-              console.error(
-                `You should consider changing '${table} - ${c}' to be a text field. Parsing as a number does not retain its value - '${noTrailingZeros}' is not equal to '${String(
-                  datum[c]
-                )}'`
-              );
+              console.error(`You should consider changing '${table} - ${c}' to be a text field. Parsing as a number does not retain its value - '${noTrailingZeros}' is not equal to '${String(datum[c])}'`);
             }
           }
         } else if (type === 'DATETIME' || type === 'DATE') {
@@ -302,50 +291,40 @@ export class SQLDatabaseService {
     console.log('Done formatting data');
 
     // Modify changed columns
-    await Promise.all(
-      Object.keys(modifications).map(c => {
-        const query = SQLGenerator.modifyColumn(table, c, modifications[c]);
-        console.log('Modifying column', query);
-        return this.query(query);
-      })
-    );
+    await Promise.all(Object.keys(modifications).map(c => {
+      const query = SQLGenerator.modifyColumn(table, c, modifications[c]);
+      console.log('Modifying column', query);
+      return this.query(query);
+    }));
   }
 
   async getTableSchema(table: string, sampleData: Dictionary[]): Promise<Dictionary<string>> {
     let columns = await this.getTableColumns(table);
-    if (columns.length === 0) {
-      // If no such table exists, create it
+    if (columns.length === 0) { // If no such table exists, create it
       await this.createTable(table, sampleData);
       columns = await this.getTableColumns(table);
     }
 
-    const s: {[key: string]: string} = {};
-    columns.forEach(c => (s[c.COLUMN_NAME.toLowerCase()] = SQLGenerator.sqlTypeToJavascriptType(c.DATA_TYPE)));
+    const s: { [key: string]: string } = {};
+    columns.forEach(c => s[c.COLUMN_NAME.toLowerCase()] = SQLGenerator.sqlTypeToJavascriptType(c.DATA_TYPE));
 
     let newColumns = false;
 
     const allKeys = this.getAllKeys(sampleData);
 
-    await Promise.all(
-      allKeys.map(async key => {
-        if (!(key.toLowerCase() in s)) {
-          console.warn('Table', table, 'Does not include', key, 'but data does');
-          newColumns = true;
-          try {
-            await this.addColumn(
-              table,
-              key,
-              sampleData.map(r => r[key])
-            );
-          } catch (e) {
-            if (e.code !== 'ER_DUP_FIELDNAME') {
-              // Another task already added this field
-              throw e;
-            }
+    await Promise.all(allKeys.map(async key => {
+      if (!(key.toLowerCase() in s)) {
+        console.warn('Table', table, 'Does not include', key, 'but data does');
+        newColumns = true;
+        try {
+          await this.addColumn(table, key, sampleData.map(r => r[key]));
+        } catch (e) {
+          if (e.code !== 'ER_DUP_FIELDNAME') { // Another task already added this field
+            throw e;
           }
         }
-      })
-    );
+      }
+    }));
 
     if (newColumns) {
       return this.getTableSchema(table, sampleData);

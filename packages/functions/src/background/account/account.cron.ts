@@ -39,23 +39,17 @@ export async function accountUsageCron() {
 
   // Update all accounts
   for (const chunk of chunkArray(Object.entries(accountUsage), 100)) {
-    await Promise.all(
-      chunk.map(([accountId, usage]) => {
-        return accountsService.update(accountId, {
-          organizations: accountOrganizations[accountId],
-          usage,
-        });
-      })
-    );
+    await Promise.all(chunk.map(([accountId, usage]) => {
+      return accountsService.update(accountId, {
+        organizations: accountOrganizations[accountId],
+        usage
+      });
+    }));
   }
 }
 
-export const cronUpdateAccountUsage = functions
-  .runWith({
-    timeoutSeconds: 120,
-    memory: '4GB',
-    maxInstances: 1,
-  })
-  .pubsub.schedule('0 23 * * *')
-  .timeZone('Europe/London')
-  .onRun(() => accountUsageCron());
+export const cronUpdateAccountUsage = functions.runWith({
+  timeoutSeconds: 120,
+  memory: '4GB',
+  maxInstances: 1
+}).pubsub.schedule('0 23 * * *').timeZone('Europe/London').onRun(() => accountUsageCron());

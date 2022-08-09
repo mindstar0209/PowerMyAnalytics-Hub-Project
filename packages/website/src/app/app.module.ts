@@ -35,7 +35,7 @@ import {MatListModule} from '@angular/material/list';
     NotificationsComponent,
     BannerComponent,
     LogsDialogComponent,
-    NavSideComponent,
+    NavSideComponent
   ],
   imports: [
     AppRoutingModule,
@@ -53,9 +53,12 @@ import {MatListModule} from '@angular/material/list';
     ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
     ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
     MatSidenavModule,
-    MatListModule,
+    MatListModule
   ],
-  exports: [AuthNavItemsComponent],
-  bootstrap: [AppComponent],
+  exports: [
+    AuthNavItemsComponent
+  ],
+  bootstrap: [AppComponent]
 })
-export class AppModule {}
+export class AppModule {
+}

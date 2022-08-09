@@ -3,6 +3,7 @@ import * as functions from 'firebase-functions';
 import {sql} from '../../services';
 
 export async function cleanupYouTubeData() {
+
   const connector = new GoogleYouTubeConnector();
 
   for (const report of connector.reportTypes) {

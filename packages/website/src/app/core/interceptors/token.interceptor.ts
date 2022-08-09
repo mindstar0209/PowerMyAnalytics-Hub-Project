@@ -6,18 +6,21 @@ import {switchMap, tap} from 'rxjs/operators';
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
-  constructor(private afAuth: AngularFireAuth) {}
+
+  constructor(private afAuth: AngularFireAuth) {
+  }
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return this.afAuth.idToken.pipe(
       tap(token => {
         request = request.clone({
           setHeaders: {
-            Authorization: `Bearer ${token}`,
-          },
+            Authorization: `Bearer ${token}`
+          }
         });
       }),
       switchMap(() => next.handle(request))
     );
   }
+
 }

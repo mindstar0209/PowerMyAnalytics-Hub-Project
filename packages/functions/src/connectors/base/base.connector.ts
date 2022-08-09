@@ -18,25 +18,10 @@ import {dayOffset, dayTime, hourTime, toShortISO} from '../../../../shared/utils
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {
-  AuthorizationError,
-  BadRequestError,
-  CodedError,
-  InvalidConfigRequestError,
-  ServerError,
-  TryAgainSoonError,
-  TryAgainSoonResetAuxiliaryError,
-  UnrecoverableError,
-} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportFilters, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {
-  AsyncComplexResponse,
-  ComplexDataResponse,
-  DataResponse,
-  DateSplitComplexResponse,
-  PaginationComplexResponse,
-} from './data-response/data-response';
+import {AsyncComplexResponse, ComplexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import {v4 as uuid} from 'uuid';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../firebase';
@@ -94,17 +79,9 @@ export interface DataStudioConfig {
   templateId?: string;
 }
 
-export type DatesConfig<T extends string = string> = TypedDictionary<
-  T,
-  {displayName: string; options: ConfigItem['options']}
->;
+export type DatesConfig<T extends string = string> = TypedDictionary<T, { displayName: string, options: ConfigItem['options'] }>;
 
-export abstract class DataConnector<
-  T extends ProviderAccountDocument = ProviderAccountDocument,
-  R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>,
-  S extends ReportDataConfig = ReportDataConfig
-> implements TaskManager
-{
+export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
   readonly wwwConnectorId: string = this.type; // Id for link to www website
@@ -154,7 +131,8 @@ export abstract class DataConnector<
 
   private tasker!: Tasker;
 
-  protected constructor(public type: string, public provider: R) {}
+  protected constructor(public type: string, public provider: R) {
+  }
 
   attachTasker(tasker: Tasker) {
     this.tasker = tasker;
@@ -183,13 +161,7 @@ export abstract class DataConnector<
   }
 
   // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
-  async asyncReportData(
-    account: T,
-    dateRange: DateRange,
-    config: S,
-    reportInfo: any,
-    reportStatus: any
-  ): Promise<DataResponse> {
+  async asyncReportData(account: T, dateRange: DateRange, config: S, reportInfo: any, reportStatus: any): Promise<DataResponse> {
     return this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
   }
 
@@ -225,9 +197,9 @@ export abstract class DataConnector<
 
   // Synchronize the process of asynchronous report by creating the report, polling its status, and finally downloading it
   async syncData(account: T, dateRange: DateRange, config: S, asyncData?: any): Promise<any[]> {
-    const report: DataResponse = asyncData
-      ? await this.syncAsyncReportData(account, dateRange, config, asyncData)
-      : await this.reportData(account, dateRange, config);
+    const report: DataResponse = asyncData ?
+      await this.syncAsyncReportData(account, dateRange, config, asyncData) :
+      await this.reportData(account, dateRange, config);
 
     // For debugging help
     if (Array.isArray(report)) {
@@ -240,20 +212,18 @@ export abstract class DataConnector<
       return data;
     }
 
-    const extraData: any[][] = await Promise.all(
-      report.extras.map(async extra => {
-        if (extra instanceof AsyncComplexResponse) {
-          return this.syncData(account, dateRange, config, extra.data);
-        } else if (extra instanceof PaginationComplexResponse) {
-          return this.syncData(account, dateRange, {...config, page: extra.page}, asyncData);
-        } else if (extra instanceof DateSplitComplexResponse) {
-          const newAsyncData = extra.resetAsync ? undefined : asyncData;
-          return this.syncData(account, {...dateRange, start: extra.start, end: extra.end}, config, newAsyncData);
-        } else {
-          throw new ServerError('Unhandled async response type');
-        }
-      })
-    );
+    const extraData: any[][] = await Promise.all(report.extras.map(async extra => {
+      if (extra instanceof AsyncComplexResponse) {
+        return this.syncData(account, dateRange, config, extra.data);
+      } else if (extra instanceof PaginationComplexResponse) {
+        return this.syncData(account, dateRange, {...config, page: extra.page}, asyncData);
+      } else if (extra instanceof DateSplitComplexResponse) {
+        const newAsyncData = extra.resetAsync ? undefined : asyncData;
+        return this.syncData(account, {...dateRange, start: extra.start, end: extra.end}, config, newAsyncData);
+      } else {
+        throw new ServerError('Unhandled async response type');
+      }
+    }));
 
     return data.concat(...extraData);
   }
@@ -273,8 +243,7 @@ export abstract class DataConnector<
 
   // Get parameters for interface config for an account
   async accountConfig(account: T, isTasker = false): Promise<ConfigItem[]> {
-    if (isTasker) {
-      // check account keys
+    if (isTasker) { // check account keys
       await this.provider.account(account.token);
     }
 
@@ -288,41 +257,36 @@ export abstract class DataConnector<
     for (const item of config) {
       if (item.type === 'SELECT_SINGLE' || item.type === 'SELECT_MULTIPLE') {
         const options = item.options || [];
-        options.sort((a, b) => (a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1));
+        options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
       }
     }
 
     if (this.isCurrencySupported) {
-      config = config.concat([
-        {
-          type: 'SELECT_SINGLE',
-          name: 'currency',
-          displayName: 'Currency',
-          helpText:
-            'Select the currency symbol that you want to show in the report. If not found and Data Studio support it, please inform us. Be aware, this is not a conversion.',
-          options: Object.keys(currencies).map(key => ({
-            label: `${key || 'USD'} - ${currencies[key].name} (${currencies[key].symbol})`,
-            value: key,
-          })),
-          parameterControl: {allowOverride: false},
-          integrations: {
-            ga: false,
-          },
-        },
-      ]);
+      config = config.concat([{
+        type: 'SELECT_SINGLE',
+        name: 'currency',
+        displayName: 'Currency',
+        helpText: 'Select the currency symbol that you want to show in the report. If not found and Data Studio support it, please inform us. Be aware, this is not a conversion.',
+        options: Object.keys(currencies).map(key => ({
+          label: `${key || 'USD'} - ${currencies[key].name} (${currencies[key].symbol})`,
+          value: key
+        })),
+        parameterControl: {allowOverride: false},
+        integrations: {
+          ga: false
+        }
+      }]);
     }
 
     // Add dates config
-    config = config.concat(
-      Object.entries<any>(this.datesConfig).map(([key, {displayName, options}]) => ({
-        type: 'SELECT_SINGLE',
-        name: 'date_' + key,
-        displayName: displayName,
-        helpText: displayName,
-        integrations: {ga: false},
-        options: options.map(({label, value}: any) => ({label, value: value === this.dateColumn ? '' : value})),
-      }))
-    );
+    config = config.concat(Object.entries<any>(this.datesConfig).map(([key, {displayName, options}]) => ({
+      type: 'SELECT_SINGLE',
+      name: 'date_' + key,
+      displayName: displayName,
+      helpText: displayName,
+      integrations: {ga: false},
+      options: options.map(({label, value}: any) => ({label, value: value === this.dateColumn ? '' : value}))
+    })));
 
     for (const item of config) {
       if (item.type !== 'INFO_LIST' && item.type !== 'INFO' && !item.parameterControl) {
@@ -354,7 +318,7 @@ export abstract class DataConnector<
     const possibleConfigKeys = [this.configMainKey, this.configSecondaryKey].filter(Boolean) as string[];
     for (const cmk of possibleConfigKeys) {
       if (!(cmk in config)) {
-        throw new InvalidConfigRequestError("Missing '" + cmk + "'");
+        throw new InvalidConfigRequestError('Missing \'' + cmk + '\'');
       }
       config[cmk] = new Set(config[cmk].toString().split(','));
     }
@@ -403,17 +367,14 @@ export abstract class DataConnector<
 
     let semanticType: string;
     let semanticGroup = 'CURRENCY';
-    if (strCurrencies.length === 0) {
-      // default currency USD
+    if (strCurrencies.length === 0) { // default currency USD
       semanticType = 'CURRENCY_USD';
     } else {
       const currencySet = [...new Set(strCurrencies)];
-      if (currencySet.length !== 1) {
-        // if multi currencies in the selected accounts - don't show a currency symbol
+      if (currencySet.length !== 1) { // if multi currencies in the selected accounts - don't show a currency symbol
         semanticGroup = 'NUMERIC';
         semanticType = 'NUMBER';
-      } else {
-        // if only one currency in the selected accounts - use it as the currency symbol
+      } else { // if only one currency in the selected accounts - use it as the currency symbol
         const currency: string = currencySet[0] as string;
         semanticType = currency in currencies ? `CURRENCY_${currency}` : 'CURRENCY_USD'; // not all currencies supported by DS
       }
@@ -428,11 +389,7 @@ export abstract class DataConnector<
   }
 
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
-    const lang = req
-      ? req.query.lang
-        ? (req.query.lang as string).split('-')[0].split(' ')[0]
-        : DEFAULT_LANG
-      : DEFAULT_LANG;
+    const lang = req ? (req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
     const isAdmin = (req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false) || forceAdmin;
 
     const schema: SchemaItem[] = await this.schemaMaker.getCached(lang, !isAdmin);
@@ -490,7 +447,7 @@ export abstract class DataConnector<
 
     const options = 'options' in req.query ? JSON.parse(req.query.options as string) : {};
     const filters = this.getReqFilters(req);
-    const source = 'source' in req.query ? (req.query.source as any) : null;
+    const source = 'source' in req.query ? req.query.source as any : null;
 
     return {
       source,
@@ -500,17 +457,12 @@ export abstract class DataConnector<
       filters,
       options: {
         ...options,
-        aggregate: 'aggregate' in req.query,
-      },
+        aggregate: 'aggregate' in req.query
+      }
     };
   }
 
-  getReportTask(
-    req: express.Request,
-    report: DataConnectorReport,
-    accountId: string,
-    organizationId: string
-  ): InitialTask {
+  getReportTask(req: express.Request, report: DataConnectorReport, accountId: string, organizationId: string): InitialTask {
     report.params.dateRange.exclusive = false;
     return {
       refId: accountId,
@@ -520,7 +472,7 @@ export abstract class DataConnector<
       subType: 'report',
       query: {organizationId, query: JSON.stringify(req.query), body: JSON.stringify(req.body)},
       dates: report.params.dateRange,
-      tracker: this.type + '/report/' + uuid(),
+      tracker: this.type + '/report/' + uuid()
     };
   }
 
@@ -540,10 +492,7 @@ export abstract class DataConnector<
     const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
 
     if (req.userSnapshot && !req.query.source) {
-      throw new BadRequestError(
-        'API requests are no longer supported using a user access token. Please create an organization access token here. | ' +
-          urlTokenGeneration
-      );
+      throw new BadRequestError('API requests are no longer supported using a user access token. Please create an organization access token here. | ' + urlTokenGeneration);
     }
 
     // If a report was initiated, get it from the storage if done
@@ -698,7 +647,7 @@ export abstract class DataConnector<
 
     const reportParams = this.reportRequestParams({
       query: JSON.parse(task.query.query),
-      body: JSON.parse(task.query.body),
+      body: JSON.parse(task.query.body)
     } as any);
     const report = new DataConnectorReport(this, reportParams, organizationSnapshot);
     await report.init(accountSnapshot);
@@ -706,6 +655,7 @@ export abstract class DataConnector<
     const response = (await report.get()) as ReportResponse;
     return new DataResponse([response]);
   }
+
 
   async runSync(task: Task, waitTime = 0): Promise<void> {
     try {
@@ -732,7 +682,7 @@ export abstract class DataConnector<
     } else {
       return {
         start: new Date(0),
-        end: new Date(Date.now() + dayTime),
+        end: new Date(Date.now() + dayTime)
       };
     }
   }
@@ -743,7 +693,7 @@ export abstract class DataConnector<
   async run(task: Task): Promise<Task[]> {
     const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError("Reference for task doesn't exist");
+      throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
 
     let account: T;
@@ -782,23 +732,22 @@ export abstract class DataConnector<
         console.log('Saving data to file');
 
         const subType = task.subType as S['type'];
-        const subTypes =
-          isIterableData && subType in this.childTables ? (this.childTables[subType] as S['type'][]) : [type];
+        const subTypes = isIterableData && subType in this.childTables ? this.childTables[subType] as S['type'][] : [type];
 
         for (const subType of subTypes) {
-          const chunkBasePath = subType === '' ? task.tracker : task.tracker + '/' + subType;
+          const chunkBasePath = subType === '' ? task.tracker : (task.tracker + '/' + subType);
           let chunk = isIterableData && subType !== '' ? fullChunk.map(d => d[subType]) : fullChunk;
           chunk = chunk.filter(Boolean); // remove empty child table rows
 
           if (this.tasksIncludeQuery) {
             chunk.forEach(d => Object.assign(d, task.query));
           }
-          chunk.forEach(d => (d.dataFreshness = now)); // Add freshness date
+          chunk.forEach(d => d.dataFreshness = now); // Add freshness date
 
           const chunkDateRange: DateRange = this.calcChunkDateRange(task.subType, chunk);
           const metadata: Dictionary<string> = {
             start: chunkDateRange.start.toISOString(),
-            end: chunkDateRange.end.toISOString(),
+            end: chunkDateRange.end.toISOString()
           };
 
           if (chunk.length > 0) {
@@ -812,12 +761,13 @@ export abstract class DataConnector<
           }
         }
       }
+
     }
 
     return report.extras.map(e => this.mutateTask(task, e));
   }
 
-  calcChunkId(type: string, chunk: Dictionary[], strChunkPtr: {str: string}): string | null {
+  calcChunkId(type: string, chunk: Dictionary[], strChunkPtr: { str: string }): string | null {
     // Lifetime tasks have chunk ID by lifetime keys
     if (type in this.lifetimeReporting) {
       const keys = this.lifetimeReporting[type][1];
@@ -860,7 +810,7 @@ export abstract class DataConnector<
         priority: true,
         jobId: t.jobId, // Continue parent's job
         query: t,
-        tracker: t.tracker + '/db',
+        tracker: t.tracker + '/db'
       };
       if (orgId) {
         dbT.refId = orgId;
@@ -872,14 +822,10 @@ export abstract class DataConnector<
     // If child tables, make DB task per table
     if (task.subType in this.childTables) {
       const childTables = this.childTables[task.subType as S['type']] as S['type'][];
-      return flatArrayList(
-        dbs.map(db =>
-          childTables.map(c => {
-            const fakeTask = {...task, subType: c, tracker: task.tracker + '/' + c};
-            return dbTask(fakeTask, db);
-          })
-        )
-      );
+      return flatArrayList(dbs.map(db => childTables.map(c => {
+        const fakeTask = {...task, subType: c, tracker: task.tracker + '/' + c};
+        return dbTask(fakeTask, db);
+      })));
     }
 
     return dbs.map(db => dbTask(task, db));
@@ -889,14 +835,7 @@ export abstract class DataConnector<
     return data;
   }
 
-  async augmentReportData(
-    organizationSnapshot: FirebaseFirestore.DocumentSnapshot,
-    accountSnapshot: FirebaseFirestore.DocumentSnapshot,
-    dateRange: DateRange,
-    fields: Set<string>,
-    config: any,
-    mainData: Dictionary[]
-  ): Promise<Dictionary[]> {
+  async augmentReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
     return mainData;
   }
 
@@ -909,16 +848,13 @@ export abstract class DataConnector<
     const configs = [{[this.mainKey]: account.id}];
 
     const tasks: TypedDictionary<S['type'], any[]> = {};
-    this.reportTypes.forEach(t => (tasks[t] = configs));
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }
 
   // What reports exist for this connector
-  async reportQueries(
-    account: T,
-    dateRange?: DateRange
-  ): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
+  async reportQueries(account: T, dateRange?: DateRange): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
     if (dateRange) {
       return this.queries(account, dateRange);
     } else {
@@ -941,8 +877,7 @@ export abstract class DataConnector<
     }
 
     // If the date range doesn't matter, set it to today
-    if (this.dateRangeInvariant.has(subType)) {
-      // || subType in this.lifetimeReporting) {
+    if (this.dateRangeInvariant.has(subType)) { // || subType in this.lifetimeReporting) {
       dates.end = dates.start = new Date();
     }
 
@@ -959,7 +894,7 @@ export abstract class DataConnector<
       subType,
       query,
       dates,
-      tracker: this.type + '/' + subType + '/' + uuid(),
+      tracker: this.type + '/' + subType + '/' + uuid()
     };
   }
 
@@ -976,7 +911,7 @@ export abstract class DataConnector<
       priority,
       subType: 'config',
       query: {},
-      dates: {start: now, end: now, exclusive: false},
+      dates: {start: now, end: now, exclusive: false}
     };
   }
 
@@ -990,7 +925,7 @@ export abstract class DataConnector<
       priority,
       subType: 'coverage',
       query: {},
-      dates: {start: now, end: now, exclusive: false},
+      dates: {start: now, end: now, exclusive: false}
     };
   }
 
@@ -1031,10 +966,7 @@ export abstract class DataConnector<
     }
 
     const tasks: InitialTask[] = Object.entries(queries)
-      .map(([key, values]): [S['type'], Omit<S, keyof ReportDataConfig>[]] => [
-        key,
-        (values as any[]).filter(isQueryUsed),
-      ])
+      .map(([key, values]): [S['type'], Omit<S, keyof ReportDataConfig>[]] => [key, (values as any[]).filter(isQueryUsed)])
       .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
       .reduce((a, b) => a.concat(b), []);
 
@@ -1045,9 +977,8 @@ export abstract class DataConnector<
     // Split tasks by their maximum date sensitivity
     const splitTasks: InitialTask[] = [];
     tasks.forEach(task => {
-      splitDateRange(task.dates, this.dateRangeSensitive, task.subType).forEach(dates =>
-        splitTasks.push({...task, dates})
-      );
+      splitDateRange(task.dates, this.dateRangeSensitive, task.subType)
+        .forEach(dates => splitTasks.push({...task, dates}));
     });
 
     return splitTasks;
@@ -1056,15 +987,7 @@ export abstract class DataConnector<
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(
-    timeOffset: number | null,
-    organizations: Set<string>,
-    days?: number,
-    from?: string,
-    subType?: string,
-    refId?: string,
-    isUsage?: boolean
-  ): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     let accounts: T[] = [];
     if (refId) {
       const accountSnapshot = await accountsService.accountRef(refId).get();
@@ -1075,19 +998,16 @@ export abstract class DataConnector<
         }
       }
     } else {
-      accounts = (await accountsService.listByProvider(this.provider.type)) as T[];
+      accounts = await accountsService.listByProvider(this.provider.type) as T[];
       console.log('Got all accounts', currentTotalMemory(), accounts.length);
     }
 
     // Filter out accounts not belonging to any active organization
-    accounts = accounts.filter(
-      a =>
-        a.organizations &&
-        a.organizations.length > 0 &&
-        a.organizations.map(org => org.id).some(id => organizations.has(id))
-    );
+    accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
+      && a.organizations.map(org => org.id).some(id => organizations.has(id)));
 
-    accounts = accounts.filter(account => !account.token.invalid || this.provider.type === 'facebook'); // TODO remove specific rule
+    accounts = accounts.filter(account => !account.token.invalid
+      || this.provider.type === 'facebook'); // TODO remove specific rule
 
     const configOffset = 22 * 60;
     const coverageOffset = 16 * 60;
@@ -1123,9 +1043,7 @@ export abstract class DataConnector<
     const defaultDateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
 
     const allTasks: InitialTask[][] = reportAccounts.map(account => {
-      const dateRange = account.timezone
-        ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone)
-        : defaultDateRange;
+      const dateRange = account.timezone ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone) : defaultDateRange;
       return this.getAccountTasks(account, dateRange, isUsage);
     });
     const reportTasks = allTasks.reduce((a, b) => a.concat(b), []);
@@ -1154,9 +1072,9 @@ export abstract class DataConnector<
   exportSchema(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    app.use(optionalMiddleware(anyAuthMiddleware)); // Add authorization if exists
-    app.use(optionalMiddleware(organizationMiddleware)); // Add organization if exists
-    app.use(optionalMiddleware(accountMiddleware)); // Add account if exists
+    app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
+    app.use(optionalMiddleware(organizationMiddleware));  // Add organization if exists
+    app.use(optionalMiddleware(accountMiddleware));  // Add account if exists
     app.use(pageViewMiddleware(this.type, 'schema', 'Schema ' + this.title)); // Track Page View
     app.get('/', this.schemaRequest.bind(this));
     app.post('/', this.schemaRequest.bind(this));
@@ -1189,12 +1107,12 @@ export abstract class DataConnector<
     return functions.runWith(opts).https.onRequest(this.exportReportApp());
   }
 
-  exports(runTimeOpts: functions.RuntimeOptions): {[key: string]: any} {
+  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
     return {
       config: this.exportConfig(runTimeOpts),
       schema: this.exportSchema(runTimeOpts),
       report: this.exportReport(runTimeOpts),
-      template: this.templateTester.exports(runTimeOpts),
+      template: this.templateTester.exports(runTimeOpts)
     };
   }
 }

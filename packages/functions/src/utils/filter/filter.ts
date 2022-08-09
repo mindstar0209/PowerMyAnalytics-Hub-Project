@@ -4,18 +4,14 @@ export function applyFilters(data: any[], filters: any, isDimensions: boolean): 
   // Filter data on dimensions or metrics
   const filterPass = isDimensions ? 'dimensions' : 'metrics';
   const filterTypesMetric = ['NUMBER', 'CURRENCY', 'PERCENT'];
-  const conditions = filters.conditions.filter(
-    (c: any) =>
-      (isDimensions && filterTypesMetric.indexOf(c.type) === -1) ||
-      (!isDimensions && filterTypesMetric.indexOf(c.type) > -1)
-  );
+  const conditions = filters.conditions.filter((c: any) => (isDimensions && filterTypesMetric.indexOf(c.type) === -1) || (!isDimensions && filterTypesMetric.indexOf(c.type) > -1));
   if (conditions.length == 0) {
     return data;
   }
 
   // Prepare filter conditions
   for (const condition of conditions) {
-    if (typeof condition.value === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
+    if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
       condition.value = new Date(condition.value as string);
     }
   }
@@ -36,12 +32,12 @@ export function applyFilters(data: any[], filters: any, isDimensions: boolean): 
 
       // Convert date value from string
       let rowConditionValue = row[condition.field];
-      if (condition.value instanceof Date && typeof rowConditionValue === 'string') {
+      if (condition.value instanceof Date && typeof (rowConditionValue) === 'string') {
         rowConditionValue = new Date(rowConditionValue);
       }
 
       // Skip condition if the data types don't match (excluding array type)
-      if (typeof rowConditionValue !== typeof condition.value && !Array.isArray(condition.value)) {
+      if (typeof (rowConditionValue) !== typeof (condition.value) && !Array.isArray(condition.value)) {
         return false;
       }
 
@@ -62,11 +58,11 @@ export function applyFilters(data: any[], filters: any, isDimensions: boolean): 
           return (rowConditionValue as string).match(regex);
 
         case 'regexMatch':
-          regex = new RegExp(condition.value as string, 'i');
+          regex = new RegExp((condition.value as string), 'i');
           return (rowConditionValue as string).match(regex);
 
         case 'regexMatchSensitive':
-          regex = new RegExp(condition.value as string);
+          regex = new RegExp((condition.value as string));
           return (rowConditionValue as string).match(regex);
 
         case 'in':

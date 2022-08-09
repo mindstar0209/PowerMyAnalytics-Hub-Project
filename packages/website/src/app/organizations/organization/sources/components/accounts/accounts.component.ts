@@ -18,7 +18,7 @@ import {Router} from '@angular/router';
 @Component({
   selector: 'app-accounts',
   templateUrl: './accounts.component.html',
-  styleUrls: ['./accounts.component.scss'],
+  styleUrls: ['./accounts.component.scss']
 })
 export class AccountsComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
@@ -26,7 +26,7 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   displayedColumns: string[] = ['connector', 'lastUsed', 'empty', 'actions'];
   dataSource: MatTableDataSource<ConnectorUsage>;
 
-  @Output() selectUsageForAccount: EventEmitter<{accountId: string; usageSelected: any}> = new EventEmitter();
+  @Output() selectUsageForAccount: EventEmitter<{accountId: string, usageSelected: any}> = new EventEmitter();
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -34,13 +34,11 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   usageValue: ConnectorUsage[] = [];
   usageSelected: any[];
 
-  constructor(
-    private store: Store,
-    private snackBar: MatSnackBar,
-    private transloco: TranslocoService,
-    private dialog: MatDialog,
-    private router: Router
-  ) {
+  constructor(private store: Store,
+              private snackBar: MatSnackBar,
+              private transloco: TranslocoService,
+              private dialog: MatDialog,
+              private router: Router) {
     super();
   }
 
@@ -58,7 +56,8 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   @Input() isMultipleConnectors: boolean;
   @Output() toggleAccountDetail = new EventEmitter<string[]>();
 
-  ngOnInit() {}
+  ngOnInit() {
+  }
 
   ngAfterViewInit() {
     this.updateDataSource();
@@ -86,9 +85,7 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
     if (isChecked) {
       this.usageSelected.push({accountId, type, usageKey, usageName});
     } else {
-      this.usageSelected = this.usageSelected.filter(
-        u => !(u.accountId === accountId && u.type === type && u.usageKey === usageKey)
-      );
+      this.usageSelected = this.usageSelected.filter(u => !(u.accountId === accountId && u.type === type && u.usageKey === usageKey));
     }
 
     this.selectUsageForAccount.emit({accountId, usageSelected: this.usageSelected});

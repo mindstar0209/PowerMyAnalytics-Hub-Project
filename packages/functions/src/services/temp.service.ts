@@ -12,7 +12,7 @@ export class TempService {
   static set(id: string, val: Dictionary) {
     return TempService.collection.doc(md5(id)).set({
       ...val,
-      createdAt: new Date(),
+      createdAt: new Date()
     });
   }
 }

@@ -42,10 +42,8 @@ export interface AuthenticationConfig {
   authScope?: string | string[];
 }
 
-export abstract class ConnectorOAuthProvider<
-  T extends ProviderAccountDocument = ProviderAccountDocument,
-  R extends AuthenticationConfig = AuthenticationConfig
-> {
+
+export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends AuthenticationConfig = AuthenticationConfig> {
   // Provider meta-data
   abstract readonly title: string;
   abstract readonly color: ConnectorColor;
@@ -58,6 +56,7 @@ export abstract class ConnectorOAuthProvider<
   protected readonly oAuthScope: string | string[] | null = this.config.authScope || null;
   // Some connectors need a delay between getting access token and profile
   protected tokenProfileDelay = 0;
+
 
   protected constructor(public type: string, public config: R) {
     this.oAuthScope = this.config.authScope || null;
@@ -79,7 +78,7 @@ export abstract class ConnectorOAuthProvider<
       clientSecret: '',
       tokenHost: 'http://null.com', // Can't be empty, must be valid host
       tokenPath: '/', // Can't be empty
-      authorizationPath: '/', // Can't be empty
+      authorizationPath: '/' // Can't be empty
     };
 
     return oauth2.create({
@@ -91,19 +90,13 @@ export abstract class ConnectorOAuthProvider<
         tokenHost: newConfig.tokenHost,
         tokenPath: newConfig.tokenPath,
         authorizeHost: newConfig.authorizationHost,
-        authorizePath: newConfig.authorizationPath,
-      },
+        authorizePath: newConfig.authorizationPath
+      }
     });
   }
 
   createOAuth2Client(config: oAuth2Config): OAuth2 {
-    return new OAuth2(
-      config.clientId,
-      config.clientSecret,
-      config.tokenHost,
-      config.authorizationPath,
-      config.tokenPath
-    );
+    return new OAuth2(config.clientId, config.clientSecret, config.tokenHost, config.authorizationPath, config.tokenPath);
   }
 
   async createAccount(organizationId: string, token: oauth2.Token, extra?: Dictionary) {
@@ -117,18 +110,12 @@ export abstract class ConnectorOAuthProvider<
 
     // Create GA Page view
     const organizationSnapshot = await organizationReference.get();
-    const clientId = organizationSnapshot.exists ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
+    const clientId = (organizationSnapshot.exists) ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
     const extraParams = {cd7: account.type};
-    await Analytics.pageView(
-      clientId,
-      null,
-      organizationId,
-      {
-        path: '/vp/organizations/providers/add',
-        title: 'Power My Analytics - Add Provider Account ' + account.type,
-      },
-      extraParams
-    );
+    await Analytics.pageView(clientId, null, organizationId, {
+      path: '/vp/organizations/providers/add',
+      title: 'Power My Analytics - Add Provider Account ' + account.type
+    }, extraParams);
 
     account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
     console.info('Got account', account);
@@ -138,7 +125,8 @@ export abstract class ConnectorOAuthProvider<
     }
 
     // id cannot contain period for database reasons
-    account.id = String(account.id).replace(/[./]/g, '-');
+    account.id = String(account.id)
+      .replace(/[./]/g, '-');
 
     // make sure properties are not undefined
     account.email = account.email || null;
@@ -157,12 +145,7 @@ export abstract class ConnectorOAuthProvider<
   async lostAccountCredentials(account: T, message = '') {
     const accountId = this.id(account);
     await accountsService.update(accountId, {'token.invalid': true, 'token.message': message});
-    await notificationsService.notifyAccountTokenExpired(
-      accountsService.accountRef(accountId),
-      this.type,
-      account.name,
-      account.organizations || []
-    );
+    await notificationsService.notifyAccountTokenExpired(accountsService.accountRef(accountId), this.type, account.name, account.organizations || []);
   }
 
   async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
@@ -178,9 +161,9 @@ export abstract class ConnectorOAuthProvider<
 
   isTokenExpired(token: oauth2.Token) {
     // Expired and not a long-lived token
-    return (
-      token.token.expires_at && token.token.expires_at.getTime() - 10 * 1000 < Date.now() && token.token.expires_in > 0
-    );
+    return token.token.expires_at &&
+      (token.token.expires_at.getTime() - 10 * 1000) < Date.now() &&
+      token.token.expires_in > 0;
   }
 
   async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
@@ -188,10 +171,8 @@ export abstract class ConnectorOAuthProvider<
     return this.getTokenByData(account);
   }
 
-  async getScopes(
-    accountSnapshot: FirebaseFirestore.DocumentSnapshot
-  ): Promise<Dictionary<{label: string; isAuthorized: boolean}>> {
-    return {general: {label: "Currently this provider doesn't support specific scopes", isAuthorized: true}};
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
+    return {general: {label: 'Currently this provider doesn\'t support specific scopes', isAuthorized: true}};
   }
 
   getAllScopes(): string[] {
@@ -204,10 +185,7 @@ export abstract class ConnectorOAuthProvider<
     return [];
   }
 
-  getAuthorizedScopes(
-    accountScopes: string[],
-    scopeLabels: Dictionary<string>
-  ): Dictionary<{label: string; isAuthorized: boolean}> {
+  getAuthorizedScopes(accountScopes: string[], scopeLabels: Dictionary<string>): Dictionary<{label: string, isAuthorized: boolean}> {
     const scopesDictionary: Dictionary<any> = {};
     const allScopes: string[] = this.getAllScopes();
 
@@ -237,8 +215,7 @@ export abstract class ConnectorOAuthProvider<
         } else {
           token = await this.getAccessToken(token.token.refresh_token, 'refresh_token', account);
 
-          if (!token.token.access_token) {
-            // https://github.com/Power-My-Analytics/issues/issues/2482#issuecomment-1005910744
+          if (!token.token.access_token) { // https://github.com/Power-My-Analytics/issues/issues/2482#issuecomment-1005910744
             console.error(token);
             throw new AuthorizationError('missing access token');
           }
@@ -266,16 +243,9 @@ export abstract class ConnectorOAuthProvider<
 
         if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await notificationsService.notifyAccountTokenExpired(
-            newAccountRef,
-            this.type,
-            account.name,
-            account.organizations || []
-          );
+          await notificationsService.notifyAccountTokenExpired(newAccountRef, this.type, account.name, account.organizations || []);
           // Failed to refresh token
-          throw new AuthorizationError(
-            'Access Token Expired, please disconnect and reconnect | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub'
-          );
+          throw new AuthorizationError('Access Token Expired, please disconnect and reconnect | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
         }
       }
     }
@@ -283,11 +253,7 @@ export abstract class ConnectorOAuthProvider<
     return token.token;
   }
 
-  abstract account(
-    tokenObj: oauth2.Token,
-    organizationRef?: FirebaseFirestore.DocumentReference,
-    extra?: Dictionary
-  ): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
+  abstract account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference, extra?: Dictionary): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   id(account: T): string {
     return this.type + '-' + String(account.id);
@@ -301,24 +267,16 @@ export abstract class ConnectorOAuthProvider<
   }
 
   // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
-  async asyncReportData(
-    account: T,
-    dateRange: DateRange,
-    config: any,
-    reportInfo: any,
-    reportStatus: any
-  ): Promise<DataResponse> {
+  async asyncReportData(account: T, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any): Promise<DataResponse> {
     throw new Error('asyncReportData is not implemented  in the provider');
   }
 
   queryString(obj: any) {
     // In node 10 can be replaced with "String(new URLSearchParams(obj))"
-    return Object.keys(obj)
-      .reduce((a, k) => {
-        const values: any[] = Array.isArray(obj[k]) ? obj[k] : [obj[k]];
-        return values.reduce((b, v) => b.concat([k + '=' + encodeURIComponent(v)]), a);
-      }, [])
-      .join('&');
+    return Object.keys(obj).reduce((a, k) => {
+      const values: any[] = Array.isArray(obj[k]) ? obj[k] : [obj[k]];
+      return values.reduce((b, v) => b.concat([k + '=' + encodeURIComponent(v)]), a);
+    }, []).join('&');
   }
 
   exportToken(runTimeOpts: functions.RuntimeOptions) {
@@ -339,17 +297,13 @@ export abstract class ConnectorOAuthProvider<
 
   exports(runTimeOpts: functions.RuntimeOptions) {
     return {
-      token: this.exportToken(runTimeOpts),
+      token: this.exportToken(runTimeOpts)
     };
   }
 
-  protected async requestToken(
-    client: OAuth2,
-    code: any,
-    details: any,
-    grantType: GRANT_TYPE
-  ): Promise<oauth2.AccessToken> {
+  protected async requestToken(client: OAuth2, code: any, details: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken> {
     return new Promise((resolve, reject) => {
+
       console.info({code});
       console.info({details});
 
@@ -391,9 +345,9 @@ export abstract class ConnectorOAuthProvider<
     });
   }
 
-  protected abstract getAccessToken(
-    code: any,
-    grantType: GRANT_TYPE,
-    account?: ProviderAccount
-  ): Promise<oauth2.AccessToken>;
+  protected abstract getAccessToken(code: any, grantType: GRANT_TYPE, account?: ProviderAccount): Promise<oauth2.AccessToken>;
 }
+
+
+
+

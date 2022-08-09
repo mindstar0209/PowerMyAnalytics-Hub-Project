@@ -1,14 +1,7 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsService} from '@core/services/connectors/connectors.service';
 import {Action, NgxsOnInit, Select, State, StateContext, Store} from '@ngxs/store';
-import {
-  BackfillEntity,
-  FetchConnectors,
-  GetBackfillHistory,
-  GetConnectorReportTypes,
-  StopSyncTemplateStatuses,
-  SyncTemplateStatuses,
-} from '@store/connectors/connectors.actions';
+import {BackfillEntity, FetchConnectors, GetBackfillHistory, GetConnectorReportTypes, StopSyncTemplateStatuses, SyncTemplateStatuses} from '@store/connectors/connectors.actions';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {keyBy} from 'lodash';
@@ -45,13 +38,13 @@ const initialState: ConnectorsStateModel = {
   templateStatus: {},
   historicStatuses: [],
   backfillHistory: null,
-  backfillReportTypes: [],
+  backfillReportTypes: []
 };
 
 @Injectable()
 @State<ConnectorsStateModel>({
   name: 'connectors',
-  defaults: initialState,
+  defaults: initialState
 })
 export class ConnectorsState implements NgxsOnInit {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
@@ -59,7 +52,9 @@ export class ConnectorsState implements NgxsOnInit {
   private statusesSubscription: Subscription;
   private historicStatusesSubscription: Subscription;
 
-  constructor(private service: ConnectorsService, private httpErrorsService: HttpErrorsService, private store: Store) {
+  constructor(private service: ConnectorsService,
+              private httpErrorsService: HttpErrorsService,
+              private store: Store) {
     //
   }
 
@@ -69,6 +64,7 @@ export class ConnectorsState implements NgxsOnInit {
   ngxsOnInit({dispatch}: StateContext<ConnectorsStateModel>) {
     dispatch(FetchConnectors);
   }
+
 
   /**
    * Get a list of available connectors
@@ -85,27 +81,25 @@ export class ConnectorsState implements NgxsOnInit {
     return patchState({
       isInitialized: true,
       entities: keyBy<ConnectorModel>(collection, 'type'),
-      collection,
+      collection
     });
   }
 
   @Action(SyncTemplateStatuses)
   async syncStatuses({patchState}: StateContext<ConnectorsStateModel>) {
-    const statuses = this.service
-      .getTemplateStatuses()
-      .pipe(tap(templateStatus => patchState({templateStatus: templateStatus || {}})));
+    const statuses = this.service.getTemplateStatuses().pipe(
+      tap(templateStatus => patchState({templateStatus: templateStatus || {}}))
+    );
     this.statusesSubscription = statuses.subscribe();
 
     if (!this.historicStatusesSubscription) {
-      this.historicStatusesSubscription = this.connectors$
-        .pipe(
-          filter(state => state.isInitialized),
-          first(),
-          map(state => state.collection.map(c => c.type)),
-          switchMap(types => this.service.getTemplateHistoricStatuses(7)),
-          tap(historicStatuses => patchState({historicStatuses}))
-        )
-        .subscribe();
+      this.historicStatusesSubscription = this.connectors$.pipe(
+        filter(state => state.isInitialized),
+        first(),
+        map(state => state.collection.map(c => c.type)),
+        switchMap(types => this.service.getTemplateHistoricStatuses(7)),
+        tap(historicStatuses => patchState({historicStatuses})),
+      ).subscribe();
     }
   }
 
@@ -116,10 +110,7 @@ export class ConnectorsState implements NgxsOnInit {
   }
 
   @Action(BackfillEntity)
-  async backfillEntity(
-    {dispatch}: StateContext<ConnectorsStateModel>,
-    {accountId, connector, usageKey, start, end, reportTypes}: BackfillEntity
-  ) {
+  async backfillEntity({dispatch}: StateContext<ConnectorsStateModel>, {accountId, connector, usageKey, start, end, reportTypes}: BackfillEntity) {
     dispatch(StartLoading);
     const organizationId = this.store.snapshot().organizations.selectedId;
 
@@ -136,10 +127,7 @@ export class ConnectorsState implements NgxsOnInit {
   }
 
   @Action(GetBackfillHistory)
-  async getBackfillHistory(
-    {patchState, dispatch}: StateContext<ConnectorsStateModel>,
-    {accountId, connector, usageKey}: GetBackfillHistory
-  ) {
+  async getBackfillHistory({patchState, dispatch}: StateContext<ConnectorsStateModel>, {accountId, connector, usageKey}: GetBackfillHistory) {
     patchState({backfillHistory: null});
 
     const organizationId = this.store.snapshot().organizations.selectedId;
@@ -153,10 +141,7 @@ export class ConnectorsState implements NgxsOnInit {
   }
 
   @Action(GetConnectorReportTypes)
-  async getConnectorReportTypes(
-    {patchState, dispatch}: StateContext<ConnectorsStateModel>,
-    {connector}: GetConnectorReportTypes
-  ) {
+  async getConnectorReportTypes({patchState, dispatch}: StateContext<ConnectorsStateModel>, {connector}: GetConnectorReportTypes) {
     patchState({backfillReportTypes: []});
 
     try {

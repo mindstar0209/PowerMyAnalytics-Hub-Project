@@ -24,7 +24,7 @@ import {UserModel} from '@pma/shared/types/user';
 @Component({
   selector: 'app-account-detail',
   templateUrl: './account-detail.component.html',
-  styleUrls: ['./account-detail.component.scss'],
+  styleUrls: ['./account-detail.component.scss']
 })
 export class AccountDetailComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -50,33 +50,23 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   // Logs
   isLogsAvailable = false;
   logsFiltered: EntityLogModel[] = [];
-  logTypes = [
-    'account.usageUpdated',
-    'account.accountConnected',
-    'account.tokenRefreshed',
-    'tokenRefreshFailed',
-    'taskError',
-  ]; // Exclue organization added/removed
+  logTypes = ['account.usageUpdated', 'account.accountConnected', 'account.tokenRefreshed', 'tokenRefreshFailed', 'taskError']; // Exclue organization added/removed
 
   connectorUsage: ConnectorUsage;
 
   isAdmin = false;
 
-  constructor(
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar,
-    private transloco: TranslocoService,
-    private store: Store,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {
+  constructor(private dialog: MatDialog,
+              private snackBar: MatSnackBar,
+              private transloco: TranslocoService,
+              private store: Store,
+              private router: Router,
+              private route: ActivatedRoute) {
     super();
   }
 
   ngOnInit(): void {
-    this.connectorUsage = this.account.usageDetail.find(
-      u => u.connector === this.accountConnector && u.usageKey === this.accountUsageKey
-    );
+    this.connectorUsage = this.account.usageDetail.find(u => u.connector === this.accountConnector &&  u.usageKey === this.accountUsageKey);
     // console.log('Detail usage:', this.account.usageDetail, this.accountConnector, this.accountUsageKey, this.connectorUsage, this.connectorUsage.usageName);
 
     // When this is NOT the "Main Account" then provide backfill target options
@@ -89,121 +79,84 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     const entityPath = 'accounts/' + this.account.id;
     this.store.dispatch(new StreamLogs(entityPath));
 
-    this.logs$
-      .pipe(
-        filter((state: LogsStateModel) => state && state.isInitialized),
-        tap((state: LogsStateModel) => {
-          this.logsFiltered = state.collection.filter(l => this.logTypes.indexOf(l.type) !== -1);
-          // console.log('Logs:', this.logsFiltered);
-          this.isLogsAvailable = true;
+    this.logs$.pipe(
+      filter((state: LogsStateModel) => state && state.isInitialized),
+      tap((state: LogsStateModel) => {
+        this.logsFiltered = state.collection.filter(l => this.logTypes.indexOf(l.type) !== -1);
+        // console.log('Logs:', this.logsFiltered);
+        this.isLogsAvailable = true;
 
-          // Stop streaming logs
-          this.store.dispatch(new ResetLogs());
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+        // Stop streaming logs
+        this.store.dispatch(new ResetLogs());
+      }),
+      takeUntil((this.ngUnsubscribe))
+    ).subscribe();
 
     // Get connector report types to backingfill specific types (tables)
     this.store.dispatch(new GetConnectorReportTypes(this.accountConnector));
 
-    this.backfillReportTypes$
-      .pipe(
-        filter(Boolean),
-        filter((reportTypes: []) => reportTypes.length > 0),
-        tap((reportTypes: string[]) => {
-          this.backfillReportTypes = Array.from(reportTypes).sort((a, b) => (a > b ? 1 : -1));
-          // console.log('Backfill report types:', this.backfillReportTypes);
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    this.backfillReportTypes$.pipe(
+      filter(Boolean),
+      filter((reportTypes: []) => reportTypes.length > 0),
+      tap((reportTypes: string[]) => {
+        this.backfillReportTypes = Array.from(reportTypes).sort((a, b) => a > b ? 1 : -1);
+        // console.log('Backfill report types:', this.backfillReportTypes);
+      }),
+      takeUntil((this.ngUnsubscribe))
+    ).subscribe();
 
-    this.user$
-      .pipe(
-        filter(Boolean),
-        map((user: UserModel) => Boolean(user.isAdmin)),
-        tap(isAdmin => (this.isAdmin = isAdmin))
-      )
-      .subscribe();
+    this.user$.pipe(
+      filter(Boolean),
+      map((user: UserModel) => Boolean(user.isAdmin)),
+      tap(isAdmin => this.isAdmin = isAdmin)
+    ).subscribe();
   }
 
   async removeUsage(usage: ConnectorUsage, title: string) {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
 
-    const sub = dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() =>
-          this.store.dispatch(
-            new RemoveAccountUsage(
-              this.organizationId,
-              usage.accountId,
-              usage.connector,
-              usage.usageKey,
-              usage.usageName
-            )
-          )
-        ),
-        tap(() => this.notifyUsageRemoved(usage)),
-        tap(() => dialogRef.close()),
-        catchError(this.handleUsageRemovalError.bind(this)),
-        tap(() => {
-          dialogRef.close();
-          // Go back to sources
-          this.toggleAccountDetail.emit(['']);
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveAccountUsage(this.organizationId, usage.accountId, usage.connector, usage.usageKey, usage.usageName))),
+      tap(() => this.notifyUsageRemoved(usage)),
+      tap(() => dialogRef.close()),
+      catchError(this.handleUsageRemovalError.bind(this)),
+      tap(() => {
+        dialogRef.close();
+        // Go back to sources
+        this.toggleAccountDetail.emit(['']);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
-    dialogRef
-      .afterClosed()
-      .pipe(
-        tap(() => sub.unsubscribe()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   async updateUsageActive(usage: ConnectorUsage, isActive: boolean, title: string) {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
 
-    const sub = dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() =>
-          this.store.dispatch(
-            new UpdateAccountUsageActive(
-              this.organizationId,
-              usage.accountId,
-              usage.connector,
-              usage.usageKey,
-              usage.usageName,
-              isActive
-            )
-          )
-        ),
-        tap(() => this.notifyUsageActive(usage, isActive)),
-        tap(() => dialogRef.close()),
-        catchError(this.handleUsageRemovalError.bind(this)),
-        tap(() => {
-          dialogRef.close();
-          this.connectorUsage.usageIsActive = isActive;
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new UpdateAccountUsageActive(this.organizationId, usage.accountId, usage.connector, usage.usageKey, usage.usageName, isActive))),
+      tap(() => this.notifyUsageActive(usage, isActive)),
+      tap(() => dialogRef.close()),
+      catchError(this.handleUsageRemovalError.bind(this)),
+      tap(() => {
+        dialogRef.close();
+        this.connectorUsage.usageIsActive = isActive;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
-    dialogRef
-      .afterClosed()
-      .pipe(
-        tap(() => sub.unsubscribe()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   private getSortingDataAccessor() {
@@ -225,8 +178,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   }
 
   private notifyUsageActive(usage: ConnectorUsage, isActive: boolean) {
-    const translationPath =
-      'organizations.organization.accountDetail.' + (isActive ? 'successfullyUnBlocked' : 'successfullyBlocked');
+    const translationPath = 'organizations.organization.accountDetail.' + (isActive ? 'successfullyUnBlocked' : 'successfullyBlocked');
     const translation = this.transloco.translate(translationPath, usage);
 
     return this.snackBar.open(translation, null, {duration: 3000});
@@ -235,7 +187,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   private handleUsageRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'color-background-warn',
-      duration: 5000,
+      duration: 5000
     });
 
     return of(e);
@@ -249,7 +201,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
     // Open Dialog
     this.dialog.open(UsageHistoryDialogComponent, {
       panelClass: ['main-dialog', 'usage-history-dialog'],
-      data: {accountTimezone: this.accountTimezone},
+      data: { accountTimezone:  this.accountTimezone }
     });
   }
 

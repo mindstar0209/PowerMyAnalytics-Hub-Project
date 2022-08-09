@@ -2,6 +2,7 @@ import * as expect from 'expect';
 import {cacheLiveRange} from './cache-live-range';
 
 describe('Cache Live Ranges', () => {
+
   const D0 = new Date('2017-01-01');
   const D1 = new Date('2018-01-01');
   const D2 = new Date('2019-01-01');
@@ -23,6 +24,7 @@ describe('Cache Live Ranges', () => {
     expect(requestRange.start).toBe(D1);
     expect(requestRange.end).toBe(D2);
   });
+
 
   it('Contained range should return only cache', () => {
     const ranges = cacheLiveRange({start: D0, end: D3}, {start: D1, end: D2});
@@ -63,6 +65,7 @@ describe('Cache Live Ranges', () => {
     expect(requestRange.end).toBe(D3);
   });
 
+
   it('Middle overlap range should return cache and sides live', () => {
     const ranges = cacheLiveRange({start: D1, end: D2}, {start: D0, end: D3});
 
@@ -73,6 +76,7 @@ describe('Cache Live Ranges', () => {
     expect(cachedRange.start).toBe(D1);
     expect(cachedRange.end).toBe(D2);
 
+
     const requestRange1 = ranges[1][0];
 
     expect(requestRange1.start).toBe(D0);
@@ -82,6 +86,7 @@ describe('Cache Live Ranges', () => {
     expect(requestRange2.start.toISOString()).toBe(pluses[2].toISOString());
     expect(requestRange2.end).toBe(D3);
   });
+
 
   it('No overlap to the left should only return live', () => {
     const ranges = cacheLiveRange({start: D2, end: D3}, {start: D0, end: D1});
@@ -105,4 +110,5 @@ describe('Cache Live Ranges', () => {
     expect(requestRange.start).toBe(D2);
     expect(requestRange.end).toBe(D3);
   });
+
 });

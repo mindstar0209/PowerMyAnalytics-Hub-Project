@@ -10,10 +10,7 @@ export interface PinterestV5Account extends ProviderAccountDocument {
   adAccounts?: PinterestV5SubAccount[];
 }
 
-export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<
-  PinterestV5Account,
-  PinterestV5AuthenticationConfig
-> {
+export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<PinterestV5Account, PinterestV5AuthenticationConfig> {
   title = 'Pinterest Analytics';
   color = {base: '#C92228', contrast: 'white'};
 
@@ -28,7 +25,7 @@ export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<
       const response: DataResponse = await this.request(path, token, {...otherParams, ...pagination.page});
       data = data.concat(response.data.items);
 
-      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
     }
 
     return data;
@@ -39,7 +36,7 @@ export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<
 
     console.info('requesting Pinterest Analytics', url, token, other_params);
 
-    const res = await fetch(url, {headers: {authorization: 'Bearer ' + token.access_token}});
+    const res = await fetch(url, {headers: {'authorization': 'Bearer ' + token.access_token}});
     const json = await res.json();
 
     if (!res.ok) {

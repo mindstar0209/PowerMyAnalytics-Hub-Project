@@ -27,13 +27,13 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
     const authorization = base64encode(this.config.clientId + ':' + this.config.clientSecret);
 
     const headers = {
-      authorization: 'Basic ' + authorization,
-      'content-type': 'application/x-www-form-urlencoded',
+      'authorization': 'Basic ' + authorization,
+      'content-type': 'application/x-www-form-urlencoded'
     };
 
     // body encoding
     const details: any = {
-      grant_type: grantType,
+      grant_type: grantType
     };
 
     switch (grantType) {
@@ -59,7 +59,7 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
     const res = await fetch(url, {
       headers,
       body: formBody.join('&').toString(),
-      method: 'POST',
+      method: 'POST'
     });
 
     const token = await res.json();
@@ -76,23 +76,17 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(
-    path: string,
-    token: oauth2.Token,
-    type: string,
-    otherParams: any = {},
-    isPaging?: boolean
-  ): Promise<DataResponse> {
+  async request(path: string, token: oauth2.Token, type: string, otherParams: any = {}, isPaging?: boolean): Promise<DataResponse> {
     const url = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting eBay', url, token, type, otherParams);
 
     const res = await fetch(url, {
       headers: {
-        authorization: 'Bearer ' + token.access_token,
-        accept: 'application/json',
-        'content-type': 'application/json',
-      },
+        'authorization': 'Bearer ' + token.access_token,
+        'accept': 'application/json',
+        'content-type': 'application/json'
+      }
     });
 
     const json = await res.json();
@@ -138,12 +132,11 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
   async xmlRequest(token: oauth2.Token, type: string, page = 1) {
     const call: Dictionary<string> = {
       profile: 'GetUser',
-      items: 'GetMyeBaySelling',
+      items: 'GetMyeBaySelling'
     };
     const body: Dictionary<string> = {
-      profile:
-        '<?xml version="1.0" encoding="utf-8"?> <GetUserRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> </GetUserRequest>',
-      items: `<?xml version="1.0" encoding="utf-8"?> <GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> <ActiveList> <Pagination> <PageNumber>${page}</PageNumber> </Pagination> </ActiveList> </GetMyeBaySellingRequest>`,
+      profile: '<?xml version="1.0" encoding="utf-8"?> <GetUserRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> </GetUserRequest>',
+      items: `<?xml version="1.0" encoding="utf-8"?> <GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> <ActiveList> <Pagination> <PageNumber>${page}</PageNumber> </Pagination> </ActiveList> </GetMyeBaySellingRequest>`
     };
 
     console.info('Requesting ebay XML', call[type], body[type]);
@@ -154,32 +147,27 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
         'X-EBAY-API-SITEID': '0',
         'X-EBAY-API-COMPATIBILITY-LEVEL': '967',
         'X-EBAY-API-CALL-NAME': call[type],
-        'Content-Type': 'application/xml',
+        'Content-Type': 'application/xml'
       },
       body: body[type],
-      method: 'POST',
+      method: 'POST'
     });
 
     const text = await res.text();
 
-    const json = JSON.parse(
-      convert.xml2json(text, {
-        compact: true,
-        nativeType: true,
-        ignoreAttributes: true,
-        textKey: 'text',
-        spaces: 4,
-      })
-    );
+    const json = JSON.parse(convert.xml2json(text, {
+      compact: true,
+      nativeType: true,
+      ignoreAttributes: true,
+      textKey: 'text',
+      spaces: 4
+    }));
 
     if (type === 'items') {
       // pagination
       const extras = [];
-      const totalPages = json.GetMyeBaySellingResponse.ActiveList
-        ? json.GetMyeBaySellingResponse.ActiveList.PaginationResult.TotalNumberOfPages.text
-        : 0;
-      if (page < totalPages && page < 125) {
-        // limit of 125 pages (200 per page) or 25,000 items (all). pages after 125 are not returned.
+      const totalPages = json.GetMyeBaySellingResponse.ActiveList ? json.GetMyeBaySellingResponse.ActiveList.PaginationResult.TotalNumberOfPages.text : 0;
+      if (page < totalPages && page < 125) { // limit of 125 pages (200 per page) or 25,000 items (all). pages after 125 are not returned.
         extras.push(new PaginationComplexResponse(page + 1));
       }
 
@@ -201,7 +189,7 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
       name: account.Email,
       email: account.Email,
       photoURL: null,
-      site: account.Site,
+      site: account.Site
     };
   }
 }

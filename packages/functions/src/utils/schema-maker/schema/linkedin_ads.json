@@ -273,7 +273,10 @@
   },
   {
     "name": "results",
-    "tables": ["campaign", "creative"],
+    "tables": [
+      "campaign",
+      "creative"
+    ],
     "label": "Key Results",
     "description": "Results is calculated depending on the objective",
     "dataType": "NUMBER",
@@ -285,7 +288,10 @@
   },
   {
     "name": "cost_per_result",
-    "tables": ["campaign", "creative"],
+    "tables": [
+      "campaign",
+      "creative"
+    ],
     "label": "Cost per Result",
     "description": "Amount Spent / Results",
     "dataType": "NUMBER",

@@ -8,40 +8,27 @@ import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import firebase from 'firebase/app';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {
-  OrganizationBillingDetails,
-  OrganizationDocument,
-  OrganizationLookup,
-  OrganizationModel,
-  OrganizationSQLDatabase,
-  OrganizationTokenDocument,
-  OrganizationTokenModel,
-} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase, OrganizationTokenDocument, OrganizationTokenModel} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
-import {
-  ZohoCustomerTransaction,
-  ZohoInvoice,
-  ZohoSubscriptionActivity,
-} from '@pma/shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
 import {omit} from 'lodash';
 import {LogsService} from '@core/services/logs/logs.service';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class OrganizationsService extends BaseService {
+
   readonly endpoint = environment.apiEndpoint + '/http-organizations';
 
-  constructor(
-    private afs: AngularFirestore,
-    private auth: AuthService,
-    private organizationPipe: OrganizationPipe,
-    private http: HttpClient,
-    private storage: AngularFireStorage,
-    private logs: LogsService
-  ) {
+  constructor(private afs: AngularFirestore,
+              private auth: AuthService,
+              private organizationPipe: OrganizationPipe,
+              private http: HttpClient,
+              private storage: AngularFireStorage,
+              private logs: LogsService) {
     super();
   }
 
@@ -49,7 +36,10 @@ export class OrganizationsService extends BaseService {
    * Listen to a stream of user's organizations
    */
   get organizations$(): Observable<OrganizationModel[]> {
-    return this.auth.user$.pipe(filter<any>(Boolean), switchMap(this.getByUser.bind(this)));
+    return this.auth.user$.pipe(
+      filter<any>(Boolean),
+      switchMap(this.getByUser.bind(this))
+    );
   }
 
   /**
@@ -83,21 +73,18 @@ export class OrganizationsService extends BaseService {
    * @param role the desired role of the invitee
    */
   inviteMember(organizationId: string, email: string, role: UserRole) {
-    return this.http
-      .post(`${this.endpoint}/${organizationId}/invite`, {
-        email,
-        role,
-      })
-      .pipe(first())
-      .toPromise() as Promise<unknown>;
+    return this.http.post(`${this.endpoint}/${organizationId}/invite`, {
+      email,
+      role
+    }).pipe(first()).toPromise() as Promise<unknown>;
   }
 
   /**
    * Get 3rd party billing URL
    * @param organizationId the id of the organization
    */
-  getBillingUrl(organizationId: string): Promise<{url: string}> {
-    return this.http.get<{url: string}>(`${this.endpoint}/${organizationId}/billing`).pipe(first()).toPromise();
+  getBillingUrl(organizationId: string): Promise<{ url: string }> {
+    return this.http.get<{ url: string }>(`${this.endpoint}/${organizationId}/billing`).pipe(first()).toPromise();
   }
 
   /**
@@ -125,7 +112,7 @@ export class OrganizationsService extends BaseService {
    */
   async getTransactionUrl(organizationId: string, transactionId: string, transactionType: string): Promise<string> {
     const url = `${this.endpoint}/${organizationId}/transactions/${transactionId}/${transactionType}`;
-    const {path} = await this.http.get<{path: string}>(url).pipe(first()).toPromise();
+    const {path} = await this.http.get<{ path: string }>(url).pipe(first()).toPromise();
     return this.storage.storage.ref(path).getDownloadURL();
   }
 
@@ -135,10 +122,7 @@ export class OrganizationsService extends BaseService {
    * @param invoiceId the id of the invoice
    */
   async getInvoiceUrl(organizationId: string, invoiceId: string): Promise<string> {
-    const {path} = await this.http
-      .get<{path: string}>(`${this.endpoint}/${organizationId}/invoices/${invoiceId}`)
-      .pipe(first())
-      .toPromise();
+    const {path} = await this.http.get<{ path: string }>(`${this.endpoint}/${organizationId}/invoices/${invoiceId}`).pipe(first()).toPromise();
 
     return this.storage.storage.ref(path).getDownloadURL();
   }
@@ -147,7 +131,7 @@ export class OrganizationsService extends BaseService {
    * Get Zoho activities for the subscription
    * @param organizationId the id of the organization
    */
-  getSubscriptionActivities(organizationId: string): Promise<ZohoSubscriptionActivity[]> {
+   getSubscriptionActivities(organizationId: string): Promise<ZohoSubscriptionActivity[]> {
     const url = `${this.endpoint}/${organizationId}/zohoActivities`;
     return this.http.get<ZohoSubscriptionActivity[]>(url).pipe(first()).toPromise();
   }
@@ -168,7 +152,7 @@ export class OrganizationsService extends BaseService {
    */
   async removeMember(organizationId: string, uid: string) {
     return this.ref(organizationId).update({
-      [`users.${uid}`]: firebase.firestore.FieldValue.delete(),
+      [`users.${uid}`]: firebase.firestore.FieldValue.delete()
     });
   }
 
@@ -177,14 +161,14 @@ export class OrganizationsService extends BaseService {
    */
   async removeConnection(organizationId: string, connectionId: string, type: string, name: string) {
     await this.ref(organizationId).update({
-      [`connections.${connectionId}`]: firebase.firestore.FieldValue.delete(),
+      [`connections.${connectionId}`]: firebase.firestore.FieldValue.delete()
     });
 
     const ref = this.logs.getLogRef('organizations', organizationId);
     const params = {
       accountId: connectionId,
       type,
-      name,
+      name
     };
     await this.logs.log(ref, 'organization.connectionRemoved', params);
     // console.log('organization.connectionRemoved', params);
@@ -198,7 +182,7 @@ export class OrganizationsService extends BaseService {
    */
   changeRole(organizationId: string, uid: string, role: UserRole) {
     return this.ref(organizationId).update({
-      [`users.${uid}`]: role,
+      [`users.${uid}`]: role
     });
   }
 
@@ -217,8 +201,7 @@ export class OrganizationsService extends BaseService {
    * @param planCode string
    */
   changePlanAndExtendTrial(organizationId: string, planCode: string) {
-    const url =
-      environment.apiEndpoint + `/subscriptions-extendTrial?organizationId=${organizationId}&planCode=${planCode}`;
+    const url = environment.apiEndpoint + `/subscriptions-extendTrial?organizationId=${organizationId}&planCode=${planCode}`;
     return this.http.get<any>(url).pipe(first()).toPromise();
   }
 
@@ -303,7 +286,7 @@ export class OrganizationsService extends BaseService {
   /**
    * Remove SQL Database from Organization
    */
-  removeSQLDatabase(organizationId: string) {
+   removeSQLDatabase(organizationId: string) {
     return this.ref(organizationId).update({sqlDatabase: null});
   }
 
@@ -326,20 +309,13 @@ export class OrganizationsService extends BaseService {
   /**
    * Sets the status of an integration
    */
-  async setIntegrationStatus(
-    organizationId: string,
-    integrationType: string,
-    integrationStatus: string,
-    isStartIntegration: boolean
-  ) {
+  async setIntegrationStatus(organizationId: string, integrationType: string, integrationStatus: string, isStartIntegration: boolean) {
     if (isStartIntegration) {
-      return this.ref(organizationId).update({
-        ['integrations.' + integrationType]: {
-          status: integrationStatus,
-          usedFirst: new Date(),
-          usedLast: new Date(),
-        },
-      });
+      return this.ref(organizationId).update({['integrations.' + integrationType]: {
+        status: integrationStatus,
+        usedFirst: new Date(),
+        usedLast: new Date()
+      }});
     } else {
       return this.ref(organizationId).update({['integrations.' + integrationType + '.status']: integrationStatus});
     }
@@ -352,14 +328,10 @@ export class OrganizationsService extends BaseService {
   private getByUser(user: firebase.User) {
     return this.afs
       .collection<OrganizationDocument>('organizations', this.queryByUser(user))
-      .valueChanges({idField: OrganizationsService.primaryKey})
-      .pipe(
+      .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
         map(this.transformAll.bind(this)),
         map((organizations: OrganizationModel[]) =>
-          organizations.sort((org1, org2) =>
-            org1.billing.isActive > org2.billing.isActive && org1.name > org2.name ? -1 : 1
-          )
-        )
+          organizations.sort((org1, org2) => org1.billing.isActive > org2.billing.isActive && org1.name > org2.name ? -1 : 1))
       );
   }
 
@@ -368,10 +340,8 @@ export class OrganizationsService extends BaseService {
    */
   private getById(id: string) {
     return this.afs
-      .collection<OrganizationDocument>('organizations')
-      .doc(id)
-      .valueChanges({idField: OrganizationsService.primaryKey})
-      .pipe(
+      .collection<OrganizationDocument>('organizations').doc(id)
+      .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
         map((organization: OrganizationDocument) => {
           return this.organizationPipe.transform(organization as any);
         })
@@ -406,17 +376,13 @@ export class OrganizationsService extends BaseService {
     const userRef = this.afs.collection('users').doc(userId).ref;
     const organizationRef = this.ref(organizationId).ref;
 
-    return this.afs
-      .collection('notifications', ref => {
-        let q: any = ref;
-        q = q.where('type', '==', 'invitation');
-        q = q.where('user', '==', userRef);
-        q = q.where('organization', '==', organizationRef);
-        return q;
-      })
-      .valueChanges({idField: 'id'})
-      .pipe(first())
-      .toPromise();
+    return this.afs.collection('notifications', ref => {
+      let q: any = ref;
+      q = q.where('type', '==', 'invitation');
+      q = q.where('user', '==', userRef);
+      q = q.where('organization', '==', organizationRef);
+      return q;
+    }).valueChanges({idField: 'id'}).pipe(first()).toPromise();
   }
 
   async isGoogleEmail(organizationId: string, email: string): Promise<any> {
@@ -431,22 +397,19 @@ export class OrganizationsService extends BaseService {
   getApiTokens(organizationId: string): Observable<OrganizationTokenModel[]> {
     const organizationRef = this.afs.collection('organizations').doc(organizationId).ref;
 
-    return this.afs
-      .collection('tokens', ref => {
-        let q: any = ref;
-        q = q.where('organization', '==', organizationRef);
-        return q;
-      })
+    return this.afs.collection('tokens', ref => {
+      let q: any = ref;
+      q = q.where('organization', '==', organizationRef);
+      return q;
+    })
       .snapshotChanges()
       .pipe(
-        map((documents: DocumentChangeAction<OrganizationTokenDocument>[]) =>
-          documents.map(s => {
-            const data = s.payload.doc.data();
-            const id = s.payload.doc.id;
-            const createdAt = data.createdAt ? data.createdAt.toDate() : new Date();
-            return {...omit(data, ['organization', 'createdAt']), createdAt, id} as OrganizationTokenModel;
-          })
-        )
+        map((documents: DocumentChangeAction<OrganizationTokenDocument>[]) => documents.map(s => {
+          const data = s.payload.doc.data();
+          const id = s.payload.doc.id;
+          const createdAt = data.createdAt ? data.createdAt.toDate() : new Date();
+          return {...omit(data, ['organization', 'createdAt']), createdAt, id} as OrganizationTokenModel;
+        }))
       );
   }
 
@@ -454,7 +417,7 @@ export class OrganizationsService extends BaseService {
     return this.afs.collection('tokens').add({
       apiToken,
       organization: this.ref(organizationId).ref,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   }
 
@@ -472,11 +435,9 @@ export class OrganizationsService extends BaseService {
   /**
    * Get organization usage on given date from logs
    */
-  getHistoricUsage(organizationId: string, date: Date): Promise<any[]> {
+   getHistoricUsage(organizationId: string, date: Date): Promise<any[]> {
     const dateString = toShortISO(date);
-    return this.http
-      .get<any>(`${this.endpoint}/${organizationId}/historic-usage/${dateString}`)
-      .pipe(first())
-      .toPromise();
+    return this.http.get<any>(`${this.endpoint}/${organizationId}/historic-usage/${dateString}`).pipe(first()).toPromise();
   }
+
 }

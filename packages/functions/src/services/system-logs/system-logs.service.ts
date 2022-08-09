@@ -5,7 +5,8 @@ export class SystemLogEntry {
   insertId?: number | string;
   isDBAvailable = true;
 
-  constructor(private sql: SQLDatabaseService, private _table: string, private timeout?: number) {}
+  constructor(private sql: SQLDatabaseService, private _table: string, private timeout?: number) {
+  }
 
   private get table() {
     return 'pma-meta`.`' + this._table;
@@ -34,7 +35,7 @@ export class SystemLogEntry {
     }
 
     if (!this.insertId) {
-      throw new Error("Can't update log that wasn't inserted");
+      throw new Error('Can\'t update log that wasn\'t inserted');
     }
     return this.sql.update(this.table, entry, {id: this.insertId}, {timeout: this.timeout || 5000});
   }

@@ -1,55 +1,41 @@
-<ng-container *ngIf="organizations$ | async as organizations; else loading">
-  <div
-    class="expansion-panel-margin layout_flex_row_start layout_flex_align_items_center"
-    *ngIf="
-      template &&
-      (template.action === 'create' || template.action === 'add') &&
-      !template.isSingleConnector &&
-      template.templateReportIndex >= 0 &&
-      template.templateReportIndex < template.templateReports.length
-    ">
+<ng-container *ngIf="organizations$ | async as organizations else loading">
+
+  <div class="expansion-panel-margin layout_flex_row_start layout_flex_align_items_center"
+       *ngIf="template &&
+              (template.action === 'create' || template.action === 'add') &&
+              !template.isSingleConnector && template.templateReportIndex >= 0 &&
+              template.templateReportIndex < template.templateReports.length">
     <span class="font-14">Account for&nbsp;&nbsp;</span>
-    <span class="font-bold font-16">{{ template.templateReports[template.templateReportIndex].connector.title }}</span>
+    <span class="font-bold font-16">{{template.templateReports[template.templateReportIndex].connector.title}}</span>
     <div class="layout_spacer"></div>
-    <img
-      [src]="connectorImage(template.templateReports[template.templateReportIndex].connector.logoName)"
-      [alt]="template.templateReports[template.templateReportIndex].connector.title"
-      width="30" />
+    <img [src]="connectorImage(template.templateReports[template.templateReportIndex].connector.logoName)"
+         [alt]="template.templateReports[template.templateReportIndex].connector.title" width="30"/>
   </div>
-  <br />
+  <br/>
 
   <!-- No need to show show organization selector in hub platform -->
   <mat-form-field [class.hidden]="isSkipOrganizationSelect">
     <mat-label>Power My Analytics Hub</mat-label>
     <mat-select [(ngModel)]="organizationId" (selectionChange)="setOrganization($event.value)" class="select-font-md">
-      <mat-option *ngFor="let org of organizations" [value]="org.id">{{ org.name }}</mat-option>
+      <mat-option *ngFor="let org of organizations" [value]="org.id">{{org.name}}</mat-option>
     </mat-select>
   </mat-form-field>
 
   <ng-container *ngIf="accounts$ | async as accounts; else fakeSelect">
     <mat-form-field>
       <mat-label>Account</mat-label>
-      <mat-select
-        [(ngModel)]="accountId"
-        (selectionChange)="setAccount($event.value)"
-        [disabled]="!organizationId"
-        class="select-font-sm">
-        <mat-option
-          *ngFor="let account of accountsSorted"
-          [value]="account.id"
-          matTooltip="{{ accountLabel(account) }}"
-          >{{ accountLabel(account) }}</mat-option
-        >
+      <mat-select [(ngModel)]="accountId" (selectionChange)="setAccount($event.value)" [disabled]="!organizationId" class="select-font-sm">
+        <mat-option *ngFor="let account of accountsSorted"
+                    [value]="account.id"
+                    matTooltip="{{accountLabel(account)}}">{{accountLabel(account)}}</mat-option>
       </mat-select>
     </mat-form-field>
 
-    <div *ngIf="accounts.length === 0">Seems like you have no accounts connected.</div>
+    <div *ngIf="accounts.length === 0">
+      Seems like you have no accounts connected.
+    </div>
     <div *ngIf="provider">
-      <a
-        target="_blank"
-        [href]="'https://hub.powermyanalytics.com/organizations/?orgRoute=providers&provider=' + provider"
-        >Click here</a
-      >
+      <a target="_blank" [href]="'https://hub.powermyanalytics.com/organizations/?orgRoute=providers&provider=' + provider">Click here</a>
       to connect additional accounts.
     </div>
   </ng-container>
@@ -64,12 +50,9 @@
   </ng-template>
 </ng-container>
 
-<br />
-<button
-  mat-raised-button
-  class="width-120 button-standard-outline"
-  *ngIf="template && false"
-  (click)="setAccount(null)">
+<br/>
+<button mat-raised-button class="width-120 button-standard-outline"
+        *ngIf="template && false" (click)="setAccount(null)">
   Skip connector
 </button>
 

@@ -19,7 +19,7 @@ import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 @Component({
   selector: 'app-templates',
   templateUrl: './templates.component.html',
-  styleUrls: ['./templates.component.scss'],
+  styleUrls: ['./templates.component.scss']
 })
 export class TemplatesComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -65,7 +65,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     {name: 'Agency / Client', value: 'agency_client'},
     {name: 'E-Commerce', value: 'e_commerce'},
     {name: 'Lead Generation', value: 'lead_generation'},
-    {name: 'Web Analytics', value: 'web_analytics'},
+    {name: 'Web Analytics', value: 'web_analytics'}
   ];
 
   // Template images
@@ -76,53 +76,47 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   linkDataStudio = 'https://datastudio.google.com/u/0/reporting/';
   linkGoogleSheets = 'https://docs.google.com/spreadsheets/u/0';
 
-  constructor(
-    private dialog: MatDialog,
-    private transloco: TranslocoService,
-    private store: Store,
-    private storage: AngularFireStorage
-  ) {
+  constructor(private dialog: MatDialog,
+              private transloco: TranslocoService,
+              private store: Store,
+              private storage: AngularFireStorage) {
     super();
   }
 
   ngOnInit(): void {
     // Get connectors
-    this.connectors$
-      .pipe(
-        filter(state => state && state.isInitialized),
-        map(state => state.collection),
-        tap((connectors: ConnectorModel[]) => {
-          // Get active connectors sorted alphabetically
-          this.connectorsFiltered = connectors
-            .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
-            .sort((a, b) => (a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1));
+    this.connectors$.pipe(
+      filter(state => state && state.isInitialized),
+      map(state => state.collection),
+      tap((connectors: ConnectorModel[]) => {
+        // Get active connectors sorted alphabetically
+        this.connectorsFiltered = connectors
+          .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
 
-          // Get template images from storage
-          this.connectorTypes = connectors.map(c => c.type);
-          this.getTemplateImages();
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+        // Get template images from storage
+        this.connectorTypes = connectors.map(c => c.type);
+        this.getTemplateImages();
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
     // Get templates
-    this.templatesState$
-      .pipe(
-        filter(state => state && state.isInitialized),
-        tap((state: TemplatesStateModel) => {
-          // console.log('Templates state:', state);
-          this.templates = cloneDeep(state.templates.filter(t => !t.version || t.version >= 2)); // Need to modify these objects
-          this.updateTemplatesList();
-          this.isLoadedTemplates = true;
+    this.templatesState$.pipe(
+      filter(state => state && state.isInitialized),
+      tap((state: TemplatesStateModel) => {
+        // console.log('Templates state:', state);
+        this.templates = cloneDeep(state.templates.filter(t => !t.version || t.version >= 2)); // Need to modify these objects
+        this.updateTemplatesList();
+        this.isLoadedTemplates = true;
 
-          // Assign images if the images are already loaded
-          if (this.isLoadedImages) {
-            this.assignTemplateImages();
-          }
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+        // Assign images if the images are already loaded
+        if (this.isLoadedImages) {
+          this.assignTemplateImages();
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   updateTemplatesList() {
@@ -133,13 +127,11 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     // Filter on type and content
     const filterSearchClean = this.filterSearch.toLowerCase();
 
-    this.templatesFiltered = this.templates.filter(
-      f =>
-        (this.filterSearch === '' ||
-          [f.title, f.description].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)) &&
-        (this.filterConnectorType === '' || f.connectors.indexOf(this.filterConnectorType) > -1) &&
-        (this.filterPlatform === 'all' || f.platform === this.filterPlatform) &&
-        (this.filterCategory === 'all' || f.categories.includes(this.filterCategory))
+    this.templatesFiltered = this.templates.filter(f =>
+      (this.filterSearch === '' || [f.title, f.description].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)) &&
+      (this.filterConnectorType === '' || f.connectors.indexOf(this.filterConnectorType) > -1) &&
+      (this.filterPlatform === 'all' || f.platform === this.filterPlatform) &&
+      (this.filterCategory === 'all' || f.categories.includes(this.filterCategory))
     );
   }
 
@@ -153,29 +145,25 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     const list = await ref.listAll();
     const prefixesFiltered = list.prefixes.filter(p => this.connectorTypes.indexOf(p.name) === -1);
 
-    await Promise.all(
-      prefixesFiltered.map(async prefix => {
-        // Get items in the folder
-        const prefixItems = await prefix.listAll();
-        // console.log('Template images prefix:', prefix.name);
+    await Promise.all(prefixesFiltered.map(async prefix => {
+      // Get items in the folder
+      const prefixItems = await prefix.listAll();
+      // console.log('Template images prefix:', prefix.name);
 
-        // Get image URL for each item
-        await Promise.all(
-          prefixItems.items.map(async item => {
-            const urlImage = await item.getDownloadURL();
-            // console.log('Template image:', prefix.name, item.name, url);
+      // Get image URL for each item
+      await Promise.all(prefixItems.items.map(async item => {
+        const urlImage = await item.getDownloadURL();
+        // console.log('Template image:', prefix.name, item.name, url);
 
-            this.templateImages.push({
-              templateId: prefix.name,
-              ref: item,
-              url: urlImage,
-              number: Number(item.name.split('.')[0]),
-              title: item.name.replace('.png', ''),
-            });
-          })
-        );
-      })
-    );
+        this.templateImages.push({
+          templateId: prefix.name,
+          ref: item,
+          url: urlImage,
+          number: Number(item.name.split('.')[0]),
+          title: item.name.replace('.png', '')
+        });
+      }));
+    }));
 
     this.isLoadedImages = true;
 
@@ -189,7 +177,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     // Assign images to templates
     this.templates.forEach(template => {
       template.images = this.templateImages.filter(i => i.templateId === template.id);
-      template.images.sort((a, b) => (a.number > b.number ? 1 : -1));
+      template.images.sort((a, b) => a.number > b.number ? 1 : -1);
     });
 
     this.isLoadedAll = true;
@@ -220,7 +208,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     const dialogRef = this.dialog.open(TemplateDialogComponent, {
       data: {template},
       panelClass: ['template-dialog'],
-      maxWidth: '100vw', // This must be applied directly, not via class template-dialog
+      maxWidth: '100vw' // This must be applied directly, not via class template-dialog
     });
   }
 }

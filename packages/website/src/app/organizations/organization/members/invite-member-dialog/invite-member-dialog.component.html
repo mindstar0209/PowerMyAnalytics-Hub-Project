@@ -8,7 +8,7 @@
   <div class="dialog-body">
     <div class="flex-row-start flex-row-align-center note-margin">
       <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>
-      <span>{{ t('googleAccountNote') }}</span>
+      <span>{{t('googleAccountNote')}}</span>
     </div>
 
     <div [hidden]="!isLoading">
@@ -18,12 +18,10 @@
     <form id="form" (ngSubmit)="submit()" [formGroup]="form" [hidden]="isLoading">
       <mat-form-field appearance="outline" class="filter-input">
         <mat-label>{{ t('form.email') }}</mat-label>
-        <input formControlName="email" matInput name="email" type="email" class="input-email" />
+        <input formControlName="email" matInput name="email" type="email" class="input-email">
         <mat-error *ngIf="form.controls['email'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
         <mat-error *ngIf="form.controls['email'].errors?.email">{{ 'forms.errors.email' | transloco }}</mat-error>
-        <mat-error *ngIf="form.controls['email'].errors?.emailNotGoogle">{{
-          'forms.errors.emailNotGoogle' | transloco
-        }}</mat-error>
+        <mat-error *ngIf="form.controls['email'].errors?.emailNotGoogle" >{{ 'forms.errors.emailNotGoogle' | transloco }}</mat-error> 
       </mat-form-field>
 
       <!-- For now only allow Editor role
@@ -39,12 +37,7 @@
 
     <div class="flex-row-between flex-row-align-center submit-margin" [class.hidden]="isLoading">
       <!-- Override Google DNS check-->
-      <mat-checkbox
-        *ngIf="isGoogleAccountOverrideAllowed"
-        [(ngModel)]="isGoogleAccountOverride"
-        (change)="changeIsOverride()"
-        >{{ t('googleAccountOverride') }}</mat-checkbox
-      >
+      <mat-checkbox *ngIf="isGoogleAccountOverrideAllowed" [(ngModel)]="isGoogleAccountOverride" (change)="changeIsOverride()">{{t('googleAccountOverride')}}</mat-checkbox>
       <span *ngIf="!isGoogleAccountOverrideAllowed"></span>
 
       <!-- Submit -->

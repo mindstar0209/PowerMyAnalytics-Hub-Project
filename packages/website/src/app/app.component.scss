@@ -1,4 +1,4 @@
-@import 'variables';
+@import "variables";
 
 /* App container needs to have absolute positioning to allow sidenav to scroll separately */
 .app-container {
@@ -39,8 +39,7 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 }
 
 .background-login {
-  background: radial-gradient(farthest-side at 0 100%, rgb(0 102 255 / 30%), transparent 60%),
-    radial-gradient(farthest-corner at 100% 0, rgb(255 0 92 / 30%), transparent 40%);
+  background: radial-gradient(farthest-side at 0 100%,rgb(0 102 255 / 30%),transparent 60%),radial-gradient(farthest-corner at 100% 0,rgb(255 0 92 / 30%),transparent 40%);
   background-color: #101010;
 }
 
@@ -130,7 +129,6 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 
 /* Progress spinner */
 
-::ng-deep .mat-progress-spinner circle,
-.mat-spinner circle {
+::ng-deep .mat-progress-spinner circle, .mat-spinner circle {
   stroke: $color-accent;
 }

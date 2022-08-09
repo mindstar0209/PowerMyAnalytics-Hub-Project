@@ -21,15 +21,10 @@
         <div class="flex-row-start flex-row-align-center">
           <mat-form-field appearance="outline" class="filter-input">
             <mat-label>{{ t('filterSearch') }}</mat-label>
-            <input [(ngModel)]="filterSearch" matInput (keyup)="filterProviders()" />
+            <input [(ngModel)]="filterSearch" matInput (keyup)="filterProviders()"/>
 
-            <button
-              mat-button
-              *ngIf="filterSearch"
-              matSuffix
-              mat-icon-button
-              aria-label="Clear"
-              (click)="filterSearch = ''; filterProviders()">
+            <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                    (click)="filterSearch = ''; filterProviders()">
               <mat-icon fontSet="material-icons-outlined">close</mat-icon>
             </button>
             <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -40,11 +35,8 @@
       </div>
 
       <section id="providers-grid">
-        <div
-          *ngFor="let provider of providersFiltered"
-          [queryParams]="{provider: provider.type}"
-          [routerLink]=""
-          [class.provider-error]="provider.isError">
+        <div *ngFor="let provider of providersFiltered" [queryParams]="{provider: provider.type}" [routerLink]=""
+             [class.provider-error]="provider.isError">
           <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
         </div>
       </section>

@@ -22,45 +22,14 @@ import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {Report, ReportGroupModel, ReportDefinitionModel, ReportPreview} from '@pma/shared/types/reports';
 import {ReportsStateModel} from '@core/store/reports/reports.state';
-import {
-  AssignReportGroup,
-  AssignReportGroupMultiple,
-  CreateReportGroup,
-  DeleteReportGroup,
-  RenameReportGroup,
-} from '@core/store/reports/reports.actions';
-import {
-  AddReport,
-  UpdateReport,
-  RemoveReport,
-  UpdateReportDateRange,
-  LogReportExecution,
-} from '@core/store/reports/reports.actions';
-import {
-  ConnectorsComponent,
-  AccountComponent,
-  ConfigComponent,
-  DatesComponent,
-  FieldsComponent,
-  FiltersComponent,
-  OptionsComponent,
-  PMAServiceHub,
-} from '@sheets';
+import {AssignReportGroup,  AssignReportGroupMultiple,  CreateReportGroup, DeleteReportGroup, RenameReportGroup} from '@core/store/reports/reports.actions';
+import {AddReport, UpdateReport, RemoveReport, UpdateReportDateRange, LogReportExecution} from '@core/store/reports/reports.actions';
+import {ConnectorsComponent, AccountComponent, ConfigComponent, DatesComponent, FieldsComponent, FiltersComponent, OptionsComponent, PMAServiceHub} from '@sheets';
 import {ReportsService, PMAService} from '@sheets';
 import {APIDataModel, ReportModel, SubTitlesModel} from '@sheets';
 import {GetConnectorsAction, GetOrganizationsAction} from '@sheets';
 import {ClearReportAction, ClearSubTitlesAction, ClearDataAction} from '@sheets';
-import {
-  SetActiveTab,
-  SetConnectorAction,
-  SetOrganizationAction,
-  SetAccountAction,
-  SetDateRangeAction,
-  SetConfigAction,
-  SetFieldsAction,
-  SetFiltersAction,
-  SetOptionsAction,
-} from '@sheets';
+import {SetActiveTab, SetConnectorAction, SetOrganizationAction, SetAccountAction, SetDateRangeAction, SetConfigAction, SetFieldsAction, SetFiltersAction, SetOptionsAction} from '@sheets';
 import {ExportsStateModel} from '@core/store/exports/exports.state';
 import {ExportModel} from '@pma/shared/types/exports';
 import {UpdateExportReportsDeleted} from '@core/store/exports/exports.actions';
@@ -98,7 +67,7 @@ interface ReportErrorWithLink {
 @Component({
   selector: 'app-hub-sheets',
   templateUrl: './hub.component.html',
-  styleUrls: ['./hub.component.scss'],
+  styleUrls: ['./hub.component.scss']
 })
 export class HubSheetsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -159,7 +128,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   filterUserOptions: any[] = [
     {name: 'Owned by anyone', value: 'organization'},
     {name: 'Owned by me', value: 'owner'},
-    {name: 'Not owned by me', value: 'ownerNot'},
+    {name: 'Not owned by me', value: 'ownerNot'}
   ];
 
   // Report group management
@@ -182,43 +151,43 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       id: 'connectors',
       title: 'Connector',
       component: ConnectorsComponent,
-      panelIsDisabled: () => !this.report,
+      panelIsDisabled: () => !this.report
     },
     {
       id: 'account',
       title: 'Data Account',
       component: AccountComponent,
-      panelIsDisabled: () => !this.report.connector,
+      panelIsDisabled: () => !this.report.connector
     },
     {
       id: 'config',
       title: 'Configure',
       component: ConfigComponent,
-      panelIsDisabled: () => !this.report.organizationId || !this.report.accountId,
+      panelIsDisabled: () => !this.report.organizationId || !this.report.accountId
     },
     {
       id: 'dateRange',
       title: 'Date Range',
       component: DatesComponent,
-      panelIsDisabled: () => !this.report || !this.report.config,
+      panelIsDisabled: () => !this.report || !this.report.config
     },
     {
       id: 'fields',
       title: 'Fields',
       component: FieldsComponent,
-      panelIsDisabled: () => !this.report || !this.report.dateRange,
+      panelIsDisabled: () => !this.report || !this.report.dateRange
     },
     {
       id: 'filters',
       title: 'Filter',
       component: FiltersComponent,
-      panelIsDisabled: () => !this.report || !this.report.fields,
+      panelIsDisabled: () => !this.report || !this.report.fields
     },
     {
       id: 'options',
       title: 'Options',
       component: OptionsComponent,
-      panelIsDisabled: () => !this.report || !this.report.fields,
+      panelIsDisabled: () => !this.report || !this.report.fields
     },
   ];
 
@@ -253,7 +222,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     // Sidebar
     sideBar: {
-      toolPanels: ['filters', 'columns'],
+      toolPanels:  ['filters', 'columns'],
       hiddenByDefault: false,
       // defaultToolPanel: 'filters', // Panels are closed initially when no value is provided
       // position: 'right'
@@ -265,10 +234,10 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         {
           statusPanel: 'agAggregationComponent',
           statusPanelParams: {
-            aggFuncs: ['min', 'max', 'avg', 'sum'], // possible values are: 'count', 'sum', 'min', 'max', 'avg'
-          },
-        },
-      ],
+            aggFuncs: ['min', 'max', 'avg', 'sum'] // possible values are: 'count', 'sum', 'min', 'max', 'avg'
+          }
+        }
+      ]
     },
 
     // Events
@@ -294,15 +263,13 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   exports: ExportModel[] = [];
   isDeleteExportsForReport = true; // Wwhether to delete the exports that depend on a deleted report
 
-  constructor(
-    private sanitizer: DomSanitizer,
-    private store: Store,
-    private transloco: TranslocoService,
-    private snackBar: MatSnackBar,
-    private dialog: MatDialog,
-    public reportsService: ReportsService,
-    public pmaService: PMAService
-  ) {
+  constructor(private sanitizer: DomSanitizer,
+              private store: Store,
+              private transloco: TranslocoService,
+              private snackBar: MatSnackBar,
+              private dialog: MatDialog,
+              public reportsService: ReportsService,
+              public pmaService: PMAService) {
     super();
   }
 
@@ -311,6 +278,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.initSubscribeReportEdit();
     // this.initSubscribeReportEditIframe();
     this.initSubscibeExports();
+
+    this.pmaService.snackbar = this.snackBar;
   }
 
   initSubscribeReportEditIframe() {
@@ -329,140 +298,128 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     );
 
     // Listen for data posted by child iframe
-    window.addEventListener(
-      'message',
-      event => {
-        // console.log('Received message from iframe (JSON):', event);
+    window.addEventListener('message', (event) => {
+      // console.log('Received message from iframe (JSON):', event);
 
-        // Only trust data from a specific sender
-        if (event.origin !== this.iframeUrlOrigin) {
-          console.log('Received message from untrusted source:', event.origin);
-          return;
+      // Only trust data from a specific sender
+      if (event.origin !== this.iframeUrlOrigin) {
+        console.log('Received message from untrusted source:', event.origin);
+        return;
+      }
+
+      // Handle message from iframe, either a status update or report data
+      const messageData = JSON.parse(event.data);
+      // console.log('Received message from iframe (OBJECT):', messageData);
+
+      if ('status' in messageData) {
+        switch (messageData.status) {
+          case 'requestStart':
+            this.requestState = 'requestStarted';
+            break;
+
+          case 'requestError':
+            // Report request error
+            this.requestState = 'requestError';
+            this.requestErrorMessage = 'Error: ' + messageData.message;
+            break;
+
+          case 'requestData':
+            // Report data received, acknowledge receipt
+            // console.log('Acknowledge receipt of report data');
+            (event.source as WindowProxy).postMessage('I received the report data. Thanks.', event.origin);
+
+            // Prepare report data
+            this.reportData = JSON.parse(event.data) as ReportData;
+            this.prepareData({} as ReportDefinitionModel);
+            this.requestState = 'requestData';
+            break;
         }
-
-        // Handle message from iframe, either a status update or report data
-        const messageData = JSON.parse(event.data);
-        // console.log('Received message from iframe (OBJECT):', messageData);
-
-        if ('status' in messageData) {
-          switch (messageData.status) {
-            case 'requestStart':
-              this.requestState = 'requestStarted';
-              break;
-
-            case 'requestError':
-              // Report request error
-              this.requestState = 'requestError';
-              this.requestErrorMessage = 'Error: ' + messageData.message;
-              break;
-
-            case 'requestData':
-              // Report data received, acknowledge receipt
-              // console.log('Acknowledge receipt of report data');
-              (event.source as WindowProxy).postMessage('I received the report data. Thanks.', event.origin);
-
-              // Prepare report data
-              this.reportData = JSON.parse(event.data) as ReportData;
-              this.prepareData({} as ReportDefinitionModel);
-              this.requestState = 'requestData';
-              break;
-          }
-        }
-      },
-      false
-    );
+      }
+    }, false);
   }
 
   initSubscribeReports() {
     // Get current user
-    this.user$
-      .pipe(
-        filter(Boolean),
-        distinctUntilChanged(),
-        tap((user: UserModel) => {
-          this.user = user;
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.user = user;
 
-          // Set API token
-          this.pmaService.apiKey = this.user.apiToken;
-          // console.log('Set API token:', this.pmaService.apiKey);
+        // Set API token
+        this.pmaService.apiKey = this.user.apiToken;
+        // console.log('Set API token:', this.pmaService.apiKey);
 
-          // Get core report data
-          this.store.dispatch([GetConnectorsAction, GetOrganizationsAction]);
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+        // Get core report data
+        this.store.dispatch([GetConnectorsAction, GetOrganizationsAction]);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
     // Get user role
-    this.organization$
-      .pipe(
-        filter(Boolean),
-        distinctUntilChanged(),
-        tap((organization: OrganizationModel) => {
-          this.organizationId = organization.id;
-          this.connectionsCount = organization.connections.size;
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+        this.connectionsCount = organization.connections.size;
 
-          if (this.user && this.user.uid in organization.users) {
-            if (organization.users[this.user.uid] === 'owner') {
-              this.userIsOwner = true;
-            }
+        if (this.user && this.user.uid in organization.users) {
+          if (organization.users[this.user.uid] === 'owner') {
+            this.userIsOwner = true;
           }
+        }
 
-          // Track platform and organization in PMA service
-          this.pmaService.platform = 'hub';
-          this.pmaService.organizationId = this.organizationId;
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+        // Track platform and organization in PMA service
+        this.pmaService.platform = 'hub';
+        this.pmaService.organizationId = this.organizationId;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
     // Get active connectors sorted alphabetically
-    this.connectors$
-      .pipe(
-        filter(state => state && state.isInitialized),
-        map(state => state.collection),
-        tap((connectors: ConnectorModel[]) => {
-          this.connectorsFiltered = connectors
-            .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
-            .sort((a, b) => (a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1));
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    this.connectors$.pipe(
+      filter(state => state && state.isInitialized),
+      map(state => state.collection),
+      tap((connectors: ConnectorModel[]) => {
+        this.connectorsFiltered = connectors
+          .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
     // Get reports and report groups
-    this.reportsData$
-      .pipe(
-        filter((state: ReportsStateModel) => state && state.isInitialized && state.isInitializedGroups),
-        tap((state: ReportsStateModel) => {
-          // console.log('Reports state:', state);
+    this.reportsData$.pipe(
+      filter((state: ReportsStateModel) => state && state.isInitialized && state.isInitializedGroups),
+      tap((state: ReportsStateModel) => {
+        // console.log('Reports state:', state);
 
-          this.groups = [];
-          state.reportGroups.map(group => this.groups.push(Object.assign({}, group)));
-          this.groups.sort((a, b) => (a.groupName.toLowerCase() > b.groupName.toLowerCase() ? 1 : -1));
+        this.groups = [];
+        state.reportGroups.map(group => this.groups.push(Object.assign({}, group)));
+        this.groups.sort((a, b) => a.groupName.toLowerCase() > b.groupName.toLowerCase() ? 1 : -1);
 
-          this.reports = [];
-          state.reports.map(report => this.reports.push(Object.assign({}, report)));
+        this.reports = [];
+        state.reports.map(report => this.reports.push(Object.assign({}, report)));
 
-          // Create 'Main' report group if it doesn't exist
-          const groupMain = this.groups.find(g => g.groupName === this.groupMainName);
-          if (!groupMain) {
-            this.store.dispatch(new CreateReportGroup(this.organizationId, this.groupMainName));
-          } else {
-            this.groupMainId = groupMain.id;
-            this.assignGroup();
+        // Create 'Main' report group if it doesn't exist
+        const groupMain = this.groups.find(g => g.groupName === this.groupMainName);
+        if (!groupMain) {
+          this.store.dispatch(new CreateReportGroup(this.organizationId, this.groupMainName));
+        } else {
+          this.groupMainId = groupMain.id;
+          this.assignGroup();
 
-            if (this.pageState === 'reportList') {
-              this.filterReports();
-            }
+          if (this.pageState === 'reportList') {
+            this.filterReports();
           }
+        }
 
-          // Ensure all report properties are defined
-          this.ensureReportProperties();
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+        // Ensure all report properties are defined
+        this.ensureReportProperties();
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   ensureReportProperties() {
@@ -491,10 +448,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Subscribe to report sub-title changes
     this.subTitles$.subscribe(subTitles => {
       // Show first field plus a count of remaining fields, handle case of field label "Clicks (All) (insights)"
-      let fieldsCleaned =
-        subTitles.fields.indexOf('(') > 0
-          ? subTitles.fields.substr(0, subTitles.fields.indexOf('(') - 1)
-          : subTitles.fields;
+      let fieldsCleaned = subTitles.fields.indexOf('(') > 0 ? subTitles.fields.substr(0, subTitles.fields.indexOf('(') - 1) : subTitles.fields;
       const fieldsCount = subTitles.fields.replace('(All)', '').split('(').length - 2;
 
       if (fieldsCount > 0) {
@@ -507,10 +461,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       if (subTitles.options !== '') {
         const optionsCleaning = subTitles.options.split('|');
 
-        const sort =
-          optionsCleaning[0].indexOf('(') > 0
-            ? optionsCleaning[0].substr(0, optionsCleaning[0].indexOf('(') - 1)
-            : optionsCleaning[0];
+        const sort = optionsCleaning[0].indexOf('(') > 0 ? optionsCleaning[0].substr(0, optionsCleaning[0].indexOf('(') - 1) : optionsCleaning[0];
         const limit = optionsCleaning[1];
         optionsCleaned = sort + ' | ' + limit;
       }
@@ -518,27 +469,25 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.subTitles = {
         ...subTitles,
         fields: fieldsCleaned,
-        options: optionsCleaned,
+        options: optionsCleaned
       };
     });
   }
 
   initSubscibeExports() {
     // Get exports
-    this.exportsData$
-      .pipe(
-        filter(Boolean),
-        distinctUntilChanged(),
-        tap((exportState: ExportsStateModel) => {
-          this.exports = [];
-          exportState.exports.map(e => {
-            const ex = Object.assign({}, e);
-            this.exports.push(ex);
-          });
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    this.exportsData$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((exportState: ExportsStateModel) => {
+        this.exports = [];
+        exportState.exports.map(e => {
+          const ex = Object.assign({}, e);
+          this.exports.push(ex);
+        });
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   prepareData(report: ReportDefinitionModel) {
@@ -548,21 +497,13 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Distinguish decimal versus integer metrics by looking at values in first few values
     this.fieldsDecimal = [];
     this.reportData.schema.forEach((f: any, index: number) => {
-      if (
-        f.semantics &&
-        f.semantics.conceptType === 'METRIC' &&
-        (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')
-      ) {
+      if (f.semantics && f.semantics.conceptType === 'METRIC' && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')) {
         // Sample first few values
         let isDecimal = false;
         const rowsCountSample = 3;
 
         for (let i = 0; i < rowsCountSample; i++) {
-          if (
-            this.reportData.data.length > i &&
-            this.reportData.data[i][f.name] &&
-            this.reportData.data[i][f.name].toString().indexOf('.') !== -1
-          ) {
+          if (this.reportData.data.length > i && this.reportData.data[i][f.name] && this.reportData.data[i][f.name].toString().indexOf('.') !== -1) {
             isDecimal = true;
             break;
           }
@@ -577,7 +518,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Build column definitions
     this.agGridColumnDefs = this.reportData.schema.map((f: any, index: number) => {
       // Default formatter, handling null values
-      let valueFormatter = params => params.value || '';
+      let valueFormatter = (params) => params.value || '';
 
       // Custom formatters
       if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
@@ -587,11 +528,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         valueFormatter = this.formatterMetricCurrency.bind(this);
         const countryCode = f.semantics.semanticType.replace('CURRENCY_', '');
         this.currencySymbol = currencies[countryCode].symbol;
-      } else if (
-        f.semantics &&
-        f.semantics.conceptType === 'METRIC' &&
-        (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')
-      ) {
+      } else if (f.semantics && f.semantics.conceptType === 'METRIC' && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')) {
         // Format metrics
         if (f.semantics && f.semantics.semanticType && f.semantics.semanticType === 'PERCENT') {
           valueFormatter = this.formatterMetricPercent.bind(this);
@@ -606,14 +543,13 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         valueFormatter,
         sortable: true,
         filter: true,
-        checkboxSelection: this.agGridAllowRowSelection && index === 0,
+        checkboxSelection: this.agGridAllowRowSelection && index === 0
       };
     });
 
     this.agGridRowData = this.reportData.data;
     this.reportHeaderText = report.name;
-    this.reportHeaderTextDateRange =
-      ' (' + this.reportData.header.replace('Report between ', '').replace('and', 'to') + ')';
+    this.reportHeaderTextDateRange = ' (' + this.reportData.header.replace('Report between ', '').replace('and', 'to') + ')';
   }
 
   formatterMetric(params) {
@@ -626,7 +562,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         if (f && f.semantics && f.semantics.semanticType && f.semantics.semanticType === 'PERCENT') {
           return (params.value * 100).toFixed(2);
         } else {
-          return params.value.toFixed(2);
+          return (params.value).toFixed(2);
         }
       } else {
         return params.value;
@@ -656,9 +592,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   cleanFieldName(field: any, isShortened: boolean) {
     // Remove table names from field label
-    let fieldNew = (
-      field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label
-    ).replace(' [collection]', '');
+    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label).replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
     if (isShortened) {
@@ -675,10 +609,10 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   onExport(exportTo: string) {
-    const fileExtension = exportTo === 'csv' ? '.csv' : '.xlsx';
+    const fileExtension = (exportTo === 'csv') ? '.csv' : '.xlsx';
     const params = {
       fileName: this.reportCsvName + fileExtension,
-      suppressQuotes: false,
+      suppressQuotes: false
     };
 
     // console.log('Export params:', params);
@@ -704,9 +638,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Filter on search string
     if (this.filterSearch !== '') {
       const filterSearchClean = this.filterSearch.toLowerCase();
-      this.reportsFiltered = this.reports.filter(r =>
-        [r.name, r.connector].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)
-      );
+      this.reportsFiltered = this.reports.filter(r => [r.name, r.connector].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1));
     }
 
     // Filter on user
@@ -763,7 +695,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         case 'id':
           return data.id;
         case 'group':
-          return data.groupName;
+            return data.groupName;
         case 'name':
           return data.name;
         case 'connector':
@@ -798,9 +730,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       }
 
       // Set selected group name for editing after delay
-      setTimeout(() => {
-        this.changeGroup();
-      }, 100);
+      setTimeout(() => { this.changeGroup(); }, 100);
     } else if (this.pageState === 'reportList') {
       // End management, so select group 'ALL'
       this.filterGroupId = '';
@@ -848,7 +778,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   createGroup() {
     if (!this.isValidGroupName()) {
       const message = this.transloco.translate(this.translationPathRoot + 'groupNameUnique');
-      this.snackBar.open(message, null, {duration: 3000});
+      this.snackBar.open(message, null, { duration: 3000 });
       return;
     }
 
@@ -857,7 +787,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.input.nativeElement.value = '';
 
       const message = this.transloco.translate(this.translationPathRoot + 'groupCreated');
-      this.snackBar.open(message, null, {duration: 3000});
+      this.snackBar.open(message, null, { duration: 3000 });
     }
   }
 
@@ -866,7 +796,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     if (!this.isValidGroupName()) {
       message = this.transloco.translate(this.translationPathRoot + 'groupNameUnique');
-      this.snackBar.open(message, null, {duration: 3000});
+      this.snackBar.open(message, null, { duration: 3000 });
       return;
     }
 
@@ -874,7 +804,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.input.nativeElement.value = '';
 
     message = this.transloco.translate(this.translationPathRoot + 'groupRenamed');
-    this.snackBar.open(message, null, {duration: 3000});
+    this.snackBar.open(message, null, { duration: 3000 });
   }
 
   groupDelete() {
@@ -885,77 +815,55 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     const reportsToMove = this.reports.filter(r => r.groupId === this.filterGroupId);
 
     // Confirm delete, possibly warning about exports which are using the group
-    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupConfirm', {
-      name: group.groupName,
-    });
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupConfirm', { name: group.groupName });
 
     let message = '';
     const exportsUsingReport = this.exports.filter(e => e.reportOrGroup === 'group' && e.report === this.filterGroupId);
     if (exportsUsingReport.length > 0) {
-      const translation = this.isDeleteExportsForReport
-        ? 'reportDeleteGroupConfirmExportsDelete'
-        : 'reportDeleteGroupConfirmExports';
-      message = this.transloco.translate(this.translationPathRoot + translation, {
-        exportsCount: exportsUsingReport.length,
-      });
+      const translation = this.isDeleteExportsForReport ? 'reportDeleteGroupConfirmExportsDelete' : 'reportDeleteGroupConfirmExports';
+      message = this.transloco.translate(this.translationPathRoot + translation, { exportsCount: exportsUsingReport.length });
     }
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
-    dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() => this.store.dispatch(new DeleteReportGroup(this.filterGroupId))),
-        switchMap(() => {
-          // Mark affected exports with error status
-          if (exportsUsingReport.length === 0) {
-            return of({});
-          } else {
-            return this.store.dispatch(
-              new UpdateExportReportsDeleted(
-                exportsUsingReport.map(e => e.id),
-                this.isDeleteExportsForReport,
-                'group',
-                group.groupName
-              )
-            );
-          }
-        }),
-        switchMap(() => {
-          // Move all reports in the deleted group to the 'Main' group
-          if (reportsToMove.length === 0) {
-            return of({});
-          } else {
-            return this.store.dispatch(
-              new AssignReportGroupMultiple(
-                reportsToMove.map(r => r.id),
-                this.groupMainId
-              )
-            );
-          }
-        }),
-        tap(() => {
-          dialogRef.close();
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new DeleteReportGroup(this.filterGroupId))),
+      switchMap(() => {
+        // Mark affected exports with error status
+        if (exportsUsingReport.length === 0) {
+          return of({});
+        } else {
+          return this.store.dispatch(new UpdateExportReportsDeleted(exportsUsingReport.map(e => e.id), this.isDeleteExportsForReport, 'group', group.groupName));
+        }
+      }),
+      switchMap(() => {
+        // Move all reports in the deleted group to the 'Main' group
+        if (reportsToMove.length === 0) {
+          return of({});
+        } else {
+          return this.store.dispatch(new AssignReportGroupMultiple(reportsToMove.map(r => r.id), this.groupMainId));
+        }
+      }),
+      tap(() => {
+        dialogRef.close();
 
-          // Show message
-          message = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupDone');
-          if (reportsToMove.length > 0) {
-            message = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupDoneWithMove', {
-              count: reportsToMove.length,
-            });
-          }
+        // Show message
+        message = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupDone');
+        if (reportsToMove.length > 0) {
+          message = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupDoneWithMove', {count: reportsToMove.length});
+        }
 
-          this.snackBar.open(message, null, {duration: 3000});
+        this.snackBar.open(message, null, { duration: 3000 });
 
-          // Reset group editing
-          this.filterGroupId = this.groupMainId;
-          this.input.nativeElement.value = '';
-        }),
-        catchError(this.handleError.bind(this)),
-        tap(() => dialogRef.close()),
-        takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-      )
-      .subscribe();
+        // Reset group editing
+        this.filterGroupId = this.groupMainId;
+        this.input.nativeElement.value = '';
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
   }
 
   // Reports create/edit
@@ -1002,11 +910,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     let end = this.pmaService.getDateFromString(report.dateRange.dateEnd);
 
     if (report.dateRange.dateRangeName !== 'Custom') {
-      const dateRange = this.pmaService.getDateRange(
-        report.dateRange.dateRangeName,
-        start,
-        report.dateRange.isIncludeToday
-      );
+      const dateRange = this.pmaService.getDateRange(report.dateRange.dateRangeName, start, report.dateRange.isIncludeToday);
       start = dateRange.start;
       end = dateRange.end;
     }
@@ -1021,54 +925,46 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.reportEditId = report.id;
     this.loaderDialog = this.dialog.open(MatSpinner, {disableClose: true});
 
-    this.store
-      .dispatch(new SetConnectorAction(connector))
-      .pipe(
-        switchMap(() => this.store.dispatch(new SetOrganizationAction(report.organizationId))),
-        switchMap(() => this.store.dispatch(new SetAccountAction(report.accountId))),
-        switchMap(() =>
-          this.store.dispatch(
-            new SetDateRangeAction(start, end, report.dateRange.isIncludeToday, report.dateRange.dateRangeName)
-          )
-        ),
-        switchMap(() => this.store.dispatch(new SetConfigAction(report.config))),
-        switchMap(() => this.store.dispatch(new SetFieldsAction(report.fields))),
-        switchMap(() => this.store.dispatch(new SetFiltersAction(report.filters))),
-        switchMap(() =>
-          this.store.dispatch(
-            new SetOptionsAction(
-              report.options.limit,
-              report.options.orderBy,
-              report.options.descending,
-              report.options.showHeader,
-              report.options.showHeaderColumns,
-              report.options.showAllTimeValues,
-              report.options.showNoData,
-              report.options.showGridLines,
-              report.options.showReadableDates
-            )
-          )
-        )
-      )
-      .subscribe({
-        next: event => {
-          // console.log('Loading event: ', event);
-        },
-        error: error => {
-          // console.log('Loading error: ', error),
-          this.loaderDialog.close();
+    this.store.dispatch(new SetConnectorAction(connector)).pipe(
+      switchMap(() => this.store.dispatch(new SetOrganizationAction(report.organizationId))),
+      switchMap(() => this.store.dispatch(new SetAccountAction(report.accountId))),
+      switchMap(() => this.store.dispatch(new SetDateRangeAction(
+        start,
+        end,
+        report.dateRange.isIncludeToday,
+        report.dateRange.dateRangeName))),
+      switchMap(() => this.store.dispatch(new SetConfigAction(report.config))),
+      switchMap(() => this.store.dispatch(new SetFieldsAction(report.fields))),
+      switchMap(() => this.store.dispatch(new SetFiltersAction(report.filters))),
+      switchMap(() => this.store.dispatch(new SetOptionsAction(
+        report.options.limit,
+        report.options.orderBy,
+        report.options.descending,
+        report.options.showHeader,
+        report.options.showHeaderColumns,
+        report.options.showAllTimeValues,
+        report.options.showNoData,
+        report.options.showGridLines,
+        report.options.showReadableDates)))
+    ).subscribe({
+      next: event => {
+        // console.log('Loading event: ', event);
+      },
+      error: error => {
+        // console.log('Loading error: ', error),
+        this.loaderDialog.close();
 
-          this.isReportLoadingEdit = false;
-          this.snackBar.open(error.message, 'Close', {verticalPosition: 'top'});
-        },
-        complete: () => {
-          // console.log('Loading complete');
-          this.loaderDialog.close();
+        this.isReportLoadingEdit = false;
+        this.snackBar.open(error.message, 'Close', {verticalPosition: 'top'});
+      },
+      complete: () => {
+        // console.log('Loading complete');
+        this.loaderDialog.close();
 
-          this.isReportLoadingEdit = false;
-          this.store.dispatch(new SetActiveTab('fields'));
-        },
-      });
+        this.isReportLoadingEdit = false;
+        this.store.dispatch(new SetActiveTab('fields'));
+      }
+    });
   }
 
   reportListBack() {
@@ -1082,62 +978,42 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   reportDelete(report: ReportDefinitionModel) {
-    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteConfirm', {name: report.name});
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteConfirm', { name: report.name });
 
     // Check for exports which are using the report
     let message = '';
     const exportsUsingReport = this.exports.filter(e => e.reportOrGroup === 'report' && e.report === report.id);
     if (exportsUsingReport.length > 0) {
-      const translation = this.isDeleteExportsForReport
-        ? 'reportDeleteConfirmExportsDelete'
-        : 'reportDeleteConfirmExports';
-      message = this.transloco.translate(this.translationPathRoot + translation, {
-        exportsCount: exportsUsingReport.length,
-      });
+      const translation = this.isDeleteExportsForReport ? 'reportDeleteConfirmExportsDelete' : 'reportDeleteConfirmExports';
+      message = this.transloco.translate(this.translationPathRoot + translation, { exportsCount: exportsUsingReport.length });
     }
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
-    dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() => this.store.dispatch(new RemoveReport(report.id))),
-        switchMap(() => {
-          if (exportsUsingReport.length === 0) {
-            return of({});
-          } else {
-            return this.store.dispatch(
-              new UpdateExportReportsDeleted(
-                exportsUsingReport.map(e => e.id),
-                this.isDeleteExportsForReport,
-                'report',
-                report.name
-              )
-            );
-          }
-        }),
-        tap(() => {
-          dialogRef.close();
-          const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDeleteDone');
-          this.snackBar.open(messageNotify, null, {duration: 3000});
-        }),
-        catchError(this.handleError.bind(this)),
-        tap(() => dialogRef.close()),
-        takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-      )
-      .subscribe();
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveReport(report.id))),
+      switchMap(() => {
+        if (exportsUsingReport.length === 0) {
+          return of({});
+        } else {
+          return this.store.dispatch(new UpdateExportReportsDeleted(exportsUsingReport.map(e => e.id), this.isDeleteExportsForReport, 'report', report.name));
+        }
+      }),
+      tap(() => {
+        dialogRef.close();
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDeleteDone');
+        this.snackBar.open(messageNotify, null, { duration: 3000 });
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
   }
 
   reportCanSave(): boolean {
-    if (
-      this.isReportLoadingEdit ||
-      !this.report ||
-      !this.report.connector ||
-      !this.report.config ||
-      !this.report.fields ||
-      !this.report.options ||
-      !this.report.options.orderBy
-    ) {
+    if (this.isReportLoadingEdit ||
+        !this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy) {
       return false;
     }
     return true;
@@ -1152,12 +1028,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   reportListIsHidden(): boolean {
-    if (
-      this.pageState !== 'reportList' ||
-      !this.dataSource ||
-      (this.dataSource.data && this.dataSource.data.length === 0) ||
-      this.isReportPreviewFullScreen
-    ) {
+    if (this.pageState !== 'reportList' || !this.dataSource || (this.dataSource.data && this.dataSource.data.length === 0) || this.isReportPreviewFullScreen) {
       return true;
     }
     return false;
@@ -1166,18 +1037,14 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   async reportAddOrUpdate() {
     // Get friendly report summary
     const friendly = this.reportsService.getReportFriendly(
-      false,
-      this.apiData,
-      null,
-      null,
+      false, this.apiData, null, null,
       this.report.connector,
       this.report.organizationId,
       this.report.accountId,
       this.report.config,
       this.report.fields,
       this.report.options.orderBy,
-      this.report.filters
-    );
+      this.report.filters);
 
     // Keep orginal owner when editing
     let reportUserId = this.user.uid;
@@ -1200,7 +1067,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         dateRangeName: this.report.dateRange.predefinedRangeName,
         dateStart: toShortString(this.report.dateRange.start),
         dateEnd: toShortString(this.report.dateRange.end),
-        isIncludeToday: this.report.dateRange.isIncludeToday,
+        isIncludeToday: this.report.dateRange.isIncludeToday
       },
       config: this.report.config,
       fields: this.report.fields,
@@ -1208,7 +1075,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       options: this.report.options,
       friendly: JSON.stringify(friendly),
       logs: [],
-      status: 'active',
+      status: 'active'
     } as Report;
 
     // Add or update the report
@@ -1223,37 +1090,29 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       message = this.transloco.translate(this.translationPathRoot + 'reportUpdated');
     }
 
-    this.snackBar.open(message, null, {duration: 3000});
+    this.snackBar.open(message, null, { duration: 3000 });
     this.reportListBack();
   }
 
   reportDuplicate(report: ReportDefinitionModel) {
-    const reportCopy = omit(Object.assign({}, report), [
-      'organizationId',
-      'groupName',
-      'ownerEmail',
-      'ownerDisplayName',
-      'ownerPhotoURL',
-    ]);
+    const reportCopy = omit(Object.assign({}, report), ['organizationId', 'groupName', 'ownerEmail', 'ownerDisplayName', 'ownerPhotoURL']);
     reportCopy.name = 'Copy of ' + reportCopy.name;
 
-    const title = this.transloco.translate(this.translationPathRoot + 'reportDuplicateConfirm', {name: report.name});
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDuplicateConfirm', { name: report.name });
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
-    dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() => this.store.dispatch(new AddReport(this.organizationId, reportCopy))),
-        tap(() => {
-          dialogRef.close();
-          const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDuplicateDone');
-          this.snackBar.open(messageNotify, null, {duration: 3000});
-        }),
-        catchError(this.handleError.bind(this)),
-        tap(() => dialogRef.close()),
-        takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-      )
-      .subscribe();
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new AddReport(this.organizationId, reportCopy))),
+      tap(() => {
+        dialogRef.close();
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDuplicateDone');
+        this.snackBar.open(messageNotify, null, { duration: 3000 });
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
   }
 
   async reportRefreshDuringEdit() {
@@ -1262,15 +1121,12 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       const report: ReportDefinitionModel = Object.assign({}, this.report) as any as ReportDefinitionModel;
 
       report.name = this.reportName;
-      report.dateRange = Object.assign(
-        {},
-        {
-          dateRangeName: this.report.dateRange.predefinedRangeName,
-          dateStart: this.pmaService.getStringFromDate(this.report.dateRange.start),
-          dateEnd: this.pmaService.getStringFromDate(this.report.dateRange.end),
-          isIncludeToday: this.report.dateRange.isIncludeToday,
-        }
-      );
+      report.dateRange = Object.assign({}, {
+        dateRangeName: this.report.dateRange.predefinedRangeName,
+        dateStart: this.pmaService.getStringFromDate(this.report.dateRange.start),
+        dateEnd: this.pmaService.getStringFromDate(this.report.dateRange.end),
+        isIncludeToday: this.report.dateRange.isIncludeToday
+      });
 
       this.reportRefresh(report, false);
     }
@@ -1287,11 +1143,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // First update the report date range
     if (report.dateRange.dateRangeName !== 'Custom') {
       const start = this.pmaService.getDateFromString(report.dateRange.dateStart);
-      const dateRange = this.pmaService.getDateRange(
-        report.dateRange.dateRangeName,
-        start,
-        report.dateRange.isIncludeToday
-      );
+      const dateRange = this.pmaService.getDateRange(report.dateRange.dateRangeName, start, report.dateRange.isIncludeToday);
       report.dateRange = Object.assign({}, report.dateRange);
       report.dateRange.dateStart = toShortString(dateRange.start);
       report.dateRange.dateEnd = toShortString(dateRange.end);
@@ -1320,7 +1172,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         start: report.dateRange.dateStart,
         end: report.dateRange.dateEnd,
         predefinedRangeName: report.dateRange.dateRangeName,
-        isIncludeToday: report.dateRange.isIncludeToday,
+        isIncludeToday: report.dateRange.isIncludeToday
       },
       {
         limit: report.options.limit,
@@ -1331,23 +1183,19 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         showAllTimeValues: report.options.showAllTimeValues,
         showGridLines: report.options.showGridLines,
         showNoData: report.options.showNoData,
-        showReadableDates: report.options.showReadableDates,
+        showReadableDates: report.options.showReadableDates
       },
-      true
-    );
+      true);
 
     // Log exeuction
     if (report.id) {
-      this.store.dispatch(
-        new LogReportExecution(
-          result.reportId,
-          'dataExplorer',
-          null, // exportId
-          result.executionId ? result.executionId : '',
-          result.isError ? result.message : '',
-          result.isError
-        )
-      );
+      this.store.dispatch(new LogReportExecution(
+        result.reportId,
+        'dataExplorer',
+        null, // exportId
+        result.executionId ? result.executionId : '',
+        result.isError ? result.message : '',
+        result.isError));
     }
 
     const reportDataResponse = result as ReportDataResponse;
@@ -1382,8 +1230,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.requestErrorWithLink.url = message.substr(urlStart, urlEnd - urlStart + 1);
     this.requestErrorWithLink.urlLabel = 'Click here for more information';
     this.requestErrorWithLink.textBefore = message.substr(0, urlStart).replace(/ \| /g, '');
-    this.requestErrorWithLink.textAfter =
-      urlEnd === message.length - 1 ? '' : message.substr(urlEnd, message.length - urlEnd);
+    this.requestErrorWithLink.textAfter = urlEnd === message.length - 1 ? '' : message.substr(urlEnd, message.length - urlEnd);
 
     // Remove Execution ID
     const indexExecutionId = this.requestErrorWithLink.textAfter.indexOf('(Execution ID');
@@ -1395,7 +1242,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'color-background-warn',
-      duration: 5000,
+      duration: 5000
     });
 
     return of(e);
@@ -1418,7 +1265,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.reportSummary.fieldOrderBy = friendly.fieldOrderBy;
       this.reportSummary.filtersPreview = friendly.filters;
       // console.log('Report summary:', this.reportSummary);
-    } catch (e) {
+    }
+    catch (e) {
       console.log('Report summary error:', e);
     }
 

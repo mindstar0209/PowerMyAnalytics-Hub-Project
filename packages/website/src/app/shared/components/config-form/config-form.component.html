@@ -1,35 +1,34 @@
 <ng-container *transloco="let t; read: 'config.fields'" [formGroup]="form">
   <ng-container *ngFor="let field of fields" [ngSwitch]="field.type">
     <ng-container *ngSwitchCase="'INFO_LIST'">
-      <p>{{ t(field.name) || field.displayName }}</p>
+      <p>{{t(field.name) || field.displayName }}</p>
       <ul>
         <ng-container *ngFor="let option of field.options">
-          <li *ngIf="option.value">
-            <a [href]="option.value" class="hyperlink" target="_blank">{{ option.label }}</a>
-          </li>
-          <li *ngIf="!option.value">{{ option.label }}</li>
+          <li *ngIf="option.value"><a [href]="option.value" class="hyperlink" target="_blank">{{option.label}}</a></li>
+          <li *ngIf="!option.value">{{option.label}}</li>
         </ng-container>
       </ul>
     </ng-container>
 
     <ng-container *ngSwitchDefault>
-      <mat-form-field
-        *ngIf="isField(field)"
-        [appearance]="isStyleFill ? 'fill' : 'standard'"
-        [matTooltipClass]="'explanation-tooltip'"
-        [matTooltipPosition]="'right'"
-        [matTooltip]="t('helpText.' + field.name) || field.helpText">
-        <mat-label>{{ t(field.name) || field.displayName }}</mat-label>
+      <mat-form-field *ngIf="isField(field)" [appearance]="isStyleFill ? 'fill' : 'standard'"
+                      [matTooltipClass]="'explanation-tooltip'"
+                      [matTooltipPosition]="'right'"
+                      [matTooltip]="t('helpText.' + field.name) || field.helpText">
+        <mat-label>{{t(field.name) || field.displayName }}</mat-label>
         <ng-container [ngSwitch]="field.type">
-          <input *ngSwitchCase="'TEXTINPUT'" [formControlName]="field.name" [placeholder]="field.helpText" matInput />
+          <input *ngSwitchCase="'TEXTINPUT'" [formControlName]="field.name" [placeholder]="field.helpText"
+                 matInput/>
 
           <mat-select *ngSwitchCase="'SELECT_SINGLE'" [formControlName]="field.name">
-            <mat-option *ngFor="let option of field.options" [value]="option.value">{{ option.label }}</mat-option>
+            <mat-option *ngFor="let option of field.options"
+                        [value]="option.value">{{option.label}}</mat-option>
           </mat-select>
 
           <ng-container *ngIf="integration != 'sql'">
             <mat-select *ngSwitchCase="'SELECT_MULTIPLE'" [formControlName]="field.name">
-              <mat-option *ngFor="let option of field.options" [value]="option.value">{{ option.label }}</mat-option>
+              <mat-option *ngFor="let option of field.options"
+                          [value]="option.value">{{option.label}}</mat-option>
             </mat-select>
           </ng-container>
 
@@ -40,26 +39,21 @@
               <mat-select-trigger>
                 {{ getSelectTriggerLabel(field.options) }}
                 <span *ngIf="accounts.length > 1">
-                  (+ {{ accounts.length - 1 }} {{ accounts.length === 2 ? 'option' : 'options' }} )
+                  (+ {{accounts.length - 1}} {{accounts.length === 2 ? 'option' : 'options'}} )
                 </span>
               </mat-select-trigger>
 
               <!-- Option to select/unselect all (when there are many options) -->
-              <mat-option
-                *ngIf="field.options.length > 3 && accounts.length == 0"
-                (click)="toggleSelectAll(field)"
-                [value]="'toggle'"
-                >-- SELECT ALL --
+              <mat-option *ngIf="field.options.length > 3 && accounts.length == 0" (click)="toggleSelectAll(field)"
+                          [value]="'toggle'">-- SELECT ALL --
               </mat-option>
-              <mat-option
-                *ngIf="field.options.length > 3 && accounts.length > 0"
-                (click)="toggleSelectAll(field)"
-                [value]="'toggle'"
-                >-- UNSELECT ALL --
+              <mat-option *ngIf="field.options.length > 3 && accounts.length > 0" (click)="toggleSelectAll(field)"
+                          [value]="'toggle'">-- UNSELECT ALL --
               </mat-option>
 
               <!-- Options -->
-              <mat-option *ngFor="let option of field.options" [value]="option.value">{{ option.label }}</mat-option>
+              <mat-option *ngFor="let option of field.options"
+                          [value]="option.value">{{option.label}}</mat-option>
             </mat-select>
           </ng-container>
 
@@ -68,14 +62,14 @@
             <mat-option [value]="false">No</mat-option>
           </mat-select>
 
-          <ng-container *ngSwitchDefault> TODO... </ng-container>
+          <ng-container *ngSwitchDefault>
+            TODO...
+          </ng-container>
         </ng-container>
-        <mat-error *ngIf="form.get(field.name) && form.get(field.name).errors?.required">{{
-          'forms.errors.required' | transloco
-        }}</mat-error>
-        <mat-error *ngIf="form.get(field.name) && form.get(field.name).errors?.whitespace">{{
-          'forms.errors.whitespace' | transloco
-        }}</mat-error>
+        <mat-error
+          *ngIf="form.get(field.name) && form.get(field.name).errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+        <mat-error
+          *ngIf="form.get(field.name) && form.get(field.name).errors?.whitespace">{{ 'forms.errors.whitespace' | transloco }}</mat-error>
       </mat-form-field>
     </ng-container>
   </ng-container>

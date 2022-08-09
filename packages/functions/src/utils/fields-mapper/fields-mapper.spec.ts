@@ -6,7 +6,7 @@ describe('Fields Mapper', () => {
   const dictionary: Dictionary<string> = {
     a: 'z',
     b: 'y',
-    c: 'x',
+    c: 'x'
   };
 
   let mapper: FieldsMapper;
@@ -21,36 +21,28 @@ describe('Fields Mapper', () => {
   });
 
   it(`Fields mapper should build data`, () => {
-    const data = [
-      {
-        z: 1,
-        y: 2,
-      },
-    ];
+    const data = [{
+      z: 1,
+      y: 2
+    }];
 
     const fixed = mapper.buildData(data);
 
-    expect(fixed).toStrictEqual([
-      {
-        a: 1,
-        b: 2,
-      },
-    ]);
+    expect(fixed).toStrictEqual([{
+      a: 1,
+      b: 2
+    }]);
   });
 
   it(`Fields mapper should build data for field that not in the dictionary`, () => {
-    const data = [
-      {
-        t: 3,
-      },
-    ];
+    const data = [{
+      t: 3
+    }];
 
     const fixed = mapper.buildData(data);
 
-    expect(fixed).toStrictEqual([
-      {
-        t: 3,
-      },
-    ]);
+    expect(fixed).toStrictEqual([{
+      t: 3
+    }]);
   });
 });

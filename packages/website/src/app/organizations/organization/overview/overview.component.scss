@@ -1,4 +1,4 @@
-@import 'variables';
+@import "variables";
 
 #getting-started {
   margin: 0 32px;
@@ -109,6 +109,10 @@ a {
   margin-bottom: 12px;
 }
 
+.widget-link {
+  font-size: 18px;
+}
+
 /* Widget members */
 
 .users-container {
@@ -174,7 +178,7 @@ a {
 
 .support-icon {
   font-size: 48px;
-  width: 48px;
+  width: 48px
 }
 
 .support-message {

@@ -12,7 +12,7 @@ interface PromptDialogData {
 @Component({
   selector: 'app-prompt-dialog',
   templateUrl: './prompt-dialog.component.html',
-  styleUrls: ['./prompt-dialog.component.scss'],
+  styleUrls: ['./prompt-dialog.component.scss']
 })
 export class PromptDialogComponent {
   title: string;
@@ -26,10 +26,8 @@ export class PromptDialogComponent {
   url: string;
   urlLabel: string;
 
-  constructor(
-    private dialogRef: MatDialogRef<PromptDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) private data: PromptDialogData
-  ) {
+  constructor(private dialogRef: MatDialogRef<PromptDialogComponent>,
+              @Inject(MAT_DIALOG_DATA) private data: PromptDialogData) {
     this.title = data.title;
     this.content = data.content;
     this.contentList = data.contentList;
@@ -74,4 +72,5 @@ export class PromptDialogComponent {
   close() {
     this.dialogRef.close();
   }
+
 }

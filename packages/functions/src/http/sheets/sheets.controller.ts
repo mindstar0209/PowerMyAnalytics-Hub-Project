@@ -4,6 +4,7 @@ import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 import {OrganizationDocument} from '../../../../shared/types/organization';
 
 export class SheetsController {
+
   static async list(req: Request, res: Response) {
     // Get either a single 'sheets' document (given a spreadsheetId or a refreshTriggerId), or get a list of documents for the user's organization
 
@@ -65,8 +66,7 @@ export class SheetsController {
       req.userSnapshot.id,
       req.body.connectors,
       req.body.status,
-      req.body.templateId
-    );
+      req.body.templateId);
 
     res.status(201).send('');
   }
@@ -87,8 +87,7 @@ export class SheetsController {
       req.body.refreshSchedule,
       req.body.refreshTimezone,
       req.body.refreshApiKey,
-      req.body.email || {}
-    );
+      req.body.email || {});
 
     res.status(201).send('');
   }
@@ -99,11 +98,9 @@ export class SheetsController {
     const organization = req.organizationSnapshot.data() as OrganizationDocument;
 
     const tracking = {
-      subscriptionId: organization.billing.subscriptionId,
-      initialClientId:
-        organization.trackers && organization.trackers.ga ? organization.trackers.ga.initialClientId || null : null,
-      latestClientId:
-        organization.trackers && organization.trackers.ga ? organization.trackers.ga.latestClientId || null : null,
+      'subscriptionId': organization.billing.subscriptionId,
+      'initialClientId': (organization.trackers && organization.trackers.ga) ? organization.trackers.ga.initialClientId || null : null,
+      'latestClientId': (organization.trackers && organization.trackers.ga) ? organization.trackers.ga.latestClientId || null : null
     };
 
     return res.json(tracking);

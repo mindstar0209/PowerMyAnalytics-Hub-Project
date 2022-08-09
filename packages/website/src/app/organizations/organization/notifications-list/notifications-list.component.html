@@ -4,10 +4,7 @@
   <div class="container-vertical">
     <ng-container *ngIf="notificationsState$ | async as notificationsState">
       <!-- Loading indicator -->
-      <mat-progress-bar
-        *ngIf="!notificationsState.isInitialized"
-        mode="indeterminate"
-        color="accent"></mat-progress-bar>
+      <mat-progress-bar *ngIf="!notificationsState.isInitialized" mode="indeterminate" color="accent"></mat-progress-bar>
 
       <ng-container *ngIf="notificationsState.isInitialized">
         <!-- Header -->
@@ -21,11 +18,9 @@
             <!-- Filter on type -->
             <mat-form-field appearance="outline" class="filter-input list-header-element">
               <mat-label>{{ t('filterType') }}</mat-label>
-              <mat-select
-                [(ngModel)]="filterType"
-                (selectionChange)="filterType = $event.value; getNotificationsByType()">
+              <mat-select [(ngModel)]="filterType" (selectionChange)="filterType = $event.value; getNotificationsByType()">
                 <mat-option *ngFor="let type of notificationGroups" [value]="type.id">
-                  {{ type.label }}
+                  {{type.label}}
                 </mat-option>
               </mat-select>
             </mat-form-field>
@@ -33,15 +28,10 @@
             <!-- Filter on search string -->
             <mat-form-field appearance="outline" class="filter-input list-header-element">
               <mat-label>{{ t('filterSearch') }}</mat-label>
-              <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()" />
+              <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()"/>
 
-              <button
-                mat-button
-                *ngIf="filterSearch"
-                matSuffix
-                mat-icon-button
-                aria-label="Clear"
-                (click)="filterSearch = ''; updateDataSource()">
+              <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
+                      (click)="filterSearch = ''; updateDataSource()">
                 <mat-icon fontSet="material-icons-outlined">close</mat-icon>
               </button>
               <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -52,8 +42,7 @@
             <!-- View all notifications -->
             <button mat-flat-button *ngIf="false" class="button-standard button-large" (click)="viewAll()">
               <mat-icon class="button-icon">open_in_new</mat-icon>
-              {{ t('viewAll') }}
-            </button>
+              {{ t('viewAll') }}</button>
           </div>
         </div>
 
@@ -67,30 +56,11 @@
                 <td *matCellDef="let notification" mat-cell>
                   <div class="flex-row-start-nowrap flex-row-align-center">
                     <!-- Icon -->
-                    <mat-icon
-                      *ngIf="notification.icon == 'success'"
-                      fontSet="material-icons-outlined"
-                      class="color-green"
-                      >check_circle</mat-icon
-                    >
-                    <mat-icon
-                      *ngIf="notification.icon == 'warning'"
-                      fontSet="material-icons-outlined"
-                      class="color-yellow"
-                      >warning</mat-icon
-                    >
-                    <mat-icon *ngIf="notification.icon == 'error'" fontSet="material-icons-outlined" class="color-warn"
-                      >warning</mat-icon
-                    >
-                    <mat-icon *ngIf="notification.icon == 'membership'" fontSet="material-icons-outlined"
-                      >groups</mat-icon
-                    >
-                    <mat-icon
-                      *ngIf="notification.icon == 'announcement'"
-                      fontSet="material-icons-outlined"
-                      class="color-accent"
-                      >lightbulb</mat-icon
-                    >
+                    <mat-icon *ngIf="notification.icon == 'success'" fontSet="material-icons-outlined" class="color-green">check_circle</mat-icon>
+                    <mat-icon *ngIf="notification.icon == 'warning'" fontSet="material-icons-outlined" class="color-yellow">warning</mat-icon>
+                    <mat-icon *ngIf="notification.icon == 'error'" fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
+                    <mat-icon *ngIf="notification.icon == 'membership'" fontSet="material-icons-outlined">groups</mat-icon>
+                    <mat-icon *ngIf="notification.icon == 'announcement'" fontSet="material-icons-outlined" class="color-accent">lightbulb</mat-icon>
 
                     <!-- Message -->
                     <span class="message">{{ t(notification.type + '.contents', flatten(notification)) }}</span>
@@ -119,46 +89,26 @@
                 <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
                 <td *matCellDef="let notification" mat-cell>
                   <div *ngIf="notification.actions">
+
                     <!-- Notification status, when action has happened (except for some types) -->
-                    <span
-                      *ngIf="
-                        notification.status &&
-                        notification.type !== 'generic' &&
-                        notification.type !== 'accountTokenExpired'
-                      ">
+                    <span *ngIf="notification.status && notification.type !== 'generic' && notification.type !== 'accountTokenExpired'">
                       {{ t('states.' + notification.type + '.' + notification.status) }}
                     </span>
 
                     <!-- Notification status, when action has NOT happened (except for some types) -->
-                    <ng-container
-                      *ngIf="
-                        !notification.status ||
-                        notification.type == 'generic' ||
-                        notification.type == 'accountTokenExpired'
-                      ">
+                    <ng-container *ngIf="!notification.status || notification.type == 'generic' || notification.type == 'accountTokenExpired'">
                       <div class="flex-row-start-nowrap flex-row-align-center">
                         <ng-container *ngFor="let action of notification.actions">
+
                           <!-- Primary action button -->
-                          <button
-                            mat-flat-button
-                            (click)="dispatch(notification, action.value, action.actionCustom)"
-                            *ngIf="action.primary"
-                            class="button-standard button-action">
-                            <span *ngIf="action.actionCustom && action.actionCustom.label">{{
-                              action.actionCustom.label
-                            }}</span>
+                          <button mat-flat-button (click)="dispatch(notification, action.value, action.actionCustom)" *ngIf="action.primary" class="button-standard button-action">
+                            <span *ngIf="action.actionCustom && action.actionCustom.label">{{ action.actionCustom.label }}</span>
                             <span *ngIf="!action.actionCustom">{{ t('actions.' + action.value) }}</span>
                           </button>
 
                           <!-- Secondary action button -->
-                          <button
-                            mat-stroked-button
-                            (click)="dispatch(notification, action.value, action.actionCustom)"
-                            *ngIf="!action.primary"
-                            class="button-action">
-                            <span *ngIf="action.actionCustom && action.actionCustom.label">{{
-                              action.actionCustom.label
-                            }}</span>
+                          <button mat-stroked-button (click)="dispatch(notification, action.value, action.actionCustom)" *ngIf="!action.primary" class="button-action">
+                            <span *ngIf="action.actionCustom && action.actionCustom.label">{{ action.actionCustom.label }}</span>
                             <span *ngIf="!action.actionCustom">{{ t('actions.' + action.value) }}</span>
                           </button>
                         </ng-container>
@@ -169,10 +119,7 @@
               </ng-container>
 
               <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-              <tr
-                *matRowDef="let row; columns: displayedColumns"
-                mat-row
-                [class.highlight-background]="!row.hasRead"></tr>
+              <tr *matRowDef="let row; columns: displayedColumns;" mat-row [class.highlight-background]="!row.hasRead"></tr>
             </table>
           </div>
         </ng-container>

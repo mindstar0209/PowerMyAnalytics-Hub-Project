@@ -1,4 +1,4 @@
-@import 'variables';
+@import "variables";
 
 mat-form-field {
   width: 100%;
@@ -39,8 +39,7 @@ mat-form-field {
   padding-right: 0px !important;
 }
 
-::ng-deep .cdk-overlay-container,
-.cdk-global-overlay-wrapper {
+::ng-deep .cdk-overlay-container, .cdk-global-overlay-wrapper {
   white-space: pre-line;
 }
 

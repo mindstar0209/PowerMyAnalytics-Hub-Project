@@ -13,20 +13,19 @@ const skipTables = new Set([
 
   // Skip for now
   'facebook_ads_creatives',
-  'bing_adextension',
+  'bing_adextension'
 ]);
 
 ConnectorsList.forEach(c => {
   c.dontFetch.forEach(t => skipTables.add(c.type + '_' + t));
 });
 
+
 const dateThreshold = toShortISO(new Date(Date.now() - monthTime));
 
 async function main() {
   //  table_name NOT LIKE 'amazon_%' AND
-  const tablesRows = await sql.query(
-    `SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'facebook_ads_in%' AND table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`
-  );
+  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'facebook_ads_in%' AND table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
 
   console.log(tablesRows);
 
@@ -38,10 +37,7 @@ async function main() {
     // if (skipTables.has(table)) {
     //   continue;
     // }
-    const columnsRows = await sql.query(
-      `SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != 'id' AND COLUMN_COMMENT NOT LIKE '%live%'`,
-      undefined
-    );
+    const columnsRows = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != 'id' AND COLUMN_COMMENT NOT LIKE '%live%'`, undefined);
     const columns: string[] = columnsRows.map(r => r.COLUMN_NAME).sort();
 
     // For speedup, instead of querying by dataFreshness, id is used as proxy
@@ -61,7 +57,8 @@ async function main() {
       //   continue;
       // }
 
-      process.stdout.write('Running ' + c + '... ' + counter++ + '/' + columns.length + ' ');
+      process.stdout.write('Running ' + c + '... ' + (counter++) + '/' + columns.length + ' ');
+
 
       const query = `SELECT 1 FROM ${table} WHERE \`id\` > ${firstId} AND \`${c}\` IS NOT NULL ORDER BY id DESC LIMIT 1`;
       const rows = await sql.query(query, undefined, false);
@@ -78,13 +75,14 @@ async function main() {
       console.log(`ALTER TABLE ${table} ${zeroColumns.map(c => `DROP \`${c}\``).join(', ')}`);
     }
 
+
     // console.log('\n\n\n\n\n');
   }
 }
 
 main()
   .then(() => process.exit(0))
-  .catch(e => {
+  .catch((e) => {
     console.error(e);
     process.exit(1);
   });

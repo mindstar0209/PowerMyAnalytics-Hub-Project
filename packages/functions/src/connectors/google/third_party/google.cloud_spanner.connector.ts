@@ -12,7 +12,7 @@ export class GoogleCloudSpannerConnector extends DataConnector<GoogleAccount, Go
   thirdPartyConnector = true;
 
   dataStudioConfig = {
-    deploymentId: '22', // connectorId
+    deploymentId: '22' // connectorId
   };
 
   constructor() {
@@ -28,15 +28,7 @@ export class GoogleCloudSpannerConnector extends DataConnector<GoogleAccount, Go
     return {};
   }
 
-  async getTasks(
-    timeOffset: number | null,
-    organizations: Set<string>,
-    days?: number,
-    from?: string,
-    subType?: string,
-    refId?: string,
-    isUsage?: boolean
-  ): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     return [];
   }
 

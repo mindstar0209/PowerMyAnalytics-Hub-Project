@@ -11,7 +11,7 @@ import {FormControl} from '@angular/forms';
 @Component({
   selector: 'app-connectors',
   templateUrl: './connectors.component.html',
-  styleUrls: ['./connectors.component.scss'],
+  styleUrls: ['./connectors.component.scss']
 })
 export class ConnectorsComponent implements OnInit {
   @Select(state => state.data.connectors) connectors$: Observable<any[]>;
@@ -70,11 +70,7 @@ export class ConnectorsComponent implements OnInit {
 
   ngOnInit() {
     // For single-connector template immediatley select the connector
-    if (
-      this.template &&
-      this.template.isSingleConnector &&
-      (this.template.action === 'create' || this.template.action === 'add')
-    ) {
+    if (this.template && this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add')) {
       const templateInfoSelected = this.template.templateInfo.find(t => t.id === this.template.templateId);
 
       if (templateInfoSelected) {
@@ -90,23 +86,16 @@ export class ConnectorsComponent implements OnInit {
   }
 
   isMultiConnector(): boolean {
-    if (
-      this.template &&
-      !this.template.isSingleConnector &&
-      (this.template.action === 'create' || this.template.action === 'add')
-    ) {
+    if (this.template && !this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add')) {
       return true;
     }
     return false;
   }
 
   isSingleConnector(): boolean {
-    if (
-      !this.template ||
-      this.template.action === 'none' ||
-      this.template.action === 'edit' ||
-      (this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add'))
-    ) {
+    if (!this.template ||
+      (this.template.action === 'none' || this.template.action === 'edit') ||
+      (this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add'))) {
       return true;
     }
     return false;
@@ -123,7 +112,7 @@ export class ConnectorsComponent implements OnInit {
 
   setConnectors() {
     // Multi-connector template
-    const connectorObjects = this.templateConnectorsSelected.map(connectorType => {
+    const connectorObjects = this.templateConnectorsSelected.map((connectorType) => {
       return this.connectors.find(c => c.type === connectorType);
     });
 
@@ -140,7 +129,7 @@ export class ConnectorsComponent implements OnInit {
   }
 
   isValidConnectorSelection(): boolean {
-    return this.templateConnectorsSelected.length > 0 ? true : false;
+    return (this.templateConnectorsSelected.length > 0) ? true : false;
   }
 
   connectorImage(logoName: string) {

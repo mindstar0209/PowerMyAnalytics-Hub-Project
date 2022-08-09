@@ -121,7 +121,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
     switch (config.type) {
       case 'lists':
-        const lists = await this.provider.request(client, '/lists?exclude_fields=lists._links,_links,total_items', 1000, 'lists', config.page || 0);
+        const lists = await this.provider.request(client, '/lists?exclude_fields=lists.modules,lists._links,_links,total_items', 1000, 'lists', config.page || 0);
         const listsData = lists.data.map((c: any) => {
           const list_id = c.id;
           delete c.id;

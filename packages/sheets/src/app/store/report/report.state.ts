@@ -732,7 +732,7 @@ export class SubTitlesState {
   // @ts-ignore
   @Action(SetFiltersAction)
   setFilters({getState, patchState}: StateContext<SubTitlesModel>, {filters}: SetFiltersAction) {
-    const filtersCount = filters.conditions ? filters.conditions.length : 0;
+    const filtersCount = filters && filters.conditions ? filters.conditions.length : 0;
     const filtersTitle = filtersCount === 1 ? '1 filter condition' : filtersCount === 0 ? 'No filter conditions' : filtersCount.toString() + ' filter conditions';
     patchState({filters: filtersTitle});
   }

@@ -358,7 +358,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return this.subAccounts(token, accountId, accountId);
       }));
       const reducedAccounts = flatArrayList(accounts);
-      const reducedAccountsWithoutMangers = reducedAccounts.filter((a: any) => !a.manager).map((a: any) => ({
+      const reducedAccountsWithoutMangers = reducedAccounts.filter((a: any) => !a.manager && a.status === 'ENABLED').map((a: any) => ({
         id: a.id,
         name: a.descriptiveName ? a.descriptiveName : a.id,
         currency: a.currencyCode,
@@ -736,8 +736,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
             case 'VIDEO_RESPONSIVE_AD':
               adData.ad_name = datum.adGroupAd.ad.name;
-              adData.headline1 = datum.adGroupAd.ad.videoResponsiveAd.headlines[0] ? datum.adGroupAd.ad.videoResponsiveAd.headlines[0].text : null;
-              adData.description1 = datum.adGroupAd.ad.videoResponsiveAd.descriptions[0] ? datum.adGroupAd.ad.videoResponsiveAd.descriptions[0].text : null;
+              adData.headline1 = datum.adGroupAd.ad.videoResponsiveAd.headlines ? datum.adGroupAd.ad.videoResponsiveAd.headlines[0].text : null;
+              adData.description1 = datum.adGroupAd.ad.videoResponsiveAd.descriptions ? datum.adGroupAd.ad.videoResponsiveAd.descriptions[0].text : null;
               break;
 
             case 'CALL_AD':

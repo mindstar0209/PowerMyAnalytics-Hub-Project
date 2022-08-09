@@ -1,9 +1,8 @@
 <ng-container *ngIf="provider$ | async as provider">
   <ng-container *transloco="let t; read: 'organizations.organization.providers.dialogs.provider'">
-
     <!-- Header -->
     <div class="dialog-header flex-row-between flex-row-align-start">
-      <img class="logo-pma" src="assets/images/logo-horizontal-cb.png"/>
+      <img class="logo-pma" src="assets/images/logo-horizontal-cb.svg"/>
 
       <button mat-icon-button (click)="close()">
         <mat-icon fontSet="material-icons-outlined">close</mat-icon>
@@ -16,7 +15,7 @@
     <div id="title">
       <strong>{{ provider.title }}</strong>
     </div>
-
+    
     <!-- Add account -->
     <div class="subtitle-choose">{{ t('choose') }}</div>
     <div class="subtitle-pma text-secondary">{{ t('pmaAcess') }}</div>
@@ -26,6 +25,8 @@
       {{ t('new') }}
     </button>
 
-    <img id="img-analytics" src="assets/images/background.svg"/>
+    <div id="bars">
+      <!--<img id="img-analytics" src="assets/images/background.svg"/>-->
+    </div>
   </ng-container>
 </ng-container>

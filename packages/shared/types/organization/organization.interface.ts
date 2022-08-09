@@ -95,6 +95,7 @@ export interface OrganizationTrackers {
 
 export interface OrganizationSQLDatabase<Time = Date> {
   host: string;
+  port?: string;
   database: string;
   user: string;
   password: string;

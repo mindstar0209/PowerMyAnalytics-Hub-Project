@@ -278,6 +278,8 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.initSubscribeReportEdit();
     // this.initSubscribeReportEditIframe();
     this.initSubscibeExports();
+
+    this.pmaService.snackbar = this.snackBar;
   }
 
   initSubscribeReportEditIframe() {

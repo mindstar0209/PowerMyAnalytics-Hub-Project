@@ -128,8 +128,8 @@ export class PMAServiceGoogleSheets extends PMAService {
   // Auth
 
   async initializeAuth() {
-    this.apiKey = await this.getApiKeySheets();
     this.isSignedIn = true;
+    this.apiKey = await this.getApiKeySheets();
   }
 
   async getApiKeySheets(): Promise<string> {

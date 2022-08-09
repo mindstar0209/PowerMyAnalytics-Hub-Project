@@ -16,7 +16,9 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
   }
 
   async initialize() {
+    this.isReportListLoading = true;
     await this.refreshReportsList();
+    this.isReportListLoading = false;
   }
 
   // Report list
@@ -24,7 +26,6 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
   async getReportsList(spreadsheetId: string = '') {
     // Get a list of reports from local storage
 
-    this.isReportListLoading = true;
     let reports: Report[] = [];
 
     const reportsStorage = localStorage.getItem('pma-reports');
@@ -105,7 +106,6 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
     });
 
     // console.log('Get reports from storage:', reports);
-    this.isReportListLoading = false;
     return Promise.resolve(reports);
   }
 

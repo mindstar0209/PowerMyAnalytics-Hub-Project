@@ -113,7 +113,7 @@
                 <div class="line-height-increase">Google Analytics&trade;</div>
                 <div class="line-height-increase">Google Data Studio&trade;</div>
                 <div class="line-height-increase">
-                  <span *ngIf="plansFilter == 'all' && (!plan.spreadsheets || plan.spreadsheets == 0)">(Spreadsheets&nbsp;+&nbsp;${{priceAddonSpreadsheet}}
+                  <span *ngIf="plansFilter == 'all' && (!plan.spreadsheets || plan.spreadsheets == 0)">(Spreadsheets&nbsp;+&nbsp;${{priceAddonSpreadsheet.toFixed(2)}}
                     )</span>
                   <span *ngIf="plan.spreadsheets > 0">Spreadsheets</span>
                 </div>
@@ -122,7 +122,7 @@
               </td>
               <td *ngIf="plansFilter !== 'all' && plansFiltered.length > 0">
                 <span
-                  *ngIf="!plansFiltered[0].spreadsheets || plansFiltered[0].spreadsheets == 0">+&nbsp;${{priceAddonSpreadsheet}}
+                  *ngIf="!plansFiltered[0].spreadsheets || plansFiltered[0].spreadsheets == 0">+&nbsp;${{priceAddonSpreadsheet.toFixed(2)}}
                   for Spreadsheets</span>
               </td>
             </tr>

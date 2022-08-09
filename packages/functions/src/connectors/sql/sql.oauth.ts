@@ -1,5 +1,5 @@
 import * as oauth2 from 'simple-oauth2';
-import * as mysql from 'mysql';
+import * as mysql from 'mysql2';
 import * as mssql from 'mssql';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
@@ -52,10 +52,11 @@ export class MYSQLDatabase implements Database {
   }
 
   end(): void {
-    if (this.connection.state === 'disconnected') {
-      return;
+    try {
+      this.connection.end();
+    } catch(e) {
+      console.log('Tried to close a connection that is already closed.', e);
     }
-    this.connection.end();
   }
 
   query(rawSql: string): Promise<any[]> {
@@ -63,9 +64,9 @@ export class MYSQLDatabase implements Database {
       this.connection.query(rawSql, function (error, results, fields) {
         if (error) {
           console.error(error);
-          reject(new BadRequestError(error.sqlMessage));
+          reject(new BadRequestError(error.message));
         }
-        resolve(results);
+        resolve(results as any[]);
       });
     });
   }

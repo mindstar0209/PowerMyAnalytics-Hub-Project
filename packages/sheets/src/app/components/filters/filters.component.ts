@@ -98,6 +98,9 @@ export class FiltersComponent {
         this.conditions = [];
         this.behaviorIncludeExclude = 'include';
         this.behaviorAndOr = 'and';
+
+        // Ensure filters are set in state because this report step can be skipped
+        this.setFiltersInState();
       }
     });
 
@@ -539,7 +542,7 @@ export class FiltersComponent {
     return true;
   }
 
-  setFilters() {
+  setFiltersInState() {
     const filtersObject = {
       behaviorIncludeExclude: this.behaviorIncludeExclude,
       behaviorAndOr: this.behaviorAndOr,
@@ -547,6 +550,10 @@ export class FiltersComponent {
     };
 
     this.store.dispatch(new SetFiltersAction(filtersObject));
+  }
+
+  setFilters() {
+    this.setFiltersInState();
 
     if (this.template.action === 'edit') {
       // Template report editing does not allow configuration of the fields or options, so update template report now that the filters are selected

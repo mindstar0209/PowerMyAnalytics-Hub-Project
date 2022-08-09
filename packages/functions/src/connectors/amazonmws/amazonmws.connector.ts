@@ -614,12 +614,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       }
     });
 
-    const downloadParams: any = {json: true};
-    if (reportStatus.marketplaceIds.includes('A1VC38T7YXB528')) { // Japanese parsing
-      downloadParams.charset = 'sjis';
-    }
-
-    const res = await this.provider.client(account).download(report_document.data, downloadParams);
+    const res = await this.provider.client(account).download(report_document.data, {json: true});
     console.info('done downloading');
 
     const report: any[] = await this.buildDataReport(res, reportStatus.reportType, account, config);

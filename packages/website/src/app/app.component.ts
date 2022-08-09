@@ -164,6 +164,12 @@ export class AppComponent implements OnInit {
         // Set dark mode
         if (user.settings && user.settings.defaultModeDark !== undefined) {
           this.isDarkMode = user.settings.defaultModeDark;
+
+          // Do NOT use dark mode for authorization requests
+          if (this.route.snapshot.queryParams.response_type && this.route.snapshot.queryParams.redirect_uri) {
+            this.isDarkMode = false;
+          }
+
           this.setTheme();
         }
       }),
@@ -211,6 +217,7 @@ export class AppComponent implements OnInit {
   manageAppErrors() {
     this.error$.pipe(
       filter(Boolean),
+      distinctUntilChanged((prev, curr) => prev === curr),
       tap((error: string) => {
         this.store.dispatch(new ResetError());
 

@@ -34,6 +34,7 @@
 
         <ng-container *ngIf="organization$ | async as organization">
           <form [formGroup]="form" (ngSubmit)="submit()">
+            <!-- Host -->
             <mat-form-field>
               <mat-icon fontSet="material-icons-outlined" matSuffix mat-icon-button class="color-gray"
                         [matTooltipClass]="'explanation-tooltip'"
@@ -42,20 +43,34 @@
               </mat-icon>
 
               <input [placeholder]="t('form.host.placeholder')" formControlName="host" matInput>
-              <mat-error
-                *ngIf="form.controls['host'].errors?.invalidHost">{{ 'forms.errors.host' | transloco }}</mat-error>
+              <mat-error *ngIf="form.controls['host'].errors?.invalidHost">{{ 'forms.errors.host' | transloco }}</mat-error>
             </mat-form-field>
 
+            <!-- Port -->
+            <mat-form-field>
+              <mat-icon fontSet="material-icons-outlined" matSuffix mat-icon-button class="color-gray"
+                        [matTooltipClass]="'explanation-tooltip'"
+                        [matTooltipPosition]="'right'"
+                        [matTooltip]="'organizations.organization.integrations.sql.form.port.tooltip' | transloco">info
+              </mat-icon>
+
+              <input [placeholder]="t('form.port.placeholder')" formControlName="port" matInput>
+              <mat-error *ngIf="form.controls['port'].invalid">{{ 'forms.errors.port' | transloco }}</mat-error>
+            </mat-form-field>
+
+            <!-- Database -->
             <mat-form-field>
               <input [placeholder]="t('form.database.placeholder')" formControlName="database" matInput>
               <mat-error *ngIf="form.controls['database'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
             </mat-form-field>
 
+            <!-- User -->
             <mat-form-field>
               <input [placeholder]="t('form.user.placeholder')" formControlName="user" matInput>
               <mat-error *ngIf="form.controls['user'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
             </mat-form-field>
 
+            <!-- Password -->
             <mat-form-field>
               <input [placeholder]="t('form.password.placeholder')" formControlName="password" type="password" matInput
                      autocomplete="new-password">
@@ -65,12 +80,12 @@
             <br/>
             <div class="flex-row-between flex-row-align-center">
               <div *ngIf="organization.sqlDatabase">
-                <button mat-flat-button class="button-warn" (click)="removeDatabase()">
+                <button mat-flat-button type="button" class="button-warn" (click)="removeDatabase()">
                   {{t('form.submit.remove')}}
                 </button>
               </div>
 
-              <button mat-flat-button [disabled]="!form.valid" class="button-standard">
+              <button mat-flat-button type="submit" [disabled]="!form.valid" class="button-standard">
                 {{t('form.submit.' + (organization.sqlDatabase ? 'update' : 'create'))}}
               </button>
             </div>

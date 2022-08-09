@@ -419,6 +419,7 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Límite inferior progresivo 3': 'lower_limit_progressive_3', // TODO not amazon name, change when got the English one
   'Precio progresivo 3': 'price_progressive_3', // TODO not amazon name, change when got the English one
   'Cantidad de pedido mínima': 'minimum_order_quantity', // TODO not amazon name, change when got the English one
+  'Vender las unidades restantes': 'sell_the_rest', // TODO not amazon name, change when got the English one
   'Vender el resto': 'sell_the_rest', // TODO not amazon name, change when got the English one
 
   // German

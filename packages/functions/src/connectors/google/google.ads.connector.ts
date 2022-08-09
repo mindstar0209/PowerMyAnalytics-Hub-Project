@@ -736,8 +736,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
             case 'VIDEO_RESPONSIVE_AD':
               adData.ad_name = datum.adGroupAd.ad.name;
-              adData.headline1 = datum.adGroupAd.ad.videoResponsiveAd.headlines[0] ? datum.adGroupAd.ad.videoResponsiveAd.headlines[0].text : null;
-              adData.description1 = datum.adGroupAd.ad.videoResponsiveAd.descriptions[0] ? datum.adGroupAd.ad.videoResponsiveAd.descriptions[0].text : null;
+              adData.headline1 = datum.adGroupAd.ad.videoResponsiveAd.headlines ? datum.adGroupAd.ad.videoResponsiveAd.headlines[0].text : null;
+              adData.description1 = datum.adGroupAd.ad.videoResponsiveAd.descriptions ? datum.adGroupAd.ad.videoResponsiveAd.descriptions[0].text : null;
               break;
 
             case 'CALL_AD':

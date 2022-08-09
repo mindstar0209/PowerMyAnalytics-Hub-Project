@@ -1,4 +1,4 @@
-import {ConnectorReport, LifetimeConnectorReport} from './connector.report';
+import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './connector.report';
 import {DataResponse} from '../../data-response/data-response';
 import {Connector} from '../connector';
 
@@ -14,15 +14,17 @@ export function testConnectorReport(connector: Connector, report: ConnectorRepor
       expect(res.data.every((datum: any) => !('id' in datum))).toBeTruthy();
     });
 
-    it('should include dateColumns', async () => {
-      const dateColumnsClone = Array.from(report.dateColumns);
+    if (!(report instanceof DateInvariantConnectorReport)) {
+      it('should include dateColumns', async () => {
+        const dateColumnsClone = Array.from(report.dateColumns);
 
-      expect(dateColumnsClone.length).toBeGreaterThan(0);
+        expect(dateColumnsClone.length).toBeGreaterThan(0);
 
-      const defaultDateColumn = dateColumnsClone.shift() as any as string;
-      expect(res.data.every((datum: any) => datum[defaultDateColumn] && new Date(datum[defaultDateColumn]))).toBeTruthy();
-      expect(res.data.every((datum: any) => dateColumnsClone.every(dateColumn => !datum[dateColumn] || new Date(dateColumn)))).toBeTruthy();
-    });
+        const defaultDateColumn = dateColumnsClone.shift() as any as string;
+        expect(res.data.every((datum: any) => datum[defaultDateColumn] && new Date(datum[defaultDateColumn]))).toBeTruthy();
+        expect(res.data.every((datum: any) => dateColumnsClone.every(dateColumn => !datum[dateColumn] || new Date(dateColumn)))).toBeTruthy();
+      });
+    }
 
     it('should include join fields', async () => {
       const joinsFields = Object.values(report.joins).map(j => j.keys);

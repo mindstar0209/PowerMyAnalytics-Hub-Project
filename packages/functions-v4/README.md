@@ -12,4 +12,5 @@ npm run test
 ### Requirements
 
 - Emulate firebase with: `npm run firebase:emulate`
+- Keep a build running with `npm run build:watch`
 - Make sure your docker daemon is running (for `packages/database`)

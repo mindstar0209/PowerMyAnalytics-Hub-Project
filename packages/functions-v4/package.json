@@ -10,7 +10,7 @@
     "_tsc": "tsc --build tsconfig.json",
     "_tsc:watch": "tsc -b  tsconfig.json --watch",
     "playground": "node lib/playground.js",
-    "test": "npm test -ws",
+    "test": "npm test -ws --if-present",
     "test:ci": "firebase emulators:exec --only database,firestore,storage \"npm run test --exit\"",
     "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore,storage",

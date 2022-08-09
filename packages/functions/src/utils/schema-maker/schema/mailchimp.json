@@ -1,9 +1,7 @@
 [
   {
     "name": "unsubscribes_count",
-    "tables": [
-      "unsubscribes"
-    ],
+    "tables": ["unsubscribes"],
     "label": "Count",
     "description": "Count of unsubscribes",
     "dataType": "NUMBER",
@@ -16,9 +14,7 @@
   },
   {
     "name": "opens_open_rate",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Open Rate",
     "description": "Open Rate = Total Unique Opens / Emails Sent",
     "dataType": "NUMBER",
@@ -31,9 +27,7 @@
   },
   {
     "name": "emails_arrived",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Arrived",
     "description": "",
     "formula": "emails_sent - bounces_hard_bounces - bounces_soft_bounces",
@@ -46,9 +40,7 @@
   },
   {
     "name": "clicks_click_rate",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Click Rate",
     "description": "Click Rate = Total Unique Clicks / Emails Arrived",
     "dataType": "NUMBER",
@@ -61,10 +53,7 @@
   },
   {
     "name": "report_summary_open_rate",
-    "tables": [
-      "mailchimp_automations",
-      "mailchimp_automations_emails"
-    ],
+    "tables": ["mailchimp_automations", "mailchimp_automations_emails"],
     "label": "Report Summary Open Rate",
     "description": "Open Rate = Total Unique Opens / Emails Sent",
     "dataType": "NUMBER",
@@ -77,10 +66,7 @@
   },
   {
     "name": "report_summary_click_rate",
-    "tables": [
-      "mailchimp_automations",
-      "mailchimp_automations_emails"
-    ],
+    "tables": ["mailchimp_automations", "mailchimp_automations_emails"],
     "label": "Report Summary Click Rate",
     "description": "Click Rate = Total Subscriber Clicks / Emails Sent",
     "dataType": "NUMBER",
@@ -93,11 +79,9 @@
   },
   {
     "name": "bounces_total_bounces",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Total Bounces",
-    "description": "",
+    "description": "The number of recipients who registered as a hard or soft bounce.",
     "formula": "bounces_hard_bounces + bounces_soft_bounces",
     "dataType": "NUMBER",
     "semantics": {
@@ -108,9 +92,7 @@
   },
   {
     "name": "conversion_rate",
-    "tables": [
-      "landing_pages"
-    ],
+    "tables": ["landing_pages"],
     "label": "Conversion Rate",
     "description": "Conversion Rate = Subscribes / Unique Visits",
     "dataType": "NUMBER",

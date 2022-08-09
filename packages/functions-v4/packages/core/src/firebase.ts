@@ -6,8 +6,12 @@ import {Storage} from '@google-cloud/storage';
 import 'firebase-functions/lib/logger/compat'; // Override console.log with logger
 
 if (process.env.JEST_WORKER_ID !== undefined) {
-  console.trace('SHOULD NOT RUN DURING TESTING');
-  process.exit(1);
+  const err = new Error();
+  const stack = err.stack || '';
+  if (!stack.includes('.online-spec.ts')) {
+    console.trace('SHOULD NOT RUN DURING OFFLINE TESTING');
+    process.exit(1);
+  }
 }
 
 const PROJECT_ID = process.env.GCLOUD_PROJECT;

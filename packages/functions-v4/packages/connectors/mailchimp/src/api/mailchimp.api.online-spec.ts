@@ -17,7 +17,7 @@ describe('Mailchimp API', () => {
     expect(metadata.user_id).toEqual(33369841);
     expect(metadataLogin.email).toEqual('amitmoryossef@gmail.com');
     expect(metadata.accountname).toEqual('Power My Analytics');
-    expect(metadataLogin).toEqual(null);
+    expect(metadataLogin.avatar).toEqual(null);
 
     expect(dcSpy).toHaveBeenCalledWith(account.dc);
   });
@@ -32,7 +32,7 @@ describe('Mailchimp API', () => {
   it('should get unsubscribes report for a non-existing campaign should be not found', async () => {
     const client = new MailchimpAPIClient(account.accessToken).setDC(account.dc);
 
-    const report = await client.unsubscribesReport('1234');
+    const report = client.unsubscribesReport('1234');
     await expect(report).rejects.toThrow();
   });
 });

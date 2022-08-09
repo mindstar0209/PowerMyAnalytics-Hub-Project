@@ -23,7 +23,6 @@ function myPlugin() {
       build.onLoad({filter: /.*.js$/}, async args => {
         let contents = await fs.readFile(args.path);
         if (contents.includes('uuid/v4')) {
-          console.log(args.path);
           const replaced = String(contents).replace(/require\(["']uuid\/v4["']\)/g, 'require("uuid").v4'); // Fix old uuid dependencies
           contents = Buffer.from(replaced);
         }

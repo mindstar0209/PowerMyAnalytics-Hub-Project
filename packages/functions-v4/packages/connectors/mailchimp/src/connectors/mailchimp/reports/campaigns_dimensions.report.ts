@@ -4,7 +4,7 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {MailchimpAccount} from '../../../mailchimp.account';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-type MailchimpCampaignsDimensionsReportConfig = ReportDataConfig;
+export type MailchimpCampaignsDimensionsReportConfig = ReportDataConfig;
 
 export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorReport<
   MailchimpAccount,

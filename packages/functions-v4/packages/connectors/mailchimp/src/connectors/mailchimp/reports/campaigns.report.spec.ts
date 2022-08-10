@@ -4,129 +4,57 @@ import {MailchimpAPIClient} from '../../../api/mailchimp.api';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {MailchimpAccount} from '../../../mailchimp.account';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {MailchimpConnector} from '../mailchimp.connector';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+
+const moment = require('moment-timezone');
 
 describe('Mailchimp Campaigns report', () => {
-  let reporter: MailchimpCampaignsReport;
+  let report: MailchimpCampaignsReport;
   let account: MailchimpAccount;
   let dateRange: DateRange;
   let config: MailchimpCampaignsReportConfig;
-  let report: any[];
+  let data: any[];
 
   beforeEach(() => {
-    reporter = new MailchimpCampaignsReport();
-    account = {id: '33369841', timezone: 'America/New_York'} as any;
+    report = new MailchimpCampaignsReport();
+    account = {id: '33369841'} as unknown as MailchimpAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'campaigns'};
-    report = [
+    data = [
       {
-        id: '49f4f336d0',
-        campaign_title: 'Testing Segments Campaign',
-        type: 'regular',
-        list_id: 'ff429996ff',
-        list_is_active: false,
-        list_name: 'John & Morgan Test Email',
-        subject_line: "Let's Test Segments",
-        preview_text: '',
-        emails_sent: 2,
-        abuse_reports: 0,
-        unsubscribed: 0,
-        send_time: '2018-01-19T12:36:07+00:00',
-        bounces: {hard_bounces: 0, soft_bounces: 0, syntax_errors: 0},
-        forwards: {forwards_count: 0, forwards_opens: 0},
+        id: '820676c633',
+        send_time: '2022-07-30T15:00:00+00:00',
         opens: {
-          opens_total: 6,
-          unique_opens: 1,
-          open_rate: 0.5,
-          last_open: '2018-01-19T17:53:43+00:00',
-        },
-        clicks: {
-          clicks_total: 0,
-          unique_clicks: 0,
-          unique_subscriber_clicks: 0,
-          click_rate: 0,
-          last_click: '',
-        },
-        facebook_likes: {recipient_likes: 0, unique_likes: 0, facebook_likes: 0},
-        industry_stats: {
-          type: 'Software and Web App',
-          open_rate: 0.18735235050394122,
-          click_rate: 0.016451928687660516,
-          bounce_rate: 0.011955299099990503,
-          unopen_rate: 0.8006923503960682,
-          unsub_rate: 0.003062865859496644,
-          abuse_rate: 0.00010904782967334079,
+          opens_total: 226,
+          unique_opens: 171,
+          open_rate: 0.24358974358974358,
+          last_open: '2022-07-31T13:47:49+00:00',
         },
         list_stats: {
-          sub_rate: 0,
-          unsub_rate: 0,
-          open_rate: 66.66666666666666,
-          click_rate: 16.666666666666664,
+          sub_rate: 1239,
+          unsub_rate: 72,
+          open_rate: 43.23791020309037,
+          click_rate: 2.679472669990518,
         },
-        ecommerce: {
-          total_orders: 0,
-          total_spent: 0,
-          total_revenue: 0,
-          currency_code: 'USD',
-        },
-        delivery_status: {enabled: false},
       },
       {
-        id: 'cfd47c46a5',
-        campaign_title: '14 Day Free Trial - MJ - JK Send - Test',
-        type: 'regular',
-        list_id: 'ff429996ff',
-        list_is_active: false,
-        list_name: 'John & Morgan Test Email',
-        subject_line: 'Test-Drive our Software for FREE',
-        preview_text: '',
-        emails_sent: 2,
-        abuse_reports: 0,
-        unsubscribed: 0,
-        send_time: '2014-09-16T21:15:10+00:00',
-        bounces: {hard_bounces: 0, soft_bounces: 0, syntax_errors: 0},
-        forwards: {forwards_count: 0, forwards_opens: 0},
+        id: '03c138ec97',
+        send_time: '2022-07-01T16:26:38+00:00',
         opens: {
-          opens_total: 28,
+          opens_total: 4,
           unique_opens: 2,
           open_rate: 1,
-          last_open: '2014-09-24T13:32:52+00:00',
+          last_open: '2022-07-08T16:07:48+00:00',
         },
-        clicks: {
-          clicks_total: 2,
-          unique_clicks: 2,
-          unique_subscriber_clicks: 1,
-          click_rate: 0.5,
-          last_click: '2014-09-17T01:38:00+00:00',
-        },
-        facebook_likes: {recipient_likes: 0, unique_likes: 0, facebook_likes: 0},
-        industry_stats: {
-          type: 'Software and Web App',
-          open_rate: 0.18735235050394122,
-          click_rate: 0.016451928687660516,
-          bounce_rate: 0.011955299099990503,
-          unopen_rate: 0.8006923503960682,
-          unsub_rate: 0.003062865859496644,
-          abuse_rate: 0.00010904782967334079,
-        },
-        list_stats: {
-          sub_rate: 0,
-          unsub_rate: 0,
-          open_rate: 66.66666666666666,
-          click_rate: 16.666666666666664,
-        },
-        ecommerce: {
-          total_orders: 0,
-          total_spent: 0,
-          total_revenue: 0,
-          currency_code: 'USD',
-        },
-        delivery_status: {enabled: false},
+        list_stats: {sub_rate: 0, unsub_rate: 0, open_rate: 100, click_rate: 0},
       },
     ];
   });
 
   it('should get the correct queries', async () => {
-    const queries = reporter.queries(account as any);
+    const queries = report.queries(account as any);
 
     expect(queries).toEqual([{account_id: '33369841'}]);
   });
@@ -143,12 +71,19 @@ describe('Mailchimp Campaigns report', () => {
     return jest.spyOn(api, 'campaignsReport');
   }
 
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore),
+    new MailchimpCampaignsReport(),
+    () => setupMockReport(() => new DataResponse(data))
+  );
+
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const report = await reporter.report(account as any, dateRange, config);
+    const res = await report.report(account, dateRange, config);
 
-    expect(report).toEqual(new DataResponse([]));
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should pass extras', async () => {
@@ -156,181 +91,76 @@ describe('Mailchimp Campaigns report', () => {
 
     const campaignsReportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const report = await reporter.report(account as any, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(campaignsReportSpyOn).toHaveBeenCalledWith(1000);
 
-    expect(report).toEqual(new DataResponse([], extras));
+    expect(res).toEqual(new DataResponse([], extras));
   });
 
-  it('should build data', async () => {
-    setupMockReport(() => new DataResponse(report));
+  it('should have campaign id field', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const campaignsReport = await reporter.report(account as any, dateRange, {...config, page: 1000});
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignsReport).toEqual(
-      new DataResponse([
-        {
-          abuse_reports: 0,
-          bounces: {
-            hard_bounces: 0,
-            soft_bounces: 0,
-            syntax_errors: 0,
-          },
-          campaign_id: '49f4f336d0',
-          campaign_title: 'Testing Segments Campaign',
-          clicks: {
-            click_rate: 0,
-            clicks_total: 0,
-            last_click: '',
-            unique_clicks: 0,
-            unique_subscriber_clicks: 0,
-          },
-          day: '2022-07-24',
-          delivery_status: {
-            enabled: false,
-          },
-          ecommerce: {
-            currency_code: 'USD',
-            total_orders: 0,
-            total_revenue: 0,
-            total_spent: 0,
-          },
-          emails_sent: 2,
-          facebook_likes: {
-            facebook_likes: 0,
-            recipient_likes: 0,
-            unique_likes: 0,
-          },
-          forwards: {
-            forwards_count: 0,
-            forwards_opens: 0,
-          },
-          industry_stats: {
-            abuse_rate: 0.00010904782967334079,
-            bounce_rate: 0.011955299099990503,
-            click_rate: 0.016451928687660516,
-            open_rate: 0.18735235050394122,
-            type: 'Software and Web App',
-            unopen_rate: 0.8006923503960682,
-            unsub_rate: 0.003062865859496644,
-          },
-          list_id: 'ff429996ff',
-          list_is_active: false,
-          list_name: 'John & Morgan Test Email',
-          list_stats: {
-            click_rate: 0.16666666666666663,
-            open_rate: 0.6666666666666665,
-            sub_rate: 0,
-            unsub_rate: 0,
-          },
-          opens: {
-            last_open: '2018-01-19T17:53:43+00:00',
-            open_rate: 0.5,
-            opens_total: 6,
-            unique_opens: 1,
-          },
-          preview_text: '',
-          recipients: {
-            recipient_count: 2,
-          },
-          send_time: '2018-01-19T07:36:07',
-          subject_line: "Let's Test Segments",
-          type: 'regular',
-          unsubscribed: 0,
-        },
-        {
-          abuse_reports: 0,
-          bounces: {
-            hard_bounces: 0,
-            soft_bounces: 0,
-            syntax_errors: 0,
-          },
-          campaign_id: 'cfd47c46a5',
-          campaign_title: '14 Day Free Trial - MJ - JK Send - Test',
-          clicks: {
-            click_rate: 0.5,
-            clicks_total: 2,
-            last_click: '2014-09-17T01:38:00+00:00',
-            unique_clicks: 2,
-            unique_subscriber_clicks: 1,
-          },
-          day: '2022-07-24',
-          delivery_status: {
-            enabled: false,
-          },
-          ecommerce: {
-            currency_code: 'USD',
-            total_orders: 0,
-            total_revenue: 0,
-            total_spent: 0,
-          },
-          emails_sent: 2,
-          facebook_likes: {
-            facebook_likes: 0,
-            recipient_likes: 0,
-            unique_likes: 0,
-          },
-          forwards: {
-            forwards_count: 0,
-            forwards_opens: 0,
-          },
-          industry_stats: {
-            abuse_rate: 0.00010904782967334079,
-            bounce_rate: 0.011955299099990503,
-            click_rate: 0.016451928687660516,
-            open_rate: 0.18735235050394122,
-            type: 'Software and Web App',
-            unopen_rate: 0.8006923503960682,
-            unsub_rate: 0.003062865859496644,
-          },
-          list_id: 'ff429996ff',
-          list_is_active: false,
-          list_name: 'John & Morgan Test Email',
-          list_stats: {
-            click_rate: 0.16666666666666663,
-            open_rate: 0.6666666666666665,
-            sub_rate: 0,
-            unsub_rate: 0,
-          },
-          opens: {
-            last_open: '2014-09-24T13:32:52+00:00',
-            open_rate: 1,
-            opens_total: 28,
-            unique_opens: 2,
-          },
-          preview_text: '',
-          recipients: {
-            recipient_count: 2,
-          },
-          send_time: '2014-09-16T17:15:10',
-          subject_line: 'Test-Drive our Software for FREE',
-          type: 'regular',
-          unsubscribed: 0,
-        },
-      ])
-    );
+    expect(res[0].campaign_id).toBeDefined();
   });
 
-  it('should build data with unique send time', async () => {
-    report[0].send_time = '';
-    report[1].send_time = '-';
-    setupMockReport(() => new DataResponse(report));
+  it('should convert list stats from numbers to percent', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const campaignsReport = await reporter.report(account as any, dateRange, {...config, page: 1000});
-    const campaignReportData = campaignsReport.data;
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignReportData[0].send_time).toEqual(null);
-    expect(campaignReportData[1].send_time).toEqual(null);
+    expect(res[0].list_stats.open_rate).toBeGreaterThanOrEqual(0);
+    expect(res[0].list_stats.open_rate).toBeLessThanOrEqual(1);
+
+    expect(res[0].list_stats.click_rate).toBeGreaterThanOrEqual(0);
+    expect(res[0].list_stats.click_rate).toBeLessThanOrEqual(1);
   });
 
-  it('should build data with no open rate', async () => {
-    delete report[0].opens.open_rate;
-    setupMockReport(() => new DataResponse(report));
+  it('should handle unique send time (#1030)', async () => {
+    data[0].send_time = '';
+    data[1].send_time = '-';
+    setupMockReport(() => new DataResponse(data));
 
-    const campaignsReport = await reporter.report(account as any, dateRange, {...config, page: 1000});
-    const campaignReportData = campaignsReport.data;
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
 
-    expect(campaignReportData[0].recipients.recipient_count).toEqual(0);
+    expect(res[0].send_time).toEqual(null);
+    expect(res[1].send_time).toEqual(null);
+  });
+
+  it('should handle datum with no open rate', async () => {
+    delete data[0].opens.open_rate;
+    setupMockReport(() => new DataResponse(data));
+
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
+
+    expect(res[0].recipients.recipient_count).toEqual(0);
+  });
+
+  it('should apply timezone settings #1 (Asia/Jerusalem)', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    account.timezone = 'Asia/Jerusalem';
+
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
+
+    expect(res[0].send_time).toEqual(moment.tz(data[0].send_time, account.timezone).format().substr(0, 19));
+  });
+
+  it('should apply timezone settings #2 (America/New_York)', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    account.timezone = 'America/New_York';
+
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
+
+    expect(res[0].send_time).toEqual(moment.tz(data[0].send_time, account.timezone).format().substr(0, 19));
   });
 });

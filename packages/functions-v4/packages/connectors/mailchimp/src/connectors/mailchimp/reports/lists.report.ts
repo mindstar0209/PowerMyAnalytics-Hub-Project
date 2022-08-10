@@ -5,7 +5,7 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {MailchimpAccount} from '../../../mailchimp.account';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-type MailchimpListReportConfig = ReportDataConfig;
+export type MailchimpListReportConfig = ReportDataConfig;
 
 export class MailchimpListsReport extends LifetimeConnectorReport<MailchimpAccount, MailchimpListReportConfig> {
   type = 'lists';
@@ -24,9 +24,8 @@ export class MailchimpListsReport extends LifetimeConnectorReport<MailchimpAccou
       delete c.id;
       if ('stats' in c) {
         // Divide rates by 100
-        Object.keys(c.stats)
-          .filter(n => n.endsWith('_rate') && c.stats[n])
-          .forEach(n => (c.stats[n] /= 100));
+        c.stats.open_rate /= 100;
+        c.stats.click_rate /= 100;
       }
       return {...c, day, list_id};
     });

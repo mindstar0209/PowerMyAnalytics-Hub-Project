@@ -18,12 +18,23 @@ export function testConnector(context: {connector: Connector}) {
     });
   });
 
+  describe('Connector Reports', () => {
+    it('should have unique report types', () => {
+      const existingReports = context.connector.reports.map(r => r.type);
+
+      expect(existingReports.length).toEqual(new Set(existingReports).size);
+    });
+  });
+
   describe('Connector Joins', () => {
     it('should only join to existing reports', () => {
       const existingReports = context.connector.reports.map(r => r.type);
 
       for (const report of context.connector.reports) {
-        for (const joinType of Object.keys(report.joins)) {
+        const joinTypes = Object.keys(report.joins);
+        expect(joinTypes).not.toContain(report.type);
+
+        for (const joinType of joinTypes) {
           expect(existingReports).toContain(joinType);
         }
       }

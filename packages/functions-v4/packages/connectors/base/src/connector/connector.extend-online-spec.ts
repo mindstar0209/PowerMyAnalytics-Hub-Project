@@ -127,7 +127,6 @@ export function testConnectorOnline(
       expect(duplicates).toBeFalsy();
     });
 
-    // TODO use test.each
     it('schema formulas should be calculable', () => {
       expect(context.schema).toBeDefined();
 
@@ -149,7 +148,13 @@ export function testConnectorOnline(
       });
 
       for (const s of context.schema.filter(s => s.formula)) {
-        calcFormula(fakeDimensions, [fakeData], fakeData, s.formula as string);
+        try {
+          calcFormula(fakeDimensions, [fakeData], fakeData, s.formula as string);
+        } catch (e) {
+          console.log(fakeDimensions);
+          e.message += `\n\nFormula: ${s.formula}`;
+          throw e;
+        }
       }
     });
   });

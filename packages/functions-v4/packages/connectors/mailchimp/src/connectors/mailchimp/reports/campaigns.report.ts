@@ -33,9 +33,8 @@ export class MailchimpCampaignsReport extends LifetimeConnectorReport<
         delete c.id;
 
         if (c.list_stats) {
-          Object.keys(c.list_stats)
-            .filter(n => n.endsWith('_rate') && c.list_stats[n])
-            .forEach(n => (c.list_stats[n] /= 100));
+          c.list_stats.open_rate /= 100;
+          c.list_stats.click_rate /= 100;
         }
 
         // mailchimp-32823450 campaign send time start with '-' #1030

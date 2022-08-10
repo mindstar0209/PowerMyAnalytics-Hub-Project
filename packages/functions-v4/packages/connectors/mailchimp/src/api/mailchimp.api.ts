@@ -141,7 +141,7 @@ export class MailchimpAPIClient {
   }
 
   async listsReport(page?: number) {
-    return this.request('/lists?exclude_fields=lists._links,_links,total_items', 1000, 'lists', page || 0);
+    return this.request('/lists?exclude_fields=lists.modules,lists._links,_links,total_items', 1000, 'lists', page || 0);
   }
 
   async campaignsReport(page?: number) {

@@ -24,7 +24,7 @@
         <!--<span *ngIf="integrationMessage !== ''">{{ integrationMessage }}</span>-->
         
         <!-- Google Sheets -->
-        <div *ngIf="type == 'sheets' && integrationMessage !== ''" class="header-description text-secondary">
+        <div *ngIf="type == 'sheets' && page == 'reportsGoogleSheets' && integrationMessage !== ''" class="header-description text-secondary">
           <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
             <span>
               {{ t('link1') }}
@@ -35,7 +35,7 @@
         </div>
 
         <!-- Excel -->
-        <div *ngIf="type == 'excel' && integrationMessage !== ''" class="header-description text-secondary">
+        <div *ngIf="type == 'sheets' && page == 'reportsExcel' && integrationMessage !== ''" class="header-description text-secondary">
           <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
             <span>
               {{ t('link1') }}

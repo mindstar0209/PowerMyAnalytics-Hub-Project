@@ -7,8 +7,8 @@
           [class.layout-title-md]="page == 'reportsGoogleSheets' || page == 'reportsExcel'"
           [class.layout-title-lg]="page == 'sql' || page == 'exportsFtp' || page == 'exportsBigQuery'">
       <!-- Spreadsheets integration -->
-      <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="title"></app-integration>
-      <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="title"></app-integration>
+      <app-integration *ngIf="page == 'reportsGoogleSheets'" [page]="page" type="sheets" layout="title"></app-integration>
+      <app-integration *ngIf="page == 'reportsExcel'" [page]="page" type="sheets" layout="title"></app-integration>
 
       <!-- Enterprise plan requirement -->
       <div *ngIf="!isPlanEnterprise && (page == 'sql' || page == 'api' || page == 'exportsFtp' || page == 'exportsBigQuery')" class="flex-row-start flex-row-align-center text-secondary">
@@ -66,9 +66,9 @@
     </div>
   </mat-card>
 
-  <!-- Page-specfic extras (spreadsheet integration) -->
+  <!-- Page-specfic extras positioned below the page header -->
   <ng-container *ngIf="page == 'reportsGoogleSheets' || page == 'reportsExcel'">
-    <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="below"></app-integration>
-    <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="below"></app-integration>
+    <app-integration *ngIf="page == 'reportsGoogleSheets'" [page]="page" type="sheets" layout="below"></app-integration>
+    <app-integration *ngIf="page == 'reportsExcel'" [page]="page" type="sheets" layout="below"></app-integration>
   </ng-container>
 </ng-container>

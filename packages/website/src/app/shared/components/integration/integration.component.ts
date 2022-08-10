@@ -20,6 +20,7 @@ import {MatSlideToggle, MatSlideToggleChange} from '@angular/material/slide-togg
 export class IntegrationComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
+  @Input() page: string;
   @Input() type: string;
   @Input() layout = ''; // Special positioning
   @ViewChild(MatSlideToggle, {static: false}) slideToggle: MatSlideToggle;

@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {AuthorizationError, BadRequestError, ServerError} from '../../utils/errors/errors';
+import {AuthorizationError, ServerError, TooManyRequestsError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {TwitterAdsAuthenticationConfig, twitteradsAuthenticationConfig} from './twitterads.config';
 import {OAuth} from 'oauth';
@@ -118,7 +118,7 @@ export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<Twitter
 
             const message = error.allErrors[0].message;
             if (message === 'Too many requests') {
-              reject(new BadRequestError('Too many requests. Please wait 15 minutes and try again'));
+              reject(new TooManyRequestsError('Too many requests. Please wait 15 minutes and try again'));
             }
             reject(message);
           }

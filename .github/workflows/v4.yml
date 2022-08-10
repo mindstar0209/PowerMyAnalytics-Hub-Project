@@ -19,7 +19,10 @@ jobs:
     name: Build Code
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v3
+
+      - name: Setup Bun Runtime
+        uses: antongolub/action-setup-bun@v1
 
       - name: Install Dependencies
         working-directory: packages/functions-v4
@@ -43,7 +46,10 @@ jobs:
     name: Code Style Analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v3
+
+      - name: Setup Bun Runtime
+        uses: antongolub/action-setup-bun@v1
 
       - name: Install Dependencies
         working-directory: packages/functions-v4
@@ -58,7 +64,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v3
+
+      - name: Setup Bun Runtime
+        uses: antongolub/action-setup-bun@v1
 
       - name: Install Dependencies
         working-directory: packages/functions-v4/packages/core

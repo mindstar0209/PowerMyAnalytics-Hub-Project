@@ -534,9 +534,12 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
       .filter((e: any) => e.placements.find((p: string) => p === config.placement))
       .map((e: any) => e.entity_id);
 
-    // case no active entities - return empty array
+    // case no active entities - return padded array
     if (!entitiesByPlacement.length) {
-      return new DataResponse([]);
+      return new DataResponse([
+        {date: toShortISO(dateRange.start)},
+        {date: toShortISO(dateRange.end)}
+      ]);
     }
 
     // allow 20 entities per report

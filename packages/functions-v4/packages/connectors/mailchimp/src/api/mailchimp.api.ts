@@ -63,7 +63,7 @@ export class MailchimpAPIClient {
       }
       return new DataResponse(objectName ? data[objectName] : data, extras);
     } catch (e) {
-      console.error(e);
+      console.log(e);
       const errorText = `${e.title} - ${e.detail}`;
       // User Disabled, Permissions
       if (e.status === 401) {

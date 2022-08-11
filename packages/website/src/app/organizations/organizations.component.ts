@@ -88,7 +88,11 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
     const userEmail = encodeURIComponent(user.email);
 
     // Build query params to populate Zoho form fields
-    const queryParams = `first=${userNameFirst}&last=${userNameLast}&subscription=${organization.billing.subscriptionId}&email=${userEmail}`;
+    const queryParams =
+      `first=${userNameFirst}&last=${userNameLast}` +
+      `&email=${userEmail}` +
+      `&subscription=${organization.billing.subscriptionId}` +
+      `&plan=${organization.billing.planCode}`;
 
     // Build Zoho form redirect url
     const formUrlBase = this.route.snapshot.queryParams.formBase;

@@ -3,15 +3,27 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {accountsService} from '@pma-functions/core/src/services';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '../../data-response/data-response';
+import {
+  AsyncComplexResponse,
+  DataResponse,
+  DateSplitComplexResponse,
+  PaginationComplexResponse,
+} from '../../data-response/data-response';
 import {ProviderAccountDocument} from '../../account.document';
 import {
   ReportDataConfig,
   ReportFilters,
 } from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {NotImplementedError} from '@pma-functions/shared/src/errors';
+import {
+  NotImplementedError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+} from '@pma-functions/shared/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
 import {ReportParams} from '../reporter/connector.reporter.schema';
+import * as httpErrors from 'http-errors';
+import {isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
+import {wait} from '@pma/shared/lib/utils/wait/wait';
 
 const md5 = require('js-md5');
 
@@ -74,8 +86,71 @@ export abstract class ConnectorReport<
     return new DataResponse([]);
   }
 
-  async syncData(account: T, dateRange: DateRange, config: S): Promise<Dictionary[]> {
-    throw new NotImplementedError();
+  // In the case where data is asynchronous
+  async syncAsyncReportData(account_: T, dateRange: DateRange, config: S, reportInfo: any): Promise<DataResponse> {
+    const account = account_;
+
+    let reportStatus: any;
+    do {
+      await wait(this.asyncPollingWait);
+      console.info('Polling report', reportInfo);
+
+      // account = await this.provider.getAccountByData(account_); // Refresh token if needed
+      try {
+        reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
+
+        if (reportStatus instanceof DataResponse) {
+          return reportStatus;
+        }
+      } catch (e) {
+        // In case of reset task, go into a recursion loop
+        if (e instanceof TryAgainSoonResetAuxiliaryError) {
+          return new DataResponse(await this.syncData(account, dateRange, config));
+        }
+        if (!(e instanceof TryAgainSoonError)) {
+          throw e;
+        }
+      }
+    } while (!reportStatus);
+
+    console.info('Getting Report Data', reportStatus);
+    // account = await this.provider.getAccountByData(account); // Refresh token if needed
+    return this.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+  }
+
+  // Synchronize the process of asynchronous report by creating the report, polling its status, and finally downloading it
+  async syncData(account: T, dateRange: DateRange, config: S, asyncData?: any): Promise<any[]> {
+    const report: DataResponse = asyncData
+      ? await this.syncAsyncReportData(account, dateRange, config, asyncData)
+      : await this.report(account, dateRange, config);
+
+    // For debugging help
+    if (Array.isArray(report)) {
+      throw new httpErrors.InternalServerError('reportData returned an array');
+    }
+
+    const data: any[] = Array.from(isIterable(report.data) ? report.data : report.data[config.type]);
+
+    if (report.extras.length === 0) {
+      return data;
+    }
+
+    const extraData: any[][] = await Promise.all(
+      report.extras.map(async extra => {
+        if (extra instanceof AsyncComplexResponse) {
+          return this.syncData(account, dateRange, config, extra.data);
+        } else if (extra instanceof PaginationComplexResponse) {
+          return this.syncData(account, dateRange, {...config, page: extra.page}, asyncData);
+        } else if (extra instanceof DateSplitComplexResponse) {
+          const newAsyncData = extra.resetAsync ? undefined : asyncData;
+          return this.syncData(account, {...dateRange, start: extra.start, end: extra.end}, config, newAsyncData);
+        } else {
+          throw new httpErrors.InternalServerError('Unhandled async response type');
+        }
+      })
+    );
+
+    return data.concat(...extraData);
   }
 
   async asyncReportStatus(account: T, dateRange: DateRange, config: S, reportInfo: any): Promise<any> {
@@ -168,6 +243,7 @@ export abstract class LifetimeConnectorReport<
   readonly snapshotDateColumn: string = 'date'; // The date the data snapshot was captured on
   abstract readonly groupKeys: string[];
   readonly isOnlyLastDay: boolean = false;
+  readonly interpolate: boolean = true;
 
   readonly maxReportDays = Infinity;
   readonly isInterpolateMissingData: boolean = true;

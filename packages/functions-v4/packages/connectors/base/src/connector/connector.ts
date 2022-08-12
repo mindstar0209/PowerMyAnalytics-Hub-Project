@@ -71,6 +71,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return this.provider.auth.getAccount(res.locals.accountSnapshot);
   }
 
+  async formatReportData(data: Dictionary[], account?: T, config?: any): Promise<Dictionary[]> {
+    return data;
+  }
+
   reqConfig(req: express.Request) {
     console.log('req', req.method, req.body);
 

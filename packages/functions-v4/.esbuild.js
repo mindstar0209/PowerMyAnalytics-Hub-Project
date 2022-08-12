@@ -44,7 +44,7 @@ require('esbuild')
     ],
     outdir: 'lib',
     bundle: true,
-    sourcemap: true,
+    sourcemap: 'inline',
     watch: args.has('--watch'),
     // minify: true,
     target: 'node16',
@@ -67,6 +67,9 @@ require('esbuild')
     define: {
       window: '{}',
     },
+    // logOverride: {
+    //   'direct-eval': 'off'
+    // },
     plugins: [myPlugin()],
   })
   .catch(e => {

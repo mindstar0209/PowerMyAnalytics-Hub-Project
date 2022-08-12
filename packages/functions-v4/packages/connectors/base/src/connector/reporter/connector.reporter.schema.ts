@@ -30,7 +30,7 @@ export class ConnectorReporterSchema {
 
   *filtersFields(filters?: ReportFilters, reportFilters?: ReportFilters) {
     for (const f of [filters, reportFilters]) {
-      if (f) {
+      if (f?.conditions) {
         yield* f.conditions.map(c => c.field);
       }
     }
@@ -64,6 +64,7 @@ export class ConnectorReporterSchema {
     const fields = new Set(params.fields);
 
     const reportFilters = report ? report.filters(params.config) : undefined;
+    console.log('params.filters', params.filters);
     for (const field of this.filtersFields(params.filters, reportFilters)) {
       fields.add(field);
     }

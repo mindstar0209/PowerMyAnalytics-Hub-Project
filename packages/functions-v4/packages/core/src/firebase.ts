@@ -3,7 +3,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {Storage} from '@google-cloud/storage';
-import 'firebase-functions/lib/logger/compat'; // Override console.log with logger
 
 if (process.env.JEST_WORKER_ID !== undefined) {
   const err = new Error();
@@ -12,6 +11,9 @@ if (process.env.JEST_WORKER_ID !== undefined) {
     console.trace('SHOULD NOT RUN DURING OFFLINE TESTING');
     process.exit(1);
   }
+}
+if (process.env.JEST_WORKER_ID === undefined && process.env.NO_CONSOLE === undefined) {
+  require('firebase-functions/lib/logger/compat'); // Override console.log with logger
 }
 
 const PROJECT_ID = process.env.GCLOUD_PROJECT;

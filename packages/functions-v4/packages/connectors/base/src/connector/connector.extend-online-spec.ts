@@ -1,13 +1,16 @@
 import {Connector} from './connector';
 import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {ConfigItem, Schema, SchemaItem} from '@pma/shared/types/connector';
 import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
-import {DateInvariantConnectorReport} from './report/connector.report';
+import {ConnectorReport, DateInvariantConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
-import {sql} from '@pma-functions/core/src/services';
+import {accountsService, sql} from '@pma-functions/core/src/services';
 import {setupFirebaseOnlineEnvironment} from '@pma-functions/core/src/firebase.extend-online-spec';
+import {functionsURL} from '@pma-functions/core/src/constants';
+import fetch from 'node-fetch';
+import {toShortISO} from '@pma/shared/lib/utils/date/date';
 
 type AdditionalContext = {config: ConfigItem[]; schema: SchemaItem[]} & Dictionary;
 
@@ -21,15 +24,62 @@ export function testConnectorOnline(
   const authContext: any = {auth: context.connector.provider.auth, accountId: context.accountId};
   testAuthAccountOnline(authContext);
 
-  // const connectorEndpoint = `/connectors-${context.connector.type.replace(/_/, '-')}/`;
-  // describe('Connector HTTP Endpoints', () => {
-  //   it(`should GET ${connectorEndpoint}config`, async () => {
-  //     const response = await fetch(`${functionsURL}${connectorEndpoint}config`);
-  //     expect(response.status).toBe(200);
-  //     const config = await response.json();
-  //     expect(config).toBeTruthy();
-  //   });
-  // });
+  const connectorEndpoint = `connectors-${context.connector.type.replace(/_/, '-')}/`;
+  describe('Connector HTTP Endpoints', () => {
+    function request(path: string, method?: string, params?: any, body?: any) {
+      const options: any = {
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer 2368392c-fd6f-41f9-8c2d-b873ba6cf9eb',
+        },
+      };
+      if (method) {
+        options.method = method;
+      }
+      if (body) {
+        options.body = JSON.stringify(body);
+      }
+      const queryParams = new URLSearchParams({
+        accountId: accountsService.id(authContext.account),
+        organizationId: context.organizationId,
+        ...params,
+      });
+      const url = `${functionsURL}${connectorEndpoint}${path}?${queryParams.toString()}`;
+      console.log('Requesting', {url, ...options, query: queryParams});
+      return fetch(`${functionsURL}${connectorEndpoint}${path}?${queryParams.toString()}`, options);
+    }
+
+    let config: ConfigItem[];
+    it(`${connectorEndpoint}config`, async () => {
+      const response = await request('config', 'GET');
+      config = await response.json();
+      expect(response.status).toBe(200);
+      expect(config).toBeTruthy();
+    });
+
+    let schema: Schema;
+    it(`${connectorEndpoint}schema`, async () => {
+      const response = await request('schema', 'GET');
+      schema = await response.json();
+      expect(response.status).toBe(200);
+      expect(schema).toBeTruthy();
+    });
+
+    it(`${connectorEndpoint}report`, async () => {
+      expect(config).toBeDefined();
+      expect(schema).toBeDefined();
+
+      const randomSchemaItem = schema[Math.floor(Math.random() * schema.length)];
+      const today = toShortISO(new Date());
+      const params = {fields: randomSchemaItem.name, start: today, end: today};
+      const body = {config: {}};
+      const response = await request('report', 'POST', params, body);
+      const report = await response.json();
+      console.log(report);
+      expect(response.status).toBe(200);
+      expect(report).toBeTruthy();
+    });
+  });
 
   describe('Account Config', () => {
     it('should get config', async () => {
@@ -159,7 +209,7 @@ export function testConnectorOnline(
     });
   });
 
-  describe.each(context.connector.reports)('Report "$type"', report => {
+  describe.each(context.connector.reports)('Report "$type"', (report: ConnectorReport) => {
     let queries: Dictionary[];
 
     describe('Queries', () => {
@@ -190,7 +240,7 @@ export function testConnectorOnline(
     if (report.isCache) {
       const types = report.children || [report.type];
 
-      describe.each(types as string[])('Indexes for %s', type => {
+      describe.each(types as string[])('Indexes for %s', (type: string) => {
         let indexSets: Set<any>[];
 
         // function - returns true if sets equal
@@ -235,7 +285,6 @@ export function testConnectorOnline(
         const dates = new Set<string>(report.dateColumns);
 
         if (!(report instanceof DateInvariantConnectorReport)) {
-          // TODO use `test.each?`
           for (const d of dates) {
             it(`should include index of query fields + ${d}`, () => {
               expect(fields).toBeDefined();

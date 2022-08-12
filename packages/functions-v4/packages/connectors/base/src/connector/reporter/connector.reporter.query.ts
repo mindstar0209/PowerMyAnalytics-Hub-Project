@@ -199,7 +199,7 @@ export class ReportQuery {
     const query = this.buildQuery(this.getMainDataQuery(columns));
     console.log('Getting main data', query);
 
-    return this.reporter.sql.query(query);
+    return this.reporter.sql.query(query, undefined, true, {timeout: 60000});
   }
 
   async getLiveData(columns: string[]): Promise<any[]> {
@@ -285,7 +285,7 @@ export class ReportQuery {
   joinInfo(type: string, schema: SchemaItem[], skip: string[] = [], concatJoinKeys = true, groupMetrics = false) {
     const tablesJoin = this.tablesJoin[type];
     const joinKeysNames = tablesJoin.keys;
-    const joinKeys = joinKeysNames.map(k => '`' + this.reporter.connector + '_' + type + '`.`' + k + '`');
+    const joinKeys = joinKeysNames.map(k => '`' + this.reporter.connector.type + '_' + type + '`.`' + k + '`');
 
     // Add other tables
     const otherTables = new Set();
@@ -299,7 +299,7 @@ export class ReportQuery {
     const subSchemaNames = schema
       .map(c => {
         const colType = c.tables.includes(type) ? type : c.tables.filter(ta => otherTables.has(ta))[0];
-        const col = '`' + this.reporter.connector + '_' + colType + '`.`' + c.requestColumn + '`';
+        const col = '`' + this.reporter.connector.type + '_' + colType + '`.`' + c.requestColumn + '`';
         if (groupMetrics && c.semantics && c.semantics.conceptType === 'METRIC') {
           return `SUM(${col}) as \`${c.name}\``;
         }
@@ -339,7 +339,7 @@ export class ReportQuery {
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
       const joinContent = this.tablesJoin[t];
-      const joinTableName = `${this.reporter.connector}_${t}`;
+      const joinTableName = `${this.reporter.connector.type}_${t}`;
 
       const keys = this.sqlJoinKeys(null, t, joinKeysNames, joinContent.filters);
       let extraOn = '';
@@ -361,7 +361,7 @@ export class ReportQuery {
     const query = this.buildQuery(mainQuery);
     console.log('getJoinedCachedData', query);
 
-    return this.reporter.sql.query(query);
+    return this.reporter.sql.query(query, undefined, true, {timeout: 60000});
   }
 
   async getJoinedData(data: any[], schema: SchemaItem[]) {
@@ -380,7 +380,7 @@ export class ReportQuery {
             return o;
           });
 
-          const table = `${this.reporter.connector}_${t}`;
+          const table = `${this.reporter.connector.type}_${t}`;
           const tReport = this.reporter.connector.reports.find(r => r.type === t) as ConnectorReport;
           const additionalDateWhere =
             tReport instanceof DateInvariantConnectorReport
@@ -403,7 +403,7 @@ export class ReportQuery {
                 where +
                 ')' +
                 ' AND `' +
-                this.reporter.connector +
+                this.reporter.connector.type +
                 '_' +
                 t +
                 '`.`' +
@@ -461,7 +461,7 @@ export class ReportQuery {
   }
 
   minimumSchemaTables(possible: string[], schema: any[]): Dictionary<SchemaItem[]> {
-    console.log('Finding minimum tables join for', possible);
+    console.log('Finding minimum tables join for', possible, schema);
 
     // This is a heuristic. Checking every combination of tables would be reckless.
     let s = schema.map(f => ({...f, allTables: f.tables.concat(f.join || [])}));
@@ -498,12 +498,12 @@ export class ReportQuery {
   }
 
   sqlJoinKeys(type1: string | null, type2: string, keys: string[], filters?: string[][]) {
-    const t1 = type1 ? `${this.reporter.connector}_${type1}` : 'a';
+    const t1 = type1 ? `${this.reporter.connector.type}_${type1}` : 'a';
 
-    let onStr = keys.map((k: string) => `${t1}.${k} = ${this.reporter.connector}_${type2}.${k}`).join(' AND ');
+    let onStr = keys.map((k: string) => `${t1}.${k} = ${this.reporter.connector.type}_${type2}.${k}`).join(' AND ');
     if (filters) {
       filters.forEach(([col, comparator, val]) => {
-        onStr += ` AND ${this.reporter.connector}_${type2}.${col} ${comparator} "${val}"`;
+        onStr += ` AND ${this.reporter.connector.type}_${type2}.${col} ${comparator} "${val}"`;
       });
     }
     return onStr;
@@ -516,7 +516,7 @@ export class ReportQuery {
         .filter(t => skip.indexOf(t) === -1)
         .forEach((t: string) => {
           const keys = this.sqlJoinKeys(name, t, obj.extra[t].keys, obj.extra[t].filters);
-          joins += ` LEFT JOIN ${this.reporter.connector}_${t} ON ${keys}`;
+          joins += ` LEFT JOIN ${this.reporter.connector.type}_${t} ON ${keys}`;
           if ('extra' in obj.extra[t]) {
             joins += this.joinTables(t, obj.extra[t], skip);
           }

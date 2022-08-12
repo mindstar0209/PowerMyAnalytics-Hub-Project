@@ -6,12 +6,12 @@
     "test:watch": "jest --collect-coverage --watchAll"
   },
   "dependencies": {
-    "@google-cloud/storage": "^6.3.0",
+    "@google-cloud/storage": "^6.4.0",
     "@pma-functions/database": "file:../database",
     "@pma-functions/logs": "file:../logs",
     "@pma-functions/shared": "file:../shared",
     "@pma/shared": "file:../../../shared",
-    "firebase": "^9.9.1",
+    "firebase": "^9.9.2",
     "firebase-admin": "^11.0.0",
     "firebase-functions": "^3.22.0",
     "lodash": "^4.17.21",
@@ -20,7 +20,7 @@
     "uuid": "^8.3.2"
   },
   "devDependencies": {
-    "@firebase/database-types": "^0.9.11",
+    "@firebase/database-types": "^0.9.12",
     "@firebase/rules-unit-testing": "^2.0.4",
     "@firebase/storage-types": "^0.6.0",
     "@types/jest": "^28.1.6",

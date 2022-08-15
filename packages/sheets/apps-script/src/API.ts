@@ -294,9 +294,10 @@ class API extends OAuth {
         sheet: GoogleAppsScript.Spreadsheet.Sheet,
         cell: GoogleAppsScript.Spreadsheet.Range,
         dateRange: DateRange,
-        options: ReportOptions) {
+        options: ReportOptions,
+        reportId: string,
+        isDebug: boolean) {
         // Build column names (optionally using explicit column names for multi-connector templates)
-
         let columns;
         if (fieldNames && fieldNames.length > 0 && fieldNames[0] == 'template') {
             // Single-connector templates do not use explicit column names
@@ -318,14 +319,12 @@ class API extends OAuth {
         }
 
         // Build table data, optionally showing 'No data' when there is no data
-
         data.forEach((d) => table.push(schema.map(f => d[f.name])));
         if (data.length == 0 && options.showNoData) {
             table.push(schema.map(f => 'No data'));
         }
 
         // Set table range (excluding date-range header)
-
         const column = cell.getColumn();
         const row = cell.getRow();
         const rowOffsetHeaderDateRange = options.showHeader ? 1 : 0;
@@ -336,9 +335,12 @@ class API extends OAuth {
         // Clear report range
         /*
         If the report limit is very large, like 100K, then clearing the full report range can "consume" more than Google Sheets limit of 10M usable cells
-        In this case, clear the report range only up to the first empty cell after the data to avoid "consuming" more than necessary of the 10M usable cells
+        In this case, clear the report range only up to the first empty cell after the existing data to avoid "consuming" more than necessary of the 10M usable cells
         If the report range is small enough, then simply clear the full range
         */
+        if (isDebug) {
+            console.log('Sheets: ' + 'Report clear range:', reportId, new Date().toISOString());
+        }
         if (options.limit <= 1000) {
             const rangeClear = sheet.getRange(row, column, options.limit + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, schema.length);
             rangeClear.clear();
@@ -386,7 +388,6 @@ class API extends OAuth {
         }
 
         // Set optional grid lines (including header columns)
-
         if (options.showGridLines) {
             const rowCount = data.length + rowOffsetHeaderDateRange + rowOffsetHeaderColumns;
             if (rowCount > 0) {
@@ -396,14 +397,12 @@ class API extends OAuth {
         }
 
         // Set table column names with bold font
-
         if (options.showHeaderColumns) {
             const theadRange = sheet.getRange(row + rowOffsetHeaderDateRange, column, 1, schema.length);
             theadRange.setFontWeight('bold');
         }
 
         // Set table date-range header with bold font
-
         if (options.showHeader) {
             const tableDateRange = sheet.getRange(row, column, 1, schema.length);
             tableDateRange.mergeAcross();
@@ -414,14 +413,15 @@ class API extends OAuth {
         }
 
         // Set table data
-
+        if (isDebug) {
+            console.log('Sheets: ' + 'Report insert data:', reportId, new Date().toISOString());
+        }
         range.setValues(table);
 
         // Set column formatting. https://developers.google.com/sheets/api/guides/formats
         // NOTE: Formula fields may not have the semanticType property
 
         // Distinguish decimal versus integer values for metrics by looking at values in first row
-
         let columnDecimalIndecies: number[] = [];
         schema.forEach((f: any, index: number) => {
             if (f.semantics && f.semantics.conceptType === 'METRIC' && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC')) {
@@ -432,6 +432,9 @@ class API extends OAuth {
         });
         //console.log('Sheets: Decimal column indecies:', columnDecimalIndecies);
 
+        if (isDebug) {
+            console.log('Sheets: ' + 'Report format columns:', reportId, new Date().toISOString());
+        }
         schema.forEach((f, i) => {
             if (f.semantics) {
                 const colRange = sheet.getRange(row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, column + i, table.length, 1);
@@ -462,7 +465,6 @@ class API extends OAuth {
         });
 
         // For templates, add datasource in additional column. TODO: remove when V1 templates are obsolete
-
         if (false && fieldNames && fieldNames.length > 0) {
             let sheetName = sheet.getSheetName();
             let tableAdditional = [];
@@ -619,7 +621,8 @@ class API extends OAuth {
         config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
         tokenOverride: string, spreadsheetId: string) {
 
-        const isDebug = false; // PRODUCTION: Set to false
+        const isDebug = true; // PRODUCTION: Set to false
+        const isDebugDetail = false; // PRODUCTION: Set to false
 
         const reportName = sheetName + ':' + cellName;
         let message = ''; // Non-error message
@@ -634,7 +637,6 @@ class API extends OAuth {
             //console.log('Sheets: ' + 'Locale and timezone:', locale, timezoneName);
 
             // Validate sheetName and cellName
-
             sheet = spreadsheet.getSheetByName(sheetName);
             if (!sheet) {
                 let errorInfo = {
@@ -660,12 +662,13 @@ class API extends OAuth {
                 return errorInfo;
             }
 
-            // Get data from the server
-
+            // Get report data
+            if (isDebug) {
+                console.log('Sheets: ' + 'Report get data:', reportId, new Date().toISOString());
+            }
             response = this.getData(connector, connectorApiType, organizationId, accountId, config, fields, filters, dateRange, options, tokenOverride);
 
             // Handle error
-
             if (response == undefined) {
                 let errorInfo = {
                     isError: true,
@@ -687,17 +690,18 @@ class API extends OAuth {
             }
 
             if (isDebug) {
+                console.log('Sheets: ' + 'Report response received:', reportId, response.data.length, new Date().toISOString());
+            }
+            if (isDebugDetail) {
                 console.log('Sheets: ' + 'Report response schema:', response.schema);
                 console.log('Sheets: ' + 'Report response data sample:', response.data.slice(0, 20));
             }
 
             // Remove fields that were not requested
-
             let schema = response.schema.filter((f: any) => fields.indexOf(f.name) > -1);
             let data = response.data;
             
             // Reformat data to be objects instead of arrays
-
             if (data.length > 0 && Array.isArray(data[0])) {
                 const dataObjects: any[] = [];
 
@@ -711,7 +715,7 @@ class API extends OAuth {
                     dataObjects.push(dataObject);
                 });
 
-                if (isDebug) {
+                if (isDebugDetail) {
                     console.log('Sheets: ' + 'Data original:', data.slice(0,20));
                     console.log('Sheets: ' + 'Data reformatted:', dataObjects.slice(0,20));
                 }
@@ -720,7 +724,6 @@ class API extends OAuth {
             }
             
             // Sort fields, dimensions first then metrics in the order selected by the user
-
             schema = schema.sort((f1: any, f2: any) => {
                 const f1_type = f1.semantics ? f1.semantics.conceptType : 'METRIC';
                 const f2_type = f2.semantics ? f2.semantics.conceptType : 'METRIC';
@@ -737,10 +740,11 @@ class API extends OAuth {
             });
 
             // Fill in gaps in the data (if possible)
-
             let showAllTimeWasApplied = false;
-
             if (options.showAllTimeValues) {
+                if (isDebug) {
+                    console.log('Sheets: ' + 'Report fill date gaps:', reportId, new Date().toISOString());
+                }
                 const results = this.addReportDataGaps(schema, data, options, dateRange, timezoneName);
                 message = results.message;
 
@@ -754,13 +758,15 @@ class API extends OAuth {
             }
 
             // Format dates
-
+            if (isDebug) {
+                console.log('Sheets: ' + 'Report format dates:', reportId, new Date().toISOString());
+            }
             schema.forEach((f: any) => {
                 if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
                     let index = 0;
                     for (const datum of data) {
                         if (f.name in datum) {
-                            if (isDebug && index === 0) {
+                            if (isDebugDetail && index === 0) {
                                 console.log('Sheets: ' + 'DATETIME field senamtics:', f, datum[f.name]);
                             }
 
@@ -805,7 +811,6 @@ class API extends OAuth {
             });
 
             // Handle null values in numeric fields
-
             schema.forEach((f: any) => {
                 if (f.semantics && (f.semantics.semanticType === 'NUMBER' || f.semantics.semanticGroup === 'NUMERIC' || f.semantics.semanticGroup === 'CURRENCY')) {
                     for (const datum of data) {
@@ -817,8 +822,10 @@ class API extends OAuth {
             });
 
             // Add data to sheet
-
-            this.setTable(data, schema, fieldNames, sheet, cell, dateRange, options);
+            this.setTable(data, schema, fieldNames, sheet, cell, dateRange, options, reportId, isDebug);
+            if (isDebug) {
+                console.log('Sheets: ' + 'Report set data DONE:', reportId, new Date().toISOString());
+            }
         } catch (e) {
             console.log('Sheets: ' + 'Exception in addReportData():', e);
             dbLog(organizationId, arguments.callee.name, e.name, e.message);
@@ -826,7 +833,6 @@ class API extends OAuth {
         }
 
         // Return response for success
-
         let responseInfo = {
             isError: false,
             message: message,

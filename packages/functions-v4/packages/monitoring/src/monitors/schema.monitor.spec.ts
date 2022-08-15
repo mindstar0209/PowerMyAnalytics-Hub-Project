@@ -1,6 +1,7 @@
 import {SchemaMonitor} from './schema.monitor';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {SchemaItem} from '@pma/shared/types/connector';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 const mockSchema = [
   {
@@ -58,5 +59,16 @@ describe('SchemaMonitor', () => {
 
     await monitor.monitor({query: {connectorType: 'test'}} as any);
     expect(alertSpy).toHaveBeenCalled();
+  });
+
+  it('should save the file for historic purposes', async () => {
+    const type = 'test';
+    await monitor.monitor({query: {connectorType: type}} as any);
+
+    const fileDate = toShortISO(new Date());
+    const filePath = `schema/${type}/snapshot-${fileDate}.json`;
+    const file = testEnvironment.bucket.file(filePath);
+
+    await expect(file.download()).resolves.toBeTruthy();
   });
 });

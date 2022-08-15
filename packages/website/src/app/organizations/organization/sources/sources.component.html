@@ -115,7 +115,7 @@
               <ng-container *ngIf="account.connectors.length > 0">
                 <div *ngIf="connectors$ | async as connectors" class="connector-logos">
                   <app-picture *ngFor="let connector of account.connectors; index as i" class="connector-logo"
-                               [formats]="['png']"
+                               [formats]="['svg', 'png']"
                                [alt]="connectors.entities[connector]?.title"
                                [matTooltip]="connectors.entities[connector]?.title"
                                [matTooltipClass]="'explanation-tooltip'"
@@ -129,7 +129,7 @@
               <ng-container *ngIf="account.connectors.length == 0">
                 <div *ngIf="providersState$ | async as providers" class="connector-logos">
                   <app-picture *ngIf="providers.isInitialized && providers.entities[account.provider]" class="connector-logo"
-                               [formats]="['png']"
+                               [formats]="['svg', 'png']"
                                [alt]="providers.entities[account.provider].title"
                                [matTooltip]="providers.entities[account.provider].title"
                                [matTooltipClass]="'explanation-tooltip'"

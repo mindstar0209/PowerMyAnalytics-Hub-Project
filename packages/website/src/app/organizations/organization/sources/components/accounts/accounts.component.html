@@ -17,7 +17,7 @@
           <div *ngIf="isMultipleConnectors" class="connector-logo-container">
             <app-picture *ngIf="connectors$ | async as connectors" class="connector-logo"
                          [alt]="connectors.entities[usage.connector]?.title"
-                         [formats]="['png']"
+                         [formats]="['svg', 'png']"
                          [matTooltip]="connectors.entities[usage.connector]?.title"
                          [matTooltipClass]="'explanation-tooltip'"
                          [srcset]="connectors.entities[usage.connector]?.logoPath"

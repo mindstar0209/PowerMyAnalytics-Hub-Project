@@ -10,7 +10,7 @@
           <div class="flex-row">
             <app-picture *ngFor="let sheetConnector of imp.connectors.slice(0, 5)"
                          [alt]="connectors.entities[sheetConnector]?.title"
-                         [formats]="['png']"
+                         [formats]="['svg', 'png']"
                          [matTooltip]="connectors.entities[sheetConnector]?.title"
                          [matTooltipClass]="'explanation-tooltip'"
                          [srcset]="connectors.entities[sheetConnector]?.logoPath"></app-picture>

@@ -133,6 +133,6 @@ export class ConnectorsComponent implements OnInit {
   }
 
   connectorImage(logoName: string) {
-    return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.png`;
+    return `https://hub.powermyanalytics.com/assets/images/providers/${logoName}.svg`;
   }
 }

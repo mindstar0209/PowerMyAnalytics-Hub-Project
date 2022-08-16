@@ -70,11 +70,20 @@ const POST_EXTRA_COLUMNS = [{
 }, {
   name: 'dataSource',
   label: 'Data Source',
-  description: 'Data source title.',
+  description: 'Data source title',
   dataType: 'STRING',
   semantics: {
     conceptType: 'DIMENSION',
     semanticType: 'TEXT'
+  }
+}, {
+  name: 'dataSourceLogo',
+  label: 'Data Source Logo',
+  description: 'Data source logo',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'IMAGE'
   }
 }];
 

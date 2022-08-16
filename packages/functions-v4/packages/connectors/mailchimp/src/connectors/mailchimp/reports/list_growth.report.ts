@@ -4,7 +4,7 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {MailchimpAccount} from '../../../mailchimp.account';
 
-interface MailchimpListGrowthReportConfig extends ReportDataConfig {
+export interface MailchimpListGrowthReportConfig extends ReportDataConfig {
   list_id: string;
 }
 

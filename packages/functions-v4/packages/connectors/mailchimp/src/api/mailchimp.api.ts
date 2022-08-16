@@ -159,7 +159,12 @@ export class MailchimpAPIClient {
   }
 
   async unsubscribesReport(campaignId: string, page?: number) {
-    return this.request(`/reports/${campaignId}/unsubscribed`, 1000, 'unsubscribes', page || 0);
+    return this.request(
+      `/reports/${campaignId}/unsubscribed?exclude_fields=unsubscribes._links`,
+      1000,
+      'unsubscribes',
+      page || 0
+    );
   }
 
   async automationsReport(page?: number) {
@@ -172,7 +177,7 @@ export class MailchimpAPIClient {
   }
 
   async automationEmailsReport(automationId: string, page?: number) {
-    return this.request(`/automations/${automationId}/emails`, 1000, 'emails', page || 0);
+    return this.request(`/automations/${automationId}/emails?exclude_fields=emails._links`, 1000, 'emails', page || 0);
   }
 
   async listGrowthReport(listId: string, page?: number) {

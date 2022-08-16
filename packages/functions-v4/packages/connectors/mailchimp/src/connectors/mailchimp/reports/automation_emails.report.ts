@@ -5,7 +5,7 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {MailchimpAccount} from '../../../mailchimp.account';
 
-interface MailchimpAutomationEmailsReportConfig extends ReportDataConfig {
+export interface MailchimpAutomationEmailsReportConfig extends ReportDataConfig {
   automation_id: string;
 }
 
@@ -31,7 +31,6 @@ export class MailchimpAutomationEmailsReport extends LifetimeConnectorReport<
         delete c.workflow_id; // Just another name for automation id
         const automation_emails_sent = c.emails_sent;
         delete c.emails_sent;
-        delete c._links;
         return {
           automation_id: config.automation_id,
           email_id,

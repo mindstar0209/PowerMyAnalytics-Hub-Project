@@ -1,6 +1,6 @@
 import {Schema} from '@pma/shared/types/connector';
 import * as httpErrors from 'http-errors';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
 export class ConnectorReporterCollection {

@@ -6,6 +6,8 @@ import {functionsURL} from '@pma-functions/core/src/constants';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {detailedDiff} from 'deep-object-diff';
 import {WebClient} from '@slack/web-api';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {File} from '@google-cloud/storage/build/src/file';
 
 type Change = {title: string; value: any};
 
@@ -100,8 +102,18 @@ export class SchemaMonitor extends Monitor {
       console.log('No previous schema found');
     }
 
-    await file.save(JSON.stringify(currentSchema));
+    await this.saveSchemaToStorage(file, currentSchema);
+
+    // Save the schema for historic purposes
+    const fileDate = toShortISO(new Date());
+    const fileHistoric = this.bucket.file(`schema/${connectorType}/snapshot-${fileDate}.json`);
+    await this.saveSchemaToStorage(fileHistoric, currentSchema);
+
     return [];
+  }
+
+  async saveSchemaToStorage(file: File, schema: SchemaItem[]) {
+    await file.save(JSON.stringify(schema));
   }
 
   async listConnectors(): Promise<{type: string; apiType: string}[]> {

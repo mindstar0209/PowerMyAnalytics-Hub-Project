@@ -89,11 +89,11 @@ describe('Mailchimp Campaigns report', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const campaignsReportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(campaignsReportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(1000);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

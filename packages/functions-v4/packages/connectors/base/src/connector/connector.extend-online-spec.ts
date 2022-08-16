@@ -3,14 +3,14 @@ import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem, Schema, SchemaItem} from '@pma/shared/types/connector';
 import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
-import {ConnectorReport, DateInvariantConnectorReport} from './report/connector.report';
+import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
 import {accountsService, sql} from '@pma-functions/core/src/services';
 import {setupFirebaseOnlineEnvironment} from '@pma-functions/core/src/firebase.extend-online-spec';
 import {functionsURL} from '@pma-functions/core/src/constants';
 import fetch from 'node-fetch';
-import {toShortISO} from '@pma/shared/lib/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 type AdditionalContext = {config: ConfigItem[]; schema: SchemaItem[]} & Dictionary;
 
@@ -282,7 +282,10 @@ export function testConnectorOnline(
           expect(exists).toBeTruthy();
         });
 
-        const dates = new Set<string>(report.dateColumns);
+        let dates = new Set<string>([]);
+        if (!(report instanceof LifetimeConnectorReport)) {
+          dates = new Set([...dates, ...report.dateColumns]);
+        }
 
         if (!(report instanceof DateInvariantConnectorReport)) {
           for (const d of dates) {

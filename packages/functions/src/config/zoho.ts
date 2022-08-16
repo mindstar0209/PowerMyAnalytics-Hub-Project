@@ -3,6 +3,7 @@ import {GrantAuthenticationConfig} from '../connectors/base/base.oauth.grant';
 export interface SubscriptionsServiceConfig {
   api: string;
   organizationId: string;
+  taxId: string;
   defaultPlan: string;
 
   oAuthConfig: GrantAuthenticationConfig;
@@ -13,6 +14,7 @@ export interface SubscriptionsServiceConfig {
 export const SubscriptionsServiceConfig: SubscriptionsServiceConfig = {
   api: 'https://subscriptions.zoho.com/api/v1/',
   organizationId: '58318612',
+  taxId: '165442000051626484',
   defaultPlan: 'BIZ',
   oAuthConfig: {
     clientId: '1000.GC3Q7ZB8UXOK402550UYCJ8CDFXZ8Y',

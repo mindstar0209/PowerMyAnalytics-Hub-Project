@@ -11,7 +11,7 @@
     <div *ngIf="connectors$ | async as connectors" class="flex-row-start flex-row-align-center">
       <app-picture class="connector-logo"
                    [alt]="connectors.entities[connectorUsage.connector]?.title"
-                   [formats]="['png']"
+                   [formats]="['svg', 'png']"
                    [matTooltip]="connectors.entities[connectorUsage.connector]?.title"
                    [matTooltipClass]="'explanation-tooltip'"
                    [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"

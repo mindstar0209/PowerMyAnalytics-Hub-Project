@@ -108,7 +108,7 @@
               <ng-container matColumnDef="actions">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionActions') }}</th>
                 <td *matCellDef="let transaction" mat-cell>
-                  <mat-icon fontSet="material-icons-outlined" class="color-green"
+                  <mat-icon fontSet="material-icons-outlined" class="color-green transactinon-action"
                             *ngIf="transaction.type != 'refund'"
                             [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
                             [routerLink]="">visibility

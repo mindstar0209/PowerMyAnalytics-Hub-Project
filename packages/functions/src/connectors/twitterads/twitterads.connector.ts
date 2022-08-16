@@ -93,8 +93,6 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
   };
 
   dateRangeExclusive = new Set<TwitterAdsType>(TwitterAdsAnalyticsTypes);
-  // TODO active dontFetch after getting all fields in schema
-  // dontFetch = new Set(['analytics_platforms', 'analytics_age', 'analytics_gender', 'analytics_languages', 'analytics_locations', 'analytics_regions']);
   dateRangeInvariant = new Set<TwitterAdsType>(TwitterAdsDimensionsTypes);
 
   tablesPriority = ['analytics_campaigns', 'analytics', 'analytics_promoted_tweet', 'analytics_creative', 'analytics_funding', 'campaigns', 'line_items', 'promoted_tweets'];
@@ -536,9 +534,12 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
       .filter((e: any) => e.placements.find((p: string) => p === config.placement))
       .map((e: any) => e.entity_id);
 
-    // case no active entities - return empty array
+    // case no active entities - return padded array
     if (!entitiesByPlacement.length) {
-      return new DataResponse([]);
+      return new DataResponse([
+        {date: toShortISO(dateRange.start)},
+        {date: toShortISO(dateRange.end)}
+      ]);
     }
 
     // allow 20 entities per report

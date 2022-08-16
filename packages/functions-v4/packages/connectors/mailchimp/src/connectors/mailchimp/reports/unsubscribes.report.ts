@@ -6,7 +6,7 @@ import {MailchimpAccount} from '../../../mailchimp.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
-interface MailchimpUnsubscribesReportConfig extends ReportDataConfig {
+export interface MailchimpUnsubscribesReportConfig extends ReportDataConfig {
   campaign_id: string;
 }
 

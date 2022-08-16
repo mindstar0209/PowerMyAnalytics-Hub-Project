@@ -5,7 +5,7 @@ import {MailchimpAccount} from '../../../mailchimp.account';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 
-type MailchimpLandingPagesReportConfig = ReportDataConfig;
+export type MailchimpLandingPagesReportConfig = ReportDataConfig;
 
 export class MailchimpLandingPagesReport extends LifetimeConnectorReport<
   MailchimpAccount,

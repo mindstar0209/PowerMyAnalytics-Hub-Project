@@ -23,7 +23,7 @@ import {dayTime} from '@pma/shared/utils/date/date';
 import {ReportParams} from '../reporter/connector.reporter.schema';
 import * as httpErrors from 'http-errors';
 import {isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
-import {wait} from '@pma/shared/lib/utils/wait/wait';
+import {wait} from '@pma/shared/utils/wait/wait';
 
 const md5 = require('js-md5');
 

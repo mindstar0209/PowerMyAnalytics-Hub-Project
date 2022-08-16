@@ -28,5 +28,5 @@ export function* filterGenerator(generator: Generator | Array<any>, filter: Call
 }
 
 export function isIterable(obj: any) {
-  return typeof obj[Symbol.iterator] === 'function';
+  return !(typeof obj === 'string') && typeof obj[Symbol.iterator] === 'function';
 }

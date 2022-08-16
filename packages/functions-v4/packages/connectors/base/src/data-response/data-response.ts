@@ -7,6 +7,16 @@ const moment = require('moment-timezone');
 
 export type ComplexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
+export function isDateTime(value: any): boolean {
+  return value instanceof Date && value.getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
+}
+
+export function isDateTimeString(value: any): boolean {
+  return (
+    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?(\+\d{2}:\d{2})?$/.test(value)
+  );
+}
+
 export class DataResponse<T = any> {
   constructor(public data: T, public extras: ComplexDataResponse[] = [], timezone?: string) {
     // console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
@@ -36,10 +46,7 @@ export class DataResponse<T = any> {
         }
       } else {
         Object.keys(data).forEach(key => {
-          const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
-          const isDateString =
-            typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
-          if (isDateTime || isDateString) {
+          if (isDateTime(data[key]) || isDateTimeString(data[key])) {
             data[key] = moment.tz(data[key], timezone).format().substr(0, 19); // convert + trim the timezone info
           } else if (data[key] && typeof data[key] === 'object') {
             this.tz(timezone, data[key]);

@@ -19,16 +19,18 @@ export class MailchimpListsReport extends LifetimeConnectorReport<MailchimpAccou
     const day: string = toShortISO(new Date());
 
     const lists = await client.listsReport(config.page);
-    return lists.map((c: any) => {
-      const list_id = c.id;
-      delete c.id;
-      if ('stats' in c) {
-        // Divide rates by 100
-        c.stats.open_rate /= 100;
-        c.stats.click_rate /= 100;
-      }
-      return {...c, day, list_id};
-    });
+    return lists
+      .map((c: any) => {
+        const list_id = c.id;
+        delete c.id;
+        if ('stats' in c) {
+          // Divide rates by 100
+          c.stats.open_rate /= 100;
+          c.stats.click_rate /= 100;
+        }
+        return {...c, day, list_id};
+      })
+      .tz(account.timezone);
   }
 
   queries(account: MailchimpAccount) {

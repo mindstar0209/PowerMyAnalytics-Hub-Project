@@ -47,7 +47,7 @@ export class DummyData {
     const fakerType = type || 'lorem.words';
     let func = faker;
     for (const k of fakerType.split('.')) {
-      func = func[k];
+      func = func[k]; // faker.lorem.words();
     }
     faker.seed(this._seed);
     return func();

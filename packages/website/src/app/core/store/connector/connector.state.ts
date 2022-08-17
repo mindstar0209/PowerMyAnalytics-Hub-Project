@@ -3,15 +3,8 @@ import {ConnectorsService} from '@core/services/connectors/connectors.service';
 import {Action, State, StateContext, Store} from '@ngxs/store';
 import {DisplayError} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {SchemaItem} from '@pma/shared/types/connector';
+import {SchemaItem, FakerType} from '@pma/shared/types/connector';
 import {GetConnectorSchema, GetConnectorSchemaInformation, GetConnectorSchemaCompetitor, UpdateSchemaField} from './connector.actions';
-
-export interface FakerType {
-  class: string;
-  subclass: string;
-  customCsv: string; // Use when class == 'CUSTOM'
-  isManual: boolean;
-}
 
 export interface CompetitorInfo {
   name: string;

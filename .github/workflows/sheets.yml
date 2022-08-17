@@ -6,10 +6,13 @@ on:
     paths:
       - '.github/workflows/sheets.yml'
       - 'packages/shared/**'
-      - 'packages/website/**'
       - 'packages/sheets/**'
   pull_request:
     branches: [master]
+    paths:
+      - '.github/workflows/sheets.yml'
+      - 'packages/shared/**'
+      - 'packages/sheets/**'
 
 jobs:
   sheets-dependencies:

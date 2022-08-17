@@ -12,8 +12,8 @@
     "playground": "NO_CONSOLE=1 node -r source-map-support/register lib/playground.js",
     "test": "npm test -ws --if-present",
     "test:ci": "firebase emulators:exec --only database,firestore,storage \"npm run test --exit\"",
-    "test:circular": "madge --circular lib",
     "firebase:emulator": "firebase emulators:start --only database,firestore,storage",
+    "firebase:emulator-kill": "lsof -t -i:5010 -i:5011 -i:5012 -i:5013 -i:5014 -i:5015 | xargs kill -9",
     "serve:functions": "firebase serve --only=functions",
     "deploy": "firebase deploy"
   },

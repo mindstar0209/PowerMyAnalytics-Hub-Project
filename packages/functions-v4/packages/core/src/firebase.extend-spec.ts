@@ -41,9 +41,9 @@ export function setupFirebaseTestEnvironment() {
   beforeAll(async () => {
     testEnvironmentContext.env = await initializeTestEnvironment({
       projectId: 'test',
-      firestore: {host: 'localhost', port: 8080, rules: firestoreRules},
-      database: {host: 'localhost', port: 9000},
-      storage: {host: 'localhost', port: 9199, rules: storageRules},
+      firestore: {host: 'localhost', port: 5010, rules: firestoreRules},
+      database: {host: 'localhost', port: 5011},
+      storage: {host: 'localhost', port: 5012, rules: storageRules},
     });
     const context = testEnvironmentContext.env.unauthenticatedContext();
     testEnvironmentContext.database = context.database();

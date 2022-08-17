@@ -4,17 +4,23 @@
     "source": "."
   },
   "emulators": {
-    "functions": {
-      "port": 5001
-    },
     "firestore": {
-      "port": 8080
+      "port": 5010
     },
     "database": {
-      "port": 9000
+      "port": 5011
     },
     "storage": {
-      "port": 9199
+      "port": 5012
+    },
+    "functions": {
+      "port": 5013
+    },
+    "eventarc": {
+      "port": 5014
+    },
+    "hosting": {
+      "port": 5015
     },
     "ui": {
       "enabled": true

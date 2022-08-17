@@ -7,8 +7,14 @@ on:
       - '.github/workflows/website.yml'
       - 'packages/shared/**'
       - 'packages/website/**'
+      - 'packages/sheets/**'
   pull_request:
     branches: [master]
+    paths:
+      - '.github/workflows/website.yml'
+      - 'packages/shared/**'
+      - 'packages/website/**'
+      - 'packages/sheets/**'
 
 jobs:
   website-dependencies:

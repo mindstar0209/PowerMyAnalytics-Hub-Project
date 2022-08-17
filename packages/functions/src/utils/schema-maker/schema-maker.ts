@@ -560,6 +560,16 @@ export class ConnectorSchema {
     // Adding date columns
     columns = this.buildDateColumns(columns);
 
+    // Adding faker value
+    columns.forEach((c: any) => {
+      if (!c.faker && c.semantics) {
+        const sem = c.semantics.semanticGroup + ' ' + c.semantics.semanticType;
+        if (sem in fakerMapping) {
+          c.faker = fakerMapping[sem];
+        }
+      }
+    });
+
     return columns;
   }
 
@@ -594,3 +604,13 @@ function listJoinTables(obj: Dictionary) {
   });
   return tables;
 }
+
+const fakerMapping: Dictionary = {
+  'undefined URL': {class: 'internet', subclass: 'url'},
+  'undefined TEXT': {class: 'datatype', subclass: 'string'},
+  'undefined COUNTRY_CODE': {class: 'address', subclass: 'countryCode'},
+  'undefined CITY': {class: 'address', subclass: 'city'},
+  'undefined COUNTRY': {class: 'address', subclass: 'country'},
+  'undefined IMAGE': {class: 'image', subclass: 'imageUrl'},
+  'DATETIME MONTH': {class: 'date', subclass: 'month'},
+};

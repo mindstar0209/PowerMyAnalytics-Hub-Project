@@ -27,7 +27,7 @@
       }
     ],
     "linebreak-style": ["warn", "unix"],
-    "quotes": ["error", "single"],
+    "quotes": ["off", "single"],
     "semi": ["error", "always"],
     "no-empty": [
       "error",

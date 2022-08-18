@@ -23,6 +23,11 @@ export interface FakerType {
   isManual: boolean;
 }
 
+export interface DummyValue {
+  mean: number;
+  round: boolean;
+}
+
 export type ConfigItemOptions = { label: string, value: string }[];
 
 export interface ActionableConfigItem {
@@ -70,4 +75,5 @@ export interface SchemaItem {
     semanticGroup?: 'NUMERIC' | 'DATETIME' | 'GEO' | 'CURRENCY' | 'TEXT';
   };
   faker?: FakerType;
+  dummy?: DummyValue;
 }

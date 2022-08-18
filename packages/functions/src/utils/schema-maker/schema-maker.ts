@@ -128,7 +128,7 @@ export class ConnectorSchema {
     return schema;
   }
 
-  async dbColumns(): Promise<DBColumn[]> {
+  async dbColumns(isConsolidateDataTypes = true): Promise<DBColumn[]> {
     const query = `SELECT COLUMN_NAME, DATA_TYPE, GROUP_CONCAT(COLUMN_COMMENT SEPARATOR ",") as COLUMN_COMMENTS, GROUP_CONCAT(TABLE_NAME SEPARATOR ",") as TABLE_NAMES
     FROM INFORMATION_SCHEMA.COLUMNS
     WHERE TABLE_NAME LIKE '${this.connector.type}\\_%' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != "id"
@@ -142,7 +142,7 @@ export class ConnectorSchema {
         name: COLUMN_NAME,
         label: readableName(COLUMN_NAME),
         tables: TABLE_NAMES.split(',').map((t: string) => t.replace(this.connector.type + '_', '')),
-        dataType: ConnectorSchema.consolidateType(typeComment ? typeComment.substr(5) : DATA_TYPE),
+        dataType: isConsolidateDataTypes? ConnectorSchema.consolidateType(typeComment ? typeComment.substr(5) : DATA_TYPE) : DATA_TYPE,
         comments: new Set(comments)
       };
     });
@@ -483,6 +483,10 @@ export class ConnectorSchema {
       const cData = metadata[column.name as string] || {};
       column.label = cData.label || column.label;
       column.description = cData.description || column.description || '';
+
+      // Include dummy data
+      column.dummy = cData.dummy || undefined;
+      column.faker = cData.faker || undefined;
     });
 
     // Metadata from Database

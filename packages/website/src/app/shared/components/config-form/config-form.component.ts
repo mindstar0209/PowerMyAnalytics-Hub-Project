@@ -24,6 +24,7 @@ export class ConfigFormComponent implements OnInit {
     // Remove existing form controls
     const controlNames = Object.keys(this.form.controls);
     controlNames.forEach(controlName => this.form.removeControl(controlName));
+    // console.log('Fields:', this.fields);
 
     // Add appropriate form controls
     this.fields.filter(this.isField.bind(this)).forEach(field => {
@@ -36,16 +37,21 @@ export class ConfigFormComponent implements OnInit {
   }
 
   isField(field) {
-    // Handle selection of subaccounts for SQL integration, using only the first field (if it is not currency)
+    if (field.type === 'INFO' || field.type === 'INFO_LIST') {
+      return false;
+    }
+
+    // Handle selection of subaccounts for SQL integration, using only the first non-info/non-currency field
     if (this.integration && this.integration === 'sql') {
-      if (field.name === this.fields[0].name && field.name !== 'currency') {
+      const fieldsExcludingInfo = this.fields.filter(f => !(['INFO', 'INFO_LIST'].includes(f.type)));
+      if (field.name === fieldsExcludingInfo[0].name && field.name !== 'currency') {
         return true;
       } else {
         return false;
       }
     }
 
-    return (!this.integration || !field.integrations || !(this.integration in field.integrations) || field.integrations[this.integration]) && field.type !== 'INFO_LIST';
+    return !this.integration || !field.integrations || !(this.integration in field.integrations) || field.integrations[this.integration];
   }
 
   public noWhitespaceValidator(control: FormControl) {

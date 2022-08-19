@@ -9,6 +9,12 @@
         </ng-container>
       </ul>
     </ng-container>
+    <div *ngSwitchCase="'INFO'" class="flex-row-start-nowrap flex-row-align-start config-info">
+      <mat-icon class="color-gray">info</mat-icon>
+      <div class="config-info-text">
+        <span>{{field.displayName}}</span>
+      </div>
+    </div>
 
     <ng-container *ngSwitchDefault>
       <mat-form-field *ngIf="isField(field)" [appearance]="isStyleFill ? 'fill' : 'standard'"

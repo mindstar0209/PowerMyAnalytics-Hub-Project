@@ -79,3 +79,9 @@ export class AssignReportGroupMultiple {
   constructor(public reportIds: string[], public groupId: string) {
   }
 }
+
+// Report templates
+
+export class StreamReportTemplates {
+  static readonly type = '[Templates] Stream Report Templates';
+}

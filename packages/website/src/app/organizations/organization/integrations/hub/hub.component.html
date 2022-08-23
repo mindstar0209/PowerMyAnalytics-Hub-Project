@@ -44,7 +44,7 @@
                 <mat-option [value]="''" *ngIf="pageState == 'reportList'">-- ALL --</mat-option>
                 <mat-option *ngFor="let group of groups" [value]="group.id">
                   {{ group.groupName }}
-                  </mat-option>
+                </mat-option>
               </mat-select>
             </mat-form-field>
 
@@ -153,9 +153,8 @@
         <div *ngIf="pageState == 'reportList' && reportsFiltered.length == 0" class="list-empty">
           {{ t('noReportsFound') }}
         </div>
-
         <div class="table-wrapper">
-          <table [dataSource]="dataSource" mat-table matSort class="my-table" [class.hidden]="reportListIsHidden()">
+          <table id="report-table" [dataSource]="dataSource" mat-table matSort [class.hidden]="reportListIsHidden()">
             <!-- Report group -->
             <ng-container matColumnDef="group">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.group') }}</th>
@@ -170,11 +169,12 @@
               </td>
             </ng-container>
             
-            <!-- Report name ({{ report.id }}) -->
+            <!-- Report name -->
             <ng-container matColumnDef="name">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.name') }}</th>
               <td *matCellDef="let report" mat-cell>
                 {{ report.name }}
+                <!-- - {{ report.id }} --->
               </td>
             </ng-container>
         
@@ -227,30 +227,71 @@
               <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
               <td *matCellDef="let report" mat-cell>
                 <div class="flex-row-start-nowrap flex-row-align-center">
-                  <button mat-icon-button (click)="reportRefresh(report, true)"
-                      [matTooltip]="t('reportRefresh')" [matTooltipClass]="'explanation-tooltip'">
-                    <mat-icon fontSet="material-icons-outlined">visibility</mat-icon>
-                  </button>
+                  <ng-container *ngIf="templateReportId == ''">
+                    <!-- Report refresh -->
+                    <button mat-icon-button (click)="reportRefresh(report, true)"
+                        [matTooltip]="t('reportRefresh')" [matTooltipClass]="'explanation-tooltip'">
+                      <mat-icon fontSet="material-icons-outlined">visibility</mat-icon>
+                    </button>
 
-                  <button mat-icon-button (click)="reportSummaryShow(report)"
-                      [matTooltip]="t('reportSummary')" [matTooltipClass]="'explanation-tooltip'">
-                    <mat-icon fontSet="material-icons-outlined">summarize</mat-icon>
-                  </button>
+                    <!-- Report summarize -->
+                    <button mat-icon-button (click)="reportSummaryShow(report)"
+                        [matTooltip]="t('reportSummary')" [matTooltipClass]="'explanation-tooltip'">
+                      <mat-icon fontSet="material-icons-outlined">summarize</mat-icon>
+                    </button>
 
-                  <button mat-icon-button (click)="reportEdit(report)"
-                      [matTooltip]="t('reportEdit')" [matTooltipClass]="'explanation-tooltip'">
-                    <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
+                    <!-- Report edit -->
+                    <button mat-icon-button (click)="reportEdit(report)"
+                        [matTooltip]="t('reportEdit')" [matTooltipClass]="'explanation-tooltip'">
+                      <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
+                    </button>
+                    
+                    <!-- Report duplicate -->
+                    <button mat-icon-button (click)="reportDuplicate(report)"
+                        [matTooltip]="t('reportDuplicate')" [matTooltipClass]="'explanation-tooltip'">
+                      <mat-icon fontSet="material-icons-outlined">content_copy</mat-icon>
+                    </button>          
+
+                    <!-- Report delete -->
+                    <button mat-icon-button (click)="reportDelete(report)"
+                        [matTooltip]="t('reportDelete')" [matTooltipClass]="'explanation-tooltip'">
+                      <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
+                    </button>
+                  </ng-container>
+
+                  <!-- Create template reports in selected group (from report in Main group) -->
+                  <button mat-icon-button
+                      *ngIf="templateReportId == '' && report.groupId == groupMainId && templateExistsForConnector(report.connector)"
+                      (click)="templateReportSelect(report)"
+                      [matTooltip]="t('templateCreate')" [matTooltipClass]="'explanation-tooltip'">
+                    <mat-icon fontSet="material-icons-outlined" class="color-green">content_copy</mat-icon>
                   </button>
                   
-                  <button mat-icon-button (click)="reportDuplicate(report)"
-                      [matTooltip]="t('reportDuplicate')" [matTooltipClass]="'explanation-tooltip'">
-                    <mat-icon fontSet="material-icons-outlined">content_copy</mat-icon>
-                  </button>          
+                  <!-- Select template -->
+                  <ng-container *ngIf="templateReportId == report.id">
+                    <mat-form-field appearance="outline" class="filter-input filter-input-xs template-select">
+                      <mat-label>{{ t('templateSelect') }}</mat-label>
+                      <mat-select [(ngModel)]="templateIdSelected" (selectionChange)="templateSelect()">
+                        <mat-option *ngFor="let template of templatesForConnector" [value]="template.id">
+                          {{ template.templateName }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
 
-                  <button mat-icon-button (click)="reportDelete(report)"
-                      [matTooltip]="t('reportDelete')" [matTooltipClass]="'explanation-tooltip'">
-                    <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
-                  </button>
+                    <!-- Select report group in which to create template reports -->
+                    <mat-form-field appearance="outline" class="filter-input filter-input-xs template-select">
+                      <mat-label>{{ t('templateGroupSelect') }}</mat-label>
+                      <mat-select [(ngModel)]="templateGroupIdSelected" (selectionChange)="templateSelect()">
+                        <mat-option *ngFor="let group of templateGroups" [value]="group.id">
+                          {{ group.groupName }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+
+                    <button mat-icon-button (click)="templateCancel()">
+                      <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+                    </button>
+                  </ng-container>
                 </div>
               </td>
             </ng-container>
@@ -258,9 +299,9 @@
             <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
             <tr *matRowDef="let report; columns: displayedColumns;" mat-row></tr>
           </table>
-          <mat-paginator [pageSizeOptions]="[10, 25, 100]" [class.hidden]="reportListIsHidden()"></mat-paginator>
         </div>
-        
+        <mat-paginator class="report-paginator" [pageSizeOptions]="[10, 25, 100]" [class.hidden]="reportListIsHidden()"></mat-paginator>
+
         <!-- Report editing panels and report data -->
         <div *ngIf="pageState == 'reportEdit' || isReportPreview" id="report-edit-parent-container" class="flex-row-start-nowrap flex-row-align-start">
 

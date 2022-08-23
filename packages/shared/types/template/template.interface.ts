@@ -24,3 +24,15 @@ export interface Template {
   tabs?: string[]; // Screenshot info: 'tabID,clipX,clipY'
   version?: number;
 }
+
+export interface TemplateDataExplorerReport {
+  name: string;
+  fields: string;
+}
+
+export interface TemplateDataExplorer {
+  id: string;
+  connector: string;
+  templateName: string;
+  templateReports: TemplateDataExplorerReport[];
+}

@@ -26,6 +26,7 @@ import {GetAccountScopes} from '@core/store/providers/providers.actions';
 import {ScopesDialogComponent} from '@shared/components/scopes-dialog/scopes-dialog.component';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {getTimezoneNames} from '@pma/shared/utils/date/date';
+import { time } from 'console';
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   accountId: string;
@@ -90,10 +91,12 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   account: OrganizationModelConnectionUsage;
 
   // Selected sub-accounts
+  isAccountSelectionAllowed = false;
   usageSelected: any[] = [];
 
   // Account timezone selection
   timezones: string[] = [];
+  timezonesFiltered: string[] = [];
   timezoneDefault = 'UTC';
   timezoneEditAccountId = '';
   timezoneSelected = '';
@@ -118,6 +121,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.onQueryParams();
 
     this.timezones = getTimezoneNames();
+    this.timezonesFiltered = this.timezones;
     // console.log('Timezones:', this.timezones);
   }
 
@@ -134,8 +138,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       // console.log('toggleAccountDetail:', this.account);
     }
 
-    // Clear sub-account selection
-    this.usageSelected = [];
+    this.usageSelectionClear();
   }
 
   ngAfterViewInit(): void {
@@ -392,6 +395,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         });
       }
 
+      // console.log('Connections filtered:', connectionsFiltered);
       this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(connectionsFiltered);
     }
 
@@ -537,11 +541,25 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   editTimezone(account: any) {
     this.timezoneEditAccountId = account.id;
     this.timezoneSelected = account.data.timezone || this.timezoneDefault;
-    // console.log('editTimezone:', this.timezoneEditAccountId, this.timezoneSelected);
+    // console.log('editTimezone:', this.timezoneEditAccountId, this.timezoneSelected, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  }
+
+  selectLocalTimezone(account: any) {
+    const timezoneLocal = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // console.log('Timezone local:', timezoneLocal, this.timezones.includes(timezoneLocal));
+
+    if (this.timezones.includes(timezoneLocal)) {
+      this.timezoneSelected = timezoneLocal;
+      this.setTimezone(account);
+    }
   }
 
   editTimezoneCancel() {
     this.timezoneEditAccountId = '';
+  }
+
+  timeZoneOnKey(search: string) {
+    this.timezonesFiltered = this.timezones.filter(t => t.toLowerCase().startsWith(search));
   }
 
   setTimezone(account: any) {
@@ -582,6 +600,17 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     return sorted;
   }
 
+  toggleUsageSelectionMode() {
+    this.isAccountSelectionAllowed = !this.isAccountSelectionAllowed;
+    if (!this.isAccountSelectionAllowed) {
+      this.usageSelectionClear();
+    }
+  }
+
+  usageSelectionClear() {
+    this.usageSelected = [];
+  }
+
   selectUsageForAccount(accountUsageSelected: {accountId: string, usageSelected: any}) {
     // Set the usage selected for the specific account
     this.usageSelected = this.usageSelected.filter(u => u.accountId !== accountUsageSelected.accountId);
@@ -600,7 +629,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       catchError(() => of()),
       tap(() => {
         dialogRef.close();
-        this.usageSelected = [];
+        this.usageSelectionClear();
 
         const messageNotify = this.transloco.translate('organizations.organization.usage.removeUsageDone');
         this.snackBar.open(messageNotify, null, {

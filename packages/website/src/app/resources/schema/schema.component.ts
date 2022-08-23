@@ -81,6 +81,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   filterSearch = '';
   filterTable = 'all';
   filterFieldType = 'all';
+  filterFieldAttribute = 'all';
 
   // Table
   isLoadingSchema = true;
@@ -407,6 +408,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.filterSearch = '';
     this.filterTable = 'all';
     this.filterFieldType = 'all';
+    this.filterFieldAttribute = 'all';
 
     this.fieldsSelected = '';
     this.fieldsCountTotal = 0;
@@ -419,6 +421,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.filterSearch = '';
     this.filterTable = 'all';
     this.filterFieldType = 'all';
+    this.filterFieldAttribute = 'all';
 
     this.updateTable();
   }
@@ -461,12 +464,26 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.fieldsSelected = fieldsSelectedRaw.sort((a, b) => a.fieldType >= b.fieldType ? 1 : -1).map(d => d.label).join(', ');
     this.fieldsCountSelected = fieldsSelectedRaw.length;
 
-    // Filter on field type
+    // Filter on field type. If the user selected a metric filter, automaticallly switch the field-type filter to 'all'
+    if (this.filterFieldAttribute !== 'all') {
+      this.filterFieldType = 'all';
+    }
     // console.log('Filter schema (field type):', this.filterFieldType);
     if (this.filterFieldType !== 'all') {
       data = data.filter(d =>
         d.isSelected ||
         (d.semantics && d.semantics.conceptType && d.semantics.conceptType.toLowerCase() === this.filterFieldType));
+    }
+
+    // Filter on metric field type
+    // console.log('Filter schema (field attribute):', this.filterFieldAttribute);
+    if (this.filterFieldAttribute !== 'all') {
+      data = data.filter(d =>
+        d.isSelected ||
+        (d.semantics && d.semantics.conceptType.toLowerCase() === 'metric' && (
+          (this.filterFieldAttribute === 'live' && d.live) ||
+          (this.filterFieldAttribute === 'lifetime' && d.tables.findIndex(t => t.toLowerCase().indexOf('lifetime') !== -1) !== -1))
+        ));
     }
 
     // Filter on table selection
@@ -511,7 +528,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.fieldsCountFilters = data.length;
 
     // Set table data
-    // console.log('Data:', data);
+    // console.log('Data filtered:', data);
     this.dataSource = new MatTableDataSource(data as any);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;

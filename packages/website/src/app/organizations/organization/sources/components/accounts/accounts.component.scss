@@ -112,6 +112,7 @@ td.mat-column-actions {
 .sub-account-name {
   width: constants.$source-column-width-xl - 200px;
   text-align: left;
+  cursor: pointer;
 }
 
 .sub-account-name-no-logo {

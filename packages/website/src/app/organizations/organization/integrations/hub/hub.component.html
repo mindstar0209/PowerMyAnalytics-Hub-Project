@@ -32,7 +32,7 @@
           <!-- Report list controls -->
           <div *ngIf="(pageState == 'reportList' && !isReportPreview) || pageState == 'reportGroups'" class="flex-row-start flex-row-align-center filter-input-font">
             <!-- Report group management toggle -->
-            <button mat-icon-button class="mat-icon-button mat-button-base" (click)="manageGroupsToggle()"
+            <button mat-icon-button (click)="manageGroupsToggle()"
                     [matTooltip]="t('groupManage')" [matTooltipClass]="'explanation-tooltip'">
               <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
             </button>

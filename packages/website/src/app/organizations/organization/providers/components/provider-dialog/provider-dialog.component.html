@@ -1,32 +1,30 @@
 <ng-container *ngIf="provider$ | async as provider">
   <ng-container *transloco="let t; read: 'organizations.organization.providers.dialogs.provider'">
-    <!-- Header -->
-    <div class="dialog-header flex-row-between flex-row-align-start">
-      <img class="logo-pma" src="assets/images/logo-horizontal-cb.svg"/>
-
+    <div class="flex-row-end">
       <button mat-icon-button (click)="close()">
         <mat-icon fontSet="material-icons-outlined">close</mat-icon>
       </button>
     </div>
 
-    <!-- Connector logo and title -->
-    <app-picture [encapsulate]="'height'" [formats]="['svg', 'png']" [srcset]="provider.logoPath" id="logo"></app-picture>
+    <div class="center">
+      <!-- PMA logo -->
+      <img id="logo-pma" src="assets/images/logo-horizontal-cb.svg"/>
 
-    <div id="title">
-      <strong>{{ provider.title }}</strong>
-    </div>
-    
-    <!-- Add account -->
-    <div class="subtitle-choose">{{ t('choose') }}</div>
-    <div class="subtitle-pma text-secondary">{{ t('pmaAcess') }}</div>
+      <!-- Connector logo and title -->
+      <div id="connector">
+        <app-picture id="logo" [encapsulate]="'height'" [formats]="['svg', 'png']" [srcset]="provider.logoPath"></app-picture>
+      </div>
+      <div id="title">
+        <strong>{{ provider.title }}</strong>
+      </div>
 
-    <button mat-flat-button class="button-standard button-large" (click)="addAccount()">
-      <mat-icon class="button-icon">add</mat-icon>
-      {{ t('new') }}
-    </button>
-
-    <div id="bars">
-      <!--<img id="img-analytics" src="assets/images/background.svg"/>-->
+      <!-- Add account -->
+      <div id="subtitle-choose">{{ t('choose') }}</div>
+      <div id="subtitle-pma" class="text-secondary">{{ t('pmaAcess') }}</div>
+      <button mat-flat-button class="button-standard button-large" (click)="addAccount()">
+        <mat-icon class="button-icon">add</mat-icon>
+        {{ t('new') }}
+      </button>
     </div>
   </ng-container>
 </ng-container>

@@ -29,6 +29,13 @@ export class BackfillMenuComponent extends BaseComponent {
   @Input() importId?: string;
   @Input() reportTypes?: string[];
 
+  @Input() set isAdmin(value: boolean) {
+    // Allow admins to request backfill up to 10 years
+    if (value) {
+      this.minDate = new Date(Date.now() - yearTime * 10);
+    }
+  }
+
   constructor(private store: Store,
               private transloco: TranslocoService,
               private snackBar: MatSnackBar) {

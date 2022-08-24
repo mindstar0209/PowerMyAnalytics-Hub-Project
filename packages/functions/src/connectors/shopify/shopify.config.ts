@@ -2,7 +2,9 @@ import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interfac
 import {ShopifyType} from './shopify.connector';
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
-export type ShopifyAuthenticationConfig = GrantAuthenticationConfig;
+export interface ShopifyAuthenticationConfig extends GrantAuthenticationConfig {
+  api_secret_key: string;
+}
 
 export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   clientId: 'c81eb35c53d80d8d2979df83c82f69f2',
@@ -11,6 +13,7 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   tokenPath: 'access_token',
   authorizationPath: 'authorize',
   authScope: 'read_orders,read_all_orders,read_products,read_customers,read_inventory',
+  api_secret_key: '212b316cd7b289a91de880bf457ce851'
 };
 
 export const innerQuery: TypedDictionary<ShopifyType> = {

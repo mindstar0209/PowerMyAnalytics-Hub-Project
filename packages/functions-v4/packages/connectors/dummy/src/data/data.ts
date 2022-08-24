@@ -2,13 +2,18 @@ import {SchemaItem} from '@pma/shared/types/connector';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import moment from 'moment-timezone';
 
 const faker = require('faker');
 
 export class DummyData {
   _seed = this.initialSeed;
 
-  constructor(private initialSeed: number = 42) {}
+  private idValues: string[] = [];
+
+  constructor(private initialSeed: number = 42) {
+    this.generateIdValues();
+  }
 
   private hashTable: Dictionary<number> = {};
 
@@ -19,10 +24,24 @@ export class DummyData {
     return this.hashTable[str];
   }
 
+  generateIdValues() {
+    // Generate fixed values for ID fields
+    let id = 1127197401;
+
+    for (let i = 0; i < 10; i++) {
+      this.idValues.push((id++).toString());
+    }
+  }
+
   random() {
     // Pseudorandom function https://stackoverflow.com/questions/521295/seeding-the-random-number-generator-in-javascript
     const x = Math.sin(this._seed) * 10000;
     return x - Math.floor(x);
+  }
+
+  randomItem(array: Array<any>) {
+    const index = Math.floor(this.random() * (array.length - 1));
+    return array[index];
   }
 
   seed(row: number, column: string): void {
@@ -64,13 +83,37 @@ export class DummyData {
           // Set seed
           this.seed(rows.length + 1, item.name);
 
-          if (item.name === 'date') {
-            row.date = start;
+          if (
+            item.semantics?.semanticGroup &&
+            item.semantics?.semanticGroup === 'DATETIME' &&
+            item.semantics.semanticType
+          ) {
+            // Dates, formatted using Moment https://momentjs.com/docs/#/displaying/format/
+            const dateString = item.semantics.semanticType
+              .replace('DAY_OF_WEEK', 'd') // 0 1 ... 5 6
+              .replace('QUARTER', 'Q') // 1 2 3 4
+              .replace('YEAR', 'YYYY')
+              .replace('MONTH', 'MM')
+              .replace('WEEK', 'W') // 1 2 ... 52 53
+              .replace('DAY', 'DD')
+              .replace('HOUR', 'HH')
+              .replace(/_/g, '');
+
+            row[item.name] = moment(start).format(dateString);
+          } else if (item.name.toLowerCase().endsWith('_id')) {
+            // ID fields use values from a fixed set
+            row[item.name] = this.randomItem(this.idValues);
           } else if (item.dataType === 'NUMBER') {
             row[item.name] = this.metric(item.dummy?.mean, item.dummy?.round ?? true);
           } else {
-            const type = item.dummy?.type; // TODO infer types like: currency, country, date, etc...
-            row[item.name] = this.dimension(type);
+            // Dimension
+            if (item.faker?.class === 'CUSTOM' && item.faker?.customCsv) {
+              const customValues = item.faker.customCsv.split(',');
+              row[item.name] = this.randomItem(customValues);
+            } else {
+              const type = item.faker ? [item.faker.class, item.faker.subclass].join('.') : undefined;
+              row[item.name] = this.dimension(type);
+            }
           }
         }
         rows.push(row);

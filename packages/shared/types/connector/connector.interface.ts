@@ -41,6 +41,17 @@ export interface InfoListConfigItem {
 
 export type ConfigItem = ActionableConfigItem | InfoListConfigItem;
 
+export interface FakerType {
+  class: string;
+  subclass: string;
+  customCsv: string; // Use when class == 'CUSTOM'
+}
+
+export interface DummyValue {
+  mean: number;
+  round: boolean;
+}
+
 export interface SchemaItem {
   name: string;
   tables: string[];
@@ -99,11 +110,8 @@ export interface SchemaItem {
       | 'CURRENCY_USD';
     semanticGroup?: 'NUMERIC' | 'DATETIME' | 'GEO' | 'CURRENCY' | 'TEXT';
   };
-  dummy?: {
-    mean?: number;
-    round?: boolean;
-    type?: string;
-  };
+  dummy?: DummyValue;
+  faker?: FakerType;
 }
 
 export type Schema = SchemaItem[];

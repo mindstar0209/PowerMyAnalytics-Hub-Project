@@ -776,8 +776,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     const fakerValue = {
       class: this.fakerClass,
       subclass: this.fakerSubclass || 'CUSTOM',
-      customCsv: this.fakerCustomCsv,
-      isManual: true
+      customCsv: this.fakerCustomCsv
     };
 
     console.log('Faker save:', this.type, this.language.value, this.fakerFieldEdit, 'faker', fakerValue);

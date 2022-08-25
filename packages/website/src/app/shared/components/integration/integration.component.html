@@ -2,7 +2,7 @@
   <!-- Things to show in the page title area -->
   <div *ngIf="layout == 'title'" class="flex-row-start flex-row-align-center">
     <!-- Enable/disable integration -->
-    <mat-slide-toggle (change)="integrationSetStatusSlider($event)"></mat-slide-toggle>
+    <mat-slide-toggle (change)="integrationSetStatusSlider($event)" [disabled]="!canToggleIntegration"></mat-slide-toggle>
 
     <div class="flex-row-start flex-row-align-center integration-message text-secondary">
       <span>{{ 'organizations.organization.billing.status.integration.' + integrationStatus | transloco }}</span>
@@ -24,7 +24,7 @@
         <!--<span *ngIf="integrationMessage !== ''">{{ integrationMessage }}</span>-->
         
         <!-- Google Sheets -->
-        <div *ngIf="type == 'sheets' && integrationMessage !== ''" class="header-description text-secondary">
+        <div *ngIf="type == 'sheets' && page == 'reportsGoogleSheets' && integrationMessage !== ''" class="header-description text-secondary">
           <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
             <span>
               {{ t('link1') }}
@@ -35,7 +35,7 @@
         </div>
 
         <!-- Excel -->
-        <div *ngIf="type == 'excel' && integrationMessage !== ''" class="header-description text-secondary">
+        <div *ngIf="type == 'sheets' && page == 'reportsExcel' && integrationMessage !== ''" class="header-description text-secondary">
           <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
             <span>
               {{ t('link1') }}

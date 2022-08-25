@@ -268,11 +268,11 @@ export class SubscriptionsService {
     const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
 
     try {
-      if (zohoSubscription.status === 'live' || zohoSubscription.status === 'paused') {
-        throw new CodedError(107410, 'Subscription live or paused, allow update of payment method');
-      } else if (zohoSubscription.status === 'cancelled' || zohoSubscription.status === 'cancelled_from_dunning') {
-        throw new CodedError(107410, 'Subscription cancelled, allow update of payment method');
-      }
+      // if (zohoSubscription.status === 'live' || zohoSubscription.status === 'paused') {
+      //   throw new CodedError(107410, 'Subscription live or paused, allow update of payment method');
+      // } else if (zohoSubscription.status === 'cancelled' || zohoSubscription.status === 'cancelled_from_dunning') {
+      //   throw new CodedError(107410, 'Subscription cancelled, allow update of payment method');
+      // }
 
       const planCode = billing.planCode || this.config.defaultPlan;
 
@@ -281,13 +281,15 @@ export class SubscriptionsService {
         auto_collect: true,
         plan: {
           plan_code: planCode,
-          trial_days: zohoSubscription.trial_remaining_days || 0
+          trial_days: zohoSubscription.trial_remaining_days || 0,
+          tax_id: this.config.taxId
         },
         addons: addons,
         redirect_url: billingUrl
       });
       return hostedpage.url;
     } catch (e) {
+      console.log('Zoho hosted page "updatesubscription" exception:', billing.subscriptionId, zohoSubscription.status, e);
       if (e.code === 26005 ||
         e.code === 107410) { // Subscription downgrades aren't permitted through Hosted pages.
         const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
@@ -295,8 +297,6 @@ export class SubscriptionsService {
           auto_collect: true,
           redirect_url: billingUrl
         });
-
-        // console.log('Zoho hosted page:', zohoSubscription.status, billing.subscriptionId, hostedpage.url);
         return hostedpage.url;
       }
 

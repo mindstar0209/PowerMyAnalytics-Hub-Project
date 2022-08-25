@@ -12,7 +12,7 @@
 
           <app-picture *ngIf="connectors$ | async as connectors"
                        [alt]="connectors.entities[usage.connector]?.title"
-                       [formats]="['png']"
+                       [formats]="['svg', 'png']"
                        [matTooltip]="connectors.entities[usage.connector]?.title"
                        [matTooltipClass]="'explanation-tooltip'"
                        [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>

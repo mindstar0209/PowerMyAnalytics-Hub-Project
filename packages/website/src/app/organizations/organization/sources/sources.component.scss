@@ -15,6 +15,12 @@
   margin-top: 4px;
 }
 
+.info-accounts {
+  position: relative;
+  top: 4px;
+  left: 6px;
+}
+
 .usage-historic {
   width: 140px;
 }
@@ -133,6 +139,7 @@ app-accounts {
 }
 
 .progress-inline {
-  display: inline !important;
-  top: -4px
+  display: inline-block !important;
+  top: 8px;
+  margin-right: 16px;
 }

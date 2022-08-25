@@ -28,7 +28,7 @@
         <ng-container *ngFor="let connector of template.connectors; index as i">
           <div class="connector-wrapper">
             <app-picture class="connector-logo"
-                          [formats]="['png']"
+                          [formats]="['svg', 'png']"
                           [alt]="connectors.entities[connector]?.title"
                           [matTooltip]="connectors.entities[connector]?.title"
                           [matTooltipClass]="'explanation-tooltip'"

@@ -29,9 +29,9 @@ export class OnWriteAccount extends OnWriteDocument {
       handler: this.onTokenValidityChange.bind(this)
     },
     {
-      description: 'Timezone changed',
-      fields: ['timezone'],
-      handler: this.onTimezoneChanged.bind(this)
+      description: 'Public metadata changed',
+      fields: ['timezone', 'name', 'email', 'photoURL'],
+      handler: this.onPublicMetadataChange.bind(this)
     }
   ];
 
@@ -151,15 +151,23 @@ export class OnWriteAccount extends OnWriteDocument {
   }
 
   /**
-   * When an account timezone is changed, propagate the timezone to the connection in all organizations
+   * When the public metadata for an account is changed, propagate the data to the connection in all organizations
    */
-  async onTimezoneChanged() {
+  async onPublicMetadataChange() {
     const account = this.snapshot.after.data() as ProviderAccountDocument;
-    const path = `connections.${account.type}-${account.id}.data.timezone`;
+    const path = `connections.${account.type}-${account.id}.data`;
 
     return Promise.all((account.organizations || [])
       .map(organizationRef => {
-        return organizationRef.update({[path]: account.timezone});
+        const data = {
+          displayName: account.name,
+          email: account.email,
+          photoURL: account.photoURL,
+          isTokenValid: !account.token.invalid,
+          timezone: account.timezone || null
+        };
+
+        return organizationRef.update({[path]: data});
       }));
   }
 

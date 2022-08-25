@@ -253,6 +253,7 @@ export class ReportQuery {
     }
 
     extra.dataSource = this.report.connector.title;
+    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.report.connector.logoName}.svg`;
 
     // Filter out extra fields that weren't requested
     const reportFields = new Set(this.report.schema.map(s => s.name));

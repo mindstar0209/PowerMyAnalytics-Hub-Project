@@ -4,8 +4,8 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount} from './facebook.oauth';
 import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {instagramFields, instagramMetrics} from './facebook.config';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {instagramFields, instagramMetrics, instagramRequiredFields} from './facebook.config';
+import {dayTime, toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
@@ -142,7 +142,11 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
       case 'media_insights':
       case'stories':
         metrics = subsetFields(instagramMetrics[config.type], config.fields);
-        fields = subsetFields(instagramFields[config.type], config.fields, ['timestamp']);
+
+        let requiredFields = ['timestamp'];
+        requiredFields = config.type in instagramRequiredFields ? requiredFields.concat(instagramRequiredFields[config.type]): requiredFields;
+        fields = subsetFields(instagramFields[config.type], config.fields, requiredFields);
+
         if (fields.indexOf('thumbnail_url') > -1 && fields.indexOf('media_url') === -1) {
           fields.push('media_url');
         }
@@ -168,6 +172,16 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         metrics = subsetFields(instagramMetrics[config.type], config.fields);
         if (metrics.length === 0) {
           metrics = [instagramMetrics[config.type][0]]; // (#100) For field 'insights': The parameter metric is required
+        }
+
+        if (config.type === 'account_daily') { // (#100) since param is not valid. Metrics data is available for the last 2 years
+          const earliest = new Date(Date.now() - 2 * yearTime);
+          if (start < earliest) {
+            start = earliest;
+          }
+          if (start > end) {
+            return new DataResponse([]);
+          }
         }
 
         if (config.type === 'account_followers_daily') { // (#100) (follower_count) metric only supports querying data for the last 30 days excluding the current day

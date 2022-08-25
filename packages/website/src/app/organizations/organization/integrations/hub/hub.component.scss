@@ -97,6 +97,16 @@ app-picture {
   width: 20px;
 }
 
+#report-table {
+  tr.mat-row {
+    height: 70px;
+  }
+}
+
+.template-select {
+  margin-right: 12px;
+}
+
 td.mat-column-group {
   width: 10%;
 }

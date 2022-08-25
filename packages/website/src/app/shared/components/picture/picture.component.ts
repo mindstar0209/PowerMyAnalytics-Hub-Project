@@ -9,7 +9,7 @@ export class PictureComponent implements OnInit {
   @Input() srcset: string;
   @Input() src: string;
   @Input() encapsulate = 'width';
-  @Input() formats: string[] = ['png', 'webp'];
+  @Input() formats: string[] = ['svg', 'webp', 'png'];
   @Input() external = false;
   @Input() showSpinner = false;
   @Input() alt = 'picture';
@@ -25,5 +25,12 @@ export class PictureComponent implements OnInit {
 
   presentImage() {
     this.loading = false;
+  }
+
+  getMimeType(format: string): string {
+    if (format === 'svg') {
+      return 'image/svg+xml';
+    }
+    return 'image/' + format;
   }
 }

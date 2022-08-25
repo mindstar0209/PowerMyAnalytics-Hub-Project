@@ -26,6 +26,7 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   displayedColumns: string[] = ['connector', 'lastUsed', 'empty', 'actions'];
   dataSource: MatTableDataSource<ConnectorUsage>;
 
+  @Input() isAccountSelectionAllowed = false;
   @Output() selectUsageForAccount: EventEmitter<{accountId: string, usageSelected: any}> = new EventEmitter();
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;

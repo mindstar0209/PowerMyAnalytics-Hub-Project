@@ -6,7 +6,7 @@
       <td *matCellDef="let imp" mat-cell>
         <app-picture *ngIf="connectors$ | async as connectors"
                      [alt]="connectors.entities[imp.connector.type]?.title"
-                     [formats]="['png']"
+                     [formats]="['svg', 'png']"
                      [srcset]="connectors.entities[imp.connector.type]?.logoPath"></app-picture>
       </td>
     </ng-container>

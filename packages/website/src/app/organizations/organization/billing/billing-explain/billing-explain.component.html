@@ -65,7 +65,7 @@
               <div class="logos-container">
                 <app-picture *ngFor="let connector of dataSources" class="connector-logo"
                              [alt]="connectors.entities[connector]?.title"
-                             [formats]="['png']"
+                             [formats]="['svg', 'png']"
                              [matTooltip]="connectors.entities[connector]?.title"
                              [matTooltipClass]="'explanation-tooltip'"
                              [srcset]="connectors.entities[connector]?.logoPath"
@@ -91,7 +91,7 @@
                     <div class="logo-container-wide">
                       <app-picture
                         [alt]="connectors.entities[data.connector]?.title"
-                        [formats]="['png']"
+                        [formats]="['svg', 'png']"
                         [matTooltip]="connectors.entities[data.connector]?.title"
                         [matTooltipClass]="'explanation-tooltip'"
                         [srcset]="connectors.entities[data.connector]?.logoPath"

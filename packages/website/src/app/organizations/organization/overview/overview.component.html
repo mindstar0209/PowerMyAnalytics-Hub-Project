@@ -150,7 +150,7 @@
         <div *ngIf="connectors$ | async as connectors" class="widget-content connectors-container">
           <ng-container *ngFor="let connector of organizationConnectorsTop; index as i">
             <app-picture class="connector-logo"
-                        [formats]="['png']"
+                        [formats]="['svg', 'png']"
                         [alt]="connectors.entities[connector]?.title"
                         [matTooltip]="connectors.entities[connector]?.title"
                         [matTooltipClass]="'explanation-tooltip'"
@@ -185,7 +185,7 @@
             <ng-container *ngFor="let connector of organizationConnectorsUnique; index as i">
               <div *ngIf="connectorsOutage[connector] !== undefined" class="flex-row-start-nowrap flex-row-align-center outage">
                 <app-picture class="outage-connector-logo"
-                            [formats]="['png']"
+                            [formats]="['svg', 'png']"
                             [alt]="connectors.entities[connector]?.title"
                             [matTooltip]="connectors.entities[connector]?.title"
                             [matTooltipClass]="'explanation-tooltip'"

@@ -1,11 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
-import {
-  GetConnectorSchema,
-  GetConnectorSchemaCompetitor,
-  GetConnectorSchemaInformation,
-  UpdateSchemaField,
-} from '@store/connector/connector.actions';
+import {GetConnectorSchema, GetConnectorSchemaCompetitor, GetConnectorSchemaInformation, UpdateSchemaField} from '@store/connector/connector.actions';
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
 import {ConnectorStateModel, SchemaInfo, CompetitorInfo} from '@store/connector/connector.state';
 import {MatTableDataSource} from '@angular/material/table';
@@ -63,7 +58,7 @@ const faker = require('faker/locale/en');
 @Component({
   selector: 'app-schema',
   templateUrl: './schema.component.html',
-  styleUrls: ['./schema.component.scss'],
+  styleUrls: ['./schema.component.scss']
 })
 export class SchemaComponent extends BaseComponent implements OnInit {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
@@ -86,42 +81,15 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   filterSearch = '';
   filterTable = 'all';
   filterFieldType = 'all';
+  filterFieldAttribute = 'all';
 
   // Table
   isLoadingSchema = true;
   displayedColumns: string[];
   displayedColumnsStandard: string[] = ['fieldSelect', 'label', 'description', 'fieldType', 'type', 'tables', 'join'];
-  displayedColumnsStandardWithCompetitor: string[] = [
-    'fieldSelect',
-    'label',
-    'description',
-    'fieldType',
-    'competitor',
-    'type',
-    'tables',
-    'join',
-  ];
-  displayedColumnsEditing: string[] = [
-    'label',
-    'description',
-    'fieldType',
-    'type',
-    'isAdvanced',
-    'isHidden',
-    'isPII',
-    'faker',
-  ];
-  displayedColumnsEditingWithCompetitor: string[] = [
-    'label',
-    'description',
-    'fieldType',
-    'competitor',
-    'type',
-    'isAdvanced',
-    'isHidden',
-    'isPII',
-    'faker',
-  ];
+  displayedColumnsStandardWithCompetitor: string[] = ['fieldSelect', 'label', 'description', 'fieldType', 'competitor', 'type', 'tables', 'join'];
+  displayedColumnsEditing: string[] = ['label', 'description', 'fieldType', 'type', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
+  displayedColumnsEditingWithCompetitor: string[] = ['label', 'description', 'fieldType', 'competitor', 'type', 'isAdvanced', 'isHidden', 'isPII', 'faker'];
   dataSource: MatTableDataSource<ExtendedSchemaItem>;
   data: ExtendedSchemaItem[] = [];
 
@@ -160,12 +128,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   competitorFieldNotesPublic = '';
   competitorFieldNotesPrivate = '';
 
-  constructor(
-    private store: Store,
-    private activatedRoute: ActivatedRoute,
-    private router: Router,
-    private snackBar: MatSnackBar
-  ) {
+  constructor(private store: Store,
+              private activatedRoute: ActivatedRoute,
+              private router: Router,
+              private snackBar: MatSnackBar) {
     super();
 
     // Start with requested connector, or most popular connector
@@ -180,169 +146,154 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     // Check if user is admin
-    this.user$
-      .pipe(
-        filter(Boolean),
-        tap((user: UserModel) => (this.isAdmin = user.isAdmin)),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    this.user$.pipe(
+      filter(Boolean),
+      tap((user: UserModel) => this.isAdmin = user.isAdmin),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
     // Get connectors
-    this.connectors$
-      .pipe(
-        filter(state => state && state.isInitialized),
-        map(state => state.collection),
-        tap((connectors: ConnectorModel[]) => {
-          // console.log('Connectors:', connectors);
-          this.connectorsFiltered = connectors
-            .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
-            .sort((a, b) => (a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1));
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+    this.connectors$.pipe(
+      filter(state => state && state.isInitialized),
+      map(state => state.collection),
+      tap((connectors: ConnectorModel[]) => {
+        // console.log('Connectors:', connectors);
+        this.connectorsFiltered = connectors
+          .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
 
     // Get connector schema when connector changes
-    this.connector
-      .pipe(
-        tap((connector: string) => {
-          this.type = connector;
-          this.type = this.type === 'facebook_instagram_ads' ? 'facebook_ads' : this.type;
+    this.connector.pipe(
+      tap((connector: string) => {
+        this.type = connector;
+        this.type = this.type === 'facebook_instagram_ads' ? 'facebook_ads' : this.type;
+        this.isLoadingSchema = true;
+        this.clearAll();
+        this.dataSource = new MatTableDataSource([] as any);
+
+        console.log('Get schema:', this.type);
+        const actions = [new GetConnectorSchema(this.type), new GetConnectorSchemaInformation(this.type)];
+        if (this.competitorSelected !== 'NONE') {
+          actions.push(new GetConnectorSchemaCompetitor(this.type, this.competitorSelected));
+        }
+
+        this.store.dispatch(actions);
+      })
+    ).subscribe();
+
+    // Get competitor schema when competitor changes
+    this.competitor.pipe(
+      tap((competitor: string) => {
+        this.competitorSelected = competitor;
+
+        if (this.competitorSelected !== 'NONE') {
           this.isLoadingSchema = true;
           this.clearAll();
           this.dataSource = new MatTableDataSource([] as any);
 
-          console.log('Get schema:', this.type);
-          const actions = [new GetConnectorSchema(this.type), new GetConnectorSchemaInformation(this.type)];
-          if (this.competitorSelected !== 'NONE') {
-            actions.push(new GetConnectorSchemaCompetitor(this.type, this.competitorSelected));
-          }
-
-          this.store.dispatch(actions);
-        })
-      )
-      .subscribe();
-
-    // Get competitor schema when competitor changes
-    this.competitor
-      .pipe(
-        tap((competitor: string) => {
-          this.competitorSelected = competitor;
-
-          if (this.competitorSelected !== 'NONE') {
-            this.isLoadingSchema = true;
-            this.clearAll();
-            this.dataSource = new MatTableDataSource([] as any);
-
-            console.log('Get competitor schema:', competitor);
-            this.store.dispatch(new GetConnectorSchemaCompetitor(this.type, competitor));
-          }
-        })
-      )
-      .subscribe();
+          console.log('Get competitor schema:', competitor);
+          this.store.dispatch(new GetConnectorSchemaCompetitor(this.type, competitor));
+        }
+      })
+    ).subscribe();
 
     // Build schema
-    combineLatest([this.connectorState$, this.language])
-      .pipe(
-        map(([state, lang]) => [state.schema, state.schemaInfo, state.schemaCompetitor, lang]),
-        filter((states: Array<any>) => states.every(Boolean)),
-        tap(([schema, schemaInfo, schemaCompetitor, lang]: [SchemaItem[], SchemaInfo, any[], string]) => {
-          // console.log('Schema:', schema);
-          // console.log('Schema info:', schemaInfo);
-          // console.log('Schema competitor:', schemaCompetitor);
+    combineLatest([this.connectorState$, this.language]).pipe(
+      map(([state, lang]) => [state.schema, state.schemaInfo, state.schemaCompetitor, lang]),
+      filter((states: Array<any>) => states.every(Boolean)),
+      tap(([schema, schemaInfo, schemaCompetitor, lang]: [SchemaItem[], SchemaInfo, any[], string]) => {
+        // console.log('Schema:', schema);
+        // console.log('Schema info:', schemaInfo);
+        // console.log('Schema competitor:', schemaCompetitor);
 
-          // Save competitor schema
-          this.competitorFields = Array.from(schemaCompetitor).sort((a, b) => (a.label > b.label ? 1 : -1));
+        // Save competitor schema
+        this.competitorFields = Array.from(schemaCompetitor).sort((a, b) => a.label > b.label ? 1 : -1);
 
-          // Build extended schema
-          this.data = schema.map(originalItem => {
-            // Get additional field info from the database
-            const schemaInformation = schemaInfo[lang][originalItem.name];
+        // Build extended schema
+        this.data = schema.map(originalItem => {
+          // Get additional field info from the database
+          const schemaInformation = schemaInfo[lang][originalItem.name];
 
-            // Get competitors info for the field
-            let competitorsInfo;
-            let competitorInfoSelected;
+          // Get competitors info for the field
+          let competitorsInfo;
+          let competitorInfoSelected;
 
-            if (schemaInformation && schemaInformation.competitors) {
-              competitorsInfo = schemaInformation.competitors;
+          if (schemaInformation && schemaInformation.competitors) {
+            competitorsInfo = schemaInformation.competitors;
 
-              if (this.competitorSelected in competitorsInfo) {
-                competitorInfoSelected = Object.assign({}, competitorsInfo[this.competitorSelected]) as CompetitorInfo;
+            if (this.competitorSelected in competitorsInfo) {
+              competitorInfoSelected = Object.assign({}, competitorsInfo[this.competitorSelected]) as CompetitorInfo;
 
-                // Include competitor field label/description for search
-                const competitorField = this.competitorFields.find(f => f.name === competitorInfoSelected.name);
-                if (competitorField) {
-                  competitorInfoSelected.label = competitorField.label;
-                  competitorInfoSelected.description = competitorField.description;
-                }
-              }
-            }
-
-            // Build extended schema item
-            return {
-              ...originalItem,
-              ...schemaInformation,
-              type: originalItem.semantics?.semanticType,
-              typeFomatted:
-                originalItem.semantics &&
-                originalItem.semantics.semanticType &&
-                originalItem.semantics.semanticType.indexOf('CURRENCY') > -1
-                  ? 'CURRENCY'
-                  : originalItem.semantics?.semanticType,
-              fieldType: originalItem.semantics?.conceptType,
-              dependents: this.getDependents(originalItem),
-              tablesList: originalItem.tables ? originalItem.tables.map(t => readableName(t)).join(', ') : '',
-              joinsList: originalItem.join ? originalItem.join.map(t => readableName(t)).join(', ') : '',
-              isHidden: schemaInformation?.isHidden || false,
-              isAdvanced: schemaInformation?.isAdvanced || false,
-              isSelected: false,
-              isAvailable: true,
-              isCommon: this.isCommonField(originalItem),
-              competitorsInfo,
-              competitorInfoSelected,
-            };
-          });
-
-          this.addDependees();
-
-          // Set language options
-          this.languages = Object.keys(schemaInfo);
-
-          // Set table options
-          this.tables = [];
-          for (const field of this.data) {
-            for (const table of field.tables) {
-              // Add or update table info
-              let tableInfo = this.tables.find(t => t.value === table);
-
-              if (!tableInfo) {
-                tableInfo = {
-                  value: table,
-                  label: readableName(table),
-                  fieldCount: 0,
-                };
-                this.tables.push(tableInfo);
-              }
-
-              if (!field.isHidden) {
-                tableInfo.fieldCount++;
+              // Include competitor field label/description for search
+              const competitorField = this.competitorFields.find(f => f.name === competitorInfoSelected.name);
+              if (competitorField) {
+                competitorInfoSelected.label = competitorField.label;
+                competitorInfoSelected.description = competitorField.description;
               }
             }
           }
-          this.tables.sort((a, b) => (a.label <= b.label ? -1 : 1));
-          this.filterTable = 'all';
 
-          // Filter schema
-          this.updateTable();
-          this.updateAvailableFieldsCompetitor();
+          // Build extended schema item
+          return {
+            ...originalItem,
+            ...schemaInformation,
+            type: originalItem.semantics?.semanticType,
+            typeFomatted: originalItem.semantics && originalItem.semantics.semanticType && originalItem.semantics.semanticType.indexOf('CURRENCY') > -1 ? 'CURRENCY' : originalItem.semantics?.semanticType,
+            fieldType: originalItem.semantics?.conceptType,
+            dependents: this.getDependents(originalItem),
+            tablesList: originalItem.tables ? originalItem.tables.map(t => readableName(t)).join(', ') : '',
+            joinsList: originalItem.join ? originalItem.join.map(t => readableName(t)).join(', ') : '',
+            isHidden: schemaInformation?.isHidden || false,
+            isAdvanced: schemaInformation?.isAdvanced || false,
+            isSelected: false,
+            isAvailable: true,
+            isCommon: this.isCommonField(originalItem),
+            competitorsInfo,
+            competitorInfoSelected
+          };
+        });
 
-          // Show schema
-          this.isLoadingSchema = false;
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
+        this.addDependees();
+
+        // Set language options
+        this.languages = Object.keys(schemaInfo);
+
+        // Set table options
+        this.tables = [];
+        for (const field of this.data) {
+          for (const table of field.tables) {
+            // Add or update table info
+            let tableInfo = this.tables.find(t => t.value === table);
+
+            if (!tableInfo) {
+              tableInfo = {
+                value: table,
+                label: readableName(table),
+                fieldCount: 0
+              };
+              this.tables.push(tableInfo);
+            }
+
+            if (!field.isHidden) {
+              tableInfo.fieldCount++;
+            }
+          }
+        }
+        this.tables.sort((a, b) => a.label <= b.label ? -1 : 1);
+        this.filterTable = 'all';
+
+        // Filter schema
+        this.updateTable();
+        this.updateAvailableFieldsCompetitor();
+
+        // Show schema
+        this.isLoadingSchema = false;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   isCommonField(item: SchemaItem): boolean {
@@ -359,7 +310,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       'day_of_week',
       'day_of_month',
       'date_actual',
-      'hour',
+      'hour'
     ];
 
     if (commonDateFields.indexOf(item.name) > -1) {
@@ -457,6 +408,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.filterSearch = '';
     this.filterTable = 'all';
     this.filterFieldType = 'all';
+    this.filterFieldAttribute = 'all';
 
     this.fieldsSelected = '';
     this.fieldsCountTotal = 0;
@@ -469,12 +421,13 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.filterSearch = '';
     this.filterTable = 'all';
     this.filterFieldType = 'all';
+    this.filterFieldAttribute = 'all';
 
     this.updateTable();
   }
 
   clearSelectedFields() {
-    this.data.forEach(d => (d.isSelected = false));
+    this.data.forEach(d => d.isSelected = false);
 
     this.updateAvailableFields();
     this.updateTable();
@@ -508,26 +461,37 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
     // Get selected fields
     const fieldsSelectedRaw = data.filter(d => d.isSelected);
-    this.fieldsSelected = fieldsSelectedRaw
-      .sort((a, b) => (a.fieldType >= b.fieldType ? 1 : -1))
-      .map(d => d.label)
-      .join(', ');
+    this.fieldsSelected = fieldsSelectedRaw.sort((a, b) => a.fieldType >= b.fieldType ? 1 : -1).map(d => d.label).join(', ');
     this.fieldsCountSelected = fieldsSelectedRaw.length;
 
-    // Filter on field type
+    // Filter on field type. If the user selected a metric filter, automaticallly switch the field-type filter to 'all'
+    if (this.filterFieldAttribute !== 'all') {
+      this.filterFieldType = 'all';
+    }
     // console.log('Filter schema (field type):', this.filterFieldType);
     if (this.filterFieldType !== 'all') {
-      data = data.filter(
-        d =>
-          d.isSelected ||
-          (d.semantics && d.semantics.conceptType && d.semantics.conceptType.toLowerCase() === this.filterFieldType)
-      );
+      data = data.filter(d =>
+        d.isSelected ||
+        (d.semantics && d.semantics.conceptType && d.semantics.conceptType.toLowerCase() === this.filterFieldType));
+    }
+
+    // Filter on metric field type
+    // console.log('Filter schema (field attribute):', this.filterFieldAttribute);
+    if (this.filterFieldAttribute !== 'all') {
+      data = data.filter(d =>
+        d.isSelected ||
+        (d.semantics && d.semantics.conceptType.toLowerCase() === 'metric' && (
+          (this.filterFieldAttribute === 'live' && d.live) ||
+          (this.filterFieldAttribute === 'lifetime' && d.tables.findIndex(t => t.toLowerCase().indexOf('lifetime') !== -1) !== -1))
+        ));
     }
 
     // Filter on table selection
     // console.log('Filter schema (table):', this.filterTable);
     if (this.filterTable !== 'all') {
-      data = data.filter(d => d.isSelected || d.tables.indexOf(this.filterTable) > -1);
+      data = data.filter(d =>
+        d.isSelected ||
+        d.tables.indexOf(this.filterTable) > -1);
     }
 
     // Filter on seach string
@@ -537,31 +501,25 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
       if (this.isAdmin) {
         // Search both PMA and competitor fields for Admins
-        data = data.filter(
-          d =>
-            (d.competitorInfoSelected &&
-              [d.competitorInfoSelected.label || '', d.competitorInfoSelected.description || ''].some(
-                s => s.toLowerCase().indexOf(cleanFilter) > -1
-              )) ||
+        data = data.filter(d =>
+          (
+            d.competitorInfoSelected &&
+            [d.competitorInfoSelected.label || '', d.competitorInfoSelected.description || ''].some(s => s.toLowerCase().indexOf(cleanFilter) > -1)
+          ) ||
+          (
             d.isSelected ||
             [d.name, d.label, d.description, d.tables.join(',')].some(s => s.toLowerCase().indexOf(cleanFilter) > -1)
-        );
+          ));
       } else {
         // Search either competitor fields or PMA fields
         if (this.competitorSelected !== 'NONE') {
-          data = data.filter(
-            d =>
-              d.competitorInfoSelected &&
-              [d.competitorInfoSelected.label || '', d.competitorInfoSelected.description || ''].some(
-                s => s.toLowerCase().indexOf(cleanFilter) > -1
-              )
-          );
+          data = data.filter(d =>
+            d.competitorInfoSelected &&
+            [d.competitorInfoSelected.label || '', d.competitorInfoSelected.description || ''].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
         } else {
-          data = data.filter(
-            d =>
-              d.isSelected ||
-              [d.name, d.label, d.description, d.tables.join(',')].some(s => s.toLowerCase().indexOf(cleanFilter) > -1)
-          );
+          data = data.filter(d =>
+            d.isSelected ||
+            [d.name, d.label, d.description, d.tables.join(',')].some(s => s.toLowerCase().indexOf(cleanFilter) > -1));
         }
       }
     }
@@ -570,7 +528,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.fieldsCountFilters = data.length;
 
     // Set table data
-    // console.log('Data:', data);
+    // console.log('Data filtered:', data);
     this.dataSource = new MatTableDataSource(data as any);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
@@ -598,7 +556,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     }
 
     if (fieldsSelected.length === 0) {
-      this.data.forEach(f => (f.isAvailable = true));
+      this.data.forEach(f => f.isAvailable = true);
       return;
     }
 
@@ -606,7 +564,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     let tables: Set<string> = new Set();
 
     if (fieldsSelected.length > 0) {
-      fieldsSelected.forEach(field => {
+      fieldsSelected.forEach((field) => {
         if (field.tables) {
           let tablesJoins = new Set(field.tables);
           if (field.join) {
@@ -665,13 +623,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
         if (isExclude) {
           if (isDebug) {
-            console.log(
-              'Field excluded (collection):',
-              isCollectionPrefix,
-              f.name,
-              f.semantics.conceptType,
-              f.collection
-            );
+            console.log('Field excluded (collection):', isCollectionPrefix, f.name, f.semantics.conceptType, f.collection);
           }
           f.isAvailable = false;
           isCollectionExcluded = true;
@@ -735,17 +687,12 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   setDataSourceColumns() {
-    const isShowColumnCompetitor =
-      this.isCompetitorMapping && this.competitorSelected !== 'NONE' && this.competitorFields.length > 0;
+    const isShowColumnCompetitor = this.isCompetitorMapping && this.competitorSelected !== 'NONE' && this.competitorFields.length > 0;
 
     if (this.isEditing) {
-      this.displayedColumns = isShowColumnCompetitor
-        ? this.displayedColumnsEditingWithCompetitor
-        : this.displayedColumnsEditing;
+      this.displayedColumns = isShowColumnCompetitor ? this.displayedColumnsEditingWithCompetitor : this.displayedColumnsEditing;
     } else {
-      this.displayedColumns = isShowColumnCompetitor
-        ? this.displayedColumnsStandardWithCompetitor
-        : this.displayedColumnsStandard;
+      this.displayedColumns = isShowColumnCompetitor ? this.displayedColumnsStandardWithCompetitor : this.displayedColumnsStandard;
     }
   }
 
@@ -774,9 +721,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   fakerEdit(field: any) {
-    this.fakerClasses = Object.keys(faker)
-      .filter(c => this.fakerClassesExclude.indexOf(c) === -1)
-      .sort((a, b) => (a < b ? -1 : 1));
+    this.fakerClasses = Object.keys(faker).filter(c => this.fakerClassesExclude.indexOf(c) === -1).sort((a, b) => a < b ? -1 : 1);
     this.fakerClasses.unshift('CUSTOM');
 
     this.fakerFieldEdit = field.name;
@@ -787,14 +732,14 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       this.fakerCustomCsv = field.faker.customCsv;
 
       if (this.fakerClass !== 'CUSTOM') {
-        this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => (a < b ? -1 : 1));
+        this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => a < b ? -1 : 1);
       }
     } else {
       this.fakerClass = this.fakerClasses[0];
       this.fakerCustomCsv = '';
 
       if (this.fakerClass !== 'CUSTOM') {
-        this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => (a < b ? -1 : 1));
+        this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => a < b ? -1 : 1);
         this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       }
     }
@@ -831,13 +776,11 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     const fakerValue = {
       class: this.fakerClass,
       subclass: this.fakerSubclass || 'CUSTOM',
-      customCsv: this.fakerCustomCsv,
+      customCsv: this.fakerCustomCsv
     };
 
     console.log('Faker save:', this.type, this.language.value, this.fakerFieldEdit, 'faker', fakerValue);
-    this.store.dispatch(
-      new UpdateSchemaField(this.type, this.language.value, this.fakerFieldEdit, 'faker', fakerValue)
-    );
+    this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, this.fakerFieldEdit, 'faker', fakerValue));
     field.faker = fakerValue;
 
     this.fakerFieldEdit = '';
@@ -889,15 +832,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
       // Update field in database
       // console.log('Competitor save:', this.type, this.language.value, this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors);
-      this.store.dispatch(
-        new UpdateSchemaField(
-          this.type,
-          this.language.value,
-          this.competitorFieldEdit,
-          'competitors',
-          this.competitorFieldEditCompetitors
-        )
-      );
+      this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors));
 
       // Update field locally
       field.competitorInfoSelected = null;
@@ -907,22 +842,14 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       const competitorInfo = {
         name: this.competitorFieldName,
         notesPublic: this.competitorFieldNotesPublic,
-        notesPrivate: this.competitorFieldNotesPrivate,
+        notesPrivate: this.competitorFieldNotesPrivate
       } as CompetitorInfo;
 
       this.competitorFieldEditCompetitors[this.competitorSelected] = competitorInfo;
 
       // Update field in database
       // console.log('Competitor save:', this.type, this.language.value, this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors);
-      this.store.dispatch(
-        new UpdateSchemaField(
-          this.type,
-          this.language.value,
-          this.competitorFieldEdit,
-          'competitors',
-          this.competitorFieldEditCompetitors
-        )
-      );
+      this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors));
 
       // Update field locally, including the competitor field label
       const competitorInfoWithLabel = Object.assign({}, competitorInfo);
@@ -946,12 +873,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   competitorTooltip(item: any) {
     if (this.isAdmin) {
-      return (
-        'Notes public: ' +
-        item.competitorInfoSelected.notesPublic +
-        '\n\nNotes private: ' +
-        item.competitorInfoSelected.notesPrivate
-      );
+      return 'Notes public: ' + item.competitorInfoSelected.notesPublic + '\n\nNotes private: ' + item.competitorInfoSelected.notesPrivate;
     } else {
       return 'Notes: ' + item.competitorInfoSelected.notesPublic;
     }
@@ -959,9 +881,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   updateAvailableFieldsCompetitor() {
     // Update set of competitor fields not already mapped to PMA fields
-    this.competitorFieldsAvailable = this.competitorFields.filter(
-      f => this.data.findIndex(d => d.competitorInfoSelected && d.competitorInfoSelected.name === f.name) === -1
-    );
+    this.competitorFieldsAvailable = this.competitorFields.filter(f =>
+      this.data.findIndex(d => d.competitorInfoSelected && d.competitorInfoSelected.name === f.name) === -1);
   }
 
   competitorFieldIsAvailable(name: string): boolean {

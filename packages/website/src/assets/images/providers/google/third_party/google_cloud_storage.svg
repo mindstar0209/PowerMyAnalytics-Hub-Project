@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 26.4.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 150 150" style="enable-background:new 0 0 150 150;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#AECBFA;}
+	.st1{fill:#669DF6;}
+	.st2{fill:#4285F4;}
+	.st3{fill:#FFFFFF;}
+</style>
+<symbol  id="A_3" viewBox="-40 -32 80 64">
+	<g>
+		<path class="st0" d="M-40-32h80v28h-80V-32z"/>
+		<path class="st1" d="M32-32h8v28h-8V-32z"/>
+		<path class="st2" d="M40-32h-8v28L40-32z"/>
+		<path class="st1" d="M-40-32h8v28h-8V-32z"/>
+		<path class="st3" d="M-24-20H0v4h-24V-20z"/>
+		<g>
+			<path id="C_00000121967659469973575880000012896989078060656536_" class="st3" d="M12-18c0-3.3,2.7-6,6-6l0,0c3.3,0,6,2.7,6,6
+				l0,0c0,3.3-2.7,6-6,6l0,0C14.7-12,12-14.7,12-18z"/>
+		</g>
+		<path class="st0" d="M-40,4h80v28h-80V4z"/>
+		<path class="st1" d="M32,4h8v28h-8V4z"/>
+		<path class="st2" d="M40,4h-8v28L40,4z"/>
+		<path class="st1" d="M-40,4h8v28h-8V4z"/>
+		<path class="st3" d="M-24,16H0v4h-24V16z"/>
+		<g>
+			<path id="C_00000038383656742604571950000009289978281883587508_" class="st3" d="M12,18c0-3.3,2.7-6,6-6l0,0c3.3,0,6,2.7,6,6
+				l0,0c0,3.3-2.7,6-6,6l0,0C14.7,24,12,21.3,12,18z"/>
+		</g>
+	</g>
+</symbol>
+<g>
+	
+		<use xlink:href="#A_3"  width="80" height="64" x="-40" y="-32" transform="matrix(1.842 0 0 1.842 75 74.4894)" style="overflow:visible;"/>
+</g>
+</svg>

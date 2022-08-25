@@ -35,7 +35,22 @@ export interface ShopifyReportDataConfig extends ReportDataConfig {
   type: ShopifyType;
 }
 
-const verifyShopifyWebhook: RequestHandler = async (req, res, next) => {
+const ShopifyAccountMiddleware: RequestHandler = async (req, res, next) => {
+  const shopId = req.body.shop_id;
+  const accountId = `shopify-${shopId}`;
+  const accountSnapshot = await accountsService.accountRef(accountId).get();
+
+  if (!accountSnapshot.exists) {
+    res.status(200).send('Account doesn\'t exists');
+  }
+
+  req.accountSnapshot = accountSnapshot;
+
+  next();
+};
+
+// Verify that the webhook is coming from Shopify
+const ShopifyWebhookVerificationMiddleware: RequestHandler = async (req, res, next) => {
   const hmac = req.headers['x-shopify-hmac-sha256'];
   const body = JSON.stringify(req.body);
 
@@ -589,15 +604,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   // Send email to the shop owner with all client db stored orders
   async customerDataRequest(req: express.Request, res: express.Response) {
     const shopId = req.body.shop_id;
-    const accountId = `shopify-${shopId}`;
-    const accountSnapshot = await accountsService.accountRef(accountId).get();
 
-    if (!accountSnapshot.exists) {
-      res.status(200).send('Account doesn\'t exists');
-      return;
-    }
-
-    const account = await new ShopifyOAuthProvider().getAccount(accountSnapshot);
+    const account = await new ShopifyOAuthProvider().getAccount(req.accountSnapshot);
     const shopEmail = account.email as string;
 
     const downloadLinks: { title: string, link: string }[] = [];
@@ -655,13 +663,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   // Redact customer orders PII fields with nulls
   async customerDataRedact(req: express.Request, res: express.Response) {
     const shopId = req.body.shop_id;
-    const accountId = `shopify-${shopId}`;
-    const accountSnapshot = await accountsService.accountRef(accountId).get();
-
-    if (!accountSnapshot.exists) {
-      res.status(200).send('Account doesn\'t exists');
-      return;
-    }
 
     const ordersToRedact: number[] = req.body.orders_to_redact;
     if (ordersToRedact.length) {
@@ -682,12 +683,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   async shopDataErasure(req: express.Request, res: express.Response) {
     const shopId = req.body.shop_id;
     const accountId = `shopify-${shopId}`;
-    const accountSnapshot = await accountsService.accountRef(accountId).get();
-
-    if (!accountSnapshot.exists) {
-      res.status(200).send('Account doesn\'t exists');
-      return;
-    }
 
     await accountsService.deleteAccount(accountId);
     for (const type of this.reportTypes) {
@@ -704,7 +699,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   exportWebhooks(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(pageViewMiddleware(this.type, 'webhooks', 'webhooks ' + this.title)); // Track Page View
-    app.use(verifyShopifyWebhook); // Verify that the webhook is coming from Shopify
+    app.use(ShopifyWebhookVerificationMiddleware);
+    app.use(ShopifyAccountMiddleware);
     app.post('/customerDataRequest', this.customerDataRequest.bind(this));
     app.post('/customerDataRedact', this.customerDataRedact.bind(this));
     app.post('/shopDataErasure', this.shopDataErasure.bind(this));

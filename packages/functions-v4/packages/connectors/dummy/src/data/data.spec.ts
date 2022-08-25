@@ -94,6 +94,56 @@ describe('Dummy Data', () => {
       data.seed(2, 'test');
       expect(data.dimension(type)).not.toEqual(value);
     });
+
+    it('should return dates in appropriate format', () => {
+      const schema = [
+        {
+          name: 'v1',
+          dataType: 'STRING',
+          semantics: {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH', semanticGroup: 'DATETIME'},
+        },
+        {
+          name: 'v2',
+          dataType: 'STRING',
+          semantics: {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'},
+        },
+        {
+          name: 'v3',
+          dataType: 'STRING',
+          semantics: {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY_HOUR', semanticGroup: 'DATETIME'},
+        },
+      ] as SchemaItem[];
+      const day = new Date('1970-01-01');
+
+      const dummyData1 = new DummyData(1);
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
+
+      expect(data1[0]['v1']).toMatch(/^\d{6}$/);
+      expect(data1[0]['v2']).toMatch(/^\d{8}$/);
+      expect(data1[0]['v3']).toMatch(/^\d{10}$/);
+    });
+
+    it('should return fixed value for ID field', () => {
+      const schema = [{name: 'list_id', dataType: 'STRING'}] as SchemaItem[];
+      const day = new Date('1970-01-01');
+
+      const dummyData1 = new DummyData(1);
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
+
+      expect(data1[0]['list_id']).toEqual('1127197407');
+    });
+
+    it('should return a custom Faker value', () => {
+      const schema = [
+        {name: 'id', dataType: 'STRING', faker: {class: 'CUSTOM', customCsv: '123,124,125'}},
+      ] as SchemaItem[];
+      const day = new Date('1970-01-01');
+
+      const dummyData1 = new DummyData(1);
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
+
+      expect(data1[0]['id']).toEqual('124');
+    });
   });
 
   describe('data', () => {
@@ -117,11 +167,16 @@ describe('Dummy Data', () => {
 
     it('should return data for 10 days', () => {
       const dummyData = new DummyData();
-      const schema = [{name: 'date'}] as SchemaItem[];
+      const schema = [
+        {
+          name: 'test',
+          semantics: {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'},
+        },
+      ] as SchemaItem[];
       const data = dummyData.data(schema, {start: new Date('1970-01-01'), end: new Date('1970-01-10')});
       const days = new Set();
       for (const datum of data) {
-        days.add(datum.date);
+        days.add(datum.test);
       }
       expect(days.size).toEqual(10);
     });
@@ -154,7 +209,7 @@ describe('Dummy Data', () => {
 
     it('should return a specific dimension for seed', () => {
       const dummyData = new DummyData();
-      const schema = [{name: 'test', dataType: 'STRING', dummy: {type: 'animal.dog'}}] as SchemaItem[];
+      const schema = [{name: 'test', dataType: 'STRING', faker: {class: 'animal', subclass: 'dog'}}] as SchemaItem[];
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 1);
       expect(data.length).toEqual(1);

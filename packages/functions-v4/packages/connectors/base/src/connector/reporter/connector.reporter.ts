@@ -407,6 +407,8 @@ export class ConnectorReporter {
 
     const billing = this.organization.get('billing') as OrganizationDocumentBilling;
     extra.Subscription = billing.subscriptionId.slice(-8);
+    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.svg`;
+
     // TODO SubscriptionsService
     // extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
     // extra.Payment = SubscriptionsService.paymentURL(this.organization);

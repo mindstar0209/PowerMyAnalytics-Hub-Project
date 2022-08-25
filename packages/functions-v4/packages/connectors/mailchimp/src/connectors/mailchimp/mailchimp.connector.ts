@@ -23,6 +23,8 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
 
   config = new MailchimpConnectorConfig();
 
+  customSchema = require('./schema/schema.json');
+
   tasker = null; // TODO
   // TODO
   tasksIncludeQuery = false;
@@ -45,7 +47,7 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
     templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920',
   };
 
-  constructor(database: FirebaseDatabase, firestore?: FirebaseFirestore, auth?: FirebaseAuth) {
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
     super(database, firestore, auth);
     this.init();
   }

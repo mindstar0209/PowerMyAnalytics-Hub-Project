@@ -17,4 +17,4 @@ if (fs.existsSync(arm64Executable)) {
   puppeteerConfig.launch.executablePath = arm64Executable;
 }
 
-module.exports = puppeteerConf
+module.exports = puppeteerConfig;

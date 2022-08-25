@@ -1,8 +1,6 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {SchemaItem} from '@pma/shared/types/connector';
+import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import * as httpErrors from 'http-errors';
-import * as path from 'path';
-import * as fs from 'fs';
 import {isEqual} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {sql} from '@pma-functions/core/src/services';
@@ -40,6 +38,7 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   },
   image: column => (column.semantics.semanticType = 'IMAGE'),
   url: column => (column.semantics.semanticType = 'URL'),
+  link: column => (column.semantics.semanticType = 'URL'), // HYPERLINK?
   country: column => (column.semantics.semanticType = 'COUNTRY'),
   country_code: column => (column.semantics.semanticType = 'COUNTRY_CODE'),
   city: column => (column.semantics.semanticType = 'CITY'),
@@ -47,7 +46,6 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   region_code: column => (column.semantics.semanticType = 'REGION_CODE'),
   percent: column => (column.semantics.semanticType = 'PERCENT'),
   duration: column => (column.semantics.semanticType = 'DURATION'),
-  link: column => (column.semantics.semanticType = 'HYPERLINK'),
   currency: column => {
     column.semantics.semanticGroup = 'CURRENCY';
     column.semantics.semanticType = 'CURRENCY_USD';
@@ -57,39 +55,18 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   },
 };
 
-function loadFileOrDefault(filePath: string, defaultValue: any = []): any {
-  try {
-    return JSON.parse(String(fs.readFileSync(filePath)));
-  } catch (e) {
-    return defaultValue;
-  }
-}
-
 // Added in the beginning, includes multi language support
-const PRE_EXTRA_COLUMNS = loadFileOrDefault('columns.pre.json');
+const PRE_EXTRA_COLUMNS = require('./columns.pre.json');
 
 // Added in the end, does not includes multi language support
-const POST_EXTRA_COLUMNS = loadFileOrDefault('columns.post.json');
+const POST_EXTRA_COLUMNS = require('./columns.post.json');
+
+const NEVER_HIDDEN = new Set([].concat(PRE_EXTRA_COLUMNS, POST_EXTRA_COLUMNS).map((c: SchemaItem) => c.name));
 
 export class ConnectorSchema {
-  // Local schema JSON file for manual modifications like formulas
-  localCustomSchema: SchemaItem[] = loadFileOrDefault(
-    path.resolve(
-      __dirname,
-      '..',
-      '..',
-      '..',
-      this.type.split('_')[0],
-      'src',
-      'connectors',
-      this.type,
-      'schema',
-      'schema.json'
-    )
-  );
   customSchemaNames: Set<string> = new Set(this.localCustomSchema.map(c => c.name));
 
-  constructor(private type: string, private database: FirebaseDatabase) {}
+  constructor(private type: string, private database: FirebaseDatabase, private localCustomSchema: Schema) {}
 
   // Get the information schema for all the columns in all the tables that match this connector type as prefix
   async informationSchemaColumns(): Promise<any[]> {
@@ -218,9 +195,14 @@ export class ConnectorSchema {
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y')`,
         semanticType: 'YEAR',
       },
+      quarter: {
+        label: 'Quarter',
+        formula: `QUARTER(${dateColumn})`,
+        semanticType: 'QUARTER',
+      },
       year_quarter: {
         label: 'Year Quarter',
-        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)',
+        formula: `CONCAT(REGEXP_EXTRACT(${dateColumn}_year, "^(.{4})"),${dateColumn}_quarter)`,
         semanticType: 'YEAR_QUARTER',
       },
       month: {
@@ -228,26 +210,20 @@ export class ConnectorSchema {
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y%m')`,
         semanticType: 'YEAR_MONTH',
       },
+      week: {
+        label: 'Week',
+        formula: `WEEK(${dateColumn})`,
+        semanticType: 'WEEK',
+      },
       year_week: {
         label: 'Year Week',
-        formula:
-          'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+        formula: `CONCAT(REGEXP_EXTRACT(${dateColumn}_year, "^(.{4})"), CASE WHEN LENGTH(${dateColumn}_week) > 1 THEN CAST(${dateColumn}_week AS TEXT) ELSE CONCAT(0,${dateColumn}_week) END)`,
         semanticType: 'YEAR_WEEK',
-      },
-      quarter: {
-        label: 'Quarter',
-        formula: `QUARTER(${dateColumn})`,
-        semanticType: 'QUARTER',
       },
       month_only: {
         label: 'Month',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%m')`,
         semanticType: 'MONTH',
-      },
-      week: {
-        label: 'Week',
-        formula: `WEEK(${dateColumn})`,
-        semanticType: 'WEEK',
       },
       month_day: {
         label: 'Month Day',
@@ -288,19 +264,21 @@ export class ConnectorSchema {
       Object.entries(dateSettings)
         // filter out date fields that already exist in the connector (like month in facebook)
         .filter(([name]) => !columnNames.has(name))
-        .map(([name, {label, formula, semanticType}]) => ({
-          name: `${dateColumn}_${name}`,
-          label: `${label} (${date.label})`,
-          description: 'The dimension that determines how date-based data in a chart is handled.',
-          formula,
-          dataType: 'STRING',
-          tables: date.tables,
-          semantics: {
-            conceptType: 'DIMENSION',
-            semanticType: semanticType,
-            semanticGroup: 'DATETIME',
-          },
-        }))
+        .map(([name, {label, formula, semanticType}]) => {
+          return {
+            name: `${dateColumn}_${name}`,
+            label: `${label} (${date.label})`,
+            description: 'The dimension that determines how date-based data in a chart is handled.',
+            formula,
+            dataType: 'STRING',
+            tables: date.tables,
+            semantics: {
+              conceptType: 'DIMENSION',
+              semanticType: semanticType,
+              semanticGroup: 'DATETIME',
+            },
+          };
+        })
     );
   }
 
@@ -308,7 +286,9 @@ export class ConnectorSchema {
     const metadataRootRef = this.database.ref().child('schema').child(this.type);
     // Try requested language
     let metadataRef = metadataRootRef.child(lang);
+    console.log('before metadata', Date.now());
     let metadataSnapshot = await metadataRef.once('value');
+    console.log('after metadata', Date.now());
     if (!metadataSnapshot.exists()) {
       // Try default language
       metadataRef = metadataRootRef.child(DEFAULT_LANG);
@@ -318,15 +298,10 @@ export class ConnectorSchema {
     return [metadataRef, metadata];
   }
 
-  async internationalize(
+  async applyMetadata(
     items: InitialPartialColumn[],
-    lang?: string,
-    hideFields = true
-  ): Promise<InitialPartialColumn[]> {
-    console.log('before metadata', Date.now());
-    const [metadataRef, metadata] = await this.getMetadata(lang || DEFAULT_LANG);
-    console.log('after metadata', Date.now());
-
+    metadata: Dictionary<SchemaMetadataItem>
+  ): Promise<[InitialPartialColumn[], Dictionary<SchemaMetadataItem>]> {
     // Update items
     for (const item of items) {
       const data: any = metadata[item.name as string] || {};
@@ -341,12 +316,13 @@ export class ConnectorSchema {
     const newMetadata: Dictionary<SchemaMetadataItem> = {};
     for (const item of items) {
       // By default, fields are hidden
-      const isHidden =
-        item.name in metadata
-          ? 'isHidden' in metadata[item.name]
-            ? Boolean(metadata[item.name].isHidden)
-            : true
-          : true;
+      let isHidden = true;
+      if (item.name in metadata && 'isHidden' in metadata[item.name]) {
+        isHidden = Boolean(metadata[item.name].isHidden);
+      }
+      if (NEVER_HIDDEN.has(item.name)) {
+        isHidden = false;
+      }
       newMetadata[item.name] = {
         ...metadata[item.name],
         label: item.label,
@@ -371,19 +347,31 @@ export class ConnectorSchema {
     );
     formulaFields.filter(f => f in newMetadata).forEach(f => (newMetadata[f].isHidden = false));
 
+    // Add none-internationalized items
+    items.push(...POST_EXTRA_COLUMNS);
+
+    return [items, newMetadata];
+  }
+
+  async internationalize(
+    items: InitialPartialColumn[],
+    lang?: string,
+    hideFields = true
+  ): Promise<InitialPartialColumn[]> {
+    const [metadataRef, metadata] = await this.getMetadata(lang || DEFAULT_LANG);
+
+    const [newItems, newMetadata] = await this.applyMetadata(items, metadata);
+
     // Update metadata in the database
     if (!isEqual(metadata, newMetadata)) {
       await metadataRef.set(newMetadata);
     }
 
-    // Add none-internationalized items
-    items.push(...POST_EXTRA_COLUMNS);
-
     if (hideFields) {
-      return items.filter(({name}) => !newMetadata[name].isHidden);
+      return newItems.filter(({name}) => !newMetadata[name]?.isHidden);
     }
 
-    return items;
+    return newItems;
   }
 
   applyCurrency(items: InitialPartialColumn[], config: Dictionary<string>) {
@@ -399,84 +387,43 @@ export class ConnectorSchema {
       );
   }
 
+  private inverseJoins(joins: Dictionary<string[]>) {
+    // Instead of what can join to what, what can be joined to what
+    const inverseJoins: Dictionary<Set<string>> = {};
+    for (const [from, fields] of Object.entries(joins)) {
+      for (const field of fields) {
+        if (!(field in inverseJoins)) {
+          inverseJoins[field] = new Set();
+        }
+        inverseJoins[field].add(from);
+      }
+    }
+    return inverseJoins;
+  }
+
   applyJoins(items: InitialPartialColumn[], joins: Dictionary<string[]>) {
+    const inverseJoins = this.inverseJoins(joins);
+    const joinsCache: Dictionary<Array<string>> = {};
+
     const tables = Object.keys(joins);
     for (const item of items) {
       if (!item.tables) {
         item.tables = tables;
       }
       const key = item.tables.join(',');
-      if (!(key in joins)) {
+      if (!(key in joinsCache)) {
         const joinsTo = new Set<string>();
         for (const table of item.tables) {
-          for (const to of joins[table]) {
+          if (!(table in inverseJoins)) {
+            continue;
+          }
+          for (const to of inverseJoins[table]) {
             joinsTo.add(to);
           }
         }
-        joins[key] = Array.from(joinsTo);
+        joinsCache[key] = Array.from(joinsTo);
       }
-      item.join = joins[key];
+      item.join = joinsCache[key];
     }
   }
-
-  // TODO implement `get` method, should interact with report via the Connector class.
 }
-
-// export class ConnectorSchemaOld {
-//
-//
-//   async get(lang: string = DEFAULT_LANG, hideFields = true) {
-//
-//
-//     // Add label suffix
-//     columns.forEach((c: any) => {
-//       if (c.collection) {
-//         c.label += ' [collection]';
-//       }
-//       if (!c.tables) {
-//         c.tables = tables;
-//       }
-//       c.join = new Set();
-//
-//       if (c.tables.length !== tables.length) {
-//         c.label += ' (' + c.tables.join(', ') + ')';
-//       }
-//     });
-//
-//     // Setting tables join
-//     Object.keys(this.connector.tablesJoin).forEach(mainTable => {
-//       const m = this.connector.tablesJoin[mainTable] as Dictionary;
-//       const joins = new Set(listJoinTables(m));
-//
-//       columns.forEach((c: any) => {
-//         if (!c.tables.includes(mainTable) && c.tables.some((t: string) => joins.has(t))) {
-//           c.join.add(mainTable);
-//         }
-//       });
-//     });
-//
-//     // Change "join" tables from Set to Array
-//     columns.forEach((c: any) => c.join = Array.from(c.join));
-//
-//     // Adding post-columns
-//     const postColumns = POST_EXTRA_COLUMNS.map(c => ({...c, tables, join: []})) as SchemaItem[];
-//     columns = columns.concat(postColumns);
-//
-//     // Adding date columns
-//     columns = this.buildDateColumns(columns);
-//
-//     return columns;
-//   }
-//
-// }
-//
-//
-// function listJoinTables(obj: Dictionary) {
-//   let tables = Object.keys(obj);
-//   tables.forEach(t => {
-//     if ('extra' in obj[t]) {
-//       tables = tables.concat(listJoinTables(obj[t].extra));
-//     }
-//   });
-//   return tables;
-// }

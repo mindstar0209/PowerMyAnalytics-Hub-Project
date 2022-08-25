@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {MailchimpAccount} from '../../../mailchimp.account';
 
@@ -9,7 +9,7 @@ export interface MailchimpAutomationEmailsReportConfig extends ReportDataConfig 
   automation_id: string;
 }
 
-export class MailchimpAutomationEmailsReport extends LifetimeConnectorReport<
+export class MailchimpAutomationEmailsReport extends DateInvariantConnectorReport<
   MailchimpAccount,
   MailchimpAutomationEmailsReportConfig
 > {

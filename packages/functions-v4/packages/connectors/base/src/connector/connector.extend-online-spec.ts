@@ -189,6 +189,12 @@ export function testConnectorOnline(
             fakeDimensions[s.name] = '20200101';
           } else if (s.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
             fakeDimensions[s.name] = '2020010116';
+          } else if (s.semantics.semanticType === 'YEAR') {
+            fakeDimensions[s.name] = '2020';
+          } else if (s.semantics.semanticType === 'QUARTER') {
+            fakeDimensions[s.name] = '1';
+          } else if (s.semantics.semanticType === 'WEEK') {
+            fakeDimensions[s.name] = '11';
           } else {
             fakeDimensions[s.name] = 'random string';
           }
@@ -199,9 +205,9 @@ export function testConnectorOnline(
 
       for (const s of context.schema.filter(s => s.formula)) {
         try {
-          calcFormula(fakeDimensions, [fakeData], fakeData, s.formula as string);
+          fakeData[s.name] = calcFormula(fakeDimensions, [fakeData], fakeData, s.formula as string);
         } catch (e) {
-          console.log(fakeDimensions);
+          console.log(s.name, fakeDimensions);
           e.message += `\n\nFormula: ${s.formula}`;
           throw e;
         }

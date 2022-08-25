@@ -1,11 +1,12 @@
 import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {RulesTestContext, RulesTestEnvironment} from '@firebase/rules-unit-testing/dist/src/public_types';
-import firebase from 'firebase/compat';
 import {SystemLogEntry, SystemLogsService} from './services/system-logs/system-logs.service';
 import {servicesInitFirebase} from './services';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {Bucket, Storage} from '@google-cloud/storage';
 import fetch from 'node-fetch';
+import {FirebaseAuth} from '@firebase/auth-types';
+import {FirebaseDatabase} from '@firebase/database-types';
 
 const firestoreRules = `
 service cloud.firestore {
@@ -26,10 +27,11 @@ service firebase.storage {
   }
 }`;
 
-interface TestEnvironmentContext {
+export interface TestEnvironmentContext {
   env: RulesTestEnvironment;
   context: RulesTestContext;
-  database: firebase.database.Database;
+  auth: FirebaseAuth;
+  database: FirebaseDatabase;
   firestore: FirebaseFirestore;
   storage: Storage;
   bucket: Bucket;
@@ -46,6 +48,7 @@ export function setupFirebaseTestEnvironment() {
       storage: {host: 'localhost', port: 5012, rules: storageRules},
     });
     const context = testEnvironmentContext.env.unauthenticatedContext();
+    testEnvironmentContext.auth = null as any;
     testEnvironmentContext.database = context.database();
     testEnvironmentContext.firestore = context.firestore();
     const storage = context.storage(); // Need to mock firebase storage object

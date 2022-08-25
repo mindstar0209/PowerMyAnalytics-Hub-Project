@@ -11,7 +11,7 @@ import * as core from 'express-serve-static-core';
 import {ConnectorSchema} from './schema/connector.schema';
 import {body, query} from 'express-validator';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {SchemaItem} from '@pma/shared/types/connector';
+import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReporter} from './reporter/connector.reporter';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 import {optionalMiddleware} from '@pma-functions/http/src/optional.middleware';
@@ -32,6 +32,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   abstract readonly config: ConnectorConfig<T>;
   schema!: ConnectorSchema;
+  customSchema: Schema = [];
+
   readonly reports: ConnectorReport<T>[] = []; // The order of the reports sets their priority
 
   asyncPollingWait = 1000; // Time to wait between asynchronous polling
@@ -47,8 +49,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   // These parameters are only used for the exported cloud functions
   constructor(
     protected database: FirebaseDatabase,
-    protected firestore?: FirebaseFirestore,
-    protected auth?: FirebaseAuth
+    protected firestore: FirebaseFirestore,
+    protected auth: FirebaseAuth
   ) {}
 
   protected init() {
@@ -63,7 +65,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
 
     if (!this.schema) {
-      this.schema = new ConnectorSchema(this.type, this.database);
+      this.schema = new ConnectorSchema(this.type, this.database, this.customSchema);
     }
   }
 
@@ -132,7 +134,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.get(
       '/config',
       [
-        anyAuthMiddleware(this.firestore!, this.auth!),
+        anyAuthMiddleware(this.firestore, this.auth),
         organizationMiddleware,
         pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
         accountMiddleware(this.firestore!),

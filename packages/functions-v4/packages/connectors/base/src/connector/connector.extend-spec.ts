@@ -1,7 +1,9 @@
 import {Connector} from './connector';
 import {ConnectorReport} from './report/connector.report';
+import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
+import {TestEnvironmentContext} from '@pma-functions/core/src/firebase.extend-spec';
 
-export function testConnector(context: {connector: Connector}) {
+export function testConnector(context: {connector: Connector} & TestEnvironmentContext) {
   describe('Extended connector spec', () => {
     it('should create', () => {
       expect(context.connector).toBeTruthy();
@@ -15,6 +17,33 @@ export function testConnector(context: {connector: Connector}) {
     it('Connector type should not include more than one underscore', () => {
       const count = (context.connector.type.match(/_/g) || []).length;
       expect(count).toBeLessThanOrEqual(1);
+    });
+  });
+
+  describe('Connector Schema', () => {
+    // This was the case in v3. in v4 this is not allowed
+    it('should not have connector name in custom schema tables', () => {
+      const tables = flatArrayList(context.connector.customSchema.map(r => r.tables ?? []));
+      expect(tables.every(t => !t.startsWith(context.connector.type))).toBeTruthy();
+    });
+
+    it('should not have wrong report name in custom schema tables', () => {
+      const tables = flatArrayList(context.connector.customSchema.map(r => r.tables ?? []));
+      const types = Array.from(new Set(tables));
+      const reportTypes = context.connector.reports.map(r => r.type);
+      for (const type of types) {
+        expect(reportTypes).toContain(type);
+      }
+    });
+
+    it('schema should work', async () => {
+      const ref = context.database.ref('/schema/');
+      const schema = context.connector.schema;
+      jest.spyOn(schema, 'getMetadata').mockReturnValue(Promise.resolve([ref, {}]));
+
+      const schemaItems = schema.columnsSchemaItems([]);
+      schema.dateSchemaItems(schemaItems, 'date');
+      await schema.internationalize(schemaItems, 'en');
     });
   });
 

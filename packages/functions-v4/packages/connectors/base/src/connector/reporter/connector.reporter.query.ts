@@ -145,7 +145,7 @@ export class ReportQuery {
     const where = DatabaseService.buildWhere(this.query, 'a');
 
     const schemaMap: Dictionary<SchemaItem> = {};
-    this.reporter.schema.forEach(f => (schemaMap[String(f.requestColumn)] = f));
+    this.reporter.schema.requestSchema.forEach(f => (schemaMap[String(f.requestColumn)] = f));
 
     const fields = columns
       .filter(c => c in schemaMap)
@@ -274,7 +274,7 @@ export class ReportQuery {
     extra.dataSource = this.reporter.connector.metadata.title;
 
     // Filter out extra fields that weren't requested
-    const reportFields = new Set(this.reporter.schema.map(s => s.name));
+    const reportFields = new Set(this.reporter.schema.reportSchema.map(s => s.name));
     Object.keys(extra)
       .filter(k => !reportFields.has(k))
       .forEach(k => delete extra[k]);
@@ -322,11 +322,11 @@ export class ReportQuery {
     mainQuery.join = mainQuery.join || '';
 
     const schemaDict: Dictionary<SchemaItem> = {};
-    this.reporter.schema.forEach(s => (schemaDict[s.name] = s));
+    this.reporter.schema.requestSchema.forEach(s => (schemaDict[s.name] = s));
 
-    const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
+    const subRequests = this.minimumSchemaTables(schema);
 
-    console.log('subRequests', subRequests);
+    console.log('subRequests', Object.keys(subRequests));
 
     Object.keys(subRequests).forEach(t => {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(
@@ -367,7 +367,7 @@ export class ReportQuery {
   async getJoinedData(data: any[], schema: SchemaItem[]) {
     // Join data
     if (data.length > 0 && schema.length > 0) {
-      const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
+      const subRequests = this.minimumSchemaTables(schema);
       console.log('Joining data', Object.keys(subRequests));
 
       await Promise.all(
@@ -460,8 +460,8 @@ export class ReportQuery {
     return arr;
   }
 
-  minimumSchemaTables(possible: string[], schema: any[]): Dictionary<SchemaItem[]> {
-    console.log('Finding minimum tables join for', possible, schema);
+  minimumSchemaTables(schema: any[]): Dictionary<SchemaItem[]> {
+    const possible = Object.keys(this.tablesJoin);
 
     // This is a heuristic. Checking every combination of tables would be reckless.
     let s = schema.map(f => ({...f, allTables: f.tables.concat(f.join || [])}));

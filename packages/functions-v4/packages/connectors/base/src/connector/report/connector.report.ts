@@ -50,7 +50,7 @@ export abstract class ConnectorReport<
   readonly isCache: boolean = true; // Save cache for this report in the database
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 
-  readonly isLive: boolean = true; // Allow live requests for this report if needed
+  isLive = true; // Allow live requests for this report if needed
 
   readonly isOverrideDb: boolean = true; // Should override data from database by date range?
   readonly isBackfill: boolean = true; // Allow user to backfill this report?

@@ -20,7 +20,7 @@ describe('Connector', () => {
         provider = {metadata: {color: 1}} as any;
 
         constructor() {
-          super(testEnvironment.database, testEnvironment.firestore);
+          super(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
           this.init();
         }
       }
@@ -35,7 +35,7 @@ describe('Connector', () => {
         metadata = {} as any;
 
         constructor() {
-          super(testEnvironment.database, testEnvironment.firestore);
+          super(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
           this.init();
         }
       }
@@ -50,7 +50,7 @@ describe('Connector', () => {
         metadata = {color: 2} as any;
 
         constructor() {
-          super(testEnvironment.database, testEnvironment.firestore);
+          super(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
           this.init();
         }
       }
@@ -80,7 +80,7 @@ describe('Connector', () => {
         config = config;
       }
 
-      const connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore);
+      const connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
 
       const stub = jest.fn();
       jest.spyOn(connector, 'getAccount').mockImplementation(() => null as any);
@@ -102,7 +102,7 @@ describe('Connector', () => {
         reports = [new DummyReport()];
       }
 
-      const connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore);
+      const connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
 
       const stub = jest.fn();
       jest.spyOn(connector, 'getAccount').mockImplementation(() => null as any);

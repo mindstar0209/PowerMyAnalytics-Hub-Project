@@ -1,4 +1,4 @@
-import {createPool as mysqlCreatePool, MysqlError, Pool, QueryOptions} from 'mysql';
+import {createPool as mysqlCreatePool, Pool, QueryError, QueryOptions} from 'mysql2';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {OrganizationDocumentSQLDatabase} from '@pma/shared/types/organization';
@@ -145,7 +145,7 @@ export class DatabaseService {
       if (log) {
         console.info('SQL Executing', rawSql.slice(0, 1000));
       }
-      this.db.query({...options, sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+      this.db.query({...options, sql: rawSql, values}, function (err: QueryError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.

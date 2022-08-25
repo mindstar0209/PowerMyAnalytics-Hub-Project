@@ -22,6 +22,9 @@ export interface ReportParams {
 export class ConnectorReporterSchema {
   schemaMap: Dictionary<SchemaItem> = {};
 
+  reportSchema!: Schema; // Fields for the current report
+  requestSchema!: Schema; // Fields that we can request from the connector
+
   constructor(private schema: Schema) {
     for (const item of schema) {
       this.schemaMap[item.name] = item;
@@ -60,11 +63,10 @@ export class ConnectorReporterSchema {
     }
   }
 
-  init(params: ReportParams, report?: ConnectorReport): Schema {
+  init(params: ReportParams, report?: ConnectorReport) {
     const fields = new Set(params.fields);
 
     const reportFilters = report ? report.filters(params.config) : undefined;
-    console.log('params.filters', params.filters);
     for (const field of this.filtersFields(params.filters, reportFilters)) {
       fields.add(field);
     }
@@ -85,6 +87,7 @@ export class ConnectorReporterSchema {
       );
     }
 
-    return reportSchema;
+    this.reportSchema = reportSchema;
+    this.requestSchema = reportSchema.filter(c => c.requestColumn);
   }
 }

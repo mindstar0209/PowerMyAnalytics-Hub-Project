@@ -23,7 +23,7 @@ export class DummyConnector extends Connector {
   reports = [];
   dataStudioConfig = {appsScriptId: '', deploymentId: ''};
 
-  constructor(database: FirebaseDatabase, firestore?: FirebaseFirestore, auth?: FirebaseAuth) {
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
     super(database, firestore, auth);
   }
 

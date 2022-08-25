@@ -73,7 +73,7 @@ describe('Mailchimp Campaigns report', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
-    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore),
+    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MailchimpCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

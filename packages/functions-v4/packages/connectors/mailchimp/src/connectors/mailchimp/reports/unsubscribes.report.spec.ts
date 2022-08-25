@@ -81,7 +81,7 @@ describe('Mailchimp Unsubscribes report', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
-    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore),
+    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MailchimpUnsubscribesReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

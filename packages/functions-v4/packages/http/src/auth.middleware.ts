@@ -1,9 +1,10 @@
-import {Request, RequestHandler} from 'express';
+import {RequestHandler} from 'express';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import * as httpErrors from 'http-errors';
+import express from 'express';
 
-const getAuthToken = (req: Request) => {
+const getAuthToken = (req: express.Request) => {
   const authHeader = req.headers.authorization as string;
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -17,7 +18,7 @@ const getAuthToken = (req: Request) => {
  * Authentication middleware when using firebase id tokens
  */
 export function authMiddleware(auth: FirebaseAuth, firestore: FirebaseFirestore): RequestHandler {
-  return async (req, res, next) => {
+  return async (req: express.Request, res: express.Response, next) => {
     const token = getAuthToken(req);
 
     try {
@@ -41,7 +42,7 @@ export function authMiddleware(auth: FirebaseAuth, firestore: FirebaseFirestore)
  * Authentication middleware when using our own jwt tokens
  */
 export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler {
-  return async (req, res, next) => {
+  return async (req: express.Request, res: express.Response, next) => {
     console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
 
     const token = getAuthToken(req);
@@ -63,7 +64,7 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
  * Authentication middleware that tries both jwt and firebase
  */
 export function anyAuthMiddleware(firestore: FirebaseFirestore, auth: FirebaseAuth): RequestHandler {
-  return async (req, res, next) => {
+  return async (req: express.Request, res: express.Response, next) => {
     try {
       await jwtAuthMiddleware(firestore)(req, res, next);
     } catch (e) {

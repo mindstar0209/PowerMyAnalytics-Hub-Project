@@ -42,7 +42,7 @@ export interface RequestParams {
 }
 
 export class ConnectorReporter {
-  reportSchema!: Schema;
+  schema!: ConnectorReporterSchema;
   collection?: ConnectorReporterCollection;
   dateColumn!: string;
 
@@ -60,7 +60,7 @@ export class ConnectorReporter {
     public account: ProviderAccountDocument,
     public params: ReportParams,
     public reqParams: RequestParams,
-    public schema: Schema
+    public allSchema: Schema
   ) {}
 
   async init() {
@@ -102,21 +102,19 @@ export class ConnectorReporter {
   }
 
   initReport() {
-    const schema = new ConnectorReporterSchema(this.schema);
-    const initSchema = (report?: ConnectorReport) => (this.reportSchema = schema.init(this.params, report));
-
-    initSchema();
+    this.schema = new ConnectorReporterSchema(this.allSchema);
+    this.schema.init(this.params);
     this.report = this.schemaReportType() as ConnectorReport;
-    initSchema(this.report); // re-initialize schema based on selected report
+    this.schema.init(this.params, this.report); // re-initialize schema based on selected report
 
     this.initCollection();
   }
 
   initCollection() {
-    const collectionSchema = this.reportSchema.filter(s => s.collection);
+    const collectionSchema = this.schema.reportSchema.filter(s => s.collection);
     const isCollectionMode = collectionSchema.length > 0;
     if (isCollectionMode) {
-      this.collection = new ConnectorReporterCollection(collectionSchema, this.reportSchema);
+      this.collection = new ConnectorReporterCollection(collectionSchema, this.schema.reportSchema);
     }
   }
 
@@ -131,8 +129,8 @@ export class ConnectorReporter {
 
   async updateUserUsage() {
     const accountId = accountsService.id(this.account);
-
     const connections = this.organization.get('connections');
+
     if (!connections || !connections[accountId]) {
       throw new httpErrors.InternalServerError(
         `Please re-connect your account (${this.account.name} / ${this.account.email}) | https://support.powermyanalytics.com/portal/en/kb/articles/getting-started-with-connectors#How_to_connect_a_data_source`
@@ -176,11 +174,19 @@ export class ConnectorReporter {
   forcedCache = false;
   isDateInvariant = false;
 
+  isDateSegmented() {
+    let segmentColumn = this.dateColumn;
+    if (this.report instanceof LifetimeConnectorReport) {
+      segmentColumn = this.report.snapshotDateColumn;
+    }
+    return this.params.fields.has(segmentColumn);
+  }
+
   async initCoverage() {
     // Check time travel / live
-    const isDateSegmented = Boolean(this.schema.find(c => this.report.dateColumns.includes(c.name)));
+    const isDateSegmented = this.isDateSegmented();
     this.lifetimeReporting = !isDateSegmented && this.report instanceof LifetimeConnectorReport;
-    this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
+    this.forcedLive = (this.params.options && this.params.options.live) || this.schema.reportSchema.some(c => c.live);
     this.forcedCache = !this.report.isLive;
     this.isDateInvariant = this.report instanceof DateInvariantConnectorReport;
 
@@ -192,16 +198,16 @@ export class ConnectorReporter {
   schemaReportType(): ConnectorReport | undefined {
     console.info('Looking for possible reports');
 
-    if (this.schema.length === 0) {
+    if (this.schema.requestSchema.length === 0) {
       console.log('No specific type');
       return;
     }
 
     let table: string;
     try {
-      table = this.sharedTables(this.reportSchema.map(f => f.tables));
+      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables));
     } catch (e) {
-      table = this.sharedTables(this.reportSchema.map(f => f.tables.concat(f.join || [])));
+      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables.concat(f.join || [])));
     }
     const report = this.connector.reports.find(r => r.type === table);
     if (!report) {
@@ -211,16 +217,14 @@ export class ConnectorReporter {
   }
 
   sharedTables(tables: string[][]) {
-    const possible: string[] | null = tables.reduce(intersect, null);
-    if (!possible || possible.length === 0) {
-      throw new httpErrors.BadRequest(
-        "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
-      );
+    const paths = this.connector.joinPaths();
+    for (const [reportType, path] of Object.entries(paths)) {
+      const isPossible = tables.every(ts => intersect(path, ts).length > 0);
+      if (isPossible) {
+        return reportType;
+      }
     }
-    const reportTypes = this.connector.reports.map(r => r.type); // Defines the priority of reports
-    console.log('Possible tables', possible);
-    possible.sort((a, b) => (reportTypes.indexOf(a) < reportTypes.indexOf(b) ? -1 : 1));
-    return possible[0];
+    throw new Error('No type could satisfy the desired tables combination');
   }
 
   async initQueries(): Promise<ReportQuery[]> {
@@ -268,7 +272,7 @@ export class ConnectorReporter {
   }
 
   formatData(data: any[]): any[] {
-    const uniqueFieldNames = new Set(this.reportSchema.map(f => f.name));
+    const uniqueFieldNames = new Set(this.schema.reportSchema.map(f => f.name));
     // Filter out the response for smaller payload
     return data.map((d, i) => {
       const newObj = flatten(d);
@@ -284,7 +288,7 @@ export class ConnectorReporter {
       uniqueFieldNames.forEach(c => (newD[c] = newObj[c] || null));
 
       // Treat types correctly
-      this.reportSchema.forEach(f => {
+      this.schema.reportSchema.forEach(f => {
         if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
           newD[f.name] = Number(newD[f.name].replace(',', ''));
         }
@@ -343,7 +347,7 @@ export class ConnectorReporter {
     console.log('report is lifetime');
 
     const lifeTimeKeys = report.groupKeys;
-    const dateColumn = this.report.dateColumns[0];
+    const dateColumn = this.report.snapshotDateColumn;
 
     if (!this.params.fields.has(dateColumn)) {
       return data;
@@ -425,18 +429,18 @@ export class ConnectorReporter {
   async getData() {
     const extra = this.extraReportParameters();
 
-    if (this.reportSchema.length === 0 || this.params.dateRange.end < this.params.dateRange.start) {
+    if (this.schema.requestSchema.length === 0 || this.params.dateRange.end < this.params.dateRange.start) {
       return [extra]; // Just the columns we can show the user
     }
 
     // Separate between main table schema and join tables
-    const mainTableSchema = this.reportSchema.filter(f => f.tables.includes(this.report.type));
+    const mainTableSchema = this.schema.requestSchema.filter(f => f.tables.includes(this.report.type));
     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
 
     const tablesJoin = this.report.joins;
 
     // Add columns for join
-    const joinTablesSchema = this.reportSchema.filter(
+    const joinTablesSchema = this.schema.requestSchema.filter(
       f => !f.tables.includes(this.report.type) && f.join && f.join.includes(this.report.type)
     );
     if (joinTablesSchema.length > 0) {
@@ -444,7 +448,7 @@ export class ConnectorReporter {
         throw new httpErrors.InternalServerError('Needs to join tables, but no join is specified');
       }
       if (this.queries.length > 0) {
-        const minimumJoin = this.queries[0].minimumSchemaTables(Object.keys(tablesJoin), joinTablesSchema);
+        const minimumJoin = this.queries[0].minimumSchemaTables(joinTablesSchema);
         Object.keys(minimumJoin).forEach((k: string) =>
           (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f))
         );
@@ -468,7 +472,7 @@ export class ConnectorReporter {
     let data = await this.getData();
 
     // Understand what fields are to be sent, and what fields are auxiliary
-    const reportFields = this.reportSchema.map(f => f.name);
+    const reportFields = this.schema.reportSchema.map(f => f.name);
     const auxFields = new Set(reportFields.filter(f => !this.params.fields.has(f)));
     const resFields = new Set(reportFields.filter(f => this.params.fields.has(f)));
 
@@ -479,14 +483,14 @@ export class ConnectorReporter {
       // Filter on dimensions before aggregation
       const filtersExist =
         this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
-      const typeFilters = this.report.filters(this.params.config);
+      const typeFilters = this.report ? this.report.filters(this.params.config) : null;
 
       if (this.params.options.aggregate) {
-        const metrics = this.reportSchema
+        const metrics = this.schema.reportSchema
           .filter(f => f.semantics && f.semantics.conceptType === 'METRIC')
           .map(f => f.name);
         const formulas: Dictionary<string> = {};
-        this.reportSchema.filter(s => s.formula).forEach(s => (formulas[s.name] = s.formula as string));
+        this.schema.reportSchema.filter(s => s.formula).forEach(s => (formulas[s.name] = s.formula as string));
 
         // calc formulas
         data = calcDimensionsFormulas(data, metrics, auxFields, formulas);
@@ -560,7 +564,7 @@ export class ConnectorReporter {
       await this.sql.destroy();
     }
 
-    const schema = this.reportSchema.filter(field => resFields.has(field.name));
+    const schema = this.schema.reportSchema.filter(field => resFields.has(field.name));
     if (schema.length != resFields.size) {
       console.error('Schema does not contain the exact requested fields!');
     }

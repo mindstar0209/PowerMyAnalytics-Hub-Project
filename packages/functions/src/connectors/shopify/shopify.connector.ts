@@ -15,8 +15,13 @@ import * as functions from 'firebase-functions';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import * as crypto from 'crypto';
-import {accountsService, sql} from '../../services';
+import {accountsService, emailsService, sql} from '../../services';
+import * as admin from 'firebase-admin';
+import {Parser as JSONParser} from 'json2csv';
+import {dayTime} from '../../../../shared/utils/date/date';
 import moment = require('moment-timezone');
+
+const md5 = require('js-md5');
 
 export type ShopifyType =
   'orders_and_dimensions'
@@ -581,26 +586,79 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   //   return null;
   // }
 
-  // TODO send email to the shop owner with all client data
+  // Send email to the shop owner with all client db stored orders
   async customerDataRequest(req: express.Request, res: express.Response) {
+    const shopId = req.body.shop_id;
+    const accountId = `shopify-${shopId}`;
+    const accountSnapshot = await accountsService.accountRef(accountId).get();
 
-    // TODO upload to storage
-    // google cloud storage getSignedURL, expiry 30 days
-    // const ASSETS_BUCKET_NAME = 'shopify-customer-data';
-    // const assetsCacheBucket = admin.storage().bucket(ASSETS_BUCKET_NAME);
+    if (!accountSnapshot.exists) {
+      res.status(200).send('Account doesn\'t exists');
+      return;
+    }
 
-    // While rows.length != 0 select 100,000 , jsonTocsv, then upload and generate download link
+    const account = await new ShopifyOAuthProvider().getAccount(accountSnapshot);
+    const shopEmail = account.email as string;
+
+    const downloadLinks: { title: string, link: string }[] = [];
+
+    const ordersToFetch: number[] = req.body.orders_requested;
+    if (ordersToFetch.length) {
+      const ordersTables = [
+        {table: 'shopify_orders_dimensions', title: 'Orders Dimensions'},
+        {table: 'shopify_orders', title: 'Orders'},
+        {table: 'shopify_line_items', title: 'Line Items'}
+      ];
+      const basePath = `${shopId}_${md5(ordersToFetch.join('_'))}`;
+
+      await Promise.all(ordersTables.map(async t => {
+        const shopifyBucket = admin.storage().bucket('shopify-customer-data');
+        const file = shopifyBucket.file(`${basePath}/${t.table}.csv`);
+
+        const data = await sql.query(`SELECT * From ${t.table} WHERE shop_id=${shopId} and order_id IN (${ordersToFetch.join(',')})`);
+
+        if (data.length) {
+          const json2csvParser = new JSONParser({fields: Object.keys(data[0])});
+          const csv = json2csvParser.parse(data);
+
+          await file.save(csv);
+          const signedURL = await file.getSignedUrl({action: 'read', expires: new Date(Date.now() + 7 * dayTime)});
+
+          downloadLinks.push({title: t.title, link: signedURL[0]});
+        }
+      }));
+
+      const customerEmail: string = req.body.customer.email;
+      if (downloadLinks.length) {
+        await emailsService.sendFreeFormEmail(
+          shopEmail,
+          'Shopify customer data requested',
+          'The requested data is ready for the customer at ' + customerEmail + '.\n' +
+          '\n' +
+          'Download the CSV-formatted data from the links below and send them to the customer.\n' +
+          downloadLinks.map(l => `${l.title}: ${l.link}`).join('\n')
+        );
+      } else {
+        await emailsService.sendFreeFormEmail(
+          shopEmail,
+          'Shopify customer data requested',
+          'The requested data is ready for the customer at ' + customerEmail + '.\n' +
+          'This customer doesn\'t have data in our database.'
+        );
+      }
+    }
 
     // send email to client
     res.status(200).send('');
   }
 
+  // Redact customer orders PII fields with nulls
   async customerDataRedact(req: express.Request, res: express.Response) {
     const shopId = req.body.shop_id;
     const accountId = `shopify-${shopId}`;
-    const account = await accountsService.accountRef(accountId).get();
+    const accountSnapshot = await accountsService.accountRef(accountId).get();
 
-    if (!account.exists) {
+    if (!accountSnapshot.exists) {
       res.status(200).send('Account doesn\'t exists');
       return;
     }
@@ -620,12 +678,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     res.status(200).send('');
   }
 
+  // Delete all shop db stored data
   async shopDataErasure(req: express.Request, res: express.Response) {
     const shopId = req.body.shop_id;
     const accountId = `shopify-${shopId}`;
-    const account = await accountsService.accountRef(accountId).get();
+    const accountSnapshot = await accountsService.accountRef(accountId).get();
 
-    if (!account.exists) {
+    if (!accountSnapshot.exists) {
       res.status(200).send('Account doesn\'t exists');
       return;
     }
@@ -641,6 +700,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     res.status(200).send('');
   }
 
+  // Shopify GDPR webhooks #1487 - https://shopify.dev/apps/webhooks/configuration/mandatory-webhooks
   exportWebhooks(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(pageViewMiddleware(this.type, 'webhooks', 'webhooks ' + this.title)); // Track Page View
@@ -652,7 +712,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  // export Shopify GDPR webhooks - https://shopify.dev/apps/webhooks/configuration/mandatory-webhooks
   exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
     const exports = super.exports(runTimeOpts);
     exports.webhooks = this.exportWebhooks(runTimeOpts);

@@ -4,3 +4,4 @@ packages/sheets/dist
 packages/website/dist
 packages/functions/lib
 **/*.js
+**/coverage/

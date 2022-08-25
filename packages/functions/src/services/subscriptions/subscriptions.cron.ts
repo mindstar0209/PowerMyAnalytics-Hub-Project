@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
-import {dayTime, monthTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {wait} from '../../../../shared/utils/wait/wait';

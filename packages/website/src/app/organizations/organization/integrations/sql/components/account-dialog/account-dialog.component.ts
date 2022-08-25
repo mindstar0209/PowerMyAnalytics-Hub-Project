@@ -118,8 +118,9 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
       distinctUntilChanged(),
       filter((sql: SqlStateModel) => Boolean(sql.isInitialized && sql.connectorConfig)),
       tap((sql: SqlStateModel) => {
-        // Sub-account configuration is the first config option
-        const connectorConfigAccount = sql.connectorConfig.length > 0 && sql.connectorConfig[0].name !== 'currency' ? sql.connectorConfig[0] : null;
+        // Sub-account configuration is the first non-info configuration item
+        const configExcludingInfo = sql.connectorConfig.filter(f => !(['INFO', 'INFO_LIST'].includes(f.type)));
+        const connectorConfigAccount = configExcludingInfo.length > 0 && configExcludingInfo[0].name !== 'currency' ? configExcludingInfo[0] : null;
         if (connectorConfigAccount) {
           this.connectorConfigOptions = connectorConfigAccount.options;
         } else {

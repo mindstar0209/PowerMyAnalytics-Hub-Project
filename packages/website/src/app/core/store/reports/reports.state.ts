@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
-import {Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, switchMap, tap} from 'rxjs/operators';
+import {Observable, of, from} from 'rxjs';
+import {catchError, distinctUntilChanged, filter, map, switchMap, tap } from 'rxjs/operators';
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
@@ -8,21 +8,26 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {PublicUserData} from '@pma/shared/types/user';
 import {ReportGroupModel, ReportDefinitionModel} from '@pma/shared/types/reports';
 import {ReportsService} from '@core/services/reports/reports.service';
-import {StreamReportsData, AddReport, UpdateReport, RemoveReport, UpdateReportDateRange, LogReportExecution, AssignReportGroupMultiple} from '@store/reports/reports.actions';
+import {StreamReportsData, AddReport, UpdateReport, RemoveReport, UpdateReportDateRange, LogReportExecution, AssignReportGroupMultiple, StreamReportTemplates} from '@store/reports/reports.actions';
 import {StreamReportGroups, CreateReportGroup, DeleteReportGroup, RenameReportGroup, AssignReportGroup} from '@store/reports/reports.actions';
+import {TemplateDataExplorer} from '@pma/shared/types/template/template.interface';
 
 export interface ReportsStateModel {
   isInitialized: boolean;
   isInitializedGroups: boolean;
+  isInitializedTemplates: boolean;
   reports: ReportDefinitionModel[];
   reportGroups: ReportGroupModel[];
+  reportTemplates: TemplateDataExplorer[];
 }
 
 const initialState: ReportsStateModel = {
   isInitialized: false,
   isInitializedGroups: false,
+  isInitializedTemplates: false,
   reports: [],
-  reportGroups: []
+  reportGroups: [],
+  reportTemplates: []
 };
 
 @Injectable()
@@ -51,19 +56,19 @@ export class ReportsState implements NgxsOnInit {
     ).subscribe();
 
     // Get reports and report groups
-    dispatch([StreamReportsData, StreamReportGroups]);
+    dispatch([StreamReportsData, StreamReportGroups, StreamReportTemplates]);
   }
 
   @Action(StreamReportsData)
   streamReportsData({dispatch, patchState}: StateContext<ReportsStateModel>) {
     return this.organization$.pipe(
       map((organization: OrganizationModel) => organization ? organization.id : null),
-      distinctUntilChanged(),
       tap(() => patchState({isInitialized: false, reports: []})),
       filter(Boolean),
+      distinctUntilChanged(),
       switchMap((organizationId: string) => this.service.getReportsList(organizationId, this.usersData)),
       tap(reports => {
-        // console.log('StreamReports:', reports);
+        // console.log('StreamReportsData:', reports);
         patchState({
           isInitialized: true,
           reports
@@ -86,6 +91,19 @@ export class ReportsState implements NgxsOnInit {
         patchState({
           isInitializedGroups: true,
           reportGroups
+        });
+      }),
+      catchError(e => dispatch(new DisplayError(e)))
+    );
+  }
+
+  @Action(StreamReportTemplates)
+  streamReportTemplates({patchState, dispatch}: StateContext<ReportsStateModel>) {
+    return this.service.templatesDataExplorer$.pipe(
+      tap((reportTemplates: TemplateDataExplorer[]) => {
+        patchState({
+          isInitializedTemplates: true,
+          reportTemplates
         });
       }),
       catchError(e => dispatch(new DisplayError(e)))

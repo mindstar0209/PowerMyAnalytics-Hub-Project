@@ -33,6 +33,7 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
   integrationStatus = 'none';
   integrationMessage = '';
   integrationMessagePricing = false;
+  canToggleIntegration = true;
 
   trialEndDate = new Date();
   trialDays = 14;
@@ -82,6 +83,11 @@ export class IntegrationComponent extends BaseComponent implements OnInit, After
         // Set slide toggle state
         if (this.slideToggle) {
           this.slideToggle.checked = this.integrationEnabled;
+        }
+
+        // Disable toggle for Agency and Enterprise customers since integrations are included in these plans
+        if (organization.billing.planCode.indexOf('AGEN') !== -1 || organization.billing.planCode.indexOf('ENT') !== -1) {
+          this.canToggleIntegration = false;
         }
       }),
       takeUntil(this.ngUnsubscribe)

@@ -28,61 +28,43 @@
   display: flex;
 }
 
-.dialog-header {
-  width: 100%;
-}
-
-.logo-pma {
+#logo-pma {
   width: 300px;
   margin-bottom: 32px;
-  align-self: flex-start;
 }
 
 :host::ng-deep app-picture img {
   height: 60px !important;
 }
 
-#title {
-  margin: 12px;
-  display: flex;
-  flex-direction: column;
-  font-weight: 500;
-  text-align: center;
-
-  > * + * {
-    margin-top: 8px;
-  }
-
-  strong {
-    font-size: 20px;
-  }
-
-  span {
-    font-size: 16px;
-    color: $color-accent;
-  }
-}
-
 app-provider-accounts {
   border-radius: 8px;
 }
 
-#img-analytics {
-  width: 100%;
-  margin: 32px -24px -24px -24px;
+#connector {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-.subtitle-choose {
+#title {
+  margin: 16px 0 32px 0;
+  strong {
+    font-size: 20px;
+  }
+}
+
+#subtitle-choose {
   font-size: 24px;
   font-weight: 500;
-  margin: 32px 0 6px 0;
 }
 
-.subtitle-pma {
+#subtitle-pma {
   font-size: 18px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
-#bars {
-  height: 70px;
+.center {
+  text-align: center;
+  margin-bottom: 24px;
 }

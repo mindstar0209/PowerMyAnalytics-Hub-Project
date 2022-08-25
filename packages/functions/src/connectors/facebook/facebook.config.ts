@@ -441,3 +441,7 @@ export const instagramFields = {
   'stories': ['id', 'ig_id', 'media_type', 'media_url', 'owner', 'permalink', 'shortcode', 'thumbnail_url', 'timestamp', 'username', 'caption'],
   'account': ['name', 'followers_count', 'follows_count', 'media_count', 'profile_picture_url', 'website'],
 };
+
+export const instagramRequiredFields: Dictionary<string[]> = {
+  'media_insights': ['media_type', 'media_product_type'],
+};

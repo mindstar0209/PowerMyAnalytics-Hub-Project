@@ -53,7 +53,7 @@
           <td *matCellDef="let datum" mat-cell>
             <div class="flex-row-start-nowrap flex-row-align-center">
               <mat-icon *ngIf="datum.jobsCountFinished == datum.jobsCount" fontSet="material-icons-outlined" class="color-green">check_circle</mat-icon>
-              <mat-progress-spinner class="color-blue"
+              <mat-progress-spinner class="color-accent"
                   *ngIf="datum.jobsCountFinished < datum.jobsCount"
                   [mode]="'determinate'"
                   [value]="datum.jobsCountFinished * 100 / datum.jobsCount"

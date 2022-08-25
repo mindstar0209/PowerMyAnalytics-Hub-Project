@@ -1,7 +1,7 @@
 import {Component, OnInit, ViewChild, ElementRef, AfterViewInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap, first} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
@@ -35,7 +35,7 @@ import {ExportModel} from '@pma/shared/types/exports';
 import {UpdateExportReportsDeleted} from '@core/store/exports/exports.actions';
 import {omit} from 'lodash';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
-
+import {TemplateDataExplorer, TemplateDataExplorerReport} from '@pma/shared/types/template/template.interface';
 import 'ag-grid-enterprise';
 
 type PageState = 'reportList' | 'reportGroups' | 'reportSummary' | 'reportEdit';
@@ -111,11 +111,18 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   groupMainName = 'Main';
   groupMainId: string;
 
+  // Create template reports in selected report group based on existing report
+  templateGroups: ReportGroupModel[] = [];
+  templateGroupIdSelected = '';
+  templateIdSelected = '';
+  templateReportId = '';
+
   // Reports table
   @ViewChild(MatSort, {static: false}) sort;
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   dataSource: MatTableDataSource<ReportDefinitionModel>;
   displayedColumns: string[] = ['group', 'name', 'connector', 'owner', 'createdAt', 'updatedAt', 'actions'];
+  isInitialList = true;
 
   // Reports table filters
   filterSearch = '';
@@ -141,7 +148,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   reportEditState: string;
   reportEditId: string;
   reportName = 'Unnamed';
-  report: ReportModel;
+  report: ReportModel; // Report model during editing
   apiData: APIDataModel = null;
   subTitles: any;
 
@@ -262,6 +269,10 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   // Exports
   exports: ExportModel[] = [];
   isDeleteExportsForReport = true; // Wwhether to delete the exports that depend on a deleted report
+
+  // Templates
+  templates: TemplateDataExplorer[] = [];
+  templatesForConnector: TemplateDataExplorer[] = [];
 
   constructor(private sanitizer: DomSanitizer,
               private store: Store,
@@ -392,6 +403,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Get reports and report groups
     this.reportsData$.pipe(
       filter((state: ReportsStateModel) => state && state.isInitialized && state.isInitializedGroups),
+      distinctUntilChanged(),
       tap((state: ReportsStateModel) => {
         // console.log('Reports state:', state);
 
@@ -417,6 +429,17 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
         // Ensure all report properties are defined
         this.ensureReportProperties();
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Templates
+    this.reportsData$.pipe(
+      filter(state => state && state.isInitializedTemplates),
+      distinctUntilChanged(),
+      tap((state: ReportsStateModel) => {
+        // console.log('Templates:', state.reportTemplates);
+        this.templates = state.reportTemplates;
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -674,8 +697,21 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();
     // console.log('Datasource:', this.dataSource, this.dataSource.sort);
 
-    // Sort, assigning the sort control after a delay and the DOM is rendered
-    this.sortBy('group');
+    // Initial list state
+    if (this.isInitialList) {
+      this.isInitialList = false;
+      this.filterGroupId = this.groupMainId; // Default to Main group
+      this.sortNatural();
+    }
+  }
+
+  sortNatural() {
+    // Sort by group when showing all groups, or by name when showing a specfic group
+    if (this.filterGroupId === '') {
+      this.sortBy('group');
+    } else {
+      this.sortBy('name');
+    }
   }
 
   sortBy(column: string) {
@@ -736,6 +772,9 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.filterGroupId = '';
       this.filterReports();
     }
+
+    // Template
+    this.templateCancel();
   }
 
   assignGroup() {
@@ -756,6 +795,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       }
     } else {
       this.filterReports();
+      this.sortNatural();
     }
   }
 
@@ -1055,9 +1095,14 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       }
     }
 
-    // Get report
+    // Define report
+    let groupId = this.groupMainId;
+    if (this.pageState === 'reportEdit') {
+      groupId = this.reports.find(r => r.id === this.reportEditId).groupId;
+    }
+
     const report = {
-      groupId: this.groupMainId,
+      groupId,
       organizationId: this.organizationId,
       userId: reportUserId,
       name: this.reportName,
@@ -1107,6 +1152,86 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       tap(() => {
         dialogRef.close();
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDuplicateDone');
+        this.snackBar.open(messageNotify, null, { duration: 3000 });
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  templateExistsForConnector(connector: string): boolean {
+    const connectorTemplates = this.templates.find(t => t.connector === connector);
+    return connectorTemplates !== undefined;
+  }
+
+  templateReportSelect(report: ReportDefinitionModel) {
+    // Create template reports based on the selected report in the selected group (any group other than Main group and the selected report's group)
+    this.templateGroups = this.groups.filter(g => g.id !== this.groupMainId && g.id !== report.groupId);
+    this.templateGroupIdSelected = '';
+    this.templateIdSelected = '';
+
+    if (this.templateGroups.length === 0) {
+      const message = this.transloco.translate(this.translationPathRoot + 'templateGroupNoneAvailable');
+      this.snackBar.open(message, null, { duration: 3000 });
+    } else {
+      this.templateReportId = report.id;
+      this.templatesForConnector = this.templates.filter(t => t.connector === report.connector);
+    }
+  }
+
+  templateSelect() {
+    // Create templates when a template is selected and the destination report group is selected
+    if (this.templateIdSelected !== '' && this.templateGroupIdSelected !== '') {
+      this.templateReportsCreate();
+    }
+  }
+
+  templateCancel() {
+    this.templateReportId = '';
+    this.templateGroupIdSelected = '';
+    this.templateIdSelected = '';
+  }
+
+  templateReportsCreate() {
+    const template = this.templates.find(t => t.id === this.templateIdSelected);
+    const group = this.groups.find(g => g.id === this.templateGroupIdSelected);
+
+    const report: ReportDefinitionModel = this.reports.find(r => r.id === this.templateReportId);
+    const reportCopy: ReportDefinitionModel = omit(Object.assign({}, report), ['organizationId', 'groupName', 'ownerEmail', 'ownerDisplayName', 'ownerPhotoURL']);
+
+    const title = this.transloco.translate(this.translationPathRoot + 'templateGroupConfirm', { group: group.groupName, name: report.name });
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => {
+        // Delete existing reports in the selected group
+        this.reports
+          .filter(r => r.groupId === this.templateGroupIdSelected)
+          .map(r => this.store.dispatch(new RemoveReport(r.id)));
+
+        // Create template reports in the selected report group
+        // console.log('Create template reports in group:', group.id, template);
+        template.templateReports.forEach((templateReport: TemplateDataExplorerReport) => {
+          reportCopy.groupId = group.id;
+          reportCopy.name = templateReport.name;
+          reportCopy.fields = templateReport.fields.split(',');
+
+          // console.log('Template report:', reportCopy);
+          this.store.dispatch(new AddReport(this.organizationId, reportCopy));
+        });
+
+        // Switch to selected report group
+        this.filterGroupId = this.templateGroupIdSelected;
+        this.templateCancel();
+        this.sortNatural();
+
+        return of(true);
+      }),
+      tap(() => {
+        dialogRef.close();
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'templateGroupDone');
         this.snackBar.open(messageNotify, null, { duration: 3000 });
       }),
       catchError(this.handleError.bind(this)),

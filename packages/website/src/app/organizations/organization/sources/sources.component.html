@@ -19,7 +19,12 @@
       <div class="flex-row-between flex-row-align-center list-header">
         <div>
           <div *ngIf="!isSourcesLoaded" class="list-title">{{ t('accountList') }}</div>
-          <div *ngIf="isSourcesLoaded" class="list-title">{{ t('accountListCountConnected', {count: connectionsWithUsage.length}) }}</div>
+          <div *ngIf="isSourcesLoaded" class="list-title">
+            {{ t('accountListCountConnected', {count: connectionsWithUsage.length}) }}
+            <!-- Note about visibility of unused accounts -->
+            <mat-icon fontSet="material-icons-outlined" class="color-gray info-accounts"
+                      [matTooltip]="t('support')" [matTooltipClass]="'explanation-tooltip'" [matTooltipPosition]="'above'">info</mat-icon>
+          </div>
           <div *ngIf="isSourcesLoaded && connectionsErrorCount > 0 && !isUsageHistoric" class="list-subtitle text-secondary sources-disconnected">{{ t('accountListCountDisconnected', {count: connectionsErrorCount}) }}</div>
         </div>
 
@@ -71,33 +76,23 @@
             <mat-icon class="button-icon">add</mat-icon>
             {{ t('addAccount') }}
           </button>
+
+          <!-- Remove selected sub-accounts -->
+          <button mat-flat-button class="button-large button-warn" *ngIf="usageSelected.length > 0" (click)="removeUsageSelected()">
+            <mat-icon class="button-icon">remove</mat-icon>
+            {{t('removeUsage')}}
+          </button>
         </div>
       </div>
 
-      <!-- Note about unused accounts, historic usage -->
-      <div class="flex-row-between flex-row-align-center note-margin">
-        <!-- Note about visibility of unused accounts -->
-        <div class="flex-row-start flex-row-align-center">
-          <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>
-          <span>{{t('support')}}</span>
-          <a class="hyperlink hyperlink-offset" href="{{ urlSupportAccounts }}" target="_blank">here.</a>
-        </div>
-
-        <!-- Historic usage, for Admins -->
-        <mat-form-field *ngIf="isAdmin" class="usage-historic">
+      <!-- Historic usage (admins only) -->
+      <div *ngIf="isAdmin" class="flex-row-end flex-row-align-center note-margin">
+        <mat-form-field class="usage-historic">
           <mat-label>{{t('historicUsageDate')}}</mat-label>
           <input matInput [matDatepicker]="billingDate" [min]="'2022-05-25'" [disabled]="true" [(ngModel)]="usageHistoricDate" (dateChange)="getHistoricUsage()"/>
           <mat-datepicker-toggle [for]="billingDate" matSuffix></mat-datepicker-toggle>
           <mat-datepicker #billingDate disabled="false"></mat-datepicker>
         </mat-form-field>
-      </div>
-
-      <!-- Remove selected sub-accounts -->
-      <div *ngIf="usageSelected.length > 0" class="flex-row-end flex-row-align-center list-header">
-        <button mat-flat-button class="button-large button-warn" (click)="removeUsageSelected()">
-          <mat-icon class="button-icon">remove</mat-icon>
-          {{t('removeUsage')}}
-        </button>
       </div>
 
       <!-- Loading sources data -->
@@ -170,7 +165,7 @@
                 <div class="flex-row-start-nowrap flex-row-align-center">
                   <button mat-icon-button *ngIf="!isUsageHistoric && timezoneEditAccountId == ''" (click)="editTimezone(account)"
                           [matTooltip]="t('timezoneEdit')" [matTooltipClass]="'explanation-tooltip'">
-                    <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
+                    <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
                   </button>
 
                   <span *ngIf="account.data.timezone" class="timezone"
@@ -181,16 +176,20 @@
               
               <!-- Timezone editing -->
               <div *ngIf="timezoneEditAccountId == account.id" class="flex-row-start-nowrap flex-row-align-center">
-                <button mat-icon-button (click)="editTimezoneCancel()"
-                        [matTooltip]="t('timezoneEditCancel')" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-icon fontSet="material-icons-outlined" class="color-black">close</mat-icon>
-                </button>
-
-                <mat-form-field appearance="outline" class="filter-input filter-input-xs">
+                <mat-form-field appearance="outline" class="filter-input filter-input-xxs">
                   <mat-select [(ngModel)]="timezoneSelected" (selectionChange)="setTimezone(account)">
                     <mat-option *ngFor="let timezone of timezones" [value]="timezone">{{ timezone }}</mat-option>
                   </mat-select>
                 </mat-form-field>
+
+                <button mat-icon-button (click)="selectLocalTimezone(account)"
+                        [matTooltip]="t('timezoneLocal')" [matTooltipClass]="'explanation-tooltip'">
+                  <mat-icon fontSet="material-icons-outlined" class="color-accent">home</mat-icon>
+                </button>
+                <button mat-icon-button (click)="editTimezoneCancel()"
+                        [matTooltip]="t('timezoneEditCancel')" [matTooltipClass]="'explanation-tooltip'">
+                  <mat-icon fontSet="material-icons-outlined" class="color-black">close</mat-icon>
+                </button>
               </div>
             </div>
 
@@ -210,7 +209,15 @@
 
         <!-- Actions -->
         <ng-container matColumnDef="actions">
-          <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
+          <th *matHeaderCellDef mat-header-cell>
+            {{ t('columns.actions') }}
+            <!-- Toggle subaccount selection mode -->
+            &nbsp;
+            <button mat-icon-button (click)="toggleUsageSelectionMode()"
+                    [matTooltip]="t('selectAccounts')" [matTooltipClass]="'explanation-tooltip'">
+              <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
+            </button>
+          </th>
           <td *matCellDef="let account" mat-cell>
             <ng-container *ngIf="!isUsageHistoric">
               <!-- View logs -->
@@ -221,21 +228,6 @@
                 <mat-icon fontSet="material-icons-outlined">description</mat-icon>
               </button>
 
-              <!-- Refresh access token -->
-              <button mat-icon-button color="primary"
-                      *ngIf="account.data.isTokenValid === false"
-                      [matTooltip]="t('actions.refreshClick')" [matTooltipClass]="'explanation-tooltip'"
-                      (click)="refreshToken(account.provider); $event.stopPropagation()">
-                <mat-icon fontSet="material-icons-outlined" class="color-primary">cached</mat-icon>
-              </button>
-
-              <!-- Disconnect -->
-              <button mat-icon-button color="warn"
-                      [matTooltip]="t('actions.disconnect')" [matTooltipClass]="'explanation-tooltip'"
-                      (click)="removeAccount(account, t('removeAccountConfirm', {name: account.data.displayName})); $event.stopPropagation()">
-                <mat-icon fontSet="material-icons-outlined" class="color-warn">logout</mat-icon>
-              </button>
-
               <!-- Show scopes -->
               <button mat-icon-button 
                       *ngIf="scopesAccountId == ''" (click)="getAccountScopes(account);"
@@ -243,6 +235,21 @@
                 <mat-icon fontSet="material-icons-outlined">fingerprint</mat-icon>
               </button>
               <mat-spinner *ngIf="account.id == scopesAccountId" [diameter]="24" class="progress-inline"></mat-spinner>
+
+              <!-- Refresh access token -->
+              <button mat-icon-button
+                      *ngIf="account.data.isTokenValid === false"
+                      [matTooltip]="t('actions.refreshClick')" [matTooltipClass]="'explanation-tooltip'"
+                      (click)="refreshToken(account.provider); $event.stopPropagation()">
+                <mat-icon fontSet="material-icons-outlined" class="color-primary">cached</mat-icon>
+              </button>
+
+              <!-- Disconnect -->
+              <button mat-icon-button
+                      [matTooltip]="t('actions.disconnect')" [matTooltipClass]="'explanation-tooltip'"
+                      (click)="removeAccount(account, t('removeAccountConfirm', {name: account.data.displayName})); $event.stopPropagation()">
+                <mat-icon fontSet="material-icons-outlined" class="color-warn">logout</mat-icon>
+              </button>
             </ng-container>
           </td>
         </ng-container>
@@ -254,6 +261,7 @@
                           [usage]="account.usageDetail"
                           [isMultipleConnectors]="account.connectors.length > 1"
                           (toggleAccountDetail)="toggleAccountDetail($event)"
+                          [isAccountSelectionAllowed]="isAccountSelectionAllowed"
                           (selectUsageForAccount)="selectUsageForAccount($event)"></app-accounts>
           </td>
         </ng-container>

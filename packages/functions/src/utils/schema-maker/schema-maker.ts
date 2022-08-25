@@ -70,11 +70,20 @@ const POST_EXTRA_COLUMNS = [{
 }, {
   name: 'dataSource',
   label: 'Data Source',
-  description: 'Data source title.',
+  description: 'Data source title',
   dataType: 'STRING',
   semantics: {
     conceptType: 'DIMENSION',
     semanticType: 'TEXT'
+  }
+}, {
+  name: 'dataSourceLogo',
+  label: 'Data Source Logo',
+  description: 'Data source logo',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'IMAGE'
   }
 }];
 
@@ -119,7 +128,7 @@ export class ConnectorSchema {
     return schema;
   }
 
-  async dbColumns(): Promise<DBColumn[]> {
+  async dbColumns(isConsolidateDataTypes = true): Promise<DBColumn[]> {
     const query = `SELECT COLUMN_NAME, DATA_TYPE, GROUP_CONCAT(COLUMN_COMMENT SEPARATOR ",") as COLUMN_COMMENTS, GROUP_CONCAT(TABLE_NAME SEPARATOR ",") as TABLE_NAMES
     FROM INFORMATION_SCHEMA.COLUMNS
     WHERE TABLE_NAME LIKE '${this.connector.type}\\_%' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != "id"
@@ -133,7 +142,7 @@ export class ConnectorSchema {
         name: COLUMN_NAME,
         label: readableName(COLUMN_NAME),
         tables: TABLE_NAMES.split(',').map((t: string) => t.replace(this.connector.type + '_', '')),
-        dataType: ConnectorSchema.consolidateType(typeComment ? typeComment.substr(5) : DATA_TYPE),
+        dataType: isConsolidateDataTypes? ConnectorSchema.consolidateType(typeComment ? typeComment.substr(5) : DATA_TYPE) : DATA_TYPE,
         comments: new Set(comments)
       };
     });
@@ -474,6 +483,10 @@ export class ConnectorSchema {
       const cData = metadata[column.name as string] || {};
       column.label = cData.label || column.label;
       column.description = cData.description || column.description || '';
+
+      // Include dummy data
+      column.dummy = cData.dummy || undefined;
+      column.faker = cData.faker || undefined;
     });
 
     // Metadata from Database
@@ -551,6 +564,16 @@ export class ConnectorSchema {
     // Adding date columns
     columns = this.buildDateColumns(columns);
 
+    // Adding faker value
+    columns.forEach((c: any) => {
+      if (!c.faker && c.semantics) {
+        const sem = c.semantics.semanticGroup + ' ' + c.semantics.semanticType;
+        if (sem in fakerMapping) {
+          c.faker = fakerMapping[sem];
+        }
+      }
+    });
+
     return columns;
   }
 
@@ -585,3 +608,13 @@ function listJoinTables(obj: Dictionary) {
   });
   return tables;
 }
+
+const fakerMapping: Dictionary = {
+  'undefined URL': {class: 'internet', subclass: 'url'},
+  'undefined TEXT': {class: 'datatype', subclass: 'string'},
+  'undefined COUNTRY_CODE': {class: 'address', subclass: 'countryCode'},
+  'undefined CITY': {class: 'address', subclass: 'city'},
+  'undefined COUNTRY': {class: 'address', subclass: 'country'},
+  'undefined IMAGE': {class: 'image', subclass: 'imageUrl'},
+  'DATETIME MONTH': {class: 'date', subclass: 'month'},
+};

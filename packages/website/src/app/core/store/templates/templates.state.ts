@@ -14,7 +14,7 @@ export interface TemplatesStateModel {
 
 const initialState: TemplatesStateModel = {
   isInitialized: false,
-  templates: null
+  templates: null,
 };
 
 @Injectable()

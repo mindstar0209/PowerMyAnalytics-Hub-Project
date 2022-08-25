@@ -60,12 +60,6 @@ async function manageIntegrationsTrial() {
     const org = orgSnapshot.data() as OrganizationDocument;
     const today = new Date();
 
-    // Exclude organizations with an 'agency' plan since that plan includes integrations
-    const plan = plans.find(p => p.monthlyCode === org.billing.planCode || p.yearlyCode === org.billing.planCode) as SubscriptionPlan;
-    if (plan && plan.id === 'agency') {
-      return;
-    }
-
     if (org.integrations) {
       for (const [integrationType, integration] of Object.entries(org.integrations)) {
         if (integration.status !== 'trial') {
@@ -94,7 +88,15 @@ async function manageIntegrationsTrial() {
           trialDaysRemaining = Math.ceil((dateEndTrial.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
         }
 
-        // Notify organization users via hub and email
+        // Notify organization users via hub and email, excluding 'agency' and 'enterprise' plans since they include integrations
+        const plan = plans.find(p => p.monthlyCode === org.billing.planCode || p.yearlyCode === org.billing.planCode) as SubscriptionPlan;
+        if (plan && (plan.id === 'agency' || plan.id === 'enterprise')) {
+          return;
+        }
+
+        if (isTrialStarted || isTrialEnding || isTrialEnded) {
+          console.log('Trial status notification', orgSnapshot.id, org.billing.planCode, isTrialStarted ? 'started' : '', isTrialEnding ? 'ending' : '', isTrialEnded ? 'ended' : '');
+        }
 
         if (org.usersData) {
           const emailAddresses = org.usersData.map(u => u.email as string);

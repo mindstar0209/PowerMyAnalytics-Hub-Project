@@ -14,6 +14,8 @@ export class MailchimpListGrowthReport extends DateInvariantConnectorReport<
 > {
   type = 'list_growth';
 
+  dataAvailabilityDescription = 'Data is available on a monthly basis';
+
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpListGrowthReportConfig) {
     const client = MailchimpAuth.getClient(account);
 

@@ -66,6 +66,12 @@ export abstract class ConnectorReport<
 
   readonly joins: Dictionary<ConnectorReportJoin> = {}; // Which other reports this joins to. Must connect Acyclically.
 
+  dataAvailabilityDescription = 'Date dependent report';
+  dataAvailabilityDays: DateRange<number> = {
+    start: 0,
+    end: Infinity,
+  };
+
   datesConfig(): ConfigItem | null {
     if (this.dateColumns.length <= 1) {
       return null;
@@ -248,6 +254,9 @@ export abstract class LifetimeConnectorReport<
   readonly maxReportDays = Infinity;
   readonly isInterpolateMissingData: boolean = true;
 
+  dataAvailabilityDescription = 'Lifetime report - data is a snapshot of the current state';
+  dataAvailabilityDays = {start: 0, end: 0};
+
   chunkId(chunk: Dictionary[]): string {
     const keysValue = this.groupKeys.map(k => chunk.map(c => c[k]));
     return md5(JSON.stringify(keysValue));
@@ -259,6 +268,9 @@ export abstract class DateInvariantConnectorReport<
   S extends ReportDataConfig = ReportDataConfig
 > extends ConnectorReport<T, S> {
   readonly maxReportDays = Infinity;
+
+  dataAvailabilityDescription = 'Report is invariant to date';
+  dataAvailabilityDays = {start: 0, end: Infinity};
 
   chunkDateRange(chunk: Dictionary[]): DateRange {
     return {

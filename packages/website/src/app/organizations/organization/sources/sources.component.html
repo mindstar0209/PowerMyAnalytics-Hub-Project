@@ -20,12 +20,14 @@
         <div>
           <div *ngIf="!isSourcesLoaded" class="list-title">{{ t('accountList') }}</div>
           <div *ngIf="isSourcesLoaded" class="list-title">
-            {{ t('accountListCountConnected', {count: connectionsWithUsage.length}) }}
+            {{ t('accountListCountTotal', {count: connectionsWithUsage.length}) }}
             <!-- Note about visibility of unused accounts -->
             <mat-icon fontSet="material-icons-outlined" class="color-gray info-accounts"
                       [matTooltip]="t('support')" [matTooltipClass]="'explanation-tooltip'" [matTooltipPosition]="'above'">info</mat-icon>
           </div>
-          <div *ngIf="isSourcesLoaded && connectionsErrorCount > 0 && !isUsageHistoric" class="list-subtitle text-secondary sources-disconnected">{{ t('accountListCountDisconnected', {count: connectionsErrorCount}) }}</div>
+          <div *ngIf="isSourcesLoaded && connectionsErrorCount > 0 && !isUsageHistoric" class="list-subtitle text-secondary sources-disconnected">
+            {{ t('accountListCounts', {countConnected: connectionsWithUsage.length - connectionsErrorCount, countDisconnected: connectionsErrorCount}) }}
+          </div>
         </div>
 
         <div class="flex-row-start flex-row-align-center filter-input-font">

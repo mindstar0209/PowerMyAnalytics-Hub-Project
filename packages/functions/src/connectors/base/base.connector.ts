@@ -390,9 +390,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
     const lang = req ? (req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
+    const isCache = req ? (req.query.nocache ? false : true) : true;
     const isAdmin = (req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false) || forceAdmin;
-
-    const schema: SchemaItem[] = await this.schemaMaker.getCached(lang, !isAdmin);
+    
+    const schema: SchemaItem[] = await this.schemaMaker.getCached(lang, !isAdmin, isCache);
 
     this.fixSchemaCurrency(schema, req);
 

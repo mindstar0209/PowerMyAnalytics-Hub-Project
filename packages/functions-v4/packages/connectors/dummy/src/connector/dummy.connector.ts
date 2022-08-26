@@ -32,13 +32,14 @@ export class DummyConnector extends Connector {
     return {};
   }
 
-  async getSchema({connector, seed}: Dictionary): Promise<SchemaItem[]> {
+  async getSchema({connector, seed}: Dictionary, isCache = true): Promise<SchemaItem[]> {
     if (seed && isNaN(seed)) {
       throw new httpErrors.BadRequest('Dummy seed must be a number.');
     }
 
     const cId = connector.replace(/_/g, '-');
-    const url = `https://us-central1-power-my-analytics.cloudfunctions.net/connectors-${cId}-schema`;
+    const urlCache = isCache ? '' : '?nocache=1';
+    const url = `https://us-central1-power-my-analytics.cloudfunctions.net/connectors-${cId}-schema` + urlCache;
     const req = await fetch(url);
     return req.json() as Promise<SchemaItem[]>;
   }
@@ -49,7 +50,8 @@ export class DummyConnector extends Connector {
       throw new httpErrors.BadRequest('Request config query must include "connector"');
     }
 
-    const schema = await this.getSchema(config);
+    const isCache = req.query.nocache ? false : true;
+    const schema = await this.getSchema(config, isCache);
     const params = ConnectorReporter.reportRequestParams(req, config);
 
     const relevantSchema = schema.filter(({name}) => params.fields.has(name));

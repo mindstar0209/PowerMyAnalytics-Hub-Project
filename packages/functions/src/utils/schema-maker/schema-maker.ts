@@ -579,9 +579,9 @@ export class ConnectorSchema {
     return columns;
   }
 
-  async getCached(lang: string = DEFAULT_LANG, hideFields = true) {
+  async getCached(lang: string = DEFAULT_LANG, hideFields = true, isCache = true) {
     const cacheName = this.connector.type + '-schema-' + lang + '-' + String(hideFields);
-    return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), this.ttl);
+    return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), isCache ? this.ttl : 0);
   }
 }
 

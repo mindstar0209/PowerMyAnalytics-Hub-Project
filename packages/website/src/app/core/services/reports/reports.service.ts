@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
-import {DocumentChangeAction, QuerySnapshot} from '@angular/fire/firestore/interfaces';
+import {CollectionReference, DocumentChangeAction, QuerySnapshot} from '@angular/fire/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
 import {ReportPipe} from '@shared/pipes/report/report.pipe';
 import {Report, ReportDocument, ReportGroupDocument, ReportGroupModel, ReportDefinitionModel, ReportDateRange, ReportExecution} from '@pma/shared/types/reports';
@@ -10,6 +10,7 @@ import {PublicUserData} from '@pma/shared/types/user';
 import firebase from 'firebase/app';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {omit} from 'lodash';
+import {TemplateDataExplorer} from '@pma/shared/types/template';
 
 @Injectable({
   providedIn: 'root'
@@ -128,5 +129,11 @@ export class ReportsService extends BaseService {
 
   renameReportGroup(groupId: string, groupName: string): Promise<void> {
     return this.refGroup(groupId).update({groupName});
+  }
+
+  // Report templates
+
+  get templatesDataExplorer$(): Observable<TemplateDataExplorer[]> {
+    return this.afs.collection<TemplateDataExplorer>('templatesDataExplorer', (ref: CollectionReference) => ref).valueChanges({idField: 'id'});
   }
 }

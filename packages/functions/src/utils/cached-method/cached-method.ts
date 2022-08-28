@@ -1,8 +1,8 @@
 const cache: { [key: string]: { value: any, ttl: number } } = {};
 
 export async function cachedMethod<R = any>(name: string, method: CallableFunction, ttl = 24 * 60 * 60 * 1000): Promise<R> {
-  if (!(name in cache)) {
-    console.info('Loading', name, 'from cache');
+  if (!(name in cache) || ttl === 0) {
+    console.info('Not loading', name, 'from cache');
     cache[name] = {value: null, ttl: 0};
   }
 

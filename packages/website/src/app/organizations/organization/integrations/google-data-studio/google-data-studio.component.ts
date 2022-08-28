@@ -2,9 +2,11 @@ import {Component, OnInit} from '@angular/core';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
-import {filter, takeUntil, tap} from 'rxjs/operators';
+import {filter, takeUntil, tap, distinctUntilChanged} from 'rxjs/operators';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {OrganizationModel} from '@pma/shared/types/organization';
 import {OpenConnectorInDataStudio} from '@store/providers/providers.actions';
 
 @Component({
@@ -14,10 +16,13 @@ import {OpenConnectorInDataStudio} from '@store/providers/providers.actions';
 })
 export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   connectors: ConnectorModel[] = [];
   connectorsFiltered: ConnectorModel[] = [];
+  organizationConnectionProviders: string[] = [];
   filterSearch = '';
+  filterForConnections = true;
 
   constructor(private store: Store) {
     super();
@@ -34,6 +39,18 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+
+    // Get organization connections for filtering
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+      tap((organization: OrganizationModel) => {
+        this.organizationConnectionProviders = Array.from(organization.connections.values()).map(c => c.type);
+        console.log('Organization connection providers:', this.organizationConnectionProviders);
+        this.filterConnectors();
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   filterConnectors() {
@@ -43,6 +60,11 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
     } else {
       const filterSearchClean = this.filterSearch.toLowerCase();
       this.connectorsFiltered = this.connectors.filter(c => c.title.toLowerCase().indexOf(filterSearchClean) > -1);
+    }
+
+    // Filter connectors for user connections
+    if (this.filterForConnections && this.organizationConnectionProviders.length > 0) {
+      this.connectorsFiltered = this.connectorsFiltered.filter(c => this.organizationConnectionProviders.includes(c.provider));
     }
 
     // A connector is currently unavailable
@@ -60,5 +82,4 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
       this.store.dispatch(new OpenConnectorInDataStudio(connector));
     }
   }
-
 }

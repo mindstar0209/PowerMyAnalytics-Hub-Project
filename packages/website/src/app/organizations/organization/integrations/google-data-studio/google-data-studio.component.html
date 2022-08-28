@@ -4,12 +4,18 @@
 
   <div class="container-vertical">
     <div *ngIf="connectorsState$ | async as connectors">
-      <!-- Filter connector on search string -->
+      <!-- Filters -->
       <div class="flex-row-between flex-row-align-center list-header">
         <div class="flex-row-start flex-row-align-center">
           <span class="list-title">{{ t('reportCreate') }}</span>
         </div>
         <div class="flex-row-start flex-row-align-center filter-input-font">
+          <!-- Filter on organization connections -->
+          <mat-checkbox labelPosition="after" class="filter-checkbox"
+                        [(ngModel)]="filterForConnections" 
+                        (change)="filterConnectors()">{{ t('onlyOrganizationConnections') }}</mat-checkbox>
+
+          <!-- Filter on search string -->
           <mat-form-field appearance="outline" class="filter-input">
             <mat-label>{{ t('filterSearch') }}</mat-label>
             <input [(ngModel)]="filterSearch" matInput (keyup)="filterConnectors()"/>

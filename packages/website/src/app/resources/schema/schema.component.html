@@ -22,7 +22,7 @@
         </ng-container>
 
         <!-- Connector select -->
-        <mat-form-field appearance="outline" class="list-header-element input-connector"
+        <mat-form-field appearance="outline" class="list-header-element filter-input-sm"
                         *ngIf="connectors$ | async as connectors">
           <mat-label>Connector</mat-label>
           <mat-select (selectionChange)="connectorChanged($event.value)" [value]="connector.value" [disabled]="isLoadingSchema">
@@ -33,7 +33,7 @@
         </mat-form-field>
 
         <!-- Language select -->
-        <mat-form-field appearance="outline" class="list-header-element input-language">
+        <mat-form-field appearance="outline" class="list-header-element filter-input-xxs">
           <mat-label>Language</mat-label>
           <mat-select (selectionChange)="language.next($event.value)" [value]="language.value" [disabled]="isLoadingSchema">
             <mat-option *ngFor="let lang of languages" [value]="lang">
@@ -51,7 +51,7 @@
           <mat-icon fontSet="material-icons-outlined">travel_explore</mat-icon>
         </button>
 
-        <mat-form-field *ngIf="isCompetitorMapping" appearance="outline" class="list-header-element input-3rd-party">
+        <mat-form-field *ngIf="isCompetitorMapping" appearance="outline" class="list-header-element filter-input-xs">
           <mat-label>{{t('filter.competitor')}}</mat-label>
           <mat-select [(ngModel)]="competitorSelected" (selectionChange)="competitorChanged($event.value)">
             <mat-option [value]="'NONE'">NONE</mat-option>
@@ -60,7 +60,7 @@
         </mat-form-field>
 
         <!-- Field search -->
-        <mat-form-field appearance="outline" class="list-header-element input-field-search">
+        <mat-form-field appearance="outline" class="list-header-element filter-input-xs">
           <mat-label>{{ t('filter.search') }}</mat-label>
           <input [(ngModel)]="filterSearch" matInput (keyup)="updateTable()"/>
 
@@ -74,7 +74,7 @@
         </mat-form-field>
 
         <!-- Field type select -->
-        <mat-form-field appearance="outline" class="list-header-element input-field-type">
+        <mat-form-field appearance="outline" class="list-header-element filter-input-xxs">
           <mat-label>{{t('filter.fieldType')}}</mat-label>
           <mat-select [(ngModel)]="filterFieldType" (selectionChange)="updateTable()">
             <mat-option [value]="'all'">All</mat-option>
@@ -83,8 +83,18 @@
           </mat-select>
         </mat-form-field>
 
+        <!-- Field metric type select -->
+        <mat-form-field appearance="outline" class="list-header-element filter-input-xxs">
+          <mat-label>{{t('filter.fieldAttribute')}}</mat-label>
+          <mat-select [(ngModel)]="filterFieldAttribute" (selectionChange)="updateTable()">
+            <mat-option [value]="'all'">All</mat-option>
+            <mat-option [value]="'live'" [matTooltip]="t('filter.fieldAttribute.live.tooltip')">{{ t('filter.fieldAttribute.live') }}</mat-option>
+            <mat-option [value]="'lifetime'" [matTooltip]="t('filter.fieldAttribute.lifetime.tooltip')">{{ t('filter.fieldAttribute.lifetime') }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
         <!-- Report type select -->
-        <mat-form-field appearance="outline" class="list-header-element input-report-type">
+        <mat-form-field appearance="outline" class="list-header-element filter-input-sm">
           <mat-label>{{t('filter.table')}}</mat-label>
           <mat-select [(ngModel)]="filterTable" (selectionChange)="updateTable()">
             <mat-option [value]="'all'">All tables</mat-option>
@@ -92,11 +102,11 @@
           </mat-select>
         </mat-form-field>
 
-        <!-- Clear all filters
+        <!-- Clear all filters -->
         <button mat-button matSuffix mat-icon-button aria-label="Clear" (click)="clearFilters()"
               [matTooltipPosition]="'right'" [matTooltip]="t('clearFilters')" [matTooltipClass]="'explanation-tooltip'">
           <mat-icon fontSet="material-icons-outlined">close</mat-icon>
-        </button>-->
+        </button>
 
         <!-- Editing mode toggle -->
         <ng-container *ngIf="isAdmin">
@@ -315,7 +325,7 @@
             <!-- Not editing -->
             <div *ngIf="competitorFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
               <button mat-icon-button *ngIf="isEditing && isAdmin" (click)="competitorEdit(imp)">
-                <mat-icon fontSet="material-icons-outlined" class="color-blue">edit</mat-icon>
+                <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
               </button>
 
               <span *ngIf="!imp.competitorInfoSelected"></span>

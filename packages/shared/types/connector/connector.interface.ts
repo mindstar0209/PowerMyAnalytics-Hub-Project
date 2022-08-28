@@ -20,7 +20,6 @@ export interface FakerType {
   class: string;
   subclass: string;
   customCsv: string; // Use when class == 'CUSTOM'
-  isManual: boolean;
 }
 
 export interface DummyValue {

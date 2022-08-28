@@ -85,7 +85,8 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   }
 
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = (await this.provider.request('2021-10/advertisers/me', token, 'advertisers')).data;
+    const advertisers: any[] = (await this.provider.request('2022-07/advertisers/me', token, 'advertisers')).data;
+
     return advertisers.map(a => ({
       id: a.id,
       name: a.attributes.advertiserName
@@ -139,7 +140,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
         const dimensions = subsetFields(availableDimensions, this.fieldsMapper.translate(config.fields || []), criteoRequiredDimensions);
         const metrics = subsetFields(criteoMetrics, this.fieldsMapper.translate(config.fields || []), criteoRequiredMetrics);
 
-        const res = await this.provider.request('2021-10/statistics/report', account.token, 'report', 'POST', {
+        const res = await this.provider.request('2022-07/statistics/report', account.token, 'report', 'POST', {
           advertiserIds: String(config.account_id),
           currency: account.currency,
           startDate: toShortISO(start),

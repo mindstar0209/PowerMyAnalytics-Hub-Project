@@ -71,6 +71,11 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
         json.message.indexOf('Insufficient scopes') > -1) {
         throw new AuthorizationError('Your account\'s hubspot plan doesn\'t have access to this report');
       }
+
+      if (json.message.indexOf('You have reached your secondly limit.') > -1) {
+        throw new TryAgainSoonError('Search endpoints secondly limit');
+      }
+
       throw new Error(json.message);
     }
 

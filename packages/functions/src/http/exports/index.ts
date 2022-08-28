@@ -5,10 +5,10 @@ import {errorMiddleware} from '../middlewares/error.middleware';
 import {anyAuthMiddleware} from '../middlewares/auth.middleware';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {admin} from '../../firebase';
-import {DocumentReference, DocumentSnapshot} from '@google-cloud/firestore';
+import {DocumentSnapshot} from '@google-cloud/firestore';
 import {ExportDocument} from '../../../../shared/types/exports';
 import {tasker} from '../../connectors';
-import { UserDocument } from '../../../../shared/types/user';
+import {UserDocument} from '../../../../shared/types/user';
 
 const app = express();
 
@@ -35,7 +35,7 @@ app.post('/export-run/:exportId', async (req: express.Request, res: express.Resp
 
   // Verfiy export organization is one of the user's organizations
   const userDocument = req.userSnapshot.data() as UserDocument;
-  const userOrganizationIds = userDocument.organizations.map((ref: DocumentReference) => ref.id);
+  const userOrganizationIds = userDocument.organizations.map(ref => ref.id);
   if (userOrganizationIds.indexOf(exportData.organization.id) === -1) {
     throw new UnrecoverableError('Export does not belong to the user organization');
   }
@@ -48,7 +48,7 @@ app.post('/export-run/:exportId', async (req: express.Request, res: express.Resp
     priority: true,
     subType: 'imports',
     query: {},
-    dates: {start: '2022-01-01', end: '2022-01-01', exclusive: false}
+    dates: {start: '2022-01-01', end: '2022-01-01', exclusive: false},
   };
 
   await tasker.create([task]);
@@ -57,7 +57,7 @@ app.post('/export-run/:exportId', async (req: express.Request, res: express.Resp
   await snapshot.ref.update({isRunning: true});
 
   res.status(201).json({
-    message: 'Successfully created export task'
+    message: 'Successfully created export task',
   });
 });
 

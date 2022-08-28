@@ -8,7 +8,6 @@ import {ConnectorsList, importer} from './connectors';
 import {accountsService} from './services';
 import DocumentReference = admin.firestore.DocumentReference;
 
-
 // const cutoffDate = new Date('2020-08-22');
 //
 // const resetRange = {
@@ -18,23 +17,21 @@ import DocumentReference = admin.firestore.DocumentReference;
 
 let resetRange = {
   start: new Date('2020-09-01'),
-  end: new Date()
+  end: new Date(),
 };
 
 const V3DIMENSIONS = {
   bing: ['date', 'sourceMedium', 'campaign', 'adContent', 'keyword', 'adMatchedQuery', 'adDestinationUrl'],
-  facebook_ads: ['date', 'sourceMedium', 'campaign', 'adContent', 'keyword', 'adDestinationUrl']
+  facebook_ads: ['date', 'sourceMedium', 'campaign', 'adContent', 'keyword', 'adDestinationUrl'],
 };
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
 /* @ts-ignore */
 const EXTRA_DIMENSIONS = {
   bing: ['keyword', 'adDestinationUrl'],
-  facebook_ads: ['keyword']
-
+  facebook_ads: ['keyword'],
 };
 const METRICS = ['impressions', 'adClicks', 'adCost'];
-
 
 /* @ts-ignore */
 async function getAccount(id: string) {
@@ -66,7 +63,12 @@ function getImportConfig(datum: any): [string, any] {
 }
 
 /* @ts-ignore */
-async function getGAImport(datum: any, organizationRef: DocumentReference, googleAccountRef: DocumentReference, providerAccountRef: DocumentReference): Promise<GoogleAnalyticsImportDocument> {
+async function getGAImport(
+  datum: any,
+  organizationRef: DocumentReference,
+  googleAccountRef: DocumentReference,
+  providerAccountRef: DocumentReference
+): Promise<GoogleAnalyticsImportDocument> {
   const [connectorType, connectorConfig] = getImportConfig(datum);
 
   return {
@@ -74,27 +76,27 @@ async function getGAImport(datum: any, organizationRef: DocumentReference, googl
     settings: {
       defaultSource: datum.ga.source,
       defaultMedium: datum.ga.medium,
-      timeOffset: 660 // TODO
+      timeOffset: 660, // TODO
     },
-    organization: organizationRef,
-    account: googleAccountRef,
+    organization: organizationRef as any,
+    account: googleAccountRef as any,
     connector: {
       config: connectorConfig,
       type: connectorType,
       accountId: providerAccountRef.id,
-      filter: null
+      filter: null,
     },
     ga: {
       accountId: datum.ga.account_id,
       dataSourceId: datum.ga.data_source_id,
       webPropertyId: datum.ga.property_id,
-      profileId: '' // This is done in a later step
+      profileId: '', // This is done in a later step
     },
-    updatedAt: admin.firestore.Timestamp.now(),
-    createdAt: admin.firestore.Timestamp.now(),
+    updatedAt: admin.firestore.Timestamp.now() as any,
+    createdAt: admin.firestore.Timestamp.now() as any,
     migrationDetails: {
       subscriptionId: datum.subscription_id,
-    }
+    },
   };
 }
 
@@ -116,7 +118,9 @@ async function getProfileId(googleAccount: GoogleAccount, gaImport: GoogleAnalyt
 async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnalyticsImportDocument]> {
   const [googleAccountRef, googleAccount, googleOrgId] = await getAccount('google-' + datum.ga.user_id);
   // @ts-ignore
-  const [providerAccountRef, providerAccount, providerOrgId] = await getAccount(datum.data_source + '-' + datum.provider.user_id);
+  const [providerAccountRef, providerAccount, providerOrgId] = await getAccount(
+    datum.data_source + '-' + datum.provider.user_id
+  );
 
   if (googleOrgId !== providerOrgId) {
     console.log(googleOrgId, providerOrgId);
@@ -150,26 +154,44 @@ async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnal
 }
 
 /* @ts-ignore */
-async function uploadCorrectionFileV3(v3ImportId: string, googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument) {
+async function uploadCorrectionFileV3(
+  v3ImportId: string,
+  googleAccount: GoogleAccount,
+  gaImport: GoogleAnalyticsImportDocument
+) {
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
 
   const dimensions = Object.assign([], V3DIMENSIONS[gaImport.connector.type as 'bing' | 'facebook_ads']); // Create local copy so we can push() onto it.
-  const viewData = await importer.getViewData(v3ImportId, gaImport.ga.profileId, resetRange, token, dimensions, METRICS);
-  const newData = viewData.filter(datum => datum['ga:sourceMedium'].substring(0, datum['ga:sourceMedium'].indexOf('/')).trim() !== 'google').map(datum => Object.assign(datum, {
-    'ga:source': datum['ga:sourceMedium'].substring(0, datum['ga:sourceMedium'].indexOf('/')).trim(),
-    'ga:medium': datum['ga:sourceMedium'].substring(datum['ga:sourceMedium'].indexOf('/') + 1).trim(),
-    'ga:referralPath': v3ImportId,
-    'ga:impressions': 0,
-    'ga:adClicks': 0,
-    'ga:adCost': 0,
-    'ga:importBehavior': 'OVERWRITE'
-  })).map(datum => {
-    delete datum['ga:sourceMedium'];
-    return datum;
-  });
+  const viewData = await importer.getViewData(
+    v3ImportId,
+    gaImport.ga.profileId,
+    resetRange,
+    token,
+    dimensions,
+    METRICS
+  );
+  const newData = viewData
+    .filter(datum => datum['ga:sourceMedium'].substring(0, datum['ga:sourceMedium'].indexOf('/')).trim() !== 'google')
+    .map(datum =>
+      Object.assign(datum, {
+        'ga:source': datum['ga:sourceMedium'].substring(0, datum['ga:sourceMedium'].indexOf('/')).trim(),
+        'ga:medium': datum['ga:sourceMedium'].substring(datum['ga:sourceMedium'].indexOf('/') + 1).trim(),
+        'ga:referralPath': v3ImportId,
+        'ga:impressions': 0,
+        'ga:adClicks': 0,
+        'ga:adCost': 0,
+        'ga:importBehavior': 'OVERWRITE',
+      })
+    )
+    .map(datum => {
+      delete datum['ga:sourceMedium'];
+      return datum;
+    });
 
-  const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(resetRange.end)}.csv`;
+  const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(
+    resetRange.end
+  )}.csv`;
 
   const upload = await importer.uploadData(ConnectorsList[0], gaImport as any, resetRange, newData, token, title);
   while (true) {
@@ -183,7 +205,11 @@ async function uploadCorrectionFileV3(v3ImportId: string, googleAccount: GoogleA
 }
 
 /* @ts-ignore */
-async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, extraDimensions?: string[]) {
+async function uploadCorrectionFile(
+  googleAccount: GoogleAccount,
+  gaImport: GoogleAnalyticsImportDocument,
+  extraDimensions?: string[]
+) {
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
 
@@ -198,21 +224,30 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
     }
   }
 
-  const viewData = [].concat(...dataSlices).filter(datum => datum['ga:source'] !== 'google').reverse(); // reverse so viewData[0] has the max set of dimensions of the dataset
+  const viewData = []
+    .concat(...dataSlices)
+    .filter(datum => datum['ga:source'] !== 'google')
+    .reverse(); // reverse so viewData[0] has the max set of dimensions of the dataset
 
-  const missingDimensions = [...dimensions, ...METRICS].filter(dim => Object.keys(viewData[0]).indexOf('ga:' + dim) < 0);
+  const missingDimensions = [...dimensions, ...METRICS].filter(
+    dim => Object.keys(viewData[0]).indexOf('ga:' + dim) < 0
+  );
   for (const dim of missingDimensions) {
     viewData.unshift(Object.assign({}, viewData[0], {['ga:' + dim]: ''}));
   }
 
-  const newData = viewData.map(datum => Object.assign(datum, {
-    'ga:impressions': 0,
-    'ga:adClicks': 0,
-    'ga:adCost': 0,
-    'ga:importBehavior': 'OVERWRITE'
-  }));
+  const newData = viewData.map(datum =>
+    Object.assign(datum, {
+      'ga:impressions': 0,
+      'ga:adClicks': 0,
+      'ga:adCost': 0,
+      'ga:importBehavior': 'OVERWRITE',
+    })
+  );
 
-  const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(resetRange.end)}.csv`;
+  const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(
+    resetRange.end
+  )}.csv`;
 
   const upload = await importer.uploadData(ConnectorsList[0], gaImport as any, resetRange, newData, token, title);
   while (true) {
@@ -224,7 +259,6 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
     }
   }
 }
-
 
 // async function runSingleMigration(datum: any) {
 //   delete datum.ga.credentials;
@@ -285,16 +319,14 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 async function main() {
   // await runMigration();
   await runResetFile();
-
 }
 
 export async function runResetFile() {
-
   const v3ImportId = 'ObjCVU0ctAkllctS1aCz';
-  const isV3CostData = false;  // Set to true to reset data imported by V3 system.
+  const isV3CostData = false; // Set to true to reset data imported by V3 system.
   resetRange = {
     start: new Date('2020-12-01'),
-    end: new Date('2020-12-31')
+    end: new Date('2020-12-31'),
   };
 
   const gaImportSnapshot = await GaImportsService.importRef(v3ImportId).get();
@@ -310,7 +342,7 @@ export async function runResetFile() {
     import_id: v3ImportId,
     provider: {
       user_id: gaImportSnapshot.get('connector.accountId').split('-').pop(),
-      account_id: gaImportSnapshot.get('connector.config.account')
+      account_id: gaImportSnapshot.get('connector.config.account'),
     },
     ga: {
       source: gaImportSnapshot.get('settings.defaultSource'),
@@ -319,7 +351,7 @@ export async function runResetFile() {
       account_id: gaImportSnapshot.get('ga.accountId'),
       property_id: gaImportSnapshot.get('ga.webPropertyId'),
       data_source_id: gaImportSnapshot.get('ga.dataSourceId'),
-    }
+    },
   };
 
   console.log(datum);
@@ -332,13 +364,17 @@ export async function runResetFile() {
     await uploadCorrectionFileV3(v3ImportId, googleAccount, gaImport);
   } else {
     await uploadCorrectionFile(googleAccount, gaImport);
-    await uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing']);
+    await uploadCorrectionFile(
+      googleAccount,
+      gaImport,
+      EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing']
+    );
   }
 }
 
 main()
   .then(() => process.exit(0))
-  .catch((e) => {
+  .catch(e => {
     console.error(e);
     process.exit(1);
   });

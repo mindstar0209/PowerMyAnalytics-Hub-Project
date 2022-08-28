@@ -12,8 +12,8 @@ export class OnWriteGAImport extends OnWriteDocument {
     {
       description: 'Import Google Analytics Settings Changed',
       fields: ['ga'],
-      handler: this.onUpdateGAFields.bind(this)
-    }
+      handler: this.onUpdateGAFields.bind(this),
+    },
   ];
 
   constructor(private gaImporter: GoogleAnalyticsImporter, private tasker: Tasker) {
@@ -21,11 +21,7 @@ export class OnWriteGAImport extends OnWriteDocument {
   }
 
   async onCreate(): Promise<any> {
-    return Promise.all([
-      this.logCreation(),
-      this.initialBackfill(),
-      this.onUpdateGAFields()
-    ]);
+    return Promise.all([this.logCreation(), this.initialBackfill(), this.onUpdateGAFields()]);
   }
 
   async initialBackfill() {
@@ -49,9 +45,12 @@ export class OnWriteGAImport extends OnWriteDocument {
    */
   async onUpdateGAFields() {
     const after = this.snapshot.after.data() as GoogleAnalyticsImportDocument;
-    const account: DocumentSnapshot = await after.account.get();
+    const account: DocumentSnapshot = (await after.account.get()) as any;
     const {accountId, webPropertyId, dataSourceId, profileId} = after.ga;
-    let accountName = null, webPropertyName = null, internalWebPropertyId = null, dataSourceName = null,
+    let accountName = null,
+      webPropertyName = null,
+      internalWebPropertyId = null,
+      dataSourceName = null,
       profileName = null;
 
     const gaAccounts = await this.gaImporter.gaAccounts(account).catch(e => []);
@@ -86,8 +85,8 @@ export class OnWriteGAImport extends OnWriteDocument {
         webPropertyName,
         internalWebPropertyId,
         dataSourceName,
-        profileName
-      }
+        profileName,
+      },
     });
   }
 }

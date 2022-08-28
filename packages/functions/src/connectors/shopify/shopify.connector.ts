@@ -20,6 +20,7 @@ import * as admin from 'firebase-admin';
 import {Parser as JSONParser} from 'json2csv';
 import {dayTime} from '../../../../shared/utils/date/date';
 import moment = require('moment-timezone');
+import {escape} from 'mysql2';
 
 const md5 = require('js-md5');
 
@@ -624,8 +625,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         const shopifyBucket = admin.storage().bucket('shopify-customer-data');
         const file = shopifyBucket.file(`${basePath}/${t.table}.csv`);
 
-        // TODO use ? instead of parameters and then use values (node.js escape parameters)
-        const data = await sql.query(`SELECT * From ${t.table} WHERE shop_id=${shopId} and order_id IN (${ordersToFetch.join(',')})`);
+        const data = await sql.query(`SELECT * From ${t.table} WHERE shop_id=${shopId} and order_id IN (${ordersToFetch.map(escape).join(',')})`);
 
         if (data.length) {
           const json2csvParser = new JSONParser({fields: Object.keys(data[0])});
@@ -638,6 +638,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         }
       }));
 
+      console.log('Send email to', shopEmail, Boolean(downloadLinks.length));
       const customerEmail: string = req.body.customer.email;
       if (downloadLinks.length) {
         await emailsService.sendFreeFormEmail(

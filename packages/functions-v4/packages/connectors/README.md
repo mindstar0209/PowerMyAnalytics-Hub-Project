@@ -2,7 +2,7 @@
 
 ## Provider Setup
 
-For a provider `$PROVIDER`, create a package named `@pma-functions/connectors-provider` in the `$PROVIDER` directory.
+For a provider `$PROVIDER`, create a package named `@pma-functions/connectors-$PROVIDER` in the `$PROVIDER` directory.
 
 Then, create a file `$PROVIDER/provider/$PROVIDER.provider.ts` which includes metadata and authentication.
 

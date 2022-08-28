@@ -10,6 +10,7 @@
     "test:others": "ts-mocha -p tsconfig.json 'src/**/*.spec.ts' --exclude 'src/connectors/connectors.spec.ts' --exit",
     "test:circular": "madge --circular lib",
     "playground": "node --max-old-space-size=3000 lib/functions/src/playground.js",
+    "v3-to-v4": "node --max-old-space-size=3000 lib/functions/src/v3-to-v4-connectors.js",
     "ga-migration": "node --max-old-space-size=500 lib/functions/src/ga-migration.js",
     "prune-db": "node --max-old-space-size=500 lib/functions/src/prune-db.js",
     "clean-db": "node --max-old-space-size=2048 lib/functions/src/tools/clean_db.js",

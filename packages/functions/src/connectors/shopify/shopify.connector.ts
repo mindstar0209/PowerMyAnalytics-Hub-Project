@@ -42,6 +42,7 @@ const ShopifyAccountMiddleware: RequestHandler = async (req, res, next) => {
 
   if (!accountSnapshot.exists) {
     res.status(200).send('Account doesn\'t exists');
+    return;
   }
 
   req.accountSnapshot = accountSnapshot;
@@ -623,6 +624,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         const shopifyBucket = admin.storage().bucket('shopify-customer-data');
         const file = shopifyBucket.file(`${basePath}/${t.table}.csv`);
 
+        // TODO use ? instead of parameters and then use values (node.js escape parameters)
         const data = await sql.query(`SELECT * From ${t.table} WHERE shop_id=${shopId} and order_id IN (${ordersToFetch.join(',')})`);
 
         if (data.length) {
@@ -669,11 +671,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       // TODO also handle hidden PII fields, issue #3028 (v4)
       const SchemaReq = await fetch('https://us-central1-power-my-analytics.cloudfunctions.net/connectors-shopify-schema');
       const schema: SchemaItem[] = await SchemaReq.json();
-      const PIIFields = schema.filter(f => f.isPII && f.tables.includes('orders_dimensions')).map(f => f.name);
+      const PIIFields = schema.filter(f => f.isPII && f.tables.includes('orders_dimensions') && !f.formula).map(f => f.name);
 
-      const PIIDictionary: Dictionary = {};
-      PIIFields.forEach(f => PIIDictionary[f] = null);
-      await sql.update('shopify_orders_dimensions', PIIDictionary, {[this.mainKey]: shopId, order_id: ordersToRedact});
+      if (PIIFields.length) {
+        const PIIDictionary: Dictionary = {};
+        PIIFields.forEach(f => PIIDictionary[f] = null);
+        await sql.update('shopify_orders_dimensions', PIIDictionary, {[this.mainKey]: shopId, order_id: ordersToRedact});
+      }
     }
 
     res.status(200).send('');

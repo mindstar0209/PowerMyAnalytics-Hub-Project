@@ -13,6 +13,11 @@
           <div class="sub-account-line-horizontal"></div>
           <div class="sub-account-line-space"></div>
 
+          <!-- Affect sub-accounts in bulk -->
+          <mat-checkbox *ngIf="isAccountSelectionAllowed" class="sub-account-select"
+            [matTooltip]="t('actions.selectAccounts')" [matTooltipClass]="'explanation-tooltip'"
+            (change)="selectUsageItem($event.checked, usage.accountId, usage.connector, usage.usageKey, usage.usageName)"></mat-checkbox>
+
           <!-- Connector logo (only shown when there are multiple connectors) -->
           <div *ngIf="isMultipleConnectors" class="connector-logo-container">
             <app-picture *ngIf="connectors$ | async as connectors" class="connector-logo"
@@ -24,10 +29,10 @@
                          [encapsulate]="'height'"></app-picture>
           </div>
 
-          <div *ngIf="usage.usageName" class="sub-account-name"
-               [class.sub-account-name-no-logo]="!isMultipleConnectors">{{ usage.usageName }}</div>
-          <div *ngIf="!usage.usageName" class="sub-account-name"
-               [class.sub-account-name-no-logo]="!isMultipleConnectors">Main account
+          <div class="sub-account-name" [class.sub-account-name-no-logo]="!isMultipleConnectors"
+                (click)="toggleAccountDetail.emit([usage.connector, usage.accountId, usage.usageKey])">
+            <ng-container *ngIf="usage.usageName">{{ usage.usageName }}</ng-container>
+            <ng-container *ngIf="!usage.usageName">Main account</ng-container>
           </div>
         </div>
       </td>
@@ -58,11 +63,6 @@
     <ng-container matColumnDef="actions">
       <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
       <td *matCellDef="let usage" mat-cell>
-        <!-- Affect sub-accounts in bulk -->
-        <mat-checkbox class="sub-account-select"
-                      [matTooltip]="t('actions.selectAccounts')" [matTooltipClass]="'explanation-tooltip'"
-                      (change)="selectUsageItem($event.checked, usage.accountId, usage.connector, usage.usageKey, usage.usageName)"></mat-checkbox>
-
         <!-- Show account details -->
         <button mat-icon-button
                 [matTooltip]="t('actions.details')" [matTooltipClass]="'explanation-tooltip'"

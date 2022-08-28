@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
-import {dayTime, monthTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {wait} from '../../../../shared/utils/wait/wait';
@@ -268,13 +268,12 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
       const transactions: any[] = await subscriptionService.getCustomerTransactions(organization.billing.customerId, 'INVOICE');
       if (transactions.length > 0 && transactions[0].status === 'overdue') {
         const invoiceDate = new Date(transactions[0].date);
-        let isUpdate = true;
+        const isUpdate = true;
 
-        // For subscriptions that pay offline via wire trasfer, the property 'billing.paymentMethodIsOffline' is manually set to true
-        // Update these subscriptions only if it has been more than 30 days since the invoice date
-        if (organization.billing.paymentMethodIsOffline && (now.getTime() - invoiceDate.getTime()) > monthTime) {  
-          isUpdate = false;
-        }
+        // Special handling for subscriptions that pay offline via wire trasfer (identified by property 'billing.paymentMethodIsOffline' manually set to true)
+        // if (organization.billing.paymentMethodIsOffline && (now.getTime() - invoiceDate.getTime()) > monthTime) {  
+        //   isUpdate = false;
+        // }
         
         if (isUpdate) {
           // Cancel or pause the subscription

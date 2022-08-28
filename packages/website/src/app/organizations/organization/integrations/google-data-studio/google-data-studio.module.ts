@@ -11,6 +11,7 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {RouterModule} from '@angular/router';
 import {TranslocoModule} from '@ngneat/transloco';
 import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatCheckboxModule} from '@angular/material/checkbox';
 
 @NgModule({
   declarations: [GoogleDataStudioComponent],
@@ -29,7 +30,8 @@ import {MatTooltipModule} from '@angular/material/tooltip';
       component: GoogleDataStudioComponent
     }]),
     TranslocoModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatCheckboxModule
   ]
 })
 export class GoogleDataStudioModule {

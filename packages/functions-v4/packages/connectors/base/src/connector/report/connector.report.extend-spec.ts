@@ -1,8 +1,16 @@
 import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './connector.report';
 import {DataResponse} from '../../data-response/data-response';
 import {Connector} from '../connector';
+import {ProviderAccountDocument} from '../../account.document';
 
-export function testConnectorReport(connector: Connector, report: ConnectorReport, setup: CallableFunction) {
+const moment = require('moment-timezone');
+
+export function testConnectorReport(
+  connector: Connector,
+  report: ConnectorReport,
+  setup: CallableFunction,
+  dateField?: string
+) {
   describe('Extended connector report spec', () => {
     let res: DataResponse;
     beforeAll(async () => {
@@ -59,6 +67,18 @@ export function testConnectorReport(connector: Connector, report: ConnectorRepor
       it('should include groupKeys', async () => {
         expect(res.data.every((datum: any) => report.groupKeys.every(key => datum[key]))).toBeTruthy();
       });
+    }
+
+    if (dateField) {
+      for (const timezone of ['Asia/Jerusalem', 'America/New_York', 'Europe/London']) {
+        it(`should apply timezone settings (${timezone})`, async () => {
+          const noTimezone = res.data[0][dateField];
+
+          const newRes = await report.report({timezone} as ProviderAccountDocument, {} as any, {} as any);
+
+          expect(newRes.data[0][dateField]).toEqual(moment.tz(noTimezone, timezone).format().substr(0, 19));
+        });
+      }
     }
   });
 }

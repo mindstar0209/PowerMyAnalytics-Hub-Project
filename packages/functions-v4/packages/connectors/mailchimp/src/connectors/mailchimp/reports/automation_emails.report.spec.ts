@@ -8,8 +8,6 @@ import {MailchimpConnector} from '../mailchimp.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {MailchimpAutomationEmailsReport, MailchimpAutomationEmailsReportConfig} from './automation_emails.report';
 
-const moment = require('moment-timezone');
-
 describe('Mailchimp Automation emails report', () => {
   let report: MailchimpAutomationEmailsReport;
   let account: MailchimpAccount;
@@ -185,7 +183,8 @@ describe('Mailchimp Automation emails report', () => {
   testConnectorReport(
     new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MailchimpAutomationEmailsReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    'send_time'
   );
 
   it('should get an empty report', async () => {
@@ -235,27 +234,5 @@ describe('Mailchimp Automation emails report', () => {
     const res = req.data;
 
     expect(res[0].send_time).toBeNull();
-  });
-
-  it('should apply timezone settings #1 (Asia/Jerusalem)', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    account.timezone = 'Asia/Jerusalem';
-
-    const req = await report.report(account, dateRange, config);
-    const res = req.data;
-
-    expect(res[0].send_time).toEqual(moment.tz(data[0].send_time, account.timezone).format().substr(0, 19));
-  });
-
-  it('should apply timezone settings #2 (America/New_York)', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    account.timezone = 'America/New_York';
-
-    const req = await report.report(account, dateRange, config);
-    const res = req.data;
-
-    expect(res[0].send_time).toEqual(moment.tz(data[0].send_time, account.timezone).format().substr(0, 19));
   });
 });

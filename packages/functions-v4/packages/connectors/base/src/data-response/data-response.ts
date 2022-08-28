@@ -26,7 +26,7 @@ export class DataResponse<T = any> {
     }
   }
 
-  tz(timezone: string, data?: any): DataResponse {
+  tz(timezone?: string, data?: any): DataResponse {
     if (timezone) {
       if (!data) {
         data = this.data;

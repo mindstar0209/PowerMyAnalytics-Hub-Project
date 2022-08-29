@@ -1,5 +1,24 @@
 @import "variables";
 
+.lookup-cache {
+  margin-right: 32px;
+}
+
+.lookup-results {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 32px;
+}
+
+.column-header {
+  text-align: left;
+  height: 60px;
+}
+
+.lookup-row {
+  height: 70px;
+}
+
 .lookup-info {
   margin-right: 24px;
   font-size: 16px;
@@ -13,17 +32,10 @@
   width: 200px;
 }
 
-.lookup-results {
-  font-size: 18px;
-  font-weight: 500;
-  margin-bottom: 32px;
+.lookup-actions {
+  width: 250px;
 }
 
-.lookup-result {
-  margin-bottom: 16px;
-}
-
-.column-header {
-  text-align: left;
-  height: 60px;
+::ng-deep .input-smaller .mat-form-field-appearance-outline .mat-form-field-wrapper {
+  padding-bottom: 0px
 }

@@ -157,6 +157,18 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Add a member from to an organization
+   * @param organizationId string
+   * @param uid string
+   * @param role string
+   */
+   async addMember(organizationId: string, uid: string, role: UserRole) {
+    return this.ref(organizationId).update({
+      [`users.${uid}`]: role
+    });
+  }
+
+  /**
    * Update organization connections
    */
   async removeConnection(organizationId: string, connectionId: string, type: string, name: string) {
@@ -351,8 +363,10 @@ export class OrganizationsService extends BaseService {
   /**
    * Get organization list for lookup
    */
-  getListLookup(group: string): Promise<OrganizationLookup[]> {
-    return this.http.get<OrganizationLookup[]>(`${this.endpoint}/lookup/${group}`).pipe(first()).toPromise();
+  getListLookup(group: string, isCached: boolean): Promise<OrganizationLookup[]> {
+    const nocache = isCached ? '' : '?nocache=1';
+    const url = `${this.endpoint}/lookup/${group}` + nocache;
+    return this.http.get<OrganizationLookup[]>(url).pipe(first()).toPromise();
   }
 
   /**
@@ -435,7 +449,7 @@ export class OrganizationsService extends BaseService {
   /**
    * Get organization usage on given date from logs
    */
-   getHistoricUsage(organizationId: string, date: Date): Promise<any[]> {
+  getHistoricUsage(organizationId: string, date: Date): Promise<any[]> {
     const dateString = toShortISO(date);
     return this.http.get<any>(`${this.endpoint}/${organizationId}/historic-usage/${dateString}`).pipe(first()).toPromise();
   }

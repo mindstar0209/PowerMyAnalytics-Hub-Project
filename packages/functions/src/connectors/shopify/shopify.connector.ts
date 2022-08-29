@@ -21,6 +21,7 @@ import {Parser as JSONParser} from 'json2csv';
 import {dayTime} from '../../../../shared/utils/date/date';
 import moment = require('moment-timezone');
 import {escape} from 'mysql2';
+import {functionsURL} from '../../firebase';
 
 const md5 = require('js-md5');
 
@@ -42,6 +43,7 @@ const ShopifyAccountMiddleware: RequestHandler = async (req, res, next) => {
   const accountSnapshot = await accountsService.accountRef(accountId).get();
 
   if (!accountSnapshot.exists) {
+    // Shopify expect status 200 if account not found
     res.status(200).send('Account doesn\'t exists');
     return;
   }
@@ -60,7 +62,7 @@ const ShopifyWebhookVerificationMiddleware: RequestHandler = async (req, res, ne
   console.log('body', body);
 
   const provider = new ShopifyOAuthProvider();
-  const hash = crypto.createHmac('sha256', provider.config.api_secret_key)
+  const hash = crypto.createHmac('sha256', provider.config.apiSecretKey)
     .update(body)
     .digest('base64');
 
@@ -607,8 +609,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   async customerDataRequest(req: express.Request, res: express.Response) {
     const shopId = req.body.shop_id;
 
-    const account = await new ShopifyOAuthProvider().getAccount(req.accountSnapshot);
-    const shopEmail = account.email as string;
+    const shopEmail = req.accountSnapshot.get('email');
 
     const downloadLinks: { title: string, link: string }[] = [];
 
@@ -670,7 +671,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const ordersToRedact: number[] = req.body.orders_to_redact;
     if (ordersToRedact.length) {
       // TODO also handle hidden PII fields, issue #3028 (v4)
-      const SchemaReq = await fetch('https://us-central1-power-my-analytics.cloudfunctions.net/connectors-shopify-schema');
+      const SchemaReq = await fetch(`${functionsURL}connectors-shopify-schema`);
       const schema: SchemaItem[] = await SchemaReq.json();
       const PIIFields = schema.filter(f => f.isPII && f.tables.includes('orders_dimensions') && !f.formula).map(f => f.name);
 

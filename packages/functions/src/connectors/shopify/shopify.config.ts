@@ -3,7 +3,7 @@ import {ShopifyType} from './shopify.connector';
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
 export interface ShopifyAuthenticationConfig extends GrantAuthenticationConfig {
-  api_secret_key: string;
+  apiSecretKey: string;
 }
 
 export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
@@ -13,7 +13,7 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   tokenPath: 'access_token',
   authorizationPath: 'authorize',
   authScope: 'read_orders,read_all_orders,read_products,read_customers,read_inventory',
-  api_secret_key: '212b316cd7b289a91de880bf457ce851'
+  apiSecretKey: '212b316cd7b289a91de880bf457ce851'
 };
 
 export const innerQuery: TypedDictionary<ShopifyType> = {

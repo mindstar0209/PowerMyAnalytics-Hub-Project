@@ -125,6 +125,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   };
 
   dataStudioConfig = {
+    sourceNames: ['AMAZON'],
     appsScriptId: '1wa87ViTLkCgrJ-GPkvRCAYdCYqb-sB5NP9C5AulzyGhMgMJ-DKhEzoFA',
     deploymentId: 'AKfycbxR5HcCy7_IVCg3_lK2CczPRIeg0OFLcUBorchFdfd8ut-sTHRPjYUX',
     templateId: '0036e6c6-fbc5-4bad-8719-400ee59bce5c'

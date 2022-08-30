@@ -29,6 +29,7 @@ export class PinterestLifetimeConnector extends DataConnector<PinterestAccount, 
   tablesPriority = ['users', 'boards', 'pins'];
 
   dataStudioConfig = {
+    sourceNames: ['PINTEREST_ANALYTICS'],
     appsScriptId: '1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS',
     deploymentId: 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k',
     templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf'

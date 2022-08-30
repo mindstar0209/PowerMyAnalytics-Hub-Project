@@ -23,16 +23,8 @@ export class BigCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       displayName: 'Obtain your API Path and Access Token',
       options: [
         {
-          label: 'In your site Go To Advanced Settings -> API Accounts -> Create API Account -> Create V2/V3 API Token',
-          value: 'https://developer.bigcommerce.com/api-docs/getting-started/authentication/rest-api-authentication'
-        },
-        {
-          label: 'For your API Path - copy the API Path',
-          value: ''
-        },
-        {
-          label: 'Generate Access Token Manually - Please set the access to the Information & Settings, Customers, Products, and Orders resources to read-only -> Click Save -> Copy the Access Token',
-          value: ''
+          label: 'Follow the instructions in this article to connect.',
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-bigcommerce'
         }
       ]
     },

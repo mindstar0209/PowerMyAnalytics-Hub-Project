@@ -145,6 +145,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   };
 
   dataStudioConfig = {
+    sourceNames: ['SNAP_ADS'],
     appsScriptId: '1ot7Vz9_u-udvcEKbmUMdhpxS-5jHqiZlaT9RTf_B9ZoKaLxLwwWTUAMJ',
     deploymentId: 'AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA',
     templateId: 'f7a06eb0-b2b2-45a0-9783-bc8bba97dee1'

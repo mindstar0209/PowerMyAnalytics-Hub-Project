@@ -86,6 +86,10 @@
                 <mat-icon class="button-icon">person_add</mat-icon>
                 {{ t('addSelfToOrganization') }}
               </button>
+              <button mat-flat-button *ngIf="canRemoveSelfFromOrganization(result.id)" class="button-warn button-large" (click)="removeSelfFromOrganization(result.id)">
+                <mat-icon class="button-icon">person_remove</mat-icon>
+                {{ t('removeSelfToOrganization') }}
+              </button>
             </div>
           </td>
         </tr>

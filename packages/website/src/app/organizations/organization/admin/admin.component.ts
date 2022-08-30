@@ -4,7 +4,7 @@ import {Observable} from 'rxjs';
 import {filter, takeUntil, tap, distinctUntilChanged} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel, UserRole} from '@pma/shared/types/user';
-import {AddOrganizationMember, FetchOrganizationsLookup, SelectOrganization} from '@core/store/organizations/organizations.actions';
+import {AddOrganizationMember, RemoveOrganizationMember, FetchOrganizationsLookup, SelectOrganization} from '@core/store/organizations/organizations.actions';
 import {OrganizationLookup} from '@pma/shared/types/organization';
 import {Router} from '@angular/router';
 import {OrganizationsState, OrganizationsStateModel} from '@core/store/organizations/organizations.state';
@@ -112,11 +112,22 @@ export class AdminComponent extends BaseComponent implements OnInit {
     return false;
   }
 
+  canRemoveSelfFromOrganization(organizationId: string) {
+    if (this.userOrganizations.indexOf(organizationId) !== -1) {
+      return true;
+    }
+    return false;
+  }
+
   addSelfToOrganization(organizationId: string) {
     this.store.dispatch(new AddOrganizationMember(this.user.uid, organizationId, UserRole.Editor));
     setTimeout(() => {
       this.store.dispatch(new SelectOrganization(organizationId));
       this.router.navigate(['organizations', organizationId]);
     }, 500);
+  }
+
+  removeSelfFromOrganization(organizationId: string) {
+    this.store.dispatch(new RemoveOrganizationMember(this.user.uid, organizationId));
   }
 }

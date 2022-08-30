@@ -33,6 +33,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   abstract readonly config: ConnectorConfig<T>;
   schema!: ConnectorSchema;
   customSchema: Schema = [];
+  schemaClass: any = ConnectorSchema; // TODO this any is a temporary hack!
 
   readonly reports: ConnectorReport<T>[] = []; // The order of the reports sets their priority
 
@@ -65,7 +66,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
 
     if (!this.schema) {
-      this.schema = new ConnectorSchema(this.type, this.database, this.customSchema);
+      this.schema = new this.schemaClass(this.type, this.database, this.customSchema);
     }
   }
 
@@ -163,7 +164,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return joins;
   }
 
-  async getSchema(config: Dictionary, hideFields = true, lang?: string): Promise<SchemaItem[]> {
+  async getSchema(config: Dictionary, hideFields = true, lang?: string, account?: T): Promise<SchemaItem[]> {
     const dbColumns = await this.schema.columns();
     let schemaItems = this.schema.columnsSchemaItems(dbColumns);
 
@@ -176,8 +177,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     // TODO cache up to here
     // TODO add custom schema?
 
-    this.schema.applyCurrency(schemaItems, config);
+    schemaItems = await this.schema.customize(schemaItems as Schema, account);
 
+    this.schema.applyCurrency(schemaItems, config, account);
     this.schema.applyJoins(schemaItems, this.joinPaths());
 
     return schemaItems as SchemaItem[];
@@ -187,7 +189,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const lang = req && req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : undefined;
     const isAdmin = req && res.locals.userSnapshot ? Boolean(res.locals.userSnapshot.get('isAdmin')) : false;
     const config = this.optionalReqConfig(req);
-    const schema = await this.getSchema(config, !isAdmin, lang);
+    const account = res.locals.accountSnapshot ? res.locals.accountSnapshot.data() : undefined;
+    const schema = await this.getSchema(config, !isAdmin, lang, account);
     res.json(schema);
   }
 

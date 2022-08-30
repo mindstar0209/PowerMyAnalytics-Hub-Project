@@ -5,6 +5,7 @@ import {isEqual} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase, Reference} from '@firebase/database-types';
+import {ProviderAccountDocument} from '../../account.document';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
@@ -353,6 +354,10 @@ export class ConnectorSchema {
     return [items, newMetadata];
   }
 
+  async customize(schema: Schema, account?: ProviderAccountDocument): Promise<Schema> {
+    return schema;
+  }
+
   async internationalize(
     items: InitialPartialColumn[],
     lang?: string,
@@ -374,16 +379,20 @@ export class ConnectorSchema {
     return newItems;
   }
 
-  applyCurrency(items: InitialPartialColumn[], config: Dictionary<string>) {
-    if (!config || !config.currency) {
+  getCurrency(config?: Dictionary<string>, account?: ProviderAccountDocument): string | null {
+    return config?.currency ?? null;
+  }
+
+  applyCurrency(items: InitialPartialColumn[], config: Dictionary<string>, account?: ProviderAccountDocument) {
+    const currency = this.getCurrency(config, account);
+    if (!currency) {
       return;
     }
 
     items
       .filter(({semantics}) => semantics && semantics.semanticGroup === 'CURRENCY')
       .forEach(
-        ({semantics}) =>
-          (semantics.semanticType = `CURRENCY_${config.currency}` as SchemaItem['semantics']['semanticType'])
+        ({semantics}) => (semantics.semanticType = `CURRENCY_${currency}` as SchemaItem['semantics']['semanticType'])
       );
   }
 

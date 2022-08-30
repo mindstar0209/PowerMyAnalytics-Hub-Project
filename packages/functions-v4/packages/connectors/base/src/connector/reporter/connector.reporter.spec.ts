@@ -12,7 +12,7 @@ import {ConnectorConfig} from '../config/connector.config';
 import {ProviderAccountDocument} from '../../account.document';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {ConnectorSchema} from '../schema/connector.schema';
-import {Dictionary} from '@pma/shared/lib/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 function reportMaker(type: string, joins: any = {}) {
   class MockReport extends ConnectorReport {

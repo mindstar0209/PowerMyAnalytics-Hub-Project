@@ -7,7 +7,7 @@ export class MailchimpAuth extends UserGrantAuth<MailchimpAccount> {
   /***
    * Authentication App: https://us9.admin.mailchimp.com/account/oauth2/client?id=172196012118
    * Admin Users: AmitMY (amitmoryossef@gmail.com)
-   * Can emulate redirect: No, app can only setup 1 redirect
+   * Can emulate redirect: No, app can only set up 1 redirect
    */
 
   constructor() {

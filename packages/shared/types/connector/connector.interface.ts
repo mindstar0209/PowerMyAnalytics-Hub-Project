@@ -16,7 +16,7 @@ export interface Connector {
   };
 }
 
-export type ConfigItemOptions = {label: string; value: string}[];
+export type ConfigItemOptions = {label: string; value: string | number}[];
 
 export interface ActionableConfigItem {
   type: 'TEXTINPUT' | 'TEXTAREA' | 'SELECT_SINGLE' | 'SELECT_MULTIPLE' | 'CHECKBOX' | 'INFO';

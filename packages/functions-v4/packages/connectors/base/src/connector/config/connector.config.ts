@@ -82,6 +82,6 @@ export abstract class ConnectorConfig<T extends ProviderAccountDocument = Provid
       return null; // Must be null for connectors with no sub-accounts
     }
 
-    return 'UNKNOWN';
+    return 'UNKNOWN' as string;
   }
 }

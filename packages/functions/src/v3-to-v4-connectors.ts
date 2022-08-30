@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import {ConnectorsList} from './connectors';
 import * as child_process from 'child_process';
 import {DataConnector} from './connectors/base/base.connector';
+import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 
 class ConnectorGenerator {
   providerType = this.connector.provider.type;
@@ -18,6 +19,10 @@ class ConnectorGenerator {
   connectorPath = `${this.providerPath}connectors/${this.connector.type}/`;
 
   constructor(private connector: DataConnector, private connectorName: string, private providerName: string) {}
+
+  private functionBody(funcString: string) {
+    return funcString.split('\n').slice(1, -1).join('\n');
+  }
 
   private createConnectorDirectory() {
     fs.mkdirSync(this.connectorPath, {recursive: true});
@@ -65,11 +70,82 @@ class ConnectorGenerator {
         `
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
+/* TODO Add account fields
 export interface ${this.providerName}Account extends ProviderAccountDocument {
-};`
+}
+*/
+export type ${this.providerName}Account = ProviderAccountDocument;`
       );
-      console.warn('TODO: Add account fields', accountFile);
     }
+  }
+
+  generateAuthFile() {
+    fs.mkdirSync(`${this.providerPath}auth`, {recursive: true});
+    const authFile = `${this.providerPath}auth/${this.providerType}.auth.ts`;
+    if (fs.existsSync(authFile)) {
+      return;
+    }
+
+    const authClasses: any = {
+      [OAUTH_TYPES.USER_GRANT]: ['user-grant', 'UserGrant'],
+      [OAUTH_TYPES.CLIENT_CREDENTIALS]: ['client-credentials', 'ClientCredentials'],
+    };
+    if (!(this.connector.provider.oAuthType in authClasses)) {
+      throw new Error('Unknown auth type ' + this.connector.provider.oAuthType);
+    }
+    const [authClassFile, authClass] = authClasses[this.connector.provider.oAuthType]!;
+
+    fs.writeFileSync(
+      authFile,
+      `
+import {${authClass}Auth} from '@pma-functions/connectors-base/src/auth/${authClassFile}.auth';
+import {Token} from '@pma-functions/connectors-base/src/account.document';
+import {${this.providerName}Account} from '../${this.providerType}.account';
+
+export class ${this.providerName}Auth extends ${authClass}Auth<${this.providerName}Account> {
+  /***
+   * Authentication App: TODO url for app management
+   * Admin Users: TODO admin user name and login email address
+   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   */
+
+  constructor() {
+    super('${this.providerType}', ${JSON.stringify(this.connector.provider.config)});
+  }
+
+  async account(token: Token) {
+  // TODO fix account method if needed
+  ${this.functionBody(this.connector.provider.account.toString())}
+  }
+}`
+    );
+
+    const authSpecFile = `${this.providerPath}auth/${this.providerType}.auth.spec.ts`;
+    fs.writeFileSync(
+      authSpecFile,
+      `
+import {${this.providerName}Auth} from './${this.providerType}.auth';
+
+describe('${this.providerName}Auth', () => {
+  let auth: ${this.providerName}Auth;
+
+  beforeEach(() => {
+    auth = new ${this.providerName}Auth();
+  });
+
+  it('should create', () => {
+    expect(auth).toBeTruthy();
+  });
+
+  it('should get the correct account object', async () => {
+    const account = await auth.account({});
+
+    // TODO spy on the api and check the correct values are returned
+    expect(account).toEqual({
+    });
+  });
+});`
+    );
   }
 
   generateProviderFile() {
@@ -96,7 +172,7 @@ export class ${this.providerName}Provider extends Provider<${this.providerName}A
 
     // Provider tests
     fs.writeFileSync(
-      `${this.providerPath}provider/${this.providerName}.provider.spec.ts`,
+      `${this.providerPath}provider/${this.providerType}.provider.spec.ts`,
       `
 import {${this.providerName}Provider} from './${this.providerType}.provider';
 
@@ -112,6 +188,10 @@ describe('${this.providerName} Provider', () => {
   });
 });`
     );
+  }
+
+  generateConnectorConstants() {
+    fs.writeFileSync(`${this.providerPath}connectors/${this.connectorType}/constants.ts`, '');
   }
 
   generateConnectorConfig() {
@@ -141,10 +221,7 @@ export class ${this.connectorName}ConnectorConfig extends ConnectorConfig {
 
   async config(account: ${this.providerName}Account) {
     // TODO: Add config
-    /*
-    ${this.connector.accountConfig.toString()}
-    */
-    return super.config(account);
+    ${this.functionBody(this.connector.accountConfig.toString())}
   }
 
   ${
@@ -156,15 +233,89 @@ export class ${this.connectorName}ConnectorConfig extends ConnectorConfig {
     );
   }
 
-  generateConnectorSchema() {
-    const schemaDir = `${this.providerPath}connectors/${this.connectorType}/schema`;
-    fs.mkdirSync(schemaDir, {recursive: true});
+  copyCustomSchema(schemaDir: string) {
     let schema = '{}';
     const currentSchemaFile = `src/utils/schema-maker/schema/${this.connectorType}.json`;
     if (fs.existsSync(currentSchemaFile)) {
       schema = String(fs.readFileSync(currentSchemaFile));
     }
     fs.writeFileSync(`${schemaDir}/schema.json`, schema);
+  }
+
+  generateConnectorSchema() {
+    const schemaDir = `${this.providerPath}connectors/${this.connectorType}/schema`;
+    fs.mkdirSync(schemaDir, {recursive: true});
+    this.copyCustomSchema(schemaDir);
+
+    const currentSchema = this.connector.schema.toString();
+    if (currentSchema.includes('super.schema')) {
+      fs.writeFileSync(
+        `${schemaDir}/${this.connectorType}.schema.ts`,
+        `
+import {Schema} from '@pma/shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
+import {${this.providerName}Account} from '../../../${this.providerType}.account';
+
+export class ${this.connectorName}ConnectorSchema extends ConnectorSchema {
+  constructor(database: FirebaseDatabase, localCustomSchema: Schema) {
+    super('${this.connectorType}', database, localCustomSchema);
+  }
+  
+  getCurrency(config?: Dictionary<string>, account?: ${this.providerName}Account): string | null {
+    // TODO: Add account / subaccount currency
+    return config?.currency ?? account?.currency ?? null;
+  }
+  
+  async customize(schema: Schema, account?: ${this.providerName}Account) {
+    // TODO fix schema if needed
+    ${this.functionBody(currentSchema)}    
+  }
+}
+`
+      );
+
+      fs.writeFileSync(
+        `${schemaDir}/${this.connectorType}.schema.spec.ts`,
+        `
+import {Schema} from '@pma/shared/types/connector';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {${this.connectorName}ConnectorSchema} from './${this.connectorType}.schema';
+import {${this.providerName}Account} from '../../../${this.providerType}.account';
+
+describe('${this.connectorName}ConnectorSchema', () => {
+  const testEnvironment = setupFirebaseTestEnvironment();
+
+  let schema: ${this.connectorName}ConnectorSchema;
+  let account: ${this.providerName}Account;
+  beforeEach(() => {
+    schema = new ${this.connectorName}ConnectorSchema(testEnvironment.database, []);
+    account = {} as unknown as ${this.providerName}Account;
+  });
+  
+  it('should create', () => {
+    expect(schema).toBeTruthy();
+  });
+
+  it('should customize schema', async () => {
+    const items: Schema = []; // TODO: Add items
+    const result = await schema.customize(items, account);
+    expect(result).toEqual([]); // TODO: Add expected result
+  });
+    
+  it('should get account currency', () => {
+    expect(schema.getCurrency({}, account)).toEqual(''); // TODO add expected result
+  });
+
+  it('config should override account currency', () => {
+    const config = {currency: 'USD'};
+    expect(schema.getCurrency(config, account)).toEqual('USD');
+  });
+});
+`
+      );
+    }
   }
 
   generateConnectorReportSpec(type: string, className: string) {
@@ -257,6 +408,9 @@ describe('${className}', () => {
         reportParams.push('isOnlyLastDay = true;');
       }
     }
+    if (isDateInvariant) {
+      throw new Error('report type isDateInvariant not handled');
+    }
 
     if (type in this.connector.tablesJoin) {
       const joins = this.connector.tablesJoin[type]!;
@@ -278,15 +432,21 @@ export type ${className}Config = ReportDataConfig;
 export class ${className} extends ${reportClass}<${this.providerName}Account, ${className}Config> {
   type = '${type}';
 
-  ${reportParams.join('\n  ')}
+  ${reportParams.join('\n')}
 
   async report(account: ${this.providerName}Account, dateRange: DateRange, config: ${className}Config) {
    // TODO
+   /*
+   ${this.functionBody(this.connector.reportData.toString())}
+   */
    return new DataResponse([], []).tz(account.timezone);
   }
 
   queries(account: ${this.providerName}Account) {
     // TODO
+    /*
+    ${this.functionBody(this.connector.queries.toString())}
+    */
     return [];
   }
 }`
@@ -316,6 +476,7 @@ export class ${className} extends ${reportClass}<${this.providerName}Account, ${
       additionalMetadata += `, new MetadataColor('${this.connectorColor.base}', '${this.connectorColor.contrast}')`;
     }
 
+    const isCustomSchema = this.connector.schema.toString().includes('super.schema');
     const connectorFile = `${this.providerPath}connectors/${this.connectorType}/${this.connectorType}.connector.ts`;
     fs.writeFileSync(
       connectorFile,
@@ -327,6 +488,8 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {${this.providerName}Provider} from '../../provider/${this.providerType}.provider';
 import {${this.connectorName}ConnectorConfig} from './config/${this.connectorType}.config';
+${isCustomSchema ? `import {${this.connectorName}ConnectorSchema} from './schema/${this.connectorType}.schema';` : ''}
+
 import {${this.providerName}Account} from '../../${this.providerType}.account';
 ${Object.entries(reports)
   .map(([type, name]) => `import {${name}} from './reports/${type}.report';`)
@@ -341,6 +504,7 @@ export class ${this.connectorName}Connector extends Connector<${this.providerNam
   config = new ${this.connectorName}ConnectorConfig();
 
   customSchema = require('./schema/schema.json');
+  ${isCustomSchema ? `schemaClass = ${this.connectorName}ConnectorSchema;` : ''}
 
   reports = [
     ${Object.entries(reports)
@@ -394,14 +558,13 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('${this.connectorName} Connector', () => {
   const context: any = {
     connector: new ${this.connectorName}Connector(database(), firestore(), auth()),
-    accountId: '${this.providerType}-', // TODO
+    accountId: '${this.providerType}-', // TODO: Add testing account
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 
   testConnectorOnline(context);
 });`
     );
-    console.warn('TODO: Add testing account', connectorOnlineSpecFile);
   }
 
   generateConnectorFiles(reports: {[key: string]: string}) {
@@ -423,9 +586,11 @@ async function main(connectorType = 'criteo', connectorName = 'Criteo', provider
   generator.generatePackageBoilerplate();
   generator.generatePackageIndex();
   generator.generateProviderAccount();
+  generator.generateAuthFile();
   generator.generateProviderFile();
 
   // Connector related files
+  generator.generateConnectorConstants();
   generator.generateConnectorConfig();
   generator.generateConnectorSchema();
   const reports = generator.generateConnectorReports();

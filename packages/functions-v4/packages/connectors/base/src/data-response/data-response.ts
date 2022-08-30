@@ -58,7 +58,7 @@ export class DataResponse<T = any> {
     return this;
   }
 
-  map(callback: any) {
+  map(callback: (value: any, index: number) => any): DataResponse {
     this.data = (this.data as unknown as any[]).map(callback) as any;
     return this;
   }

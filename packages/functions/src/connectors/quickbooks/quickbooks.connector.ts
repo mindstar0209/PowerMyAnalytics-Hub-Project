@@ -42,7 +42,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
   };
 
   dataStudioConfig = {
-    // sourceNames: ['QUICKBOOKS_ONLINE'], TODO use this one or create new source
+    sourceNames: ['QUICKBOOKS_ONLINE'],
     appsScriptId: '1zLgMBHEoM3iHVwstRBjTAngxh05FRmyZ3yHTchu9R5DJPYTucaPCKgLz',
     deploymentId: 'AKfycbxx4bQ0Qjiv4QfowI42fB6dd22CqIUFyohq6GpZyF5lhafOklA9EYgUuKQdipqq_Dg',
     templateId: '5a14462a-1738-4891-9049-20e5fcf44abd'

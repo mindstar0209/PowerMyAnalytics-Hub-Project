@@ -5,7 +5,7 @@ import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '
 import {CancelPlan, ChangeOrganizationBillingCode, UpdateOrganizationBillingDetails, ModifyAddonQuantity, ChangePlanAndExtendTrial, CollectInvoices, FetchOrganizationBillingUrl} from '@store/organizations/organizations.actions';
 import {PauseTogglePlan, ReactivateSubscription, RemovePaymentMethod} from '@store/organizations/organizations.actions';
 import {ListOrganizationInvoices, ListCustomerTransactions, GetCustomerTransaction, GetOrganizationInvoice, ListSubscriptionActivities, ListSubscriptionZohoRequests} from '@store/organizations/organizations.actions';
-import {InviteOrganizationMember, ChangeOrganizationMemberRole, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
+import {InviteOrganizationMember, ChangeOrganizationMemberRole, RemoveOrganizationMember, AddOrganizationMember} from '@store/organizations/organizations.actions';
 import {SelectOrganization, StreamOrganizations, PatchStreamedOrganizations, StreamOrganizationDirect, RemoveOrganizationDirect, FetchOrganizationsLookup} from '@store/organizations/organizations.actions';
 import {RemoveSQLDatabase, RemoveUsage, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest} from '@store/organizations/organizations.actions';
 import {UpdateSQLDatabaseDetails, UpdateUsage, SetAccountTimezone, GetOverviewStats} from '@store/organizations/organizations.actions';
@@ -278,11 +278,11 @@ export class OrganizationsState implements NgxsOnInit {
    * Get organization lookup
    */
   @Action(FetchOrganizationsLookup)
-  async fetchOrganizationsLookup({getState, dispatch, patchState}: StateContext<OrganizationsStateModel>, {group}: FetchOrganizationsLookup) {
+  async fetchOrganizationsLookup({getState, dispatch, patchState}: StateContext<OrganizationsStateModel>, {group, isCached}: FetchOrganizationsLookup) {
     const lookup = getState().entityLookup;
 
     try {
-      const list = await this.service.getListLookup(group);
+      const list = await this.service.getListLookup(group, isCached);
       patchState({entityLookup: list});
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
@@ -396,6 +396,18 @@ export class OrganizationsState implements NgxsOnInit {
   async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, organizationId}: RemoveOrganizationMember) {
     try {
       return of(await this.service.removeMember(organizationId, uid));
+    } catch (e) {
+      return dispatch(new DisplayError(e));
+    }
+  }
+
+  /**
+   * Add member to organization
+   */
+  @Action(AddOrganizationMember)
+  async addMember({dispatch}: StateContext<OrganizationsStateModel>, {uid, organizationId, role}: AddOrganizationMember) {
+    try {
+      return of(await this.service.addMember(organizationId, uid, role));
     } catch (e) {
       return dispatch(new DisplayError(e));
     }

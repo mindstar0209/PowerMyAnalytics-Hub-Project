@@ -47,6 +47,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
   tablesPriority = ['analytics', 'analytics_pins'];
 
   dataStudioConfig = {
+    sourceNames: ['PINTEREST_ANALYTICS'],
     appsScriptId: '1y2FZkpO5kV_BDxLdtsyYeqipveNTDmpsU1luBJt0m8jHCK7HWweno313',
     deploymentId: 'AKfycbw9BnbjTAJ1JvxXLfJxirBV5MovjRde6lhxXX4EpQi65edKUr5p-vPO9cj2wUVmGAHK',
     templateId: '09912a25-8547-4d28-9b7d-a42e3bd19c27'

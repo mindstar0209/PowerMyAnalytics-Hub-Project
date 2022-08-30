@@ -66,6 +66,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   };
 
   dataStudioConfig = {
+    sourceNames: ['VERIZON_MEDIA_NATIVE'],
     appsScriptId: '1mb6p3lggFQJObrhEYlomdvH57_G-azdRgoA3asDhd6yVZ_juDKqtF3xw',
     deploymentId: 'AKfycbw_vzbI97mAIeV8IRFgndJu1nZzl3eka9fAKXM76IITX9sm5ma8VJs',
     templateId: '0547a801-0a06-433d-aaff-c55f15150413'

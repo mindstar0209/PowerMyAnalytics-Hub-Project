@@ -77,6 +77,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   };
 
   dataStudioConfig = {
+    sourceNames: ['GOOGLE_MY_BUSINESS'],
     appsScriptId: '1Piin8Q1P-nS5hzIf3hlt_BxkaS15WGerM73H8tK_LZmeOd8pYqeuYZ-g',
     deploymentId: 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM',
     templateId: 'c7a937f4-bc0c-4d1a-b716-6c1eae6ce19d'

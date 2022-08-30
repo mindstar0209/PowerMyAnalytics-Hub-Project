@@ -72,6 +72,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
 
   dataStudioConfig = {
+    sourceNames: ['FACEBOOK_INSIGHTS'],
     appsScriptId: '1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF',
     deploymentId: 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E',
     templateId: '1WnkDZfjqaIH4u2EdGVCAmOVPFakyBcs2'

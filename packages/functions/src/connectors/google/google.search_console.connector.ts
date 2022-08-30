@@ -43,6 +43,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   dontFetch = new Set<GoogleSearchConsoleType>(GoogleSearchConsoleInsightsTypes);
 
   dataStudioConfig = {
+    sourceNames: ['GOOGLE_SEARCH_CONSOLE'],
     appsScriptId: '1-rl6LwV1kUP__eL_h2-nVu7afshy6Aj23IFzkrBFOLGY1XxoUQNMudav',
     deploymentId: 'AKfycbybLUkmAQ2VmP1CsiDQjJ_QM7qo0hyJbdD2iICqS--V3w-u_cmPV5pmOizoStWGek8',
     templateId: '27ce8dd3-4720-458d-b4a4-b72d27359d4a'

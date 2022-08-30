@@ -73,7 +73,7 @@ export interface ReportDataConfig {
 }
 
 export interface DataStudioConfig {
-  sourceNames?: string[];
+  sourceNames?: string[]; // source must be the id a source from this list https://github.com/googledatastudio/ds-data-registry/tree/master/sources
   appsScriptId?: string;
   deploymentId: string;
   templateId?: string;

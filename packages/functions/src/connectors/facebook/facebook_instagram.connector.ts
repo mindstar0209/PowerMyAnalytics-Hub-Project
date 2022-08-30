@@ -60,6 +60,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   };
 
   dataStudioConfig = {
+    sourceNames: ['INSTAGRAM'],
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
     deploymentId: 'AKfycby-ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
     templateId: 'b4e42d8e-83d4-40c1-b3d4-5c742e35c2a9'

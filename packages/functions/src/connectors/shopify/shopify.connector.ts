@@ -2,20 +2,28 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse, DateSplitComplexResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {
-  ServerError,
-  TryAgainSoonError,
-  TryAgainSoonResetAuxiliaryError,
-  UnrecoverableError
-} from '../../utils/errors/errors';
+import {AuthorizationError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
-import {Request} from 'express';
+import * as express from 'express';
+import {Request, RequestHandler} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import {filterGenerator, flatArray, mapGenerator} from '../../utils/flat-array/flat-array';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import * as functions from 'firebase-functions';
+import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import * as crypto from 'crypto';
+import {accountsService, emailsService, sql} from '../../services';
+import * as admin from 'firebase-admin';
+import {Parser as JSONParser} from 'json2csv';
+import {dayTime} from '../../../../shared/utils/date/date';
 import moment = require('moment-timezone');
+import {escape} from 'mysql2';
+import {functionsURL} from '../../firebase';
+
+const md5 = require('js-md5');
 
 export type ShopifyType =
   'orders_and_dimensions'
@@ -28,6 +36,42 @@ export type ShopifyType =
 export interface ShopifyReportDataConfig extends ReportDataConfig {
   type: ShopifyType;
 }
+
+const ShopifyAccountMiddleware: RequestHandler = async (req, res, next) => {
+  const shopId = req.body.shop_id;
+  const accountId = `shopify-${shopId}`;
+  const accountSnapshot = await accountsService.accountRef(accountId).get();
+
+  if (!accountSnapshot.exists) {
+    // Shopify expect status 200 if account not found
+    res.status(200).send('Account doesn\'t exists');
+    return;
+  }
+
+  req.accountSnapshot = accountSnapshot;
+
+  next();
+};
+
+// Verify that the webhook is coming from Shopify
+const ShopifyWebhookVerificationMiddleware: RequestHandler = async (req, res, next) => {
+  const hmac = req.headers['x-shopify-hmac-sha256'];
+  const body = JSON.stringify(req.body);
+
+  console.log('hmac', hmac);
+  console.log('body', body);
+
+  const provider = new ShopifyOAuthProvider();
+  const hash = crypto.createHmac('sha256', provider.config.apiSecretKey)
+    .update(body)
+    .digest('base64');
+
+  if (hash !== hmac) {
+    throw new AuthorizationError();
+  }
+
+  next();
+};
 
 export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuthProvider, ShopifyReportDataConfig> {
   mainKey = 'shop_id';
@@ -560,4 +604,120 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   //
   //   return null;
   // }
+
+  // Send email to the shop owner with all client db stored orders
+  async customerDataRequest(req: express.Request, res: express.Response) {
+    const shopId = req.body.shop_id;
+
+    const shopEmail = req.accountSnapshot.get('email');
+
+    const downloadLinks: { title: string, link: string }[] = [];
+
+    const ordersToFetch: number[] = req.body.orders_requested;
+    if (ordersToFetch.length) {
+      const ordersTables = [
+        {table: 'shopify_orders_dimensions', title: 'Orders Dimensions'},
+        {table: 'shopify_orders', title: 'Orders'},
+        {table: 'shopify_line_items', title: 'Line Items'}
+      ];
+      const basePath = `${shopId}_${md5(ordersToFetch.join('_'))}`;
+
+      await Promise.all(ordersTables.map(async t => {
+        const shopifyBucket = admin.storage().bucket('shopify-customer-data');
+        const file = shopifyBucket.file(`${basePath}/${t.table}.csv`);
+
+        const data = await sql.query(`SELECT * From ${t.table} WHERE shop_id=${shopId} and order_id IN (${ordersToFetch.map(escape).join(',')})`);
+
+        if (data.length) {
+          const json2csvParser = new JSONParser({fields: Object.keys(data[0])});
+          const csv = json2csvParser.parse(data);
+
+          await file.save(csv);
+          const signedURL = await file.getSignedUrl({action: 'read', expires: new Date(Date.now() + 7 * dayTime)});
+
+          downloadLinks.push({title: t.title, link: signedURL[0]});
+        }
+      }));
+
+      console.log('Send email to', shopEmail, Boolean(downloadLinks.length));
+      const customerEmail: string = req.body.customer.email;
+      if (downloadLinks.length) {
+        await emailsService.sendFreeFormEmail(
+          shopEmail,
+          'Shopify customer data requested',
+          'The requested data is ready for the customer at ' + customerEmail + '.\n' +
+          '\n' +
+          'Download the CSV-formatted data from the links below and send them to the customer.\n' +
+          downloadLinks.map(l => `${l.title}: ${l.link}`).join('\n')
+        );
+      } else {
+        await emailsService.sendFreeFormEmail(
+          shopEmail,
+          'Shopify customer data requested',
+          'The requested data is ready for the customer at ' + customerEmail + '.\n' +
+          'This customer doesn\'t have data in our database.'
+        );
+      }
+    }
+
+    // send email to client
+    res.status(200).send('');
+  }
+
+  // Redact customer orders PII fields with nulls
+  async customerDataRedact(req: express.Request, res: express.Response) {
+    const shopId = req.body.shop_id;
+
+    const ordersToRedact: number[] = req.body.orders_to_redact;
+    if (ordersToRedact.length) {
+      // TODO also handle hidden PII fields, issue #3028 (v4)
+      const SchemaReq = await fetch(`${functionsURL}connectors-shopify-schema`);
+      const schema: SchemaItem[] = await SchemaReq.json();
+      const PIIFields = schema.filter(f => f.isPII && f.tables.includes('orders_dimensions') && !f.formula).map(f => f.name);
+
+      if (PIIFields.length) {
+        const PIIDictionary: Dictionary = {};
+        PIIFields.forEach(f => PIIDictionary[f] = null);
+        await sql.update('shopify_orders_dimensions', PIIDictionary, {[this.mainKey]: shopId, order_id: ordersToRedact});
+      }
+    }
+
+    res.status(200).send('');
+  }
+
+  // Delete all shop db stored data
+  async shopDataErasure(req: express.Request, res: express.Response) {
+    const shopId = req.body.shop_id;
+    const accountId = `shopify-${shopId}`;
+
+    await accountsService.deleteAccount(accountId);
+    for (const type of this.reportTypes) {
+      if (!(type in this.childTables)) { // Do not run remove query for fathers of child tables
+        const tableName = `${this.type}_${type}`;
+        await sql.remove(tableName, {[this.mainKey]: shopId});
+      }
+    }
+
+    res.status(200).send('');
+  }
+
+  // Shopify GDPR webhooks #1487 - https://shopify.dev/apps/webhooks/configuration/mandatory-webhooks
+  exportWebhooks(runTimeOpts: functions.RuntimeOptions) {
+    const app = express();
+    app.use(pageViewMiddleware(this.type, 'webhooks', 'webhooks ' + this.title)); // Track Page View
+    app.use(ShopifyWebhookVerificationMiddleware);
+    app.use(ShopifyAccountMiddleware);
+    app.post('/customerDataRequest', this.customerDataRequest.bind(this));
+    app.post('/customerDataRedact', this.customerDataRedact.bind(this));
+    app.post('/shopDataErasure', this.shopDataErasure.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.runWith(runTimeOpts).https.onRequest(app);
+  }
+
+  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
+    const exports = super.exports(runTimeOpts);
+    exports.webhooks = this.exportWebhooks(runTimeOpts);
+
+    return exports;
+  }
 }

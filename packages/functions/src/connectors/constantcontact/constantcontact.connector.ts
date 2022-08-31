@@ -31,6 +31,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   };
 
   dataStudioConfig = {
+    sourceNames: ['CONSTANT_CONTACT'],
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
     deploymentId: 'AKfycbzwtBTyrAB3mfVq_9ksNOCwBPRiJkUsno57y0uNK5aEbFMlMzkQ6Tw',
     templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6'

@@ -478,11 +478,13 @@ export class ConnectorSchema {
     const preColumns = buildPreColumns(tables);
     columns = columns.concat(preColumns);
 
-    // Set columns language
+    // Set columns metadata
     columns.forEach(column => {
       const cData = metadata[column.name as string] || {};
       column.label = cData.label || column.label;
       column.description = cData.description || column.description || '';
+
+      column.isPII = cData.isPII || undefined;
 
       // Include dummy data
       column.dummy = cData.dummy || undefined;
@@ -577,9 +579,9 @@ export class ConnectorSchema {
     return columns;
   }
 
-  async getCached(lang: string = DEFAULT_LANG, hideFields = true) {
+  async getCached(lang: string = DEFAULT_LANG, hideFields = true, isCache = true) {
     const cacheName = this.connector.type + '-schema-' + lang + '-' + String(hideFields);
-    return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), this.ttl);
+    return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), isCache ? this.ttl : 0);
   }
 }
 

@@ -24,7 +24,6 @@ export interface GoogleYouTubeReportDataConfig extends ReportDataConfig {
 export interface YouTubeChannel {
   id: string;
   name: string;
-  uploads_id: string;
 }
 
 export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleYouTubeReportDataConfig> {
@@ -79,14 +78,13 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
     const path = this.provider.config.api.youtube.data;
     const accounts = (await this.request(path + 'channels', token, {
       mine: true,
-      part: 'contentDetails,snippet'
+      part: 'snippet'
     })).data.items || [];
 
     return accounts.map((channel: any) => {
       return {
         id: channel.id,
-        name: channel.snippet.title,
-        uploads_id: channel.contentDetails.relatedPlaylists.uploads
+        name: channel.snippet.title
       };
     });
   }
@@ -172,14 +170,15 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
     switch (config.type) {
       case 'videos':
         path = this.provider.config.api.youtube.data;
-        const videosReq = await this.request(path + 'playlistItems', account.token, {
-          part: 'contentDetails',
+        const videosReq = await this.request(path + 'search', account.token, {
+          part: 'snippet',
           maxResults: 50,
-          playlist_id: youTubeChannel.uploads_id,
+          channelId: config.channel_id,
+          type: 'video',
           ...config.page
         });
         const videosRes = videosReq.data.items || [];
-        const videoIds = videosRes.map((datum: any) => datum.contentDetails.videoId);
+        const videoIds = videosRes.map((datum: any) => datum.id.videoId);
 
         const videosDetailsReq = await this.request(path + 'videos', account.token, {
           part: 'contentDetails,snippet,statistics,status',

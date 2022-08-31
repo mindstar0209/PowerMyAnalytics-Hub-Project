@@ -20,7 +20,7 @@ export class RemoveOrganizationDirect {
 export class FetchOrganizationsLookup {
   static readonly type = '[Organizations] Fetch Organizations Lookup';
 
-  constructor(public group: string) {
+  constructor(public group: string, public isCached: boolean) {
   }
 }
 
@@ -67,6 +67,13 @@ export class RemoveOrganizationMember {
   static readonly eventParams = ['emailAddress'];
 
   constructor(public uid: string, public organizationId: string) {
+  }
+}
+
+export class AddOrganizationMember {
+  static readonly type = '[Organizations] Add Member';
+
+  constructor(public uid: string, public organizationId: string, public role: UserRole) {
   }
 }
 

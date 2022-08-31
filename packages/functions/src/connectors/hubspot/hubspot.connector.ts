@@ -797,20 +797,22 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return datum;
         });
 
-        // figure out line item associated deal
-        const associationsReq: DataResponse = await this.provider.request('crm/v3/associations/line_items/deals/batch/read', account.token, 'associations', {}, {
-          inputs: report.map((datum: any) => ({id: datum[indexId]}))
-        }, 'POST');
-        const associationsRes = associationsReq.data.results;
+        if (report.length) {
+          // figure out line item associated deal
+          const associationsReq: DataResponse = await this.provider.request('crm/v3/associations/line_items/deals/batch/read', account.token, 'associations', {}, {
+            inputs: report.map((datum: any) => ({id: datum[indexId]}))
+          }, 'POST');
+          const associationsRes = associationsReq.data.results;
 
-        const associations: Dictionary = {};
-        associationsRes.forEach((datum: any) => {
-          associations[datum.from.id] = datum.to[0].id;
-        });
+          const associations: Dictionary = {};
+          associationsRes.forEach((datum: any) => {
+            associations[datum.from.id] = datum.to[0].id;
+          });
 
-        report.forEach((datum: any) => {
-          datum.deal_hs_object_id = associations[datum.line_item_hs_object_id];
-        });
+          report.forEach((datum: any) => {
+            datum.deal_hs_object_id = associations[datum.line_item_hs_object_id];
+          });
+        }
 
         return new DataResponse(report, req.extras, account.timezone);
       case 'posts': // TODO may need pagination
@@ -862,7 +864,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   }
 
   canRun(task: Task, management: any): boolean {
-    if (task.type !== 'deals' && task.type !== 'tickets') {
+    if (task.type !== 'deals' && task.type !== 'tickets' && task.type !== 'line_items') {
       return true;
     }
 

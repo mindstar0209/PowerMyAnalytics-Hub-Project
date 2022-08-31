@@ -126,8 +126,9 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     }
   }
 
+  // https://shopify.dev/api/admin-rest/2022-07/resources/shop
   async account(token: oauth2.Token) {
-    const req = await this.request('.myshopify.com/admin/api/2022-01/shop.json', token);
+    const req = await this.request('.myshopify.com/admin/api/2022-07/shop.json', token);
     const res = req.shop;
 
     return {

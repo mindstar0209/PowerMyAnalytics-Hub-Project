@@ -1,4 +1,4 @@
-import {createPool as mysqlCreatePool, QueryError, Pool, QueryOptions} from 'mysql2';
+import {createPool as mysqlCreatePool, escape, Pool, QueryError, QueryOptions} from 'mysql2';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -109,10 +109,10 @@ export class SQLDatabaseService {
       .map(k => {
         const col = table ? `\`${table}\`.\`${k}\`` : k;
         if (Array.isArray(obj[k])) {
-          return col + ' IN ("' + obj[k].join('","') + '")';
+          return col + ' IN ("' + obj[k].map(escape).join('","') + '")';
         }
 
-        const val = obj[k] instanceof Date ? obj[k].toISOString() : obj[k];
+        const val = obj[k] instanceof Date ? obj[k].toISOString() : escape(obj[k]);
         const mainWhere = col + '=' + (typeof val === 'string' ? '"' + val + '"' : val);
 
         if (!obj[k]) {
@@ -245,7 +245,7 @@ export class SQLDatabaseService {
         } else if (value === undefined || value === null || value === '') {
           delete datum[c];
         } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof value === 'string') {
-          const noComma = value.replace(/,/g,'').trim();
+          const noComma = value.replace(/,/g, '').trim();
           datum[c] = Number(noComma);
           let noTrailingZeros = noComma;
           if (noTrailingZeros.includes('.')) {

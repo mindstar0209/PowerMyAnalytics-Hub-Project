@@ -701,10 +701,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
     switch (field) {
       case 'label':
-        item.label = value;
+        item.label = value.trim();
         break;
       case 'description':
-        item.description = value;
+        item.description = value.trim();
         break;
       case 'isHidden':
         item.isHidden = value;

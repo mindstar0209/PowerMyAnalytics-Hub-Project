@@ -8,11 +8,12 @@ import {encrypt} from '../../utils/encryption/encryption';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {accountsService, organizationsService, sql, subscriptionService} from '../../services';
 import {BadRequestError} from '../../utils/errors/errors';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {tasker, ProvidersList} from '../../connectors';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {GoogleAccount} from '../../connectors/google/google.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {cachedMethod} from '../../utils/cached-method/cached-method';
 
 export class OrganizationsController {
 
@@ -117,6 +118,14 @@ export class OrganizationsController {
    */
   static async listLookup(req: Request, res: Response) {
     const group = req.params.group || 'standard'; // 'standard' | 'extended'
+    const lookupCache = 'lookup-' + group;
+    const isCache = req.query.nocache ? false : true;
+    
+    const lookup = await cachedMethod<OrganizationLookup[]>(lookupCache, async () => OrganizationsController.listLookupFetch(group), isCache ? hourTime : 0);
+    return res.json(lookup);
+  }
+
+  static async listLookupFetch(group: string) {
     const statusStandard = ['live', 'trial', 'paused', 'unpaid', 'dunning'];
     const statusCancelled = ['cancelled', 'cancelled_from_dunning'];
 
@@ -137,8 +146,7 @@ export class OrganizationsController {
     const docsLookupTrialExpired: OrganizationLookup[] = orgsTrialExpired.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
     const docsLookup = docsLookupActive.concat(docsLookupTrialExpired);
 
-    // res.set('Cache-Control', 'public, max-age=86400'); // one day
-    return res.json(docsLookup);
+    return docsLookup;
   }
 
   /**

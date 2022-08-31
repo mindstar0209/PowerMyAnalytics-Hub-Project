@@ -84,6 +84,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   };
 
   dataStudioConfig = {
+    sourceNames: ['CAMPAIGN_MONITOR'],
     appsScriptId: '12K2mvK67UXnetAujqwE5wHbEa92H0RKR-IZcEKR3qoAtiKF8J7VY3LIn',
     deploymentId: 'AKfycbw0Kwc6VRuxbGKhTOgWWRZ9cKgJ7_dw-w741ya-gfDCxknWBYyIq0hr7tN2bCJqxnI',
     templateId: '7acd9951-eb7c-4897-b897-9596d638c86d'

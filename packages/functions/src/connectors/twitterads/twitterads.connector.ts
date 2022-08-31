@@ -421,6 +421,12 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
             datum[f] = datum[f] / 1000000;
           });
 
+          // differentiate from the campaign budget fields
+          datum.line_item_total_budget_amount_local_micro = datum.total_budget_amount_local_micro;
+          delete datum.total_budget_amount_local_micro;
+          datum.line_item_daily_budget_amount_local_micro = datum.daily_budget_amount_local_micro;
+          delete datum.daily_budget_amount_local_micro;
+
           return datum;
         });
 

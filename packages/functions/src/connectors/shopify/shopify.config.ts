@@ -6,6 +6,7 @@ export interface ShopifyAuthenticationConfig extends GrantAuthenticationConfig {
   apiSecretKey: string;
 }
 
+// https://partners.shopify.com/1220088/apps/3220845 under morgan.jones@powermyanalytics.com login
 export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   clientId: 'c81eb35c53d80d8d2979df83c82f69f2',
   clientSecret: '212b316cd7b289a91de880bf457ce851',

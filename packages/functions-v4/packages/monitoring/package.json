@@ -2,8 +2,8 @@
   "name": "@pma-functions/monitoring",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest --runInBand",
-    "test:watch": "jest --runInBand --watchAll",
+    "test": "jest --runInBand --silent=false",
+    "test:watch": "jest --runInBand --watchAll --silent=false",
     "build": "tsc --build tsconfig.json"
   },
   "main": "src/index.ts",

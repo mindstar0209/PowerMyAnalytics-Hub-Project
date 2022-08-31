@@ -46,6 +46,7 @@ require('esbuild')
     bundle: true,
     sourcemap: 'inline',
     watch: args.has('--watch'),
+    logLevel: 'error',
     // minify: true,
     target: 'node16',
     format: 'cjs',

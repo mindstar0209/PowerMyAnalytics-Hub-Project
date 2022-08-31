@@ -2,6 +2,7 @@ import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler'
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {SchemaMonitor} from './monitors/schema.monitor';
+import {DummyDataMonitor} from './monitors/dummy-data.monitor';
 import {Monitor} from './monitors/base.monitor';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {Storage} from '@google-cloud/storage';
@@ -9,7 +10,7 @@ import {Storage} from '@google-cloud/storage';
 export class MonitoringScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
 
-  monitors: Monitor[] = [new SchemaMonitor((<any>this.storage).bucket())];
+  monitors: Monitor[] = [new SchemaMonitor((<any>this.storage).bucket()), new DummyDataMonitor(this.rtdb)];
 
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('monitoring', rtdb, firestore, storage);

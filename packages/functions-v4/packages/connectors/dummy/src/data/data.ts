@@ -19,7 +19,11 @@ export class DummyData {
 
   private strHash(str: string) {
     if (!(str in this.hashTable)) {
-      this.hashTable[str] = str.split('').reduce((a, b) => a * 10 + b.charCodeAt(0), 0);
+      // Limit the number of characters to keep the seed value reasonably small
+      this.hashTable[str] = str
+        .split('')
+        .slice(0, 10)
+        .reduce((a, b) => a * 10 + b.charCodeAt(0), 0);
     }
     return this.hashTable[str];
   }

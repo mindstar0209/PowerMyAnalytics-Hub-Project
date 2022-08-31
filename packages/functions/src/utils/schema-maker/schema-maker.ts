@@ -193,7 +193,7 @@ export class ConnectorSchema {
         } else if (c.comments.has('boolean')) {
           delete column.semantics;
           column.dataType = 'BOOLEAN';
-        } else if (type === 'text' || c.comments.has('dimension')) {
+        } else if (type === 'text' || c.comments.has('dimension') || c.name.toLowerCase().endsWith('_id')) {
           column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' ? 'TEXT' : 'NUMBER'};
 
           if (c.comments.has('month')) {

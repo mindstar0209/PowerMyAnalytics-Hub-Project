@@ -109,11 +109,11 @@ export class SQLDatabaseService {
       .map(k => {
         const col = table ? `\`${table}\`.\`${k}\`` : k;
         if (Array.isArray(obj[k])) {
-          return col + ' IN ("' + obj[k].map(escape).join('","') + '")';
+          return col + ` IN (${obj[k].map(escape).join(', ')})`;
         }
 
         const val = obj[k] instanceof Date ? obj[k].toISOString() : escape(obj[k]);
-        const mainWhere = col + '=' + (typeof val === 'string' ? '"' + val + '"' : val);
+        const mainWhere = col + '=' + (typeof val === 'string' ? escape(val) : val);
 
         if (!obj[k]) {
           return `(${mainWhere} OR ${col} IS NULL)`;

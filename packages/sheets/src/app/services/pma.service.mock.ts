@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {PMAService} from './pma.service.interface';
-import {DateRange, ReportFilter, ReportOptions} from './report.types';
+import {DateRange, ReportOptions} from '../types/report.types';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 // Implement mock PMA Service for development
 
@@ -16,9 +17,6 @@ async function request(endPoint: string) {
 export class PMAServiceMock extends PMAService {
   constructor() {
     super();
-
-    // The user has already authenticated
-
     this.isSignedIn = true;
   }
 

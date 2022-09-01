@@ -1,7 +1,8 @@
 import {Injectable} from '@angular/core';
 import {PMAService} from './pma.service.interface';
-import {DateRange, ReportFilter, ReportOptions} from './report.types';
 
+import {DateRange, ReportOptions} from '../types/report.types';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {Authenticator} from '@microsoft/office-js-helpers';
 import {MatSnackBarVerticalPosition} from '@angular/material/snack-bar';
 
@@ -298,7 +299,6 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     connector: string, connectorApiType: string, organizationId: string, accountId: string,
     config: any, fields: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions) {
     // Get connector report data
-
     const optionsBasic = {
       orderBy: options.orderBy,
       descending: options.descending,
@@ -306,29 +306,10 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     };
 
     // Simplify filters
-
-    let filtersSimple = {};
-    if (filters && filters.conditions) {
-      const conditions = filters.conditions
-        .map(f => {
-          return {
-            field: f.field.name,
-            operator: f.operator,
-            value: f.value,
-            type: f.field.type
-          };
-        });
-
-      filtersSimple = {
-        behaviorIncludeExclude: filters.behaviorIncludeExclude,
-        behaviorAndOr: filters.behaviorAndOr,
-        conditions
-      };
-    }
-    // console.log('Filters simple:', filtersSimple);
+    let filtersSimple = this.getFiltersSimplified(filters);
+    console.log('Filters simple:', filtersSimple);
 
     // Use POST request (with config and filters in request body)
-
     const url = 'connectors-' + connectorApiType.replace('_', '-') + '-report?' +
       'organizationId=' + organizationId +
       '&accountId=' + encodeURIComponent(accountId) +
@@ -340,6 +321,49 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     const body = {config, filters: filtersSimple};
     return this.makeRequest(url, 'post', body);
+  }
+
+  getFiltersSimplified(filters: any): ReportFilter {
+    // Simplify filter conditions
+    let filtersSimple: any = Object.assign({}, filters);
+  
+    if (filters.conditionGroups) {
+      // New filter format
+      delete filtersSimple.id;
+      delete filtersSimple.name;
+      delete filtersSimple.connector;
+      filtersSimple.conditionGroups = [];
+  
+      if (filters.conditionGroups) {
+        filters.conditionGroups.forEach((g: any) => {
+          const group = Object.assign({}, g);
+          delete group.groupId;
+          group.conditions = g.conditionsEditing.map((c: any) => {
+            return {
+              field: c.field.name,
+              operator: c.operator,
+              value: c.value,
+              type: c.field.type
+            };
+          });
+  
+          delete group.conditionsEditing;
+          filtersSimple.conditionGroups.push(group);
+        });
+      }
+    } else if (filters.conditions) {
+      // Legacy filter
+      filtersSimple.conditions = filters.conditions.map((f: any) => {
+        return {
+          field: f.field.name,
+          operator: f.operator,
+          value: f.value,
+          type: f.field.type
+        };
+      });
+    }
+  
+    return filtersSimple;
   }
 
   // Spreadsheet interaction

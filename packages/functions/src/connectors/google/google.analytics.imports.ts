@@ -32,6 +32,7 @@ import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
 import {accountsService} from '../../services';
 import {applyFilters} from '../../utils/filter/filter';
+import {FilterUtils} from '../../../../shared/utils/filter/filter';
 import {defaultBucket} from '../../firebase';
 
 export interface GoogleAnalyticsAccounts {
@@ -327,21 +328,12 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     let gaData = this.formatDataAsGA(data, gaFieldsObj, config);
 
     // Filter GA data before grouping
-    if (connectorFilter.conditions && connectorFilter.conditions.length > 0) {
-      // Prepare filter conditions
-      connectorFilter.conditions = connectorFilter.conditions.map((c: any) => {
-        return {
-          field: c.field.name,
-          operator: c.operator,
-          value: c.value,
-          type: c.field.type
-        };
-      });
+    const filterSimplified = FilterUtils.getFiltersSimplified(connectorFilter);
+    // console.log('GA filter:', connectorFilter, filterSimplified);
 
-      // Filter on dimensions and metrics
-      gaData = applyFilters(gaData, connectorFilter, true); // dimensions
-      gaData = applyFilters(gaData, connectorFilter, false); // metrics
-    }
+    // Filter on dimensions and metrics
+    gaData = applyFilters(gaData, filterSimplified, true); // dimensions
+    gaData = applyFilters(gaData, filterSimplified, false); // metrics
 
     // fs.writeFileSync('bing-ga.json',JSON.stringify(gaData));
     const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary

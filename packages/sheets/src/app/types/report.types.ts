@@ -1,4 +1,3 @@
-// Report configuration
 
 export interface DateRange {
   start: string | Date;
@@ -18,28 +17,6 @@ export interface ReportOptions {
   showGridLines: boolean;
   showReadableDates: boolean;
 }
-
-export interface FilterField {
-  type: string; // Same as values of schema.semanticType: ['NUMBER', 'TEXT', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY']
-  name: string;
-  label: string;
-  description: string;
-}
-
-export interface FilterCondition {
-  name: string;
-  field: FilterField;
-  operator: string; // ['equal', 'startsWith', 'contains', 'isWhiteSpace', 'regexMatch, 'regexMatchSensitive', 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
-  value: any;
-}
-
-export interface ReportFilter {
-  behaviorIncludeExclude: string;
-  behaviorAndOr: string;
-  conditions: FilterCondition[];
-}
-
-// Report
 
 export interface Report {
   'ID': string;
@@ -72,8 +49,6 @@ export interface Report {
   'Template ID': string;
 }
 
-// Report sheet headers
-
 export const CONFIG_TITLES = [
   'ID', 'Name',
   'Sheet', 'Cell',
@@ -83,3 +58,11 @@ export const CONFIG_TITLES = [
   'Order By', 'Descending', 'Limit', 'Show Header', 'Show Header Columns', 'Show All Time', 'Show No Data', 'Show Grid Lines', 'Show Readable Dates',
   'Friendly', 'Execution ID', 'Error', 'Template ID'
 ];
+
+export interface ReportFilterDocument  {
+  organizationId: string;
+  connector: string;
+  id: string;
+  name: string;
+  filterJson: string;
+}

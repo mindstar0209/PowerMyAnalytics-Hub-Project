@@ -4,7 +4,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth';
 import {pick} from 'lodash';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {ReportFilters} from '../base/report/base.report';
+import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {wooCommerceOrderStatuses} from './woocommerce.config';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
@@ -270,7 +270,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     }
   }
 
-  reportTypeFilter(type: WooCommerceType, config: any): ReportFilters | null {
+  reportTypeFilter(type: WooCommerceType, config: any): ReportFilter | null {
     // config could be an array (Sheets) or a string (DS)
     const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
     if (!status) {
@@ -278,16 +278,15 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     }
 
     const statuses = new Set(status.split(','));
-    const orderTypeFilter: ReportFilters = {
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
-      conditions: [
-        {
+    const orderTypeFilter: ReportFilter = {
+      conditionGroups: [{
+        includeExclude: 'include',
+        conditions: [{
           field: 'status',
           operator: 'in',
           value: [...statuses]
-        }
-      ]
+        }]
+      }]
     };
 
     switch (type) {

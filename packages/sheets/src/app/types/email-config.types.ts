@@ -1,4 +1,3 @@
-// Scheduled refresh email configuration
 
 export interface EmailConfig {
   isEmail: boolean;

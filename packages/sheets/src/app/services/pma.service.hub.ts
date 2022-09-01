@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {PMAServiceMicrsoftExcel} from './pma.service.excel';
-import {DateRange, ReportFilter, ReportOptions} from './report.types';
+import {DateRange, ReportOptions} from '../types/report.types';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 // Implement PMA Service for Hub
 

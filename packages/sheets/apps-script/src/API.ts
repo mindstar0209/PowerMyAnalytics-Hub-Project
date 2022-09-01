@@ -1,3 +1,5 @@
+import {ReportFilter} from "./Filter";
+
 interface DateRange {
     start: string | Date;
     end: string | Date;
@@ -15,26 +17,6 @@ interface ReportOptions {
     showNoData: boolean;
     showGridLines: boolean;
     showReadableDates: boolean;
-}
-
-export interface FilterField {
-    type: string; // Same as values of schema.semanticType: ['NUMBER', 'TEXT', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY']
-    name: string;
-    label: string;
-    description: string;
-}
-
-export interface FilterCondition {
-    name: string,
-    field: FilterField;
-    operator: string; // ['equal', 'startsWith', 'contains', 'isWhiteSpace', 'regexMatch, 'regexMatchSensitive', 'in'] for TEXT type and ['=', '>', '>=', '<', '<='] for OTHER types
-    value: any;
-}
-
-export interface ReportFilter {
-    behaviorIncludeExclude: string;
-    behaviorAndOr: string;
-    conditions: FilterCondition[];
 }
 
 class OAuth {
@@ -583,25 +565,8 @@ class API extends OAuth {
         };
 
         // Simplify filters
-
-        let filtersSimple = {};
-        if (filters && filters.conditions) {
-            const conditions = filters.conditions
-                .map((f: any) => {
-                    return {
-                        field: f.field.name,
-                        operator: f.operator,
-                        value: f.value,
-                        type: f.field.type
-                    };
-                });
-
-            filtersSimple = {
-                behaviorIncludeExclude: filters.behaviorIncludeExclude,
-                behaviorAndOr: filters.behaviorAndOr,
-                conditions: conditions
-            }
-        }
+        let filtersSimple = this.getFiltersSimplified(filters);
+        console.log('Filters simple:', filtersSimple);
 
         let url = 'connectors-' + connectorApiType.replace('_', '-') + '-report';
         url += '?organizationId=' + organizationId;
@@ -613,6 +578,49 @@ class API extends OAuth {
 
         const body = { config: config, filters: filtersSimple };
         return this.makeRequest(url, tokenOverride, 'post', body);
+    }
+
+    getFiltersSimplified(filters: any): ReportFilter {
+        // Simplify filter conditions
+        let filtersSimple: any = Object.assign({}, filters);
+        
+        if (filters.conditionGroups) {
+            // New filter format
+            delete filtersSimple.id;
+            delete filtersSimple.name;
+            delete filtersSimple.connector;
+            filtersSimple.conditionGroups = [];
+        
+            if (filters.conditionGroups) {
+            filters.conditionGroups.forEach((g: any) => {
+                const group = Object.assign({}, g);
+                delete group.groupId;
+                group.conditions = g.conditionsEditing.map((c: any) => {
+                    return {
+                        field: c.field.name,
+                        operator: c.operator,
+                        value: c.value,
+                        type: c.field.type
+                    };
+                });
+        
+                delete group.conditionsEditing;
+                filtersSimple.conditionGroups.push(group);
+            });
+            }
+        } else if (filters.conditions) {
+            // Legacy filter
+            filtersSimple.conditions = filters.conditions.map((f: any) => {
+                return {
+                    field: f.field.name,
+                    operator: f.operator,
+                    value: f.value,
+                    type: f.field.type
+                };
+            });
+        }
+        
+        return filtersSimple;
     }
 
     async addReportData(
@@ -1275,6 +1283,12 @@ function bugReport(endpoint: string, token: string, ticketData: any) {
 
 function updateSpreadsheetUsage(organizationId: string) {
     return api.updateSpreadsheetUsage(organizationId);
+}
+
+// Filters
+
+function getFilters(tokenOverride: string) {
+    return api.makeRequest('http-sheets/filters', tokenOverride, 'get');
 }
 
 // Helpers

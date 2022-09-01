@@ -53,3 +53,24 @@ export class Logout {
   constructor() {
   }
 }
+
+export class GetFilters {
+  public static readonly type = '[API Data] Get Filters';
+
+  constructor() {
+  }
+}
+
+export class UpdateFilter {
+  public static readonly type = '[API Data] Update Filters';
+
+  constructor(public filterName: string, public filterJson: string, public organizationId: string, public connector: string) {
+  }
+}
+
+export class DeleteFilter {
+  public static readonly type = '[API Data] Delete Filters';
+
+  constructor(public filterId: string, public organizationId: string) {
+  }
+}

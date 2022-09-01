@@ -6,7 +6,7 @@ import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {ReportFilters} from '../base/report/base.report';
+import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {walmartOrderStatuses} from './walmart.config';
 
 type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' | 'recon';
@@ -306,23 +306,22 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     return tasks;
   }
 
-  reportTypeFilter(type: WalmartType, config: any): ReportFilters | null {
+  reportTypeFilter(type: WalmartType, config: any): ReportFilter | null {
     // config could be an array (Sheets) or a string (DS)
     const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
     if (!status) {
       return null;
     }
 
-    const orderTypeFilter: ReportFilters = {
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
-      conditions: [
-        {
+    const orderTypeFilter: ReportFilter = {
+      conditionGroups: [{
+        includeExclude: 'include',
+        conditions: [{
           field: 'status',
           operator: 'in',
           value: status.split(',')
-        }
-      ]
+        }]
+      }]
     };
 
     switch (type) {

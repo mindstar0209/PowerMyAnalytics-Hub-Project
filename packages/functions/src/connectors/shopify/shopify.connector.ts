@@ -579,22 +579,21 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     }`);
   }
 
-  // reportTypeFilter(type: ShopifyType, config: any): ReportFilters | null {
+  // reportTypeFilter(type: ShopifyType, config: any): ReportFilter | null {
   //   if (!config.status) {
   //     return null;
   //   }
   //
-  //   const orderTypeFilter: ReportFilters = {
-  //     behaviorIncludeExclude: 'include',
-  //     behaviorAndOr: 'and',
-  //     conditions: [
-  //       {
-  //         field: 'displayFulfillmentStatus',
-  //         operator: 'in',
-  //         value: config.status.split(',')
-  //       }
-  //     ]
-  //   };
+  //    const orderTypeFilter: ReportFilter = {
+  //      conditionGroups: [{
+  //         includeExclude: 'include',
+  //         conditions: [{
+  //          field: 'displayFulfillmentStatus',
+  //          operator: 'in',=
+  //          value: config.status.split(',')
+  //        }]
+  //      }]
+  //    };
   //
   //   switch (type) {
   //     case 'orders':

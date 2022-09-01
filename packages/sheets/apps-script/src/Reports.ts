@@ -1,3 +1,4 @@
+import {ReportFilterConditionEdit, ReportFilterConditionGroup, ReportFilter} from "./Filter";
 
 interface Dictionary<T = any> {
     [index: string]: T;
@@ -253,7 +254,7 @@ class Reports {
                 isUpdateColumnsRequired = 'Field Names';
             }
 
-            if (obj['Filters'] == undefined || obj['Filters'] == 'null') {
+            if (obj['Filters'] == undefined) {
                 obj['Filters'] = '{}';
                 isUpdateColumnsRequired = 'Filters';
             }
@@ -320,9 +321,15 @@ class Reports {
 
             try {
                 obj['Filters'] = JSON.parse(obj['Filters']);
+
+                // Convert legacy filters to new format
+                if (obj['Filters'].conditions) {
+                    obj['Filters'] = this.migrateFilter(obj['Filters']);
+                    isUpdateColumnsRequired = 'Filters';
+                }
             } catch (e) {
                 console.log('Sheets: ' + 'PMA config invalid (filters):', e, obj);
-                obj['Filters'] = { behaviorIncludeExclude: 'include', behaviorAndOr: 'and', conditions: [] };
+                obj['Filters'] = {};
             }
 
             try {
@@ -380,6 +387,51 @@ class Reports {
         }
 
         return reports;
+    }
+
+    migrateFilter(filters: any): ReportFilter {
+        // Convert legacy filter to new filter format
+        const filterNew: ReportFilter = {
+            conditionGroups: []
+        } as ReportFilter;
+
+        if (filters.behaviorAndOr === 'and' && filters.conditions.length > 0) {
+            // Create a single condition group containing all of the legacy conditions
+            const conditionsNew: ReportFilterConditionEdit[] = [];
+
+            filters.conditions.forEach((c: any) => {
+                conditionsNew.push({
+                    conditionId: getGuid(),
+                    field: c.field,
+                    operator: c.operator,
+                    value: c.value
+                } as ReportFilterConditionEdit);
+            });
+
+            filterNew.conditionGroups.push({
+                groupId: getGuid(),
+                includeExclude: filters.behaviorIncludeExclude,
+                conditionsEditing: conditionsNew
+            } as ReportFilterConditionGroup);
+        } else if (filters.behaviorAndOr === 'or') {
+            // Create multiple condition groups, one for each of the legacy conditions
+            filters.conditions.forEach((c: any) => {
+                const conditionNew = {
+                    conditionId: getGuid(),
+                    field: c.field,
+                    operator: c.operator,
+                    value: c.value
+                } as ReportFilterConditionEdit;
+
+                filterNew.conditionGroups.push({
+                    groupId: getGuid(),
+                    includeExclude: filters.behaviorIncludeExclude,
+                    conditionsEditing: [conditionNew]
+                } as ReportFilterConditionGroup);
+            });
+        }
+
+        return filterNew;
     }
 
     setReports(reports: Report[], spreadsheetId: string = '') {

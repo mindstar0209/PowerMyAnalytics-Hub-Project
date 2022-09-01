@@ -12,7 +12,7 @@ import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../bas
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
-import {ReportFilters} from '../base/report/base.report';
+import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {accountsService} from '../../services';
 
 export interface FacebookAdAccount {
@@ -292,18 +292,18 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     ];
   }
 
-  reportTypeFilter(type: FacebookAdsType, config: FacebookAdsReportDataConfig): ReportFilters | null {
+  reportTypeFilter(type: FacebookAdsType, config: FacebookAdsReportDataConfig): ReportFilter | null {
     if (!config.is_skadnetwork_attribution) {
       return null;
     }
-
     return {
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
-      conditions: [{
-        field: 'is_skadnetwork_attribution',
-        operator: '=',
-        value: config.is_skadnetwork_attribution === 'true'
+      conditionGroups: [{
+        includeExclude: 'include',
+        conditions: [{
+          field: 'is_skadnetwork_attribution',
+          operator: '=',
+          value: config.is_skadnetwork_attribution === 'true'
+        }]
       }]
     };
   }

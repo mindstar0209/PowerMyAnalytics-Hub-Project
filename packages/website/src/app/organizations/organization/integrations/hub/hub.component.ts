@@ -27,7 +27,7 @@ import {AddReport, UpdateReport, RemoveReport, UpdateReportDateRange, LogReportE
 import {ConnectorsComponent, AccountComponent, ConfigComponent, DatesComponent, FieldsComponent, FiltersComponent, OptionsComponent, PMAServiceHub} from '@sheets';
 import {ReportsService, PMAService} from '@sheets';
 import {APIDataModel, ReportModel, SubTitlesModel} from '@sheets';
-import {GetConnectorsAction, GetOrganizationsAction} from '@sheets';
+import {GetConnectorsAction, GetOrganizationsAction, GetFilters} from '@sheets';
 import {ClearReportAction, ClearSubTitlesAction, ClearDataAction} from '@sheets';
 import {SetActiveTab, SetConnectorAction, SetOrganizationAction, SetAccountAction, SetDateRangeAction, SetConfigAction, SetFieldsAction, SetFiltersAction, SetOptionsAction} from '@sheets';
 import {ExportsStateModel} from '@core/store/exports/exports.state';
@@ -362,7 +362,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         // console.log('Set API token:', this.pmaService.apiKey);
 
         // Get core report data
-        this.store.dispatch([GetConnectorsAction, GetOrganizationsAction]);
+        this.store.dispatch([GetConnectorsAction, GetOrganizationsAction, GetFilters]);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

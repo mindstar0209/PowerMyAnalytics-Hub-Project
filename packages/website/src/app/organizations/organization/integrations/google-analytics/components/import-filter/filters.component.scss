@@ -4,81 +4,77 @@ mat-form-field {
   width: 100%;
 }
 
-.filter-edit-panel {
-  width: 280px;
-  padding: 16px;
-  border-radius: 8px;
-  border: 1px solid lightgray;
-}
-
-.filter-form-fields {
-  width: 120px;
-}
-
-.filter-button {
-  padding: 0px !important;
-  min-width: 40px !important;
-}
-
-.filter-condition-name {
-  color: $color-accent;
-  font-size: 14px;
-}
-
-.filter-condition-icon {
-  color: $color-accent;
-  font-size: 24px;
-}
-
 .filter-error {
   color: red;
   font-size: 14px;
 }
 
-::ng-deep .filter-list .mat-list-item .mat-list-item-content {
+.filter-edit-panel {
+  width: 260px;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+::ng-deep .filter-list .mat-list-item .mcondition-groupt-list-item-content {
   padding-right: 0px !important;
 }
 
-::ng-deep .cdk-overlay-container, .cdk-global-overlay-wrapper {
-  white-space: pre-line;
+.filter-name {
+  font-weight: 500;
 }
 
-/* Layout flexbox */
-
-.layout-flex-row {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
+.condition-group {
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 8px;
 }
 
-.layout-flex-row-start {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
+.condition-group-include-exclude {
+  font-weight: 500;
+  margin-bottom: 12px;
 }
 
-.layout-flex-row-end {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
+.condition-group-operator {
+  font-weight: bold;
+  margin: 8px 0;
 }
 
-.layout-flex-align-items-center {
-  align-items: center;
+.condition-group-add {
+  margin-right: 16px;
 }
 
-.layout-flex-align-items-top {
-  align-items: top;
+.condition {
+  font-size: 14px;
 }
 
-.layout-width-100 {
-  width: 100%;
+.condition-overflow {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.layout-spacer {
-  width: 16px;
+.condition-field {
+  max-width: 220px; /* The condition field has a total width of 260px:  220 (content) + 16px (margin) + 24px (menu icon) */
+  margin-right: 16px;
 }
 
-.layout-spacer-small {
-  width: 8px;
+.condition-operator {
+  max-width: 70px;
+  margin-right: 16px;
+  font-weight: 500;
+}
+
+.condition-value {
+  max-width: 220px - (70px + 16px);
+  margin-right: 10px;
+}
+
+.condition-and {
+  font-weight: 500;
+  margin: 6px 0;
+}
+
+.select-include-exclude {
+  width: 125px;
 }

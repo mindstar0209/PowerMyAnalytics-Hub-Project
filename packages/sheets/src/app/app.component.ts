@@ -6,7 +6,7 @@ import {switchMap, tap} from 'rxjs/operators';
 import {Select, Store} from '@ngxs/store';
 
 import {APIDataModel} from './store/api-data/api-data.state';
-import {ClearDataAction, GetConnectorsAction, GetOrganizationsAction, Login, Logout} from './store/api-data/api-data.actions';
+import {ClearDataAction, GetConnectorsAction, GetOrganizationsAction, Login, Logout, GetFilters} from './store/api-data/api-data.actions';
 
 import {ReportModel} from './store/report/report.state';
 import {SubTitlesModel} from './store/report/report.state';
@@ -23,8 +23,8 @@ import {FieldsComponent} from './components/fields/fields.component';
 import {OptionsComponent} from './components/options/options.component';
 import {FiltersComponent} from './components/filters/filters.component';
 
-import {Report} from './services/report.types';
-import {EmailConfig} from './services/config.types';
+import {Report} from './types/report.types';
+import {EmailConfig} from './types/email-config.types';
 
 import {PMAService} from './services/pma.service.interface';
 import {ReportsService} from './services/reports.service.interface';
@@ -221,12 +221,15 @@ export class AppComponent implements OnInit, AfterViewInit {
       // Subscribe to login state changes
 
       this.loginToken$.subscribe((loginToken) => {
-        if (this.isDebugApi) {
-          console.log('Login token updated: ' + loginToken);
-        }
-
+        // console.log('Login token updated: ' + loginToken);
         if (loginToken.length > 0) {
-          this.signInHandler(loginToken.toString());
+          // Handle signin for Excel
+          if (this.platform === 'OfficeOnline' || this.platform === 'OfficeDesktop') {
+            this.signInHandler(loginToken.toString());
+          }
+
+          // Get filters now that I have the login token client-side
+          this.store.dispatch(new GetFilters());
         }
       });
 
@@ -381,16 +384,17 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     this.pmaService.snackbar = this.snackbar;
 
-    // For Google Sheets or Hub integration, authentication has already happened, so get the initial dataset
+    // For Google Sheets or Hub integration, authentication has already happened
     // For Excel, first handle authentication explicitly
 
     if (this.platform === 'sheets' || this.platform === 'hub') {
       this.reportGetInitialData();
       this.adminCheck();
       this.appsScriptCheck();
+
       setTimeout(() => {
         this.initializeUsage();
-      }, this.delayUsageUpdate); // Delay until report list is loaded
+      }, this.delayUsageUpdate); // Delay until report list is loaded  
     } else if (this.platform === 'excel') {
       // Handle sign-in via Google auth or API key
       // NOTE: the platform will be updated to either 'OfficeOnline' or 'OfficeDesktop'
@@ -398,7 +402,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       this.initializeSignIn();
     }
 
-    // Initializzation
+    // Initialization
 
     this.initializeBugForm();
     this.initializeTimeZone();
@@ -499,8 +503,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   // Authentication for Excel add-in
 
   signInAuth(): void {
-    // Sign in via Google auth by dispatching Login action, and subscribe to changes in APIDataState.loginToken to handle callback
-
+    // Sign in by dispatching Login action, and subscribe to changes in APIDataState.loginToken to handle callback
     this.store.dispatch([Login]);
   }
 
@@ -545,6 +548,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     this.reportGetInitialData();
     this.adminCheck();
+
     setTimeout(() => {
       this.initializeUsage();
     }, this.delayUsageUpdate); // Delay until report list is loaded

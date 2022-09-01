@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
-import {DateRange, Report, ReportFilter, ReportOptions} from './report.types';
+import {DateRange, Report, ReportOptions} from '../types/report.types';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {APIDataModel} from '../store/api-data/api-data.state';
 import {Subject} from 'rxjs';
 
@@ -229,9 +230,8 @@ export abstract class ReportsService {
       // Filters
 
       let filtersInfo = 'None';
-      if (filters && filters.conditions && filters.conditions.length > 0) {
-        filtersInfo = (filters.behaviorIncludeExclude === 'include' ? 'Include data' : 'Exclude data') + ' based on fields: ';
-        filtersInfo = filtersInfo + filters.conditions.map(c => c.field.label).join(', ');
+      if (filters && filters.conditionGroups && filters.conditionGroups.length > 0) {
+        filtersInfo = filters.conditionGroups.length + ' conditions'; // TODO: Improve filter summary. E.G. 'Include data based on fields: blah blah'
       }
 
       // Friendly object

@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
-import {CONFIG_TITLES, DateRange, Report, ReportFilter, ReportOptions} from './report.types';
+import {CONFIG_TITLES, DateRange, Report, ReportOptions} from '../types/report.types';
+import {ReportFilter, ReportFilterConditionGroup, ReportFilterConditionEdit} from '@pma/shared/types/filter/filter';
 import {ReportsService} from './reports.service.interface';
 import {PMAService} from '../services/pma.service.interface';
 
@@ -290,8 +291,8 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
               isUpdateColumnsRequired = 'Field Names';
             }
 
-            if (obj.Filters === undefined || obj.Filters === 'null') {
-              obj.Filters = '{}';
+            if (obj['Filters'] === undefined) {
+              obj['Filters'] = '{}';
               isUpdateColumnsRequired = 'Filters';
             }
 
@@ -350,9 +351,15 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
 
             try {
               obj.Filters = JSON.parse(obj.Filters);
+
+              // Convert legacy filters to new format
+              if (obj.Filters.conditions) {
+                obj.Filters = this.migrateFilter(obj.Filters);
+                isUpdateColumnsRequired = 'Filters';
+              }
             } catch (e) {
               console.log('PMA config invalid (filters):', e, obj);
-              obj.Filters = {behaviorIncludeExclude: 'include', behaviorAndOr: 'and', conditions: []};
+              obj.Filters = {};
             }
 
             try {
@@ -412,6 +419,51 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
     }
 
     return Promise.resolve(reports);
+  }
+
+  migrateFilter(filters: any): ReportFilter {
+    // Convert legacy filter to new filter format
+    const filterNew: ReportFilter = {
+      conditionGroups: []
+    } as ReportFilter;
+
+    if (filters.behaviorAndOr === 'and' && filters.conditions.length > 0) {
+      // Create a single condition group containing all of the legacy conditions
+      const conditionsNew: ReportFilterConditionEdit[] = [];
+
+      filters.conditions.forEach((c: any) => {
+        conditionsNew.push({
+          conditionId: this.pmaService.getGuid(),
+          field: c.field,
+          operator: c.operator,
+          value: c.value
+        } as ReportFilterConditionEdit);
+      });
+
+      filterNew.conditionGroups.push({
+        groupId: this.pmaService.getGuid(),
+        includeExclude: filters.behaviorIncludeExclude,
+        conditionsEditing: conditionsNew
+      } as ReportFilterConditionGroup);
+    } else if (filters.behaviorAndOr === 'or') {
+      // Create multiple condition groups, one for each of the legacy conditions
+      filters.conditions.forEach((c: any) => {
+        const conditionNew = {
+          conditionId: this.pmaService.getGuid(),
+          field: c.field,
+          operator: c.operator,
+          value: c.value
+        } as ReportFilterConditionEdit;
+
+        filterNew.conditionGroups.push({
+          groupId: this.pmaService.getGuid(),
+          includeExclude: filters.behaviorIncludeExclude,
+          conditionsEditing: [conditionNew]
+        } as ReportFilterConditionGroup);
+      });
+    }
+
+    return filterNew;
   }
 
   // Report validation
@@ -1435,11 +1487,7 @@ export class ReportsServiceMicrosoftExcel extends ReportsService {
       },
       ['date', 'impressions', 'spend', 'reach'],
       [],
-      {
-        behaviorIncludeExclude: 'include',
-        behaviorAndOr: 'and',
-        conditions: []
-      },
+      {conditionGroups: []},
       {
         start: new Date(2020, 3, 3),
         end: new Date(2020, 3, 5),

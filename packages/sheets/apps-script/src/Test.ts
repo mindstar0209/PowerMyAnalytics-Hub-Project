@@ -71,8 +71,8 @@ function testMoment() {
       const range = spreadsheet.getRange('PMA Configuration!D1');
       range.setValues([[new Date(timeString)]]);
   
-      const range = spreadsheet.getRange('PMA Configuration!E1');
-      range.setValues([[dateConverted]]);
+      // const range = spreadsheet.getRange('PMA Configuration!E1');
+      // range.setValues([[dateConverted]]);
     } catch(e) {
       console.log('Sheets: ' + 'Moment exception:', e);
     }

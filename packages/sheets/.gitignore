@@ -9,6 +9,7 @@
 
 # dependencies
 /node_modules
+/apps-script/src/Filter.ts
 
 # profiling files
 chrome-profiler-events*.json

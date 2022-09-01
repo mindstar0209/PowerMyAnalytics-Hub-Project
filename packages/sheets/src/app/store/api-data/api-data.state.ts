@@ -1,9 +1,13 @@
 import {Action, Select, State, StateContext} from '@ngxs/store';
 import {PMAService} from '../../services/pma.service.interface';
-import {ClearDataAction, GetConfigAction, GetConnectorsAction, GetOrganizationAccountsAction, GetOrganizationsAction, GetSchemaAction, Login, Logout} from './api-data.actions';
-import {Injectable} from '@angular/core';
+import {ClearDataAction, GetConfigAction, GetConnectorsAction, GetOrganizationAccountsAction, GetOrganizationsAction, GetSchemaAction, Login, Logout, GetFilters, UpdateFilter, DeleteFilter} from './api-data.actions';
+import {Injectable, NgZone} from '@angular/core';
 import {Observable} from 'rxjs';
 import {ReportModel} from '../report/report.state';
+import {ReportFilterDocument} from '../../types/report.types';
+import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {MatSpinner} from '@angular/material/progress-spinner';
 
 export interface APIDataModel {
   connectors: any[];
@@ -12,6 +16,7 @@ export interface APIDataModel {
   config: any[];
   schema: any[];
   loginToken: string;
+  reportFilters: ReportFilterDocument[];
 }
 
 const connectorSort = [
@@ -68,13 +73,14 @@ const connectorSort = [
     accounts: null,
     config: null,
     schema: null,
-    loginToken: ''
+    loginToken: '',
+    reportFilters: []
   }
 })
 export class APIDataState {
   @Select(state => state.report) report$: Observable<ReportModel>;
 
-  constructor(private pmaService: PMAService) {
+  constructor(private pmaService: PMAService, private dialog: MatDialog, private snackbar: MatSnackBar, private ngZone: NgZone) {
   }
 
   @Action(GetConnectorsAction)
@@ -141,7 +147,7 @@ export class APIDataState {
   @Action(Login)
   async doLogin({patchState}: StateContext<APIDataModel>) {
     const token = await this.pmaService.authSignIn();
-    const loginToken = token.access_token;
+    const loginToken = token.access_token || token; // Excel or sheets
     patchState({loginToken});
   }
 
@@ -150,4 +156,57 @@ export class APIDataState {
     const loginToken = '';
     patchState({loginToken});
   }
+
+  @Action(GetFilters)
+  async getFilters({patchState}: StateContext<APIDataModel>) {
+    const reportFilters = await this.pmaService.getFilters();
+    patchState({reportFilters});
+    // console.log('Report filters in state:', reportFilters);
+  }
+
+  @Action(UpdateFilter)
+  async updateFilter({dispatch}: StateContext<APIDataModel>, {filterName, filterJson, organizationId, connector}: UpdateFilter) {
+    this.ngZone.run(async () => { // The dialog won't close when created outside of the Angular zone
+      let message = '';
+      const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+
+      try {
+        // Update/create report filter by name, then update list of filters
+        await this.pmaService.updateReportFilter(filterName, filterJson, organizationId, connector);
+        dispatch(GetFilters);
+        message = 'Filter template saved';
+      } catch (e) {
+        console.log(e); 
+        message = 'Failed to save filter template';
+      } finally {
+        dialogRef.close();
+      }
+
+      this.snackbar.open(message, null, {duration: 2000, verticalPosition: 'top'});
+    });
+  };
+
+  @Action(DeleteFilter)
+  async deleteFilter({dispatch}: StateContext<APIDataModel>, {filterId, organizationId}: DeleteFilter) {
+    this.ngZone.run(async () => { // The dialog won't close when created outside of the Angular zone
+      let message = '';
+      const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+
+      try {
+        // Delete report filter by name, then update list of filters
+        await this.pmaService.deleteReportFilter(filterId, organizationId);
+        dispatch(GetFilters);
+        message = 'Filter template deleted';
+      } catch (e) {
+        console.log(e); 
+        message = 'Failed to delete filter template';
+      } finally {
+        dialogRef.close();
+      }
+
+      this.snackbar.open(message, null, {duration: 2000, verticalPosition: 'top'});
+    });
+  };
+  
+
 }

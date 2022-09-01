@@ -1,6 +1,6 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
-import {EmailConfig} from '../../services/config.types';
+import {EmailConfig} from '../../types/email-config.types';
 
 @Component({
   selector: 'app-schedule',

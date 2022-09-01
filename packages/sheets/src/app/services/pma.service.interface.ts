@@ -1,7 +1,9 @@
 import {Injectable} from '@angular/core';
-import {DateRange, ReportFilter, ReportOptions} from './report.types';
+import {DateRange, ReportOptions} from '../types/report.types';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {MatSnackBar, MatSnackBarConfig} from '@angular/material/snack-bar';
 import {Authenticator} from '@microsoft/office-js-helpers';
+import {v4 as uuid} from 'uuid';
 
 declare var dataLayer; // GA
 
@@ -15,8 +17,8 @@ export abstract class PMAService {
   }
 
   readonly frontend = 'https://hub.powermyanalytics.com/organizations/';
-  readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/'; // PRODUCTION: Uncomment this
-  // readonly backend = 'http://localhost:5000/power-my-analytics/us-central1/'; // TESTING
+  //readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/'; // PRODUCTION: Uncomment this
+  readonly backend = 'http://localhost:5000/power-my-analytics/us-central1/'; // TESTING
 
   snackbar: MatSnackBar = null; // Shared from app component
   isSignedIn = false;
@@ -78,6 +80,8 @@ export abstract class PMAService {
 
   abstract bugReport(endpoint: string, token: string, ticketData: any): Promise<any>;
 
+  // Authentication
+  
   authRegister(): void {
   }
 
@@ -160,6 +164,10 @@ export abstract class PMAService {
   }
 
   getGuid(): string {
+    return uuid();
+  }
+
+  getGuidOld(): string {
     const guidReplace = (c) => { // tslint:disable
       const r = Math.random() * 16 | 0; // tslint:disable
       const v = c === 'x' ? r : (r & 0x3 | 0x8); // tslint:disable
@@ -673,4 +681,65 @@ export abstract class PMAService {
 
     return json;
   }
+
+  // Filters
+
+  async getFilters() {
+    let json = [];
+
+    try {
+      const endpoint = 'http-sheets/filters';
+      const url = this.backend + endpoint;
+
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {Authorization: 'Bearer ' + this.apiKey}
+      });
+
+      json = await response.json();
+    } catch (error) {
+      console.log('getFilters() error:', error);
+    }
+
+    return json;
+  }
+
+  async updateReportFilter(filterName: string, filterJson: string, organizationId: string, connector: string): Promise<string> {
+    let reportFilterIdUpdated = '';
+
+    try {
+      const endpoint = 'http-sheets/filters/update?organizationId=' + organizationId;
+      const url = this.backend + endpoint;
+      const filterData = {filterName, filterJson, organizationId, connector};
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + this.apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(filterData)
+      });
+
+      const json = await response.json();
+      reportFilterIdUpdated = json.reportFilterIdUpdated;
+    } catch (error) {
+      console.log('updateReportFilter() error:', error);
+    }
+
+    return reportFilterIdUpdated;
+  }
+
+  async deleteReportFilter(filterId: string, organizationId: string): Promise<void> {
+    try {
+      const endpoint = 'http-sheets/filters/delete/' + filterId + '?organizationId=' + organizationId;
+      await fetch(this.backend + endpoint, {
+        method: 'DELETE',
+        headers: {Authorization: 'Bearer ' + this.apiKey},
+      });
+    } catch (error) {
+      console.log('deleteReportFilter() error:', error);
+    }
+  }
+  
 }

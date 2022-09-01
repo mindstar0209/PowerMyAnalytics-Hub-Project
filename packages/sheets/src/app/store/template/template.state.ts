@@ -6,7 +6,7 @@ import {PMAService} from '../../services/pma.service.interface';
 import {ReportsService} from '../../services/reports.service.interface';
 import {APIDataModel} from '../api-data/api-data.state';
 import {ReportModel} from '../report/report.state';
-import {Report} from '../../services/report.types';
+import {Report} from '../../types/report.types';
 import {AddTemplateReports, GetTemplateInfo, SetTemplateApiDataAccountAction, SetTemplateApiDataConfigAction, SetTemplateClear, SetTemplateCompletedDateRange, SetTemplateCompletedFilters, SetTemplateConnectorsAction, SetTemplateDeleteExisting, SetTemplateEditing, SetTemplateNextConnector, SetTemplateReports, SetTemplateSkipConnector, SetTemplateStarted} from './template.actions';
 import {SetReportSkipped} from '../report/report.actions';
 
@@ -855,11 +855,7 @@ export class TemplateState {
           // console.log ('templateFieldsMap, templateFieldsMapKeys, templateFieldsColumns:', templateFieldsMap, templateFieldsMapKeys, templateFieldsColumns);
           // console.log ('templateFields, fields:', connectorType, templateFields, fields);
           const dateRange = this.report.dateRange;
-          const filters = {
-            behaviorIncludeExclude: 'include',
-            behaviorAndOr: 'and',
-            conditions: []
-          };
+          const filters = {id: '', name: '', connector: '', conditionGroups: []};
           const options = {
             limit,
             orderBy: templateFields.date,

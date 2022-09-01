@@ -347,7 +347,7 @@ export class GoogleAnalyticsState implements NgxsOnInit {
     const state = {
       import: {
         ...gaImport,
-        connectorFilter: filters.conditions.length > 0 ? JSON.stringify(filters) : '{}'
+        connectorFilter: filters.conditionGroups.length > 0 ? JSON.stringify(filters) : '{}'
       }
     };
 
@@ -382,7 +382,7 @@ export class GoogleAnalyticsState implements NgxsOnInit {
     const form = cloneDeep(getState().import.settingsForm.model);
     const connectorFilter = getState().import.connectorFilter;
     form.connector.filter = connectorFilter;
-    // console.log('Update import:', form);
+    console.log('Update import:', form);
 
     let gaImport;
     try {

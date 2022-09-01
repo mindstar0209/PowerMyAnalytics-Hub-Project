@@ -6,7 +6,7 @@ import {pick} from 'lodash';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {shipstationOrderStatuses} from './shipstation.config';
-import {ReportFilters} from '../base/report/base.report';
+import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {Token} from 'simple-oauth2';
@@ -184,7 +184,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
     }
   }
 
-  reportTypeFilter(type: ShipStationType, config: any): ReportFilters | null {
+  reportTypeFilter(type: ShipStationType, config: any): ReportFilter | null {
     if (type !== 'orders' && type !== 'line_items' && type !== 'shipments') {
       return null;
     } else {
@@ -195,15 +195,14 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
       }
       const statuses = new Set(status.split(','));
       return {
-        behaviorIncludeExclude: 'include',
-        behaviorAndOr: 'and',
-        conditions: [
-          {
+        conditionGroups: [{
+          includeExclude: 'include',
+          conditions: [{
             field: 'orderStatus',
             operator: 'in',
             value: [...statuses]
-          }
-        ]
+          }]
+        }]
       };
     }
   }

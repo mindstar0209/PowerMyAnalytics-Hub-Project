@@ -21,6 +21,7 @@ import {LogsService} from '../../services/logs/logs.service';
 import {AdminDocumentReference} from '../../../../shared/types/document-reference';
 import {ExportDocument, ExportStatus} from '../../../../shared/types/exports';
 import {ReportDocument} from '../../../../shared/types/reports';
+import {FilterUtils} from '../../../../shared/utils/filter/filter';
 import {fromShortISO, getDateRange, toShortString} from '../../../../shared/utils/date/date';
 import * as functions from 'firebase-functions';
 
@@ -58,22 +59,8 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
   async getReport(report: ReportDocument, accessToken: string) {
     // Simplify filters
     let filtersSimple = {};
-    if (report.filters && report.filters.conditions) {
-      const conditions = report.filters.conditions
-        .map((f: any) => {
-          return {
-            field: f.field.name,
-            operator: f.operator,
-            value: f.value,
-            type: f.field.type
-          };
-        });
-
-      filtersSimple = {
-        behaviorIncludeExclude: report.filters.behaviorIncludeExclude,
-        behaviorAndOr: report.filters.behaviorAndOr,
-        conditions
-      };
+    if (report.filters) {
+      filtersSimple = FilterUtils.getFiltersSimplified(report.filters);
     }
 
     // Build request params and body

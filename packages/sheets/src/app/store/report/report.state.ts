@@ -553,11 +553,7 @@ export class ReportState {
       },
       config: {action_attribution_windows: '', currency: '', account: 'act_1471714852893750'},
       fields: ['date', 'clicks'],
-      filters: {
-        behaviorIncludeExclude: 'include',
-        behaviorAndOr: 'and',
-        conditions: []
-      },
+      filters: {id: '', name: '', connector: '', conditionGroups: []},
       fieldNames: [],
       options: {
         limit: 50,
@@ -732,8 +728,11 @@ export class SubTitlesState {
   // @ts-ignore
   @Action(SetFiltersAction)
   setFilters({getState, patchState}: StateContext<SubTitlesModel>, {filters}: SetFiltersAction) {
-    const filtersCount = filters && filters.conditions ? filters.conditions.length : 0;
-    const filtersTitle = filtersCount === 1 ? '1 filter condition' : filtersCount === 0 ? 'No filter conditions' : filtersCount.toString() + ' filter conditions';
+    let filtersTitle = 'No filter';
+    if (filters.conditionGroups) {
+      const filtersCount = filters.conditionGroups ? filters.conditionGroups.length : 0;
+      filtersTitle = filtersCount === 1 ? '1 condition' : filtersCount === 0 ? 'No filter' : filtersCount.toString() + ' conditions';
+    }
     patchState({filters: filtersTitle});
   }
 

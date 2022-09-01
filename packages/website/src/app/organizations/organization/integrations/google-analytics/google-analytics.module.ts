@@ -32,6 +32,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatListModule} from '@angular/material/list';
 import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatCheckboxModule} from '@angular/material/checkbox';
 
 @NgModule({
   declarations: [
@@ -66,7 +67,8 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
     MatIconModule,
     MatAutocompleteModule,
     MatListModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    MatCheckboxModule
   ],
   providers: [
     GoogleAnalyticsService,

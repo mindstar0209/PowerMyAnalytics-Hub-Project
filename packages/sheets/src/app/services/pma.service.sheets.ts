@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {PMAService} from './pma.service.interface';
-import {DateRange, ReportFilter, ReportOptions} from './report.types';
+import {DateRange, ReportOptions} from '../types/report.types';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 declare global {
   interface Window {
@@ -52,9 +53,8 @@ export class PMAServiceGoogleSheets extends PMAService {
   constructor() {
     super();
     // console.log("window['google']", window['google']);
-
+    
     // The user has already authenticated
-
     this.initializeAuth();
   }
 
@@ -127,9 +127,15 @@ export class PMAServiceGoogleSheets extends PMAService {
 
   // Auth
 
+  async authSignIn() {
+    const key = await this.initializeAuth();
+    return key;
+  }
+
   async initializeAuth() {
     this.isSignedIn = true;
     this.apiKey = await this.getApiKeySheets();
+    return this.apiKey;
   }
 
   async getApiKeySheets(): Promise<string> {

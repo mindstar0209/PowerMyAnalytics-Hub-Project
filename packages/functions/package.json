@@ -77,7 +77,7 @@
     "twitter-lite": "git+https://github.com/draftbit/twitter-lite.git#8c016a3f9a09a447b92a7d7fb271dc097963c47b",
     "universal-analytics": "^0.4.23",
     "util.promisify": "^1.0.1",
-    "uuid": "^3.4.0",
+    "uuid": "^8.3.2",
     "xml-js": "^1.6.11",
     "xregexp": "^4.3.0",
     "yauzl": "^2.10.0"
@@ -104,7 +104,7 @@
     "@types/simple-oauth2": "2.5.4",
     "@types/soap": "^0.21.0",
     "@types/universal-analytics": "^0.4.4",
-    "@types/uuid": "^3.4.9",
+    "@types/uuid": "^8.3.2",
     "@types/xregexp": "^4.3.0",
     "@types/yauzl": "^2.9.1",
     "@typescript-eslint/eslint-plugin": "^4.11.1",

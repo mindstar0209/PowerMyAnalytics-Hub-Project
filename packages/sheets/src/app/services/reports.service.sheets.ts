@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
-
-import {DateRange, Report, ReportFilter, ReportOptions} from './report.types';
+import {DateRange, Report, ReportOptions} from '../types/report.types';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {ReportsService} from './reports.service.interface';
 import {PMAService} from '../services/pma.service.interface';
 

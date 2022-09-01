@@ -6,7 +6,8 @@
   },
   "workspaces": {
     "packages": [
-      "packages/*"
+      "packages/*",
+      "packages/sheets/apps-script"
     ]
   },
   "engines": {

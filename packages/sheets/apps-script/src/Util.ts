@@ -57,7 +57,6 @@ function getSpreadsheetEditors() {
     return editorsCSV;
 }
 
-
 function getSheetNames() {
   // Get list of sheet names, excluding the PMA config sheet
 

@@ -12,7 +12,7 @@ import * as admin from 'firebase-admin';
 import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
-import {ReportFilterCondition, ReportFilters} from '../base/report/base.report';
+import {ReportFilter, ReportFilterConditionGroup} from '../../../../shared/types/filter/filter';
 import {Request} from 'express';
 import {ProviderAccountDocument} from '../base/account.document';
 
@@ -770,42 +770,45 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return tasks;
   }
 
-  reportTypeFilter(type: AmazonMWSType, config: any): ReportFilters | null {
+  reportTypeFilter(type: AmazonMWSType, config: any): ReportFilter | null {
     // config could be an array (Sheets) or a string (DS)
     const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
     if (!status) {
       return null;
     }
 
-    const conditions: ReportFilterCondition[] = [
-      {
+    const conditionGroups: ReportFilterConditionGroup[] = [{
+      includeExclude: 'include',
+      conditions: [{
         field: 'order_status',
         operator: 'in',
         value: status.split(',')
-      }
-    ];
+      }]
+    }];
 
     if (status.indexOf('Shipped') > -1) { // all "Shipped..." statuses
-      conditions.push({
-        field: 'order_status',
-        operator: 'startsWith',
-        value: 'Shipped'
+      conditionGroups.push({
+        includeExclude: 'include',
+        conditions: [{
+          field: 'order_status',
+          operator: 'startsWith',
+          value: 'Shipped'
+        }]
       });
     }
 
     if (status.indexOf('Pending') > -1) { // all "Pending..." statuses
-      conditions.push({
-        field: 'order_status',
-        operator: 'startsWith',
-        value: 'Pending'
+      conditionGroups.push({
+        includeExclude: 'include',
+        conditions: [{
+          field: 'order_status',
+          operator: 'startsWith',
+          value: 'Pending'
+        }]
       });
     }
 
-    const orderTypeFilter: ReportFilters = {
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'or',
-      conditions
-    };
+    const orderTypeFilter: ReportFilter = {conditionGroups};
 
     switch (type) {
       case 'orders':

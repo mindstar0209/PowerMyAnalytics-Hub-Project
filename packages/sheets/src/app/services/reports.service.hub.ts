@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
-import {DateRange, Report, ReportFilter, ReportOptions} from './report.types';
+import {DateRange, Report, ReportOptions} from '../types/report.types';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {PMAService} from '../services/pma.service.interface';
 import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
 
@@ -49,7 +50,7 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
       }
 
       if (obj.Filters === undefined) {
-        obj.Filters = {behaviorIncludeExclude: 'include', behaviorAndOr: 'and', conditions: []};
+        obj.Filters = {};
       }
 
       if (obj.Limit === undefined) {

@@ -3,6 +3,7 @@ import {EntityNotFoundError} from '../utils/errors/errors';
 import {LogsService} from './logs/logs.service';
 import {organizationsService} from './index';
 import {OrganizationDocument} from '../../../shared/types/organization';
+import {omit} from 'lodash';
 
 export class SheetsService {
   /**
@@ -11,6 +12,7 @@ export class SheetsService {
    */
   static collection = admin.firestore().collection('sheets');
   static collectionTemplates = admin.firestore().collection('templates');
+  static collectionFilters = admin.firestore().collection('reportFilters');
 
   /**
    * Get all active docs for organizationId
@@ -241,4 +243,68 @@ export class SheetsService {
       return {id: doc.id, ...doc.data()};
     });
   }
+
+  /**
+   * Get report filters for the organizations
+   */
+  static async getFilters(organizationIds: string[]) {
+    const query = await SheetsService.collectionFilters
+      .where('organizationId', 'in', organizationIds.slice(0, 10))
+      .get();
+
+    if (query.docs.length === 0) {
+      return [];
+    }
+
+    return query.docs.map(doc => {
+      const docMinimal = omit(doc.data(), ['organization']);
+      return {id: doc.id, ...docMinimal};
+    });
+  }
+
+  /**
+   * Update or create report filter with the given name
+   */
+  static async updateFilter(organizationId: string, connector: string, name: string, filterJson: string) {
+    const organizationRef = organizationsService.organizationRef(organizationId);
+
+    const query = await SheetsService.collectionFilters
+      .where('organization', '==', organizationRef)
+      .where('name', '==', name)
+      .limit(1)
+      .get();
+
+    if (query.docs.length === 0) {
+      // Create the filter
+      const docRef = await SheetsService.collectionFilters.add({
+        organization: organizationRef,
+        organizationId,
+        connector,
+        name,
+        filterJson,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+
+      return docRef.id;
+    } else {
+      // Update the filter
+      await query.docs[0].ref.update({
+        name,
+        filterJson,
+        updatedAt: new Date()
+      });
+
+      return query.docs[0].ref.id;
+    }
+  }
+
+  /**
+   * Delete the report filter with the given name
+   */
+  static async deleteFilter(organizationId: string, filterId: string) {
+    await SheetsService.collectionFilters.doc(filterId).delete();
+    return 'deleted';
+  }
+  
 }

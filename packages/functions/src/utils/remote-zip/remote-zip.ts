@@ -8,12 +8,14 @@ import {Readable} from 'stream';
 import {ServerError} from '../errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {wait} from '../../../../shared/utils/wait/wait';
+const os = require('os');
 
 export class RemoteUnZipper {
   path: string;
 
   constructor(private readonly url: string, private readonly fileType = 'zip', private readonly headers = {}) {
-    this.path = '/tmp/' + uuid() + '.' + fileType;
+    const tempDirectory = os.tmpdir();
+    this.path = tempDirectory + '/' + uuid() + '.' + fileType;
   }
 
   async readFile() {

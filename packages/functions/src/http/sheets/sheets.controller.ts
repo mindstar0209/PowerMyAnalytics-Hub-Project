@@ -2,6 +2,7 @@ import {Request, Response} from 'express';
 import {SheetsService} from '../../services/sheets.service';
 import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 import {OrganizationDocument} from '../../../../shared/types/organization';
+import {admin} from '../../firebase';
 
 export class SheetsController {
 
@@ -119,5 +120,42 @@ export class SheetsController {
     }
 
     res.json(data);
+  }
+
+  static async getFilters(req: Request, res: Response) {
+    // Get filters for the user's organizations
+    if (!req.userSnapshot) {
+      return res.json([]);
+    }
+
+    const query: admin.firestore.Query = admin.firestore().collection('organizations').where(`users.${req.uid}`, '>', '');
+    const orgsSnapshot = await query.get();
+    const organizationIds = orgsSnapshot.docs.map(doc => doc.id);
+
+    const data = await SheetsService.getFilters(organizationIds);
+    return res.json(data);
+  }
+
+  static async updateFilter(req: Request, res: Response) {
+    if (!req.organizationSnapshot) {
+      throw new AuthorizationError();
+    }
+
+    const reportFilterIdUpdated = await SheetsService.updateFilter(
+      req.organizationSnapshot.id,
+      req.body.connector,
+      req.body.filterName,
+      req.body.filterJson);
+
+    res.json({reportFilterIdUpdated});
+  }
+  
+  static async deleteFilter(req: Request, res: Response) {
+    if (!req.organizationSnapshot) {
+      throw new AuthorizationError();
+    }
+
+    await SheetsService.deleteFilter(req.organizationSnapshot.id, req.params.id);
+    res.status(200).send('');
   }
 }

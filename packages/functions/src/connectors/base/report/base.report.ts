@@ -19,13 +19,14 @@ import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/s
 import {organizationsService, sql} from '../../../services';
 import {applyFilters} from '../../../utils/filter/filter';
 import {isRedundant} from '../../../utils/is-redundent/is-redundant';
+import {ReportFilter} from '../../../../../shared/types/filter/filter';
 
 export interface ReportRequestParams {
   source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'hub' | 'google_analytics' | 'exports_ftp' | 'exports_google_bigquery',
   dateRange: DateRange,
   fields: Set<string>,
   config: any,
-  filters?: ReportFilters,
+  filters?: ReportFilter,
   options: {
     live?: boolean;
     aggregate?: boolean;
@@ -33,18 +34,6 @@ export interface ReportRequestParams {
     descending?: boolean;
     limit?: number;
   }
-}
-
-export interface ReportFilterCondition {
-  field: string;
-  operator: 'equal' | 'startsWith' | 'contains' | 'isWhiteSpace' | 'regexMatch' | 'regexMatchSensitive' | 'in' | 'exclude' | '=' | '>' | '>=' | '<' | '<=';
-  value: any;
-}
-
-export interface ReportFilters {
-  behaviorIncludeExclude: 'none' | 'include' | 'exclude';
-  behaviorAndOr: 'and' | 'or';
-  conditions: ReportFilterCondition[];
 }
 
 export interface ReportResponse {
@@ -59,7 +48,7 @@ export class DataConnectorReport {
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
   collectionColumn: string | null = null;
-  typeFilters: ReportFilters | null = null;
+  typeFilters: ReportFilter | null = null;
   auxFields: Set<string> = new Set<string>();
   resFields!: Set<string>;
 
@@ -369,7 +358,7 @@ export class DataConnectorReport {
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation
-      const filtersExist = this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
+      const filtersExist = this.params.filters && this.params.filters.conditionGroups && this.params.filters.conditionGroups.length > 0;
 
       if (this.params.options.aggregate) {
         const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
@@ -529,13 +518,17 @@ export class DataConnectorReport {
     });
 
     // Add auxiliary fields for filters
-    if (this.params.filters && this.params.filters.conditions) {
-      this.params.filters.conditions.map(c => this.auxFields.add(c.field));
+    if (this.params.filters && this.params.filters.conditionGroups) {
+      this.params.filters.conditionGroups.forEach(g => {
+        g.conditions.forEach(c => this.auxFields.add(c.field as string));
+      });
     }
 
     // Add auxiliary fields for "type filters"
     if (this.typeFilters) {
-      this.typeFilters.conditions.map(c => this.auxFields.add(c.field));
+      this.typeFilters.conditionGroups.forEach(g => {
+        g.conditions.forEach(c => this.auxFields.add(c.field as string));
+      });
     }
 
     // Add auxiliary fields for dependencies

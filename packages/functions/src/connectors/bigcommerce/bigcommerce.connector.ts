@@ -7,7 +7,7 @@ import {Request} from 'express';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {bigCommerceOrderStatuses} from './bigcommerce.config';
-import {ReportFilters} from '../base/report/base.report';
+import {ReportFilter} from '../../../../shared/types/filter/filter';
 
 export type BigCommerceType = 'orders' | 'customers' | 'inventory';
 
@@ -158,7 +158,7 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
     }
   }
 
-  reportTypeFilter(type: BigCommerceType, config: any): ReportFilters | null {
+  reportTypeFilter(type: BigCommerceType, config: any): ReportFilter | null {
     if (type !== 'orders') {
       return null;
 
@@ -170,15 +170,16 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
       }
       const statuses = new Set(status.split(','));
       return {
-        behaviorIncludeExclude: 'include',
-        behaviorAndOr: 'and',
-        conditions: [
-          {
-            field: 'status',
-            operator: 'in',
-            value: [...statuses]
-          }
-        ]
+        conditionGroups: [{
+          includeExclude: 'include',
+          conditions: [
+            {
+              field: 'status',
+              operator: 'in',
+              value: [...statuses]
+            }
+          ]
+        }]
       };
     }
   }

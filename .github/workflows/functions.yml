@@ -2,13 +2,17 @@ name: Functions
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
     paths:
       - '.github/workflows/functions.yml'
       - 'packages/shared/**'
       - 'packages/functions/**'
   pull_request:
-    branches: [ master ]
+    branches: [master]
+    paths:
+      - '.github/workflows/functions.yml'
+      - 'packages/shared/**'
+      - 'packages/functions/**'
 
 jobs:
   functions-dependencies:

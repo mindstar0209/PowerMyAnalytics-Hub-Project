@@ -224,7 +224,7 @@
         <ng-container matColumnDef="tables">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.tables') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
-            <div class="tables-list" [matTooltipPosition]="'right'" [matTooltip]="imp.tablesList"
+            <div class="tables-list" [matTooltipPosition]="'below'" [matTooltip]="imp.tablesList"
                  [matTooltipClass]="'explanation-tooltip'">
               {{imp.tablesList}}
             </div>
@@ -233,7 +233,12 @@
 
         <ng-container matColumnDef="join">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.joins') }}</th>
-          <td *matCellDef="let imp" mat-cell>{{imp.joinsList}}</td>
+          <td *matCellDef="let imp" mat-cell>
+            <div class="tables-list" [matTooltipPosition]="'below'" [matTooltip]="imp.joinsList"
+                 [matTooltipClass]="'explanation-tooltip'">
+              {{imp.joinsList}}
+            </div>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="isAdvanced">

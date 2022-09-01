@@ -195,6 +195,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           if (isUniqueField && !isDateField) { // #2795
             const dateRangeLength = moment(end).diff(start, 'days') + 1;
             switch (dateRangeLength) {
+              case 1:
+                break;
               case 7:
                 period = 'week';
                 break;

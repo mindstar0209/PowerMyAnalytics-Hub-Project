@@ -13,7 +13,7 @@ export interface BingAccount extends ProviderAccountDocument {
 
 
 export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAccount, BingAuthenticationConfig> {
-  title = 'Microsoft';
+  title = 'Microsoft Advertising';
   color = {base: '#00ADEF', contrast: 'white', iconColors: ['#F25022', '#7FBA00', '#00A4EF', '#FFB900']};
 
   constructor() {

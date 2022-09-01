@@ -13,7 +13,7 @@ export interface SnapchatAccount extends ProviderAccountDocument {
 }
 
 export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatAccount, SnapchatAuthenticationConfig> {
-  title = 'Snapchat';
+  title = 'Snapchat Ads';
   color = {base: '#fffc00', contrast: 'black', text: 'black'};
 
   ref: admin.database.Reference = admin.database().ref().child('requests').child('snapchat');

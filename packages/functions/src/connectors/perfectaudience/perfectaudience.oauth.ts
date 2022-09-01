@@ -14,7 +14,7 @@ export interface PerfectAudienceAccount extends ProviderAccountDocument {
 }
 
 export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvider<PerfectAudienceAccount, PerfectAudienceAuthenticationConfig> {
-  title = 'Perfect Audience';
+  title = 'SharpSpring';
   color = {base: '#696969', contrast: 'white'};
 
   providerDetails = new OAuthDetailsProvider(this, [
@@ -23,7 +23,7 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
       name: 'perfectaudienceInstructions',
       displayName: 'Obtain your API Token',
       options: [
-        {label: 'Use your Perfect Audience email and password as an input.', value: ''}
+        {label: 'Use your SharpSpring email and password as an input.', value: ''}
       ]
     },
     {

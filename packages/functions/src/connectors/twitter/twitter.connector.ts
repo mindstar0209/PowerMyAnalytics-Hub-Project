@@ -13,6 +13,7 @@ export interface TwitterReportDataConfig extends ReportDataConfig {
 
 export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuthProvider, TwitterReportDataConfig> {
   title = 'Twitter Analytics';
+  wwwConnectorId = 'twitter';
 
   mainKey = 'accountId';
 

@@ -112,7 +112,7 @@ export class SQLDatabaseService {
           return col + ` IN (${obj[k].map(escape).join(', ')})`;
         }
 
-        const val = obj[k] instanceof Date ? obj[k].toISOString() : escape(obj[k]);
+        const val = obj[k] instanceof Date ? obj[k].toISOString() : obj[k];
         const mainWhere = col + '=' + (typeof val === 'string' ? escape(val) : val);
 
         if (!obj[k]) {

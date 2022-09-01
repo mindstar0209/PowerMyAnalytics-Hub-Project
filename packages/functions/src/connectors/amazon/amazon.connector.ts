@@ -68,6 +68,8 @@ const adgroupsDimensionsJoin = {
 };
 
 export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAdsOAuthProvider, AmazonAdsReportDataConfig> {
+  wwwConnectorId = 'amazon-ads';
+
   configMainKey = 'profile_id';
 
   dateRangeInvariant = new Set<AmazonAdsType>(['campaigns', 'adGroups']);

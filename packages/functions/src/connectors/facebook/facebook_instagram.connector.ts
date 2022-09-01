@@ -27,6 +27,8 @@ export interface FacebookInstagramReportDataConfig extends Omit<FacebookPagesRep
 
 export class FacebookInstagramConnector extends FacebookPagesConnector {
   title = 'Instagram Insights';
+  wwwConnectorId = 'instagram-insights';
+
   logoName = 'instagram/instagram';
   color = {base: '#E1306C', contrast: 'white', iconColors: ['#515BD4', '#8134AF', '#DD2A7B', '#FEDA77', '#F58529']};
 

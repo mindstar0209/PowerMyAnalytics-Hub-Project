@@ -43,6 +43,8 @@ export interface YahooGeminiSubAccount {
 }
 
 export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuthProvider, YahooGeminiReportDataConfig> {
+  wwwConnectorId = 'yahoo-native';
+
   configMainKey = 'account_id';
   dateColumn = 'Day';
 

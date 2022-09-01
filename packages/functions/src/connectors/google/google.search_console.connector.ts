@@ -30,8 +30,9 @@ export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
 
 export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleSearchConsoleReportDataConfig> {
   title = 'Google Search Console';
-  logoName = 'google/google_searchconsole';
   wwwConnectorId = 'google-search-console';
+
+  logoName = 'google/google_searchconsole';
 
   configMainKey = 'siteUrl';
   queriesGroupKeys = ['siteUrl'];

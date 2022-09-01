@@ -11,6 +11,8 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 
 export class InstagramAdsConnector extends FacebookAdsConnector {
   title = 'Instagram Ads';
+  wwwConnectorId = 'instagram-ads';
+
   logoName = 'instagram/instagram';
   color = {base: '#E1306C', contrast: 'white', iconColors: ['#515BD4', '#8134AF', '#DD2A7B', '#FEDA77', '#F58529']};
 

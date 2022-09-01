@@ -53,6 +53,7 @@ export interface GoogleMyBusinessAccountsLocations {
 
 export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleMyBusinessReportDataConfig> {
   title = 'Google My Business';
+  wwwConnectorId = 'google-my-business';
 
   configMainKey = 'location_id';
   configSecondaryKey = 'account_id';

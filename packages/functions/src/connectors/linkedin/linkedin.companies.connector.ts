@@ -40,6 +40,7 @@ export interface LinkedInCompaniesSubAccount {
 
 export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, LinkedInOAuthProvider, LinkedInCompaniesReportDataConfig> {
   title = 'LinkedIn Companies';
+  wwwConnectorId = 'linkedin-pages';
 
   configMainKey = 'company_urn';
 

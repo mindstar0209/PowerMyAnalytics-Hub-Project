@@ -21,7 +21,7 @@ export interface GA4ReportDataConfig extends ReportDataConfig {
 
 export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GA4ReportDataConfig> {
   title = 'Google Analytics 4';
-  wwwConnectorId = 'google-analytics';
+  wwwConnectorId = 'google-analytics-4';
 
   logoName = 'google/google_analytics';
 

@@ -28,8 +28,9 @@ export interface YouTubeChannel {
 
 export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleYouTubeReportDataConfig> {
   title = 'Youtube Analytics';
-  logoName = 'google/google_youtube';
   wwwConnectorId = 'youtube';
+
+  logoName = 'google/google_youtube';
 
   configMainKey = 'channel_id';
   dateColumn = 'day';

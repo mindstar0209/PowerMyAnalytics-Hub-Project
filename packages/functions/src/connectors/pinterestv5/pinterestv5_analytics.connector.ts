@@ -34,6 +34,8 @@ export interface PinterestV5SubAccount {
 }
 
 export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Account, PinterestV5OAuthProvider, PinterestV5AnalyticsReportDataConfig> {
+  wwwConnectorId = 'pinterest-analytics';
+
   configMainKey = 'account_id';
 
   dontFetch = new Set<PinterestV5AnalyticsType>(['analytics_top_pins', 'analytics_top_video_pins']);

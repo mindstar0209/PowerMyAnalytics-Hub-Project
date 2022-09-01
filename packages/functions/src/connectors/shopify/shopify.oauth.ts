@@ -22,7 +22,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
   providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'TEXTINPUT',
-      name: 'shop_id',
+      name: 'shop',
       displayName: 'Store address',
       helpText: 'Example: greekmarket.myshopify.com'
     }
@@ -35,7 +35,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
   async getAuthorizeURL(req: express.Request, res: express.Response): Promise<string> {
     const url = await super.getAuthorizeURL(req, res);
 
-    let shop = req.query.shop_id as string;
+    let shop = req.query.shop as string;
     if (!shop) {
       throw new BadRequestError('Missing store address');
     }

@@ -4,6 +4,22 @@ import {cloneDeep} from 'lodash';
 
 const fieldTypesMetric = ['NUMBER', 'CURRENCY', 'PERCENT'];
 
+export function doFiltersExist(filters: any) {
+  if (!filters) {
+    return false;
+  }
+
+  if ('conditions' in filters && filters.conditions.length > 0) {
+    return true;
+  }
+
+  if ('conditionGroups' in filters && filters.conditionGroups.length > 0) {
+    return true;
+  }
+
+  return false;
+}
+
 export function applyFilters(data: any[], filters: any, isDimensions: boolean): any[] {
   // Filter data on dimensions or metrics
   const filterPass = isDimensions ? 'dimensions' : 'metrics';

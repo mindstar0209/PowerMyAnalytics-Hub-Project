@@ -358,7 +358,7 @@ export class DataConnectorReport {
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation
-      const filtersExist = doFiltersExist(this.params.filters)
+      const filtersExist = doFiltersExist(this.params.filters);
 
       if (this.params.options.aggregate) {
         const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);

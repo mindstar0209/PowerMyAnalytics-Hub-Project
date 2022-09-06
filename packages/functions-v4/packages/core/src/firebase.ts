@@ -12,11 +12,15 @@ if (process.env.JEST_WORKER_ID !== undefined) {
     process.exit(1);
   }
 }
-if (process.env.JEST_WORKER_ID === undefined && process.env.NO_CONSOLE === undefined) {
+if (
+  process.env.JEST_WORKER_ID === undefined &&
+  process.env.NO_CONSOLE === undefined &&
+  process.env.FUNCTIONS_EMULATOR === 'false'
+) {
   require('firebase-functions/lib/logger/compat'); // Override console.log with logger
 }
 
-const PROJECT_ID = process.env.GCLOUD_PROJECT;
+const PROJECT_ID = 'power-my-analytics'; //process.env.GCLOUD_PROJECT;
 
 admin.initializeApp({
   projectId: PROJECT_ID,

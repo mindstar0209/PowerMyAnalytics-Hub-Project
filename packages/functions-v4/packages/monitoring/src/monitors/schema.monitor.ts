@@ -3,18 +3,23 @@ import {Monitor} from './base.monitor';
 import fetch from 'node-fetch';
 import {v4 as uuid} from 'uuid';
 import {functionsURL} from '@pma-functions/core/src/constants';
-import {SchemaItem} from '@pma/shared/types/connector';
+import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {detailedDiff} from 'deep-object-diff';
 import {WebClient} from '@slack/web-api';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {File} from '@google-cloud/storage/build/src/file';
+import {Bucket} from '@google-cloud/storage';
 
 type Change = {title: string; value: any};
 
 export class SchemaMonitor extends Monitor {
   types = ['schema'];
 
-  async getConnectorSchema(type: string): Promise<SchemaItem[]> {
+  constructor(private bucket: Bucket) {
+    super();
+  }
+
+  async getConnectorSchema(type: string): Promise<Schema> {
     const response = await fetch(`${functionsURL}connectors-${type.replace(/_/, '-')}-schema`);
     return response.json();
   }

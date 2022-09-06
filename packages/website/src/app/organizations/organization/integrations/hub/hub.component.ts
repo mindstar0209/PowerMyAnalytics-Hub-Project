@@ -405,11 +405,12 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       filter((state: ReportsStateModel) => state && state.isInitialized && state.isInitializedGroups),
       distinctUntilChanged(),
       tap((state: ReportsStateModel) => {
-        // console.log('Reports state:', state);
+        // console.log('Reports state:', state, state.reports.length);
 
         this.groups = [];
         state.reportGroups.map(group => this.groups.push(Object.assign({}, group)));
         this.groups.sort((a, b) => a.groupName.toLowerCase() > b.groupName.toLowerCase() ? 1 : -1);
+        // console.log('Groups:', this.groups);
 
         this.reports = [];
         state.reports.map(report => this.reports.push(Object.assign({}, report)));
@@ -421,14 +422,14 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         } else {
           this.groupMainId = groupMain.id;
           this.assignGroup();
-
-          if (this.pageState === 'reportList') {
-            this.filterReports();
-          }
         }
 
         // Ensure all report properties are defined
         this.ensureReportProperties();
+
+        if (this.pageState === 'reportList') {
+          this.filterReports();
+        }
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -687,6 +688,10 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     }
 
     // Filter on group
+    if (this.isInitialList) {
+      // Default to Main group initially
+      this.filterGroupId = this.groupMainId;
+    }
     if (this.filterGroupId !== '') {
       this.reportsFiltered = this.reportsFiltered.filter(r => r.groupId === this.filterGroupId);
     }
@@ -700,7 +705,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Initial list state
     if (this.isInitialList) {
       this.isInitialList = false;
-      this.filterGroupId = this.groupMainId; // Default to Main group
       this.sortNatural();
     }
   }
@@ -789,13 +793,16 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       if (this.filterGroupId === this.groupMainId) {
         this.input.nativeElement.value = '';
       } else {
-        const groupSelectedName = this.groups.find(g => g.id === this.filterGroupId).groupName;
-        this.input.nativeElement.value = groupSelectedName;
+        const groupSelected = this.groups.find(g => g.id === this.filterGroupId);
+        this.input.nativeElement.value = groupSelected.groupName;
         this.input.nativeElement.focus();
       }
     } else {
       this.filterReports();
       this.sortNatural();
+
+      const groupSelected = this.groups.find(g => g.id === this.filterGroupId);
+      console.log('Group selected:', groupSelected);
     }
   }
 

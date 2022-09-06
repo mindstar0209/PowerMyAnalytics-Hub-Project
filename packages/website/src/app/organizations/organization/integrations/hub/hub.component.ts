@@ -418,7 +418,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         // Create 'Main' report group if it doesn't exist
         const groupMain = this.groups.find(g => g.groupName === this.groupMainName);
         if (!groupMain) {
-          console.log('Create "Main" report group, existing groups:', this.groups)
+          console.log('Create "Main" report group, existing groups:', this.groups);
           this.store.dispatch(new CreateReportGroup(this.organizationId, this.groupMainName));
         } else {
           this.groupMainId = groupMain.id;
@@ -1106,7 +1106,10 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Define report in "Main" group by default
     let groupId = this.groupMainId;
     if (this.reportEditState === 'edit') {
-      groupId = this.reports.find(r => r.id === this.reportEditId).groupId;
+      const reportEditing = this.reports.find(r => r.id === this.reportEditId);
+      if (reportEditing) {
+        groupId = reportEditing.groupId;
+      }
     }
 
     const report = {

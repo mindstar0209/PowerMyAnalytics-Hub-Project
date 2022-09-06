@@ -67,7 +67,7 @@ export class ReportsState implements NgxsOnInit {
       distinctUntilChanged(),
       tap((organizationId: string) => {
         // console.log('StreamReportsData initialize for organization:', organizationId);
-        patchState({isInitialized: false, reports: []})
+        patchState({isInitialized: false, reports: []});
       }),
       switchMap((organizationId: string) => this.service.getReportsList(organizationId, this.usersData)),
       tap(reports => {

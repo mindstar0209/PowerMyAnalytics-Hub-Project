@@ -17,8 +17,8 @@ export abstract class PMAService {
   }
 
   readonly frontend = 'https://hub.powermyanalytics.com/organizations/';
-  //readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/'; // PRODUCTION: Uncomment this
-  readonly backend = 'http://localhost:5000/power-my-analytics/us-central1/'; // TESTING
+  readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/'; // PRODUCTION: Uncomment this
+  //readonly backend = 'http://localhost:5000/power-my-analytics/us-central1/'; // TESTING
 
   snackbar: MatSnackBar = null; // Shared from app component
   isSignedIn = false;

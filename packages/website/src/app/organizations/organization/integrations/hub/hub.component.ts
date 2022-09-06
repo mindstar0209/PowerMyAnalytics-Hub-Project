@@ -1097,7 +1097,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     // Define report
     let groupId = this.groupMainId;
-    if (this.pageState === 'reportEdit') {
+    if (this.reportEditState === 'edit') {
       groupId = this.reports.find(r => r.id === this.reportEditId).groupId;
     }
 

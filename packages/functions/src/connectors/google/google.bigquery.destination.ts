@@ -707,7 +707,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   async exportReports(account: GoogleAccount, exportData: any, reportsData: Dictionary<{report: any, request: Promise<Response>}>): Promise<void> {
     // Set BigQuery projectId and datasetId 
     const [projectId, datasetId] = exportData.destinationConfig.dataset.split(':');
-    console.log('\n================== Export reports to destination (project, dataset):', projectId, datasetId, account.email);
+    console.log('\n================== Export reports to destination (project, dataset):', projectId, datasetId, account.email, new Date().toISOString());
 
     let existingTables: BigQueryTable[];
     try {
@@ -730,31 +730,41 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       const errorPrefix = `Exporting report '${reportData.report.name}', `;
 
       promises.push(reportData.request.then(async (res) => {
-        if (res.status !== 200) {
-          const json = await res.json();
-          const message = (json && json.message) ? json.message : 'Response code: ' + res.status.toString();
-          console.log('Report error:', reportId, message);
-          return errorPrefix + message;
-        } else {
-          // Upload report
-          const reportData = reportsData[reportId];
-          console.log('Uploading report:', reportId, reportData.report.name);
-          const json = await res.json();
+        const text = await res.text();
 
-          // Define export tables
-          const tables: Dictionary<any> = this.chunkDataIntoTables(json.schema, json.data, reportData.report, exportData.destinationConfig.table);
-
-          // Define table schema for all export tables for the current report
-          const bqSchema = this.buildTableSchema(json.schema, json.data);
-          console.log('BQ table schema:', bqSchema);
-
-          // Export data into tables, returning a single error for the set of tables
-          const error = await this.exportReportData(account, projectId, datasetId, tables, json.schema, bqSchema, existingTables);
-          if (error) {
-            return errorPrefix + error;
+        try {
+          if (res.status !== 200) {
+            const json = JSON.parse(text);
+            const message = (json && json.message) ? json.message : 'Response code: ' + res.status.toString();
+            console.log('Report error:', reportId, message);
+            return errorPrefix + message;
           } else {
-            return '';
+            // Upload report
+            const reportData = reportsData[reportId];
+            console.log('Uploading report:', reportId, reportData.report.name);
+            const json = JSON.parse(text);
+
+            // Define export tables
+            const tables: Dictionary<any> = this.chunkDataIntoTables(json.schema, json.data, reportData.report, exportData.destinationConfig.table);
+
+            // Define table schema for all export tables for the current report
+            const bqSchema = this.buildTableSchema(json.schema, json.data);
+            console.log('BQ table schema:', bqSchema);
+
+            // Export data into tables, returning a single error for the set of tables
+            const error = await this.exportReportData(account, projectId, datasetId, tables, json.schema, bqSchema, existingTables);
+            if (error) {
+              return errorPrefix + error;
+            } else {
+              return '';
+            }
           }
+        }
+        catch(e) {
+          console.log('Response:', res.status, text, new Date().toISOString());
+          const message = errorPrefix + e.message + ' :: Response text: ' + text;
+          console.error(message);
+          return message;
         }
       }).catch(e => {
         console.error(e);

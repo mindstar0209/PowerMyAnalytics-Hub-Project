@@ -314,6 +314,26 @@ class API extends OAuth {
         const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
         //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
 
+        // Retain column formatting by getting formatting from first data row (if data already exists)
+        const rangeFormatting = sheet.getRange(row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, column, 1, columns.length);
+        let isExistingFormatting = false;
+        let formattingTextStyles: any[] = [];
+        let formattingHorizontal: any[] = [];
+        let formattingVertical: any[] = [];
+        let formattingWrap: any[] = [];
+        let formattingNumber: any[] = [];
+
+        const rangeFormattingCheck = rangeFormatting.getValues()[0];
+        if (rangeFormattingCheck[0] !== '') {
+            isExistingFormatting = true;
+            formattingTextStyles = rangeFormatting.getTextStyles();
+            formattingHorizontal = rangeFormatting.getHorizontalAlignments();
+            formattingVertical = rangeFormatting.getVerticalAlignments();
+            formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
+            formattingNumber = rangeFormatting.getNumberFormats();
+            console.log('Sheets: ' + 'Formatting sampled from row, column:', row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, column);
+        }
+
         // Clear report range
         /*
         If the report limit is very large, like 100K, then clearing the full report range can "consume" more than Google Sheets limit of 10M usable cells
@@ -442,6 +462,41 @@ class API extends OAuth {
                     }
                 } else {
                     colRange.setNumberFormat('@'); // Plain Text
+                }
+
+                // Apply existing column formatting
+                if (isExistingFormatting) {
+                    // console.log('Sheets: ' + 'Formatting set for column BEGIN:', f.name, i, new Date().toISOString());
+                    try {
+                        if (formattingTextStyles.length > 0 && formattingTextStyles[0].length > i) {
+                            const formatColumnStyles = [];
+                            const formatColumnHorizontal = [];
+                            const formatColumnVertical = [];
+                            const formatColumnWrap = [];
+                            const formatColumnNumber = [];
+
+                            for (let r = 0 ; r < table.length; r++) {
+                                formatColumnStyles.push([formattingTextStyles[0][i].copy().build()]);
+                                formatColumnHorizontal.push([formattingHorizontal[0][i]]);
+                                formatColumnVertical.push([formattingVertical[0][i]]);
+                                formatColumnWrap.push([formattingWrap[0][i]]);
+                                formatColumnNumber.push([formattingNumber[0][i]]);
+                            }
+
+                            colRange.setTextStyles(formatColumnStyles);
+                            colRange.setHorizontalAlignments(formatColumnHorizontal);
+                            colRange.setVerticalAlignments(formatColumnVertical);
+                            //colRange.setWraps(formatColumnWrap); // Buggy
+
+                            // Don't apply number formatting to date columns
+                            if (f.semantics.semanticGroup !== 'DATETIME') {
+                                colRange.setNumberFormats(formatColumnNumber);
+                            }
+                        }
+                    } catch(e) {
+                        console.log('Sheets: ' + 'Formatting exception', e);
+                    }
+                    // console.log('Sheets: ' + 'Formatting set for column END:', f.name, i, new Date().toISOString());
                 }
             }
         });

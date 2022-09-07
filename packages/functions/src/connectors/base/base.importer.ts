@@ -85,7 +85,8 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     };
 
     // Make request
-    const url = functionsURL + 'connectors-' + report.connector.replace('_', '-') + '-report?' + urlParams;
+    const connector = report.connector === 'facebook_instagram_ads' ? 'facebook_ads' : report.connector;
+    const url = functionsURL + 'connectors-' + connector.replace('_', '-') + '-report?' + urlParams;
 
     return fetch(url, {
       method: 'POST',

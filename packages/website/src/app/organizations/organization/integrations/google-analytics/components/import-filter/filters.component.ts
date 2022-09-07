@@ -111,7 +111,7 @@ export class FiltersComponent extends BaseComponent {
               // Convert legacy filter to new format
               this.filter = FilterUtils.migrateFilter(filtersObject);
               this.setFilters();
-            } else  if (filtersObject.conditionGroups) {
+            } else if (filtersObject.conditionGroups) {
               // Copy the read-only state object
               this.filter = cloneDeep(filtersObject);
               this.conditionGroupsSort();

@@ -217,11 +217,11 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           errorMessage = errorAuth;
         }
       } else if (resCode === 408 || resCode === 504 || (resCode === 202 && asyncTimeout)) {
-        errorMessage = errorServerTimout;
+        errorMessage = errorServerTimout + ` (${resCode.toString()})`;
       } else if (resCode === 502 || text.indexOf('could not handle the request') > -1) {
-        errorMessage = errorServerUnable;
+        errorMessage = errorServerUnable + ` (${resCode.toString()})`;
       } else if (text.indexOf('Please try again in 30 seconds') > -1) {
-        errorMessage = errorServer;
+        errorMessage = errorServer + ` (${resCode.toString()})`;
       } else if (json && json.message) {
         errorMessage = json.message;
       }
@@ -1027,7 +1027,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
 
     if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-      message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
+      // message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
       fieldNameDate = '';
     }
 
@@ -1040,7 +1040,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       for (const datum of data) {
         if (dateUnique[datum[fieldNameDate]]) {
           dateIsDuplicate = true;
-          message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
+          // message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
           break;
         }
         else {

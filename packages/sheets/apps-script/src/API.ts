@@ -220,11 +220,11 @@ class API extends OAuth {
                     errorMessage = errorAuth;
                 }
             } else if (resCode === 408 || (resCode === 202 && asyncTimeout)) {
-                errorMessage = errorServerTimout;
+                errorMessage = errorServerTimout + ` (${resCode.toString()})`;
             } else if (resCode === 502 || text.indexOf('could not handle the request') > -1) {
-                errorMessage = errorServerUnable;
+                errorMessage = errorServerUnable + ` (${resCode.toString()})`;
             } else if (text.indexOf('Please try again in 30 seconds') > -1) {
-                errorMessage = errorServer;
+                errorMessage = errorServer + ` (${resCode.toString()})`;
             } else if (json && json.message) {
                 errorMessage = json.message;
             }
@@ -879,7 +879,7 @@ class API extends OAuth {
         // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
     
         if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-          message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
+          // message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
           fieldNameDate = '';
         }
 
@@ -894,8 +894,8 @@ class API extends OAuth {
 
                 if (dateUnique[datum[fieldNameDate]]) {
                     dateIsDuplicate = true;
-                    message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
-                    //console.log('Sheets: ' + 'Show All Time warning for data:', data);
+                    // message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
+                    // console.log('Sheets: ' + 'Show All Time warning for data:', data);
                     console.log('Sheets: ' + 'Show All Time warning for duplicate dates:', fieldNameDate, dateUnique);
                     break;
                 }

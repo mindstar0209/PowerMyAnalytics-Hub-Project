@@ -115,14 +115,19 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     const separator = endpoint.indexOf('?') > -1 ? '&' : '?';
     let url = this.backend + endpoint + separator + 'source=' + this.requestSource;
 
-    // Request compressed report data
+    let isReportRequest = false;
     if (url.indexOf('-report') > -1) {
+      isReportRequest = true;
+    }
+
+    // Request compressed report data
+    if (isReportRequest) {
       url = url + '&compress=1';
     }
 
-    // Show request for admins
+    // Show report request for admins
     const isAdmin = await this.isAdminUser();
-    if (isAdmin) {
+    if (isAdmin && isReportRequest) {
       console.log('Request url:', url);
       console.log('Request payload:', token, JSON.stringify(requestPayload));
     }
@@ -190,7 +195,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         exceptionMessage = e.message;
         console.log('Request exception:', exceptionMessage, resCode, text);
 
-        if ((!resCode || resCode === 408 || resCode === 504) && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
+        if ((!resCode || resCode === 408 || resCode === 504) && isReportRequest && url.indexOf('async') === -1) {
           // The synchronous report request timed out so use async method. A 504 timeout can be caused by Angular service worker
           url += '&async';
           requestStart = Date.now();
@@ -236,7 +241,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       console.log('Request error:', 'Code: ' + resCode, text, json);
 
       // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
-      if (url.indexOf('-report') === -1) {
+      if (!isReportRequest) {
         /// Handle authorization error.  The snackbar message won't disappear sometimes so move it to 'bottom' so user can see the log-out button
         let position: MatSnackBarVerticalPosition = 'top';
         if (errorMessage.toLowerCase().indexOf('authorization') > -1 || errorMessage.toLowerCase().indexOf('firebase') > -1) {

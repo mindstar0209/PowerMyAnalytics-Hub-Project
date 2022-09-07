@@ -85,9 +85,9 @@ export class ReportsState implements NgxsOnInit {
   streamReportGroups({dispatch, patchState}: StateContext<ReportsStateModel>) {
     return this.organization$.pipe(
       map((organization: OrganizationModel) => organization ? organization.id : null),
-      distinctUntilChanged(),
-      tap(() => patchState({reportGroups: []})),
       filter(Boolean),
+      distinctUntilChanged(),
+      tap(() => patchState({isInitializedGroups: false, reportGroups: []})),
       switchMap((organizationId: string) => this.service.getReportGroupsList(organizationId)),
       tap(reportGroups => {
         // console.log('StreamReportGroups:', reportGroups);

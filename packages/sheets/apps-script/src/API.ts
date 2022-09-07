@@ -125,8 +125,13 @@ class API extends OAuth {
         const separator = endpoint.indexOf('?') > -1 ? '&' : '?';
         let url = this.backend + endpoint + separator + 'source=google_sheets';
 
-        // Request compressed report data
+        let isReportRequest = false;
         if (url.indexOf('-report') > -1) {
+            isReportRequest = true;
+        }
+
+        // Request compressed report data
+        if (isReportRequest) {
             url = url + '&compress=1';
         }
 
@@ -192,7 +197,7 @@ class API extends OAuth {
                 // Retry request for specific errors when JSON is not returned
                 exceptionMessage = e.message;
 
-                if (resCode === 408 && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
+                if (resCode === 408 && isReportRequest && url.indexOf('async') === -1) {
                     // The synchronous report request timed out so use async method
                     url += '&async';
                     requestStart = Date.now();
@@ -230,11 +235,6 @@ class API extends OAuth {
             }
         }
 
-        // Test error containing a hyperlink
-        if (false && url.indexOf('-report') > -1) {
-            errorMessage = 'Test this error handling. Go to Xhttp://something.blah/blah/blah/blahblah/blah/blah/blahblahblah/blah/blah/blah/blah1 X';
-        }
-
         if (errorMessage) {
             // Add Execution ID to the error message
             if (json && json.executionId) {
@@ -245,7 +245,7 @@ class API extends OAuth {
             console.log('Sheets: ' + 'Request error:', requestInfo, token, errorMessage, exceptionMessage, text, json);
 
             // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
-            if (url.indexOf('-report') === -1) {
+            if (!isReportRequest) {
                 // Handle error message containing a hyperlink
                 if (errorMessage.indexOf('http') > -1) {
                     showAlertWithLink(errorMessage, '');

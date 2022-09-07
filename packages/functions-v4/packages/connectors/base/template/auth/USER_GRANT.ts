@@ -1,6 +1,7 @@
 import {UserGrantAuth} from '@pma-functions/connectors-base/src/auth/user-grant.auth';
 import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {__PROVIDER_NAME__Account} from '../__PROVIDER_TYPE__.account';
+import {__PROVIDER_NAME__APIClient} from '../api/__PROVIDER_TYPE__.api';
 
 export class __PROVIDER_NAME__Auth extends UserGrantAuth<__PROVIDER_NAME__Account> {
   /***
@@ -11,6 +12,14 @@ export class __PROVIDER_NAME__Auth extends UserGrantAuth<__PROVIDER_NAME__Accoun
 
   constructor() {
     super('__PROVIDER_TYPE__', __PROVIDER_AUTH_CONFIG__);
+  }
+
+  static getClient(account: Partial<__PROVIDER_NAME__Account>) {
+    if (!account.token) {
+      throw new Error('Missing account token');
+    }
+
+    return new __PROVIDER_NAME__APIClient(account);
   }
 
   async account(token: Token) {

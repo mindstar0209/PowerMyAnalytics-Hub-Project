@@ -34,9 +34,15 @@ class ConnectorGenerator {
     }
 
     const packageJson = JSON.parse(String(fs.readFileSync(`${this.path}mailchimp/package.json`)));
-    packageJson.name = '@pma-functions/connectors-' + this.providerType;
+    packageJson.name = `@pma-functions/connectors-${this.providerType}`;
     delete packageJson.dependencies['mailchimp-api-v3'];
     fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2));
+
+    // Update deployment package
+    const deployPackagePath = '../functions-v4/packages/_deploy/package.json';
+    const deployPackageJson = JSON.parse(String(fs.readFileSync(deployPackagePath)));
+    deployPackageJson.dependencies[packageJson.name] = `file:../connectors/${this.providerType}`;
+    fs.writeFileSync(deployPackagePath, JSON.stringify(deployPackageJson, null, 2));
   }
 
   generatePackageBoilerplate() {
@@ -97,6 +103,22 @@ class ConnectorGenerator {
     this.copyTemplateFile('account.ts', accountFile);
   }
 
+  generateAPIFile() {
+    const requestMethods = [
+      ((this.connector as any).request || '').toString(),
+      ((this.connector as any).requestSync || '').toString(),
+      ((this.connector.provider as any).request || '').toString(),
+      ((this.connector.provider as any).requestSync || '').toString(),
+    ];
+    const apiFile = `${this.providerPath}api/${this.providerType}.api.ts`;
+    this.copyTemplateFile('api/api.ts', apiFile, false, {
+      REQUEST_METHODS: requestMethods.join('\n\n'),
+    });
+
+    const apiSpecFile = `${this.providerPath}api/${this.providerType}.api.online-spec.ts`;
+    this.copyTemplateFile('api/api.online-spec.ts', apiSpecFile);
+  }
+
   generateAuthFile() {
     const authFile = `${this.providerPath}auth/${this.providerType}.auth.ts`;
 
@@ -104,6 +126,7 @@ class ConnectorGenerator {
     this.copyTemplateFile(`auth/${authType}.ts`, authFile, false, {
       PROVIDER_AUTH_CONFIG: JSON.stringify(this.connector.provider.config),
       PROVIDER_AUTH_ACCOUNT_FUNCTION: this.functionBody(this.connector.provider.account.toString()),
+      CREDENTIALS_INFO: JSON.stringify((this.connector.provider as any).credentialsInfo || ''),
     });
 
     const authSpecFile = `${this.providerPath}auth/${this.providerType}.auth.spec.ts`;
@@ -115,7 +138,8 @@ class ConnectorGenerator {
     this.copyTemplateFile('provider/provider.ts', providerFile, false, {
       PROVIDER_COLOR: `new MetadataColor('${this.providerColor.base}', '${this.providerColor.contrast}')`,
     });
-    this.copyTemplateFile('provider/provider.spec.ts', providerFile);
+    const providerSpecFile = `${this.providerPath}provider/${this.providerType}.provider.spec.ts`;
+    this.copyTemplateFile('provider/provider.spec.ts', providerSpecFile);
   }
 
   generateConnectorConstants() {
@@ -190,7 +214,10 @@ class ConnectorGenerator {
       ? 'DateInvariantConnectorReport'
       : 'ConnectorReport';
 
-    const reportParams = [];
+    const reportParams = [
+      "dataAvailabilityDescription = ''; // TODO remove if default",
+      'dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default',
+    ];
     if (isLifetimeReport) {
       const [travelKey, groupKeys, isOnlyLastDay] = this.connector.lifetimeReporting[type];
       reportParams.push(`snapshotDateColumn = '${this.connector.dateColumn}';`);
@@ -199,9 +226,6 @@ class ConnectorGenerator {
       if (isOnlyLastDay) {
         reportParams.push('isOnlyLastDay = true;');
       }
-    }
-    if (isDateInvariant) {
-      throw new Error('report type isDateInvariant not handled');
     }
 
     if (type in this.connector.tablesJoin) {
@@ -278,7 +302,7 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'criteo', connectorName = 'Criteo', providerName = 'Criteo') {
+async function main(connectorType = 'pinterest_ads', connectorName = 'PinterestAds', providerName = 'Pinterest') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);
@@ -288,6 +312,7 @@ async function main(connectorType = 'criteo', connectorName = 'Criteo', provider
   generator.generatePackageIndex();
   generator.generateProviderAccount();
   generator.generateAuthFile();
+  generator.generateAPIFile();
   generator.generateProviderFile();
 
   // Connector related files

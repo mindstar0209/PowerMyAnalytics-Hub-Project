@@ -8,4 +8,4 @@ export class __PROVIDER_NAME__Provider extends Provider<__PROVIDER_NAME__Account
 
   metadata = new Metadata(this.type, '__PROVIDER_TITLE__', __PROVIDER_COLOR__);
   auth = new __PROVIDER_NAME__Auth();
-};
+}

@@ -260,16 +260,16 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
           value: a.id
         }))
       },
-      {
-        type: 'SELECT_SINGLE',
-        name: 'country_id',
-        displayName: 'Countries (needed only for region-specific reporting)',
-        helpText: 'Select the country for region-specific reporting',
-        integrations: {
-          ga: false
-        },
-        options: countries.map(a => ({label: a.name + ' (' + a.id + ')', value: a.id}))
-      }
+      // {
+      //   type: 'SELECT_SINGLE',
+      //   name: 'country_id',
+      //   displayName: 'Countries (needed only for region-specific reporting)',
+      //   helpText: 'Select the country for region-specific reporting',
+      //   integrations: {
+      //     ga: false
+      //   },
+      //   options: countries.map(a => ({label: a.name + ' (' + a.id + ')', value: a.id}))
+      // }
     ];
   }
 
@@ -586,7 +586,8 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     TwitterAdsDimensionsTypes.forEach(t => tasks[t] = configs);
     TwitterAdsAnalyticsTypes.forEach(t => tasks[t] = analyticsConfigs);
 
-    tasks.analytics_regions = tasks.analytics_regions.map(t => ({...t, country_id: ''}));
+    // regions reporting disabled because of selecting a country is confusing - https://github.com/Power-My-Analytics/issues/issues/2939#issuecomment-1239566116
+    // tasks.analytics_regions = tasks.analytics_regions.map(t => ({...t, country_id: ''}));
 
     return tasks;
   }

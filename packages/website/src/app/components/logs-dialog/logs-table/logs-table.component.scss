@@ -4,6 +4,8 @@
 
 ::ng-deep .logs-dialog .mat-dialog-container {
   padding: 0;
+  width: 80vw;
+  max-width: 100%;
 }
 
 td.mat-column-type {

@@ -6,6 +6,9 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import * as oauth2 from 'simple-oauth2';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TikTokSubAccount} from './tiktok.connector';
+import {TryAgainSoonError} from '../../utils/errors/errors';
+import {admin} from '../../firebase';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 export interface TikTokAccount extends ProviderAccountDocument {
   advertisers?: TikTokSubAccount[];
@@ -14,6 +17,8 @@ export interface TikTokAccount extends ProviderAccountDocument {
 export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccount, TikTokAuthenticationConfig> {
   title = 'TikTok Ads';
   color = {base: '#111111', contrast: 'white'};
+
+  ref: admin.database.Reference = admin.database().ref().child('requests').child('tiktok');
 
   additionalRedirectAuthFields = {
     app_id: this.config.clientId,
@@ -61,7 +66,35 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
       .replace(/_id": ?(\d+)/g, '_id":"$1"');
   }
 
+  async APILockRetryTime(): Promise<number> {
+    // Exact limit is not known, 10 works experimentally
+    return new Promise<number>(async (resolve, reject) => {
+      await this.ref.transaction((lock) => {
+        const currentSec = Math.floor(Date.now() / 1000);
+        if (lock) {
+          if (currentSec === lock.sec) {
+            if (lock.count < 10) {
+              return {sec: lock.sec, count: ++lock.count};
+            } else {
+              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
+              return; // Abort transaction
+            }
+          }
+        }
+        return {sec: currentSec, count: 1};
+      });
+      resolve(0);
+    });
+  }
+
   async request(path: string, token: oauth2.Token, otherParams: any = {}): Promise<DataResponse> {
+    // Limit request rate
+    let timeToWait;
+    do {
+      timeToWait = await this.APILockRetryTime();
+      await wait(timeToWait);
+    } while (timeToWait);
+
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting TikTok', url, token, otherParams);
@@ -76,6 +109,9 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
       throw new Error(JSON.stringify(json));
     } else if (json.code !== 0) {
       console.error('json', json);
+      if (json.code === '40100') { // Request too frequent
+        throw new TryAgainSoonError(json.message);
+      }
       throw new Error(`${json.code}: ${json.message}`);
     }
 

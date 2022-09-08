@@ -95,6 +95,23 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
         'Content-Type': 'application/json',
         authorization: 'Bearer ' + accessToken
       }
+    }).then(async (res) => {
+      if (!res.ok) {
+        const text = await res.text();
+        const errorInfo = `${text} (${res.status.toString()})`;
+        let error;
+
+        try {
+          const json = JSON.parse(text);
+          error = (json && json.message) ? json.message : errorInfo;
+        } catch(e) {
+          error = errorInfo;
+        }
+  
+        throw new Error(error);
+      }
+
+      return res;
     });
   }
 

@@ -48,8 +48,8 @@ export interface AmazonAdsSubAccount {
   name: string;
   type: 'seller' | 'vendor';
   marketplaceId: string;
-  currency: string;
-  timezone: string;
+  currency?: string;
+  timezone?: string;
 }
 
 const campaignsDimensionsJoin = {
@@ -160,7 +160,41 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     return schema;
   }
 
-  async profiles(token: Token): Promise<AmazonAdsSubAccount[]> {
+  // https://advertising.amazon.com/API/docs/en-us/reference/1-0/managerAccount#/Manager%20Accounts/createManagerAccount
+  async getManagedProfiles(token: Token): Promise<Dictionary<AmazonAdsSubAccount>> {
+    const managedProfiles: Dictionary<AmazonAdsSubAccount> = {};
+
+    const adAccountsReq = await this.provider.request(`${amazonAdsRegions[token.region].apiUrl}managerAccounts`, 'GET', {
+      'Amazon-Advertising-API-ClientId': token.clientId,
+      'Authorization': 'Bearer ' + token.access_token
+    });
+
+    const managerAdAccounts = adAccountsReq.data.managerAccounts;
+
+    managerAdAccounts.forEach((m: any) => {
+      m.linkedAccounts.forEach((account: any) => {
+        // Amazon Ads reporting support only seller and vendor accounts (for example, type agency is not allowed)
+        const accountType = account.accountType.toLowerCase();
+        if (accountType === 'seller' || accountType === 'vendor') {
+          const profileId = account.profileId;
+
+          managedProfiles[profileId] = {
+            id: account.profileId,
+            name: account.accountName,
+            type: accountType,
+            marketplaceId: account.marketplaceId,
+          };
+        }
+      });
+    });
+
+    return managedProfiles;
+  }
+
+  // https://advertising.amazon.com/API/docs/en-us/reference/2/profiles
+  async getProfiles(token: Token): Promise<Dictionary<AmazonAdsSubAccount>> {
+    const profiles: Dictionary<AmazonAdsSubAccount> = {};
+
     const adAccountsReq = await this.provider.request(`${amazonAdsRegions[token.region].apiUrl}v2/profiles`, 'GET', {
       'Amazon-Advertising-API-ClientId': token.clientId,
       'Authorization': 'Bearer ' + token.access_token
@@ -168,17 +202,31 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
     const adAccounts = adAccountsReq.data;
 
-    // Amazon Ads reporting support only seller and vendor accounts (for example, type agency is not allowed)
-    return adAccounts.filter((a: any) => a.accountInfo.type === 'seller' || a.accountInfo.type === 'vendor').map((account: any) => {
-      return {
-        id: String(account.profileId),
-        name: account.accountInfo.name,
-        type: account.accountInfo.type,
-        currency: account.currencyCode,
-        marketplaceId: account.accountInfo.marketplaceStringId,
-        timezone: account.timezone,
-      };
+    adAccounts.forEach((account: any) => {
+      // Amazon Ads reporting support only seller and vendor accounts (for example, type agency is not allowed)
+      if (account.accountInfo.type === 'seller' || account.accountInfo.type === 'vendor') {
+        const profileId = String(account.profileId);
+
+        profiles[profileId] = {
+          id: profileId,
+          name: account.accountInfo.name,
+          type: account.accountInfo.type,
+          currency: account.currencyCode,
+          marketplaceId: account.accountInfo.marketplaceStringId,
+          timezone: account.timezone,
+        };
+      }
     });
+
+    return profiles;
+  }
+
+
+  async profiles(token: Token): Promise<AmazonAdsSubAccount[]> {
+    const managedProfiles = await this.getManagedProfiles(token);
+    const profiles = await this.getProfiles(token);
+
+    return Object.values({...managedProfiles, ...profiles}); // order matter, managedProfiles doesn't have info about the account currency and timezone
   }
 
   getConfigName(account: AmazonAdsAccount, config: any) {

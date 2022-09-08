@@ -39,9 +39,9 @@ export class CleanupCron {
         if (email) {
           await this.deleteInvitations('email', email);
         }
-        await user.ref.delete();
         console.log('Deleting', user.id);
-        uids.delete(user.id);
+        await user.ref.delete();
+        await admin.auth().deleteUser(user.id);
       } else if (existingOrganizations.length !== organizations.length) {
         // Update the user's organizations
         console.log('Updating', user.id, existingOrganizations.map((o: any) => o.id));
@@ -189,7 +189,7 @@ export class CleanupCron {
       deleteBrokenUsers: functions.runWith(opts).pubsub.schedule('0 0 * * *').timeZone('Europe/London')
         .onRun(() => this.deleteBrokenUsers()),
       deleteOldOrganizations: functions.runWith(opts).pubsub.schedule('0 23 * * *').timeZone('Europe/London')
-        .onRun(() => this.deleteUnattachedAccounts()),
+        .onRun(() => this.deleteOldOrganizations()),
       deleteUnattachedAccounts: functions.runWith(opts).pubsub.schedule('30 23 * * *').timeZone('Europe/London')
         .onRun(() => this.deleteUnattachedAccounts()),
       killSleepingDatabaseConnections: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London')

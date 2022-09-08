@@ -125,8 +125,13 @@ class API extends OAuth {
         const separator = endpoint.indexOf('?') > -1 ? '&' : '?';
         let url = this.backend + endpoint + separator + 'source=google_sheets';
 
-        // Request compressed report data
+        let isReportRequest = false;
         if (url.indexOf('-report') > -1) {
+            isReportRequest = true;
+        }
+
+        // Request compressed report data
+        if (isReportRequest) {
             url = url + '&compress=1';
         }
 
@@ -192,7 +197,7 @@ class API extends OAuth {
                 // Retry request for specific errors when JSON is not returned
                 exceptionMessage = e.message;
 
-                if (resCode === 408 && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
+                if (resCode === 408 && isReportRequest && url.indexOf('async') === -1) {
                     // The synchronous report request timed out so use async method
                     url += '&async';
                     requestStart = Date.now();
@@ -220,19 +225,14 @@ class API extends OAuth {
                     errorMessage = errorAuth;
                 }
             } else if (resCode === 408 || (resCode === 202 && asyncTimeout)) {
-                errorMessage = errorServerTimout;
+                errorMessage = errorServerTimout + ` (${resCode.toString()})`;
             } else if (resCode === 502 || text.indexOf('could not handle the request') > -1) {
-                errorMessage = errorServerUnable;
+                errorMessage = errorServerUnable + ` (${resCode.toString()})`;
             } else if (text.indexOf('Please try again in 30 seconds') > -1) {
-                errorMessage = errorServer;
+                errorMessage = errorServer + ` (${resCode.toString()})`;
             } else if (json && json.message) {
                 errorMessage = json.message;
             }
-        }
-
-        // Test error containing a hyperlink
-        if (false && url.indexOf('-report') > -1) {
-            errorMessage = 'Test this error handling. Go to Xhttp://something.blah/blah/blah/blahblah/blah/blah/blahblahblah/blah/blah/blah/blah1 X';
         }
 
         if (errorMessage) {
@@ -245,7 +245,7 @@ class API extends OAuth {
             console.log('Sheets: ' + 'Request error:', requestInfo, token, errorMessage, exceptionMessage, text, json);
 
             // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
-            if (url.indexOf('-report') === -1) {
+            if (!isReportRequest) {
                 // Handle error message containing a hyperlink
                 if (errorMessage.indexOf('http') > -1) {
                     showAlertWithLink(errorMessage, '');
@@ -313,6 +313,26 @@ class API extends OAuth {
         const rowOffsetHeaderColumns = options.showHeaderColumns ? 1 : 0;
         const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
         //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
+
+        // Retain column formatting by getting formatting from first data row (if data already exists)
+        const rangeFormatting = sheet.getRange(row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, column, 1, columns.length);
+        let isExistingFormatting = false;
+        let formattingTextStyles: any[] = [];
+        let formattingHorizontal: any[] = [];
+        let formattingVertical: any[] = [];
+        let formattingWrap: any[] = [];
+        let formattingNumber: any[] = [];
+
+        const rangeFormattingCheck = rangeFormatting.getValues()[0];
+        if (rangeFormattingCheck[0] !== '') {
+            isExistingFormatting = true;
+            formattingTextStyles = rangeFormatting.getTextStyles();
+            formattingHorizontal = rangeFormatting.getHorizontalAlignments();
+            formattingVertical = rangeFormatting.getVerticalAlignments();
+            formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
+            formattingNumber = rangeFormatting.getNumberFormats();
+            console.log('Sheets: ' + 'Formatting sampled from row, column:', row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns, column);
+        }
 
         // Clear report range
         /*
@@ -442,6 +462,41 @@ class API extends OAuth {
                     }
                 } else {
                     colRange.setNumberFormat('@'); // Plain Text
+                }
+
+                // Apply existing column formatting
+                if (isExistingFormatting) {
+                    // console.log('Sheets: ' + 'Formatting set for column BEGIN:', f.name, i, new Date().toISOString());
+                    try {
+                        if (formattingTextStyles.length > 0 && formattingTextStyles[0].length > i) {
+                            const formatColumnStyles = [];
+                            const formatColumnHorizontal = [];
+                            const formatColumnVertical = [];
+                            const formatColumnWrap = [];
+                            const formatColumnNumber = [];
+
+                            for (let r = 0 ; r < table.length; r++) {
+                                formatColumnStyles.push([formattingTextStyles[0][i].copy().build()]);
+                                formatColumnHorizontal.push([formattingHorizontal[0][i]]);
+                                formatColumnVertical.push([formattingVertical[0][i]]);
+                                formatColumnWrap.push([formattingWrap[0][i]]);
+                                formatColumnNumber.push([formattingNumber[0][i]]);
+                            }
+
+                            colRange.setTextStyles(formatColumnStyles);
+                            colRange.setHorizontalAlignments(formatColumnHorizontal);
+                            colRange.setVerticalAlignments(formatColumnVertical);
+                            //colRange.setWraps(formatColumnWrap); // Buggy
+
+                            // Don't apply number formatting to date columns
+                            if (f.semantics.semanticGroup !== 'DATETIME') {
+                                colRange.setNumberFormats(formatColumnNumber);
+                            }
+                        }
+                    } catch(e) {
+                        console.log('Sheets: ' + 'Formatting exception', e);
+                    }
+                    // console.log('Sheets: ' + 'Formatting set for column END:', f.name, i, new Date().toISOString());
                 }
             }
         });
@@ -879,7 +934,7 @@ class API extends OAuth {
         // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
     
         if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-          message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
+          // message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
           fieldNameDate = '';
         }
 
@@ -894,8 +949,8 @@ class API extends OAuth {
 
                 if (dateUnique[datum[fieldNameDate]]) {
                     dateIsDuplicate = true;
-                    message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
-                    //console.log('Sheets: ' + 'Show All Time warning for data:', data);
+                    // message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
+                    // console.log('Sheets: ' + 'Show All Time warning for data:', data);
                     console.log('Sheets: ' + 'Show All Time warning for duplicate dates:', fieldNameDate, dateUnique);
                     break;
                 }
@@ -1314,5 +1369,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '165'; // PRODUCTION: Change to the next deployed version of apps script
+    return '166'; // PRODUCTION: Change to the next deployed version of apps script
 }

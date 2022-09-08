@@ -121,7 +121,7 @@ export class OrganizationsController {
     const lookupCache = 'lookup-' + group;
     const isCache = req.query.nocache ? false : true;
     
-    const lookup = await cachedMethod<OrganizationLookup[]>(lookupCache, async () => OrganizationsController.listLookupFetch(group), isCache ? hourTime : 0);
+    const lookup = await cachedMethod<OrganizationLookup[]>(lookupCache, async () => OrganizationsController.listLookupFetch(group), isCache ? 6 * hourTime : 0);
     return res.json(lookup);
   }
 

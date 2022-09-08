@@ -245,7 +245,7 @@ export class AppComponent implements OnInit {
     this.store.dispatch(new StreamLogs(entityPath));
 
     // Open Dialog
-    const dialogRef = this.dialog.open(LogsDialogComponent, {panelClass: ['main-dialog', 'logs-dialog']});
+    const dialogRef = this.dialog.open(LogsDialogComponent, {panelClass: ['logs-dialog']});
 
     // After Dialog closes, stop streaming
     dialogRef.afterClosed().pipe(

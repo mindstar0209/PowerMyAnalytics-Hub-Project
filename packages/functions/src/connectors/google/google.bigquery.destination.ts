@@ -64,7 +64,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
   async getTables(projectId: string, datasetId: string, account: GoogleAccount): Promise<BigQueryTable[]> {
     let res;
-    const maxResults = 10000; // Ensure a full list of tables without paging
+    const maxResults = 1000; // Results per page
 
     try {
       res = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables?maxResults=${maxResults}`, account.token);
@@ -543,7 +543,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           typeBq = 'NUMERIC';
         }
 
-        console.log('BQ field is INT64 or NUMERIC:', field.name, typeBq); // data.slice(0,40).map(d => d[field.name]));
+        // console.log('BQ field is INT64 or NUMERIC:', field.name, typeBq); // data.slice(0,40).map(d => d[field.name]));
       }
     }
 
@@ -717,7 +717,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
       // Get existing tables in the dataset
       existingTables = await this.getTables(projectId, datasetId, account);
-      // console.log('Existing tables:', existingTables);
+      // console.log('Existing tables:', existingTables.map(t => t.id));
+      // console.dir(existingTables.map(t => t.id), {'maxArrayLength': null}); // Show full list of tables
     } catch (e) {
       const message = 'Verifying BigQuery access: ' + e.message;
       console.log(message);

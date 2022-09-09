@@ -92,7 +92,7 @@ export class GoogleAPIClient {
     // TODO make complex pagination
     if ('nextPageToken' in json) {
       console.log('in pagination nextPageToken');
-      const contentType = Object.keys(json)[0];
+      const contentType = 'tables' in json ? 'tables' : Object.keys(json)[0];
 
       const delimiter = url.indexOf('?') > -1 ? '&' : '?';
       url = url + delimiter + 'pageToken=' + json.nextPageToken;

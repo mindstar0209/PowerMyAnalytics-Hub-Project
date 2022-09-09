@@ -322,15 +322,15 @@
     <mat-list-item *ngFor="let report of reportsService.reportList">
       <!-- Report list item -->
       <span matLine class="font-14">
-        <span *ngIf="platform !== 'hub'">{{ report.Sheet + ':' + report.Cell }}</span>
-        <span *ngIf="platform === 'hub'">{{ report.Name }}</span>
+        <span matTooltip="{{ report.Sheet + ':' + report.Cell }}" matTooltipPosition="below">{{ report.Sheet + ':' + report.Cell }}</span>
 
-        <mat-icon class="report-list-item-error color-warn" *ngIf="report.Error != '' && report.Error != ' '"
+        <mat-icon *ngIf="report.Error != '' && report.Error != ' '" class="report-list-item-error color-warn" 
                   matTooltip="{{report.Error}}" matTooltipPosition="below">error_outline</mat-icon>
 
         <span class="report-list-item-italic">{{ getReportConnectorName(report) }}</span>
       </span>
-      <span matLine *ngIf="platform !== 'hub'" class="font-14 color-accent">{{ report.Name }}</span>
+      <span matLine class="font-14 color-accent"
+            matTooltip="{{ report.Name }}" matTooltipPosition="below">{{ report.Name }}</span>
 
       <!-- Report list item commands -->
       <div class="layout_spacer"></div>

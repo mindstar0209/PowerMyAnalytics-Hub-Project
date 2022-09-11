@@ -144,7 +144,7 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
     sourceNames: ['TWITTER_ADS'],
     appsScriptId: '1N1VPPhjH8KA2GtGeC8xmqoSKOOdGY91WCuADq_XWxrKM-AGC1IgQd_Sd',
     deploymentId: 'AKfycbx1C4cgZUTuV8TEaHoG9lH6kBsy7eznfPuzK0sye7MG-S8TLDW1Z1GzZ1J9_EVcKWzg',
-    templateId: '559cea71-4969-4d37-a9b8-0b887c6ae50d'
+    templateId: '142b4275-a87c-4a52-9671-73fc89d75a3e'
   };
 
   reportTypes: TwitterAdsType[] = TwitterAdsDimensionsTypes.concat(TwitterAdsAnalyticsTypes);

@@ -91,7 +91,13 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
 
     if ('errors' in json && json.errors.length > 0) { // new error structure
       console.error(json);
-      throw new ServerError(json.errors[0].Detail);
+
+      const error = json.errors[0];
+      const errorMessage = `${error.title} - ${error.detail}`;
+      if (error.type === 'authorization') {
+        throw new AuthorizationError(errorMessage);
+      }
+      throw new ServerError(errorMessage);
     }
 
     return json;

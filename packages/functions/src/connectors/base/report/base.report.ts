@@ -17,7 +17,7 @@ import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/d
 import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 import {organizationsService, sql} from '../../../services';
-import {applyFilters} from '../../../utils/filter/filter';
+import {doFiltersExist, applyFilters} from '../../../utils/filter/filter';
 import {isRedundant} from '../../../utils/is-redundent/is-redundant';
 import {ReportFilter} from '../../../../../shared/types/filter/filter';
 
@@ -358,7 +358,7 @@ export class DataConnectorReport {
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation
-      const filtersExist = this.params.filters && this.params.filters.conditionGroups && this.params.filters.conditionGroups.length > 0;
+      const filtersExist = doFiltersExist(this.params.filters);
 
       if (this.params.options.aggregate) {
         const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);

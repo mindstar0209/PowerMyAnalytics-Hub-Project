@@ -12,6 +12,7 @@ import {cloneDeep, uniq} from 'lodash';
 import {DeleteFilter, UpdateFilter} from '../../store/api-data/api-data.actions';
 import {ReportFilterConditionEdit, ReportFilterConditionGroup, FilterField, ReportFilter} from '@pma/shared/types/filter/filter';
 import {ReportFilterDocument} from '../../types/report.types';
+import {FilterUtils} from '@pma/shared/utils/filter/filter';
 
 @Component({
   selector: 'app-filters',
@@ -104,13 +105,16 @@ export class FiltersComponent {
     this.filters$.subscribe(filtersObject => {
       // console.log('Filters from state:', filtersObject);
 
-      if (filtersObject && filtersObject.conditionGroups) {
+      if (filtersObject && filtersObject.conditions) {
+        // Convert legacy filter to new format
+        this.filter = FilterUtils.migrateFilter(filtersObject);
+        this.setFiltersInState();
+      } else if (filtersObject && filtersObject.conditionGroups) {
         this.filter = cloneDeep(filtersObject); // Copy the read-only state object
         this.conditionGroupsSort();
         // console.log('Filters from state:', this.filter);
       } else {
         this.filter = this.filterEmpty;
-        // Ensure filters are set in state because this report step can be skipped
         this.setFiltersInState();
       }
     });

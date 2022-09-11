@@ -66,7 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   // App
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.2.13'; // PRODUCTION
+  version = '1.2.16'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -143,7 +143,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   ];
 
   // Microsoft certification - provide option to login with API key
-  isMicrosoftCertification = true; // PRODUCTION: Set to false after Microsoft certification
+  isMicrosoftCertification = false; // PRODUCTION: Set to false after Microsoft certification
 
   // For contact-less approval by Microsoft, use API key method for login
   isDebugStateReports = false;

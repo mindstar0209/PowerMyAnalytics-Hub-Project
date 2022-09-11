@@ -115,14 +115,19 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     const separator = endpoint.indexOf('?') > -1 ? '&' : '?';
     let url = this.backend + endpoint + separator + 'source=' + this.requestSource;
 
-    // Request compressed report data
+    let isReportRequest = false;
     if (url.indexOf('-report') > -1) {
+      isReportRequest = true;
+    }
+
+    // Request compressed report data
+    if (isReportRequest) {
       url = url + '&compress=1';
     }
 
-    // Show request for admins
+    // Show report request for admins
     const isAdmin = await this.isAdminUser();
-    if (isAdmin) {
+    if (isAdmin && isReportRequest) {
       console.log('Request url:', url);
       console.log('Request payload:', token, JSON.stringify(requestPayload));
     }
@@ -190,7 +195,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         exceptionMessage = e.message;
         console.log('Request exception:', exceptionMessage, resCode, text);
 
-        if ((!resCode || resCode === 408 || resCode === 504) && url.indexOf('-report') > -1 && url.indexOf('async') === -1) {
+        if ((!resCode || resCode === 408 || resCode === 504) && isReportRequest && url.indexOf('async') === -1) {
           // The synchronous report request timed out so use async method. A 504 timeout can be caused by Angular service worker
           url += '&async';
           requestStart = Date.now();
@@ -217,11 +222,11 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           errorMessage = errorAuth;
         }
       } else if (resCode === 408 || resCode === 504 || (resCode === 202 && asyncTimeout)) {
-        errorMessage = errorServerTimout;
+        errorMessage = errorServerTimout + ` (${resCode.toString()})`;
       } else if (resCode === 502 || text.indexOf('could not handle the request') > -1) {
-        errorMessage = errorServerUnable;
+        errorMessage = errorServerUnable + ` (${resCode.toString()})`;
       } else if (text.indexOf('Please try again in 30 seconds') > -1) {
-        errorMessage = errorServer;
+        errorMessage = errorServer + ` (${resCode.toString()})`;
       } else if (json && json.message) {
         errorMessage = json.message;
       }
@@ -236,7 +241,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       console.log('Request error:', 'Code: ' + resCode, text, json);
 
       // Show alert now when this is NOT a report request. For report requests the error propogates to the app and is shown there.
-      if (url.indexOf('-report') === -1) {
+      if (!isReportRequest) {
         /// Handle authorization error.  The snackbar message won't disappear sometimes so move it to 'bottom' so user can see the log-out button
         let position: MatSnackBarVerticalPosition = 'top';
         if (errorMessage.toLowerCase().indexOf('authorization') > -1 || errorMessage.toLowerCase().indexOf('firebase') > -1) {
@@ -722,46 +727,25 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     if (options.showHeader) {
       rangeHeaderString = this.spreadsheetGetRangeComponent(reportRange, 'start') as string;
-
-      rangeHeaderMergeString =
-        this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
-        (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number).toString() + ':' +
-        columnEnd +
-        (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number).toString();
-
+      rangeHeaderMergeString = columnStart + rowStart.toString() + ':' + columnEnd + rowStart.toString();
       rowOffsetTable++;
     }
 
     if (options.showHeaderColumns && !isUseTable) {
-      rangeColumnsString =
-        this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
-        (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString() + ':' +
-        columnEnd +
-        (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString();
-
+      rangeColumnsString = columnStart + (rowStart + rowOffsetTable).toString() + ':' + columnEnd + (rowStart + rowOffsetTable).toString();
       rowOffsetTable++;
     }
 
-    rangeTableString =
-      this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
-      (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString() + ':' +
-      columnEnd;
-
+    rangeTableString = columnStart + (rowStart + rowOffsetTable).toString() + ':' + columnEnd;
     if (isUseTable) {
-      rangeTableString = rangeTableString +
-        (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString();
+      rangeTableString = rangeTableString + (rowStart + rowOffsetTable).toString();
     } else {
-      rangeTableString = rangeTableString +
-        (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable + rows.length - 1).toString();
+      rangeTableString = rangeTableString + (rowStart + rowOffsetTable + rows.length - 1).toString();
     }
 
     // Clear the range up to the row limit
 
-    rangeAllString =
-      this.spreadsheetGetRangeComponent(reportRange, 'startColumn') as string +
-      (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number).toString() + ':' +
-      columnEnd +
-      (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable + options.limit - 1).toString();
+    rangeAllString = columnStart + (rowStart).toString() + ':' + columnEnd + (rowStart + rowOffsetTable + options.limit - 1).toString();
 
     if (isDebug) {
       console.log('Range selected for report: ' + reportRange);
@@ -785,8 +769,30 @@ export class PMAServiceMicrsoftExcel extends PMAService {
         return;
       }
 
-      // Delete existing table (for legacy spreadsheets)
+      // Retain column formatting by getting formatting from first data row (if data already exists)
+      let isExistingFormatting = true;
+      const existingColumnFormatting: Excel.RangeFormat[] = [];
+      const existingColumnFormattingNumber: any = [];
 
+      const rowCheck = rowStart + rowOffsetTable - 1;
+      for (let colCheck = columnStartNumber - 1; colCheck <= columnEndNumber - 1; colCheck++) {
+        const rangeCheck = sheet.getRangeByIndexes(rowCheck, colCheck, 1, 1); // 0-based indecies
+        rangeCheck.load(['values', 'numberFormat']);
+        rangeCheck.format.font.load(['bold','color','italic','name','size','underline','strikethrough']); // Must list explicitly
+        rangeCheck.format.load(['fill','horizontalAlignment','verticalAlignment','wrapText','indentLevel','shrinkToFit']); // Must list explicitly
+        await context.sync();
+        //console.log('Formatting existing for column:', rowCheck, colCheck, rangeCheck.values[0][0]);
+
+        if (colCheck === columnStartNumber && rangeCheck.values[0][0] === '') {
+          isExistingFormatting = false;
+          break;
+        }
+
+        existingColumnFormatting.push(rangeCheck.format);
+        existingColumnFormattingNumber.push(rangeCheck.numberFormat);
+      }
+      
+      // Delete existing table (for legacy spreadsheets)
       const t = sheet.tables.getItemOrNullObject(reportId);
       if (t !== null) { // The property 'isNullObject' is not available on tables for some reason
         if (isDebug) {
@@ -947,23 +953,49 @@ export class PMAServiceMicrsoftExcel extends PMAService {
           }
         }
 
-        // Format the column
-        if (numberFormat) {
-          if (isDebug) {
-            console.log('Number format:', index, numberFormat);
-          }
+        // Apply column formatting for numbers
+        const rangeColumnString = this.spreadsheetColumnNumToLetter(index + 1) + (rowStart + rowOffsetTable).toString() + ':' +
+          this.spreadsheetColumnNumToLetter(index + 1) + (rowStart + rowOffsetTable + rows.length - 1).toString();
+  
+        const rangeColumn = sheet.getRange(rangeColumnString);
 
+        if (numberFormat) {
+          // console.log('Formatting number applied:', f.name, index, numberFormat);
           if (isUseTable) {
             reportTable.columns.getItemAt(index).getRange().numberFormat = [[numberFormat]];
           } else {
-            const rangeFormatString =
-              this.spreadsheetColumnNumToLetter(index + 1) +
-              (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable).toString() + ':' +
-              this.spreadsheetColumnNumToLetter(index + 1) +
-              (this.spreadsheetGetRangeComponent(reportRange, 'startRow') as number + rowOffsetTable + rows.length - 1).toString();
+            rangeColumn.numberFormat = [[numberFormat]];
+          }
+        }
 
-            const rangeFormat = sheet.getRange(rangeFormatString);
-            rangeFormat.numberFormat = [[numberFormat]];
+        // Apply existing column formatting
+        if (isExistingFormatting) {
+          //console.log('Formatting existing applied:', f.name, index);
+          rangeColumn.set({
+            format: {
+              font: {
+                bold: existingColumnFormatting[index].font.bold,
+                color: existingColumnFormatting[index].font.color,
+                italic: existingColumnFormatting[index].font.italic,
+                name: existingColumnFormatting[index].font.name,
+                size: existingColumnFormatting[index].font.size,
+                underline: existingColumnFormatting[index].font.underline,
+                strikethrough: existingColumnFormatting[index].font.strikethrough
+              },
+              horizontalAlignment: existingColumnFormatting[index].horizontalAlignment,
+              verticalAlignment: existingColumnFormatting[index].verticalAlignment,
+              wrapText: existingColumnFormatting[index].wrapText,
+              indentLevel: existingColumnFormatting[index].indentLevel,
+              shrinkToFit: existingColumnFormatting[index].shrinkToFit
+            },
+            numberFormat: existingColumnFormattingNumber[index]
+          });
+
+          // Don't apply number formatting to date columns
+          if (f.semantics.semanticGroup !== 'DATETIME') {
+            rangeColumn.set({
+              numberFormat: existingColumnFormattingNumber[index]
+            });
           }
         }
       });
@@ -1027,7 +1059,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
 
     if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-      message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
+      // message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
       fieldNameDate = '';
     }
 
@@ -1040,7 +1072,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       for (const datum of data) {
         if (dateUnique[datum[fieldNameDate]]) {
           dateIsDuplicate = true;
-          message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
+          // message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
           break;
         }
         else {

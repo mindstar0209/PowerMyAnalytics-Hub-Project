@@ -63,12 +63,15 @@ export class ReportsState implements NgxsOnInit {
   streamReportsData({dispatch, patchState}: StateContext<ReportsStateModel>) {
     return this.organization$.pipe(
       map((organization: OrganizationModel) => organization ? organization.id : null),
-      tap(() => patchState({isInitialized: false, reports: []})),
       filter(Boolean),
       distinctUntilChanged(),
+      tap((organizationId: string) => {
+        // console.log('StreamReportsData initialize for organization:', organizationId);
+        patchState({isInitialized: false, reports: []});
+      }),
       switchMap((organizationId: string) => this.service.getReportsList(organizationId, this.usersData)),
       tap(reports => {
-        // console.log('StreamReportsData:', reports);
+        // console.log('StreamReportsData reports:', reports);
         patchState({
           isInitialized: true,
           reports
@@ -82,9 +85,9 @@ export class ReportsState implements NgxsOnInit {
   streamReportGroups({dispatch, patchState}: StateContext<ReportsStateModel>) {
     return this.organization$.pipe(
       map((organization: OrganizationModel) => organization ? organization.id : null),
-      distinctUntilChanged(),
-      tap(() => patchState({reportGroups: []})),
       filter(Boolean),
+      distinctUntilChanged(),
+      tap(() => patchState({isInitializedGroups: false, reportGroups: []})),
       switchMap((organizationId: string) => this.service.getReportGroupsList(organizationId)),
       tap(reportGroups => {
         // console.log('StreamReportGroups:', reportGroups);

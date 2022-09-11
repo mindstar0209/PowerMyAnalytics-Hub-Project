@@ -9,7 +9,6 @@ mat-form-field {
 }
 
 .filter-edit-panel {
-  background-color: #eceff1;
   padding: 16px;
   border-radius: 8px;
   border: 1px solid lightgray;
@@ -28,11 +27,11 @@ mat-form-field {
 }
 
 .filter-name-input {
-  width: 120px;
+  width: 90px;
 }
 
 .condition-group {
-  border: 1px solid black;
+  border: 1px solid gray;
   border-radius: 6px;
   padding: 8px;
 }

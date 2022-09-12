@@ -185,13 +185,13 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return [];
   }
 
-  getAuthorizedScopes(accountScopes: string[], scopeLabels: Dictionary<string>): Dictionary<{label: string, isAuthorized: boolean}> {
+  getAuthorizedScopes(accountScopes: string[], scopeLabels: Dictionary<string> = {}): Dictionary<{label: string, isAuthorized: boolean}> {
     const scopesDictionary: Dictionary<any> = {};
     const allScopes: string[] = this.getAllScopes();
 
     allScopes.forEach((s: string) => {
       const label = scopeLabels[s] ?? s;
-      const isAuthorized = accountScopes.indexOf(s) > -1;
+      const isAuthorized = accountScopes.includes(s);
       scopesDictionary[s] = {label, isAuthorized};
     });
 

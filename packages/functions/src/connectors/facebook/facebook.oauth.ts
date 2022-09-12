@@ -13,6 +13,8 @@ import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from 
 import * as crypto from 'crypto';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {accountsService} from '../../services';
+import {facebookOauthScopes} from './facebook.oauth_scopes';
 
 
 export interface FacebookAccount extends ProviderAccountDocument {
@@ -257,6 +259,20 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       utm.term = utm.term || urlParams.get('utm_term') || null;
     });
     return utm;
+  }
+
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{ label: string, isAuthorized: boolean }>> {
+    const account = await this.getAccount(accountSnapshot);
+
+    // (#100) You must provide an app access token, or a user access token that is an owner or developer of the app
+    const developerAccountSnapshot = await accountsService.accountRef('facebook-10216741991892795').get();
+    const developerAccount = await this.getAccount(developerAccountSnapshot);
+
+    const tokenDebug: DataResponse = await this.request('debug_token', developerAccount.token, [], {
+      input_token: account.token.access_token,
+    });
+
+    return this.getAuthorizedScopes(tokenDebug.data.scopes || [], facebookOauthScopes);
   }
 
   async account(token: Token) {

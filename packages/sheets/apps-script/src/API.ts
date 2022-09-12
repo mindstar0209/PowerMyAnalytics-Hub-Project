@@ -811,7 +811,9 @@ class API extends OAuth {
                 const results = this.addReportDataGaps(schema, data, options, dateRange, timezoneName);
                 message = results.message;
 
-                if (message === '') {
+                if (message.match('was not applied') !== null) {
+                    message = ''; // Suppress this message
+                } else if (message === '') {
                     showAllTimeWasApplied = true;
                     data = results.dataAmended;
 
@@ -934,7 +936,7 @@ class API extends OAuth {
         // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
     
         if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-          // message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
+          message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
           fieldNameDate = '';
         }
 
@@ -949,7 +951,7 @@ class API extends OAuth {
 
                 if (dateUnique[datum[fieldNameDate]]) {
                     dateIsDuplicate = true;
-                    // message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
+                    message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
                     // console.log('Sheets: ' + 'Show All Time warning for data:', data);
                     console.log('Sheets: ' + 'Show All Time warning for duplicate dates:', fieldNameDate, dateUnique);
                     break;
@@ -1369,5 +1371,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '166'; // PRODUCTION: Change to the next deployed version of apps script
+    return '167'; // PRODUCTION: Change to the next deployed version of apps script
 }

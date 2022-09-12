@@ -17,7 +17,7 @@
     <!-- Progress Column -->
     <ng-container matColumnDef="createdAt">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('createdAt') }}</th>
-      <td *matCellDef="let log" mat-cell>{{log.createdAt | date: 'medium' }}</td>
+      <td *matCellDef="let log" mat-cell>{{log.createdAt | date: 'long' }}</td>
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns; sticky: true" id="table-columns" mat-header-row></tr>

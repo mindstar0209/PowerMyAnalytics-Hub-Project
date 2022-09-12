@@ -64,7 +64,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
   async getTables(projectId: string, datasetId: string, account: GoogleAccount): Promise<BigQueryTable[]> {
     let res;
-    const maxResults = 10000; // Ensure a full list of tables without paging
+    const maxResults = 1000; // Results per page
 
     try {
       res = await this.client.request(`projects/${projectId}/datasets/${datasetId}/tables?maxResults=${maxResults}`, account.token);
@@ -543,7 +543,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           typeBq = 'NUMERIC';
         }
 
-        console.log('BQ field is INT64 or NUMERIC:', field.name, typeBq); // data.slice(0,40).map(d => d[field.name]));
+        // console.log('BQ field is INT64 or NUMERIC:', field.name, typeBq); // data.slice(0,40).map(d => d[field.name]));
       }
     }
 
@@ -717,7 +717,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
       // Get existing tables in the dataset
       existingTables = await this.getTables(projectId, datasetId, account);
-      // console.log('Existing tables:', existingTables);
+      // console.log('Existing tables:', existingTables.map(t => t.id));
+      // console.dir(existingTables.map(t => t.id), {'maxArrayLength': null}); // Show full list of tables
     } catch (e) {
       const message = 'Verifying BigQuery access: ' + e.message;
       console.log(message);
@@ -730,44 +731,28 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       const errorPrefix = `Exporting report '${reportData.report.name}', `;
 
       promises.push(reportData.request.then(async (res) => {
-        const text = await res.text();
+        const json = await res.json();
 
-        try {
-          if (res.status !== 200) {
-            const json = JSON.parse(text);
-            const message = (json && json.message) ? json.message : 'Response code: ' + res.status.toString();
-            console.log('Report error:', reportId, message);
-            return errorPrefix + message;
-          } else {
-            // Upload report
-            const reportData = reportsData[reportId];
-            console.log('Uploading report:', reportId, reportData.report.name);
-            const json = JSON.parse(text);
+        // Upload report
+        const reportData = reportsData[reportId];
+        console.log('Uploading report:', reportId, reportData.report.name);
 
-            // Define export tables
-            const tables: Dictionary<any> = this.chunkDataIntoTables(json.schema, json.data, reportData.report, exportData.destinationConfig.table);
+        // Define export tables
+        const tables: Dictionary<any> = this.chunkDataIntoTables(json.schema, json.data, reportData.report, exportData.destinationConfig.table);
 
-            // Define table schema for all export tables for the current report
-            const bqSchema = this.buildTableSchema(json.schema, json.data);
-            console.log('BQ table schema:', bqSchema);
+        // Define table schema for all export tables for the current report
+        const bqSchema = this.buildTableSchema(json.schema, json.data);
+        // console.log('BQ table schema:', bqSchema);
 
-            // Export data into tables, returning a single error for the set of tables
-            const error = await this.exportReportData(account, projectId, datasetId, tables, json.schema, bqSchema, existingTables);
-            if (error) {
-              return errorPrefix + error;
-            } else {
-              return '';
-            }
-          }
-        }
-        catch(e) {
-          console.log('Response:', res.status, text, new Date().toISOString());
-          const message = errorPrefix + e.message + ' :: Response text: ' + text;
-          console.error(message);
-          return message;
+        // Export data into tables, returning a single error for the set of tables
+        const error = await this.exportReportData(account, projectId, datasetId, tables, json.schema, bqSchema, existingTables);
+        if (error) {
+          return errorPrefix + error;
+        } else {
+          return '';
         }
       }).catch(e => {
-        console.error(e);
+        console.error(errorPrefix + e.message);
         return errorPrefix + e.message;
       }));
     }

@@ -44,17 +44,12 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
       const errorPrefix = `Report '${reportData.report.name}': `;
 
       promises.push(reportData.request.then(async (res) => {
-        if (res.status !== 200) {
-          const json = await res.json();
-          return errorPrefix + json;
-        } else {
-          // Upload report
-          console.log('Uploading', reportId);
-          await client.uploadFrom(res.body, reportId + '.json');
-          return '';
-        }
+        // Upload report
+        console.log('Uploading', reportId);
+        await client.uploadFrom(res.body, reportId + '.json');
+        return '';
       }).catch(e => {
-        console.error(e);
+        console.error(errorPrefix + e.message);
         return errorPrefix + e.message;
       }));
     }

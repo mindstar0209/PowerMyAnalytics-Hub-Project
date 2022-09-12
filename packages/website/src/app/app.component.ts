@@ -28,6 +28,7 @@ const SMALL_WIDTH_BREAKPOINT = 576;
 })
 export class AppComponent implements OnInit {
   title = 'pma';
+  version = '2022.09.12';
 
   @Select(state => state.app.isLoading) isLoading$: Observable<boolean>;
   @Select(state => state.app.isIframe) isIframe$: Observable<boolean>;
@@ -99,6 +100,7 @@ export class AppComponent implements OnInit {
     this.manageRouteIframe();
 
     this.setTheme();
+    console.log('Version:', this.version);
 
     // Combine params from all of the path into a single object.
     this.params = combineLatest(

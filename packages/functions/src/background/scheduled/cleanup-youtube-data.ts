@@ -6,6 +6,9 @@ export async function cleanupYouTubeData() {
 
   const connector = new GoogleYouTubeConnector();
 
+  // https://developers.google.com/youtube/terms/developer-policies#e.-handling-youtube-data-and-content (Refreshing, Storing, and Displaying API Data)
+  // TODO data freshness 30 days
+  // TODO do not delete for insights
   for (const report of connector.reportTypes) {
     const table = connector.type + '_' + report;
     const dateField = report === 'videos' ? 'publishedAt' : 'day';

@@ -55,8 +55,9 @@ export const tasksBucket = admin.storage().bucket(tasksBucketName);
 export const assetsCacheBucket = admin.storage().bucket('power-my-analytics-cache');
 export const defaultBucket = admin.storage().bucket();
 
-export const functionsURL =
-  `https://us-central1-${projectId}.cloudfunctions.net/` ; // Changed from localhost to IP because of Google redirect
+export const functionsURL = process.env.NODE_ENV === 'production' ?
+  `https://us-central1-${projectId}.cloudfunctions.net/` :
+  `http://127.0.0.1:5000/${projectId}/us-central1/`; // Changed from localhost to IP because of Google redirect
 
 
 export {admin};

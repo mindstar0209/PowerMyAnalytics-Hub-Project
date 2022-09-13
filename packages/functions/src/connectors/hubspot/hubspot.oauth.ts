@@ -27,7 +27,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
   color = {base: '#ff6f69', contrast: 'black'};
 
   additionalRedirectAuthFields = {
-    // Warning When changing scopes you must update it also in the UI app settings, or it will break our authorization flow
+    // Warning Optional scopes should not be update it the UI app settings
     optional_scope: 'social tickets e-commerce crm.objects.custom.read'
   };
 

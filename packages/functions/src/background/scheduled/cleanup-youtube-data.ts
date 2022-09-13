@@ -7,13 +7,10 @@ export async function cleanupYouTubeData() {
   const connector = new GoogleYouTubeConnector();
 
   // https://developers.google.com/youtube/terms/developer-policies#e.-handling-youtube-data-and-content (Refreshing, Storing, and Displaying API Data)
-  // TODO data freshness 30 days
-  // TODO do not delete for insights
-  for (const report of connector.reportTypes) {
+  for (const report of ['channel', 'videos']) {
     const table = connector.type + '_' + report;
-    const dateField = report === 'videos' ? 'publishedAt' : 'day';
 
-    const query = `DELETE FROM ${table} WHERE ${dateField} < DATE_SUB(CURDATE(),INTERVAL 1 YEAR)`;
+    const query = `DELETE FROM ${table} WHERE dataFreshness < DATE_SUB(CURDATE(),INTERVAL 1 MONTH)`;
     const res = await sql.query(query);
 
     console.log(table, res);

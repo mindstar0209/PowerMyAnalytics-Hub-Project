@@ -52,10 +52,7 @@ function scriptRunPromise(): any {
 export class PMAServiceGoogleSheets extends PMAService {
   constructor() {
     super();
-    // console.log("window['google']", window['google']);
-    
-    // The user has already authenticated
-    this.initializeAuth();
+    this.isSignedIn = true;
   }
 
   scriptRunner = scriptRunPromise();
@@ -128,12 +125,6 @@ export class PMAServiceGoogleSheets extends PMAService {
   // Auth
 
   async authSignIn() {
-    const key = await this.initializeAuth();
-    return key;
-  }
-
-  async initializeAuth() {
-    this.isSignedIn = true;
     this.apiKey = await this.getApiKeySheets();
     return this.apiKey;
   }

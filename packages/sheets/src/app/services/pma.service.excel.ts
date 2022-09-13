@@ -76,10 +76,6 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     }
   }
 
-  authIsSignedIn(): boolean {
-    return this.apiKey !== '';
-  }
-
   authSignOut(): void {
     // Remove token from local storage
 

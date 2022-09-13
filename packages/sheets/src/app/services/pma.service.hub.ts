@@ -15,7 +15,6 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
   constructor() {
     super();
-
     this.isSignedIn = true;
 
     // Listen for data posted from parent window

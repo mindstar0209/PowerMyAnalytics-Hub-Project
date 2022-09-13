@@ -161,7 +161,6 @@ export class APIDataState {
   async getFilters({patchState}: StateContext<APIDataModel>) {
     const reportFilters = await this.pmaService.getFilters();
     patchState({reportFilters});
-    // console.log('Report filters in state:', reportFilters);
   }
 
   @Action(UpdateFilter)

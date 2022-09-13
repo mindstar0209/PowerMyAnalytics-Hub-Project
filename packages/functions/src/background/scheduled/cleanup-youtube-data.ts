@@ -10,7 +10,7 @@ export async function cleanupYouTubeData() {
   for (const report of ['channel', 'videos']) {
     const table = connector.type + '_' + report;
 
-    const query = `DELETE FROM ${table} WHERE dataFreshness < DATE_SUB(CURDATE(),INTERVAL 1 MONTH)`;
+    const query = `DELETE FROM ${table} WHERE dataFreshness < DATE_SUB(CURDATE(),INTERVAL 30 DAY)`;
     const res = await sql.query(query);
 
     console.log(table, res);

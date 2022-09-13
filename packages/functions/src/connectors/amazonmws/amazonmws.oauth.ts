@@ -75,6 +75,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     super('amazonmws', amazonmwsAuthenticationConfig);
   }
 
+  // https://developer-docs.amazon.com/sp-api/docs/authorizing-selling-partner-api-applications#constructing-an-oauth-authorization-uri
   async getAuthorizeURL(req: express.Request, res: express.Response): Promise<string> {
     const url = await super.getAuthorizeURL(req, res);
 

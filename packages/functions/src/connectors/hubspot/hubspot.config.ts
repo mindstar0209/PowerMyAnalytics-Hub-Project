@@ -8,6 +8,7 @@ export interface HubSpotAuthenticationConfig extends GrantAuthenticationConfig {
 
 // V3 new app (only 1 redirectUri per app - production)
 // https://app.hubspot.com/developer/4707539/application/212478
+// under morgan.jones@powermyanalytics.com login
 export const hubspotAuthenticationConfig: HubSpotAuthenticationConfig = {
   clientId: '62534b8e-ebcb-4783-b51a-642dd8a6dd08',
   clientSecret: '283bf08e-3817-491b-8a8f-9a6c63d12be7',
@@ -15,6 +16,7 @@ export const hubspotAuthenticationConfig: HubSpotAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://app.hubspot.com/oauth/',
   authorizationPath: 'authorize',
+  // Warning When changing scopes you must update it also in the UI app settings, or it will break our authorization flow
   authScope: 'crm.schemas.deals.read crm.objects.owners.read crm.objects.companies.read crm.lists.read crm.objects.deals.read crm.schemas.contacts.read crm.objects.contacts.read crm.schemas.companies.read content business-intelligence forms',
   apiUrl: 'https://api.hubapi.com/'
 };

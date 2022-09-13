@@ -24,6 +24,7 @@ export const hubspotOauthScopes: Dictionary<string> = {
   'conversations.read': 'View details about threads in the conversations inbox.',
   'crm.import': 'Allows you to import records into your CRM. This includes creating new records or modifying any of your existing records for all CRM data types (contacts, companies, deals, tickets, etc). It does not include archiving or deleting any data.',
   'cms.source_code.read_write': 'Provides the ability to upload and download templates, modules, and other files that developers need to write the code for websites and emails.',
+  'crm.objects.custom.read': 'View details about property settings for custom objects.',
   'e-commerce': 'This includes access to e-commerce features.',
   'files': 'This includes access to File Manager.',
   'forms': 'This includes access to the Forms endpoints.',

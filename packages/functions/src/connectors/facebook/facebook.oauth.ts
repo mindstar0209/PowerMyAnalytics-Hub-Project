@@ -13,7 +13,6 @@ import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from 
 import * as crypto from 'crypto';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
-import {accountsService} from '../../services';
 import {facebookOauthScopes} from './facebook.oauth_scopes';
 
 
@@ -265,10 +264,10 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     const account = await this.getAccount(accountSnapshot);
 
     // (#100) You must provide an app access token, or a user access token that is an owner or developer of the app
-    const developerAccountSnapshot = await accountsService.accountRef('facebook-10216741991892795').get();
-    const developerAccount = await this.getAccount(developerAccountSnapshot);
+    const token = { access_token: this.config.appAccessToken};
 
-    const tokenDebug: DataResponse = await this.request('debug_token', developerAccount.token, [], {
+    // https://developers.facebook.com/docs/graph-api/reference/v14.0/debug_token
+    const tokenDebug: DataResponse = await this.request('debug_token', token, [], {
       input_token: account.token.access_token,
     });
 

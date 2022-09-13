@@ -107,7 +107,7 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
   async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{ label: string, isAuthorized: boolean }>> {
     return {
       general: {
-        label: 'Explore your app scopes, go to Application details -> Authorization - read access should be granted for all scopes | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-criteo',
+        label: 'Ensure read access is granted for all scopes. Go to Application details -> Authorization | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-criteo',
         isAuthorized: false
       }
     };

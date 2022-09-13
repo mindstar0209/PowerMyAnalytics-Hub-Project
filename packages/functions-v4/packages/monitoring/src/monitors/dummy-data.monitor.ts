@@ -27,6 +27,8 @@ export class DummyDataMonitor extends Monitor {
 
   async monitor(task: Task): Promise<Task[]> {
     const {connectorType} = task.query as {connectorType: string};
+    const logPrefix = `Monitor dummy data for connector '${connectorType}':`;
+    console.log(`${logPrefix} Get schema`);
     const schema = await this.getConnectorSchema(connectorType);
 
     const tablesSet: Set<string> = new Set(flatArray(schema.map(s => s.tables)));
@@ -34,11 +36,11 @@ export class DummyDataMonitor extends Monitor {
 
     for (const tableSuffix of tables) {
       const tableName = `${connectorType}_${tableSuffix}`;
-      console.log('Table:', tableName);
+      console.log(`${logPrefix} Table ${tableName}`);
 
       const metrics = this.getMetricsForTable(schema, tableSuffix);
       if (metrics.length === 0) {
-        console.log('Table has no metrics to update');
+        console.log(`${logPrefix} Table '${tableName}' has no metrics to update`);
         continue;
       }
 
@@ -48,7 +50,7 @@ export class DummyDataMonitor extends Monitor {
         const dummyData = this.getDummyDataForMetric(metric, rows);
 
         if (!('mean' in dummyData)) {
-          console.log('Metric had no sample values:', metric.name);
+          console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' had no sample values`);
           continue;
         }
 

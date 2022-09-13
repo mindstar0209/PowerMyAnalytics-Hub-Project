@@ -103,8 +103,11 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
-    const accounts = await this.accounts(account.token);
-    await accountsService.update(this.provider.id(account), {youTubeAccounts: accounts});
+    let accounts = account.youTubeAccounts;
+    if (isTasker || !accounts) {
+      accounts = await this.accounts(account.token);
+      await accountsService.update(this.provider.id(account), {youTubeAccounts: accounts});
+    }
 
     return [{
       type: 'SELECT_MULTIPLE',

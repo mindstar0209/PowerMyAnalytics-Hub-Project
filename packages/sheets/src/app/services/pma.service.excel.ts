@@ -515,7 +515,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       const results = this.addReportDataGaps(schema, data, options, stringDateRange);
       message = results.message;
 
-      if (message === '') {
+      if (message.match('was not applied') !== null) {
+        message = ''; // Suppress this message
+      } else if (message === '') {
         data = results.dataAmended;
 
         // Truncate data to report limit
@@ -1059,7 +1061,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
 
     if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-      // message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
+      message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
       fieldNameDate = '';
     }
 
@@ -1072,7 +1074,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       for (const datum of data) {
         if (dateUnique[datum[fieldNameDate]]) {
           dateIsDuplicate = true;
-          // message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
+          message = 'Option "Show All Time" was not applied because multiple rows contain the same date.';
           break;
         }
         else {

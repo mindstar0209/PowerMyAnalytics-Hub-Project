@@ -30,11 +30,19 @@ export abstract class ReportsService {
   // Local settings
 
   getLocalStorage(key: string) {
-    return localStorage.getItem(key);;
+    try {
+      const value = localStorage.getItem(key);
+      return value;
+    } catch(e) {
+      return undefined;
+    }
   }
 
   setLocalStorage(key: string, value: string) {
-    localStorage.setItem(key, value);
+    try {
+      localStorage.setItem(key, value);
+    } catch(e) {
+    }
   }
 
   // Report list

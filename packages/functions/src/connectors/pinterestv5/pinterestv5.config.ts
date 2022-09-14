@@ -41,7 +41,7 @@ export const pinterestV5AnalyticsPinFormat: Dictionary<string> = { // pin_format
 };
 
 export const pinterestV5AnalyticsDevice: Dictionary<string> = { // app_types
-  '': 'All (Default)', // all
+  '': 'All (Default)', // ALL
   'MOBILE': 'Mobile',
   'TABLET': 'Tablet',
   'WEB': 'Desktop',

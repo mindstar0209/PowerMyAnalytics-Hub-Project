@@ -811,8 +811,9 @@ class API extends OAuth {
                 const results = this.addReportDataGaps(schema, data, options, dateRange, timezoneName);
                 message = results.message;
 
-                if (message.match('was not applied') !== null) {
-                    message = ''; // Suppress this message
+                if (message !== '') {
+                    // Suppress non-error messages
+                    message = '';
                 } else if (message === '') {
                     showAllTimeWasApplied = true;
                     data = results.dataAmended;
@@ -936,7 +937,7 @@ class API extends OAuth {
         // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
     
         if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-          message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
+          message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
           fieldNameDate = '';
         }
 
@@ -1371,5 +1372,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '167'; // PRODUCTION: Change to the next deployed version of apps script
+    return '168'; // PRODUCTION: Change to the next deployed version of apps script
 }

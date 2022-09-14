@@ -15,7 +15,6 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
 
   constructor() {
     super();
-
     this.isSignedIn = true;
 
     // Listen for data posted from parent window
@@ -132,7 +131,10 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
       const results = this.addReportDataGaps(schema, data, options, stringDateRange);
       message = results.message;
 
-      if (message === '') {
+      if (message !== '') {
+        // Suppress non-error messages
+        message = '';
+      } else if (message === '') {
         data = results.dataAmended;
 
         // Truncate data to report limit

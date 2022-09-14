@@ -76,10 +76,6 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     }
   }
 
-  authIsSignedIn(): boolean {
-    return this.apiKey !== '';
-  }
-
   authSignOut(): void {
     // Remove token from local storage
 
@@ -515,8 +511,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       const results = this.addReportDataGaps(schema, data, options, stringDateRange);
       message = results.message;
 
-      if (message.match('was not applied') !== null) {
-        message = ''; // Suppress this message
+      if (message !== '') {
+        // Suppress non-error messages
+        message = '';
       } else if (message === '') {
         data = results.dataAmended;
 

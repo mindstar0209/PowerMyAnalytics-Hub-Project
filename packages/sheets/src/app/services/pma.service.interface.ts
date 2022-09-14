@@ -85,10 +85,6 @@ export abstract class PMAService {
   authRegister(): void {
   }
 
-  authIsSignedIn(): boolean {
-    return true;
-  }
-
   authSignOut(): void {
   }
 
@@ -690,10 +686,11 @@ export abstract class PMAService {
     try {
       const endpoint = 'http-sheets/filters';
       const url = this.backend + endpoint;
+      const apiKey = this.tokenOverride !== '' ? this.tokenOverride : this.apiKey;
 
       const response = await fetch(url, {
         method: 'GET',
-        headers: {Authorization: 'Bearer ' + this.apiKey}
+        headers: {Authorization: 'Bearer ' + apiKey}
       });
 
       json = await response.json();
@@ -710,12 +707,13 @@ export abstract class PMAService {
     try {
       const endpoint = 'http-sheets/filters/update?organizationId=' + organizationId;
       const url = this.backend + endpoint;
+      const apiKey = this.tokenOverride !== '' ? this.tokenOverride : this.apiKey;
       const filterData = {filterName, filterJson, organizationId, connector};
 
       const response = await fetch(url, {
         method: 'POST',
         headers: {
-          Authorization: 'Bearer ' + this.apiKey,
+          Authorization: 'Bearer ' + apiKey,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(filterData)
@@ -733,13 +731,16 @@ export abstract class PMAService {
   async deleteReportFilter(filterId: string, organizationId: string): Promise<void> {
     try {
       const endpoint = 'http-sheets/filters/delete/' + filterId + '?organizationId=' + organizationId;
-      await fetch(this.backend + endpoint, {
+      const url = this.backend + endpoint;
+      const apiKey = this.tokenOverride !== '' ? this.tokenOverride : this.apiKey;
+
+      await fetch(url, {
         method: 'DELETE',
-        headers: {Authorization: 'Bearer ' + this.apiKey},
+        headers: {Authorization: 'Bearer ' + apiKey},
       });
     } catch (error) {
       console.log('deleteReportFilter() error:', error);
     }
   }
-  
+
 }

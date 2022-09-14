@@ -11,7 +11,7 @@ import {TrackingService} from '../../services/tracking.service';
 import {ClearDataAction, GetConfigAction, GetOrganizationAccountsAction, GetSchemaAction} from '../api-data/api-data.actions';
 import {APIDataModel} from '../api-data/api-data.state';
 
-import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldNames, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SetReportEditMessage, SetReportSkipped, TestReportAction, UpdateReportAction} from './report.actions';
+import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldNames, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SetReportEditMessage, SetReportSkipped, UpdateReportAction} from './report.actions';
 
 import {TemplateStateModel} from '../../store/template/template.state';
 import {SetTemplateEditing, SetTemplateNextConnector} from '../../store/template/template.actions';
@@ -519,55 +519,6 @@ export class ReportState {
       reportAddedOrUpdated: false,
       reportAddedOrUpdatedMessage: '',
       reportEditedMessage: ''
-    });
-  }
-
-  @Action(TestReportAction)
-  testReport({patchState}: StateContext<ReportModel>) {
-    /*
-    patchState({
-      connector: 'amazonmws',
-      organizationId: 'LythOlpWZHzQFv6XPeRV',
-      accountId: 'amazonmws-A21J0N0ZYP0SZ9',
-      dateRange: {
-        start: new Date(2020,4,11),
-        end: new Date(2020,5,8)
-      },
-      config: { "currency": ""},
-      fields: ['date_actual','seller_sku','item_name','inventory_quantity'],
-      options: { limit: 50, orderBy: 'date_actual', descending: true },
-      reportAddedOrUpdated: false,
-      reportAddedOrUpdatedMessage: ''
-    });
-    */
-
-    patchState({
-      connector: 'facebook_ads',
-      organizationId: 'LythOlpWZHzQFv6XPeRV',
-      accountId: 'facebook-1580411788887233',
-      dateRange: {
-        start: new Date(2020, 6, 27),
-        end: new Date(2020, 7, 23),
-        isIncludeToday: true,
-        predefinedRangeName: 'Last month'
-      },
-      config: {action_attribution_windows: '', currency: '', account: 'act_1471714852893750'},
-      fields: ['date', 'clicks'],
-      filters: {id: '', name: '', connector: '', conditionGroups: []},
-      fieldNames: [],
-      options: {
-        limit: 50,
-        orderBy: 'date',
-        descending: false,
-        showHeader: true,
-        showHeaderColumns: true,
-        showAllTimeValues: false,
-        showNoData: true,
-        showGridLines: true,
-        showReadableDates: true
-      },
-      reportAddedOrUpdated: false,
-      reportAddedOrUpdatedMessage: ''
     });
   }
 }

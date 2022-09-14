@@ -2,8 +2,11 @@
 <div #toolbar class="layout_flex_row layout_flex_align_items_center toolbar toolbar-background" [class.toolbar-hidden]="platform === 'hub'">
   <ng-container *ngIf="platform != 'hub'">
     <!-- Logo -->
-    <img src="https://pma-sheets.firebaseapp.com/assets/powermyanalyticsRebrand.svg" class="logo-image" (click)="toggleAdminCommands()"
-        matTooltip="Version {{version}}" matTooltipPosition="left">
+    <img src="https://pma-sheets.firebaseapp.com/assets/powermyanalyticsRebrand.svg"
+          [class.logo-image]="!isAdminSettingApiKey"
+          [class.logo-image-sm]="isAdminSettingApiKey || !pmaService.isSignedIn"
+          (click)="toggleAdminCommands()"
+          matTooltip="Version {{version}}" matTooltipPosition="left">
 
     <!-- Actions -->
     <div class="layout_flex_row_end layout_flex_align_items_center">
@@ -15,15 +18,15 @@
         <mat-icon>login</mat-icon>
       </button>
 
-      <!-- Sign in using API key specificallly for MICROSOFT CERTIFICATION -->
+      <!-- For MICROSOFT CERTIFICATION sign in using API key, like Excel desktop platform -->
       <button mat-raised-button class="button-margin"
               *ngIf="platform === 'OfficeOnline' && !pmaService.isSignedIn && isMicrosoftCertification"
               matTooltip="Log in using API key" matTooltipPosition="left"
-              (click)="signInWithApiKey()">
+              (click)="excelSetDesktopPlatform()">
         <mat-icon>login</mat-icon>
       </button>
 
-      <!-- Sign in using API key (Excel non-online platforms) -->
+      <!-- Sign in using API key (Excel desktop platform or admin override) -->
       <mat-form-field appearance="legacy" class="api-key-input"
                       *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform === 'OfficeDesktop')">
         <mat-label>Key</mat-label>
@@ -41,7 +44,7 @@
       <button mat-raised-button class="button-standard-primary button-margin"
               *ngIf="pmaService.isSignedIn && platform != 'sheets' && platform != 'hub' && !isAdminSettingApiKey && appState === appStateValue.None"
               matTooltip="Log out" matTooltipPosition="left"
-              (click)="signOut()">
+              (click)="excelSignOut()">
         <mat-icon>login</mat-icon>
       </button>
 
@@ -59,8 +62,7 @@
 <!-- Toolbar actions (admin only)  -->
 <div *ngIf="isShowingAdmin" class="layout_flex_row_end layout_flex_align_items_center toolbar-admin toolbar-background">
   <!-- Admins are allowed to enter API key for testing of client requests -->
-  <button mat-raised-button class="button-standard button-margin"
-          *ngIf="!isAdminSettingApiKey && appState === appStateValue.None"
+  <button mat-raised-button *ngIf="appState === appStateValue.None" class="button-standard button-margin"
           matTooltip="Override API key" matTooltipPosition="left"
           (click)="isAdminSettingApiKey = true">
     <mat-icon>fingerprint</mat-icon>
@@ -68,7 +70,6 @@
 
   <!-- Test miscellaneous -->
   <button mat-raised-button class="button-standard button-margin"
-          *ngIf="!isAdminSettingApiKey"
           matTooltip="Test something" matTooltipPosition="left"
           (click)="testMisc()">
     <mat-icon>stars</mat-icon>

@@ -454,7 +454,7 @@ class Reports {
         if (lock !== null && !lock.hasLock()) {
             const message = 'Failed to get document lock and update the PMA configuration sheet';
             console.log('Sheets: ' + 'Exception in setReports():' + message);
-            dbLog('', arguments.callee.name, 'LockService', message);
+            dbLog('', 'setReports', 'LockService', message);
             throw new Error(message);
         }
 
@@ -697,8 +697,6 @@ class Reports {
                         isScheduledHourlyUpdateAll: boolean = false) {
         // Refresh all reports, or the single report with the given ID
 
-        if (isDebugTimezone) { console.log('Sheets: ' + 'Refresh reports =======================>'); }
-
         let reports: Report[] = this.getReports(spreadsheetId, true);
         let isReportsFiltered = false;
 
@@ -719,14 +717,14 @@ class Reports {
         reports.map(report => {
             if (report['Date Range Name'] !== 'Custom') {
                 reportWasUpdated = true;
-                if (isDebugTimezone) { console.log('Sheets: ' + 'Updating date range before report refresh:', report); }
+                if (isDebugTimezone) { console.log('Sheets: ' + 'Updating date range before report refresh:', spreadsheetId, report); }
 
                 let start = getDateFromString(report['Start Date']);
                 let end = getDateFromString(report['End Date']);
 
                 if (isDebugTimezone) {
-                    console.log('Sheets: ' + 'Report date range (strings from spreadsheet):', report['Start Date'], report['End Date']);
-                    console.log('Sheets: ' + 'Report date range (before update):', start, end);
+                    console.log('Sheets: ' + 'Report date range (strings from spreadsheet):', spreadsheetId, report['Start Date'], report['End Date']);
+                    console.log('Sheets: ' + 'Report date range (before update):', spreadsheetId, start, end);
                 }
 
                 // Get date range in the timzeone of the spreadsheet
@@ -735,7 +733,7 @@ class Reports {
                 start = dateRange.start;
                 end = dateRange.end;
 
-                if (isDebugTimezone) { console.log('Sheets: ' + 'Report date range (after update):', start, end); }
+                if (isDebugTimezone) { console.log('Sheets: ' + 'Report date range (after update):', spreadsheetId, start, end); }
 
                 this.updateReport(
                     spreadsheetId,
@@ -794,21 +792,21 @@ class Reports {
 
         try {
             if (isScheduledRefresh) {
+                console.log('Sheets: ' + 'Update spreadsheet usage for each report', spreadsheetId);
+
                 reports.forEach(report => {
                     updateSpreadsheetUsage(report['Organization ID']);
                 });
             }
         } catch (e) {
             console.log('Sheets: ' + 'Exception in updateSpreadsheetUsage():', e);
-            dbLog('', arguments.callee.name, e.name, e.message);
+            dbLog('', 'updateSpreadsheetUsage', e.name, e.message);
         }
 
         // Refresh reports
 
         const results = await Promise.all(reports.map(report => {
-            if (isScheduledHourly) {
-                console.log('Sheets: ' + 'Refreshing report:', report);
-            }
+            console.log('Sheets: ' + 'Refreshing report:', spreadsheetId, report);
 
             return addReportData(
                 report['ID'],
@@ -846,6 +844,8 @@ class Reports {
 
         // Update latest executionId and error for each report, providing the report list for efficiency when refreshing all reports
 
+        console.log('Sheets: ' + 'Update latest executionId and error for each report:', spreadsheetId);
+
         results.map(result => {
             this.updateReportResult(
                 spreadsheetId,
@@ -854,6 +854,8 @@ class Reports {
                 result.isError ? result.message : ' ',
                 isReportsFiltered ? [] : reports);
         });
+
+        console.log('Sheets: ' + 'Refresh reports completed:', spreadsheetId);
 
         return results;
     }
@@ -1284,7 +1286,7 @@ class Reports {
             }
         } catch (e) {
             console.log('Sheets: ' + 'Exception in deleteSheet():', e);
-            dbLog('', arguments.callee.name, e.name, e.message);
+            dbLog('', 'deleteSheet', e.name, e.message);
         }
     }
 
@@ -1306,7 +1308,7 @@ class Reports {
             }
         } catch (e) {
             console.log('Sheets: ' + 'Exception in deleteSheetsDashboard():', e);
-            dbLog('', arguments.callee.name, e.name, e.message);
+            dbLog('', 'deleteSheetsDashboard', e.name, e.message);
         }
     }
 

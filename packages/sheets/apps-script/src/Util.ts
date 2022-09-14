@@ -1300,7 +1300,12 @@ async function triggerClockHandler(triggerId: string) {
         const spreadsheetData = triggerDatabaseSelectFromTrigger(triggerId);
         console.log('Sheets: ' + 'Trigger time-based, spreadsheet data from database:', triggerId, spreadsheetData);
 
-        if (spreadsheetData && spreadsheetData.spreadsheetId) {
+        let isDeleteTrigger = false;
+        if (spreadsheetData.status && spreadsheetData.status === 'deleted') {
+          isDeleteTrigger = true;
+        }
+
+        if (spreadsheetData.spreadsheetId && !isDeleteTrigger) {
             // Get spreadsheet
             const spreadsheetId = spreadsheetData.spreadsheetId;
             const timezoneName = spreadsheetData.refreshTimezone;
@@ -1368,14 +1373,20 @@ async function triggerClockHandler(triggerId: string) {
               emailReports(spreadsheetData.spreadsheetId, spreadsheetData.email);
             }
         }
-        else {
-            // Delete the trigger
-            console.log('Sheets: ' + 'Trigger time-based, deleting for missing spreadsheet:', triggerId);
-            triggerClockDeleteForTrigger(triggerId);
+
+        if (isDeleteTrigger) {
+          // Delete the trigger for missing spreadsheet
+          console.log('Sheets: ' + 'Trigger time-based, deleting for missing spreadsheet:', triggerId);
+          triggerClockDeleteForTrigger(triggerId);
+
+          // Remove trigger info from the database
+          if (spreadsheetData.organizations && Array.isArray(spreadsheetData.organizations) && spreadsheetData.organizations.length > 0) {
+            triggerDatabaseUpdate(spreadsheetData.spreadsheetId, spreadsheetData.organizations[0], '', '', '', '', {});
+          }  
         }
     } catch(e) {
         console.log('Sheets: ' + 'Trigger time-based, exception:', e);
-        dbLog('', arguments.callee.name, e.name, e.message);
+        dbLog('', 'triggerClockHandler', e.name, e.message);
     }
 }
 
@@ -1461,7 +1472,7 @@ function cronUpdateStatus() {
         });
       } catch (e) {
         console.log('Sheets: ' + 'Exception in cronUpdateStatus():', e);
-        dbLog(organizationId, arguments.callee.name, e.name, e.message);
+        dbLog(organizationId, 'cronUpdateStatus', e.name, e.message);
       }
 
       // Pause between checks
@@ -1495,7 +1506,7 @@ function triggerDatabaseSelectFromTrigger(triggerId: string) {
         return json;
     } catch (e) {
         console.log('Sheets: ' + 'Exception in triggerDatabaseSelectFromTrigger():', e);
-        dbLog('', arguments.callee.name, e.name, e.message);
+        dbLog('', 'triggerDatabaseSelectFromTrigger', e.name, e.message);
         return {};
     }
 }
@@ -1519,7 +1530,7 @@ function triggerDatabaseSelectFromSpreadsheet(spreadsheetId: string) {
         return json;
     } catch (e) {
         console.log('Sheets: ' + 'Exception in triggerDatabaseSelectFromSpreadsheet():', e);
-        dbLog('', arguments.callee.name, e.name, e.message);
+        dbLog('', 'triggerDatabaseSelectFromSpreadsheet', e.name, e.message);
         return 'none';
     }  
 }
@@ -1552,7 +1563,7 @@ function triggerDatabaseUpdate(
         });
     } catch (e) {
         console.log('Sheets: ' + 'Exception in triggerDatabaseUpdate():', e);
-        dbLog(organizationId, arguments.callee.name, e.name, e.message);
+        dbLog(organizationId, 'triggerDatabaseUpdate', e.name, e.message);
     }
 }
 
@@ -1576,7 +1587,7 @@ function getActiveGoogleSheets() {
     }
   } catch (e) {
     console.log('Sheets: ' + 'Exception in getActiveGoogleSheets():', e);
-    dbLog('', arguments.callee.name, e.name, e.message);
+    dbLog('', 'getActiveGoogleSheets', e.name, e.message);
     return [];
   }
 }
@@ -1727,7 +1738,7 @@ function emailReports(spreadsheetId: string, emailConfig: any) {
         blobs[blobIndex] = response.getBlob().setName(blobName);
       } catch (e) {
         console.log('Sheets: ' + 'Exception in emailReports():', e);
-        dbLog('', arguments.callee.name, e.name, e.message);
+        dbLog('', 'emailReports', e.name, e.message);
       }
 
       blobIndex++;
@@ -1744,7 +1755,7 @@ function emailReports(spreadsheetId: string, emailConfig: any) {
   console.log('Sheets: ' + 'Email daily quota remaining:', dailyQuotaRemaining);
 
   if (dailyQuotaRemaining < 100) {
-    dbLog('', arguments.callee.name, 'Email daily quota warning', dailyQuotaRemaining.toString());
+    dbLog('', 'emailReports', 'Email daily quota warning', dailyQuotaRemaining.toString());
   }
 
   if (dailyQuotaRemaining > 0) {

@@ -894,7 +894,7 @@ class API extends OAuth {
             }
         } catch (e) {
             console.log('Sheets: ' + 'Exception in addReportData():', e);
-            dbLog(organizationId, arguments.callee.name, e.name, e.message);
+            dbLog(organizationId, 'addReportData', e.name, e.message);
             throw e;
         }
 
@@ -1181,7 +1181,7 @@ class API extends OAuth {
             });
         } catch (e) {
             console.log('Sheets: ' + 'Exception in updateSpreadsheetUsage():', e);
-            dbLog(organizationId, arguments.callee.name, e.name, e.message);
+            dbLog(organizationId, 'updateSpreadsheetUsage', e.name, e.message);
         }
     }
 
@@ -1205,7 +1205,7 @@ class API extends OAuth {
             json = JSON.parse(response.getContentText());
         } catch (e) {
             console.log('Sheets: ' + 'Exception in bugReport():', e);
-            dbLog('', arguments.callee.name, e.name, e.message);
+            dbLog('', 'bugReport', e.name, e.message);
             return {};
         }
 
@@ -1256,7 +1256,7 @@ class API extends OAuth {
             json = JSON.parse(response.getContentText());
         } catch (e) {
             console.log('Sheets: ' + 'Exception in getSheetsIntegration():', e);
-            dbLog(organizationId, arguments.callee.name, e.name, e.message);
+            dbLog(organizationId, 'getSheetsIntegration', e.name, e.message);
         }
 
         return json;
@@ -1372,5 +1372,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '168'; // PRODUCTION: Change to the next deployed version of apps script
+    return '170'; // PRODUCTION: Change to the next deployed version of apps script
 }

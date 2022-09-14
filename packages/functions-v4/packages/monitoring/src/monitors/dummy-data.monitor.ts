@@ -33,6 +33,7 @@ export class DummyDataMonitor extends Monitor {
 
     const tablesSet: Set<string> = new Set(flatArray(schema.map(s => s.tables)));
     const tables = Array.from(tablesSet).sort();
+    const metricsUpdated = [];
 
     for (const tableSuffix of tables) {
       const tableName = `${connectorType}_${tableSuffix}`;
@@ -55,8 +56,12 @@ export class DummyDataMonitor extends Monitor {
         }
 
         await this.updateDummyData(connectorType, metric.name, dummyData);
+        metricsUpdated.push(metric.name);
       }
     }
+
+    const metricsUpdatedList = metricsUpdated.join(', ');
+    console.log(`${logPrefix} Metrics updated: ${metricsUpdatedList}`);
 
     return [];
   }
@@ -76,7 +81,12 @@ export class DummyDataMonitor extends Monitor {
 
   async sampleTableRows(tableName: string, metrics: Schema) {
     // Get random sample rows from the table
-    const querySelectList = metrics.map(f => `a.${f.name}`).join(', ');
+    const querySelectList = metrics
+      .map(f => (f.requestColumn ? f.requestColumn : f.name))
+      .filter(f => !f.toLocaleLowerCase().startsWith('dimension') && !f.toLocaleLowerCase().startsWith('metric')) // google_analytics
+      .map(f => `a.\`${f}\``)
+      .join(', ');
+
     const query = `SELECT @min := MIN(id), @max := MAX(id) FROM ${tableName};
       SELECT ${querySelectList} FROM ${tableName} AS a
       JOIN (
@@ -131,7 +141,7 @@ export class DummyDataMonitor extends Monitor {
     await this.rtdb.ref().child(path).update(dummyData);
   }
 
-  async listConnectors(): Promise<{type: string; apiType: string}[]> {
+  async listConnectors(): Promise<{type: string; apiType: string; logoName: string}[]> {
     const response = await fetch(`${functionsURL}http-connectors`);
     return response.json();
   }
@@ -139,7 +149,7 @@ export class DummyDataMonitor extends Monitor {
   async periodicJobs(minute: number): Promise<Job[]> {
     const connectors = await this.listConnectors();
     const minuteConnectors = connectors
-      // TODO filter out "3rd party" connectors
+      .filter(({type, logoName}) => !logoName.includes('third_party') && type !== 'sql') // Filter out "3rd party" connectors
       .filter(({type, apiType}) => type === apiType)
       .filter((doc, i) => i % 60 === minute);
 

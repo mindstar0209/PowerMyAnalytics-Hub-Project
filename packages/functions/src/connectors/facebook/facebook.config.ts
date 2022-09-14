@@ -4,6 +4,7 @@ import {FacebookPagesType} from './facebook_pages.connector';
 
 
 export interface FacebookAuthenticationConfig extends GrantAuthenticationConfig {
+  appAccessToken: string; // https://developers.facebook.com/docs/facebook-login/guides/access-tokens#apptokens
   apiUrl: string;
 }
 
@@ -28,6 +29,7 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
     'pages_read_user_content',
     'pages_show_list'
   ],
+  appAccessToken: '1459933777609153|ZqaLanxl5aZSk_6ZRBIOjVD_0pw',
   apiUrl: 'https://graph.facebook.com/v13.0/'
 };
 

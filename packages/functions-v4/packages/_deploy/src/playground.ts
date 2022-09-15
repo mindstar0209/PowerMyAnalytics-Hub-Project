@@ -4,6 +4,8 @@ import {servicesInitFirebase} from '@pma-functions/core/src/services';
 //import {SchemaMonitor} from '@pma-functions/monitoring/src/monitors/schema.monitor';
 import {DummyDataMonitor} from '@pma-functions/monitoring/src/monitors/dummy-data.monitor';
 
+// firebase deploy --only="functions:monitoring-stateUpdate,functions:monitoring-periodicJobs"
+
 /*
 Monitoring errors:
 
@@ -18,6 +20,12 @@ Monitoring errors:
     at runMicrotasks (<anonymous>)
     at processTicksAndRejections (node:internal/process/task_queues:96:5)
 
+    TypeError: Cannot read properties of null (reading 'collection')
+    at MonitoringScheduler.getTaskEntity (/workspace/lib/index.js:278274:19)
+    at MonitoringScheduler.wrapRun (/workspace/lib/index.js:278285:37)
+    at MonitoringScheduler.stateUpdate (/workspace/lib/index.js:278373:25)
+    at processTicksAndRejections (node:internal/process/task_queues:96:5)
+    
 4. bing: when field lists multiple tables, it is really only in 1 table. E.G. ImpressionSharePercent
     facebook_ads: ditto (actions_add_payment_info)
 */

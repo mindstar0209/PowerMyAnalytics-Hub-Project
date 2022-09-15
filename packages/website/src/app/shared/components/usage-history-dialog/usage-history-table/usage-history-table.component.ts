@@ -36,7 +36,7 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
   @Input() accountTimezone: string;
   @Input() accountTimezoneAbbreviation: string;
   @Input() isAdmin: boolean;
-  
+
   dataGroupedByDate: BackfillJobGroup[] = [];
 
   ngOnInit() {

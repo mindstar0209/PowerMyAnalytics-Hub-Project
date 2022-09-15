@@ -7,6 +7,7 @@ import {DummyValue, Schema, SchemaItem} from '@pma/shared/types/connector';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {flatArray} from '@pma-functions/shared/src/flat-array/flat-array';
+import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 
 export class DummyDataMonitor extends Monitor {
   // Update dummy data for connector metrics in realtime database
@@ -14,7 +15,7 @@ export class DummyDataMonitor extends Monitor {
 
   metricAggregator: 'mean' | 'median' = 'mean';
   overwriteExistingDummy = false;
-  rowsSampleSize = 10000;
+  rowsSampleSize = 20000;
 
   constructor(private rtdb: FirebaseDatabase) {
     super();
@@ -31,9 +32,19 @@ export class DummyDataMonitor extends Monitor {
     console.log(`${logPrefix} Get schema`);
     const schema = await this.getConnectorSchema(connectorType);
 
+    // Set actual DB tables for each field
+    const schemaRaw = new ConnectorSchema(connectorType, this.rtdb, []);
+    const schemaRawFields = await schemaRaw.columns();
+    schema.forEach(field => {
+      const fieldRaw = schemaRawFields.find(f => f.name === field.name);
+      field.tables = fieldRaw ? fieldRaw.tables : [];
+    });
+
+    // Collect metrics updated. Duplicates will exist when a metric is in multiple tables. Dummy values are derived from last table.
+    const metricsUpdated = [];
+
     const tablesSet: Set<string> = new Set(flatArray(schema.map(s => s.tables)));
     const tables = Array.from(tablesSet).sort();
-    const metricsUpdated = [];
 
     for (const tableSuffix of tables) {
       const tableName = `${connectorType}_${tableSuffix}`;

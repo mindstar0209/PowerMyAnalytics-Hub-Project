@@ -1,22 +1,19 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
 import {CriteoAccount, CriteoSubAccount} from '../../../criteo.account';
 import {accountsService} from '@pma-functions/core/src/services';
-import {Token} from 'simple-oauth2';
+import {CriteoAPIClient} from '../../../api/criteo.api';
 
 export class CriteoConnectorConfig extends ConnectorConfig {
   mainKeys = ['account_id'];
 
   private adAccountName(adAccount: CriteoSubAccount) {
-    return adAccount.name + ' (' + adAccount.id + ')';
-  }
-
-  private async advertisers(token: Token): Promise<CriteoSubAccount[]> {
-    // TODO: use the token to get the advertisers
-    return [];
+    return `${adAccount.name} (${adAccount.id})`;
   }
 
   async config(account: CriteoAccount) {
-    const advertisers = await this.advertisers(account.token);
+    const client = new CriteoAPIClient(account);
+
+    const advertisers = await client.advertisers();
     await accountsService.update(accountsService.id(account), {advertisers});
     const [cmk] = this.mainKeys;
     return [

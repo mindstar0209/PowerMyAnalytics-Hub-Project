@@ -1,16 +1,11 @@
 import {Schema} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {FirebaseDatabase} from '@firebase/database-types';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {CriteoAccount} from '../../../criteo.account';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {criteoLiveBreakdowns} from '../constants';
 
 export class CriteoConnectorSchema extends ConnectorSchema {
-  constructor(database: FirebaseDatabase, localCustomSchema: Schema) {
-    super('criteo', database, localCustomSchema);
-  }
-
   getCurrency(config?: Dictionary<string>, account?: CriteoAccount): string | null {
     return config?.currency ?? account?.currency ?? null;
   }
@@ -32,6 +27,7 @@ export class CriteoConnectorSchema extends ConnectorSchema {
         },
       });
     });
+
     return schema;
   }
 }

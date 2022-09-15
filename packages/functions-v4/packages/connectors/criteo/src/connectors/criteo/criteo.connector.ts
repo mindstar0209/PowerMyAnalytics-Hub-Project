@@ -23,6 +23,20 @@ export class CriteoConnector extends Connector<CriteoAccount> {
 
   reports = [new CriteoCampaignsReport()];
 
+  // TODO implement
+  // minTaskDays = 4; // Criteo data changes after some time
+
+  // TODO implement
+  // googleAnalyticsConfig = {
+  //   date: [this.dateColumn],
+  //   source: [],
+  //   medium: [],
+  //   campaign: ['Campaign_Name'],
+  //   adCost: ['Cost'],
+  //   adClicks: ['Clicks'],
+  //   impressions: ['Impressions']
+  // };
+
   dataStudioConfig = {
     appsScriptId: '1UaFyHZy0oPnz8S6eKXEk-mRk58lY5VF7h9gWPX8RD2PbOocHwv3KqvN1',
     deploymentId: 'AKfycbyHF6mUr1B4KKy1s51xAhrZJ7Gr5SAUieQrU6J8Y5q85D8oU3PA4ls',

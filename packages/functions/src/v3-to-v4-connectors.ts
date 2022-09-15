@@ -103,11 +103,16 @@ import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {${this.providerName}Account} from '../${this.providerType}.account';
 
 export class ${this.providerName}Auth extends ${authClass}Auth<${this.providerName}Account> {
-  /***
+ ${
+   [OAUTH_TYPES.USER_GRANT, OAUTH_TYPES.GRANT_OR_CREDENTIALS].includes(this.connector.provider.oAuthType)
+     ? `/***
    * Authentication App: TODO url for app management
    * Admin Users: TODO admin user name and login email address
    * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
-   */
+   */`
+     : ''
+ }
+
 
   constructor() {
     super('${this.providerType}', ${JSON.stringify(this.connector.provider.config)});

@@ -14,9 +14,21 @@ import {
   criteoRequiredDimensions,
   criteoRequiredMetrics,
 } from '../constants';
+import {CriteoAuth} from '../../../auth/criteo.auth';
 
 export interface CriteoCampaignsReportConfig extends ReportDataConfig {
   account_id: string;
+}
+
+export interface CriteoCampaignsReportBody {
+  advertiserIds: string;
+  currency: string;
+  startDate: string;
+  endDate: string;
+  format: 'JSON';
+  dimensions: string[];
+  metrics: string[];
+  // timezone: string, TODO add timezone selector, default to UTC
 }
 
 export class CriteoCampaignsReport extends ConnectorReport<CriteoAccount, CriteoCampaignsReportConfig> {
@@ -25,6 +37,8 @@ export class CriteoCampaignsReport extends ConnectorReport<CriteoAccount, Criteo
   fieldsMapper = new FieldsMapper(criteoFieldsLegacyToAPI);
 
   async report(account: CriteoAccount, {start, end}: DateRange, config: CriteoCampaignsReportConfig) {
+    const client = CriteoAuth.getClient(account);
+
     // TODO make formulas for new fields
     let availableDimensions = Array.from(criteoDimensions);
     if (config.fields) {
@@ -41,7 +55,8 @@ export class CriteoCampaignsReport extends ConnectorReport<CriteoAccount, Criteo
       this.fieldsMapper.translate(config.fields || []),
       criteoRequiredMetrics
     );
-    const res = await this.provider.request('2021-10/statistics/report', account.token, 'report', 'POST', {
+
+    const res = await client.campaignsReport({
       advertiserIds: String(config.account_id),
       currency: account.currency,
       startDate: toShortISO(start),
@@ -49,9 +64,11 @@ export class CriteoCampaignsReport extends ConnectorReport<CriteoAccount, Criteo
       format: 'JSON',
       dimensions,
       metrics,
-      // timezone: TODO add timezone selector, default to UTC
+      // timezone: default to UTC, timezone adjustment is available, we may add timezone selector to support it if needed.
     });
-    const report = new DataResponse(this.fieldsMapper.buildData(res.Rows));
+
+    const report = new DataResponse(this.fieldsMapper.buildData(res.data));
+
     return report.map(datum => {
       if (datum.Month) {
         // Month granularity
@@ -59,7 +76,7 @@ export class CriteoCampaignsReport extends ConnectorReport<CriteoAccount, Criteo
       }
 
       return datum;
-    }); // TODO check about timezone (.tz(account.timezone);)
+    });
   }
 
   queries(account: CriteoAccount) {

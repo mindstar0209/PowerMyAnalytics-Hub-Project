@@ -9,7 +9,7 @@ describe('CriteoConnectorSchema', () => {
   let schema: CriteoConnectorSchema;
   let account: CriteoAccount;
   beforeEach(() => {
-    schema = new CriteoConnectorSchema(testEnvironment.database, []);
+    schema = new CriteoConnectorSchema('criteo', testEnvironment.database, []);
     account = {currency: 'HKD'} as unknown as CriteoAccount;
   });
 

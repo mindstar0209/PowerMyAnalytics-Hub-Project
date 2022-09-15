@@ -9,7 +9,7 @@
     "build:run": "node -r source-map-support/register lib/index.js",
     "_tsc": "tsc --build tsconfig.json",
     "_tsc:watch": "tsc -b  tsconfig.json --watch",
-    "playground": "NO_CONSOLE=1 node -r source-map-support/register lib/playground.js",
+    "playground": "node -r source-map-support/register lib/playground.js",
     "test": "npm test -ws --if-present",
     "test:ci": "firebase emulators:exec --only database,firestore,storage \"npm run test --exit\"",
     "firebase:emulator": "firebase emulators:start --only database,firestore,storage",

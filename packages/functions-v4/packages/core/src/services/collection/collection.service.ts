@@ -36,7 +36,7 @@ export class CollectionService<T = any> {
   }
 
   update<R = Partial<T>>(id: string, doc: R) {
-    return this.ref(id).update(doc);
+    return this.ref(id).update(doc as any);
   }
 
   create<R = Partial<T>>(id: string | null, doc: R) {

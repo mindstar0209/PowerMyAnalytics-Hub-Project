@@ -11,7 +11,8 @@
     <mat-tab label="Jobs">
       <app-usage-history-table [data]="history"
                                 [accountTimezone]="accountTimezone"
-                                [accountTimezoneAbbreviation]="accountTimezoneAbbreviation">
+                                [accountTimezoneAbbreviation]="accountTimezoneAbbreviation"
+                                [isAdmin]="isAdmin">
       </app-usage-history-table>
     </mat-tab>
     <mat-tab *ngIf="isAdmin">

@@ -671,7 +671,7 @@ class Reports {
     updateReportResult(spreadsheetId: string, reportId: string, executionId: string, error: string, reports?: Report[]) {
         // Update report exeuction results
 
-        // Get the report list if it is is not provided. The report list is provided for efficiency when refreshing all reports
+        // Get the report list if it is not provided. The report list is provided for efficiency when refreshing all reports
         if (!reports || reports.length === 0) {
             reports = this.getReports(spreadsheetId, true); // CHANGED
         }
@@ -1448,7 +1448,6 @@ const reports = new Reports();
 
 function getReportsList(spreadsheetId: string) {
     let reportList = reports.getReports(spreadsheetId, true);
-    // console.log('Sheets: ' + 'getReportsList', reportList); // If the data contains a property that is a Date, the data is not returned and no exception is thrown
     return reportList;
 }
 

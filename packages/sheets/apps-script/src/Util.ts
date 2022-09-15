@@ -1390,24 +1390,6 @@ async function triggerClockHandler(triggerId: string) {
     }
 }
 
-function triggerClockHandlerTest() {
-  triggerClockHandler('6733443000949079246');
-}
-
-function triggerClockHandlerTestMissingSpreadsheet() {
-    // The spreadsheet was deleted, yet it is still accessible. Hmm.
-
-    try {
-        const spreadsheet = SpreadsheetApp.openById('19ahX_3kqAM8XsurLuhqfp2ZxOJZgYq9OksDN8ZwWKzo');
-        console.log('Sheets: ' + 'Trigger time-based, missing spreadsheet:', spreadsheet);
-
-        const sheet = spreadsheet.getSheetByName('PMA Configuration');
-        console.log('Sheets: ' + 'Trigger time-based, missing spreadsheet sheet:', sheet);
-    } catch(e) {
-        console.log('Sheets: ' + 'Trigger time-based, exception:', e);
-    }
-}
-
 // Cron to update sheet status
 
 function cronUpdateStatus() {
@@ -1415,19 +1397,7 @@ function cronUpdateStatus() {
 
   const organizationId = 'LythOlpWZHzQFv6XPeRV';
   const token = '0cc12bff-86b6-410a-b9a6-fb4c796a3068';
-  const isTest = false;
-  let sheets;
-
-  if (isTest) {
-    sheets = [
-      { spreadsheetId: '1-LvfkhJA63vu9-fru10RbXoRhZCGy5x_kc-3N9ax2ks' }, // exists
-      { spreadsheetId: '19TTmHiHxumEXgefCdIgmQ6Hbx1wHiDmyfBJ6gU-sDtM' }, // deleted
-      { spreadsheetId: '1hKgnIsYojqvuSD_ZC8g_YPNKzujkqlo4Bl4YFtyWfOc' } // deleted
-    ];
-  } else {
-    sheets = getActiveGoogleSheets();
-  }
-
+  const sheets = getActiveGoogleSheets();
   console.log('Sheets: ' + 'Cron spreadsheet check all:', sheets.length);
 
   let count = 0;
@@ -1484,11 +1454,6 @@ function cronUpdateStatus() {
 }
 
 // Firestore REST access
-
-function triggerDatabaseTest() {
-    const spreadsheetData = triggerDatabaseSelectFromTrigger('1228983466787435189')
-    console.log('Sheets: ' + 'Trigger time-based, data from database:', spreadsheetData);
-}
 
 function triggerDatabaseSelectFromTrigger(triggerId: string) {
     // Get the sheets document from the triggerId

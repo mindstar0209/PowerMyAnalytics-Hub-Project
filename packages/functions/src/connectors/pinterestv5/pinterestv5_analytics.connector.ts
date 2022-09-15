@@ -219,7 +219,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<PinterestV5Acco
         res = req.data;
 
         report = await Promise.all((res.pins || []).map(async (datum: any) => {
-          // TODO asking support how to fetch pin dimensions for pins that the account do not own "Other Pins"
+          // how to fetch pin dimensions for pins that the account do not own - "Other Pins" - it is an issue with the "shared with you" account access permissions, see https://developers.pinterest.com/docs/reference/business-access/#Scopes%20and%20permissions
           let pinDimensionsRes: any = {};
           try {
             const pinDimensionsReq = await this.provider.request(`pins/${datum.pin_id}`, account.token, {

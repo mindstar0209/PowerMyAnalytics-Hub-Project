@@ -2,7 +2,6 @@ import * as fs from 'fs';
 import {ConnectorsList} from './connectors';
 import * as child_process from 'child_process';
 import {DataConnector} from './connectors/base/base.connector';
-import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 
 class ConnectorGenerator {
   providerType = this.connector.provider.type;
@@ -62,137 +61,62 @@ class ConnectorGenerator {
     }
   }
 
+  copyTemplateFile(templateFile: string, targetFile: string, existsOk = false, variables: Record<string, string> = {}) {
+    if (!existsOk && fs.existsSync(targetFile)) {
+      return;
+    }
+    Object.assign(variables, {
+      PROVIDER_NAME: this.providerName,
+      PROVIDER_TYPE: this.providerType,
+      PROVIDER_TITLE: this.providerTitle,
+      CONNECTOR_NAME: this.connectorName,
+      CONNECTOR_TYPE: this.connectorType,
+      CONNECTOR_TITLE: this.connectorTitle,
+    });
+
+    // Create directory
+    const dir = targetFile.split('/').slice(0, -1).join('/');
+    fs.mkdirSync(dir, {recursive: true});
+
+    let template = String(fs.readFileSync(`${this.path}base/template/${templateFile}`));
+    for (const [key, value] of Object.entries(variables)) {
+      if (key.startsWith('_') || key.endsWith('_')) {
+        throw new Error(`Variable ${key} is not allowed to start or end with an underscore`);
+      }
+      template = template.replace(new RegExp(`__${key}__`, 'g'), value);
+    }
+    if (template.includes('__')) {
+      console.log(template);
+      throw new Error(`Template ${templateFile} still contains variables`);
+    }
+    
+    fs.writeFileSync(targetFile, template);
+  }
+
   generateProviderAccount() {
     const accountFile = `${this.providerPath}${this.providerType}.account.ts`;
-    if (!fs.existsSync(accountFile)) {
-      fs.writeFileSync(
-        accountFile,
-        `
-import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
-
-/* TODO Add account fields
-export interface ${this.providerName}Account extends ProviderAccountDocument {
-}
-*/
-export type ${this.providerName}Account = ProviderAccountDocument;`
-      );
-    }
+    this.copyTemplateFile('account.ts', accountFile);
   }
 
   generateAuthFile() {
-    fs.mkdirSync(`${this.providerPath}auth`, {recursive: true});
     const authFile = `${this.providerPath}auth/${this.providerType}.auth.ts`;
-    if (fs.existsSync(authFile)) {
-      return;
-    }
 
-    const authClasses: any = {
-      [OAUTH_TYPES.USER_GRANT]: ['user-grant', 'UserGrant'],
-      [OAUTH_TYPES.CLIENT_CREDENTIALS]: ['client-credentials', 'ClientCredentials'],
-    };
-    if (!(this.connector.provider.oAuthType in authClasses)) {
-      throw new Error('Unknown auth type ' + this.connector.provider.oAuthType);
-    }
-    const [authClassFile, authClass] = authClasses[this.connector.provider.oAuthType]!;
-
-    fs.writeFileSync(
-      authFile,
-      `
-import {${authClass}Auth} from '@pma-functions/connectors-base/src/auth/${authClassFile}.auth';
-import {Token} from '@pma-functions/connectors-base/src/account.document';
-import {${this.providerName}Account} from '../${this.providerType}.account';
-
-export class ${this.providerName}Auth extends ${authClass}Auth<${this.providerName}Account> {
- ${
-   [OAUTH_TYPES.USER_GRANT, OAUTH_TYPES.GRANT_OR_CREDENTIALS].includes(this.connector.provider.oAuthType)
-     ? `/***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
-   */`
-     : ''
- }
-
-
-  constructor() {
-    super('${this.providerType}', ${JSON.stringify(this.connector.provider.config)});
-  }
-
-  async account(token: Token) {
-  // TODO fix account method if needed
-  ${this.functionBody(this.connector.provider.account.toString())}
-  }
-}`
-    );
+    const authType = this.connector.provider.oAuthType;
+    this.copyTemplateFile(`auth/${authType}.ts`, authFile, false, {
+      PROVIDER_AUTH_CONFIG: JSON.stringify(this.connector.provider.config),
+      PROVIDER_AUTH_ACCOUNT_FUNCTION: this.functionBody(this.connector.provider.account.toString()),
+    });
 
     const authSpecFile = `${this.providerPath}auth/${this.providerType}.auth.spec.ts`;
-    fs.writeFileSync(
-      authSpecFile,
-      `
-import {${this.providerName}Auth} from './${this.providerType}.auth';
-
-describe('${this.providerName}Auth', () => {
-  let auth: ${this.providerName}Auth;
-
-  beforeEach(() => {
-    auth = new ${this.providerName}Auth();
-  });
-
-  it('should create', () => {
-    expect(auth).toBeTruthy();
-  });
-
-  it('should get the correct account object', async () => {
-    const account = await auth.account({});
-
-    // TODO spy on the api and check the correct values are returned
-    expect(account).toEqual({
-    });
-  });
-});`
-    );
+    this.copyTemplateFile('auth/auth.spec.ts', authSpecFile);
   }
 
   generateProviderFile() {
-    fs.mkdirSync(`${this.providerPath}provider`, {recursive: true});
     const providerFile = `${this.providerPath}provider/${this.providerType}.provider.ts`;
-    if (fs.existsSync(providerFile)) {
-      return;
-    }
-    fs.writeFileSync(
-      providerFile,
-      `
-import {Metadata, MetadataColor} from '@pma-functions/connectors-base/src/metadata/metadata';
-import {Provider} from '@pma-functions/connectors-base/src/base.provider';
-import {${this.providerName}Auth} from '../auth/${this.providerType}.auth';
-import {${this.providerName}Account} from '../${this.providerType}.account';
-
-export class ${this.providerName}Provider extends Provider<${this.providerName}Account> {
-  type = '${this.providerType}';
-
-  metadata = new Metadata(this.type, '${this.providerTitle}', new MetadataColor('${this.providerColor.base}', '${this.providerColor.contrast}'));
-  auth = new ${this.providerName}Auth();
-};`
-    );
-
-    // Provider tests
-    fs.writeFileSync(
-      `${this.providerPath}provider/${this.providerType}.provider.spec.ts`,
-      `
-import {${this.providerName}Provider} from './${this.providerType}.provider';
-
-describe('${this.providerName} Provider', () => {
-  let provider: ${this.providerName}Provider;
-
-  beforeEach(() => {
-    provider = new ${this.providerName}Provider();
-  });
-
-  it('should create', () => {
-    expect(provider).toBeTruthy();
-  });
-});`
-    );
+    this.copyTemplateFile('provider/provider.ts', providerFile, false, {
+      PROVIDER_COLOR: `new MetadataColor('${this.providerColor.base}', '${this.providerColor.contrast}')`,
+    });
+    this.copyTemplateFile('provider/provider.spec.ts', providerFile);
   }
 
   generateConnectorConstants() {
@@ -213,29 +137,13 @@ describe('${this.providerName} Provider', () => {
     getConfigNameFunction[0] = `getName(account: ${this.providerName}Account, config: any) {\n// TODO\n`;
     const newGetConfigNameFunction = getConfigNameFunction.join('\n').replace('super.getConfigName', 'super.getName');
 
-    fs.mkdirSync(configDir, {recursive: true});
-    fs.writeFileSync(
-      `${configDir}/${this.connectorType}.config.ts`,
-      `
-import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
-import {${this.providerName}Account} from '../../../${this.providerType}.account';
-
-export class ${this.connectorName}ConnectorConfig extends ConnectorConfig {
-  ${mainKeys.length > 0 ? `mainKeys = ${JSON.stringify(mainKeys)};` : ''}
-  ${this.connector.isCurrencySupported ? 'isCurrencySupported = true;' : ''}
-
-  async config(account: ${this.providerName}Account) {
-    // TODO: Add config
-    ${this.functionBody(this.connector.accountConfig.toString())}
-  }
-
-  ${
-    newGetConfigNameFunction.includes('Must be null for connectors with no sub accounts')
-      ? ''
-      : newGetConfigNameFunction
-  } 
-}`
-    );
+    this.copyTemplateFile('config/config.ts', `${configDir}/${this.connectorType}.config.ts`, false, {
+      CONFIG_MAIN_KEYS: mainKeys.length > 0 ? `mainKeys = ${JSON.stringify(mainKeys)};` : '',
+      CONFIG_FUNCTION: this.functionBody(this.connector.accountConfig.toString()),
+      GET_CONFIG_NAME_FUNCTION: newGetConfigNameFunction.includes('Must be null for connectors with no sub accounts')
+        ? ''
+        : newGetConfigNameFunction,
+    });
   }
 
   copyCustomSchema(schemaDir: string) {
@@ -254,142 +162,22 @@ export class ${this.connectorName}ConnectorConfig extends ConnectorConfig {
 
     const currentSchema = this.connector.schema.toString();
     if (currentSchema.includes('super.schema')) {
-      fs.writeFileSync(
-        `${schemaDir}/${this.connectorType}.schema.ts`,
-        `
-import {Schema} from '@pma/shared/types/connector';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {FirebaseDatabase} from '@firebase/database-types';
-import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
-import {${this.providerName}Account} from '../../../${this.providerType}.account';
-
-export class ${this.connectorName}ConnectorSchema extends ConnectorSchema {
-  constructor(database: FirebaseDatabase, localCustomSchema: Schema) {
-    super('${this.connectorType}', database, localCustomSchema);
-  }
-  
-  getCurrency(config?: Dictionary<string>, account?: ${this.providerName}Account): string | null {
-    // TODO: Add account / subaccount currency
-    return config?.currency ?? account?.currency ?? null;
-  }
-  
-  async customize(schema: Schema, account?: ${this.providerName}Account) {
-    // TODO fix schema if needed
-    ${this.functionBody(currentSchema)}    
-  }
-}
-`
-      );
-
-      fs.writeFileSync(
-        `${schemaDir}/${this.connectorType}.schema.spec.ts`,
-        `
-import {Schema} from '@pma/shared/types/connector';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {${this.connectorName}ConnectorSchema} from './${this.connectorType}.schema';
-import {${this.providerName}Account} from '../../../${this.providerType}.account';
-
-describe('${this.connectorName}ConnectorSchema', () => {
-  const testEnvironment = setupFirebaseTestEnvironment();
-
-  let schema: ${this.connectorName}ConnectorSchema;
-  let account: ${this.providerName}Account;
-  beforeEach(() => {
-    schema = new ${this.connectorName}ConnectorSchema(testEnvironment.database, []);
-    account = {} as unknown as ${this.providerName}Account;
-  });
-  
-  it('should create', () => {
-    expect(schema).toBeTruthy();
-  });
-
-  it('should customize schema', async () => {
-    const items: Schema = []; // TODO: Add items
-    const result = await schema.customize(items, account);
-    expect(result).toEqual([]); // TODO: Add expected result
-  });
-    
-  it('should get account currency', () => {
-    expect(schema.getCurrency({}, account)).toEqual(''); // TODO add expected result
-  });
-
-  it('config should override account currency', () => {
-    const config = {currency: 'USD'};
-    expect(schema.getCurrency(config, account)).toEqual('USD');
-  });
-});
-`
-      );
+      this.copyTemplateFile('schema/schema.ts', `${schemaDir}/${this.connectorType}.schema.ts`, false, {
+        SCHEMA_CUSTOMIZE_FUNCTION: this.functionBody(currentSchema),
+      });
+      this.copyTemplateFile('schema/schema.spec.ts', `${schemaDir}/${this.connectorType}.schema.spec.ts`);
     }
   }
 
   generateConnectorReportSpec(type: string, className: string) {
-    fs.writeFileSync(
+    this.copyTemplateFile(
+      'report/report.spec.ts',
       `${this.providerPath}connectors/${this.connectorType}/reports/${type}.report.spec.ts`,
-      `
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {${this.providerName}Account} from '../../../${this.providerType}.account';
-import {${this.connectorName}Connector} from '../${this.connectorType}.connector';
-import {${className}, ${className}Config} from './${type}.report';
-
-const moment = require('moment-timezone');
-
-describe('${className}', () => {
-  let report: ${className};
-  let account: ${this.providerName}Account;
-  let dateRange: DateRange;
-  let config: ${className}Config;
-  let data: any[];
-
-  beforeEach(() => {
-    report = new ${className}();
-    account = {id: '123456'} as unknown as ${this.providerName}Account;
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: '${type}'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
-  });
-
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    new ${this.connectorName}Connector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new ${className}(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
-  });
-});`
+      false,
+      {
+        CLASS_NAME: className,
+        REPORT_TYPE: type,
+      }
     );
   }
 
@@ -423,39 +211,13 @@ describe('${className}', () => {
       reportParams.push(`\njoins = ${JSON.stringify(joins)};`);
     }
 
-    fs.writeFileSync(
-      `${this.connectorPath}reports/${type}.report.ts`,
-      `
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {${reportClass}} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {${this.providerName}Account} from '../../../${this.providerType}.account';
+    this.copyTemplateFile('report/report.ts', `${this.connectorPath}reports/${type}.report.ts`, false, {
+      REPORT_CLASS: reportClass,
+      REPORT_TYPE: type,
+      REPORT_CLASS_NAME: className,
+      REPORT_PARAMS: reportParams.join('\n'),
+    });
 
-export type ${className}Config = ReportDataConfig;
-
-export class ${className} extends ${reportClass}<${this.providerName}Account, ${className}Config> {
-  type = '${type}';
-
-  ${reportParams.join('\n')}
-
-  async report(account: ${this.providerName}Account, dateRange: DateRange, config: ${className}Config) {
-   // TODO
-   /*
-   ${this.functionBody(this.connector.reportData.toString())}
-   */
-   return new DataResponse([], []).tz(account.timezone);
-  }
-
-  queries(account: ${this.providerName}Account) {
-    // TODO
-    /*
-    ${this.functionBody(this.connector.queries.toString())}
-    */
-    return [];
-  }
-}`
-    );
     this.generateConnectorReportSpec(type, className);
   }
 
@@ -483,93 +245,28 @@ export class ${className} extends ${reportClass}<${this.providerName}Account, ${
 
     const isCustomSchema = this.connector.schema.toString().includes('super.schema');
     const connectorFile = `${this.providerPath}connectors/${this.connectorType}/${this.connectorType}.connector.ts`;
-    fs.writeFileSync(
-      connectorFile,
-      `
-import {Connector} from '@pma-functions/connectors-base/src/connector/connector';
-import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
-import {FirebaseAuth} from '@firebase/auth-types';
-import {FirebaseFirestore} from '@firebase/firestore-types';
-import {FirebaseDatabase} from '@firebase/database-types';
-import {${this.providerName}Provider} from '../../provider/${this.providerType}.provider';
-import {${this.connectorName}ConnectorConfig} from './config/${this.connectorType}.config';
-${isCustomSchema ? `import {${this.connectorName}ConnectorSchema} from './schema/${this.connectorType}.schema';` : ''}
-
-import {${this.providerName}Account} from '../../${this.providerType}.account';
-${Object.entries(reports)
-  .map(([type, name]) => `import {${name}} from './reports/${type}.report';`)
-  .join('\n')}
-
-export class ${this.connectorName}Connector extends Connector<${this.providerName}Account> {
-  type = '${this.connectorType}';
-
-  provider = new ${this.providerName}Provider();
-  metadata = new Metadata(this.type, '${this.connectorTitle}'${additionalMetadata});
-
-  config = new ${this.connectorName}ConnectorConfig();
-
-  customSchema = require('./schema/schema.json');
-  ${isCustomSchema ? `schemaClass = ${this.connectorName}ConnectorSchema;` : ''}
-
-  reports = [
-    ${Object.entries(reports)
-      .map(([_, name]) => `new ${name}()`)
-      .join(',\n')}
-  ];
-
-  dataStudioConfig = ${JSON.stringify(this.connector.dataStudioConfig, null, 2)};
-
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
-    this.init();
-  }
-}`
-    );
+    this.copyTemplateFile('connector/connector.ts', connectorFile, false, {
+      CONNECTOR_SCHEMA_IMPORT: isCustomSchema
+        ? `import {__CONNECTOR_NAME__ConnectorSchema} from './schema/__CONNECTOR_TYPE__.schema';`
+        : '',
+      CONNECTOR_SCHEMA_CLASS: isCustomSchema ? 'schemaClass = __CONNECTOR_NAME__ConnectorSchema;' : '',
+      CONNECTOR_REPORTS_IMPORT: Object.entries(reports)
+        .map(([type, name]) => `import {${name}} from './reports/${type}.report';`)
+        .join('\n'),
+      CONNECTOR_REPORTS: Object.entries(reports)
+        .map(([_, name]) => `new ${name}()`)
+        .join(',\n'),
+      DATA_STUDIO_CONFIG: JSON.stringify(this.connector.dataStudioConfig, null, 2),
+      ADDITIONAL_CONNECTOR_METADATA: additionalMetadata,
+    });
   }
 
   generateConnectorTestFiles() {
     const connectorSpecFile = `${this.providerPath}connectors/${this.connectorType}/${this.connectorType}.connector.spec.ts`;
-    fs.writeFileSync(
-      connectorSpecFile,
-      `
-import {${this.connectorName}Connector} from './${this.connectorType}.connector';
-import {testConnector} from '@pma-functions/connectors-base/src/connector/connector.extend-spec';
-import {setupFirebaseTestEnvironment, TestEnvironmentContext} from '@pma-functions/core/src/firebase.extend-spec';
+    this.copyTemplateFile('connector/connector.spec.ts', connectorSpecFile);
 
-type TestEnvironment = TestEnvironmentContext & {connector: ${this.connectorName}Connector};
-
-describe('${this.connectorName} Connector', () => {
-  const testEnvironment = setupFirebaseTestEnvironment() as TestEnvironment;
-
-  beforeEach(() => {
-    testEnvironment.connector = new ${this.connectorName}Connector(
-      testEnvironment.database,
-      testEnvironment.firestore,
-      testEnvironment.auth
-    );
-  });
-
-  testConnector(testEnvironment);
-});`
-    );
     const connectorOnlineSpecFile = `${this.providerPath}connectors/${this.connectorType}/${this.connectorType}.connector.online-spec.ts`;
-    fs.writeFileSync(
-      connectorOnlineSpecFile,
-      `
-import {${this.connectorName}Connector} from './${this.connectorType}.connector';
-import {testConnectorOnline} from '@pma-functions/connectors-base/src/connector/connector.extend-online-spec';
-import {auth, database, firestore} from '@pma-functions/core/src/firebase';
-
-describe('${this.connectorName} Connector', () => {
-  const context: any = {
-    connector: new ${this.connectorName}Connector(database(), firestore(), auth()),
-    accountId: '${this.providerType}-', // TODO: Add testing account
-    organizationId: 'LythOlpWZHzQFv6XPeRV',
-  };
-
-  testConnectorOnline(context);
-});`
-    );
+    this.copyTemplateFile('connector/connector.online-spec.ts', connectorOnlineSpecFile);
   }
 
   generateConnectorFiles(reports: {[key: string]: string}) {

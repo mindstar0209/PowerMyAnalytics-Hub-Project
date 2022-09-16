@@ -1296,18 +1296,28 @@ function onTriggerClock(e: any) {
 async function triggerClockHandler(triggerId: string) {
     // Get spreadsheet data from the database from triggerId and refresh the spreadsheet reports
     
+    let spreadsheetId = 'No spreadsheet ID';
+
     try {
         const spreadsheetData = triggerDatabaseSelectFromTrigger(triggerId);
         console.log('Sheets: ' + 'Trigger time-based, spreadsheet data from database:', triggerId, spreadsheetData);
 
-        let isDeleteTrigger = false;
-        if (spreadsheetData.status && spreadsheetData.status === 'deleted') {
-          isDeleteTrigger = true;
+        if (!spreadsheetData.spreadsheetId) {
+          throw new Error('Missing spreadsheetId');
         }
+        spreadsheetId = spreadsheetData.spreadsheetId;
 
-        if (spreadsheetData.spreadsheetId && !isDeleteTrigger) {
+        if (spreadsheetData.status && spreadsheetData.status === 'deleted') {
+          // Delete the trigger for missing spreadsheet
+          console.log('Sheets: ' + 'Trigger time-based, deleting for missing spreadsheet:', spreadsheetId, triggerId);
+          triggerClockDeleteForTrigger(triggerId);
+
+          // Remove trigger info from the database
+          if (spreadsheetData.organizations && Array.isArray(spreadsheetData.organizations) && spreadsheetData.organizations.length > 0) {
+            triggerDatabaseUpdate(spreadsheetId, spreadsheetData.organizations[0], '', '', '', '', {});
+          }
+        } else {
             // Get spreadsheet
-            const spreadsheetId = spreadsheetData.spreadsheetId;
             const timezoneName = spreadsheetData.refreshTimezone;
             const apiKey = spreadsheetData.refreshApiKey;
 
@@ -1321,7 +1331,7 @@ async function triggerClockHandler(triggerId: string) {
               const integrationStatus = await api.getSheetsIntegration(organizationId);
 
               if (integrationStatus === 'paused') {
-                console.log('Sheets: ' + 'Trigger time-based, sheets integration is paused for organization', organizationId);
+                console.log('Sheets: ' + 'Trigger time-based, sheets integration is paused for organization', spreadsheetId, organizationId);
                 return;
               }
             }
@@ -1364,28 +1374,17 @@ async function triggerClockHandler(triggerId: string) {
             // Send email alert on error
             if (isError && spreadsheetData.email && spreadsheetData.email.isEmailOnError) {
               console.log('Sheets: ' + 'Trigger time-based, sending email on error:', spreadsheetId, messageError);
-              emailError(spreadsheetData.spreadsheetId, spreadsheetData.email.toEmailErrorCsv, 'Power My Analytics scheduled refresh error', messageError);
+              emailError(spreadsheetId, spreadsheetData.email.toEmailErrorCsv, 'Power My Analytics scheduled refresh error', messageError);
             }
 
             // Send email with reports if there is no error
             if (!isError && spreadsheetData.email && spreadsheetData.email.isEmail) {
               console.log('Sheets: ' + 'Trigger time-based, sending email with reports:', spreadsheetId);
-              emailReports(spreadsheetData.spreadsheetId, spreadsheetData.email);
+              emailReports(spreadsheetId, spreadsheetData.email);
             }
         }
-
-        if (isDeleteTrigger) {
-          // Delete the trigger for missing spreadsheet
-          console.log('Sheets: ' + 'Trigger time-based, deleting for missing spreadsheet:', triggerId);
-          triggerClockDeleteForTrigger(triggerId);
-
-          // Remove trigger info from the database
-          if (spreadsheetData.organizations && Array.isArray(spreadsheetData.organizations) && spreadsheetData.organizations.length > 0) {
-            triggerDatabaseUpdate(spreadsheetData.spreadsheetId, spreadsheetData.organizations[0], '', '', '', '', {});
-          }  
-        }
     } catch(e) {
-        console.log('Sheets: ' + 'Trigger time-based, exception:', e);
+        console.log('Sheets: ' + 'Trigger time-based, exception:', triggerId, spreadsheetId, e);
         dbLog('', 'triggerClockHandler', e.name, e.message);
     }
 }

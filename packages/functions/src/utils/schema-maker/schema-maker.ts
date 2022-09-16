@@ -155,6 +155,9 @@ export class ConnectorSchema {
       const noneFormattedName = c.name; // don't format requestColumn, only name
       c.name = this.formatColumnName(c.name);
       if (this.customSchemaNames.has(c.name)) {
+        // For custom schema, we want to apply the correct set of tables from the database.
+        const customColumn = this.customSchema.find(customColumn => customColumn.name === c.name)!;
+        customColumn.dbTables = c.tables;
         continue;
       }
 

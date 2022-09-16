@@ -83,7 +83,7 @@ export class DummyDataMonitor extends Monitor {
 
     const metricsUpdatedList = Array.from(metricsUpdated).join(', ');
     console.log(`${logPrefix} Metrics updated: ${metricsUpdatedList}`);
-    // console.log(metricsValues);
+    console.log(metricsValues);
 
     return [];
   }
@@ -95,7 +95,7 @@ export class DummyDataMonitor extends Monitor {
         field.tables.includes(table) &&
         field.semantics &&
         field.semantics.conceptType === 'METRIC' &&
-        field.semantics.semanticGroup === 'NUMERIC' &&
+        ['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '') &&
         !field.formula &&
         (this.overwriteExistingDummy || (!this.overwriteExistingDummy && !('dummy' in field)))
     );

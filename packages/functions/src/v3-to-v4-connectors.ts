@@ -17,6 +17,8 @@ class ConnectorGenerator {
   providerPath = `${this.path}${this.providerType}/src/`;
   connectorPath = `${this.providerPath}connectors/${this.connector.type}/`;
 
+  secrets: any = {};
+
   constructor(private connector: DataConnector, private connectorName: string, private providerName: string) {}
 
   private functionBody(funcString: string) {
@@ -123,9 +125,17 @@ class ConnectorGenerator {
   generateAuthFile() {
     const authFile = `${this.providerPath}auth/${this.providerType}.auth.ts`;
 
+    let configText = JSON.stringify(this.connector.provider.config);
+    if ('clientSecret' in this.connector.provider.config) {
+      const clientSecret = (this.connector.provider.config as any).clientSecret;
+      const secretName = `${this.providerType.toUpperCase()}_CLIENT_SECRET`;
+      configText = configText.replace(/"clientSecret":".*?"/, `"clientSecret": process.env.${secretName}!`);
+      this.secrets[secretName] = clientSecret;
+    }
+
     const authType = this.connector.provider.oAuthType;
     this.copyTemplateFile(`auth/${authType}.ts`, authFile, false, {
-      PROVIDER_AUTH_CONFIG: JSON.stringify(this.connector.provider.config),
+      PROVIDER_AUTH_CONFIG: configText,
       PROVIDER_AUTH_ACCOUNT_FUNCTION: this.functionBody(this.connector.provider.account.toString()),
       CREDENTIALS_INFO: JSON.stringify((this.connector.provider as any).credentialsInfo || ''),
     });
@@ -274,6 +284,8 @@ class ConnectorGenerator {
         ? `import {__CONNECTOR_NAME__ConnectorSchema} from './schema/__CONNECTOR_TYPE__.schema';`
         : '',
       CONNECTOR_SCHEMA_CLASS: isCustomSchema ? 'schemaClass = __CONNECTOR_NAME__ConnectorSchema;' : '',
+      CONNECTOR_SECRETS:
+        Object.keys(this.secrets).length > 0 ? `secrets = ${JSON.stringify(Object.keys(this.secrets))}` : '',
       CONNECTOR_REPORTS_IMPORT: Object.entries(reports)
         .map(([type, name]) => `import {${name}} from './reports/${type}.report';`)
         .join('\n'),
@@ -296,6 +308,16 @@ class ConnectorGenerator {
   generateConnectorFiles(reports: {[key: string]: string}) {
     this.generateConnectorMainFile(reports);
     this.generateConnectorTestFiles();
+  }
+
+  addSecretsToEnvironment() {
+    const envPath = '../functions-v4/.env';
+    let env = String(fs.readFileSync(envPath, 'utf8'));
+    for (const [key, val] of Object.entries(this.secrets)) {
+      env = env.replace(new RegExp(`^${key}=.+$`, 'm'), '');
+      env += `\n${key}=${val}`;
+    }
+    fs.writeFileSync(envPath, env);
   }
 
   pretifyGeneratedFiles() {
@@ -322,6 +344,8 @@ async function main(connectorType = 'pinterest_ads', connectorName = 'PinterestA
   generator.generateConnectorSchema();
   const reports = generator.generateConnectorReports();
   generator.generateConnectorFiles(reports);
+
+  generator.addSecretsToEnvironment();
 
   generator.pretifyGeneratedFiles();
 }

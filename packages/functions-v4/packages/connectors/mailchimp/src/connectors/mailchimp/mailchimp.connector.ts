@@ -30,6 +30,8 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
   tasksIncludeQuery = false;
   tasksManagementParallelCounter = 10;
 
+  secrets = ['MAILCHIMP_CLIENT_SECRET'];
+
   reports = [
     new MailchimpCampaignsReport(),
     new MailchimpListsReport(),

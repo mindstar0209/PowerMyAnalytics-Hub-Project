@@ -17,7 +17,7 @@ In the `$PROVIDER/provider/$PROVIDER.provider.ts` file which includes metadata a
 In the `$PROVIDER/auth/$PROVIDER.auth.ts` file, implement some authentication scheme, for example:
 
 - [User Grant](mailchimp/src/auth/mailchimp.auth.ts)
-- [Client Credentials](TODO)
+- [Client Credentials](criteo/src/auth/criteo.auth.ts)
 - [Two-Step](TODO)
 - [Grant-or-Credentials](TODO)
 

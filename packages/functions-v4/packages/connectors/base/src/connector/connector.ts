@@ -47,6 +47,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     type?: string; // Type for data studio, for connectors like instagram_ads
   };
 
+  readonly secrets: string[] = [];
+
   // These parameters are only used for the exported cloud functions
   constructor(
     protected database: FirebaseDatabase,
@@ -138,7 +140,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
         anyAuthMiddleware(this.firestore, this.auth),
         organizationMiddleware,
         pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
-        accountMiddleware(this.firestore!),
+        accountMiddleware(this.firestore),
       ],
       this.configRequest.bind(this)
     );
@@ -293,7 +295,11 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     this.exportEndpoints(app);
     app.use(errorMiddleware);
 
-    const opts: functions.RuntimeOptions = {timeoutSeconds: 60, memory: '1GB'};
+    const opts: functions.RuntimeOptions = {
+      timeoutSeconds: 60,
+      memory: '1GB',
+      secrets: this.secrets,
+    };
     return functions.runWith(opts).https.onRequest(app as any);
   }
 }

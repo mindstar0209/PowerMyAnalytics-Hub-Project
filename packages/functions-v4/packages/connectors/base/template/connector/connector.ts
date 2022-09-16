@@ -20,6 +20,7 @@ export class __CONNECTOR_NAME__Connector extends Connector<__PROVIDER_NAME__Acco
 
   customSchema = require('./schema/schema.json');
   __CONNECTOR_SCHEMA_CLASS__
+  __CONNECTOR_SECRETS__
 
   reports = [
     __CONNECTOR_REPORTS__

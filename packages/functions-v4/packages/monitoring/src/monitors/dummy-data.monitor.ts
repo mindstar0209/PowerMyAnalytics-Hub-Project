@@ -7,7 +7,6 @@ import {DummyValue, Schema, SchemaItem} from '@pma/shared/types/connector';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {flatArray} from '@pma-functions/shared/src/flat-array/flat-array';
-import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class DummyDataMonitor extends Monitor {
@@ -32,14 +31,6 @@ export class DummyDataMonitor extends Monitor {
     const logPrefix = `Monitor dummy data for connector '${connectorType}':`;
     console.log(`${logPrefix} Get schema`);
     const schema = await this.getConnectorSchema(connectorType);
-
-    // Set actual DB tables for each field
-    const schemaRaw = new ConnectorSchema(connectorType, this.rtdb, []);
-    const schemaRawFields = await schemaRaw.columns();
-    schema.forEach(field => {
-      const fieldRaw = schemaRawFields.find(f => f.name === field.name);
-      field.tables = fieldRaw ? fieldRaw.tables : [];
-    });
 
     const metricsUpdated: Set<string> = new Set<string>();
     const metricsValues: Dictionary<number[]> = {};
@@ -92,7 +83,7 @@ export class DummyDataMonitor extends Monitor {
     // Get metrics in the table, excluding formula fields and optionally excluding fields that already have dummy data
     return schema.filter(
       field =>
-        field.tables.includes(table) &&
+        (field.dbTables ?? field.tables).includes(table) &&
         field.semantics &&
         field.semantics.conceptType === 'METRIC' &&
         ['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '') &&

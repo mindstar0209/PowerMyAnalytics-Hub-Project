@@ -56,14 +56,20 @@ Query parameters:
 
 ### Schema
 
+Schema is constructed from the fields that exist in the connector's tables in the database.
+It may be augmented by custom field definitions in the `schema/schema.json` file of the connector.
+Furthermore, if a `config` is sent in the request, it is augmented to adhere to that config,
+for example, sub-account custom fields, or currency.
+
 Endpoint exposed as:
 
 - `connectors-$CONNECTOR/schema`
 
 Query parameters:
 
-- `organizationId` (optional)
-- `accountId` (optional)
+- `organizationId` (optional, mandatory if `accountId` is provided)
+- `accountId` (optional, mandatory if `config` is provided)
+- `config` (optional)
 
 ### Reports
 

@@ -1170,24 +1170,6 @@ class API extends OAuth {
         return isLong ? date.toLocaleDateString(locale, { month: 'long' }) : date.toLocaleDateString(locale, { month: 'short' });
     }
 
-    updateSpreadsheetUsage(organizationId: string) {
-        const url = this.backend + 'http-organizations/' + organizationId + '/spreadsheet';
-        const tokenAuth = this.getOAuthService().getAccessToken();
-
-        try {
-            const response = UrlFetchApp.fetch(url, {
-                method: 'post',
-                headers: { Authorization: 'Bearer ' + tokenAuth },
-                contentType: 'application/json',
-                payload: '{}',
-                muteHttpExceptions: true
-            });
-        } catch (e) {
-            console.log('Sheets: ' + 'Exception in updateSpreadsheetUsage():', e);
-            dbLog(organizationId, 'updateSpreadsheetUsage', e.name, e.message);
-        }
-    }
-
     bugReport(endpoint: string, token: string, ticketData: any) {
         // Create a ticket in Zoho Desk, and PMA support as viewer of Spreadsheet
 
@@ -1338,12 +1320,6 @@ function addReportData(
 
 function bugReport(endpoint: string, token: string, ticketData: any) {
     return api.bugReport(endpoint, token, ticketData);
-}
-
-// Spreadsheet usage for scheduled refresh
-
-function updateSpreadsheetUsage(organizationId: string) {
-    return api.updateSpreadsheetUsage(organizationId);
 }
 
 // Filters

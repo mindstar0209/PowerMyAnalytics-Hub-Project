@@ -788,21 +788,6 @@ class Reports {
             }
         }
 
-        // Update spreadsheet usage for each report's organization when this is a scheduled refresh
-
-        try {
-            if (isScheduledRefresh) {
-                console.log('Sheets: ' + 'Update spreadsheet usage for each report', spreadsheetId);
-
-                reports.forEach(report => {
-                    updateSpreadsheetUsage(report['Organization ID']);
-                });
-            }
-        } catch (e) {
-            console.log('Sheets: ' + 'Exception in updateSpreadsheetUsage():', e);
-            dbLog('', 'updateSpreadsheetUsage', e.name, e.message);
-        }
-
         // Refresh reports
 
         const results = await Promise.all(reports.map(report => {

@@ -7,6 +7,8 @@ import {DummyValue, Schema, SchemaItem} from '@pma/shared/types/connector';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {flatArray} from '@pma-functions/shared/src/flat-array/flat-array';
+import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class DummyDataMonitor extends Monitor {
   // Update dummy data for connector metrics in realtime database
@@ -14,7 +16,7 @@ export class DummyDataMonitor extends Monitor {
 
   metricAggregator: 'mean' | 'median' = 'mean';
   overwriteExistingDummy = false;
-  rowsSampleSize = 10000;
+  rowsSampleSize = 20000;
 
   constructor(private rtdb: FirebaseDatabase) {
     super();
@@ -27,18 +29,31 @@ export class DummyDataMonitor extends Monitor {
 
   async monitor(task: Task): Promise<Task[]> {
     const {connectorType} = task.query as {connectorType: string};
+    const logPrefix = `Monitor dummy data for connector '${connectorType}':`;
+    console.log(`${logPrefix} Get schema`);
     const schema = await this.getConnectorSchema(connectorType);
+
+    // Set actual DB tables for each field
+    const schemaRaw = new ConnectorSchema(connectorType, this.rtdb, []);
+    const schemaRawFields = await schemaRaw.columns();
+    schema.forEach(field => {
+      const fieldRaw = schemaRawFields.find(f => f.name === field.name);
+      field.tables = fieldRaw ? fieldRaw.tables : [];
+    });
+
+    const metricsUpdated: Set<string> = new Set<string>();
+    const metricsValues: Dictionary<number[]> = {};
 
     const tablesSet: Set<string> = new Set(flatArray(schema.map(s => s.tables)));
     const tables = Array.from(tablesSet).sort();
 
     for (const tableSuffix of tables) {
       const tableName = `${connectorType}_${tableSuffix}`;
-      console.log('Table:', tableName);
+      console.log(`${logPrefix} Table ${tableName}`);
 
       const metrics = this.getMetricsForTable(schema, tableSuffix);
       if (metrics.length === 0) {
-        console.log('Table has no metrics to update');
+        console.log(`${logPrefix} Table '${tableName}' has no metrics to update`);
         continue;
       }
 
@@ -48,13 +63,27 @@ export class DummyDataMonitor extends Monitor {
         const dummyData = this.getDummyDataForMetric(metric, rows);
 
         if (!('mean' in dummyData)) {
-          console.log('Metric had no sample values:', metric.name);
+          console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' had no sample values`);
           continue;
         }
 
-        await this.updateDummyData(connectorType, metric.name, dummyData);
+        // When a metric is contained in multiple tables, prefer the largest value
+        if (!(metric.name in metricsValues)) {
+          metricsValues[metric.name] = [];
+        }
+        metricsValues[metric.name].push(dummyData.mean);
+
+        if (dummyData.mean >= Math.max(...metricsValues[metric.name])) {
+          await this.updateDummyData(connectorType, metric.name, dummyData);
+          // console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' updated:`, dummyData);
+          metricsUpdated.add(metric.name);
+        }
       }
     }
+
+    const metricsUpdatedList = Array.from(metricsUpdated).join(', ');
+    console.log(`${logPrefix} Metrics updated: ${metricsUpdatedList}`);
+    console.log(metricsValues);
 
     return [];
   }
@@ -66,7 +95,7 @@ export class DummyDataMonitor extends Monitor {
         field.tables.includes(table) &&
         field.semantics &&
         field.semantics.conceptType === 'METRIC' &&
-        field.semantics.semanticGroup === 'NUMERIC' &&
+        ['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '') &&
         !field.formula &&
         (this.overwriteExistingDummy || (!this.overwriteExistingDummy && !('dummy' in field)))
     );
@@ -74,7 +103,12 @@ export class DummyDataMonitor extends Monitor {
 
   async sampleTableRows(tableName: string, metrics: Schema) {
     // Get random sample rows from the table
-    const querySelectList = metrics.map(f => `a.${f.name}`).join(', ');
+    const querySelectList = metrics
+      .map(f => (f.requestColumn ? f.requestColumn : f.name))
+      .filter(f => !f.toLocaleLowerCase().startsWith('dimension') && !f.toLocaleLowerCase().startsWith('metric')) // google_analytics
+      .map(f => `a.\`${f}\``)
+      .join(', ');
+
     const query = `SELECT @min := MIN(id), @max := MAX(id) FROM ${tableName};
       SELECT ${querySelectList} FROM ${tableName} AS a
       JOIN (
@@ -129,7 +163,7 @@ export class DummyDataMonitor extends Monitor {
     await this.rtdb.ref().child(path).update(dummyData);
   }
 
-  async listConnectors(): Promise<{type: string; apiType: string}[]> {
+  async listConnectors(): Promise<{type: string; apiType: string; logoName: string}[]> {
     const response = await fetch(`${functionsURL}http-connectors`);
     return response.json();
   }
@@ -137,7 +171,7 @@ export class DummyDataMonitor extends Monitor {
   async periodicJobs(minute: number): Promise<Job[]> {
     const connectors = await this.listConnectors();
     const minuteConnectors = connectors
-      // TODO filter out "3rd party" connectors
+      .filter(({type, logoName}) => !logoName.includes('third_party') && type !== 'sql') // Filter out "3rd party" connectors
       .filter(({type, apiType}) => type === apiType)
       .filter((doc, i) => i % 60 === minute);
 

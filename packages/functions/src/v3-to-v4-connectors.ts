@@ -95,6 +95,7 @@ class ConnectorGenerator {
       console.log(template);
       throw new Error(`Template ${templateFile} still contains variables`);
     }
+
     fs.writeFileSync(targetFile, template);
   }
 

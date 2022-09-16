@@ -1,0 +1,170 @@
+[
+  {
+    "name": "Reach",
+    "label": "Reach",
+    "description": "The Reach, determined by Exposed Users divided by Audience.",
+    "formula": "SUM(Exposed_Users)/SUM(Audience)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Avg__Cart",
+    "label": "Avg. Cart",
+    "description": "The Avg. Cart, determined by Revenue divided by All Sales.",
+    "formula": "SUM(Revenue)/SUM(All_Sales)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CTR",
+    "label": "CTR",
+    "description": "The CTR, determined by Clicks divided by Impressions.",
+    "formula": "SUM(Clicks)/SUM(Impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CVR",
+    "label": "CVR",
+    "description": "The CVR, determined by All Sales divided by Clicks.",
+    "formula": "SUM(All_Sales)/SUM(Clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CVR_PV",
+    "label": "CVR PV",
+    "description": "The CVR PV, determined by Sales PV divided by Clicks.",
+    "formula": "SUM(Sales_PV)/SUM(Clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "COS",
+    "label": "COS",
+    "description": "The COS, determined by Cost divided by Revenue.",
+    "formula": "SUM(Cost)/SUM(Revenue)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "COS_PV",
+    "label": "COS PV",
+    "description": "The COS PV, determined by Cost divided by Revenue PV.",
+    "formula": "SUM(Cost)/SUM(Revenue_PV)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "COS_PC_PV",
+    "label": "COS PC PV",
+    "description": "The COS PC PV, determined by Cost divided by Revenue PC PV.",
+    "formula": "SUM(Cost)/SUM(Revenue_PC_PV)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CPO",
+    "label": "CPO",
+    "description": "The CPO, determined by Cost divided by All Sales.",
+    "formula": "SUM(Cost)/SUM(All_Sales)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPO_PV",
+    "label": "CPO PV",
+    "description": "The CPO PV, determined by Cost divided by Sales PV ND.",
+    "formula": "SUM(Cost)/SUM(Sales_PV_ND)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPO_PC_PV",
+    "label": "CPO PC PV",
+    "description": "The CPO PC PV, determined by Cost divided by FACTS.NAMES.SalesPcPv .",
+    "formula": "SUM(Cost)/SUM(FACTS__NAMES__SalesPcPv)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CPC",
+    "label": "CPC",
+    "description": "The CPC, determined by Cost divided by Clicks.",
+    "formula": "SUM(Cost)/SUM(Clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "ECPM",
+    "label": "ECPM",
+    "description": "The ECPM, determined by CTR * CPC * 1000 .",
+    "formula": "CTR * CPC * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "ROAS",
+    "label": "ROAS",
+    "description": "The ROAS, determined by Revenue divided by Cost.",
+    "formula": "SUM(Revenue)/SUM(Cost)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  }
+]

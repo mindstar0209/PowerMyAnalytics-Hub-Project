@@ -16,6 +16,10 @@ export const timeZoneOffset = new Date().getTimezoneOffset();
 type ShortISOFormat = 'day' | 'month';
 
 export function toShortISO(date: Date | string | any, format: ShortISOFormat = 'day'): string {
+  if (date === undefined) {
+    console.warn('Warning! toShortISO: date is undefined (allowed for testing purposes)');
+    return '';
+  }
   let dateString = date;
 
   if (typeof date !== 'string') {

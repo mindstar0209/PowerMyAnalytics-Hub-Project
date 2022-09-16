@@ -8,6 +8,7 @@ import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {flatArray} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class DummyDataMonitor extends Monitor {
   // Update dummy data for connector metrics in realtime database
@@ -40,8 +41,8 @@ export class DummyDataMonitor extends Monitor {
       field.tables = fieldRaw ? fieldRaw.tables : [];
     });
 
-    // Collect metrics updated. Duplicates will exist when a metric is in multiple tables. Dummy values are derived from last table.
-    const metricsUpdated = [];
+    const metricsUpdated: Set<string> = new Set<string>();
+    const metricsValues: Dictionary<number[]> = {};
 
     const tablesSet: Set<string> = new Set(flatArray(schema.map(s => s.tables)));
     const tables = Array.from(tablesSet).sort();
@@ -66,13 +67,23 @@ export class DummyDataMonitor extends Monitor {
           continue;
         }
 
-        await this.updateDummyData(connectorType, metric.name, dummyData);
-        metricsUpdated.push(metric.name);
+        // When a metric is contained in multiple tables, prefer the largest value
+        if (!(metric.name in metricsValues)) {
+          metricsValues[metric.name] = [];
+        }
+        metricsValues[metric.name].push(dummyData.mean);
+
+        if (dummyData.mean >= Math.max(...metricsValues[metric.name])) {
+          await this.updateDummyData(connectorType, metric.name, dummyData);
+          // console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' updated:`, dummyData);
+          metricsUpdated.add(metric.name);
+        }
       }
     }
 
-    const metricsUpdatedList = metricsUpdated.join(', ');
+    const metricsUpdatedList = Array.from(metricsUpdated).join(', ');
     console.log(`${logPrefix} Metrics updated: ${metricsUpdatedList}`);
+    // console.log(metricsValues);
 
     return [];
   }

@@ -616,7 +616,7 @@ function listJoinTables(obj: Dictionary) {
 
 const fakerMapping: Dictionary = {
   'undefined URL': {class: 'internet', subclass: 'url'},
-  'undefined TEXT': {class: 'datatype', subclass: 'string'},
+  'undefined TEXT': {class: 'lorem', subclass: 'word'},
   'undefined COUNTRY_CODE': {class: 'address', subclass: 'countryCode'},
   'undefined CITY': {class: 'address', subclass: 'city'},
   'undefined COUNTRY': {class: 'address', subclass: 'country'},

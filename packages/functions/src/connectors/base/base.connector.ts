@@ -1102,7 +1102,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   exportReport(runTimeOpts: functions.RuntimeOptions) {
     const opts: functions.RuntimeOptions = {
       ...runTimeOpts,
-      timeoutSeconds: 60,
+      timeoutSeconds: 540,
       memory: '2GB',
     };
 

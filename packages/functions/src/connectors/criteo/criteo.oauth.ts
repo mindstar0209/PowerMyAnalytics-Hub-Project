@@ -6,6 +6,7 @@ import {AuthorizationError, ServerError, TryAgainSoonError} from '../../utils/er
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {CriteoSubAccount} from './criteo.connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface CriteoAccount extends ProviderAccountDocument {
   advertisers?: CriteoSubAccount[];
@@ -103,6 +104,14 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     return json;
   }
 
+  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{ label: string, isAuthorized: boolean }>> {
+    return {
+      general: {
+        label: 'Ensure read access is granted for all scopes. Go to Application details -> Authorization | https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-criteo',
+        isAuthorized: false
+      }
+    };
+  }
 
   async account(token: Token) {
     // will create separate account for each currency that the client want to report on

@@ -1107,7 +1107,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     let availableFields: string[] = LinkedInAdsMetrics;
 
-    let timeGranularity;
+    const timeGranularity = config.fields && !config.fields.includes('date') ? 'ALL' : 'DAILY'; // support 'ALL' for unique metrics #2210
 
     // data availability
     switch (config.type) {
@@ -1126,9 +1126,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'card_index':
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
         availableFields = availableFields.concat(LinkedInAdsNonDemographicMetrics);
-        timeGranularity = config.fields && !config.fields.includes('date') ? 'ALL' : 'DAILY'; // support 'ALL' for unique metrics #2210
         break;
-      // Demographic ALL Live: 2 years back - 6 months back accurate data, 6 moths to 2 years back - the API is rounded the date range to monthly boundaries https://github.com/amitmy/pma-auth/issues/1088#issuecomment-649444071
       // TODO if run OK - add as live fields to the account table and delete these tables (2020-06-23)
       case 'member_company_size':
       case 'member_industry':
@@ -1151,7 +1149,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'member_company_campaigns':
         isCampaigns = config.type.indexOf('campaigns') > -1; // Boolean true if it campaigns report
         earliest = new Date(today.getTime() - 2 * yearTime);
-        timeGranularity = 'ALL';
         break;
     }
 

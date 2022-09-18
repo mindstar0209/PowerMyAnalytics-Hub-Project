@@ -10,7 +10,7 @@ import {ClearDataAction, GetConnectorsAction, GetOrganizationsAction, Login, Log
 
 import {ReportModel} from './store/report/report.state';
 import {SubTitlesModel} from './store/report/report.state';
-import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldNames, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SetReportEditMessage, TestReportAction, UpdateReportAction} from './store/report/report.actions';
+import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldNames, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SetReportEditMessage, UpdateReportAction} from './store/report/report.actions';
 
 import {TemplateStateModel} from './store/template/template.state';
 import {AddTemplateReports, GetTemplateInfo, SetTemplateClear, SetTemplateDeleteExisting, SetTemplateEditing, SetTemplateReports, SetTemplateSkipConnector, SetTemplateStarted} from './store/template/template.actions';
@@ -60,13 +60,13 @@ export class AppComponent implements OnInit, AfterViewInit {
   @Select(state => state.subTitles) subTitles$: Observable<SubTitlesModel>;
   @Select(state => state.report) report$: Observable<ReportModel>;
   @Select(state => state.data) apiData$: Observable<APIDataModel>;
-  @Select(state => state.data.loginToken) loginToken$: Observable<any[]>;
+  @Select(state => state.data.loginToken) loginToken$: Observable<string>;
   @Select(state => state.template) template$: Observable<TemplateStateModel>;
 
   // App
   title = 'Power My Analytics';
   platform = 'sheets';
-  version = '1.2.18'; // PRODUCTION
+  version = '1.2.21'; // PRODUCTION
   versionAppsScript = '0';
 
   delayUsageUpdate = 4000;
@@ -210,7 +210,6 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     try {
       // Subscribe to changes in selected range
-
       this.rangeSelected = this.rangeSelectedDefault;
 
       reportsService.rangeChanged$.subscribe((range) => {
@@ -219,28 +218,24 @@ export class AppComponent implements OnInit, AfterViewInit {
       });
 
       // Subscribe to login state changes
-
       this.loginToken$.subscribe((loginToken) => {
-        // console.log('Login token updated: ' + loginToken);
-        if (loginToken.length > 0) {
-          // Handle signin for Excel
+        // console.log('loginToken$:', loginToken);
+
+        if (loginToken !== '') {
           if (this.platform === 'OfficeOnline' || this.platform === 'OfficeDesktop') {
-            this.signInHandler(loginToken.toString());
+            this.excelSignedIn(loginToken);
           }
 
-          // Get filters now that I have the login token client-side
-          this.store.dispatch(new GetFilters());
+          this.signInCompleted();
         }
       });
 
       // Subscribe to api data model changes
-
       this.apiData$.subscribe(apiData => {
         this.apiData = apiData;
       });
 
       // Subscribe to report model changes
-
       this.report$.subscribe(report => {
         if (this.isDebugStateReports) {
           console.log('Report model updated:');
@@ -260,7 +255,6 @@ export class AppComponent implements OnInit, AfterViewInit {
       });
 
       // Subscribe to report sub-title changes
-
       this.subTitles$.subscribe(subTitles => {
         if (this.isDebugStateSubtitles) {
           console.log('Subtitles updated:');
@@ -296,7 +290,6 @@ export class AppComponent implements OnInit, AfterViewInit {
       });
 
       // Subscribe to template changes
-
       this.template$.subscribe(template => {
         this.template = template;
         // console.log('Template state:', this.template);
@@ -366,87 +359,64 @@ export class AppComponent implements OnInit, AfterViewInit {
       console.log(error);
     }
 
-    // Identify development mode in version
-
+    // Identify development mode in version tooltip
     if (!environment.production) {
       this.version = this.version + ' local';
     }
   }
 
   ngOnInit() {
-    // Set platform from environment, initially one of ['sheets', 'excel', 'hub'], but will be updated to either 'OfficeOnline' or 'OfficeDesktop' for Excel platforms
-
+    // Set platform from environment, initially one of ['sheets', 'excel', 'hub']
+    // Platform will be later updated to either 'OfficeOnline' or 'OfficeDesktop' for Excel platforms
     this.platform = environment.platform;
   }
 
   ngAfterViewInit() {
     // Share objects with PMA service
-
     this.pmaService.snackbar = this.snackbar;
 
     // For Google Sheets or Hub integration, authentication has already happened
-    // For Excel, first handle authentication explicitly
-
+    // For Excel, handle authentication explicitly via Google auth or API key
     if (this.platform === 'sheets' || this.platform === 'hub') {
-      this.reportGetInitialData();
-      this.adminCheck();
+      this.signInAuth();
       this.appsScriptCheck();
-
-      setTimeout(() => {
-        this.initializeUsage();
-      }, this.delayUsageUpdate); // Delay until report list is loaded  
     } else if (this.platform === 'excel') {
-      // Handle sign-in via Google auth or API key
-      // NOTE: the platform will be updated to either 'OfficeOnline' or 'OfficeDesktop'
-
-      this.initializeSignIn();
+      this.initializeSignInExcel();
     }
-
-    // Initialization
 
     this.initializeBugForm();
     this.initializeTimeZone();
   }
 
-  async initializeSignIn() {
+  async initializeSignInExcel() {
     // Handle sign-in for Excel
     // For desktop platform require the user to enter API key due to issue with IE11 auth
     // For online platform use PMA hub auth (Google auth)
-
     this.platform = await this.reportsService.getOfficePlatform();
     console.log('Excel platform:', this.platform);
 
     if (this.platform === 'OfficeOnline') {
       // Handle sign-in via PMA hub (Google auth) for online Excel platform
-
       this.pmaService.authType = 'GoogleAuth';
-      this.pmaService.isSignedIn = this.pmaService.authIsSignedIn();
-
-      if (this.pmaService.isSignedIn) {
-        this.reportGetInitialData();
-        this.adminCheck();
-        setTimeout(() => {
-          this.initializeUsage();
-        }, this.delayUsageUpdate); // Delay until report list is loaded
-      } else {
-        this.signInAuth(); // Get initial data after sign-in completes
+      this.pmaService.isSignedIn = this.pmaService.apiKey !== '';
+      if (!this.pmaService.isSignedIn) {
+        this.signInAuth();
       }
     } else {
       // Handle sign-in via API key for desktop Excel platforms, due to issue with IE11 auth
-
       this.pmaService.authType = 'ApiKey';
       const apiKey = await this.pmaService.getApiKeyLocalStorage();
 
       if (apiKey !== '') {
-        this.signInHandler(apiKey);
+        this.excelSignedIn(apiKey);
+        this.signInCompleted();
       }
     }
   }
 
   async initializeUsage() {
     // Track usage (the document was accessed)
-    // NOTE: This requires a report to exist so I can get an organizationId
-
+    // NOTE: This requires a report to exist so I can get an organization ID
     if (this.reportsService.reportList.length > 0) {
       const organizationId = this.reportsService.reportList[0]['Organization ID'];
       const connectors = this.reportsService.reportList.map(r => r['Connector ID']);
@@ -458,13 +428,11 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   async initializeTimeZone() {
     // Get spreadsheet timezone (for Excel this is the local timezone of user, for Sheets this is configured in the spreadsheet settings)
-
     this.spreadsheetTimezoneName = await this.pmaService.getSpreadsheetTimeZone();
   }
 
   initializeBugForm() {
     // Bug reporting via Zoho desk
-
     this.bugForm = new FormGroup({
       bugSubject: new FormControl(this.bugSubject, [Validators.required, Validators.minLength(2)]),
       bugDescription: new FormControl(this.bugDescription, [Validators.required, Validators.minLength(2)])
@@ -500,22 +468,13 @@ export class AppComponent implements OnInit, AfterViewInit {
     return false;
   }
 
-  // Authentication for Excel add-in
-
   signInAuth(): void {
-    // Sign in by dispatching Login action, and subscribe to changes in APIDataState.loginToken to handle callback
+    // Sign in by dispatching Login action, and subscribe to changes in APIDataState.loginToken to handle sign-in completion
     this.store.dispatch([Login]);
   }
 
-  signInWithApiKey(): void {
-    // Allow user to sign-in with API key (for office platforms) for MICROSOFT CERTIFICATION
-
-    this.platform = 'OfficeDesktop';
-  }
-
   signInApiKey(): void {
-    // Allow sign in explicitly with API key (Excel desktop)
-
+    // Sign in with API key for Excel desktop and admin override
     const apiKey = this.apiKeyCtrl.value || '';
 
     if (apiKey === '') {
@@ -523,58 +482,49 @@ export class AppComponent implements OnInit, AfterViewInit {
     } else {
       this.apiKeyCtrl.setValue('');
 
-      // Check if an admin is setting the API key for testing
-
       if (this.isAdmin) {
-        // Get the initial dataset again for the test user
-
+        // Set override token for admins
         this.isAdminSettingApiKey = false;
         this.pmaService.tokenOverride = apiKey;
-        this.reportGetInitialData();
-      } else {
-        this.signInHandler(apiKey);
       }
+
+      this.excelSignedIn(apiKey);
+      this.signInCompleted();
     }
   }
 
-  async signInHandler(apiKey: string) {
-    // User is now signed in on Excel platform, so set API key
-
-    this.pmaService.apiKey = apiKey;
-    await this.pmaService.setApiKeyLocalStorage(apiKey);
-    this.pmaService.isSignedIn = true;
-
-    // Get initial data
-
+  signInCompleted() {
     this.reportGetInitialData();
     this.adminCheck();
 
+    // Update spreadsheet usage after report list is loaded 
     setTimeout(() => {
       this.initializeUsage();
-    }, this.delayUsageUpdate); // Delay until report list is loaded
+    }, this.delayUsageUpdate);
   }
 
-  async signOut() {
-    // Sign-out from Excel add-in
+  excelSetDesktopPlatform(): void {
+    // Allow user to sign-in with API key like Excel desktop platform
+    this.platform = 'OfficeDesktop';
+  }
 
+  async excelSignedIn(apiKey: string) {
+    this.pmaService.apiKey = apiKey;
+    await this.pmaService.setApiKeyLocalStorage(apiKey);
+    this.pmaService.isSignedIn = true;
+  }
+
+  async excelSignOut() {
     this.pmaService.authSignOut();
     await this.pmaService.setApiKeyLocalStorage('');
     this.store.dispatch([Logout]);
     this.pmaService.isSignedIn = false;
-    this.isAdmin = false;
-  }
-
-  testReport(): void {
-    // Create test report
-
-    this.store.dispatch(new TestReportAction());
-    this.appState = AppState.CreatingReport;
   }
 
   // Report creation
 
   reportGetInitialData(): void {
-    this.store.dispatch([GetConnectorsAction, GetOrganizationsAction, GetTemplateInfo]);
+    this.store.dispatch([GetConnectorsAction, GetOrganizationsAction, GetTemplateInfo, GetFilters]);
   }
 
   async reportCancel() {

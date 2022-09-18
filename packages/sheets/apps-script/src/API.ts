@@ -692,7 +692,7 @@ class API extends OAuth {
         let response;
         let sheet;
         let cell;
-        
+
         try {
             const spreadsheet = getSpreadsheet(spreadsheetId);
             const timezoneName = spreadsheet.getSpreadsheetTimeZone();
@@ -708,7 +708,6 @@ class API extends OAuth {
                     reportId: reportId,
                     reportName: reportName
                 };
-                //console.log('Sheets: ' + 'Error:', errorInfo);
                 return errorInfo;
             }
 
@@ -721,13 +720,12 @@ class API extends OAuth {
                     reportId: reportId,
                     reportName: reportName
                 };
-                //console.log('Sheets: ' + 'Error:', errorInfo);
                 return errorInfo;
             }
 
             // Get report data
             if (isDebug) {
-                console.log('Sheets: ' + 'Report get data:', reportId, new Date().toISOString());
+                console.log('Sheets: ' + 'Report get data:', spreadsheetId, reportId, new Date().toISOString());
             }
             response = this.getData(connector, connectorApiType, organizationId, accountId, config, fields, filters, dateRange, options, tokenOverride);
 
@@ -739,7 +737,6 @@ class API extends OAuth {
                     reportId: reportId,
                     reportName: reportName
                 };
-                console.log('Sheets: ' + 'Response with error:', errorInfo);
                 return errorInfo;
             }
             else if (response.isError) {
@@ -748,16 +745,15 @@ class API extends OAuth {
                     reportId: reportId,
                     reportName: reportName
                 };
-                console.log('Sheets: ' + 'Response with error:', errorInfo);
                 return errorInfo;
             }
 
             if (isDebug) {
-                console.log('Sheets: ' + 'Report response received:', reportId, response.data.length, new Date().toISOString());
+                console.log('Sheets: ' + 'Report response received:', spreadsheetId, reportId, response.data.length, new Date().toISOString());
             }
             if (isDebugDetail) {
-                console.log('Sheets: ' + 'Report response schema:', response.schema);
-                console.log('Sheets: ' + 'Report response data sample:', response.data.slice(0, 20));
+                console.log('Sheets: ' + 'Report response schema:', spreadsheetId, response.schema);
+                console.log('Sheets: ' + 'Report response data sample:', spreadsheetId, response.data.slice(0, 20));
             }
 
             // Remove fields that were not requested
@@ -779,8 +775,8 @@ class API extends OAuth {
                 });
 
                 if (isDebugDetail) {
-                    console.log('Sheets: ' + 'Data original:', data.slice(0,20));
-                    console.log('Sheets: ' + 'Data reformatted:', dataObjects.slice(0,20));
+                    console.log('Sheets: ' + 'Data original:', spreadsheetId, data.slice(0,20));
+                    console.log('Sheets: ' + 'Data reformatted:', spreadsheetId, dataObjects.slice(0,20));
                 }
 
                 data = dataObjects;
@@ -806,13 +802,14 @@ class API extends OAuth {
             let showAllTimeWasApplied = false;
             if (options.showAllTimeValues) {
                 if (isDebug) {
-                    console.log('Sheets: ' + 'Report fill date gaps:', reportId, new Date().toISOString());
+                    console.log('Sheets: ' + 'Report fill date gaps:', spreadsheetId, reportId, new Date().toISOString());
                 }
                 const results = this.addReportDataGaps(schema, data, options, dateRange, timezoneName);
                 message = results.message;
 
-                if (message.match('was not applied') !== null) {
-                    message = ''; // Suppress this message
+                if (message !== '') {
+                    // Suppress non-error messages
+                    message = '';
                 } else if (message === '') {
                     showAllTimeWasApplied = true;
                     data = results.dataAmended;
@@ -824,7 +821,7 @@ class API extends OAuth {
 
             // Format dates
             if (isDebug) {
-                console.log('Sheets: ' + 'Report format dates:', reportId, new Date().toISOString());
+                console.log('Sheets: ' + 'Report format dates:', spreadsheetId, reportId, new Date().toISOString());
             }
             schema.forEach((f: any) => {
                 if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
@@ -858,14 +855,14 @@ class API extends OAuth {
                                 // Convert string to date (if the value was not already been converted to a date when filling in gaps)
                                 if (!showAllTimeWasApplied) {
                                     // Create a date in the timzeone of the spreadsheet
-                                    if (isDebugTimezone && index == 0) { console.log('Sheets: ' + 'Report date (adjust):', datum[f.name]); }
+                                    if (isDebugTimezone && index == 0) { console.log('Sheets: ' + 'Report date (adjust):', spreadsheetId, datum[f.name]); }
                                     if (datum[f.name] === null) { // Catch bug
                                         // console.log('Sheets: ' + 'Report date was null:', f.name, datum);
                                     } else {
                                         const dateString = getProperDateString(datum[f.name]);
                                         datum[f.name] = moment.tz(dateString, timezoneName).toDate();
                                     }
-                                    if (isDebugTimezone && index == 0) { console.log('Sheets: ' + 'Report date (adjusted):', datum[f.name]); }
+                                    if (isDebugTimezone && index == 0) { console.log('Sheets: ' + 'Report date (adjusted):', spreadsheetId, datum[f.name]); }
                                 }
                             }
                         }
@@ -889,12 +886,19 @@ class API extends OAuth {
             // Add data to sheet
             this.setTable(data, schema, fieldNames, sheet, cell, dateRange, options, reportId, isDebug);
             if (isDebug) {
-                console.log('Sheets: ' + 'Report set data DONE:', reportId, new Date().toISOString());
+                console.log('Sheets: ' + 'Report set data done:', spreadsheetId, reportId, new Date().toISOString());
             }
         } catch (e) {
-            console.log('Sheets: ' + 'Exception in addReportData():', e);
-            dbLog(organizationId, arguments.callee.name, e.name, e.message);
-            throw e;
+            console.log('Sheets: ' + 'Exception in addReportData():', spreadsheetId, e);
+            dbLog(organizationId, 'addReportData', e.name, e.message);
+
+            let errorInfo = {
+                isError: true,
+                message: e.message,
+                reportId: reportId,
+                reportName: reportName
+            };
+            return errorInfo;
         }
 
         // Return response for success
@@ -936,7 +940,7 @@ class API extends OAuth {
         // Gaps can in date range only be filled in when a single date field is used with type 'YEAR_MONTH_DAY' or 'YEAR_MONTH'
     
         if (countDateFields > 1 || (timeGranularity !== 'YEAR_MONTH_DAY' && timeGranularity !== 'YEAR_MONTH')) {
-          message = 'Option "Show All Time" can only be used with the dates field "Date" or "Year Month".';
+          message = 'Option "Show All Time" can only be used with a single date field, either "Date" or "Year Month".';
           fieldNameDate = '';
         }
 
@@ -1166,24 +1170,6 @@ class API extends OAuth {
         return isLong ? date.toLocaleDateString(locale, { month: 'long' }) : date.toLocaleDateString(locale, { month: 'short' });
     }
 
-    updateSpreadsheetUsage(organizationId: string) {
-        const url = this.backend + 'http-organizations/' + organizationId + '/spreadsheet';
-        const tokenAuth = this.getOAuthService().getAccessToken();
-
-        try {
-            const response = UrlFetchApp.fetch(url, {
-                method: 'post',
-                headers: { Authorization: 'Bearer ' + tokenAuth },
-                contentType: 'application/json',
-                payload: '{}',
-                muteHttpExceptions: true
-            });
-        } catch (e) {
-            console.log('Sheets: ' + 'Exception in updateSpreadsheetUsage():', e);
-            dbLog(organizationId, arguments.callee.name, e.name, e.message);
-        }
-    }
-
     bugReport(endpoint: string, token: string, ticketData: any) {
         // Create a ticket in Zoho Desk, and PMA support as viewer of Spreadsheet
 
@@ -1204,7 +1190,7 @@ class API extends OAuth {
             json = JSON.parse(response.getContentText());
         } catch (e) {
             console.log('Sheets: ' + 'Exception in bugReport():', e);
-            dbLog('', arguments.callee.name, e.name, e.message);
+            dbLog('', 'bugReport', e.name, e.message);
             return {};
         }
 
@@ -1255,7 +1241,7 @@ class API extends OAuth {
             json = JSON.parse(response.getContentText());
         } catch (e) {
             console.log('Sheets: ' + 'Exception in getSheetsIntegration():', e);
-            dbLog(organizationId, arguments.callee.name, e.name, e.message);
+            dbLog(organizationId, 'getSheetsIntegration', e.name, e.message);
         }
 
         return json;
@@ -1336,12 +1322,6 @@ function bugReport(endpoint: string, token: string, ticketData: any) {
     return api.bugReport(endpoint, token, ticketData);
 }
 
-// Spreadsheet usage for scheduled refresh
-
-function updateSpreadsheetUsage(organizationId: string) {
-    return api.updateSpreadsheetUsage(organizationId);
-}
-
 // Filters
 
 function getFilters(tokenOverride: string) {
@@ -1371,5 +1351,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-    return '167'; // PRODUCTION: Change to the next deployed version of apps script
+    return '174'; // PRODUCTION: Change to the next deployed version of apps script
 }

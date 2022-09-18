@@ -7,7 +7,7 @@
 }
 
 .toolbar-admin {
-  padding: 0 12px 12px 12px;
+  padding: 6px 12px 12px 12px;
 }
 
 .toolbar-background {
@@ -20,6 +20,10 @@
 
 .logo-image {
   height: 30px;
+}
+
+.logo-image-sm {
+  height: 25px !important;
 }
 
 .api-key-input {

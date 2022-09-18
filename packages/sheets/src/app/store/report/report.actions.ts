@@ -115,10 +115,3 @@ export class UpdateReportAction {
   constructor(public sheet: string, public cell: string, public id: string, public name: string, public apiData: APIDataModel) {
   }
 }
-
-export class TestReportAction {
-  public static readonly type = '[Reports] Test Report';
-
-  constructor() {
-  }
-}

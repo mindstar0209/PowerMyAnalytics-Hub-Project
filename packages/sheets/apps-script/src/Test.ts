@@ -87,9 +87,6 @@ function testCurrency() {
     const numberFormat = '[$CHF]' + '#,##0.00;' + '[$CHF]' + '(#,##0.00)';
     range.setNumberFormat(numberFormat);
     range.setValues([[1.23456]]);
-
-    //const test = range.getNumberFormat(); // [$CHF]#,##0.00
-    //throw new Error(test);
 }
 
 function testCopySheetBetweenSpreadsheets() {
@@ -111,4 +108,39 @@ function testGetExternalReports() {
 
   const reportsList = reports.getReports(sourceId);
   console.log('Sheets: ' + 'testGetExternalReports report:', reportsList[0]);
+}
+
+function testSpreadsheetAccess() {
+  // Test opening spreadsheets that are missing or which are not accessible by current user
+  try {
+    const spreadsheet = SpreadsheetApp.openById('19ahX_3kqAM8XsurLuhqfp2ZxOJZgYq9OksDN8ZwWKzo');
+    //const spreadsheet = SpreadsheetApp.openById('1-LvfkhJA63vu9-fru10RbXoRhZCGy5x_kc-3N9ax2ks'); // exists
+    //const spreadsheet = SpreadsheetApp.openById('19TTmHiHxumEXgefCdIgmQ6Hbx1wHiDmyfBJ6gU-sDtM'); // deleted
+
+    console.log('Sheets: ' + 'testSpreadsheetAccess success:');
+  } catch(e) {
+    console.log('Sheets: ' + 'testSpreadsheetAccess exception:', e);
+  }
+}
+
+function testScheduledRefresh() {
+  triggerClockHandler('4054274604925953188');
+}
+
+async function testAsyncItem(item: string) {
+  console.log('testAsync BEGIN:', item);
+  Utilities.sleep(5000);
+  console.log('testAsync END:', item);
+  return item;
+}
+
+async function testAsync() {
+  // Apps script is not async !
+  const items = ['a', 'b', 'c', 'd', 'e'];
+
+  const itemsResult = await Promise.all(items.map(item => {
+    return testAsyncItem(item);
+  }));
+
+  console.log('testAsync COMPLETED:', itemsResult);
 }

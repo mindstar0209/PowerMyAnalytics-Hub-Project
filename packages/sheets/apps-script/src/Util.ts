@@ -1296,13 +1296,28 @@ function onTriggerClock(e: any) {
 async function triggerClockHandler(triggerId: string) {
     // Get spreadsheet data from the database from triggerId and refresh the spreadsheet reports
     
+    let spreadsheetId = 'No spreadsheet ID';
+
     try {
         const spreadsheetData = triggerDatabaseSelectFromTrigger(triggerId);
         console.log('Sheets: ' + 'Trigger time-based, spreadsheet data from database:', triggerId, spreadsheetData);
 
-        if (spreadsheetData && spreadsheetData.spreadsheetId) {
+        if (!spreadsheetData.spreadsheetId) {
+          throw new Error('Missing spreadsheetId');
+        }
+        spreadsheetId = spreadsheetData.spreadsheetId;
+
+        if (spreadsheetData.status && spreadsheetData.status === 'deleted') {
+          // Delete the trigger for missing spreadsheet
+          console.log('Sheets: ' + 'Trigger time-based, deleting for missing spreadsheet:', spreadsheetId, triggerId);
+          triggerClockDeleteForTrigger(triggerId);
+
+          // Remove trigger info from the database
+          if (spreadsheetData.organizations && Array.isArray(spreadsheetData.organizations) && spreadsheetData.organizations.length > 0) {
+            triggerDatabaseUpdate(spreadsheetId, spreadsheetData.organizations[0], '', '', '', '', {});
+          }
+        } else {
             // Get spreadsheet
-            const spreadsheetId = spreadsheetData.spreadsheetId;
             const timezoneName = spreadsheetData.refreshTimezone;
             const apiKey = spreadsheetData.refreshApiKey;
 
@@ -1316,7 +1331,7 @@ async function triggerClockHandler(triggerId: string) {
               const integrationStatus = await api.getSheetsIntegration(organizationId);
 
               if (integrationStatus === 'paused') {
-                console.log('Sheets: ' + 'Trigger time-based, sheets integration is paused for organization', organizationId);
+                console.log('Sheets: ' + 'Trigger time-based, sheets integration is paused for organization', spreadsheetId, organizationId);
                 return;
               }
             }
@@ -1359,41 +1374,18 @@ async function triggerClockHandler(triggerId: string) {
             // Send email alert on error
             if (isError && spreadsheetData.email && spreadsheetData.email.isEmailOnError) {
               console.log('Sheets: ' + 'Trigger time-based, sending email on error:', spreadsheetId, messageError);
-              emailError(spreadsheetData.spreadsheetId, spreadsheetData.email.toEmailErrorCsv, 'Power My Analytics scheduled refresh error', messageError);
+              emailError(spreadsheetId, spreadsheetData.email.toEmailErrorCsv, 'Power My Analytics scheduled refresh error', messageError);
             }
 
             // Send email with reports if there is no error
             if (!isError && spreadsheetData.email && spreadsheetData.email.isEmail) {
               console.log('Sheets: ' + 'Trigger time-based, sending email with reports:', spreadsheetId);
-              emailReports(spreadsheetData.spreadsheetId, spreadsheetData.email);
+              emailReports(spreadsheetId, spreadsheetData.email);
             }
         }
-        else {
-            // Delete the trigger
-            console.log('Sheets: ' + 'Trigger time-based, deleting for missing spreadsheet:', triggerId);
-            triggerClockDeleteForTrigger(triggerId);
-        }
     } catch(e) {
-        console.log('Sheets: ' + 'Trigger time-based, exception:', e);
-        dbLog('', arguments.callee.name, e.name, e.message);
-    }
-}
-
-function triggerClockHandlerTest() {
-  triggerClockHandler('6733443000949079246');
-}
-
-function triggerClockHandlerTestMissingSpreadsheet() {
-    // The spreadsheet was deleted, yet it is still accessible. Hmm.
-
-    try {
-        const spreadsheet = SpreadsheetApp.openById('19ahX_3kqAM8XsurLuhqfp2ZxOJZgYq9OksDN8ZwWKzo');
-        console.log('Sheets: ' + 'Trigger time-based, missing spreadsheet:', spreadsheet);
-
-        const sheet = spreadsheet.getSheetByName('PMA Configuration');
-        console.log('Sheets: ' + 'Trigger time-based, missing spreadsheet sheet:', sheet);
-    } catch(e) {
-        console.log('Sheets: ' + 'Trigger time-based, exception:', e);
+        console.log('Sheets: ' + 'Trigger time-based, exception:', triggerId, spreadsheetId, e);
+        dbLog('', 'triggerClockHandler', e.name, e.message);
     }
 }
 
@@ -1404,19 +1396,7 @@ function cronUpdateStatus() {
 
   const organizationId = 'LythOlpWZHzQFv6XPeRV';
   const token = '0cc12bff-86b6-410a-b9a6-fb4c796a3068';
-  const isTest = false;
-  let sheets;
-
-  if (isTest) {
-    sheets = [
-      { spreadsheetId: '1-LvfkhJA63vu9-fru10RbXoRhZCGy5x_kc-3N9ax2ks' }, // exists
-      { spreadsheetId: '19TTmHiHxumEXgefCdIgmQ6Hbx1wHiDmyfBJ6gU-sDtM' }, // deleted
-      { spreadsheetId: '1hKgnIsYojqvuSD_ZC8g_YPNKzujkqlo4Bl4YFtyWfOc' } // deleted
-    ];
-  } else {
-    sheets = getActiveGoogleSheets();
-  }
-
+  const sheets = getActiveGoogleSheets();
   console.log('Sheets: ' + 'Cron spreadsheet check all:', sheets.length);
 
   let count = 0;
@@ -1461,7 +1441,7 @@ function cronUpdateStatus() {
         });
       } catch (e) {
         console.log('Sheets: ' + 'Exception in cronUpdateStatus():', e);
-        dbLog(organizationId, arguments.callee.name, e.name, e.message);
+        dbLog(organizationId, 'cronUpdateStatus', e.name, e.message);
       }
 
       // Pause between checks
@@ -1473,11 +1453,6 @@ function cronUpdateStatus() {
 }
 
 // Firestore REST access
-
-function triggerDatabaseTest() {
-    const spreadsheetData = triggerDatabaseSelectFromTrigger('1228983466787435189')
-    console.log('Sheets: ' + 'Trigger time-based, data from database:', spreadsheetData);
-}
 
 function triggerDatabaseSelectFromTrigger(triggerId: string) {
     // Get the sheets document from the triggerId
@@ -1495,7 +1470,7 @@ function triggerDatabaseSelectFromTrigger(triggerId: string) {
         return json;
     } catch (e) {
         console.log('Sheets: ' + 'Exception in triggerDatabaseSelectFromTrigger():', e);
-        dbLog('', arguments.callee.name, e.name, e.message);
+        dbLog('', 'triggerDatabaseSelectFromTrigger', e.name, e.message);
         return {};
     }
 }
@@ -1519,7 +1494,7 @@ function triggerDatabaseSelectFromSpreadsheet(spreadsheetId: string) {
         return json;
     } catch (e) {
         console.log('Sheets: ' + 'Exception in triggerDatabaseSelectFromSpreadsheet():', e);
-        dbLog('', arguments.callee.name, e.name, e.message);
+        dbLog('', 'triggerDatabaseSelectFromSpreadsheet', e.name, e.message);
         return 'none';
     }  
 }
@@ -1552,7 +1527,7 @@ function triggerDatabaseUpdate(
         });
     } catch (e) {
         console.log('Sheets: ' + 'Exception in triggerDatabaseUpdate():', e);
-        dbLog(organizationId, arguments.callee.name, e.name, e.message);
+        dbLog(organizationId, 'triggerDatabaseUpdate', e.name, e.message);
     }
 }
 
@@ -1576,7 +1551,7 @@ function getActiveGoogleSheets() {
     }
   } catch (e) {
     console.log('Sheets: ' + 'Exception in getActiveGoogleSheets():', e);
-    dbLog('', arguments.callee.name, e.name, e.message);
+    dbLog('', 'getActiveGoogleSheets', e.name, e.message);
     return [];
   }
 }
@@ -1727,7 +1702,7 @@ function emailReports(spreadsheetId: string, emailConfig: any) {
         blobs[blobIndex] = response.getBlob().setName(blobName);
       } catch (e) {
         console.log('Sheets: ' + 'Exception in emailReports():', e);
-        dbLog('', arguments.callee.name, e.name, e.message);
+        dbLog('', 'emailReports', e.name, e.message);
       }
 
       blobIndex++;
@@ -1744,7 +1719,7 @@ function emailReports(spreadsheetId: string, emailConfig: any) {
   console.log('Sheets: ' + 'Email daily quota remaining:', dailyQuotaRemaining);
 
   if (dailyQuotaRemaining < 100) {
-    dbLog('', arguments.callee.name, 'Email daily quota warning', dailyQuotaRemaining.toString());
+    dbLog('', 'emailReports', 'Email daily quota warning', dailyQuotaRemaining.toString());
   }
 
   if (dailyQuotaRemaining > 0) {

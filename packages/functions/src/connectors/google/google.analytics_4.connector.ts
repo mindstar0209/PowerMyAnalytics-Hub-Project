@@ -123,7 +123,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
         // Figure out response dimensions and metrics
         const responseDimensions = res.dimensionHeaders ? res.dimensionHeaders.map((d: any) => d.name) : [];
-        const responseMetrics = res.metricHeaders.map((m: any) => m.name);
+        const responseMetrics = res.metricHeaders ? res.metricHeaders.map((m: any) => m.name) : [];
 
         const report = (res.rows || []).map((datum: any) => {
           const fixed: Dictionary = {};

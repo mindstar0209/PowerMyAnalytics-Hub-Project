@@ -24,6 +24,7 @@ export interface GoogleYouTubeReportDataConfig extends ReportDataConfig {
 export interface YouTubeChannel {
   id: string;
   name: string;
+  uploads_id: string;
 }
 
 export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleYouTubeReportDataConfig> {
@@ -79,13 +80,14 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
     const path = this.provider.config.api.youtube.data;
     const accounts = (await this.request(path + 'channels', token, {
       mine: true,
-      part: 'snippet'
+      part: 'contentDetails,snippet'
     })).data.items || [];
 
     return accounts.map((channel: any) => {
       return {
         id: channel.id,
-        name: channel.snippet.title
+        name: channel.snippet.title,
+        uploads_id: channel.contentDetails.relatedPlaylists.uploads
       };
     });
   }
@@ -167,45 +169,50 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
       throw new BadRequestError('Channel not found');
     }
 
-    let res: any, report: any[], path;
+    let res: any, report: any[] = [], path;
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
     switch (config.type) {
       case 'videos':
         path = this.provider.config.api.youtube.data;
-        const videosReq = await this.request(path + 'search', account.token, {
-          part: 'snippet',
+        const videosReq = await this.request(path + 'playlistItems', account.token, {
+          part: 'status,contentDetails',
           maxResults: 50,
-          channelId: config.channel_id,
-          type: 'video',
-          ...config.page
+          playlist_id: youTubeChannel.uploads_id,
+          ...config.page,
+
         });
         const videosRes = videosReq.data.items || [];
-        const videoIds = videosRes.map((datum: any) => datum.id.videoId);
 
-        const videosDetailsReq = await this.request(path + 'videos', account.token, {
-          part: 'contentDetails,snippet,statistics,status',
-          id: videoIds
-        });
-        const videosDetailsRes = videosDetailsReq.data.items || [];
+        // filter out the private and unlisted videos, return only the public videos
+        // search endpoint too expensive 100 units per request
+        const videoIds = videosRes.filter((datum: any) => datum.status.privacyStatus === 'public').map((datum: any) => datum.contentDetails.videoId);
 
-        report = videosDetailsRes.map((datum: any) => ({
-          video: datum.id,
-          publishedAt: datum.snippet.publishedAt,
-          channel_name: datum.snippet.channelTitle,
-          title: datum.snippet.title,
-          description: datum.snippet.description,
-          thumbnails: datum.snippet.thumbnails.default.url,
-          tags: datum.snippet.tags ? datum.snippet.tags.join(',') : null,
-          videoCategory: YouTubeVideoCategories[datum.snippet.categoryId],
-          liveBroadcastContent: datum.snippet.liveBroadcastContent,
-          video_url: 'https://www.youtube.com/watch?v=' + datum.id,
-          duration: this.convertDurationToSeconds(datum.contentDetails.duration),  // convert this structure PT8M37S to seconds
-          definition: datum.contentDetails.definition,
-          privacyStatus: datum.status.privacyStatus,
-          lifetime: datum.statistics
-        }));
+        if (videoIds.length) {
+          const videosDetailsReq = await this.request(path + 'videos', account.token, {
+            part: 'contentDetails,snippet,statistics,status',
+            id: videoIds
+          });
+          const videosDetailsRes = videosDetailsReq.data.items || [];
+
+          report = videosDetailsRes.map((datum: any) => ({
+            video: datum.id,
+            publishedAt: datum.snippet.publishedAt,
+            channel_name: datum.snippet.channelTitle,
+            title: datum.snippet.title,
+            description: datum.snippet.description,
+            thumbnails: datum.snippet.thumbnails.default.url,
+            tags: datum.snippet.tags ? datum.snippet.tags.join(',') : null,
+            videoCategory: YouTubeVideoCategories[datum.snippet.categoryId],
+            liveBroadcastContent: datum.snippet.liveBroadcastContent,
+            video_url: 'https://www.youtube.com/watch?v=' + datum.id,
+            duration: this.convertDurationToSeconds(datum.contentDetails.duration),  // convert this structure PT8M37S to seconds
+            definition: datum.contentDetails.definition,
+            privacyStatus: datum.status.privacyStatus,
+            lifetime: datum.statistics
+          }));
+        }
 
         return new DataResponse(report, videosReq.extras);
 

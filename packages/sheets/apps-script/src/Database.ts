@@ -38,7 +38,7 @@ function testWrite() {
   try {
     throw new Error('Some error');
   } catch(e) {
-    dbLog('Some organization', arguments.callee.name, e.name, e.message);
+    dbLog('Some organization', 'testWrite', e.name, e.message);
   }
 }
 

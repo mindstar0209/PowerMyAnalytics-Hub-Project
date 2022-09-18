@@ -55,6 +55,7 @@ export type ConfigItem = ActionableConfigItem | InfoListConfigItem;
 export interface SchemaItem {
   name: string;
   tables: string[];
+  dbTables?: string[]; // Some live fields which we define in the schema JSON files may not be present in all DB tables.
   join?: string[];
   requestColumn?: string;
   customSql?: string; // Will run this SQL rather than requestColumn

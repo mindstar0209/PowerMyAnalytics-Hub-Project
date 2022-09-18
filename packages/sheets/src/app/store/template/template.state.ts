@@ -366,8 +366,7 @@ export class TemplateState {
           console.log('Template connectors to delete:', connectorsTemplateTypes);
         }
 
-        // Deleting multiple sheets simultaneously causes an unexplainable error !
-        // await Promise.all(connectorsTemplateTypes.map(connector => { return this.reportsService.deleteSheet(connector)}));
+        // Deleting multiple sheets serially
         for (const c of connectorsTemplateTypes) {
           await this.reportsService.deleteSheet(c);
         }

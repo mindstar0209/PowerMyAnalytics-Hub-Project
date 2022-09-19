@@ -1,6 +1,6 @@
 {
   "functions": {
-    "predeploy": ["rm -r lib", "npm run build"],
+    "predeploy": ["rm -rf lib", "npm run build"],
     "source": "."
   },
   "emulators": {

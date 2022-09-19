@@ -62,7 +62,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     sourceNames: ['SHARP_SPRING'],
     appsScriptId: '1GmrfAh_MDjbzqIiOS1Cttww1MNjiJ87md7yfgCVYPwroKpZz5NAhLPSP',
     deploymentId: 'AKfycbyTbmUgMCEiMbj1LQ66tP6k8xcLjgefxLowATuQzMoSjWhv2f5gLmhEujyxbPU9AyPm',
-    templateId: '53756dc0-97fe-439e-9b64-84db3599a704'
+    templateId: '46cd74c1-ed4a-4faf-b26e-9806f9544679'
   };
 
   reportTypes: PerfectAudienceType[] = ['campaigns', 'ads', 'ad_data'];

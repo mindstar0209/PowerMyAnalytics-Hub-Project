@@ -124,7 +124,7 @@ export class ConnectorSchema {
       // Allows overwriting columns with local schema
       if (this.customSchemaNames.has(formattedName)) {
         // For custom schema, we want to apply the correct set of tables from the database.
-        const customColumn = this.localCustomSchema.find(customColumn => customColumn.name === name)!;
+        const customColumn = this.localCustomSchema.find(customColumn => customColumn.name === formattedName)!;
         customColumn.dbTables = tables;
         continue;
       }

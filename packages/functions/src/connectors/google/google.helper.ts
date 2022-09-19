@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
-import {BadRequestError, CodedError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError} from '../../utils/errors/errors';
 import {wait} from '../../../../shared/utils/wait/wait';
 
 export class GoogleAPIClient {
@@ -57,6 +57,11 @@ export class GoogleAPIClient {
 
     if ('error' in json) {
       console.log('Errored in', url);
+
+      if (json.error.message.indexOf('This property is denied access to the API.') !== -1) {
+        throw new AuthorizationError(json.error.message);
+      }
+
       console.log(json.error);
       let shouldRetry = json.error.code === 429;
       if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {

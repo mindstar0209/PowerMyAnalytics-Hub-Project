@@ -166,4 +166,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     const accountScopes: string[] = accountSnapshot.get('scopes') || []; // Property 'scopes' is an array
     return this.getAuthorizedScopes(accountScopes, hubspotOauthScopes);
   }
+
+  getAllScopes(): string[] {
+    const scopes = super.getAllScopes();
+
+    return scopes.concat(this.additionalRedirectAuthFields.optional_scope.split(' '));
+  }
 }

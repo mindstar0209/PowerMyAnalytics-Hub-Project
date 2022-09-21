@@ -6,8 +6,6 @@ import {__PROVIDER_NAME__Account} from '../../../__PROVIDER_TYPE__.account';
 import {__CONNECTOR_NAME__Connector} from '../__CONNECTOR_TYPE__.connector';
 import {__CLASS_NAME__, __CLASS_NAME__Config} from './__REPORT_TYPE__.report';
 
-const moment = require('moment-timezone');
-
 describe('__CLASS_NAME__', () => {
   let report: __CLASS_NAME__;
   let account: __PROVIDER_NAME__Account;

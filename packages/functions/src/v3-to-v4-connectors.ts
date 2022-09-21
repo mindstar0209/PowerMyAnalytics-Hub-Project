@@ -168,7 +168,10 @@ class ConnectorGenerator {
   }
 
   generateConnectorConstants() {
-    fs.writeFileSync(`${this.providerPath}connectors/${this.connectorType}/constants.ts`, '');
+    const constantsFile = `${this.providerPath}connectors/${this.connectorType}/constants.ts`;
+    if (!fs.existsSync(constantsFile)) {
+      fs.writeFileSync(constantsFile, '');
+    }
   }
 
   generateConnectorConfig() {
@@ -264,6 +267,8 @@ class ConnectorGenerator {
       REPORT_TYPE: type,
       REPORT_CLASS_NAME: className,
       REPORT_PARAMS: reportParams.join('\n'),
+      REPORT_METHOD: this.functionBody(this.connector.reportData.toString()),
+      QUERIES_METHOD: this.functionBody(this.connector.queries.toString()),
     });
 
     this.generateConnectorReportSpec(type, className);

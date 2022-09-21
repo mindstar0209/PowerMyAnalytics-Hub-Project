@@ -5,6 +5,7 @@ import * as mailchimpConnectorFunctions from '@pma-functions/connectors-mailchim
 import * as criteoConnectorFunctions from '@pma-functions/connectors-criteo';
 import * as pinterest_adsConnectorFunctions from '@pma-functions/connectors-pinterest';
 import * as pinterest_adsConnectorFunctions from '@pma-functions/connectors-pinterest';
+import * as pinterest_adsConnectorFunctions from '@pma-functions/connectors-pinterest';
 
 servicesInitFirebase(firestore());
 
@@ -15,5 +16,6 @@ export const connectors = {
   ...dummyConnectorFunctions,
   ...mailchimpConnectorFunctions,
   ...criteoConnectorFunctions,
+  ...pinterest_adsConnectorFunctions,
   ...pinterest_adsConnectorFunctions,
 };

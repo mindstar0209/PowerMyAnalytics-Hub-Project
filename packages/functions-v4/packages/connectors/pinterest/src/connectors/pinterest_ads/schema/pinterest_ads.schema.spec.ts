@@ -3,8 +3,9 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {PinterestAdsConnectorSchema} from './pinterest_ads.schema';
 import {PinterestAccount} from '../../../pinterest.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import * as httpErrors from 'http-errors';
 
-fdescribe('PinterestAdsConnectorSchema', () => {
+describe('PinterestAdsConnectorSchema', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
 
   let schema: PinterestAdsConnectorSchema;
@@ -45,6 +46,13 @@ fdescribe('PinterestAdsConnectorSchema', () => {
   it('should get account currency with one requested sub-account', () => {
     const config = {advertiser_id: new Set(['123', '456'])} as Dictionary<any>;
     expect(schema.getCurrency(config, account)).toEqual(['ILS', 'CHF']);
+  });
+
+  it('should get account currency with one requested sub-account', () => {
+    const config = {advertiser_id: new Set(['123', '789'])} as Dictionary<any>;
+    expect(() => schema.getCurrency(config, account)).toThrow(
+      new httpErrors.BadRequest('You seem to not have access to one or more of these pinterest ads advertisers')
+    );
   });
 
   it('config should override account currency', () => {

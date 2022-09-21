@@ -14,7 +14,7 @@ export class __REPORT_CLASS_NAME__ extends __REPORT_CLASS__<__PROVIDER_NAME__Acc
   async report(account: __PROVIDER_NAME__Account, dateRange: DateRange, config: __REPORT_CLASS_NAME__Config) {
     // TODO
     /*
-    ${this.functionBody(this.connector.reportData.toString())}
+    __REPORT_METHOD__
     */
     return new DataResponse([], []).tz(account.timezone);
   }
@@ -22,7 +22,7 @@ export class __REPORT_CLASS_NAME__ extends __REPORT_CLASS__<__PROVIDER_NAME__Acc
   queries(account: __PROVIDER_NAME__Account) {
     // TODO
     /*
-    ${this.functionBody(this.connector.queries.toString())}
+    __QUERIES_METHOD__
     */
     return [];
   }

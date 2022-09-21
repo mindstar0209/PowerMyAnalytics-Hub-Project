@@ -11,6 +11,10 @@ describe('__PROVIDER_NAME__Auth', () => {
     expect(auth).toBeTruthy();
   });
 
+  it('should throw error for missing account token', () => {
+    expect(() => __PROVIDER_NAME__Auth.getClient({})).toThrow(new Error('Missing account token'))
+  })
+
   it('should get the correct account object', async () => {
     const account = await auth.account({});
 

@@ -66,6 +66,20 @@ class ConnectorGenerator {
       indexTs += `\nimport {${this.connectorName}Connector} from './connectors/${this.connectorType}/${this.connectorType}.connector';`;
       indexTs += `\n\nexport const ${this.connectorType} = new ${this.connectorName}Connector(database(), firestore(), auth()).exports();`;
       fs.writeFileSync(indexFile, indexTs);
+
+      // Add to deploy import
+      const indexPath = '../functions-v4/packages/_deploy/src/index.ts';
+      let deployIndex = String(fs.readFileSync(indexPath));
+
+      const regex1 = /(export const connectors = {)([\s\S]*)(})/gm;
+      const subst1 = `$1$2  ...${this.connectorType}ConnectorFunctions\n$3`;
+      deployIndex = deployIndex.replace(regex1, subst1);
+
+      const regex2 = /(import \* as .*ConnectorFunctions from [\s\S]*@pma-functions\/connectors-.*)/gm;
+      const subst2 = `$1\nimport * as ${this.connectorType}ConnectorFunctions from '@pma-functions/connectors-${this.providerType}';`;
+      deployIndex = deployIndex.replace(regex2, subst2);
+
+      fs.writeFileSync(indexPath, deployIndex);
     }
   }
 

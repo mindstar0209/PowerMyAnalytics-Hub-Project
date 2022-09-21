@@ -9,6 +9,7 @@
   "main": "src/index.ts",
   "dependencies": {
     "@pma-functions/connectors-base": "file:../base",
+    "@pma-functions/shared": "file:../../shared",
     "@pma-functions/core": "file:../../core",
     "@pma/shared": "file:../../shared",
     "node-fetch": "2.6.7"

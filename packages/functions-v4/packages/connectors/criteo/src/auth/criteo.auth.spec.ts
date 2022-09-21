@@ -17,6 +17,10 @@ describe('CriteoAuth', () => {
     expect(auth).toBeTruthy();
   });
 
+  it('should throw error for missing account token', () => {
+    expect(() => CriteoAuth.getClient({})).toThrow(new Error('Missing account token'));
+  });
+
   it('should get the correct account object', async () => {
     const account = await auth.account({credentials});
 

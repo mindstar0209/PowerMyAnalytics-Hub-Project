@@ -72,7 +72,7 @@ class ConnectorGenerator {
       let deployIndex = String(fs.readFileSync(indexPath));
 
       const regex1 = /(export const connectors = {)([\s\S]*)(})/gm;
-      const subst1 = `$1$2  ...${this.connectorType}ConnectorFunctions\n$3`;
+      const subst1 = `$1$2  ...${this.connectorType}ConnectorFunctions,\n$3`;
       deployIndex = deployIndex.replace(regex1, subst1);
 
       const regex2 = /(import \* as .*ConnectorFunctions from [\s\S]*@pma-functions\/connectors-.*)/gm;

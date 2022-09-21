@@ -6,6 +6,7 @@ import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import {ProviderAccountDocument} from '../../account.document';
+import {currencies} from '@pma/shared/utils/currencies/currencies';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
@@ -357,7 +358,7 @@ export class ConnectorSchema {
     return [items, newMetadata];
   }
 
-  async customize(schema: Schema, account?: ProviderAccountDocument): Promise<Schema> {
+  async customize(schema: Schema, config?: Dictionary<string>, account?: ProviderAccountDocument): Promise<Schema> {
     return schema;
   }
 
@@ -382,7 +383,7 @@ export class ConnectorSchema {
     return newItems;
   }
 
-  getCurrency(config?: Dictionary<string>, account?: ProviderAccountDocument): string | null {
+  getCurrency(config?: Dictionary<string>, account?: ProviderAccountDocument): null | string | string[] {
     return config?.currency ?? null;
   }
 
@@ -392,11 +393,25 @@ export class ConnectorSchema {
       return;
     }
 
-    items
-      .filter(({semantics}) => semantics && semantics.semanticGroup === 'CURRENCY')
-      .forEach(
-        ({semantics}) => (semantics.semanticType = `CURRENCY_${currency}` as SchemaItem['semantics']['semanticType'])
-      );
+    let semanticType: string;
+    let semanticGroup = 'CURRENCY';
+
+    const requestedCurrencies = Array.isArray(currency) ? currency : [currency];
+    const currenciesSet = new Set(requestedCurrencies);
+    if (currenciesSet.size === 1) {
+      const currency = requestedCurrencies[0] as string;
+      semanticType = currency in currencies ? `CURRENCY_${currency}` : 'CURRENCY_USD'; // not all currencies supported by DS
+    } else {
+      semanticGroup = 'NUMERIC';
+      semanticType = 'NUMBER';
+    }
+
+    items.forEach(f => {
+      if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+        (f.semantics as any).semanticGroup = semanticGroup;
+        (f.semantics as any).semanticType = semanticType;
+      }
+    });
   }
 
   private inverseJoins(joins: Dictionary<string[]>) {

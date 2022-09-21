@@ -19,7 +19,7 @@ export class __PROVIDER_NAME__Auth extends UserGrantAuth<__PROVIDER_NAME__Accoun
       throw new Error('Missing account token');
     }
 
-    return new __PROVIDER_NAME__APIClient(account);
+    return new __PROVIDER_NAME__APIClient(account as __PROVIDER_NAME__Account);
   }
 
   async account(token: Token) {

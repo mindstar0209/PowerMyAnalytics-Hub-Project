@@ -4,7 +4,7 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {__PROVIDER_NAME__Account} from '../../../__PROVIDER_TYPE__.account';
 import {__CONNECTOR_NAME__Connector} from '../__CONNECTOR_TYPE__.connector';
-import {__CLASS_NAME__, __CLASS_NAME__Config} from './REPORT_TYPE.report';
+import {__CLASS_NAME__, __CLASS_NAME__Config} from './__REPORT_TYPE__.report';
 
 const moment = require('moment-timezone');
 
@@ -19,7 +19,7 @@ describe('__CLASS_NAME__', () => {
     report = new __CLASS_NAME__();
     account = {id: '123456'} as unknown as __PROVIDER_NAME__Account;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'REPORT_TYPE'};
+    config = {type: '__REPORT_TYPE__'};
     data = []; // TODO automate
   });
 

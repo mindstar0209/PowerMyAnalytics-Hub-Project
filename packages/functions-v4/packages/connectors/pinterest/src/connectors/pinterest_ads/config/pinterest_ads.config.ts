@@ -37,7 +37,7 @@ export class PinterestAdsConnectorConfig extends ConnectorConfig {
   }
 
   buildAttributionWindows(): {label: string; value: string}[] {
-    const days = [1, 7, 30, 60];
+    const days = [60, 30, 7, 1];
 
     const windows = [{value: '', label: 'Default (30/30/30)'}];
     for (let i = 0; i < days.length; i++) {

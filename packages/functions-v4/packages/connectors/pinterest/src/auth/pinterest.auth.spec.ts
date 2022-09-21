@@ -20,10 +20,6 @@ describe('PinterestAuth', () => {
     api = new MockPinterestAPI() as unknown as PinterestAPIClient;
   });
 
-  it('should create', () => {
-    expect(auth).toBeTruthy();
-  });
-
   it('should throw error for missing account token', () => {
     expect(() => PinterestAuth.getClient({})).toThrow(new Error('Missing account token'));
   });
@@ -37,6 +33,10 @@ describe('PinterestAuth', () => {
 
       getClientSpy = jest.spyOn(PinterestAuth, 'getClient').mockImplementation(() => api);
       meSpy = jest.spyOn(api, 'me');
+    });
+
+    it('should create', () => {
+      expect(auth).toBeTruthy();
     });
 
     it('should override "name" with "full_name"', async () => {

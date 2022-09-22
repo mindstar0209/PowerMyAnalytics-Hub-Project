@@ -1,13 +1,69 @@
 import fetch from 'node-fetch';
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {
+  AsyncDataResponse,
+  DataResponse,
+  PaginationComplexResponse,
+} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {PinterestAccount, PinterestAdsSubAccount} from '../pinterest.account';
 import {CodedError} from '@pma-functions/shared/src/errors';
+import {Response} from 'node-fetch';
 
 export class PinterestAPIClient {
   apiUrl = 'https://api.pinterest.com/';
 
   constructor(private account: PinterestAccount) {}
+
+  async handleRequestError(res: Response) {
+    const text = await res.text();
+    let json: any;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      console.error(e);
+      console.error(text);
+      throw new Error('Investigate unknown fetch error, not JSON');
+    }
+
+    if ('errors' in json) {
+      const error = json.errors[0];
+      throw new CodedError(error.code, error.message);
+    } else {
+      if (json.code === 3 || json.code === 2) {
+        throw new httpErrors.Unauthorized();
+      }
+      if (json.message === 'You have exceeded your rate limit. Try again later.') {
+        throw new httpErrors.TooManyRequests(json.message);
+      }
+      console.error('json', json);
+      console.error('res headers', res.headers);
+      throw new CodedError(json.code, json.message);
+    }
+  }
+
+  async asyncRequest(path: string, body: any = {}) {
+    const url = this.apiUrl + path;
+
+    console.info('Requesting Pinterest Ads Async', url, this.account.token.access_token, body);
+
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: {
+        Authorization: `Bearer ${this.account.token.access_token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!res.ok) {
+      await this.handleRequestError(res);
+    }
+
+    const json = await res.json();
+    console.info('Async response', json);
+
+    return new AsyncDataResponse(json.data.token);
+  }
 
   async request(path: string, params = {}) {
     const url = `${this.apiUrl}${path}?${new URLSearchParams(params)}`;
@@ -20,30 +76,7 @@ export class PinterestAPIClient {
     });
 
     if (!res.ok) {
-      const text = await res.text();
-      let json: any;
-      try {
-        json = JSON.parse(text);
-      } catch (e) {
-        console.error(e);
-        console.error(text);
-        throw new Error('Investigate unknown fetch error, not JSON');
-      }
-
-      if ('errors' in json) {
-        const error = json.errors[0];
-        throw new CodedError(error.code, error.message);
-      } else {
-        if (json.code === 3 || json.code === 2) {
-          throw new httpErrors.Unauthorized();
-        }
-        if (json.message === 'You have exceeded your rate limit. Try again later.') {
-          throw new httpErrors.TooManyRequests(json.message);
-        }
-        console.error('json', json);
-        console.error('res headers', res.headers);
-        throw new CodedError(json.code, json.message);
-      }
+      await this.handleRequestError(res);
     }
 
     const json = await res.json();
@@ -64,5 +97,13 @@ export class PinterestAPIClient {
   async advertisers(): Promise<PinterestAdsSubAccount[]> {
     const res = await this.request('ads/v4/advertisers');
     return res.data;
+  }
+
+  async insights(advertiserId: string, type: 'ads' | 'campaigns' | 'ad_groups', params: any) {
+    return this.request(`ads/v4/advertisers/${advertiserId}/${type}`, params);
+  }
+
+  async asyncDeliveryMetrics(advertiserId: string, body: any) {
+    return this.asyncRequest(`ads/v4/advertisers/${advertiserId}/delivery_metrics/async`, body);
   }
 }

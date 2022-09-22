@@ -12,4 +12,7 @@ export class PinterestAdsAnalyticsReport extends PinterestAdsDeliveryMetricsRepo
       },
     },
   };
+
+  dimensions = ['CAMPAIGN_ID', 'AD_GROUP_ID', 'PIN_ID', 'PIN_PROMOTION_ID'];
+  analyticsLevel = 'PIN_PROMOTION';
 }

@@ -4,4 +4,7 @@ export class PinterestAdsAnalyticsCampaignsReport extends PinterestAdsDeliveryMe
   type = 'analytics_campaigns';
 
   joins = {campaigns: {isUnique: true, keys: ['CAMPAIGN_ID']}};
+
+  dimensions = ['CAMPAIGN_ID'];
+  analyticsLevel = 'CAMPAIGN';
 }

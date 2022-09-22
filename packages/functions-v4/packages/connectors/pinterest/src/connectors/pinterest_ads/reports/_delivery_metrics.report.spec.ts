@@ -4,20 +4,25 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {PinterestAccount} from '../../../pinterest.account';
 import {PinterestAdsConnector} from '../pinterest_ads.connector';
-import {PinterestAdsAnalyticsReport, PinterestAdsAnalyticsReportConfig} from './analytics.report';
+import {PinterestAdsDeliveryMetricsReport, PinterestAdsDeliveryMetricsReportConfig} from './_delivery_metrics.report';
 
-describe('PinterestAdsAnalyticsReport', () => {
-  let report: PinterestAdsAnalyticsReport;
+class MockPinterestAdsDeliveryMetricsReport extends PinterestAdsDeliveryMetricsReport {
+  type = 'analytics';
+  analyticsLevel = 'AD';
+}
+
+describe('PinterestAdsDeliveryMetricsReport', () => {
+  let report: PinterestAdsDeliveryMetricsReport;
   let account: PinterestAccount;
   let dateRange: DateRange;
-  let config: PinterestAdsAnalyticsReportConfig;
+  let config: PinterestAdsDeliveryMetricsReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new PinterestAdsAnalyticsReport();
+    report = new MockPinterestAdsDeliveryMetricsReport();
     account = {id: '123456'} as unknown as PinterestAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'analytics'};
+    config = {type: 'analytics', advertiser_id: '123', attributions: '', conversion_report_time: ''};
     data = []; // TODO automate
   });
 
@@ -34,9 +39,8 @@ describe('PinterestAdsAnalyticsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     new PinterestAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new PinterestAdsAnalyticsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    new MockPinterestAdsDeliveryMetricsReport(),
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {

@@ -4,20 +4,28 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {PinterestAccount} from '../../../pinterest.account';
 import {PinterestAdsConnector} from '../pinterest_ads.connector';
-import {PinterestAdsCampaignsReport, PinterestAdsCampaignsReportConfig} from './campaigns.report';
+import {PinterestAdsInsightsReport, PinterestAdsInsightsReportConfig} from './_insights.report';
 
-describe('PinterestAdsCampaignsReport', () => {
-  let report: PinterestAdsCampaignsReport;
+class MockPinterestAdsInsightsReport extends PinterestAdsInsightsReport {
+  type = 'ads';
+  idKey = 'ad_id';
+  dateFields = ['created_time', 'updated_time'];
+  deleteFields = ['tracking_urls', 'rejected_reasons', 'rejection_labels'];
+}
+
+describe('PinterestAdsInsightsReport', () => {
+  let report: PinterestAdsInsightsReport;
   let account: PinterestAccount;
   let dateRange: DateRange;
-  let config: PinterestAdsCampaignsReportConfig;
+  let config: PinterestAdsInsightsReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new PinterestAdsCampaignsReport();
+    report = new MockPinterestAdsInsightsReport();
     account = {id: '123456'} as unknown as PinterestAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'campaigns'};
+    config = {type: 'campaigns', advertiser_id: '123'};
+
     data = []; // TODO automate
   });
 
@@ -34,9 +42,8 @@ describe('PinterestAdsCampaignsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     new PinterestAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new PinterestAdsCampaignsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    new MockPinterestAdsInsightsReport(),
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -48,11 +55,11 @@ describe('PinterestAdsCampaignsReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [new PaginationComplexResponse({bookmark: 'testToken'})];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: {bookmark: 'testToken'}});
 
     expect(reportSpyOn).toHaveBeenCalledWith(1000);
 

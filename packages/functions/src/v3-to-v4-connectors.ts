@@ -258,6 +258,10 @@ class ConnectorGenerator {
       if (isOnlyLastDay) {
         reportParams.push('isOnlyLastDay = true;');
       }
+    } else {
+      if (this.connector.dateColumn !== 'date') {
+        reportParams.push(`dateColumns = ['${this.connector.dateColumn}'];`);
+      }
     }
 
     if (type in this.connector.tablesJoin) {

@@ -6,4 +6,7 @@ export class PinterestAdsAnalyticsAdgroupsReport extends PinterestAdsDeliveryMet
   joins = {
     ad_groups: {isUnique: true, keys: ['AD_GROUP_ID'], extra: {campaigns: {isUnique: true, keys: ['CAMPAIGN_ID']}}},
   };
+
+  dimensions = ['CAMPAIGN_ID', 'AD_GROUP_ID'];
+  analyticsLevel = 'AD_GROUP';
 }

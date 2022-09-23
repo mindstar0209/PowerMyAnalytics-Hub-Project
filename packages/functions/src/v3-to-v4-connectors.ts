@@ -348,6 +348,7 @@ class ConnectorGenerator {
   }
 
   pretifyGeneratedFiles() {
+    child_process.execSync(`npm i`, {cwd: '../functions-v4'});
     child_process.execSync(`prettier --write ${this.providerPath}`);
   }
 }

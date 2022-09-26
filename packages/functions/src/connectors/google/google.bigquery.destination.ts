@@ -11,6 +11,8 @@ import {Parser as JSONParser} from 'json2csv';
 import {accountsService} from '../../services';
 import {uniq} from 'lodash';
 import * as fs from 'fs';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
+
 const os = require('os');
 const {BigQuery} = require('@google-cloud/bigquery');
 
@@ -660,37 +662,44 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         // Prepare data for BigQuery
         this.prepareData(tableData, reportSchema);
 
-        // Insert data into table
-        const rowsBigQuery = tableData.map((row: any) => { return {'json': row}; });
-        const tableInsert = {
-          'kind': 'bigquery#tableDataInsertAllRequest',
-          'skipInvalidRows': false,
-          'ignoreUnknownValues': false,
-          'rows': rowsBigQuery
-        };
+        // Insert data into table in batches.  Limits: https://cloud.google.com/bigquery/quotas#streaming_inserts
+        const batchSize = 5000;
+        let bacthCount = 0;
+        for (const tableDataChunk of chunkArray(tableData, batchSize)) {
+          bacthCount++;
+          console.log('Table insert data chunk:', projectId, datasetId, tableName, tableData.length, batchSize, bacthCount);
 
-        // Insert data into table, retrying when BigQuery erroneously says the table is "not found" when using streaming inserts
-        const retriesMax = 4;
-        let retries = 0;
-        let waitSeconds = 5;
-        let isSuccessfulInsert = false;
+          const rowsBigQuery = tableDataChunk.map((row: any) => { return {'json': row}; });
+          const tableInsert = {
+            'kind': 'bigquery#tableDataInsertAllRequest',
+            'skipInvalidRows': false,
+            'ignoreUnknownValues': false,
+            'rows': rowsBigQuery
+          };
 
-        while (!isSuccessfulInsert && retries <= retriesMax) {
-          const insertErrors = await this.tableInsertData(projectId, datasetId, tableName, tableInsert, account);
+          // Retry insert when BigQuery erroneously says the table is "not found"
+          const retriesMax = 4;
+          let retries = 0;
+          let waitSeconds = 5;
+          let isSuccessfulInsert = false;
 
-          if (insertErrors.length === 0) {
-            isSuccessfulInsert = true;
-          } else {
-            // Retry when BigQuery erroneously says the table is "not found" when using streaming inserts
-            const firstError = insertErrors[0];
+          while (!isSuccessfulInsert && retries <= retriesMax) {
+            const insertErrors = await this.tableInsertData(projectId, datasetId, tableName, tableInsert, account);
 
-            if (firstError.indexOf('not found') > 0 && retries < retriesMax) {
-              retries++;
-              waitSeconds *= 2;
-              console.log('Retry table insert after delay:', retries, waitSeconds);
-              await wait(waitSeconds * 1000);
+            if (insertErrors.length === 0) {
+              isSuccessfulInsert = true;
             } else {
-              throw new Error(firstError);
+              // Retry when BigQuery erroneously says the table is "not found" when using streaming inserts
+              const firstError = insertErrors[0];
+
+              if (firstError.indexOf('not found') > 0 && retries < retriesMax) {
+                retries++;
+                waitSeconds *= 2;
+                console.log('Retry table insert after delay:', retries, waitSeconds);
+                await wait(waitSeconds * 1000);
+              } else {
+                throw new Error(firstError);
+              }
             }
           }
         }

@@ -1256,24 +1256,23 @@ function triggerClockUpdateForSheet(
 }
 
 function triggerClockCreateForCron() {
-    // Create CLOCK trigger for daily cron job using dedicated spreadsheet
-    const spreadsheetId = '1D9wcNGp6JejGd4HJZwCOy3vM0xJwuD8q_0TsrXprqfk';
+  // Create multiple triggers for daily cron jobs to check for the existence of spreadsheets
+  const timezoneName = 'America/Los_Angeles';
+  const triggersPerDay = 6;
+  const triggerHourInterval = 24 / triggersPerDay;
 
-    let triggerId = '1357026835970624389'; // Capture the trigger ID here in case I need to delete it
-    //triggerClockDeleteForTrigger(triggerId);
+  for (let i = 0; i < triggersPerDay; i++) {
+    const triggerHour = i * triggerHourInterval;
 
-    // Create daily trigger
-    const timezoneName = 'America/Los_Angeles';
-    const triggerHour = 0;
     let trigger = ScriptApp.newTrigger('onTriggerClock').timeBased().everyDays(1).atHour(triggerHour).inTimezone(timezoneName).create();
-
     if (trigger) {
-      triggerId = trigger.getUniqueId();
-      console.log('Sheets: ' + 'Trigger time-based, created for cron:', spreadsheetId, triggerId);
+      const triggerId = trigger.getUniqueId();
+      console.log('Sheets: ' + 'Trigger time-based, created for cron:', triggerHour, triggerId);
     }
     else {
-      console.log('Sheets: ' + 'Trigger time-based, creation failed for cron:', spreadsheetId);
+      console.log('Sheets: ' + 'Trigger time-based, creation failed for cron:', triggerHour);
     }
+  }
 }
 
 // Trigger time-based callback
@@ -1282,11 +1281,18 @@ function onTriggerClock(e: any) {
   //console.log('Sheets: ' + 'Trigger time-based fired:', e);
   //{week-of-year=39.0, authMode=FULL, triggerUid=4911997, day-of-month=21.0, second=55.0, day-of-week=1.0, minute=2.0, hour=17.0, month=9.0, timezone=UTC, year=2020.0}
 
-  // Handle daily cron to check sheet status OR run refresh of reports for a spreadsheet
+  // Either handle scheduled refresh of reports for a spreadsheet OR handle daily cron to check sheets status
   const triggerId = e.triggerUid.toString();
-  const triggerIdCron = '1357026835970624389';
+  const triggersIdCron = [
+    '4232223406433601759',
+    '9034209549496895131',
+    '4672047539573674621',
+    '1660689903944814916',
+    '5745688500003985792',
+    '226889233087179969'
+  ];
 
-  if (triggerId === triggerIdCron) {
+  if (triggersIdCron.indexOf(triggerId) > -1) {
     cronUpdateStatus();
   } else {
     triggerClockHandler(triggerId);
@@ -1440,7 +1446,7 @@ function cronUpdateStatus() {
           muteHttpExceptions: true
         });
       } catch (e) {
-        console.log('Sheets: ' + 'Exception in cronUpdateStatus():', e);
+        console.log('Sheets: ' + 'Cron spreadsheet exception:', e);
         dbLog(organizationId, 'cronUpdateStatus', e.name, e.message);
       }
 

@@ -22,7 +22,10 @@ describe('PinterestAdsInsightsReport', () => {
 
   beforeEach(() => {
     report = new MockPinterestAdsInsightsReport();
-    account = {id: '123456'} as unknown as PinterestAccount;
+    account = {
+      id: '123456',
+      advertisers: [{id: '123456', name: 'Test Advertiser', currency: 'ILS'}],
+    } as unknown as PinterestAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'campaigns', advertiser_id: '123'};
 
@@ -32,7 +35,7 @@ describe('PinterestAdsInsightsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{advertiser_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

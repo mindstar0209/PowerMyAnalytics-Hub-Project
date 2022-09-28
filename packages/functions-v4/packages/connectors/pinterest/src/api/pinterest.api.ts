@@ -9,6 +9,11 @@ import {PinterestAccount, PinterestAdsSubAccount} from '../pinterest.account';
 import {CodedError} from '@pma-functions/shared/src/errors';
 import {Response} from 'node-fetch';
 
+export interface PinterestAsyncReportInfo {
+  report_status: string;
+  url: string;
+}
+
 export class PinterestAPIClient {
   apiUrl = 'https://api.pinterest.com/';
 
@@ -103,7 +108,15 @@ export class PinterestAPIClient {
     return this.request(`ads/v4/advertisers/${advertiserId}/${type}`, params);
   }
 
+  private asyncReportUrl(advertiserId: string) {
+    return `ads/v4/advertisers/${advertiserId}/delivery_metrics/async`;
+  }
+
   async asyncDeliveryMetrics(advertiserId: string, body: any) {
-    return this.asyncRequest(`ads/v4/advertisers/${advertiserId}/delivery_metrics/async`, body);
+    return this.asyncRequest(this.asyncReportUrl(advertiserId), body);
+  }
+
+  async asyncRequestStatus(advertiserId: string, token: string): Promise<DataResponse<PinterestAsyncReportInfo>> {
+    return this.request(this.asyncReportUrl(advertiserId), {token});
   }
 }

@@ -2,7 +2,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {PinterestAccount} from '../../../pinterest.account';
-import {PinterestAPIClient} from '../../../api/pinterest.api';
+import {PinterestAuth} from '../../../auth/pinterest.auth';
 
 export interface PinterestAdsInsightsReportConfig extends ReportDataConfig {
   advertiser_id: string;
@@ -28,7 +28,7 @@ export abstract class PinterestAdsInsightsReport extends DateInvariantConnectorR
   };
 
   async report(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsInsightsReportConfig) {
-    const client = new PinterestAPIClient(account);
+    const client = PinterestAuth.getClient(account);
     const res = await client.insights(config.advertiser_id, this.type as any, {page_size: 250, ...config.page});
 
     return res.map(datum => {

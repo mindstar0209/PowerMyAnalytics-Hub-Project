@@ -62,6 +62,7 @@ export function setupFirebaseTestEnvironment() {
             }
             return ref.put(data);
           },
+          publicUrl: () => ref.getDownloadURL(),
           download: async () => {
             const url = await ref.getDownloadURL();
             const req = await fetch(url);

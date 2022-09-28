@@ -29,13 +29,13 @@ export class PinterestAdsConnector extends Connector<PinterestAccount> {
   secrets = ['PINTEREST_CLIENT_SECRET'];
 
   reports = [
-    new PinterestAdsCampaignsReport(),
-    new PinterestAdsAdGroupsReport(),
-    new PinterestAdsAdsReport(),
     new PinterestAdsAnalyticsAdvertiserReport(),
     new PinterestAdsAnalyticsCampaignsReport(),
     new PinterestAdsAnalyticsAdgroupsReport(),
     new PinterestAdsAnalyticsReport(),
+    new PinterestAdsCampaignsReport(),
+    new PinterestAdsAdGroupsReport(),
+    new PinterestAdsAdsReport(),
   ];
 
   dataStudioConfig = {

@@ -5,7 +5,13 @@ import {PinterestAccount} from '../../../pinterest.account';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsFields} from '../constants';
-import {PinterestAPIClient} from '../../../api/pinterest.api';
+import {PinterestAsyncReportInfo} from '../../../api/pinterest.api';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import * as httpErrors from 'http-errors';
+import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
+import fetch from 'node-fetch';
+import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
+import {PinterestAuth} from '../../../auth/pinterest.auth';
 
 export interface PinterestAdsDeliveryMetricsReportConfig extends ReportDataConfig {
   advertiser_id: string;
@@ -17,18 +23,15 @@ export abstract class PinterestAdsDeliveryMetricsReport extends ConnectorReport<
   PinterestAccount,
   PinterestAdsDeliveryMetricsReportConfig
 > {
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  maxReportDays = 185;
 
   dateColumns = ['DATE'];
 
   dimensions: string[] = [];
   abstract analyticsLevel: string;
 
-  // TODO asyncreport behaviour
-
   async report(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsDeliveryMetricsReportConfig) {
-    const client = new PinterestAPIClient(account);
+    const client = PinterestAuth.getClient(account);
 
     const allFields = this.dimensions.concat(pinterestAdsAnalyticsFields).concat(pinterestAdsAnalyticsCurrencyFields);
     const fields = subsetFields(allFields, config.fields);
@@ -53,6 +56,85 @@ export abstract class PinterestAdsDeliveryMetricsReport extends ConnectorReport<
     };
 
     return client.asyncDeliveryMetrics(config.advertiser_id, body);
+  }
+
+  async asyncReportStatus(
+    account: PinterestAccount,
+    dateRange: DateRange,
+    config: PinterestAdsDeliveryMetricsReportConfig,
+    reportInfo: any
+  ): Promise<any> {
+    const client = PinterestAuth.getClient(account);
+
+    let req: DataResponse;
+    try {
+      req = await client.asyncRequestStatus(config.advertiser_id, reportInfo);
+    } catch (error) {
+      if (error instanceof httpErrors.TooManyRequests) {
+        return false;
+      }
+      throw error;
+    }
+
+    const reportStatus = req.data as {report_status: string; url: string};
+    console.log('reportStatus', reportStatus);
+
+    switch (reportStatus.report_status) {
+      case 'FINISHED':
+        return reportStatus;
+      case 'IN_PROGRESS':
+        return false;
+      case 'FAILED':
+        throw new TryAgainSoonResetAuxiliaryError('report status - FAILED');
+    }
+
+    throw new Error(`Explore report status - ${reportStatus.report_status}`);
+  }
+
+  async downloadReport(url: string): Promise<any[][]> {
+    const res = await fetch(url);
+    const text = await res.text();
+    // The response is a JSON file containing long IDs. {"_ID": 12345678910111213141}.
+    // Using JSON.parse, these numbers overflow, so we use strings instead {"_ID": "12345678910111213141"}
+    const fixedText = text.replace(/_ID": ?(\d+)/g, '_ID":"$1"');
+    return Object.values(JSON.parse(fixedText));
+  }
+
+  async asyncReportData(
+    account: PinterestAccount,
+    dateRange: DateRange,
+    config: PinterestAdsDeliveryMetricsReportConfig,
+    reportInfo: any,
+    reportStatus: PinterestAsyncReportInfo
+  ): Promise<DataResponse> {
+    const data = await this.downloadReport(reportStatus.url);
+    console.info('done downloading', data);
+
+    let report = [{DATE: toShortISO(dateRange.start)}, {DATE: toShortISO(dateRange.end)}]; // padding, because of live requests limit of 186 days
+    if (data.length === 0) {
+      return new DataResponse(report);
+    }
+
+    const currencyFields = subsetFields(pinterestAdsAnalyticsCurrencyFields, config.fields);
+    report = report.concat(this.buildData(flatArrayList(data), currencyFields));
+
+    return new DataResponse(report);
+  }
+
+  private buildData(data: any[], currencyFields: string[]): any[] {
+    return data.map(datum => {
+      // fix micro currency
+      currencyFields.forEach(f => {
+        if (datum[f]) {
+          datum[f] = datum[f] / 1000000;
+        }
+      });
+
+      // must delete because it's a duplicate column for the cmk advertiser_id (not case sensitive)
+      delete datum.ADVERTISER_ID;
+
+      return datum;
+    });
   }
 
   queries(account: PinterestAccount) {

@@ -1256,7 +1256,11 @@ function triggerClockUpdateForSheet(
 }
 
 function triggerClockCreateForCron() {
-  // Create multiple triggers for daily cron jobs to check for the existence of spreadsheets
+  // Create trigger for cron jobs to check for the existence of spreadsheets
+  // NOTE: If this function is executed as a test, the triggers never fire. Instead, create a single hourly trigger from the addon for dedicated spreadsheet.
+  // The deciated spreadsheet has ID '1D9wcNGp6JejGd4HJZwCOy3vM0xJwuD8q_0TsrXprqfk' and the trigger ID is '2944371285518819702'
+
+  /*
   const timezoneName = 'America/Los_Angeles';
   const triggersPerDay = 6;
   const triggerHourInterval = 24 / triggersPerDay;
@@ -1273,6 +1277,7 @@ function triggerClockCreateForCron() {
       console.log('Sheets: ' + 'Trigger time-based, creation failed for cron:', triggerHour);
     }
   }
+  */
 }
 
 // Trigger time-based callback
@@ -1281,18 +1286,11 @@ function onTriggerClock(e: any) {
   //console.log('Sheets: ' + 'Trigger time-based fired:', e);
   //{week-of-year=39.0, authMode=FULL, triggerUid=4911997, day-of-month=21.0, second=55.0, day-of-week=1.0, minute=2.0, hour=17.0, month=9.0, timezone=UTC, year=2020.0}
 
-  // Either handle scheduled refresh of reports for a spreadsheet OR handle daily cron to check sheets status
+  // Either handle scheduled refresh of reports for a spreadsheet OR handle cron to check sheets status
   const triggerId = e.triggerUid.toString();
-  const triggersIdCron = [
-    '4232223406433601759',
-    '9034209549496895131',
-    '4672047539573674621',
-    '1660689903944814916',
-    '5745688500003985792',
-    '226889233087179969'
-  ];
+  const triggerIdCron = '2944371285518819702';
 
-  if (triggersIdCron.indexOf(triggerId) > -1) {
+  if (triggerId === triggerIdCron) {
     cronUpdateStatus();
   } else {
     triggerClockHandler(triggerId);

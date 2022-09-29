@@ -119,7 +119,8 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
         organization.connections.forEach((connection, accountId) => {
           accounts.push({
             accountId,
-            accountName: connection.data.displayName
+            accountName: connection.data.displayName,
+            accountEmail: connection.data.email
           });
         });
 
@@ -133,6 +134,7 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
           const account = accounts.find(a => a.accountId === e.destinationAccount);
           if (account) {
             exportFriendly.destinationAccountName = account.accountName;
+            exportFriendly.destinationAccountEmail = account.accountEmail;
           }
 
           // Set destination config

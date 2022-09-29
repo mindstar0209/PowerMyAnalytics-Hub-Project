@@ -111,7 +111,7 @@
   "app.logsDialog.logsTable.sheets.delete": "Spreadsheet deleted",
   "app.logsDialog.logsTable.sheets.updateReport": "Updated report",
   "app.logsDialog.logsTable.sheets.updateSchedule": "Updated refresh schedule",
-  "app.logsDialog.logsTable.exports.errorExecution.google_bigquery": "Google error: {{error}}",
+  "app.logsDialog.logsTable.exports.errorExecution.google_bigquery": "Error: {{error}}",
   "app.logsDialog.logsTable.exports.errorExecution.ftp": "FTP error: {{error}}",
   "app.logsDialog.logsTable.exports.errorExecution": "Export failed: {{error}}",
   "app.logsDialog.logsTable.exports.successExecution": "Export succeeded",

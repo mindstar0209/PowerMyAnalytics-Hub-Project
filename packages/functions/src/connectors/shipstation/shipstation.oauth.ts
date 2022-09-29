@@ -24,8 +24,8 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
       displayName: 'Obtain your API Keys',
       options: [
         {
-          label: 'In your site Go To Settings -> Account -> API Settings -> Generate API Keys',
-          value: 'https://www.shipstation.com/docs/api/requirements/#authentication'
+          label: 'Follow the instructions in How to Connect to Shipstation',
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shipstation#Check_Your_Permissions'
         }
       ]
     },

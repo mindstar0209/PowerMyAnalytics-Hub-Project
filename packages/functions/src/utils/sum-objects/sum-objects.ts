@@ -143,7 +143,11 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, 'g'), String(v)));
 
   if (!/[a-zA-Z]/g.test(f) || /[+-]?\d(\.\d+)?[Ee][+-]?\d+/.test(f)) { // If only numbers (or scientific notation)
-    return eval(f);
+    try {
+      return eval(f);
+    } catch (e) {
+      throw new Error(`Eval failed: ${f}`);
+    }
   }
 
   // Aggregators
@@ -337,11 +341,10 @@ export function aggregateMetricsFormulas(arr: any[], metrics: string[], auxDimen
       auxDimensions.forEach(d => index[key].original[d] = null);
     }
 
-    const oCopy = {...o};
-    metricsSet.forEach(m => oCopy[m] = Number(oCopy[m]) || null);
-    index[key].metrics.push(oCopy);
+    // in the original object, modify metrics to be numbers
+    metricsSet.forEach(m => o[m] = Number(o[m]) || null);
+    index[key].metrics.push(o);
   });
-
 
   const final: Dictionary[] = [];
   Object.keys(index).forEach(k => {

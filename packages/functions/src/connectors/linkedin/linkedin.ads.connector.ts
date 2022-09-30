@@ -774,9 +774,14 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
           const creative_urn = datum.pivotValues[0];
 
-          pivotValue = datum['pivotValues~'][0];
-          const campaign_urn = pivotValue.campaign;
-          const campaigngroup_urn = pivotValue['campaign~'].campaignGroup;
+          let campaign_urn, campaigngroup_urn;
+          if (datum['pivotValues!'] && datum['pivotValues!'][0].message.includes('Not Found')) { // in case of decoration error "Call to downstream service failed. Downstream Service Exception: Not Found."
+            delete datum['pivotValues!'];
+          } else {
+            pivotValue = datum['pivotValues~'][0];
+            campaign_urn = pivotValue.campaign;
+            campaigngroup_urn = pivotValue['campaign~'].campaignGroup;
+          }
 
           delete datum.dateRange;
           delete datum.pivotValues;

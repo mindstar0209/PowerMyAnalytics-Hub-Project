@@ -67,7 +67,9 @@
                   <img *ngIf="export.destination == 'ftp'" src="assets/images/providers/ftp/ftp.png" height="30"
                         [matTooltip]="'FTP'" [matTooltipClass]="'explanation-tooltip'">
 
-                  <div class="margin-left">{{ export.destinationAccountName }}</div>
+                  <div class="margin-left" [matTooltip]="export.destinationAccountEmail" [matTooltipClass]="'explanation-tooltip'">
+                    {{ export.destinationAccountName }}
+                  </div>
                 </div>
               </td>
             </ng-container>

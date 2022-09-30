@@ -14,7 +14,7 @@ import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
-import {dayOffset, dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayOffset, dayTime, hourTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
@@ -34,9 +34,10 @@ import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../../../shared/utils/currencies/currencies';
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
-import {accountsService, organizationsService} from '../../services';
+import {accountsService, organizationsService, sql} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
+import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -791,6 +792,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     if (task.subType === 'report') {
+      // Specific case for report tasks, as they don't have a database task to run
+      // Update the jobs log for a finished job
+      const jobLogEntry = new SystemLogEntry(sql, 'jobs');
+      jobLogEntry.insertId = task.jobId;
+      await jobLogEntry.update({finishDate: mysqlDate(new Date()), status: 'succeeded'});
       return [];
     }
 

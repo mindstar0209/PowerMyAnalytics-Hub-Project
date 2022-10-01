@@ -103,7 +103,9 @@ export class ConnectorSchema {
       const dataType = ConnectorSchema.consolidateType(
         typeComment ? typeComment.substr(TYPE_COMMENT.length) : DATA_TYPE
       );
-      const tables = TABLE_NAMES.split(',').map(t => t.substr(this.type.length + 1)); // + 1 including underscore
+      const tables = TABLE_NAMES.split(',')
+        .map(t => t.substr(this.type.length + 1))
+        .sort(); // + 1 including underscore
 
       const commentsSet = new Set(comments.filter(c => !c.startsWith(TYPE_COMMENT)));
       return {name: COLUMN_NAME, tables: tables, dataType, comments: commentsSet};

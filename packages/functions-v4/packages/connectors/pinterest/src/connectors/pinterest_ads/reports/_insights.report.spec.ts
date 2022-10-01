@@ -5,6 +5,8 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {PinterestAccount} from '../../../pinterest.account';
 import {PinterestAdsConnector} from '../pinterest_ads.connector';
 import {PinterestAdsInsightsReport, PinterestAdsInsightsReportConfig} from './_insights.report';
+import {PinterestAPIClient} from '../../../api/pinterest.api';
+import {PinterestAuth} from '../../../auth/pinterest.auth';
 
 class MockPinterestAdsInsightsReport extends PinterestAdsInsightsReport {
   type = 'ads';
@@ -38,8 +40,20 @@ describe('PinterestAdsInsightsReport', () => {
     expect(queries).toEqual([{advertiser_id: '123456'}]);
   });
 
+  let reportSpy: jest.SpyInstance;
+
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockPinterestAPIClient {
+      async insights(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockPinterestAPIClient() as unknown as PinterestAPIClient;
+    jest.spyOn(PinterestAuth, 'getClient').mockImplementation(() => api);
+
+    reportSpy = jest.spyOn(api, 'insights');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -64,7 +78,7 @@ describe('PinterestAdsInsightsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: {bookmark: 'testToken'}});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith('123', 'ads', {bookmark: 'testToken', page_size: 250});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

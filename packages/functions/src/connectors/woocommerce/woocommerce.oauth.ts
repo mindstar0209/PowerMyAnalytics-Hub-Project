@@ -116,6 +116,10 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
         error = match[1];
       }
       console.error(text);
+
+      if (error.includes('406 security incident detected')) {
+        throw new AuthorizationError('406: Please contact WooCommerce support for further assistance');
+      }
       throw new Error(error);
     }
 

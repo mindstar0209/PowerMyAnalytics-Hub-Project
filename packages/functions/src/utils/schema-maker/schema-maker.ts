@@ -141,7 +141,7 @@ export class ConnectorSchema {
       return {
         name: COLUMN_NAME,
         label: readableName(COLUMN_NAME),
-        tables: TABLE_NAMES.split(',').map((t: string) => t.replace(this.connector.type + '_', '')),
+        tables: TABLE_NAMES.split(',').map((t: string) => t.replace(this.connector.type + '_', '')).sort(),
         dataType: isConsolidateDataTypes? ConnectorSchema.consolidateType(typeComment ? typeComment.substr(5) : DATA_TYPE) : DATA_TYPE,
         comments: new Set(comments)
       };

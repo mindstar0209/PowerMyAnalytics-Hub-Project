@@ -226,10 +226,10 @@ describe('Calculated Formulas', () => {
     const data = [
       {category: 'test', amount: 5},
       {category: 'ItemFees', amount: 10},
+      {category: 'ItemFees', amount: 11},
     ];
-
     const calc: any = sumObjectsMetrics(data, ['fees'], new Set(['category', 'amount']), formulas);
-    expect(calc[0].fees).toEqual(10);
+    expect(calc[0].fees).toEqual(21);
   });
 
   it('Should calculate case formula with "and" operator', () => {

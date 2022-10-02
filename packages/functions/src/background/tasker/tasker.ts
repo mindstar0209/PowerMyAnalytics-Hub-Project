@@ -550,7 +550,7 @@ export class Tasker {
     // MD5 returns "input is invalid type" if given undefined
     const queryString = md5((task.refId || '') + JSON.stringify(task.query || ''));
     const dateString = md5(JSON.stringify(task.dates));
-    const prefix = task.priority ? '-priority' : prefixSuggestion || this.randomTaskPrefix();
+    const prefix = task.priority ? '-priority' : (prefixSuggestion || this.randomTaskPrefix());
 
     return [prefix, task.type, task.subType, queryString, dateString].join('-');
   }
@@ -960,4 +960,3 @@ export class Tasker {
     return this.runnersByType[type];
   }
 }
-

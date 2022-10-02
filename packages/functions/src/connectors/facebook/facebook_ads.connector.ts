@@ -5,7 +5,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {accountStatus, adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, imagesFields, insightsFields, liveBreakdowns, liveBreakdownsFields, liveBreakdownsFieldsSemanticType, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping, utmVariableMappingFromInsights} from './facebook.config';
-import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
+import {monthTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
@@ -668,16 +668,26 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   }
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig): Promise<DataResponse> {
-    const {start, end} = dateRange;
+    let start = dateRange.start;
+    const end = dateRange.end;
 
     const limit = (config.page ? config.page.limit : null) || (config.type === 'adsets' ? 100 : 500);
     const after = config.page ? config.page.after || undefined : undefined;
 
-    let pixels, fields, level;
+    let pixels, fields, level, earliest;
     switch (config.type) {
       case 'insights': // ad/adset level (for sure no aggregation across attribution settings)
       case 'campaign_insights':
       case 'account_insights':
+        // (#3018) The start date of the time range cannot be beyond 37 months from the current date
+        earliest = new Date(new Date().getTime() - 37 * monthTime);
+        if (start < earliest) {
+          start = earliest;
+        }
+        if (start > end) {
+          return new DataResponse([{date: toShortISO(dateRange.start)},{date: toShortISO(dateRange.end)}]);
+        }
+
         if (config.fields && (config.fields.indexOf('custom') > -1 || config.fields.indexOf('results') > -1)) {
           config.fields.push('actions');
           config.fields.push('action_values');
@@ -912,11 +922,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         // TODO Make this async somehow
         const today = new Date();
 
-        const earliest = new Date(today.getTime() - weekTime);
-        if (dateRange.start < earliest) {
-          dateRange.start = earliest;
+        earliest = new Date(today.getTime() - weekTime);
+        if (start < earliest) {
+          start = earliest;
         }
-        if (dateRange.start > dateRange.end) {
+        if (start > end) {
           return new DataResponse([]);
         }
 
@@ -1017,7 +1027,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       // build account -> account status dictionary
       const statuses: Dictionary = {};
       const accounts = account.accounts || [];
-      accounts.forEach(a=> statuses[a.id] = String(a.account_status));
+      accounts.forEach(a => statuses[a.id] = String(a.account_status));
 
       filteredData.forEach(datum => datum.account_status = accountStatus[statuses[datum[this.configMainKey]]]);
     }

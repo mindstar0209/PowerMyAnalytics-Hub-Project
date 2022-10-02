@@ -58,7 +58,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     try {
       res = await this.client.request(`projects/${projectId}/datasets`, account.token);
     } catch(e) {
-      throw new Error('Failed to fetch BigQuery datasets for projects ' + projectId + this.supportLink);
+      console.log(e);
+      throw new Error('Failed to fetch BigQuery datasets for Google Cloud project ' + projectId + this.supportLink);
     }
 
     return res.datasets || [];
@@ -420,7 +421,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         type: 'SELECT_SINGLE',
         name: 'dataset',
         displayName: 'Dataset',
-        helpText: 'Select the dataset to contain the exported data',
+        helpText: 'Select the dataset to contain the exported data. If no datasets are listed, first create a dataset and ensure you have permission to write to it.',
         options: projectDatasets.map(d => ({label: d, value: d}))
       },
       {
@@ -756,13 +757,13 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         // Export data into tables, returning a single error for the set of tables
         const error = await this.exportReportData(account, projectId, datasetId, tables, json.schema, bqSchema, existingTables);
         if (error) {
-          return errorPrefix + error;
+          return errorPrefix + this.simplifyErrorMessage(error);
         } else {
           return '';
         }
       }).catch(e => {
         console.error(errorPrefix + e.message);
-        return errorPrefix + e.message;
+        return errorPrefix + this.simplifyErrorMessage(e.message);
       }));
     }
 
@@ -773,5 +774,13 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     if (errors.length > 0) {
       throw new ExportError(errors);
     }
+  }
+
+  simplifyErrorMessage(error: string) {
+    if (error.indexOf('Permission bigquery.tables.create denied on dataset') > -1) {
+      return 'The owner of the export does not have permission to write to the dataset. See this article: https://support.powermyanalytics.com/portal/en/kb/articles/how-to-export-to-bigquery#Grant_Required_Roles_and_Permissions';
+    }
+
+    return error;
   }
 }

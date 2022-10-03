@@ -7,7 +7,7 @@ import {Storage} from '@google-cloud/storage';
 if (process.env.JEST_WORKER_ID !== undefined) {
   const err = new Error();
   const stack = err.stack || '';
-  if (!stack.includes('.online-spec.ts')) {
+  if (!stack.includes('online-spec.ts')) {
     console.trace('SHOULD NOT RUN DURING OFFLINE TESTING');
     process.exit(1);
   }

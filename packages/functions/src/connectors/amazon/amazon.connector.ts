@@ -20,6 +20,7 @@ export type AmazonAdsType =
   'performance_campaigns'
   | 'performance_adGroups'
   | 'performance_keywords'
+  | 'performance_placement'
   | 'performance_productAds'
   | 'performance_ads'
   | 'performance_asins'
@@ -30,7 +31,7 @@ export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, S
 
 const AmazonAdsDimensionsCommonTypes: AmazonAdsType[] = ['campaigns', 'adGroups'];
 const AmazonAdsPerformanceCommonTypes: AmazonAdsType[] = ['performance_campaigns', 'performance_adGroups'];
-const AmazonAdsSpAndSbTypes: AmazonAdsType[] = ['performance_keywords'];
+const AmazonAdsSpAndSbTypes: AmazonAdsType[] = ['performance_keywords', 'performance_placement'];
 const AmazonAdsSpAndSdTypes: AmazonAdsType[] = ['performance_productAds', 'performance_asins'];
 const AmazonAdsSpTypes: AmazonAdsType[] = ['performance_targets'];
 const AmazonAdsSbTypes: AmazonAdsType[] = ['performance_ads'];
@@ -79,6 +80,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     performance_productAds: 1,
     performance_ads: 1,
     performance_keywords: 1,
+    performance_placement: 1,
     performance_asins: 1,
     performance_targets: 1,
   };
@@ -103,6 +105,9 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     },
     performance_keywords: {
       adGroups: adgroupsDimensionsJoin,
+      campaigns: campaignsDimensionsJoin
+    },
+    performance_placement: {
       campaigns: campaignsDimensionsJoin
     },
     performance_targets: {
@@ -383,9 +388,10 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
       case 'performance_productAds':
       case 'performance_ads':
       case 'performance_keywords':
+      case 'performance_placement':
       case 'performance_targets':
       case 'performance_asins':
-        // no live report live requests because it take too much time
+        // no live reports because it's take too much time
         if (config.fields) {
           return new DataResponse([]);
         }
@@ -402,12 +408,17 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
         const body: Dictionary = {};
         const additionalMetrics = amazonAdsReportAdditionalMetrics[config.type] || [];
         let metrics: string[] = (amazonAdsMetrics[config.campaignType] as string[]).concat(additionalMetrics);
+        let recordType = config.type.split('_')[1];
         switch (config.type) {
           case 'performance_keywords':
             body['segment'] = 'query';
             if (config.campaignType === 'sb') {
               metrics = ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d'].concat(amazonAdsSBVideoMetrics, additionalMetrics);
             }
+            break;
+          case 'performance_placement':
+            body['segment'] = 'placement';
+            recordType = 'campaigns';
             break;
           case 'performance_targets':
             body['segment'] = 'query';
@@ -439,7 +450,6 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
         version = config.campaignType === 'sd' ? '' : 'v2/';
         type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
-        const recordType = config.type.split('_')[1];
         req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`, 'POST', {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
           'Amazon-Advertising-API-Scope': config.profile_id,

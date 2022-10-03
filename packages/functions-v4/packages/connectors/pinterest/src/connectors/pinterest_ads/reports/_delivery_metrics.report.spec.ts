@@ -188,15 +188,6 @@ describe('PinterestAdsDeliveryMetricsReport', () => {
       expect(res).toEqual(new DataResponse([{DATE: '2021-04-27'}, {DATE: '2022-04-27'}, {a: 1}]));
     });
 
-    it('should remove ADVERTISER_ID from the report data', async () => {
-      const url = await setupMockReport('[[{"ADVERTISER_ID": 12345678910111213141, "a": 1}]]');
-      const res = await report.asyncReportData(account, dateRange, config, 'some-token', {
-        url,
-        report_status: 'FINISHED',
-      });
-      expect(res).toEqual(new DataResponse([{DATE: '2021-04-27'}, {DATE: '2022-04-27'}, {a: 1}]));
-    });
-
     it('should fix micro dollar values to dollar values', async () => {
       const url = await setupMockReport('[[{"TOTAL_WEB_WATCH_VIDEO_VALUE_IN_MICRO_DOLLAR": 9900000, "a": 1}]]');
       const res = await report.asyncReportData(account, dateRange, config, 'some-token', {

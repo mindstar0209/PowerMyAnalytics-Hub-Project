@@ -33,6 +33,7 @@ describe('Pinterest API', () => {
     expect(me.listed_website_url).toEqual('http://www.powermyanalytics.com/');
     expect(me.username).toEqual('showmeroi');
     expect(me.id).toEqual('584623732786601569');
-    expect(me.image_small_url).toEqual('https://s.pinimg.com/images/user/default_60.png');
+    expect(me.image_small_url.startsWith('https://')).toBeTruthy();
+    expect(me.image_small_url.endsWith('.png')).toBeTruthy();
   });
 });

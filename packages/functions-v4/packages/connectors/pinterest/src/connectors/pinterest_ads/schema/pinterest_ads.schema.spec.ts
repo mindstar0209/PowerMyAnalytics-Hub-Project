@@ -31,7 +31,7 @@ describe('PinterestAdsConnectorSchema', () => {
   it('should customize schema', async () => {
     const items: Schema = [];
     const result = await schema.customize(items, config, account);
-    expect(result.length).toEqual(44);
+    expect(result.length).toEqual(44); // fields were added
   });
 
   it('should get account currency with no sub-accounts', () => {

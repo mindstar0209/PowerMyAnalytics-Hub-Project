@@ -54,9 +54,8 @@ export class PinterestAdsConnectorSchema extends ConnectorSchema {
         name: `${f}_ROAS`,
         tables: exports.pinterestAdsAttributionReportTypes,
         label: `${readableName(f)} ROAS`,
-        description: `The Total ${readableName(f)} ROAS, determined by Total ${readableName(
-          f
-        )} Value divided by Spend.`,
+        description: `The Total ${readableName(f)} ROAS, determined by Total 
+        ${readableName(f)} Value divided by Spend.`,
         dataType: 'NUMBER',
         formula: `SUM(TOTAL_${f}_VALUE_IN_MICRO_DOLLAR)/SUM(SPEND_IN_MICRO_DOLLAR)`,
         semantics: {

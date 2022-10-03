@@ -1,9 +1,24 @@
-import {PinterestAdsInsightsReport, PinterestAdsInsightsReportConfig} from './_insights.report';
+import {PinterestAdsDimensionsReport, PinterestAdsDimensionsReportConfig} from './_dimensions.report';
 import {PinterestAccount} from '../../../pinterest.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import * as url from 'url';
+import * as urlLib from 'url';
 
-export class PinterestAdsAdsReport extends PinterestAdsInsightsReport {
+function getUtmParams(url: string) {
+  const utm: Record<string, string> = {};
+  if (!url) {
+    return utm;
+  }
+
+  const params = new URLSearchParams(urlLib.parse(url).query || undefined);
+  for (const [key, value] of params.entries()) {
+    if (key.startsWith('utm_')) {
+      utm[key.slice('utm_'.length)] = value; // Removes 'utm_' from the key 'utm_campaign' -> 'campaign'
+    }
+  }
+  return utm;
+}
+
+export class PinterestAdsAdsReport extends PinterestAdsDimensionsReport {
   type = 'ads';
 
   joins = {
@@ -15,20 +30,11 @@ export class PinterestAdsAdsReport extends PinterestAdsInsightsReport {
   dateFields = ['created_time', 'updated_time'];
   deleteFields = ['tracking_urls', 'rejected_reasons', 'rejection_labels'];
 
-  async report(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsInsightsReportConfig) {
+  async report(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsDimensionsReportConfig) {
     const report = await super.report(account, dateRange, config);
 
     return report.map(datum => {
-      const utm: any = {};
-      if (datum.ad.destination_url.includes('utm_source')) {
-        const params = new URLSearchParams(url.parse(datum.ad.destination_url).query || undefined);
-        utm.source = params.get('utm_source');
-        utm.medium = params.get('utm_medium');
-        utm.campaign = params.get('utm_campaign');
-        utm.content = params.get('utm_content');
-        utm.term = params.get('utm_term');
-      }
-      datum.utm = utm;
+      datum.utm = getUtmParams(datum.ad.destination_url);
 
       return datum;
     });

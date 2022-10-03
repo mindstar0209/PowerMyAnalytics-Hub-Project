@@ -104,7 +104,7 @@ export class PinterestAPIClient {
     return res.data;
   }
 
-  async insights(advertiserId: string, type: 'ads' | 'campaigns' | 'ad_groups', params: any) {
+  async dimensions(advertiserId: string, type: 'ads' | 'campaigns' | 'ad_groups', params: any) {
     return this.request(`ads/v4/advertisers/${advertiserId}/${type}`, params);
   }
 

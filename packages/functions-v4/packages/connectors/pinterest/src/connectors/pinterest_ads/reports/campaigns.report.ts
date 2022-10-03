@@ -1,6 +1,6 @@
-import {PinterestAdsInsightsReport} from './_insights.report';
+import {PinterestAdsDimensionsReport} from './_dimensions.report';
 
-export class PinterestAdsCampaignsReport extends PinterestAdsInsightsReport {
+export class PinterestAdsCampaignsReport extends PinterestAdsDimensionsReport {
   type = 'campaigns';
 
   idKey = 'campaign_id';

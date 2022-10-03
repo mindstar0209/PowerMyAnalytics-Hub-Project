@@ -4,14 +4,14 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {PinterestAccount} from '../../../pinterest.account';
 import {PinterestAuth} from '../../../auth/pinterest.auth';
 
-export interface PinterestAdsInsightsReportConfig extends ReportDataConfig {
+export interface PinterestAdsDimensionsReportConfig extends ReportDataConfig {
   advertiser_id: string;
   page?: {bookmark: string};
 }
 
-export abstract class PinterestAdsInsightsReport extends DateInvariantConnectorReport<
+export abstract class PinterestAdsDimensionsReport extends DateInvariantConnectorReport<
   PinterestAccount,
-  PinterestAdsInsightsReportConfig
+  PinterestAdsDimensionsReportConfig
 > {
   dateColumns = ['DATE'];
 
@@ -27,19 +27,23 @@ export abstract class PinterestAdsInsightsReport extends DateInvariantConnectorR
     pin_id: 'PIN_ID',
   };
 
-  async report(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsInsightsReportConfig) {
+  async report(account: PinterestAccount, dateRange: DateRange, config: PinterestAdsDimensionsReportConfig) {
     const client = PinterestAuth.getClient(account);
-    const res = await client.insights(config.advertiser_id, this.type as any, {page_size: 250, ...config.page});
+    const res = await client.dimensions(config.advertiser_id, this.type as any, {page_size: 250, ...config.page});
 
     return res.map(datum => {
       datum[this.idKey] = datum.id;
       delete datum.id;
 
       for (const f of this.dateFields) {
-        datum[f] = datum[f] ? new Date(datum[f] * 1000) : null;
+        if (f in datum) {
+          datum[f] = new Date(datum[f] * 1000);
+        }
       }
       for (const f of this.currencyFields) {
-        datum[f] = datum[f] ? datum[f] / 1000000 : null;
+        if (f in datum) {
+          datum[f] = datum[f] / 1000000;
+        }
       }
       for (const f of this.deleteFields) {
         delete datum[f];

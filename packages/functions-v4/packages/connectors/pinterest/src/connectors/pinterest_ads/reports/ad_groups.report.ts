@@ -1,6 +1,6 @@
-import {PinterestAdsInsightsReport} from './_insights.report';
+import {PinterestAdsDimensionsReport} from './_dimensions.report';
 
-export class PinterestAdsAdGroupsReport extends PinterestAdsInsightsReport {
+export class PinterestAdsAdGroupsReport extends PinterestAdsDimensionsReport {
   type = 'ad_groups';
 
   joins = {campaigns: {isUnique: true, keys: ['CAMPAIGN_ID']}};

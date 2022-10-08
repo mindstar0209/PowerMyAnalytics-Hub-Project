@@ -7,9 +7,6 @@ export class PinterestAdsAnalyticsReport extends PinterestAdsDeliveryMetricsRepo
     ads: {
       isUnique: true,
       keys: ['PIN_PROMOTION_ID'],
-      extra: {
-        ad_groups: {isUnique: true, keys: ['AD_GROUP_ID'], extra: {campaigns: {isUnique: true, keys: ['CAMPAIGN_ID']}}},
-      },
     },
   };
 

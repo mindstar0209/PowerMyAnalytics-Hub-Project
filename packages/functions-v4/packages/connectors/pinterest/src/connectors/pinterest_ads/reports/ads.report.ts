@@ -22,7 +22,7 @@ export class PinterestAdsAdsReport extends PinterestAdsDimensionsReport {
   type = 'ads';
 
   joins = {
-    ad_groups: {isUnique: true, keys: ['AD_GROUP_ID'], extra: {campaigns: {isUnique: true, keys: ['CAMPAIGN_ID']}}},
+    ad_groups: {isUnique: true, keys: ['AD_GROUP_ID']},
     campaigns: {isUnique: true, keys: ['CAMPAIGN_ID']},
   };
 

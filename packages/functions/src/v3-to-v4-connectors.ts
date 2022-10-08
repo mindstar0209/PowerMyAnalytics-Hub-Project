@@ -266,7 +266,9 @@ class ConnectorGenerator {
 
     if (type in this.connector.tablesJoin) {
       const joins = this.connector.tablesJoin[type]!;
-      delete joins.extra;
+      Object.values(joins).forEach((join: any) => {
+        delete join.extra;
+      });
       reportParams.push(`\njoins = ${JSON.stringify(joins)};`);
     }
 

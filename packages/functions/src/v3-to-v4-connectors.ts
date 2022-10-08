@@ -62,9 +62,13 @@ class ConnectorGenerator {
     let indexTs = fs.existsSync(indexFile)
       ? String(fs.readFileSync(indexFile))
       : "import {auth, database, firestore} from '@pma-functions/core/src/firebase';";
-    if (!indexTs.includes(`export const ${this.providerType} = `)) {
+
+    const snakeToLowerCamelCase = this.connectorType.replace(/_./g, match => match[1].toUpperCase());
+    const exportLine = `export const ${snakeToLowerCamelCase} = `;
+
+    if (!indexTs.includes(exportLine)) {
       indexTs += `\nimport {${this.connectorName}Connector} from './connectors/${this.connectorType}/${this.connectorType}.connector';`;
-      indexTs += `\n\nexport const ${this.connectorType} = new ${this.connectorName}Connector(database(), firestore(), auth()).exports();`;
+      indexTs += `\n\n${exportLine}new ${this.connectorName}Connector(database(), firestore(), auth()).exports();`;
       fs.writeFileSync(indexFile, indexTs);
 
       // Add to deploy import
@@ -72,11 +76,11 @@ class ConnectorGenerator {
       let deployIndex = String(fs.readFileSync(indexPath));
 
       const regex1 = /(export const connectors = {)([\s\S]*)(})/gm;
-      const subst1 = `$1$2  ...${this.connectorType}ConnectorFunctions\n$3`;
+      const subst1 = `$1$2  ...${snakeToLowerCamelCase}ConnectorFunctions,\n$3`;
       deployIndex = deployIndex.replace(regex1, subst1);
 
       const regex2 = /(import \* as .*ConnectorFunctions from [\s\S]*@pma-functions\/connectors-.*)/gm;
-      const subst2 = `$1\nimport * as ${this.connectorType}ConnectorFunctions from '@pma-functions/connectors-${this.providerType}';`;
+      const subst2 = `$1\nimport * as ${snakeToLowerCamelCase}ConnectorFunctions from '@pma-functions/connectors-${this.providerType}';`;
       deployIndex = deployIndex.replace(regex2, subst2);
 
       fs.writeFileSync(indexPath, deployIndex);
@@ -168,7 +172,10 @@ class ConnectorGenerator {
   }
 
   generateConnectorConstants() {
-    fs.writeFileSync(`${this.providerPath}connectors/${this.connectorType}/constants.ts`, '');
+    const constantsFile = `${this.providerPath}connectors/${this.connectorType}/constants.ts`;
+    if (!fs.existsSync(constantsFile)) {
+      fs.writeFileSync(constantsFile, '');
+    }
   }
 
   generateConnectorConfig() {
@@ -251,6 +258,10 @@ class ConnectorGenerator {
       if (isOnlyLastDay) {
         reportParams.push('isOnlyLastDay = true;');
       }
+    } else {
+      if (this.connector.dateColumn !== 'date') {
+        reportParams.push(`dateColumns = ['${this.connector.dateColumn}'];`);
+      }
     }
 
     if (type in this.connector.tablesJoin) {
@@ -264,6 +275,8 @@ class ConnectorGenerator {
       REPORT_TYPE: type,
       REPORT_CLASS_NAME: className,
       REPORT_PARAMS: reportParams.join('\n'),
+      REPORT_METHOD: this.functionBody(this.connector.reportData.toString()),
+      QUERIES_METHOD: this.functionBody(this.connector.queries.toString()),
     });
 
     this.generateConnectorReportSpec(type, className);
@@ -328,13 +341,14 @@ class ConnectorGenerator {
     const envPath = '../functions-v4/.env';
     let env = String(fs.readFileSync(envPath, 'utf8'));
     for (const [key, val] of Object.entries(this.secrets)) {
-      env = env.replace(new RegExp(`^${key}=.+$`, 'm'), '');
-      env += `\n${key}=${val}`;
+      env = env.replace(new RegExp(`^${key}=.+$`, 'm'), '').trim();
+      env += `\n${key}=${val}\n`;
     }
     fs.writeFileSync(envPath, env);
   }
 
   pretifyGeneratedFiles() {
+    child_process.execSync(`npm i`, {cwd: '../functions-v4'});
     child_process.execSync(`prettier --write ${this.providerPath}`);
   }
 }

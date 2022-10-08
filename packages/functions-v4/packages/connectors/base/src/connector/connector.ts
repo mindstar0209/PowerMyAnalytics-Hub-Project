@@ -177,9 +177,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
     schemaItems = await this.schema.internationalize(schemaItems, lang, hideFields);
     // TODO cache up to here
-    // TODO add custom schema?
 
-    schemaItems = await this.schema.customize(schemaItems as Schema, account);
+    schemaItems = await this.schema.customize(schemaItems as Schema, config, account);
 
     this.schema.applyCurrency(schemaItems, config, account);
     this.schema.applyJoins(schemaItems, this.joinPaths());

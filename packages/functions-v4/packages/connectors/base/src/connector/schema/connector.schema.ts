@@ -293,9 +293,7 @@ export class ConnectorSchema {
     const metadataRootRef = this.database.ref().child('schema').child(this.type);
     // Try requested language
     let metadataRef = metadataRootRef.child(lang);
-    console.log('before metadata', Date.now());
     let metadataSnapshot = await metadataRef.once('value');
-    console.log('after metadata', Date.now());
     if (!metadataSnapshot.exists()) {
       // Try default language
       metadataRef = metadataRootRef.child(DEFAULT_LANG);

@@ -355,7 +355,7 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'pinterest_ads', connectorName = 'PinterestAds', providerName = 'Pinterest') {
+async function main(connectorType = 'adroll', connectorName = 'AdRoll', providerName = 'AdRoll') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

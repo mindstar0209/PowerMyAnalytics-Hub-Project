@@ -8,6 +8,7 @@ import {Observable} from 'rxjs';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {takeUntil, tap} from 'rxjs/operators';
 import {ProviderType} from '@pma/shared/types/connector-provider';
+import {ActivatedRoute} from '@angular/router';
 
 export interface ProviderDialogData {
   type: ProviderType;
@@ -27,11 +28,20 @@ export class ProviderCredentialsDialogComponent extends BaseComponent {
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
               private dialogRef: MatDialogRef<ProviderCredentialsDialogComponent>,
-              private store: Store) {
+              private store: Store,
+              private route: ActivatedRoute) {
     super();
   }
 
-  async connect() {
+  async connect(isAutoPopulated = false) {
+    if (isAutoPopulated) {
+      // Add query params to form for callback
+      Object.keys(this.route.snapshot.queryParams)
+        .filter(f => ['orgRoute', 'provider'].indexOf(f) === -1)
+        .forEach(f => this.form.value[f] = this.route.snapshot.queryParams[f]);
+      // console.log('Callback form values', this.form.value);
+    }
+
     const organizationId = this.store.snapshot().organizations.selectedId;
     if (this.data.callback) { // If has explicit callback, for example 2-step-auth
       this.data.callback(this.form.value);

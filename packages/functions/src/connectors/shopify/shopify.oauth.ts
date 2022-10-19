@@ -8,6 +8,7 @@ import {GraphQLClient} from 'graphql-request';
 import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
+import * as crypto from 'crypto';
 
 export interface ShopifyAccount extends ProviderAccountDocument {
   currency: string;
@@ -32,7 +33,38 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     super('shopify', shopifyAuthenticationConfig);
   }
 
+  // https://shopify.dev/apps/auth/oauth/getting-started#step-2-verify-the-installation-request
+  verifyInstallationRequest(reqQuery: any) {
+    console.log('before query', reqQuery);
+    const hmac = reqQuery.hmac;
+
+    const query = {...reqQuery};
+    // add App URL query parameters (https://partners.shopify.com/1220088/apps/3220845/edit)
+    query.orgRoute = 'providers';
+    query.provider = 'shopify';
+    delete query.organizationId;
+    delete query.hmac;
+
+    console.log('after query', query);
+
+    const keys = Object.keys(query).sort();
+    const message = keys.map(key => `${key}=${query[key]}`).join('&');
+
+    console.log('message', message);
+    const hash = crypto.createHmac('sha256', this.config.apiSecretKey)
+      .update(message)
+      .digest('hex');
+
+    if (hash !== hmac) {
+      throw new AuthorizationError();
+    }
+  }
+
   async getAuthorizeURL(req: express.Request, res: express.Response): Promise<string> {
+    if ('hmac' in req.query) {
+      this.verifyInstallationRequest(req.query);
+    }
+
     const url = await super.getAuthorizeURL(req, res);
 
     let shop = req.query.shop as string;

@@ -24,7 +24,7 @@ export interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   location_id?: string | string[];
 }
 
-export interface GoogleMyBusinessAccounts {
+export interface GoogleMyBusinessAccount {
   accountName: string;
   name: string;
 }
@@ -35,7 +35,7 @@ export interface GoogleMyBusinessSubAccount {
   locations: Dictionary<string>;
 }
 
-export interface GoogleMyBusinessAccountsLocations {
+export interface GoogleMyBusinessLocation {
   name: string;
   title: string;
   categories: any;
@@ -49,6 +49,12 @@ export interface GoogleMyBusinessAccountsLocations {
   profile?: {
     description: string;
   }
+}
+
+export interface GoogleMyBusinessBuiltLocation {
+  account_id: string;
+  location_id: string;
+  location_name: string;
 }
 
 export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleMyBusinessReportDataConfig> {
@@ -107,13 +113,13 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     return config;
   }
 
-  async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {
+  async accounts(token: Token): Promise<GoogleMyBusinessAccount[]> {
     const res = await this.accountsClient.request('accounts', token);
 
     return res.accounts;
   }
 
-  async accountLocations(accountName: string, token: Token, fields: string[]): Promise<GoogleMyBusinessAccountsLocations[]> {
+  async accountLocations(accountName: string, token: Token, fields: string[]): Promise<GoogleMyBusinessLocation[]> {
     const res = await this.locationsClient.request(`${accountName}/locations?read_mask=${fields.join(',')}&pageSize=100`, token);
 
     return res.locations || [];
@@ -132,6 +138,25 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     }
 
     return locationName;
+  }
+
+  buildLocations(accounts: GoogleMyBusinessSubAccount[]): GoogleMyBusinessBuiltLocation[] {
+    return accounts.map(a => {
+      return Object.keys(a.locations).map(l => ({
+        account_id: a.id,
+        location_id: l,
+        location_name: a.locations[l]
+      }));
+    }).reduce((a, b) => a.concat(b), []);
+  }
+
+  locationsSet(locations: GoogleMyBusinessBuiltLocation[]) {
+    const uniqueLocations: Dictionary = {};
+    locations.forEach(l => {
+      uniqueLocations[l.location_id] = l;
+    });
+
+    return Object.values(uniqueLocations);
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
@@ -165,6 +190,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     await accountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
 
+    const locations = this.buildLocations(reducedAccounts);
     return [
       {
         type: 'INFO',
@@ -186,12 +212,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         name: 'location_id',
         displayName: 'Individual Locations',
         helpText: 'Select the locations you want to report on',
-        options: reducedAccounts.map(a => {
-          return Object.keys(a.locations).map(l => ({
-            label: a.locations[l],
-            value: l
-          }));
-        }).reduce((a, b) => a.concat(b), [])
+        options: this.locationsSet(locations).map(l => ({ // location could be under multiple accounts
+          label: l.location_name,
+          value: l.location_id
+        }))
       }
     ];
   }
@@ -410,13 +434,18 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     }
   }
 
-  locationsConfigs(accounts: GoogleMyBusinessSubAccount[]) {
-    return accounts.map(a => {
-      return Object.keys(a.locations).map(l => ({
-        account_id: a.id,
-        location_id: l
-      }));
-    }).reduce((a, b) => a.concat(b), []);
+  locationsConfigs(accounts: GoogleMyBusinessSubAccount[], isReport = false) {
+    let configs = this.buildLocations(accounts);
+
+    // location could be under multiple accounts, in report is duplicate the data
+    if (isReport) {
+      configs = this.locationsSet(configs);
+    }
+
+    return configs.map(l => ({
+      account_id: l.account_id,
+      location_id: l.location_id
+    }));
   }
 
   queries(account: GoogleAccount): { [key: string]: { account_id: string }[] } {
@@ -440,7 +469,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       return {};
     }
 
-    const configs = this.locationsConfigs(accounts);
+    const configs = this.locationsConfigs(accounts, true);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

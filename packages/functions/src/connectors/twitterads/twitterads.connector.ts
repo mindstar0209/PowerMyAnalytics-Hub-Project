@@ -448,15 +448,18 @@ export class TwitterAdsConnector extends DataConnector<TwitterAdsAccount, Twitte
           return datum;
         });
 
-        // get tweets - https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
-        const tweetsReq = await this.provider.request(`accounts/${config.account_id}/tweets`, account.token, 'get', {
-          tweet_ids: report.map(t => t.tweet_id).join(','),
-          tweet_type: 'PUBLISHED',
-          count: 1000,
-          trim_user: true,
-          timeline_type: 'ALL',
-        });
-        const tweetsRes = tweetsReq.data;
+        let tweetsRes: any[] = [];
+        const tweetIds = report.map(t => t.tweet_id);
+        await Promise.all(chunkArray(tweetIds, 200).map(async chunk => {
+          // get tweets - https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
+          const tweetsReq = await this.provider.request(`accounts/${config.account_id}/tweets`, account.token, 'get', {
+            tweet_ids: chunk.join(','),
+            tweet_type: 'PUBLISHED',
+            trim_user: true,
+            timeline_type: 'ALL',
+          });
+          tweetsRes = tweetsRes.concat(tweetsReq.data);
+        }));
 
         // map tweet_id -> tweet dimensions
         const tweets: Dictionary = {};

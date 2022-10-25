@@ -1255,31 +1255,6 @@ function triggerClockUpdateForSheet(
     return triggerId;
 }
 
-function triggerClockCreateForCron() {
-  // Create trigger for cron jobs to check for the existence of spreadsheets
-  // NOTE: If this function is executed as a test, the triggers never fire. Instead, create a single hourly trigger from the addon for dedicated spreadsheet.
-  // The deciated spreadsheet has ID '1D9wcNGp6JejGd4HJZwCOy3vM0xJwuD8q_0TsrXprqfk' and the trigger ID is '2944371285518819702'
-
-  /*
-  const timezoneName = 'America/Los_Angeles';
-  const triggersPerDay = 6;
-  const triggerHourInterval = 24 / triggersPerDay;
-
-  for (let i = 0; i < triggersPerDay; i++) {
-    const triggerHour = i * triggerHourInterval;
-
-    let trigger = ScriptApp.newTrigger('onTriggerClock').timeBased().everyDays(1).atHour(triggerHour).inTimezone(timezoneName).create();
-    if (trigger) {
-      const triggerId = trigger.getUniqueId();
-      console.log('Sheets: ' + 'Trigger time-based, created for cron:', triggerHour, triggerId);
-    }
-    else {
-      console.log('Sheets: ' + 'Trigger time-based, creation failed for cron:', triggerHour);
-    }
-  }
-  */
-}
-
 // Trigger time-based callback
 
 function onTriggerClock(e: any) {
@@ -1287,6 +1262,8 @@ function onTriggerClock(e: any) {
   //{week-of-year=39.0, authMode=FULL, triggerUid=4911997, day-of-month=21.0, second=55.0, day-of-week=1.0, minute=2.0, hour=17.0, month=9.0, timezone=UTC, year=2020.0}
 
   // Either handle scheduled refresh of reports for a spreadsheet OR handle cron to check sheets status
+  // The trigger for the cron job must be created from the addon using a dedicated spreadsheet.  If it is created from the apps script console, it will not fire.
+  // The deciated spreadsheet has ID '1D9wcNGp6JejGd4HJZwCOy3vM0xJwuD8q_0TsrXprqfk' and the trigger ID is '2944371285518819702'
   const triggerId = e.triggerUid.toString();
   const triggerIdCron = '2944371285518819702';
 

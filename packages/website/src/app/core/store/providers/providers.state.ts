@@ -117,7 +117,7 @@ export class ConnectorsProvidersState implements NgxsOnInit {
   }
 
   /**
-   * Get a list of available connectors
+   * Get credential fields for the provider
    */
   @Action(FetchProviderCredentialsFields)
   async fetchFields({patchState, dispatch}: StateContext<ProvidersStateModel>, {providerType}: FetchProviderCredentialsFields) {

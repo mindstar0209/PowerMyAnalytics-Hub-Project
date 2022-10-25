@@ -1,7 +1,8 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {distinctUntilChanged, filter, tap} from 'rxjs/operators';
+import {ActivatedRoute} from '@angular/router';
 
 @Component({
   selector: 'app-config-form',
@@ -14,10 +15,11 @@ export class ConfigFormComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() integration: string = null;
   @Input() isStyleFill = false;
+  @Output() submitForm = new EventEmitter<void>();
 
   accounts: string[] = []; // Selected accounts
 
-  constructor() {
+  constructor(private route: ActivatedRoute) {
   }
 
   ngOnInit() {
@@ -27,13 +29,27 @@ export class ConfigFormComponent implements OnInit {
     // console.log('Fields:', this.fields);
 
     // Add appropriate form controls
+    let allFieldsPopulated = true;
     this.fields.filter(this.isField.bind(this)).forEach(field => {
       const defaultValue = field.type === 'CHECKBOX' ? field.default || false : (field.type === 'TEXTINPUT' ? '' : null);
       const validators = field.type !== 'INFO_LIST' && field.optional ? [this.noWhitespaceValidator] : [Validators.required, this.noWhitespaceValidator];
-      this.form.registerControl(field.name, new FormControl(defaultValue, validators));
+      const formField = new FormControl(defaultValue, validators);
+      this.form.registerControl(field.name, formField);
+
+      // Auto-populate field values if they are provided as query parameters
+      if (field.name in this.route.snapshot.queryParams) {
+        formField.setValue(this.route.snapshot.queryParams[field.name]);
+      } else {
+        allFieldsPopulated = false;
+      }
     });
 
     this.initializeSqlIntegration();
+
+    // Submit form immediately if all fields are auto-populated
+    if (allFieldsPopulated) {
+      this.submitForm.emit();
+    }
   }
 
   isField(field) {

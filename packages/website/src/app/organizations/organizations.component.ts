@@ -141,5 +141,4 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
 
     return selectedId;
   }
-
 }

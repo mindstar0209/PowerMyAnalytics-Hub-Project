@@ -6,7 +6,7 @@ export interface AdRollAuthenticationConfig extends GrantAuthenticationConfig {
 }
 
 // new app (only 1 redirectUri per app - production)
-// https://developers.nextroll.com/user/me/apps
+// https://developers.nextroll.com/my-apps under morgan.jones@powermyanalytics.com login
 export const adrollAuthenticationConfig: AdRollAuthenticationConfig = {
   clientId: 'HdXmiY8Ata0JVF2YGAjuL731KqpHv6E0',
   clientSecret: '542dE2isGUwRCd5b',

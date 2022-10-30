@@ -313,10 +313,11 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
           // build "total" and "on post share" comments and shares
           if (isCommentsOrShares) {
-            const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime']);
+            const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime'] || '{}'); // dInsights could be undefined #3217
             d.comments_total = activities['comment'] || 0;
-            d.comments_on_post_share = d.comments_total - comments;
             d.shares_total = activities['share'] || 0;
+
+            d.comments_on_post_share = d.comments_total - comments;
             d.shares_on_post_share = d.shares_total - (d.shares ? d.shares.count : 0);
           }
 

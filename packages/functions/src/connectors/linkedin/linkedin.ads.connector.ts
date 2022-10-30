@@ -1189,9 +1189,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
-    if (type === 'CAMPAIGN') { // Reach metrics supported only in the campaign level report
-      availableFields = availableFields.concat(LinkedInAdsReachMetrics);
-    }
+    //// disable average metrics because it deprecated (waiting to Heather final decision)
+    // if (type === 'CAMPAIGN') { // Reach metrics supported only in the campaign level report
+    //   availableFields = availableFields.concat(LinkedInAdsReachMetrics);
+    // }
+
     const requestFields = subsetFields(availableFields, config.fields);
 
     const indexFields = ['date']; // indexes for building the results objects

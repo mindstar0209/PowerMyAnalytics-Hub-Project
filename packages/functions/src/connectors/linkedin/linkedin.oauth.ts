@@ -28,10 +28,10 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     const dictionary: any = {};
     let entities: any[];
 
+    // https://learn.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/regions (for example, change suffix for the others)
     switch (map) {
       // dictionary path 1
       case 'seniorities':
-      case 'industries':
       case 'functions':
       case 'titles':
         entities = await this.requestSync(`/v2/${map}`, token, map);
@@ -42,6 +42,12 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       case 'countries':
         entities = await this.requestSync(`/v2/${map}`, token, map);
         entities.forEach((p: any) => dictionary[p['$URN']] = p.name.value);
+        break;
+      // industries new API
+      case 'industries':
+        // https://learn.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/industrytaxonomyversions
+        entities = await this.requestSync('/v2/industryTaxonomyVersions/DEFAULT/industries', token, map);
+        entities.forEach((p: any) => dictionary[`urn:li:industry:${p.id}`] = p.name.localized.en_US);
         break;
     }
     return dictionary;

@@ -60,6 +60,15 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     }
   }
 
+  extractShopId(shop: string) {
+    let shopId = shop.split('.')[0];
+    if (shopId.startsWith('https://')) { // remove https:// from shop id #1819
+      shopId = shopId.split('https://')[1];
+    }
+
+    return shopId;
+  }
+
   async getAuthorizeURL(req: express.Request, res: express.Response): Promise<string> {
     if ('hmac' in req.query) {
       this.verifyInstallationRequest(req.query);
@@ -67,17 +76,12 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
 
     const url = await super.getAuthorizeURL(req, res);
 
-    let shop = req.query.shop as string;
+    const shop = req.query.shop as string;
     if (!shop) {
       throw new BadRequestError('Missing store address');
     }
 
-    shop = shop.split('.')[0];
-    if (shop.startsWith('https://')) { // remove https:// from shop id #1819
-      shop = shop.split('https://')[1];
-    }
-
-    return url.replace('shop_id', shop);
+    return url.replace('shop_id', this.extractShopId(shop));
   }
 
   isTokenExpired(token: oauth2.Token) {
@@ -86,7 +90,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
-    const shop = extra.query.shop.split('.')[0];
+    const shopId = this.extractShopId(extra.query.shop);
 
     const body = {
       client_id: this.config.clientId,
@@ -94,7 +98,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
       code
     };
 
-    const res = await fetch(this.config.tokenHost.replace('shop_id', shop) + this.config.tokenPath, {
+    const res = await fetch(this.config.tokenHost.replace('shop_id', shopId) + this.config.tokenPath, {
       headers: {
         'content-type': 'application/json'
       },
@@ -103,7 +107,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     });
 
     const token: oauth2.Token = await res.json();
-    token.shop_id = shop;
+    token.shop_id = shopId;
 
     token.scopes = token.scope.split(',');
     delete token.scope;

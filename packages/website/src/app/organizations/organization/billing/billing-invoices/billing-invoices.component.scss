@@ -43,6 +43,10 @@ iframe {
   outline: none;
 }
 
-.transactinon-action {
+.transaction-action {
   cursor: pointer;
+}
+
+.payment-error {
+  cursor: default;
 }

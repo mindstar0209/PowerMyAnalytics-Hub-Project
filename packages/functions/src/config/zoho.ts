@@ -22,7 +22,8 @@ export const SubscriptionsServiceConfig: SubscriptionsServiceConfig = {
     tokenHost: 'https://accounts.zoho.com/oauth/v2/',
     tokenPath: 'token',
     authorizationPath: '',
-    authScope: 'ZohoSubscriptions.fullaccess.all'
+    // authScope: 'ZohoSubscriptions.fullaccess.all' // Prefered, but seems to not work anymore
+    authScope: 'ZohoSubscriptions.customers.CREATE,ZohoSubscriptions.customers.UPDATE,ZohoSubscriptions.customers.READ,ZohoSubscriptions.subscriptions.CREATE,ZohoSubscriptions.subscriptions.UPDATE,ZohoSubscriptions.subscriptions.READ,ZohoSubscriptions.invoices.CREATE,ZohoSubscriptions.invoices.UPDATE,ZohoSubscriptions.invoices.READ,ZohoSubscriptions.invoices.DELETE,ZohoSubscriptions.hostedpages.CREATE,ZohoSubscriptions.hostedpages.READ,ZohoSubscriptions.payments.CREATE,ZohoSubscriptions.payments.UPDATE,ZohoSubscriptions.payments.READ,ZohoSubscriptions.payments.DELETE'
   },
   refreshToken: '1000.d1bcfaa68089f0c9c8b88a629a64174e.48df122936db5105f5fe3b0f0b070613',
   redirectUri: 'https://pma-auth.firebaseapp.com'

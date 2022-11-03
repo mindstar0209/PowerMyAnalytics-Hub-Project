@@ -201,10 +201,12 @@ export class SubscriptionsService {
     };
 
     // Log Zoho interaction
-    const pmaContext = {pmaContext: {
-      action: 'Update billing details',
-      source: 'User'
-    }};
+    const pmaContext = {
+      pmaContext: {
+        action: 'Update billing details',
+        source: 'User'
+      }
+    };
     const payload = {...pmaContext, ...updateBody};
     const log = await SystemLogsService.log('zoho', {
       date: mysqlDate(new Date()),
@@ -220,12 +222,12 @@ export class SubscriptionsService {
 
       // Update Invoices
       const invoices = await this.getInvoices(billing.subscriptionId);
-  
+
       console.log('Update invoice billing address for customer:', billing.customerId);
       for (const invoice of invoices) {
         const zohoResponse = await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
         console.log('Update invoice billing address for customer result:', billing.customerId, zohoResponse);
-  
+
         // Delete cached PDF
         const filePath = `invoices/${invoice.invoice_id}.pdf`;
         const file = defaultBucket.file(filePath);
@@ -233,7 +235,7 @@ export class SubscriptionsService {
         if (exists) {
           await file.delete();
         }
-  
+
         // Delay a few seconds between Zoho requests
         await wait(2000);
       }
@@ -331,10 +333,12 @@ export class SubscriptionsService {
     };
 
     // Log Zoho interaction
-    const pmaContext = {pmaContext: {
-      action: 'Update subscription',
-      source: updateSource
-    }};
+    const pmaContext = {
+      pmaContext: {
+        action: 'Update subscription',
+        source: updateSource
+      }
+    };
     const payload = {...pmaContext, ...updateBody};
     const log = await SystemLogsService.log('zoho', {
       date: mysqlDate(new Date()),
@@ -408,12 +412,14 @@ export class SubscriptionsService {
     };
 
     // Log Zoho interaction
-    const pmaContext = {pmaContext: {
-      action: 'Extend trial for expired subscription',
-      source: 'User',
-      plan: planCode,
-      trialExtendedCount: billing.trialExtendedCount
-    }};
+    const pmaContext = {
+      pmaContext: {
+        action: 'Extend trial for expired subscription',
+        source: 'User',
+        plan: planCode,
+        trialExtendedCount: billing.trialExtendedCount
+      }
+    };
     const payload = {...pmaContext, ...updateBody};
     const log = await SystemLogsService.log('zoho', {
       date: mysqlDate(new Date()),
@@ -554,7 +560,12 @@ export class SubscriptionsService {
         Accept: 'application/pdf'
       }
     });
-    await file.save(await proxy.buffer(), {contentType: 'application/pdf'});
+    const buffer = await proxy.buffer();
+    if(buffer.length === 0) {
+      throw new ServerError('There was an error with getting the PDF for this transaction.');
+    }
+
+    await file.save(buffer, {contentType: 'application/pdf'});
   }
 
   async getCustomerTransactions(customerId: string, transactionType: TransactionType): Promise<ZohoCustomerTransaction[]> {
@@ -663,7 +674,7 @@ export class SubscriptionsService {
     };
 
     // The subscription activites endpoint requires an extra header to get activity date and time
-    if (endpoint.indexOf('recentactivities') !== -1) { 
+    if (endpoint.indexOf('recentactivities') !== -1) {
       headers['X-zoho-include-formatted'] = 'true';
     }
 
@@ -812,13 +823,27 @@ export class SubscriptionsService {
     let message = 'The payment has been declined';
 
     switch (code) {
-      case '15005': message = 'The payment has been declined. Please check your billing address and if it looks correct, please contact your credit card company to see if they flagged the transaction as suspect.'; break;
-      case '15006': message = 'The payment has been declined. A hold may exist on the card or the card-issuer may have flagged it. Please contact your credit card company to approve this transaction, then try again.'; break;
-      case '10417': message = 'Transaction declined by your credit card company. Please contact your credit card company or use another card.'; break;
-      case '10201': message = 'Billing agreement has been cancelled. Please contact us and share this message with us.'; break;
-      case '10207': message = 'Error occurred while processing the transaction. Please try again in a few minutes. If this issue persists, please contact us and share this message.'; break;
-      case '10502': message = 'The expiration date appears to be incorrect. Please double-check the expiration date. Please contact us if you are not able to resolve this error and share the error with us.'; break;
-      case '10535': message = 'The credit card number you entered is not valid. Please double-check the number and contact us if you cannot resolve this error.'; break;
+      case '15005':
+        message = 'The payment has been declined. Please check your billing address and if it looks correct, please contact your credit card company to see if they flagged the transaction as suspect.';
+        break;
+      case '15006':
+        message = 'The payment has been declined. A hold may exist on the card or the card-issuer may have flagged it. Please contact your credit card company to approve this transaction, then try again.';
+        break;
+      case '10417':
+        message = 'Transaction declined by your credit card company. Please contact your credit card company or use another card.';
+        break;
+      case '10201':
+        message = 'Billing agreement has been cancelled. Please contact us and share this message with us.';
+        break;
+      case '10207':
+        message = 'Error occurred while processing the transaction. Please try again in a few minutes. If this issue persists, please contact us and share this message.';
+        break;
+      case '10502':
+        message = 'The expiration date appears to be incorrect. Please double-check the expiration date. Please contact us if you are not able to resolve this error and share the error with us.';
+        break;
+      case '10535':
+        message = 'The credit card number you entered is not valid. Please double-check the number and contact us if you cannot resolve this error.';
+        break;
     }
 
     return message;

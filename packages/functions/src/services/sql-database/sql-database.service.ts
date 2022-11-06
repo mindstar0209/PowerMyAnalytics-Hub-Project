@@ -9,6 +9,7 @@ import {LogsService} from '../logs/logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {NotificationsService} from '../notifications/notifications.service';
+import {emailsService} from '../index';
 //import { Query } from 'express-serve-static-core';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
@@ -291,9 +292,16 @@ export class SQLDatabaseService {
     console.log('Done formatting data');
 
     // Modify changed columns
-    await Promise.all(Object.keys(modifications).map(c => {
+    await Promise.all(Object.keys(modifications).map(async c => {
       const query = SQLGenerator.modifyColumn(table, c, modifications[c]);
       console.log('Modifying column', query);
+
+      await emailsService.sendFreeFormEmail(
+        'amit.moryossef@powermyanalytics.com',
+        `Column modification: ${table}.${c} (${modifications[c]})`,
+        JSON.stringify(data.map(d => d[c]), null, 2)
+      );
+
       return this.query(query);
     }));
   }

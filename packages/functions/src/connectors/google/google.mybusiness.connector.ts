@@ -435,12 +435,12 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   locationsConfigs(accounts: GoogleMyBusinessSubAccount[], isReport = false) {
-    let configs = this.buildLocations(accounts);
+    const configs = this.buildLocations(accounts);
 
-    // location could be under multiple accounts, in report is duplicate the data
-    if (isReport) {
-      configs = this.locationsSet(configs);
-    }
+    // TODO location could be under multiple accounts, in report is duplicate the data
+    // if (isReport) {
+    //   configs = this.locationsSet(configs);
+    // }
 
     return configs.map(l => ({
       account_id: l.account_id,
@@ -469,7 +469,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       return {};
     }
 
-    const configs = this.locationsConfigs(accounts, true);
+    const configs = this.locationsConfigs(accounts);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

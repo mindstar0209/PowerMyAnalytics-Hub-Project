@@ -118,7 +118,7 @@
 
   "app.nav.modeLight": "Switch to light mode",
   "app.nav.modeDark": "Switch to dark mode",
-  
+
   "app.nav.auth.notifications.titlePage": "Notifications",
   "app.nav.auth.notifications.count": " {count, plural, =0 {} one {You've got 1 new notification} other {You've got # new notifications}}",
   "app.nav.auth.notifications.noNotificationsFound": "No notifications found",
@@ -417,7 +417,7 @@
   "organizations.organization.settings.security.subscriptionAndBilling.billingOnlyOwnerAndContacts.label": "Only the hub owner and billing contacts can change the billing plan or billing information",
   "organizations.organization.settings.security.dataSecurity.title": "Data Security",
   "organizations.organization.settings.security.dataSecurity.personallyIdentifiableInfo.label": "Store Personally Identifiable Information (name, email, address, telephone, etc.)",
-  
+
   "organizations.organization.usage.title": "Usage",
   "organizations.organization.usage.description": "Your connections usage",
   "organizations.organization.usage.successfullyRemoved": "Connection successfully removed",
@@ -436,7 +436,7 @@
   "organizations.organization.usage.table.lastUsed": "Last Used",
   "organizations.organization.usage.table.actions": "Actions",
   "organizations.organization.usage.table.blocked": "Connection blocked",
-  
+
   "organizations.organization.usage.history.table.backfillType": "Table",
   "organizations.organization.usage.history.table.date": "Job Created",
   "organizations.organization.usage.history.table.subType": "Type",
@@ -1085,6 +1085,7 @@
   "organizations.organization.billing.invoices.columnTransactionStatus": "Transaction Status",
   "organizations.organization.billing.invoices.columnTransactionTotal": "Total",
   "organizations.organization.billing.invoices.columnTransactionActions": "Actions",
+  "organizations.organization.billing.invoices.paymentFailureMessage": "Payment failure. Please check with your bank or payment issuer for more details.",
 
   "organizations.organization.billing.activities.title": "Subscription History",
   "organizations.organization.billing.activities.noActivities": "No activities found.",
@@ -1154,7 +1155,7 @@
   "resources.templates.dialog.title": "Template",
   "resources.templates.dialog.close": "Close",
   "resources.templates.dialog.useTemplate": "Use This Template",
-  
+
   "resources.downtime-status.title": "Downtime Monitor",
   "resources.downtime-status.description": "Downtime Monitor is designed to monitor the uptime of Data Studio templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",
   "resources.downtime-status.descriptionNonAdmin": "Downtime Monitor is designed to monitor the uptime of Data Studio templates. Each template is checked hourly for errors. If you are experiencing any problem not mentioned here, please contact our support staff.",

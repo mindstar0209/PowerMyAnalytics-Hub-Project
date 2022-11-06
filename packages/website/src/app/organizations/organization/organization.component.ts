@@ -124,7 +124,6 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
    * Set organization by a given parameter
    */
   private setOrganizationByParams() {
-    // console.log('setOrganizationByParams:', this.route.snapshot.paramMap.get('id'));
     this.store.dispatch(
       new SelectOrganization(this.route.snapshot.paramMap.get('id'))
     );

@@ -64,6 +64,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   configMainKey = 'location_id';
   configSecondaryKey = 'account_id';
   queriesGroupKeys = ['account_id'];
+  queriesGroupUniqueKeys = ['location_id'];
 
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
   dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);
@@ -434,13 +435,8 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     }
   }
 
-  locationsConfigs(accounts: GoogleMyBusinessSubAccount[], isReport = false) {
+  locationsConfigs(accounts: GoogleMyBusinessSubAccount[]) {
     const configs = this.buildLocations(accounts);
-
-    // TODO location could be under multiple accounts, in report is duplicate the data
-    // if (isReport) {
-    //   configs = this.locationsSet(configs);
-    // }
 
     return configs.map(l => ({
       account_id: l.account_id,

@@ -17,7 +17,7 @@ import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/d
 import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 import {organizationsService, sql} from '../../../services';
-import {doFiltersExist, applyFilters} from '../../../utils/filter/filter';
+import {applyFilters, doFiltersExist} from '../../../utils/filter/filter';
 import {isRedundant} from '../../../utils/is-redundent/is-redundant';
 import {ReportFilter} from '../../../../../shared/types/filter/filter';
 
@@ -243,14 +243,25 @@ export class DataConnectorReport {
 
   groupQueries(queries: Dictionary[]): Dictionary[] {
     const groupQueries = this.connector.queriesGroupKeys;
+    const uniqueKeys = this.connector.queriesGroupUniqueKeys;
     if (!groupQueries) {
       return queries;
     }
 
-    const index = (q: Dictionary) => groupQueries.map(k => q[k]).join('_');
+    const groupIndex = (q: Dictionary) => groupQueries.map(k => q[k]).join('_');
+    const uniqueItemIndex = (q: Dictionary) => uniqueKeys.map(k => q[k]).join('_');
     const queriesIndex: Dictionary<Dictionary[]> = {};
+    const uniqueItems: Set<string> = new Set();
     queries.forEach(q => {
-      const idx = index(q);
+      if (uniqueKeys) { // do not repeat keys shared by multiple groups
+        const uniqueIdx = uniqueItemIndex(q);
+        if (uniqueItems.has(uniqueIdx)) {
+          return;
+        }
+        uniqueItems.add(uniqueIdx);
+      }
+
+      const idx = groupIndex(q);
       if (!(idx in queriesIndex)) {
         queriesIndex[idx] = [];
       }

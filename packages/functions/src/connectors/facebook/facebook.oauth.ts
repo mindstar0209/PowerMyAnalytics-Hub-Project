@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {facebookAuthenticationConfig, FacebookAuthenticationConfig} from './facebook.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
@@ -230,6 +230,10 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       //   const nextPage = {limit: otherParams.limit, after: after || null, getStorySpec: false};
       //   return new DataResponse([], [new PaginationComplexResponse(nextPage)])
       // }
+
+      if (message.includes('Wait a bit and try again')) { // Application request limit reached, Too many API requests, There have been too many calls from this app. Wait a bit and try again
+        throw new TryAgainSoonError(message);
+      }
 
       console.error(url); // Requests are parallel, need to know which one crashed
       console.error(json.error);

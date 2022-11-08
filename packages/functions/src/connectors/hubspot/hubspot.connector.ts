@@ -10,6 +10,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {HubSpotDefaultProperties, HubSpotForecastCategory, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 export type HubSpotType =
   'lists'
@@ -44,6 +45,12 @@ export interface HubSpotCustomProperty {
   label: string,
   name: string,
   type: string
+}
+
+export interface HubSpotCustomObject {
+  name: string,
+  searchableProperties: string[],
+  properties: HubSpotCustomProperty[]
 }
 
 export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuthProvider> {
@@ -147,6 +154,38 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     this.init();
   }
 
+  semantics(type: string) {
+    switch (type) {
+      case 'date':
+      case 'datetime':
+        return {
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticGroup: 'DATETIME',
+            semanticType: 'YEAR_MONTH_DAY',
+          }
+        };
+      case 'number':
+        return {
+          dataType: 'NUMBER',
+          semantics: {
+            conceptType: 'METRIC',
+            semanticGroup: 'NUMERIC',
+            semanticType: 'NUMBER',
+          }
+        };
+      default:
+        return {
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'TEXT',
+          }
+        };
+    }
+  }
+
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 
@@ -154,49 +193,70 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       const customProperties: Dictionary<HubSpotCustomProperty[]> = (req as any).accountSnapshot.get('customproperties') || [];
 
       Object.keys(HubspotPropertiesTypes).forEach(type => {
-        const customTables = [type];
         (customProperties[type] || []).forEach(property => {
           const colNameType = type === 'contacts' ? '' : type; // preserve "contacts" custom fields names
           const colName = 'custom_property_' + colNameType + '_' + property.name;
 
-          let dataType, semantics;
-          switch (property.type) {
-            case 'date':
-            case 'datetime':
-              dataType = 'STRING';
-              semantics = {
-                conceptType: 'DIMENSION',
-                semanticType: 'YEAR_MONTH_DAY',
-                semanticGroup: 'DATETIME'
-              };
-              break;
-            case 'number':
-              dataType = 'NUMBER';
-              semantics = {
-                conceptType: 'METRIC',
-                semanticGroup: 'NUMERIC',
-                semanticType: 'NUMBER'
-              };
-              break;
-            default:
-              dataType = 'STRING';
-              semantics = {
-                conceptType: 'DIMENSION',
-                semanticType: 'TEXT'
-              };
-          }
+          const semantics = this.semantics(property.type);
 
           schema.push({
             name: colName,
-            tables: customTables,
-            label: `${property.label} (${customTables.join(',')})`,
+            tables: [type],
+            label: `${property.label} (${readableName(type)})`,
             description: property.description,
-            dataType,
             requestColumn: colName,
             customSql: `TRIM('"' FROM JSON_EXTRACT(\`${this.type}_${type}\`.\`custom\`, '$.${property.name}')) AS ${colName}`,
-            semantics: semantics as any
+            dataType: semantics.dataType,
+            semantics: semantics.semantics as any
           });
         });
+      });
+
+      // custom objects
+      const customObjects: Dictionary<HubSpotCustomObject> = (req as any).accountSnapshot.get('customObjects') || {};
+      Object.entries(customObjects).forEach(([k, v]) => {
+        const table = v.name;
+        v.properties.forEach(property => {
+          const colName = `${k}_${property.name}`;
+
+          const semantics = this.semantics(property.type);
+
+          schema.push({
+            name: colName,
+            tables: [k],
+            label: `${property.label} (${table})`,
+            description: property.description,
+            requestColumn: colName,
+            dataType: semantics.dataType,
+            semantics: semantics.semantics as any
+          });
+        });
+      });
+
+      // add custom objects tables to the "date" field
+      const dateFields = [ // TODO v4 - do this differently - override db columns, add custom tables to date
+        'date',
+        'dataFreshness',
+        'year',
+        'year_quarter',
+        'month',
+        'year_week',
+        'quarter',
+        'month_only',
+        'week',
+        'month_day',
+        'day_of_week',
+        'day_of_month',
+        'date_actual',
+        'hour'
+      ];
+
+      dateFields.forEach(f => {
+        const ref = schema.find(s => s.name === f);
+
+        if (ref) {
+          ref.tables = ref.tables.concat(Object.keys(customObjects));
+        }
       });
 
       const currency = (req as any).accountSnapshot.get('currency');
@@ -270,7 +330,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return dealOwners;
   }
 
-  getPropertyRequiredFields(p: any) {
+  getPropertyRequiredFields(p: any): HubSpotCustomProperty {
     return {
       name: p.name,
       label: p.label,
@@ -279,7 +339,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     };
   }
 
-  async customObjects(token: Token) {
+  async customObjects(token: Token): Promise<Dictionary<HubSpotCustomObject>> {
     const req = await this.provider.request('crm/v3/schemas', token, 'custom');
     const res = (req.data as any).results;
 

@@ -24,3 +24,4 @@ export function logConsoleMemory() {
   }
   console.log();
 }
+``;

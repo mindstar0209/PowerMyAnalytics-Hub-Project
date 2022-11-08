@@ -113,7 +113,7 @@ export class DummyData {
             // Dimension
             if (item.faker?.class === 'CUSTOM' && item.faker?.customCsv) {
               const customValues = item.faker.customCsv.split(',');
-              row[item.name] = this.randomItem(customValues);
+              row[item.name] = this.randomItem(customValues).trim();
             } else {
               const type = item.faker ? [item.faker.class, item.faker.subclass].join('.') : undefined;
               row[item.name] = this.dimension(type);

@@ -56,14 +56,17 @@ describe('Dummy Data', () => {
       const data = new DummyData();
 
       data.seed(1, '1');
-      expect(data.metric(100, true)).toEqual(115);
+      const res = data.metric(100, true);
+      expect(Number.isInteger(res)).toBeTruthy();
     });
 
     it('metric should not be rounded if not flagged', () => {
       const data = new DummyData();
 
       data.seed(1, '1');
-      expect(data.metric(100, false)).toEqual(115.00470046274131);
+
+      const res = data.metric(100, false);
+      expect(Number.isInteger(res)).toBeFalsy();
     });
   });
 

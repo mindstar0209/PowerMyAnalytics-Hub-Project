@@ -21,8 +21,16 @@ class ConnectorGenerator {
 
   constructor(private connector: DataConnector, private connectorName: string, private providerName: string) {}
 
-  private functionBody(funcString: string) {
-    return funcString.split('\n').slice(1, -1).join('\n');
+  private functionBody(funcString: string, removeClosure = true) {
+    let f = funcString.split('\n');
+    if (removeClosure) {
+      f = f.slice(1, -1);
+    }
+    return f
+      .join('\n')
+      .replace(/data_response_1\./g, '')
+      .replace(/errors_1\./g, '')
+      .replace(/\(0, node_fetch_1\.default\)/g, 'fetch');
   }
 
   private createConnectorDirectory() {
@@ -66,21 +74,24 @@ class ConnectorGenerator {
     const snakeToLowerCamelCase = this.connectorType.replace(/_./g, match => match[1].toUpperCase());
     const exportLine = `export const ${snakeToLowerCamelCase} = `;
 
-    if (!indexTs.includes(exportLine)) {
+    if (!indexTs.includes(`new ${this.connectorName}Connector(`)) {
       indexTs += `\nimport {${this.connectorName}Connector} from './connectors/${this.connectorType}/${this.connectorType}.connector';`;
       indexTs += `\n\n${exportLine}new ${this.connectorName}Connector(database(), firestore(), auth()).exports();`;
       fs.writeFileSync(indexFile, indexTs);
+    }
 
-      // Add to deploy import
-      const indexPath = '../functions-v4/packages/_deploy/src/index.ts';
-      let deployIndex = String(fs.readFileSync(indexPath));
+    // Add to deploy import
+    const indexPath = '../functions-v4/packages/_deploy/src/index.ts';
+    let deployIndex = String(fs.readFileSync(indexPath));
 
+    const functionsName = `${snakeToLowerCamelCase}ConnectorFunctions`;
+    if (!deployIndex.includes(functionsName)) {
       const regex1 = /(export const connectors = {)([\s\S]*)(})/gm;
-      const subst1 = `$1$2  ...${snakeToLowerCamelCase}ConnectorFunctions,\n$3`;
+      const subst1 = `$1$2  ...${functionsName},\n$3`;
       deployIndex = deployIndex.replace(regex1, subst1);
 
       const regex2 = /(import \* as .*ConnectorFunctions from [\s\S]*@pma-functions\/connectors-.*)/gm;
-      const subst2 = `$1\nimport * as ${snakeToLowerCamelCase}ConnectorFunctions from '@pma-functions/connectors-${this.providerType}';`;
+      const subst2 = `$1\nimport * as ${functionsName} from '@pma-functions/connectors-${this.providerType}';`;
       deployIndex = deployIndex.replace(regex2, subst2);
 
       fs.writeFileSync(indexPath, deployIndex);
@@ -131,9 +142,11 @@ class ConnectorGenerator {
       ((this.connector.provider as any).request || '').toString(),
       ((this.connector.provider as any).requestSync || '').toString(),
     ];
+    const REQUEST_METHODS = requestMethods.map(m => this.functionBody(m, false)).join('\n\n');
+
     const apiFile = `${this.providerPath}api/${this.providerType}.api.ts`;
     this.copyTemplateFile('api/api.ts', apiFile, false, {
-      REQUEST_METHODS: requestMethods.join('\n\n'),
+      REQUEST_METHODS,
     });
 
     const apiSpecFile = `${this.providerPath}api/${this.providerType}.api.online-spec.ts`;
@@ -349,13 +362,16 @@ class ConnectorGenerator {
     fs.writeFileSync(envPath, env);
   }
 
-  pretifyGeneratedFiles() {
-    child_process.execSync(`npm i`, {cwd: '../functions-v4'});
+  prettifyGeneratedFiles() {
+    // console.log('Installing dependencies...');
+    // child_process.execSync('pwd', {cwd: '../functions-v4', stdio: 'inherit'});
+    // child_process.execSync('npm i', {cwd: '../functions-v4', stdio: 'inherit'});
+    console.log('Prettifying generated files...');
     child_process.execSync(`prettier --write ${this.providerPath}`);
   }
 }
 
-async function main(connectorType = 'adroll', connectorName = 'AdRoll', providerName = 'AdRoll') {
+async function main(connectorType = 'shopify', connectorName = 'Shopify', providerName = 'Shopify') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);
@@ -377,7 +393,7 @@ async function main(connectorType = 'adroll', connectorName = 'AdRoll', provider
 
   generator.addSecretsToEnvironment();
 
-  generator.pretifyGeneratedFiles();
+  generator.prettifyGeneratedFiles();
 }
 
 main()

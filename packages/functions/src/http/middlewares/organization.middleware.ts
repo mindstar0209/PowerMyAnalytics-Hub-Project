@@ -4,7 +4,6 @@ import {UserRole} from '../../../../shared/types/user';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {
-  AuthorizationError,
   EntityNotFoundError,
   ForbiddenError,
   MissingParamError,
@@ -12,6 +11,7 @@ import {
   SubscriptionExpiredError,
 } from '../../utils/errors/errors';
 import {organizationsService} from '../../services';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 /**
  * Organization middleware when passing organization ID
@@ -68,7 +68,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
 
 // @ts-ignore
 export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, res, next) =>
-  organizationMiddleware(req, res, next, false);
+  (organizationMiddleware as any)(req, res, next, false);
 
 /**
  * Organization middleware when passing organization ID

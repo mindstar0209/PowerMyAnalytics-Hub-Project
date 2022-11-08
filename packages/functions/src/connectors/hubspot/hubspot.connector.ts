@@ -270,6 +270,32 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return dealOwners;
   }
 
+  getPropertyRequiredFields(p: any) {
+    return {
+      name: p.name,
+      label: p.label,
+      description: p.description,
+      type: p.type
+    };
+  }
+
+  async customObjects(token: Token) {
+    const req = await this.provider.request('crm/v3/schemas', token, 'custom');
+    const res = (req.data as any).results;
+
+    const customObjects: Dictionary = {};
+    res.map((t: any) => {
+      const tableId = t.name;
+      customObjects[tableId] = {};
+
+      customObjects[tableId].name = t.labels.plural;
+      customObjects[tableId].searchableProperties = t.searchableProperties;
+      customObjects[tableId].properties = t.properties.map((p: any) => (this.getPropertyRequiredFields(p)));
+    });
+
+    return customObjects;
+  }
+
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
     const contactPersona = await this.contactPersona(account.token);
     const dealOwners = await this.dealOwners(account.token);
@@ -281,20 +307,18 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
     await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
-      customproperties[type] = properties.custom.map((p: any) => ({
-        name: p.name,
-        label: p.label,
-        description: p.description,
-        type: p.type
-      }));
+      customproperties[type] = properties.custom.map((p: any) => (this.getPropertyRequiredFields(p)));
     }));
+
+    const customObjects = await this.customObjects(account.token);
 
     await accountsService.update(this.provider.id(account), {
       contactPersona,
       dealOwners,
       dealStages,
       ticketStages,
-      customproperties
+      customproperties,
+      customObjects
     });
 
     return super.accountConfig(account);

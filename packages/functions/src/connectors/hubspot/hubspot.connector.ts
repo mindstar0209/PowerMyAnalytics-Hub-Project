@@ -235,7 +235,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
               description: property.description,
               requestColumn: colName,
               dataType: semantics.dataType,
-              semantics: semantics.semantics as any
+              semantics: semantics.semantics as any,
+              live: true
             });
           });
         });

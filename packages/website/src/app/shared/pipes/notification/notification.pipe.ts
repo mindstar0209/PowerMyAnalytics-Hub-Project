@@ -25,6 +25,9 @@ export class NotificationPipe extends DocumentPipe<NotificationDocument, Notific
       ],
       [NotificationType.AccountTokenExpired]: [
         {value: NotificationAction.View, primary: true},
+      ],
+      [NotificationType.SqlConnectionInvalid]: [
+        {value: NotificationAction.View, primary: true},
       ]
     }[doc.type];
 

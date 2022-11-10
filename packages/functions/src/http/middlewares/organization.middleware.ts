@@ -49,8 +49,8 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   } else if(req.uid) {
     const organizationUsers = req.organizationSnapshot.get('users') as Dictionary<UserRole>;
     if (!(req.uid in organizationUsers)) {
-      const isAdmin = req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false;
-      if (!isAdmin) {
+      const userIsAdmin = req.userSnapshot.get('isAdmin') || false;
+      if (!userIsAdmin) {
         throw new ForbiddenError('You are not part of this organization, please check your access token or organization ID');
       }
     }

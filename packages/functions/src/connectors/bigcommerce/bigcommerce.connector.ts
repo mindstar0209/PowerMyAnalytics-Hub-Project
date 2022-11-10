@@ -96,6 +96,7 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
             'email', 'first_name', 'last_name', 'company', 'phone', 'date_modified', 'date_created'
           ]);
 
+          customerData.date = datum.date_created;
           customerData.customer_id = datum.id;
           customerData.customer_full_name = datum.first_name + ' ' + datum.last_name;
 

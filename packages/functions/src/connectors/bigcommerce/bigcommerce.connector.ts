@@ -117,15 +117,11 @@ export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigC
             'cart_id', 'status', 'subtotal_tax', 'shipping_cost_tax', 'payment_status', 'store_credit_amount', 'currency_code',
             'is_email_opt_in', 'customer_id', 'customer_message', 'discount_amount', 'ip_address', 'items_shipped',
             'order_is_digital', 'payment_method', 'refunded_amount', 'shipping_cost_ex_tax', 'shipping_cost_inc_tax',
-            'staff_notes', 'subtotal_ex_tax', 'subtotal_inc_tax', 'total_ex_tax', 'total_inc_tax'
+            'staff_notes', 'subtotal_ex_tax', 'subtotal_inc_tax', 'total_ex_tax', 'total_inc_tax',
+            'date_created', 'date_modified', 'date_shipped'
           ]);
 
-          // formatting the date fields from a RFC format
-          orderData.date_created = new Date(datum.date_created).toISOString();
-          orderData.date_modified = new Date(datum.date_modified).toISOString();
-          orderData.date_shipped = datum.date_shipped ? new Date(datum.date_shipped).toISOString() : null;
-
-          orderData.date = orderData.date_created;
+          orderData.date = datum.date_created;
           orderData.order_id = datum.id;
 
           if (datum.billing_address) {

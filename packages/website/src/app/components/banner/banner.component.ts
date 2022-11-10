@@ -6,7 +6,12 @@ import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ActivatedRoute, Router} from '@angular/router';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {AccountTokenExpiredNotificationModel, NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
+import {
+  AccountTokenExpiredNotificationModel,
+  NotificationAction,
+  NotificationModel,
+  NotificationType
+} from '@pma/shared/types/notification';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
@@ -48,12 +53,12 @@ export class BannerComponent extends BaseComponent implements OnInit {
   ngOnInit() {
     // Get banner notifications
     // NOTE: Providers state is neeed to add provider title to some notifications
-    this.banner$ = combineLatest([this.notificationsState$, this.providersState$]).pipe(
-      filter(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) =>
-        Boolean(notificationState && notificationState.isInitializedBanner && providersState && providersState.isInitialized)),
-      distinctUntilChanged((a: [NotificationsStateModel, ProvidersStateModel], b: [NotificationsStateModel, ProvidersStateModel]) =>
+    this.banner$ = combineLatest([this.notificationsState$, this.providersState$, this.organization$]).pipe(
+      filter(([notificationState, providersState, organization]: [NotificationsStateModel, ProvidersStateModel, OrganizationModel]) =>
+        Boolean(notificationState && notificationState.isInitializedBanner && providersState && providersState.isInitialized && organization)),
+      distinctUntilChanged((a: [NotificationsStateModel, ProvidersStateModel, OrganizationModel], b: [NotificationsStateModel, ProvidersStateModel, OrganizationModel]) =>
         this.isBannerNotificationsChanged(a[0], b[0])),
-      tap(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => {
+      tap(([notificationState, providersState, organization]: [NotificationsStateModel, ProvidersStateModel, OrganizationModel]) => {
         this.rawNotifications = notificationState.collectionBanner;
         // console.log('Banner notifications raw:', this.rawNotifications);
 
@@ -71,13 +76,18 @@ export class BannerComponent extends BaseComponent implements OnInit {
           // Include only most recent instance of each AccountTokenExpired notification
           if (notification.type === NotificationType.AccountTokenExpired && !accountsExpired.has(notification.accountId)) {
             accountsExpired.add(notification.accountId);
+          } else if (notification.type === NotificationType.SqlConnectionInvalid) {
+            // skip if connection is valid
+            if (organization.sqlDatabase?.status?.isValid) {
+              return;
+            }
           } else {
             return;
           }
 
           // Add action to dismiss notification
           const notificationAmended = Object.assign({}, notification);
-          notificationAmended.actions = Array.from(notification.actions);
+          notificationAmended.actions = Array.from(notification.actions ?? []);
           notificationAmended.actions.push({value: NotificationAction.ViewAndDismiss, primary: false});
 
           // Add missing provider title to AccountTokenExpired notification
@@ -85,7 +95,7 @@ export class BannerComponent extends BaseComponent implements OnInit {
             const providerType = notification.provider as string;
             const provider = providersState.collection.find(p => p.type === providerType);
 
-            notificationAmended.provider = {
+            (notificationAmended as AccountTokenExpiredNotificationModel).provider = {
               type: notification.provider,
               title: provider ? provider.title : notification.provider
             };
@@ -142,7 +152,7 @@ export class BannerComponent extends BaseComponent implements OnInit {
 
     const title = this.transloco.translate(this.translationPathRoot + notification.type + '.title');
     const content = this.transloco.translate(this.translationPathRoot + notification.type + '.contents', flatten(notification));
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, { data: { title, content, actions } });
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content, actions}});
   }
 
   async dispatch(notification: NotificationModel, action: NotificationAction) {

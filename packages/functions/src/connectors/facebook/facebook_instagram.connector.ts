@@ -212,7 +212,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const exclusive = this.dateRangeExclusive.has(config.type);
     const afterDate = config.type === 'media' || config.type === 'media_insights' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
-    const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, after, afterDate);
+    const insights = await this.provider.request(businessAccountId + '/' + endPoint, account.token, fields, otherParams, exclusive, after, afterDate); // must use account token (not page token) #3147
 
     switch (config.type) {
       case 'media':
@@ -238,7 +238,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           case 'media_insights':
             // Get Video media type metric video_views #538
             await Promise.all(insightsData.filter(d => d.media_type === 'VIDEO' && d.media_product_type !== 'REELS').map(async d => {
-              const videoInsights = await this.provider.request(d.media_id + '/insights', token, [], {metric: 'video_views'});
+              const videoInsights = await this.provider.request(d.media_id + '/insights', account.token, [], {metric: 'video_views'});
               d.video_views_lifetime = this.buildLifetimeInsights(videoInsights.data).video_views_lifetime;
             }));
 

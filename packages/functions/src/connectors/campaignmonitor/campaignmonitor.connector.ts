@@ -222,6 +222,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         // https://www.campaignmonitor.com/api/campaigns/#campaign-summary
         res = await this.provider.request(`campaigns/${config.campaign_id}/summary.json`, account.token, 'campaigns');
         res.date = today;
+        res.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
 
         // obtain campaign sent date (do not store during config, firebase document limit #2584)
         const campaignRaws = await sql.query(`SELECT * FROM campaignmonitor_campaigns_dimensions WHERE client_id="${config.client_id}" AND campaign_id="${config.campaign_id}"`);

@@ -36,7 +36,7 @@
     ],
     "label": "Campaigns Sent",
     "description": "The number of email campaigns sent to recipients.",
-    "formula": "COUNT(campaign_id)",
+    "formula": "COUNT_DISTINCT(campaign_id_helper)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

@@ -97,6 +97,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly configSecondaryKey?: string; // What is the secondary field in the config? Will replace configMainKey if not defined
   readonly mainKey: string = 'account_id';
   readonly queriesGroupKeys?: string[]; // used to group different queries
+  readonly queriesGroupUniqueKeys: string[] = []; // used to filter items in the same group
   readonly dateColumn: string = 'date';
 
   readonly isCurrencySupported: boolean = false; // Which connectors can edit the currency symbol during config

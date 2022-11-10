@@ -72,7 +72,8 @@
                 <mat-icon fontSet="material-icons-outlined" class="filter-icon">expand_more</mat-icon>
               </button>
               <mat-menu #menuFilter="matMenu">
-                <button mat-menu-item *ngFor="let filter of filters" (click)="filterTransactions(filter.value)">{{filter.name}}</button>
+                <button mat-menu-item *ngFor="let filter of filters"
+                        (click)="filterTransactions(filter.value)">{{filter.name}}</button>
               </mat-menu>
             </div>
 
@@ -108,11 +109,19 @@
               <ng-container matColumnDef="actions">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionActions') }}</th>
                 <td *matCellDef="let transaction" mat-cell>
-                  <mat-icon fontSet="material-icons-outlined" class="color-green transactinon-action"
-                            *ngIf="transaction.type != 'refund'"
+                  <mat-icon fontSet="material-icons-outlined" color="accent" class="transaction-action"
+                            *ngIf="canViewTransaction(transaction)"
                             [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
-                            [routerLink]="">visibility
+                            [routerLink]="">
+                    visibility
                   </mat-icon>
+
+                  <mat-icon fontSet="material-icons-outlined" color="warn" class="payment-error"
+                            *ngIf="transaction.type === 'payment' && transaction.status === 'failure'"
+                            [matTooltip]="t('paymentFailureMessage')">
+                    error
+                  </mat-icon>
+
                 </td>
               </ng-container>
 

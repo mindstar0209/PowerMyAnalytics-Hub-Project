@@ -33,7 +33,7 @@
     "@ngxs/store": "^3.7.1",
     "@pma/shared": "workspace:*",
     "@pma/sheets": "workspace:*",
-    "ag-grid-angular": "^27.0.0",
+    "ag-grid-angular": "27.0.0",
     "ag-grid-community": "27.0.0",
     "ag-grid-enterprise": "27.0.0",
     "core-js": "^3.8.1",

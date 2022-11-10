@@ -141,7 +141,6 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       filter((params: any) => params.transactionId && params.transactionType),
       tap((params) => {
-        this.setFilter(params.transactionType);
         this.getTransaction(params.transactionId, params.transactionType);
       }),
       takeUntil((this.ngUnsubscribe))
@@ -158,5 +157,17 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
       tap(() => this.router.navigate([])),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  canViewTransaction(transaction: ZohoCustomerTransaction) {
+    if (transaction.type === 'refund') {
+      return false;
+    }
+
+    if (transaction.type === 'payment' && transaction.status === 'failure') {
+      return false;
+    }
+
+    return true;
   }
 }

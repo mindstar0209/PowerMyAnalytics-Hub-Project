@@ -12,7 +12,7 @@
     "@types/lodash": "^4.14.178",
     "expect": "^27.3.1",
     "firebase": "^8.2.1",
-    "firebase-admin": "^10.0.0",
+    "firebase-admin": "10.0.1",
     "lodash": "^4.17.21",
     "moment-timezone": "^0.5.34",
     "tslib": "^2.0.0",

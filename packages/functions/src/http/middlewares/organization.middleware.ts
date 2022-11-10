@@ -3,8 +3,9 @@ import {Role, RoleAction} from '../../utils/permission/role';
 import {UserRole} from '../../../../shared/types/user';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
-import {AuthorizationError, EntityNotFoundError, MissingParamError, ServerError, SubscriptionExpiredError} from '../../utils/errors/errors';
+import {EntityNotFoundError, ForbiddenError, MissingParamError, ServerError, SubscriptionExpiredError} from '../../utils/errors/errors';
 import {organizationsService} from '../../services';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 /**
  * Organization middleware when passing organization ID
@@ -43,7 +44,12 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   if (req.tokenSnapshot) {
     const organizationRef: FirebaseFirestore.DocumentReference = req.tokenSnapshot.get('organization');
     if (organizationRef.id !== organizationId) {
-      throw new AuthorizationError('API access token does not belong to the organization');
+      throw new ForbiddenError('API access token does not belong to the organization');
+    }
+  } else if(req.uid) {
+    const organizationUsers = req.organizationSnapshot.get('users') as Dictionary<UserRole>;
+    if (!(req.uid in organizationUsers)) {
+      throw new ForbiddenError('You are not part of this organization, please check your access token or organization ID');
     }
   }
 

@@ -141,7 +141,7 @@ export class OnWriteAccount extends OnWriteDocument {
             timezone: after.timezone || null
           },
           usage: {},
-          createdAt: admin.firestore.Timestamp.fromDate(new Date())
+          createdAt: admin.firestore.Timestamp.now() as any
         };
 
         console.log(connection);

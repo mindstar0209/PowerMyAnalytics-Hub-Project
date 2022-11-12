@@ -42,7 +42,7 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
   private navigateToOrganization() {
     const isZohoRedirect = this.isZohoFormRedirect();
 
-    this.store.select<OrganizationsStateModel>(state => state.organizations.selectedId).pipe(
+    this.store.select<string>(state => state.organizations.selectedId).pipe(
       filter(Boolean),
       first(),
       tap(async (selectedId: string) => {

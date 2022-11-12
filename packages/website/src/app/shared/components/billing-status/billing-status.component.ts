@@ -7,7 +7,7 @@ import {BillingService} from '@core/services/billing/billing.service';
   templateUrl: './billing-status.component.html',
   styleUrls: ['./billing-status.component.scss']
 })
-export class BillingStatusComponent implements OnInit {
+export class BillingStatusComponent {
   @Input() organizationId: string;
   @Input() isBillingRoute: boolean;
   @Input() billing: OrganizationModelBilling;
@@ -15,6 +15,4 @@ export class BillingStatusComponent implements OnInit {
   constructor(public billingService: BillingService) {
   }
 
-  ngOnInit(): void {
-  }
 }

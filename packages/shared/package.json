@@ -9,20 +9,20 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@types/lodash": "^4.14.178",
-    "expect": "^27.3.1",
-    "firebase": "^8.2.1",
-    "firebase-admin": "10.0.1",
+    "@types/lodash": "^4.14.188",
+    "expect": "^29.3.1",
     "lodash": "^4.17.21",
-    "moment-timezone": "^0.5.34",
-    "tslib": "^2.0.0",
-    "uuid": "^8.3.2"
+    "moment-timezone": "^0.5.38",
+    "tslib": "^2.4.1",
+    "uuid": "^9.0.0"
   },
   "devDependencies": {
-    "@types/mocha": "^9.0.0",
-    "@types/uuid": "^8.3.2",
-    "mocha": "^8.2.1",
-    "ts-mocha": "^8.0.0",
-    "typescript": "^4.1.3"
+    "@types/mocha": "^10.0.0",
+    "@types/uuid": "^8.3.4",
+    "firebase": "^9.14.0",
+    "firebase-admin": "^11.2.1",
+    "mocha": "^10.1.0",
+    "ts-mocha": "^10.0.0",
+    "typescript": "^4.8.4"
   }
 }

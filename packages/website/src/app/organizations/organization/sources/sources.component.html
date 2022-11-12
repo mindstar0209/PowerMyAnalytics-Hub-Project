@@ -36,7 +36,7 @@
                 [matTooltip]="t('filterClear')" [matTooltipClass]="'explanation-tooltip'">
           <mat-icon fontSet="material-icons-outlined">close</mat-icon>
         </button>
-        
+
           <!-- Filter on connected status -->
           <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
             <mat-label>{{ t('filterStatus') }}</mat-label>
@@ -175,7 +175,7 @@
                   <span *ngIf="!account.data.timezone" class="timezone">{{ t('timezoneNotSet') }}</span>
                 </div>
               </ng-container>
-              
+
               <!-- Timezone editing -->
               <div *ngIf="timezoneEditAccountId == account.id" class="flex-row-start-nowrap flex-row-align-center">
                 <mat-form-field appearance="outline" class="filter-input filter-input-xxs">
@@ -231,7 +231,7 @@
               </button>
 
               <!-- Show scopes -->
-              <button mat-icon-button 
+              <button mat-icon-button
                       *ngIf="scopesAccountId == ''" (click)="getAccountScopes(account);"
                       [matTooltip]="t('actions.scopes')" [matTooltipClass]="'explanation-tooltip'">
                 <mat-icon fontSet="material-icons-outlined">fingerprint</mat-icon>

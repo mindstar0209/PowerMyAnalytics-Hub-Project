@@ -1,5 +1,5 @@
 import {Pipe, PipeTransform} from '@angular/core';
-import firebase from 'firebase/app';
+import {Timestamp} from '@angular/fire/firestore'
 
 @Pipe({
   name: 'document'
@@ -10,7 +10,7 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
       return doc;
     }
 
-    if (doc instanceof firebase.firestore.Timestamp) {
+    if (doc instanceof Timestamp) {
       return doc.toDate();
     }
 

@@ -7,19 +7,19 @@
   "dependencies": {
     "@pma/functions": "workspace:*",
     "@pma/shared": "workspace:*",
-    "firebase": "^9.4.1",
-    "firebase-admin": "^10.0.0",
-    "firebase-functions": "^3.16.0",
+    "firebase": "^9.8.3",
+    "firebase-admin": "^10.3.0",
+    "firebase-functions": "^3.21.2",
     "lodash": "^4.17.21",
-    "node-fetch": "^2.6.1",
+    "node-fetch": "^2.6.7",
     "uuid": "^8.3.2"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^2.0.1",
-    "@types/jest": "^27.0.2",
-    "@types/lodash": "^4.14.175",
-    "@types/node-fetch": "^2.5.11",
-    "@types/uuid": "^8.3.1",
-    "jest": "^27.3.1"
+    "@firebase/rules-unit-testing": "^2.0.2",
+    "@types/jest": "^28.1.1",
+    "@types/lodash": "^4.14.182",
+    "@types/node-fetch": "^2.6.2",
+    "@types/uuid": "^8.3.4",
+    "jest": "^28.1.1"
   }
 }

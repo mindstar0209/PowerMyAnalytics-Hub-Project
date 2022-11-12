@@ -4,6 +4,7 @@ import {Observable} from 'rxjs';
 
 import {PMAService} from '../../services/pma.service.interface';
 import {ReportsService} from '../../services/reports.service.interface';
+import {ProgressComponent} from '../../components/progress/progress.component';
 import {APIDataModel} from '../api-data/api-data.state';
 import {ReportModel} from '../report/report.state';
 import {Report} from '../../types/report.types';
@@ -12,7 +13,7 @@ import {SetReportSkipped} from '../report/report.actions';
 
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSpinner} from '@angular/material/progress-spinner';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
 // Minimal report data gathered for each connector report in a template
 
@@ -643,7 +644,7 @@ export class TemplateState {
       isCreating: true
     });
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
     try {
       // Build either single-connector or multi-connector template, using reports and dashboards from external spreadsheet
       this.snackbar.open('Preparing dashboard', null, {
@@ -974,7 +975,7 @@ export class TemplateState {
       isCreating: true
     });
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
     try {
       // Add connectors to a V2 multi-connector template
       this.snackbar.open('Adding template reports', null, {

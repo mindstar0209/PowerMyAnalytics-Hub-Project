@@ -1,34 +1,34 @@
 import {Injectable} from '@angular/core';
-import {AngularFireAnalytics} from '@angular/fire/analytics';
-import {AngularFireAuth} from '@angular/fire/auth';
-import {AngularFirestore} from '@angular/fire/firestore';
+import {AngularFireAnalytics} from '@angular/fire/compat/analytics';
+import {AngularFirestore} from '@angular/fire/compat/firestore';
 import {UserPipe} from '@shared/pipes/auth/user.pipe';
 import {Observable, of} from 'rxjs';
 import {filter, map, switchMap, tap} from 'rxjs/operators';
 import {UserDocument, UserModel} from '@pma/shared/types/user';
-import firebase from 'firebase/app';
+import {GoogleAuthProvider} from 'firebase/auth';
+import {Auth, authState, signInWithPopup, signInWithRedirect, User} from '@angular/fire/auth';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  constructor(private afAuth: AngularFireAuth,
+  constructor(private auth: Auth,
               private userPipe: UserPipe,
               private afs: AngularFirestore,
               private analytics: AngularFireAnalytics) {
   }
 
-  get uid(): string | undefined {
-    return firebase.auth().currentUser?.uid;
-  }
+  // get uid(): string | undefined {
+  //   return this.afAuth.currentUser;//getAuth().currentUser?.uid;
+  // }
 
   /**
    * Get the current logged in authenticated user
    */
   get user$(): Observable<UserModel | null> {
-    return this.afAuth.authState.pipe(
-      switchMap((firebaseUser: firebase.User | null) => {
+    return authState(this.auth).pipe(
+      switchMap((firebaseUser: User | null) => {
         return !firebaseUser
           ? of(null)
           : this.getDoc$(firebaseUser).pipe(
@@ -41,7 +41,7 @@ export class AuthService {
   }
 
   isAuthenticated(): Observable<boolean> {
-    return this.afAuth.authState.pipe(
+    return authState(this.auth).pipe(
       map(firebaseUser => Boolean(firebaseUser))
     );
   }
@@ -50,33 +50,34 @@ export class AuthService {
    * Signs in the user via Google Provider
    */
   signInWithGoogle(isPopup: boolean): Promise<any> {
-    const googleAuth = new firebase.auth.GoogleAuthProvider();
+    console.log('signInWithGoogle');
+    const googleAuth = new GoogleAuthProvider();
 
     if (isPopup) {
-      return this.afAuth.signInWithPopup(googleAuth);
+      return signInWithPopup(this.auth, googleAuth);
     }
 
-    return this.afAuth.signInWithRedirect(googleAuth);
+    return signInWithRedirect(this.auth, googleAuth);
   }
 
   /**
    * Logs the user out
    */
   signOut(): Promise<void> {
-    return this.afAuth.signOut();
+    return this.auth.signOut();
   }
 
   /**
    * Get the document of the current active user
    */
-  private getDoc$(firebaseUser: firebase.User): Observable<UserDocument | undefined> {
+  private getDoc$(firebaseUser: User): Observable<UserDocument | undefined> {
     return this.afs.doc<UserDocument>(`users/${firebaseUser.uid}`).valueChanges();
   }
 
   /**
    * Map `UserDocument` and `User` to `UserModel`
    */
-  private mapToModel(doc: UserDocument, firebaseUser: firebase.User): UserModel {
+  private mapToModel(doc: UserDocument, firebaseUser: User): UserModel {
     return this.userPipe.transform({firebaseUser, doc});
   }
 

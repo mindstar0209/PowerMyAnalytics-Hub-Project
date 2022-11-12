@@ -1,7 +1,7 @@
-import {Component, OnInit, ViewChild, ElementRef, AfterViewInit} from '@angular/core';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap, first} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
@@ -14,22 +14,16 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
-import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {UserModel} from '@pma/shared/types/user';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
-import {Report, ReportGroupModel, ReportDefinitionModel, ReportPreview} from '@pma/shared/types/reports';
+import {Report, ReportDefinitionModel, ReportGroupModel, ReportPreview} from '@pma/shared/types/reports';
 import {ReportsStateModel} from '@core/store/reports/reports.state';
-import {AssignReportGroup,  AssignReportGroupMultiple,  CreateReportGroup, DeleteReportGroup, RenameReportGroup} from '@core/store/reports/reports.actions';
-import {AddReport, UpdateReport, RemoveReport, UpdateReportDateRange, LogReportExecution} from '@core/store/reports/reports.actions';
-import {ConnectorsComponent, AccountComponent, ConfigComponent, DatesComponent, FieldsComponent, FiltersComponent, OptionsComponent, PMAServiceHub} from '@sheets';
-import {ReportsService, PMAService} from '@sheets';
-import {APIDataModel, ReportModel, SubTitlesModel} from '@sheets';
-import {GetConnectorsAction, GetOrganizationsAction, GetFilters} from '@sheets';
-import {ClearReportAction, ClearSubTitlesAction, ClearDataAction} from '@sheets';
-import {SetActiveTab, SetConnectorAction, SetOrganizationAction, SetAccountAction, SetDateRangeAction, SetConfigAction, SetFieldsAction, SetFiltersAction, SetOptionsAction} from '@sheets';
+import {AddReport, AssignReportGroup, AssignReportGroupMultiple, CreateReportGroup, DeleteReportGroup, LogReportExecution, RemoveReport, RenameReportGroup, UpdateReport, UpdateReportDateRange} from '@core/store/reports/reports.actions';
+import {AccountComponent, APIDataModel, ClearDataAction, ClearReportAction, ClearSubTitlesAction, ConfigComponent, ConnectorsComponent, DatesComponent, FieldsComponent, FiltersComponent, GetConnectorsAction, GetFilters, GetOrganizationsAction, OptionsComponent, PMAService, ReportModel, ReportsService, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SubTitlesModel} from '@sheets';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {ExportsStateModel} from '@core/store/exports/exports.state';
 import {ExportModel} from '@pma/shared/types/exports';
 import {UpdateExportReportsDeleted} from '@core/store/exports/exports.actions';
@@ -37,6 +31,7 @@ import {omit} from 'lodash';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 import {TemplateDataExplorer, TemplateDataExplorerReport} from '@pma/shared/types/template/template.interface';
 import 'ag-grid-enterprise';
+import {GridOptions} from 'ag-grid-enterprise';
 
 type PageState = 'reportList' | 'reportGroups' | 'reportSummary' | 'reportEdit';
 type RequestState = 'requestNone' | 'requestStarted' | 'requestError' | 'requestData';
@@ -83,7 +78,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   @ViewChild('inputGroupName', {static: false}) input: ElementRef;
 
-  loaderDialog: MatDialogRef<MatProgressSpinner>;
+  loaderDialog: MatDialogRef<ProgressComponent>;
   translationPathRoot = 'organizations.organization.integrations.hub.';
 
   // Page state
@@ -214,7 +209,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   agGridRowData = [];
   agGridAllowRowSelection = false;
 
-  agGridOptions = {
+  agGridOptions: GridOptions = {
     // General properties
     pagination: true,
     rowSelection: 'single',
@@ -229,7 +224,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     // Sidebar
     sideBar: {
-      toolPanels:  ['filters', 'columns'],
+      toolPanels: ['filters', 'columns'],
       hiddenByDefault: false,
       // defaultToolPanel: 'filters', // Panels are closed initially when no value is provided
       // position: 'right'
@@ -736,7 +731,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         case 'id':
           return data.id;
         case 'group':
-            return data.groupName;
+          return data.groupName;
         case 'name':
           return data.name;
         case 'connector':
@@ -771,7 +766,9 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       }
 
       // Set selected group name for editing after delay
-      setTimeout(() => { this.changeGroup(); }, 100);
+      setTimeout(() => {
+        this.changeGroup();
+      }, 100);
     } else if (this.pageState === 'reportList') {
       // End management, so select group 'ALL'
       this.filterGroupId = '';
@@ -826,7 +823,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   createGroup() {
     if (!this.isValidGroupName()) {
       const message = this.transloco.translate(this.translationPathRoot + 'groupNameUnique');
-      this.snackBar.open(message, null, { duration: 3000 });
+      this.snackBar.open(message, null, {duration: 3000});
       return;
     }
 
@@ -835,7 +832,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.input.nativeElement.value = '';
 
       const message = this.transloco.translate(this.translationPathRoot + 'groupCreated');
-      this.snackBar.open(message, null, { duration: 3000 });
+      this.snackBar.open(message, null, {duration: 3000});
     }
   }
 
@@ -844,7 +841,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     if (!this.isValidGroupName()) {
       message = this.transloco.translate(this.translationPathRoot + 'groupNameUnique');
-      this.snackBar.open(message, null, { duration: 3000 });
+      this.snackBar.open(message, null, {duration: 3000});
       return;
     }
 
@@ -852,7 +849,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.input.nativeElement.value = '';
 
     message = this.transloco.translate(this.translationPathRoot + 'groupRenamed');
-    this.snackBar.open(message, null, { duration: 3000 });
+    this.snackBar.open(message, null, {duration: 3000});
   }
 
   groupDelete() {
@@ -863,13 +860,13 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     const reportsToMove = this.reports.filter(r => r.groupId === this.filterGroupId);
 
     // Confirm delete, possibly warning about exports which are using the group
-    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupConfirm', { name: group.groupName });
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupConfirm', {name: group.groupName});
 
     let message = '';
     const exportsUsingReport = this.exports.filter(e => e.reportOrGroup === 'group' && e.report === this.filterGroupId);
     if (exportsUsingReport.length > 0) {
       const translation = this.isDeleteExportsForReport ? 'reportDeleteGroupConfirmExportsDelete' : 'reportDeleteGroupConfirmExports';
-      message = this.transloco.translate(this.translationPathRoot + translation, { exportsCount: exportsUsingReport.length });
+      message = this.transloco.translate(this.translationPathRoot + translation, {exportsCount: exportsUsingReport.length});
     }
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
@@ -902,7 +899,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
           message = this.transloco.translate(this.translationPathRoot + 'reportDeleteGroupDoneWithMove', {count: reportsToMove.length});
         }
 
-        this.snackBar.open(message, null, { duration: 3000 });
+        this.snackBar.open(message, null, {duration: 3000});
 
         // Reset group editing
         this.filterGroupId = this.groupMainId;
@@ -971,7 +968,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.isReportLoadingEdit = true;
     this.reportEditState = 'edit';
     this.reportEditId = report.id;
-    this.loaderDialog = this.dialog.open(MatSpinner, {disableClose: true});
+    this.loaderDialog = this.dialog.open(ProgressComponent, {disableClose: true});
 
     this.store.dispatch(new SetConnectorAction(connector)).pipe(
       switchMap(() => this.store.dispatch(new SetOrganizationAction(report.organizationId))),
@@ -1026,14 +1023,14 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   reportDelete(report: ReportDefinitionModel) {
-    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteConfirm', { name: report.name });
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDeleteConfirm', {name: report.name});
 
     // Check for exports which are using the report
     let message = '';
     const exportsUsingReport = this.exports.filter(e => e.reportOrGroup === 'report' && e.report === report.id);
     if (exportsUsingReport.length > 0) {
       const translation = this.isDeleteExportsForReport ? 'reportDeleteConfirmExportsDelete' : 'reportDeleteConfirmExports';
-      message = this.transloco.translate(this.translationPathRoot + translation, { exportsCount: exportsUsingReport.length });
+      message = this.transloco.translate(this.translationPathRoot + translation, {exportsCount: exportsUsingReport.length});
     }
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
@@ -1051,7 +1048,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       tap(() => {
         dialogRef.close();
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDeleteDone');
-        this.snackBar.open(messageNotify, null, { duration: 3000 });
+        this.snackBar.open(messageNotify, null, {duration: 3000});
       }),
       catchError(this.handleError.bind(this)),
       tap(() => dialogRef.close()),
@@ -1061,7 +1058,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   reportCanSave(): boolean {
     if (this.isReportLoadingEdit ||
-        !this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy) {
+      !this.report || !this.report.connector || !this.report.config || !this.report.fields || !this.report.options || !this.report.options.orderBy) {
       return false;
     }
     return true;
@@ -1146,7 +1143,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       message = this.transloco.translate(this.translationPathRoot + 'reportUpdated');
     }
 
-    this.snackBar.open(message, null, { duration: 3000 });
+    this.snackBar.open(message, null, {duration: 3000});
     this.reportListBack();
   }
 
@@ -1154,7 +1151,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     const reportCopy = omit(Object.assign({}, report), ['organizationId', 'groupName', 'ownerEmail', 'ownerDisplayName', 'ownerPhotoURL']);
     reportCopy.name = 'Copy of ' + reportCopy.name;
 
-    const title = this.transloco.translate(this.translationPathRoot + 'reportDuplicateConfirm', { name: report.name });
+    const title = this.transloco.translate(this.translationPathRoot + 'reportDuplicateConfirm', {name: report.name});
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
     dialogRef.componentInstance.action.pipe(
       filter(Boolean),
@@ -1163,7 +1160,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       tap(() => {
         dialogRef.close();
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'reportDuplicateDone');
-        this.snackBar.open(messageNotify, null, { duration: 3000 });
+        this.snackBar.open(messageNotify, null, {duration: 3000});
       }),
       catchError(this.handleError.bind(this)),
       tap(() => dialogRef.close()),
@@ -1184,7 +1181,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     if (this.templateGroups.length === 0) {
       const message = this.transloco.translate(this.translationPathRoot + 'templateGroupNoneAvailable');
-      this.snackBar.open(message, null, { duration: 3000 });
+      this.snackBar.open(message, null, {duration: 3000});
     } else {
       this.templateReportId = report.id;
       this.templatesForConnector = this.templates.filter(t => t.connector === report.connector);
@@ -1209,9 +1206,12 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     const group = this.groups.find(g => g.id === this.templateGroupIdSelected);
 
     const report: ReportDefinitionModel = this.reports.find(r => r.id === this.templateReportId);
-    const reportCopy: ReportDefinitionModel = omit(Object.assign({}, report), ['organizationId', 'groupName', 'ownerEmail', 'ownerDisplayName', 'ownerPhotoURL']);
+    const reportCopy: ReportDefinitionModel = omit(Object.assign({}, report), ['organizationId', 'groupName', 'ownerEmail', 'ownerDisplayName', 'ownerPhotoURL']) as any;
 
-    const title = this.transloco.translate(this.translationPathRoot + 'templateGroupConfirm', { group: group.groupName, name: report.name });
+    const title = this.transloco.translate(this.translationPathRoot + 'templateGroupConfirm', {
+      group: group.groupName,
+      name: report.name
+    });
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
     dialogRef.componentInstance.action.pipe(
       filter(Boolean),
@@ -1243,7 +1243,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       tap(() => {
         dialogRef.close();
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'templateGroupDone');
-        this.snackBar.open(messageNotify, null, { duration: 3000 });
+        this.snackBar.open(messageNotify, null, {duration: 3000});
       }),
       catchError(this.handleError.bind(this)),
       tap(() => dialogRef.close()),
@@ -1401,8 +1401,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.reportSummary.fieldOrderBy = friendly.fieldOrderBy;
       this.reportSummary.filtersPreview = friendly.filters;
       // console.log('Report summary:', this.reportSummary);
-    }
-    catch (e) {
+    } catch (e) {
       console.log('Report summary error:', e);
     }
 

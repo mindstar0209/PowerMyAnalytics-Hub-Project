@@ -6,7 +6,7 @@ import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
   styleUrls: ['./footer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FooterComponent implements OnInit {
+export class FooterComponent {
   @Input() isLoginRoute: boolean;
 
   links: Array<{ text: string, href: string }> = [
@@ -15,9 +15,6 @@ export class FooterComponent implements OnInit {
   ];
 
   constructor() {
-  }
-
-  ngOnInit() {
   }
 
 }

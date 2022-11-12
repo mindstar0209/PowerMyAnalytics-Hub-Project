@@ -88,7 +88,7 @@ import {ExportsState} from '@store/exports/exports.state';
 
     DataExplorerModule,
 
-    AgGridModule.withComponents([])
+    AgGridModule
   ]
 })
 export class HubSheetsModule {

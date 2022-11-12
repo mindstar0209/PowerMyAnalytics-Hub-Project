@@ -4,12 +4,14 @@ on:
   push:
     branches: [master]
     paths:
+      - '.github/actions/dependencies/action.yml'
       - '.github/workflows/sheets.yml'
       - 'packages/shared/**'
       - 'packages/sheets/**'
   pull_request:
     branches: [master]
     paths:
+      - '.github/actions/dependencies/action.yml'
       - '.github/workflows/sheets.yml'
       - 'packages/shared/**'
       - 'packages/sheets/**'
@@ -27,11 +29,12 @@ jobs:
     needs: sheets-dependencies
     steps:
       - uses: actions/checkout@v2
+
       - uses: ./.github/actions/dependencies
 
       - name: Build code
         working-directory: packages/sheets
-        run: yarn run build
+        run: npm run build
 
       - name: Archive dist
         uses: actions/upload-artifact@v2
@@ -70,11 +73,11 @@ jobs:
 #      - uses: actions/checkout@v2
 #
 #      - name: Install Dependencies
-#        run: yarn install
+#        run: npm install
 #
 #      - name: Run tests
 #        working-directory: packages/website
-#        run: yarn run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
+#        run: npm run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
 
 
   sheets-lint:
@@ -83,8 +86,9 @@ jobs:
     needs: sheets-dependencies
     steps:
       - uses: actions/checkout@v2
+
       - uses: ./.github/actions/dependencies
 
       - name: Analyze code style
         working-directory: packages/website
-        run: yarn run lint
+        run: npm run lint

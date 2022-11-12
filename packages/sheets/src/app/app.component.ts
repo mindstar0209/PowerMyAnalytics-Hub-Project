@@ -22,6 +22,7 @@ import {ConfigComponent} from './components/config/config.component';
 import {FieldsComponent} from './components/fields/fields.component';
 import {OptionsComponent} from './components/options/options.component';
 import {FiltersComponent} from './components/filters/filters.component';
+import {ProgressComponent} from './components/progress/progress.component';
 
 import {Report} from './types/report.types';
 import {EmailConfig} from './types/email-config.types';
@@ -32,7 +33,7 @@ import {TrackingService} from './services/tracking.service';
 
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSpinner} from '@angular/material/progress-spinner';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
 interface Panel {
   id: string;
@@ -726,7 +727,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     // TODO: Confirm delete
     // if (window.confirm('Are you sure you want to delete the report?')) {}
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     try {
       await this.reportsService.removeReport(this.reportSelected.ID);
@@ -749,7 +750,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   async reportMove() {
     // Move the selected report to the selected range
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     try {
       // Validate move to selected address
@@ -793,7 +794,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   async reportDuplicate() {
     // Duplicate the selected report at the selected range
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     try {
       // Validate
@@ -863,7 +864,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     // Show modal dialog during report loading
 
-    this.dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    this.dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     // NGXS dispatch returns observable, wait for action to complete
 
@@ -933,7 +934,8 @@ export class AppComponent implements OnInit, AfterViewInit {
     }
 
     this.reportPreview = null;
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    //const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, { disableClose: true });
 
     try {
       // Check integration status for a single organization, either the first report organization or the selected report organization
@@ -989,7 +991,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   async updateReportList() {
     // Update the report list from the PMA config sheet after manual edits
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     try {
       await this.reportsService.refreshReportsList();
@@ -1082,7 +1084,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     const templateId = this.template.templateId;
     console.log('Template create:', templateId);
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     this.store.dispatch(new SetTemplateDeleteExisting(templateId)).pipe(
       switchMap(() => this.store.dispatch(new SetTemplateReports()))
@@ -1108,7 +1110,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     const templateId = this.template.templateId;
     console.log('Template add reports:', templateId);
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     this.store.dispatch(new AddTemplateReports()).pipe()
       .subscribe({
@@ -1188,7 +1190,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     console.log('Bug submit:', ticketData);
 
     let ticketId = '';
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     try {
       const ticket = await this.pmaService.bugReport(this.bugEndpoint, this.pmaService.apiKey, ticketData);
@@ -1253,7 +1255,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     // Get schedule
     try {
@@ -1289,7 +1291,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     let triggerId = '';
     let isError = false;
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     // Need organizationId to update the trigger
 

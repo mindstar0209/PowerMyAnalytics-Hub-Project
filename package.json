@@ -6,7 +6,10 @@
   },
   "workspaces": {
     "packages": [
-      "packages/*",
+      "packages/website",
+      "packages/shared",
+      "packages/sheets",
+      "packages/functions",
       "packages/sheets/apps-script"
     ]
   },
@@ -14,9 +17,8 @@
     "node": "14",
     "npm": "6"
   },
-  "packageManager": "yarn@3.2.4",
   "devDependencies": {
-    "glob": "7.2.0",
-    "typescript": "4.4.4"
+    "glob": "8.0.3",
+    "typescript": "4.8.4"
   }
 }

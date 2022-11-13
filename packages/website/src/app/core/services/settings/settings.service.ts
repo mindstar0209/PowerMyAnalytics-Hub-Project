@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {BaseService} from '@core/services/base.service';
-import {AngularFirestore} from '@angular/fire/firestore';
+import {AngularFirestore} from '@angular/fire/compat/firestore';
 
 @Injectable({
   providedIn: 'root'

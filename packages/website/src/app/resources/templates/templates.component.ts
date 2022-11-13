@@ -11,7 +11,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {TemplateImage, TemplateModel} from '../../../../../shared/types/template';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatDialog} from '@angular/material/dialog';
-import {AngularFireStorage} from '@angular/fire/storage';
+import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {cloneDeep} from 'lodash';
 import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';

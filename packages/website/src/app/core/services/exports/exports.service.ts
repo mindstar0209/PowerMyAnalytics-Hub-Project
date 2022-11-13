@@ -1,21 +1,19 @@
 import {Injectable} from '@angular/core';
 import {Observable, of} from 'rxjs';
-import {first, map, tap} from 'rxjs/operators';
-import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
-import {DocumentChangeAction, QuerySnapshot} from '@angular/fire/firestore/interfaces';
+import {first, map} from 'rxjs/operators';
+import {AngularFirestore, DocumentReference} from '@angular/fire/compat/firestore';
+import {DocumentChangeAction} from '@angular/fire/compat/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
 import {ExportPipe} from '@shared/pipes/export/export.pipe';
-import {Export, ExportDocument, ExportModel, ExportStatus} from '@pma/shared/types/exports';
-import {PublicUserData} from '@pma/shared/types/user';
-import firebase from 'firebase/app';
+import {ExportDestination, ExportDocument, ExportModel, ExportStatus} from '@pma/shared/types/exports';
 import {HttpClient} from '@angular/common/http';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {AccountsService} from '../accounts/accounts.service';
 import {ReportsService} from '../reports/reports.service';
 import {environment} from 'src/environments/environment';
 import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connectors-provider.pipe';
-import { ConnectorProvider, ConnectorProviderModel } from '@pma/shared/types/connector-provider';
-import { OAUTH_TYPES } from '@pma/shared/interfaces/oauth';
+import {ConnectorProviderModel} from '@pma/shared/types/connector-provider';
+import {serverTimestamp} from '@angular/fire/firestore';
 
 @Injectable({
   providedIn: 'root'
@@ -57,10 +55,8 @@ export class ExportsService extends BaseService {
       );
   }
 
-  listDestinations(): Observable<ConnectorProviderModel[]> {
-    return this.http.get(environment.apiEndpoint + '/http-destinations').pipe(
-      map((providers: ConnectorProvider[]) => providers.map(this.transformer.transform))
-    );
+  listDestinations(): Observable<ExportDestination[]> {
+    return this.http.get(environment.apiEndpoint + '/http-destinations') as Observable<ExportDestination[]>;
   }
 
   listDestinationsMock(): Observable<ConnectorProviderModel[]> {
@@ -131,8 +127,8 @@ export class ExportsService extends BaseService {
       organization: this.organizationsService.ref(organizationId).ref,
       destinationAccount: this.accountsService.ref(theExport.destinationAccount).ref,
       report: theExport.reportOrGroup === 'report' ? this.reportsService.ref(theExport.report).ref : this.reportsService.refGroup(theExport.report).ref,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
   }
 
@@ -141,7 +137,7 @@ export class ExportsService extends BaseService {
       ...theExport,
       destinationAccount: this.accountsService.ref(theExport.destinationAccount).ref,
       report: theExport.reportOrGroup === 'report' ? this.reportsService.ref(theExport.report).ref : this.reportsService.refGroup(theExport.report).ref,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      updatedAt: serverTimestamp()
     });
   }
 

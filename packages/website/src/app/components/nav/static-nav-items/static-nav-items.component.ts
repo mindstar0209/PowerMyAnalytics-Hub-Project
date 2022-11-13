@@ -5,11 +5,7 @@ import {Component, OnInit} from '@angular/core';
   templateUrl: './static-nav-items.component.html',
   styleUrls: ['./static-nav-items.component.scss']
 })
-export class StaticNavItemsComponent implements OnInit {
+export class StaticNavItemsComponent{
   constructor() {
   }
-
-  ngOnInit() {
-  }
-
 }

@@ -3,7 +3,7 @@
 ### Deployment
 
 ```bash
-yarn build:deps
-yarn build:prod
-yarn deploy
+npm run build:deps
+npm run build:prod
+npm run deploy
 ```

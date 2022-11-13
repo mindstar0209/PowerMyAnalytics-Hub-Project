@@ -14,7 +14,7 @@
           <span class="list-title">{{ t('accountConnect') }}</span>
 
           <!-- Google sign-in button shown temporarily during Oauth scopes review
-          <app-sign-in-with-google [queryParams]="{provider: 'google'}" [routerLink]=""></app-sign-in-with-google>
+          <app-sign-in-with-google [queryParams]="{provider: 'google'}" [routerLink]="[]"></app-sign-in-with-google>
           -->
         </div>
 
@@ -35,7 +35,7 @@
       </div>
 
       <section id="providers-grid">
-        <div *ngFor="let provider of providersFiltered" [queryParams]="{provider: provider.type}" [routerLink]=""
+        <div *ngFor="let provider of providersFiltered" [queryParams]="{provider: provider.type}" [routerLink]="[]"
              [class.provider-error]="provider.isError">
           <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
         </div>

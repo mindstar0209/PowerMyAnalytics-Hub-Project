@@ -71,7 +71,7 @@ export class OrganizationsHandlers {
 
   static getZohoRequests = [
     organizationMiddlewareNoSubscriptionCheck
-  ]
+  ];
 
   static organizationLookup = [
     adminMiddleware

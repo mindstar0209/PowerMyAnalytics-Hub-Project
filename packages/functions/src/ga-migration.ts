@@ -90,8 +90,8 @@ async function getGAImport(datum: any, organizationRef: DocumentReference, googl
       webPropertyId: datum.ga.property_id,
       profileId: '' // This is done in a later step
     },
-    updatedAt: admin.firestore.Timestamp.now(),
-    createdAt: admin.firestore.Timestamp.now(),
+    updatedAt: admin.firestore.Timestamp.now() as any,
+    createdAt: admin.firestore.Timestamp.now() as any,
     migrationDetails: {
       subscriptionId: datum.subscription_id,
     }

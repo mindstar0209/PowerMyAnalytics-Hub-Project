@@ -1,13 +1,13 @@
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {map, tap} from 'rxjs/operators';
-import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
-import {CollectionReference, DocumentChangeAction, QuerySnapshot} from '@angular/fire/firestore/interfaces';
+import {map} from 'rxjs/operators';
+import {AngularFirestore, DocumentReference, CollectionReference} from '@angular/fire/compat/firestore';
+import {DocumentChangeAction} from '@angular/fire/compat/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
 import {ReportPipe} from '@shared/pipes/report/report.pipe';
 import {Report, ReportDocument, ReportGroupDocument, ReportGroupModel, ReportDefinitionModel, ReportDateRange, ReportExecution} from '@pma/shared/types/reports';
 import {PublicUserData} from '@pma/shared/types/user';
-import firebase from 'firebase/app';
+import {serverTimestamp} from '@angular/fire/firestore'
 import {OrganizationsService} from '../organizations/organizations.service';
 import {omit} from 'lodash';
 import {TemplateDataExplorer} from '@pma/shared/types/template';
@@ -58,15 +58,15 @@ export class ReportsService extends BaseService {
     return this.afs.collection(this.dbPathReports).add({
       ...report,
       organization: this.organizationsService.ref(organizationId).ref,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
   }
 
   updateReportDefinition(id: string, report: Report): Promise<void> {
-    return this.ref(id).update({
+    return this.afs.collection(this.dbPathReports).doc(id).update({
       ...report,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp() as any
+      updatedAt: serverTimestamp()
     });
   }
 

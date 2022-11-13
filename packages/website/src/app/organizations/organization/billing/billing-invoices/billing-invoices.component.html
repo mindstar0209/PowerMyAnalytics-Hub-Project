@@ -112,7 +112,7 @@
                   <mat-icon fontSet="material-icons-outlined" color="accent" class="transaction-action"
                             *ngIf="canViewTransaction(transaction)"
                             [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
-                            [routerLink]="">
+                            [routerLink]="[]">
                     visibility
                   </mat-icon>
 

@@ -63,7 +63,7 @@ export const amazonMWSReportTypeName: Dictionary<string> = {
   returns_FBA: 'GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA',
   feedback: 'GET_SELLER_FEEDBACK_DATA',
   inventory_events_FBA: 'GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA',
-  excess_inventory_FBA: 'GET_EXCESS_INVENTORY_DATA',
+  excess_inventory_FBA: 'GET_FBA_INVENTORY_PLANNING_DATA',
 };
 
 // marketplace to region and apiURL

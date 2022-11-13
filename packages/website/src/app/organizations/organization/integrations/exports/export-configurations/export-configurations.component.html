@@ -52,7 +52,7 @@
         <div *ngIf="exportsFiltered.length == 0" class="list-empty">
           {{ t('noExportsFound') }}
         </div>
-      
+
         <div class="table-wrapper">
           <table [dataSource]="dataSource" mat-table matSort
                   [class.hidden]="!dataSource || dataSource.data && dataSource.data.length == 0">
@@ -73,7 +73,7 @@
                 </div>
               </td>
             </ng-container>
-        
+
             <!-- Destination config -->
             <ng-container matColumnDef="destinationConfig">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.destinationConfig') }}</th>
@@ -125,7 +125,7 @@
               <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.createdAt') }}</th>
               <td *matCellDef="let export" mat-cell>{{ export.createdAt | date }}</td>
             </ng-container>
-        
+
             <!-- Actions column -->
             <ng-container matColumnDef="actions">
               <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
@@ -137,13 +137,13 @@
                           [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'">
                     <mat-icon fontSet="material-icons-outlined">description</mat-icon>
                   </button>
-          
+
                   <!-- Edit -->
                   <button mat-icon-button (click)="exportEdit(export)"
                       [matTooltip]="t('exportEdit')" [matTooltipClass]="'explanation-tooltip'">
                     <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
                   </button>
-                  
+
                   <!-- Pause/unpause -->
                   <button mat-icon-button *ngIf="export.status === 'active' || export.status === 'error'" (click)="exportPause(export)"
                       [matTooltip]="t('exportPause')" [matTooltipClass]="'explanation-tooltip'">
@@ -173,7 +173,7 @@
               </div>
             </td>
             </ng-container>
-      
+
             <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
             <tr *matRowDef="let export; columns: displayedColumns;" mat-row></tr>
           </table>

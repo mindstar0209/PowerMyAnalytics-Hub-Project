@@ -6,7 +6,6 @@ import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
-import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {ResetError, SetIframe} from '@store/app/app.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -15,6 +14,7 @@ import {BreakpointObserver} from '@angular/cdk/layout';
 import {MatDrawerToggleResult, MatSidenav} from '@angular/material/sidenav';
 import {OverlayContainer} from '@angular/cdk/overlay';
 import {UserModel} from '@pma/shared/types/user';
+import {ProgressComponent} from './components/progress/progress.component';
 
 // These breakpoint values needs to stay in sync with the related Sass variables in src/styles/_constants.scss
 const LARGE_WIDTH_BREAKPOINT = 992;
@@ -37,7 +37,7 @@ export class AppComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(state => Boolean(state.auth.isInitialized && !state.auth.isLoggedIn)) isLoggedOut$: Observable<boolean>;
 
-  loaderDialog: MatDialogRef<MatProgressSpinner>;
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   @ViewChild(MatSidenav) sidenav!: MatSidenav;
   isSidenavOpen = false;
@@ -198,7 +198,7 @@ export class AppComponent implements OnInit {
       filter(isLoading => isLoading || Boolean(this.loaderDialog)),
       tap(isLoading => {
         if (isLoading) {
-          this.loaderDialog = this.dialog.open(MatSpinner, {panelClass: 'app-loader-dialog'});
+          this.loaderDialog = this.dialog.open(ProgressComponent, {panelClass: 'app-loader-dialog'});
         } else {
           this.loaderDialog.close();
           delete this.loaderDialog;

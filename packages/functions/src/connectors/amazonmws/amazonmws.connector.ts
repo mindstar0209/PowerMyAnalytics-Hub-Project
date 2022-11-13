@@ -556,16 +556,11 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         return Object.values(data).map(datum => Object.values(datum))
           .reduce((a: any[], b: any[]) => a.concat(b), []);
 
-      case 'GET_EXCESS_INVENTORY_DATA': // excess_inventory_FBA
+      case 'GET_FBA_INVENTORY_PLANNING_DATA': // excess_inventory_FBA
         return res.map((datum: any) => {
           const fixed = fixKeysName(datum, true);
-          fixed.your_price = fixed.your_price ? fixed.your_price.split(' ')[1] : fixed.your_price;
-          fixed.lowest_price_includes_shipping = fixed.lowest_price_includes_shipping ? fixed.lowest_price_includes_shipping.split(' ')[1] : fixed.lowest_price_includes_shipping;
-          fixed.buybox_price = fixed.buybox_price ? fixed.buybox_price.split(' ')[1] : fixed.buybox_price;
 
-          fixed.sku = fixed.msku;
-          delete fixed.msku;
-
+          fixed.date = fixed.snapshot_date;
           fixed.marketplace_name = marketplaceName;
 
           return fixed;

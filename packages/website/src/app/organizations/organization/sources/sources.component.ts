@@ -310,7 +310,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
             connectors: uniq(usageDetail.map(conn => conn.connector)),
             usageCount: usageDetail.length,
             usageDetail
-          };
+          } as any;
         });
         // console.log('Usage historic prepared:', this.connectionsWithUsageHistoric);
 

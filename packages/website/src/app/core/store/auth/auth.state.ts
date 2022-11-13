@@ -6,11 +6,11 @@ import {PatchStreamedAuth, RedirectAfterSignIn, RedirectThirdParty, SignInWithGo
 import {filter, first, map, tap} from 'rxjs/operators';
 import {UserModel} from '@pma/shared/types/user';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
-import {AngularFireAuth} from '@angular/fire/auth';
+import {AngularFireAuth} from '@angular/fire/compat/auth';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
-import firebase from 'firebase/app';
+import {getAuth} from '@angular/fire/auth';
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -77,7 +77,7 @@ export class AuthState implements NgxsOnInit {
       await this.auth.signInWithGoogle(isPopup);
 
       // Check if this is a sign up event
-      const firebaseUser = firebase.auth().currentUser;
+      const firebaseUser = getAuth().currentUser;
       if (firebaseUser && firebaseUser.metadata.creationTime === firebaseUser.metadata.lastSignInTime) {
         dispatch(UserSignUp);
       }
@@ -166,10 +166,12 @@ export class AuthState implements NgxsOnInit {
    * Redirect user to third party they came from for token exchange
    */
   @Action(RedirectThirdParty)
-  redirectThirdParty({dispatch}: StateContext<AuthStateModel>, {redirectUri, state}: RedirectThirdParty) {
+  async redirectThirdParty({dispatch}: StateContext<AuthStateModel>, {redirectUri, state}: RedirectThirdParty) {
+    const currentUser = await this.afAuth.currentUser;
+
     dispatch(new StartLoading());
     const redirect = new URL(redirectUri);
-    redirect.searchParams.append('code', String(this.auth.uid));
+    redirect.searchParams.append('code', String(currentUser.uid));
     redirect.searchParams.append('state', state);
     location.href = redirect.href;
   }

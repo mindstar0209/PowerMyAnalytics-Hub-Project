@@ -1,9 +1,9 @@
-import firebase from 'firebase/app';
+import {DocumentReference} from '@angular/fire/firestore';
 
 export class ShowLogsDialog {
   static readonly type = '[Logs] Show Logs Dialog';
 
-  constructor(public ref: firebase.firestore.DocumentReference) {
+  constructor(public ref: DocumentReference) {
   }
 }
 

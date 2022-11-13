@@ -28,10 +28,9 @@ type AmazonMWSType =
   | 'inventory'
   | 'estimated_fee'
   | 'inventory_FBA'
-  | 'age_FBA'
   | 'excess_inventory_FBA';
 const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'returns', 'reimb', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
-const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA'];
+const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'excess_inventory_FBA'];
 
 const noFBAError = `In the account setup you have added your account without FBA.
 If your account supports FBA reporting, please go to https://hub.powermyanalytics.com/organizations?provider=amazonmws and re-add your account.
@@ -58,7 +57,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     estimated_fee: ['date', ['account_id', 'seller_sku', 'marketplace_id']],
     // inventory_FBA: ['date', ['account_id', 'sku', 'marketplace_id']],
     estimated_fee_FBA: ['date', ['account_id', 'sku']],
-    age_FBA: ['date', ['account_id', 'sku', 'marketplace_id']],
     excess_inventory_FBA: ['date', ['account_id', 'sku', 'marketplace_id']]
   };
 
@@ -72,11 +70,10 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     estimated_fee: Infinity,
     inventory_FBA: Infinity,
     estimated_fee_FBA: Infinity,
-    age_FBA: Infinity,
     excess_inventory_FBA: Infinity,
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'reimb', 'returns_FBA', 'feedback']);
-  manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'reimb', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
+  manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'reimb', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'excess_inventory_FBA']);
 
   dateRangeInvariant = new Set<AmazonMWSType>(['inventory', 'inventory_FBA']);
 
@@ -121,7 +118,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   };
 
   noQueriesCustomErrors = {
-    age_FBA: noRegionFBAError('age_FBA'),
     excess_inventory_FBA: noRegionFBAError('excess_inventory_FBA'),
     inventory_FBA: noFBAError
   };
@@ -511,34 +507,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
 
-      case 'GET_FBA_INVENTORY_AGED_DATA': // age_FBA
-        return res.map((datum: any) => {
-          const fixed = fixKeysName(datum);
-          fixed.date = fixed.snapshot_date;
-          fixed.marketplace_name = marketplaceName;
-
-          // remove currency from fields that type should be Number ('EUR 0.0' to 0.0)
-          fixed.sales_price = fixed.sales_price ? (fixed.sales_price.indexOf(' ') > 0 ? fixed.sales_price.split(' ')[1] : fixed.sales_price) : null;
-          fixed.your_price = fixed.your_price ? (fixed.your_price.indexOf(' ') > 0 ? fixed.your_price.split(' ')[1] : fixed.your_price) : null;
-
-          fixed.inventory_age = JSON.stringify({
-            '0 to 90 days': fixed.inv_age_0_to_90_days || 0,
-            '91 to 180 days': fixed.inv_age_91_to_180_days || 0,
-            '181 to 270 days': fixed.inv_age_181_to_270_days || 0,
-            '271 to 365 days': fixed.inv_age_271_to_365_days || 0,
-            '365 plus days': fixed.inv_age_365_plus_days || 0
-          });
-
-          fixed.units_shipped = JSON.stringify({
-            '0 to 90 days': fixed.units_shipped_last_7_days || 0,
-            '91 to 180 days': fixed.units_shipped_last_30_days || 0,
-            '181 to 270 days': fixed.units_shipped_last_60_days || 0,
-            '271 to 365 days': fixed.units_shipped_last_90_days || 0
-          });
-
-          return fixed;
-        });
-
       case 'GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA': // inventory_events_FBA
         const data: Dictionary<any> = {};
 
@@ -562,6 +530,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
           fixed.date = fixed.snapshot_date;
           fixed.marketplace_name = marketplaceName;
+
+          fixed.inventory_age = JSON.stringify({
+            '0 to 90 days': fixed.inv_age_0_to_90_days || 0,
+            '91 to 180 days': fixed.inv_age_91_to_180_days || 0,
+            '181 to 270 days': fixed.inv_age_181_to_270_days || 0,
+            '271 to 365 days': fixed.inv_age_271_to_365_days || 0,
+            '365 plus days': fixed.inv_age_365_plus_days || 0
+          });
 
           return fixed;
         });

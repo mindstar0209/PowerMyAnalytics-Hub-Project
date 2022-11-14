@@ -38,6 +38,7 @@ import {accountsService, organizationsService, sql} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
+import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -481,7 +482,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async getAsyncReportData(asyncId: string): Promise<string> {
-    const query = {directory: asyncId, maxResults: 1};
+    const query: GetFilesOptions = {prefix: asyncId, maxResults: 1};
     const [file] = (await tasksBucket.getFiles(query))[0];
     if (!file) {
       throw new CodedError(202, 'Report is not ready yet');

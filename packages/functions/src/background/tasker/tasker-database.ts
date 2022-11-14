@@ -13,6 +13,7 @@ import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
 
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
@@ -87,7 +88,6 @@ export class TaskerSQLDatabase implements TaskManager {
 
     const runner = this.getRunner(query.type);
     const table = query.type + '_' + query.subType;
-
     const trackerFiles = await this.getTrackerFiles(tracker);
     console.log('Files found', trackerFiles.length);
     if (trackerFiles.length === 0) {
@@ -228,7 +228,7 @@ export class TaskerSQLDatabase implements TaskManager {
 
   private async getTrackerFiles(tracker: string): Promise<File[]> {
     const maxResults = 1000;
-    const query = {directory: tracker, maxResults, autoPaginate: true, startOffset: ''};
+    const query: GetFilesOptions = {prefix: tracker, maxResults, autoPaginate: true, startOffset: ''};
 
     const files: File[][] = [];
 

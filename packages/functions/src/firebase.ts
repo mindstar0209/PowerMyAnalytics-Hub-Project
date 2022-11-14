@@ -2,6 +2,7 @@ import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {ServerError} from './utils/errors/errors';
 import fetch from 'node-fetch';
+import {logConsoleMemory} from './utils/inspect/memory';
 
 // Setup new log
 if (process.env.NODE_ENV === 'production') {
@@ -10,6 +11,7 @@ if (process.env.NODE_ENV === 'production') {
   console.error = functions.logger.error;
   console.info = functions.logger.info;
   console.debug = functions.logger.debug;
+  logConsoleMemory();
 }
 
 

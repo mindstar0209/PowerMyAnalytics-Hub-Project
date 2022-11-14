@@ -113,8 +113,14 @@
               "src/manifest.webmanifest"
             ],
             "styles": [
-              "src/styles.scss"
+              "src/theme/styles.scss"
             ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src/theme/mixins",
+                "src/theme"
+              ]
+            },
             "scripts": []
           }
         },

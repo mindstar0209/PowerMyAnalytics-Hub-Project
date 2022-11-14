@@ -4,15 +4,13 @@
   "scripts": {
     "postinstall": "node scripts/postinstall.js"
   },
-  "workspaces": {
-    "packages": [
-      "packages/website",
-      "packages/shared",
-      "packages/sheets",
-      "packages/functions",
-      "packages/sheets/apps-script"
-    ]
-  },
+  "workspaces": [
+    "packages/website",
+    "packages/shared",
+    "packages/sheets",
+    "packages/functions",
+    "packages/sheets/apps-script"
+  ],
   "engines": {
     "node": "14",
     "npm": "6"

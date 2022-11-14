@@ -10,6 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
+      - name: Install NCU
+        run: npm install -g npm-check-updates
+
       - name: Update dependencies
         run: chmod +x update-dependencies.sh && ./update-dependencies.sh
 

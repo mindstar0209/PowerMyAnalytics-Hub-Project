@@ -12,7 +12,7 @@
     "@types/lodash": "^4.14.188",
     "expect": "^29.3.1",
     "lodash": "^4.17.21",
-    "moment-timezone": "^0.5.39",
+    "moment-timezone": "^0.5.34",
     "tslib": "^2.4.1",
     "uuid": "^9.0.0"
   },

@@ -810,6 +810,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     data.forEach(d => {
       d.forEach(o => {
+        if('costInLocalCurrency' in o) {
+          // You should consider changing 'linkedin_ads_campaign - costInLocalCurrency' to be a text field. Parsing as a number does not retain its value - '21.4400000000000026402' is not equal to '21.44'
+          o.costInLocalCurrency = Number(o.costInLocalCurrency);
+        }
+
         const iKey = indexKey(o);
         if (!(iKey in results)) {
           results[iKey] = o;

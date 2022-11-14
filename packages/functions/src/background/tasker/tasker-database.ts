@@ -228,7 +228,7 @@ export class TaskerSQLDatabase implements TaskManager {
 
   private async getTrackerFiles(tracker: string): Promise<File[]> {
     const maxResults = 1000;
-    const query: GetFilesOptions = {prefix: tracker, maxResults, autoPaginate: true, startOffset: ''};
+    const query: GetFilesOptions = {prefix: `${tracker}/`, maxResults, autoPaginate: true, startOffset: ''};
 
     const files: File[][] = [];
 

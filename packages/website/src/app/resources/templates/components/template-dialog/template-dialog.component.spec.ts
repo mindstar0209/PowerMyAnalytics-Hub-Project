@@ -1,20 +1,20 @@
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 
-import {TemplateDialog} from './template-dialog.component';
+import {TemplateDialogComponent} from './template-dialog.component';
 
-describe('TemplateDialog', () => {
-  let component: TemplateDialog;
-  let fixture: ComponentFixture<TemplateDialog>;
+describe('TemplateDialogComponent', () => {
+  let component: TemplateDialogComponent;
+  let fixture: ComponentFixture<TemplateDialogComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [TemplateDialog]
+      declarations: [TemplateDialogComponent]
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TemplateDialog);
+    fixture = TestBed.createComponent(TemplateDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

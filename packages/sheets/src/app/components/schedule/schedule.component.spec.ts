@@ -4,7 +4,7 @@ import {ScheduleComponent} from './schedule.component';
 
 describe('ScheduleComponent', () => {
   let component: ScheduleComponent;
-  const fixture: ComponentFixture<ScheduleComponent>;
+  let fixture: ComponentFixture<ScheduleComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({

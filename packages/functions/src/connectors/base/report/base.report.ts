@@ -253,7 +253,7 @@ export class DataConnectorReport {
     const queriesIndex: Dictionary<Dictionary[]> = {};
     const uniqueItems: Set<string> = new Set();
     queries.forEach(q => {
-      if (uniqueKeys) { // do not repeat keys shared by multiple groups
+      if (uniqueKeys.length) { // do not repeat keys shared by multiple groups
         const uniqueIdx = uniqueItemIndex(q);
         if (uniqueItems.has(uniqueIdx)) {
           return;

@@ -12,7 +12,7 @@
     "label": "Sales",
     "description": "Sales is the total value of products sold to shoppers within the specified timeframe for a type of campaign due to clicks on your ads.",
     "dataType": "NUMBER",
-    "formula": "CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END",
+    "formula": "CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d WHEN profileType = \"seller\" AND campaignType = \"sd\" AND tactic=\"T00030\" THEN attributedSales14d WHEN profileType = \"seller\" AND campaignType = \"sd\" AND tactic=\"T00020\" THEN viewAttributedSales14d ELSE attributedSales14d END",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
@@ -32,7 +32,7 @@
     "label": "Orders",
     "description": "Orders is the number of Amazon orders shoppers submitted after clicking on your ads.",
     "dataType": "NUMBER",
-    "formula": "CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedConversions7d ELSE attributedConversions14d END",
+    "formula": "CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedConversions7d WHEN profileType = \"seller\" AND campaignType = \"sd\" AND tactic=\"T00030\" THEN attributedConversions14d WHEN profileType = \"seller\" AND campaignType = \"sd\" AND tactic=\"T00020\" THEN viewAttributedConversions14d ELSE attributedConversions14d END",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",

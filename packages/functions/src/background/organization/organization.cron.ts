@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 import {OrganizationDocument, SubscriptionPlan} from '../../../../shared/types/organization';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {emailsService, notificationsService, organizationsService, subscriptionService} from '../../services';
 
 export async function organizationCron() {
@@ -28,14 +28,20 @@ async function manageLifecycle() {
     trialEndDate.setDate(trialEndDate.getDate() + trialDays);
     trialWarnDate.setDate(trialWarnDate.getDate() + (trialDays - trialDaysWarn));
     lifecyclePointA.setDate(lifecyclePointA.getDate() + daysLifeCyclePointA);
-  
-    if (now.getTime() - trialBeginDate.getTime() <= 1000 * 60 * 60 * 24) {
+
+    // When support set the trial begin date in the future, don't do anything
+    const trialTime = now.getTime() - trialBeginDate.getTime();
+    if (trialTime < 0) {
+      return;
+    }
+
+    if (trialTime <= dayTime) {
       await notificationsService.notifyGeneric(organizationRef, 'Free trial started', 'trialStarted');
-    } else if (now.getTime() - trialWarnDate.getTime() > 0 && now.getTime() - trialWarnDate.getTime() <= 1000 * 60 * 60 * 24) {
+    } else if (now.getTime() - trialWarnDate.getTime() > 0 && now.getTime() - trialWarnDate.getTime() <= dayTime) {
       await notificationsService.notifyGeneric(organizationRef, 'Free trial ends in 2 days', 'trialEnding');
-    } else if (now.getTime() - trialEndDate.getTime() > 0 && now.getTime() - trialEndDate.getTime() <= 1000 * 60 * 60 * 24) {
+    } else if (now.getTime() - trialEndDate.getTime() > 0 && now.getTime() - trialEndDate.getTime() <= dayTime) {
       await notificationsService.notifyGeneric(organizationRef, 'Free trial expired', 'trialEnded');
-    } else if (now.getTime() - lifecyclePointA.getTime() > 0 && now.getTime() - lifecyclePointA.getTime() <= 1000 * 60 * 60 * 24) {
+    } else if (now.getTime() - lifecyclePointA.getTime() > 0 && now.getTime() - lifecyclePointA.getTime() <= dayTime) {
       await notificationsService.notifyGeneric(organizationRef, 'Switch to yearly plan and save over 16%', 'planYearly');
     }
 

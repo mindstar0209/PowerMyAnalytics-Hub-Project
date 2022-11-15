@@ -623,3 +623,16 @@ export const amazonMWSFeedbackDictionary: Dictionary<string> = {
   'Número de pedido': 'Order ID',
   'Correo electrónico del evaluador': 'Rater Email',
 };
+
+// Preserve legacy fields names -> API new names (GET_FBA_INVENTORY_PLANNING_DATA replace both age report and excess inventory report)
+export const amazonMWSFieldsLegacyToAPI: Dictionary<string> = {
+  total_quantity_sellable: 'available',
+  qty_with_removals_in_progress: 'pending-removal-quantity',
+  units_shipped_last_7_days: 'units-shipped-t7',
+  units_shipped_last_30_days: 'units-shipped-t30',
+  units_shipped_last_60_days: 'units-shipped-t60',
+  units_shipped_last_90_days: 'units-shipped-t90',
+  lowest_price_includes_shipping: 'lowest-price-new-plus-shipping',
+  estimated_excess: 'estimated-excess-quantity',
+  buybox_price: 'featuredoffer-price',
+};

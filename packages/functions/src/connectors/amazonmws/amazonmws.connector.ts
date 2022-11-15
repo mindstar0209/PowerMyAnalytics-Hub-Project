@@ -6,7 +6,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnReason, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSFieldsLegacyToAPI, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnReason, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
@@ -15,6 +15,7 @@ import {accountsService} from '../../services';
 import {ReportFilter, ReportFilterConditionGroup} from '../../../../shared/types/filter/filter';
 import {Request} from 'express';
 import {ProviderAccountDocument} from '../base/account.document';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 type AmazonMWSType =
   'fees'
@@ -525,7 +526,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           .reduce((a: any[], b: any[]) => a.concat(b), []);
 
       case 'GET_FBA_INVENTORY_PLANNING_DATA': // excess_inventory_FBA
-        return res.map((datum: any) => {
+        const fieldsMapper = new FieldsMapper(amazonMWSFieldsLegacyToAPI);
+
+        return fieldsMapper.buildData(res).map((datum: any) => {
           const fixed = fixKeysName(datum, true);
 
           fixed.date = fixed.snapshot_date;
@@ -537,6 +540,13 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             '181 to 270 days': fixed.inv_age_181_to_270_days || 0,
             '271 to 365 days': fixed.inv_age_271_to_365_days || 0,
             '365 plus days': fixed.inv_age_365_plus_days || 0
+          });
+
+          fixed.units_shipped = JSON.stringify({
+            'last 7 days': fixed.units_shipped_last_7_days || 0,
+            'last 30 days': fixed.units_shipped_last_30_days || 0,
+            'last 60 days': fixed.units_shipped_last_60_days || 0,
+            'last 90 days': fixed.units_shipped_last_90_days || 0
           });
 
           return fixed;

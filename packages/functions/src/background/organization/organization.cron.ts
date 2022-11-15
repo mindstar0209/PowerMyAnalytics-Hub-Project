@@ -35,13 +35,17 @@ async function manageLifecycle() {
       return;
     }
 
+    const trialWarnTime = now.getTime() - trialWarnDate.getTime();
+    const trialEndTime = now.getTime() - trialEndDate.getTime();
+    const trialLifecyclePointATime = now.getTime() - lifecyclePointA.getTime();
+
     if (trialTime <= dayTime) {
       await notificationsService.notifyGeneric(organizationRef, 'Free trial started', 'trialStarted');
-    } else if (now.getTime() - trialWarnDate.getTime() > 0 && now.getTime() - trialWarnDate.getTime() <= dayTime) {
+    } else if (trialWarnTime > 0 && trialWarnTime <= dayTime) {
       await notificationsService.notifyGeneric(organizationRef, 'Free trial ends in 2 days', 'trialEnding');
-    } else if (now.getTime() - trialEndDate.getTime() > 0 && now.getTime() - trialEndDate.getTime() <= dayTime) {
+    } else if (trialEndTime > 0 && trialEndTime <= dayTime) {
       await notificationsService.notifyGeneric(organizationRef, 'Free trial expired', 'trialEnded');
-    } else if (now.getTime() - lifecyclePointA.getTime() > 0 && now.getTime() - lifecyclePointA.getTime() <= dayTime) {
+    } else if (trialLifecyclePointATime > 0 && trialLifecyclePointATime <= dayTime) {
       await notificationsService.notifyGeneric(organizationRef, 'Switch to yearly plan and save over 16%', 'planYearly');
     }
 

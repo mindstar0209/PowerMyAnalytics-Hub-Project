@@ -5,6 +5,7 @@ import {DisplayError} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {SchemaItem, FakerType} from '@pma/shared/types/connector';
 import {GetConnectorSchema, GetConnectorSchemaInformation, GetConnectorSchemaCompetitor, UpdateSchemaField} from './connector.actions';
+import {catchError} from 'rxjs/operators';
 
 export interface CompetitorInfo {
   name: string;
@@ -96,11 +97,9 @@ export class ConnectorState {
   }
 
   @Action(UpdateSchemaField)
-  async updateSchemaField({patchState, dispatch}: StateContext<ConnectorStateModel>, {type, lang, field, key, value}: UpdateSchemaField) {
-    try {
-      await this.service.updateSchemaField(type, lang, field, key, value);
-    } catch (e) {
-      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
-    }
+  updateSchemaField({patchState, dispatch}: StateContext<ConnectorStateModel>, {type, lang, field, key, value}: UpdateSchemaField) {
+    return this.service.updateSchemaField(type, lang, field, key, value).pipe(
+      catchError(e => dispatch(new DisplayError(this.httpErrorsService.translateError(e))))
+    );
   }
 }

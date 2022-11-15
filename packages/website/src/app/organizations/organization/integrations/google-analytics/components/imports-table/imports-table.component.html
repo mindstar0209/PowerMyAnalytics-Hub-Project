@@ -64,14 +64,14 @@
           <!-- View Logs Button -->
           <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"
                   [queryParamsHandling]="'merge'"
-                  [queryParams]="{'logs': 'gaImports/' + imp.id}" [routerLink]="">
+                  [queryParams]="{'logs': 'gaImports/' + imp.id}" [routerLink]="[]">
             <mat-icon fontSet="material-icons-outlined">description</mat-icon>
           </button>
 
           <!-- Edit Button -->
           <button mat-icon-button [matTooltip]="t('actions.edit')" [matTooltipClass]="'explanation-tooltip'"
                   [queryParams]="{'importId': imp.id}"
-                  [routerLink]="">
+                  [routerLink]="[]">
             <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
           </button>
 

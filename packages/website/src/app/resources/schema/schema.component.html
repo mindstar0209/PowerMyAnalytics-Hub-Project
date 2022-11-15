@@ -273,7 +273,7 @@
               </button>
 
               <span *ngIf="!imp.faker">Default</span>
-              <span *ngIf="imp.faker && !imp.faker.customCsv">{{ imp.faker.class }} : {{ imp.faker.subclass }}</span>
+              <span *ngIf="imp.faker && !imp.faker.customCsv">{{ imp.faker.class }}: {{ imp.faker.subclass }}</span>
               <span *ngIf="imp.faker && imp.faker.customCsv">Custom: {{ imp.faker.customCsv }}</span>
             </div>
 

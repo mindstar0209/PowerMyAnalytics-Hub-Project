@@ -268,6 +268,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       return [];
     }
 
+    // Make sure there are no shifted, bad reports resulted
+    for(const datum of res) {
+      const isShiftedPrice = datum.price && isNaN(datum.price);
+      const isShiftedBusinessPrice = datum.Business_Price && isNaN(datum.Business_Price);
+      if (isShiftedPrice || isShiftedBusinessPrice) {
+        throw new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later');
+      }
+    }
+
     switch (type) {
       case 'GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL': // orders
         report = res.map((datum: any) => {

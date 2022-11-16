@@ -8,9 +8,21 @@ import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import firebase from 'firebase/app';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase, OrganizationTokenDocument, OrganizationTokenModel} from '@pma/shared/types/organization';
+import {
+  OrganizationBillingDetails,
+  OrganizationDocument,
+  OrganizationLookup,
+  OrganizationModel,
+  OrganizationSQLDatabase,
+  OrganizationTokenDocument,
+  OrganizationTokenModel
+} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
-import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
+import {
+  ZohoCustomerTransaction,
+  ZohoInvoice,
+  ZohoSubscriptionActivity
+} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
 import {omit} from 'lodash';
 import {LogsService} from '@core/services/logs/logs.service';
@@ -131,7 +143,7 @@ export class OrganizationsService extends BaseService {
    * Get Zoho activities for the subscription
    * @param organizationId the id of the organization
    */
-   getSubscriptionActivities(organizationId: string): Promise<ZohoSubscriptionActivity[]> {
+  getSubscriptionActivities(organizationId: string): Promise<ZohoSubscriptionActivity[]> {
     const url = `${this.endpoint}/${organizationId}/zohoActivities`;
     return this.http.get<ZohoSubscriptionActivity[]>(url).pipe(first()).toPromise();
   }
@@ -162,7 +174,7 @@ export class OrganizationsService extends BaseService {
    * @param uid string
    * @param role string
    */
-   async addMember(organizationId: string, uid: string, role: UserRole) {
+  async addMember(organizationId: string, uid: string, role: UserRole) {
     return this.ref(organizationId).update({
       [`users.${uid}`]: role
     });
@@ -298,7 +310,7 @@ export class OrganizationsService extends BaseService {
   /**
    * Remove SQL Database from Organization
    */
-   removeSQLDatabase(organizationId: string) {
+  removeSQLDatabase(organizationId: string) {
     return this.ref(organizationId).update({sqlDatabase: null});
   }
 
@@ -323,11 +335,13 @@ export class OrganizationsService extends BaseService {
    */
   async setIntegrationStatus(organizationId: string, integrationType: string, integrationStatus: string, isStartIntegration: boolean) {
     if (isStartIntegration) {
-      return this.ref(organizationId).update({['integrations.' + integrationType]: {
-        status: integrationStatus,
-        usedFirst: new Date(),
-        usedLast: new Date()
-      }});
+      return this.ref(organizationId).update({
+        ['integrations.' + integrationType]: {
+          status: integrationStatus,
+          usedFirst: new Date(),
+          usedLast: new Date()
+        }
+      });
     } else {
       return this.ref(organizationId).update({['integrations.' + integrationType + '.status']: integrationStatus});
     }
@@ -354,7 +368,9 @@ export class OrganizationsService extends BaseService {
     return this.afs
       .collection<OrganizationDocument>('organizations').doc(id)
       .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
+        filter(organization => Object.keys(organization).length > 1),
         map((organization: OrganizationDocument) => {
+          console.log('getIdOrganization', organization);
           return this.organizationPipe.transform(organization as any);
         })
       );

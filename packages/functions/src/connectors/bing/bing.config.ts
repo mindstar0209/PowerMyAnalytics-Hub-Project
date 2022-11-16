@@ -86,9 +86,9 @@ export const bingReportTypes: { [key: string]: string[] } = {
   // TODO what about the rest of the dimensions?
   // add clicks to the dimensions report. delete clicks after generating report
   CampaignDimensionsReport: ['CampaignId', 'CampaignName', 'CampaignStatus', 'CampaignType', 'CampaignLabels', 'Clicks'],
-  AdGroupDimensionsReport: ['CampaignId', 'AdGroupId', 'AdGroupName', 'Clicks'],
-  AdDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'AdTitle', 'AdStatus', 'AdType', 'AdDescription', 'AdDescription2', 'AdGroupStatus', 'TitlePart1', 'TitlePart2', 'TitlePart3', 'Clicks'], // 'AdGroupStatus' not exist in adgroups report...
-  KeywordDimensionsReport: ['KeywordId', 'Keyword', 'KeywordStatus', 'Clicks'],
+  AdGroupDimensionsReport: ['CampaignId', 'AdGroupId', 'AdGroupName', 'AdGroupLabels', 'Clicks'],
+  AdDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'AdTitle', 'AdStatus', 'AdType', 'AdDescription', 'AdDescription2', 'AdGroupStatus', 'TitlePart1', 'TitlePart2', 'TitlePart3', 'AdLabels', 'Clicks'], // 'AdGroupStatus' not exist in adgroups report...
+  KeywordDimensionsReport: ['KeywordId', 'Keyword', 'KeywordStatus', 'KeywordLabels', 'Clicks'],
 };
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {

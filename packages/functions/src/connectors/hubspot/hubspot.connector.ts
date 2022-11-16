@@ -751,8 +751,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           switch (config.type) {
             case 'deals':
               pipelineId = datum.pipeline;
-              datum.pipeline = dealStages[pipelineId] ? dealStages[pipelineId].label : pipelineId;
-              datum.dealstage = dealStages[pipelineId] ? dealStages[pipelineId].stages[datum.dealstage] : datum.dealstage;
+              if (pipelineId in dealStages) {
+                datum.pipeline = dealStages[pipelineId] ? dealStages[pipelineId].label : pipelineId;
+                datum.dealstage = dealStages[pipelineId] ? dealStages[pipelineId].stages[datum.dealstage] : datum.dealstage;
+              }
 
               datum.hs_manual_forecast_category = datum.hs_manual_forecast_category ? HubSpotForecastCategory[datum.hs_manual_forecast_category] : null;
 
@@ -761,8 +763,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
               break;
             case 'tickets':
               pipelineId = datum.hs_pipeline;
-              datum.hs_pipeline = ticketStages[pipelineId].label;
-              datum.hs_pipeline_stage = ticketStages[pipelineId].stages[datum.hs_pipeline_stage];
+              if (pipelineId in ticketStages) {
+                datum.hs_pipeline = ticketStages[pipelineId].label;
+                datum.hs_pipeline_stage = ticketStages[pipelineId].stages[datum.hs_pipeline_stage];
+              }
 
               delete datum.hs_object_id;
               break;

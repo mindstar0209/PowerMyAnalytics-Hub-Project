@@ -2,7 +2,7 @@ import {Component, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {GetConnectorSchema, GetConnectorSchemaCompetitor, GetConnectorSchemaInformation, UpdateSchemaField} from '@store/connector/connector.actions';
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
-import {ConnectorStateModel, SchemaInfo, CompetitorInfo} from '@store/connector/connector.state';
+import {CompetitorInfo, ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
 import {MatTableDataSource} from '@angular/material/table';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {MatSort} from '@angular/material/sort';
@@ -481,8 +481,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       data = data.filter(d =>
         d.isSelected ||
         (d.semantics && d.semantics.conceptType.toLowerCase() === 'metric' && (
-          (this.filterFieldAttribute === 'live' && d.live) ||
-          (this.filterFieldAttribute === 'lifetime' && d.tables.findIndex(t => t.toLowerCase().indexOf('lifetime') !== -1) !== -1))
+            (this.filterFieldAttribute === 'live' && d.live) ||
+            (this.filterFieldAttribute === 'lifetime' && d.tables.findIndex(t => t.toLowerCase().indexOf('lifetime') !== -1) !== -1))
         ));
     }
 
@@ -696,6 +696,12 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     }
   }
 
+  private updateSchemaField(name: string, field: string, value: any) {
+    this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, name, field, value)).subscribe(() => {
+      this.snackBar.open('✅ Saved', null, {duration: 3000});
+    });
+  }
+
   change(item: ExtendedSchemaItem, field: string, value: any) {
     // console.log('Admin edit:', item.name, field, value);
 
@@ -717,7 +723,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         break;
     }
 
-    this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, item.name, field, value));
+    this.updateSchemaField(item.name, field, value);
   }
 
   fakerEdit(field: any) {
@@ -780,7 +786,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     };
 
     console.log('Faker save:', this.type, this.language.value, this.fakerFieldEdit, 'faker', fakerValue);
-    this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, this.fakerFieldEdit, 'faker', fakerValue));
+    this.updateSchemaField(this.fakerFieldEdit, 'faker', fakerValue);
+
     field.faker = fakerValue;
 
     this.fakerFieldEdit = '';
@@ -832,7 +839,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
       // Update field in database
       // console.log('Competitor save:', this.type, this.language.value, this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors);
-      this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors));
+      this.updateSchemaField(this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors);
 
       // Update field locally
       field.competitorInfoSelected = null;
@@ -849,7 +856,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
       // Update field in database
       // console.log('Competitor save:', this.type, this.language.value, this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors);
-      this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors));
+      this.updateSchemaField(this.competitorFieldEdit, 'competitors', this.competitorFieldEditCompetitors);
 
       // Update field locally, including the competitor field label
       const competitorInfoWithLabel = Object.assign({}, competitorInfo);

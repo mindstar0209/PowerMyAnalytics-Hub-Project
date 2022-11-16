@@ -34,6 +34,7 @@ import {accountsService} from '../../services';
 import {applyFilters} from '../../utils/filter/filter';
 import {FilterUtils} from '../../../../shared/utils/filter/filter';
 import {defaultBucket} from '../../firebase';
+import fetch from 'node-fetch';
 
 export interface GoogleAnalyticsAccounts {
   id: string;

@@ -9,7 +9,7 @@ import {environment} from '../../../../environments/environment';
 import {AngularFireDatabase} from '@angular/fire/compat/database';
 import {LogsService} from '@core/services/logs/logs.service';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
-import {Observable} from 'rxjs';
+import {from, Observable} from 'rxjs';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 import {getCompetitorConnectorUrl, getCompetitorConnectorFields} from '@pma/shared/utils/connectors/connectors';
 
@@ -62,7 +62,7 @@ export class ConnectorsService extends BaseService {
   }
 
   updateSchemaField(type, lang, field, key, value) {
-    return this.db.object('schema/' + type + '/' + lang + '/' + field + '/' + key).set(value);
+    return from(this.db.object(`schema/${type}/${lang}/${field}/${key}`).set(value));
   }
 
   backfill(organizationId: string, accountId: string, connector: string, usageKey: string, start: Date, end: Date, reportTypes: string[]) {

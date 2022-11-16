@@ -994,7 +994,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
                   const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
                   const videoURN = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost;
-                  datum.creative_name = videosMap[videoURN] ? videosMap[videoURN].name : null;
+                  datum.creative_name = videosMap[videoURN] ? videosMap[videoURN].name : c.urn.split(':')[3];
                   datum.title = title;
                   datum.text = entityInfo.shareCommentary.text;
 

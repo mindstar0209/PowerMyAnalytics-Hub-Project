@@ -8,7 +8,15 @@ import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import {deleteField, serverTimestamp} from '@angular/fire/firestore';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {OrganizationBillingDetails, OrganizationDocument, OrganizationLookup, OrganizationModel, OrganizationSQLDatabase, OrganizationTokenDocument, OrganizationTokenModel} from '@pma/shared/types/organization';
+import {
+  OrganizationBillingDetails,
+  OrganizationDocument,
+  OrganizationLookup,
+  OrganizationModel,
+  OrganizationSQLDatabase,
+  OrganizationTokenDocument,
+  OrganizationTokenModel
+} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
 import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {omit} from 'lodash';
@@ -358,7 +366,9 @@ export class OrganizationsService extends BaseService {
     return this.afs
       .collection<OrganizationDocument>('organizations').doc(id)
       .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
+        filter(organization => Object.keys(organization).length > 1),
         map((organization: OrganizationDocument) => {
+          console.log('getIdOrganization', organization);
           return this.organizationPipe.transform(organization as any);
         })
       );

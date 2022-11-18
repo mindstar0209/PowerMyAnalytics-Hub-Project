@@ -11,7 +11,7 @@ import {UserModel} from '@pma/shared/types/user';
 @Component({
   selector: 'app-organization-name-dialog',
   templateUrl: './organization-name-dialog.component.html',
-  styleUrls: ['./organization-name-dialog.component.scss']
+  styleUrls: ['./organization-name-dialog.component.scss'],
 })
 export class OrganizationNameDialogComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
@@ -21,30 +21,33 @@ export class OrganizationNameDialogComponent extends BaseComponent implements On
   form: FormGroup = new FormGroup({
     name: new FormControl(null, {
       validators: [Validators.required],
-    })
+    }),
   });
 
-  constructor(private store: Store,
-              private dialogRef: MatDialogRef<OrganizationNameDialogComponent>) {
+  constructor(private store: Store, private dialogRef: MatDialogRef<OrganizationNameDialogComponent>) {
     super();
   }
 
   ngOnInit() {
-    this.user$.pipe(
-      tap(user => {
-        this.form.patchValue({name: `${user.displayName}'s Hub`});
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.user$
+      .pipe(
+        tap(user => {
+          this.form.patchValue({name: `${user.displayName}'s Hub`});
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   submit() {
     const name = this.form.get('name').value;
     this.isLoading = true;
-    this.store.dispatch(new SetOrganizationName(name)).pipe(takeUntil(this.ngUnsubscribe)).subscribe({
-      error: (err: any) => this.isLoading = false,
-      complete: () => this.dialogRef.close()
-    });
+    this.store
+      .dispatch(new SetOrganizationName(name))
+      .pipe(takeUntil(this.ngUnsubscribe))
+      .subscribe({
+        error: (err: any) => (this.isLoading = false),
+        complete: () => this.dialogRef.close(),
+      });
   }
-
 }

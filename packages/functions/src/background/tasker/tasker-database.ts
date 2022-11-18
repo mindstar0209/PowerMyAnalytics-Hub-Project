@@ -22,7 +22,6 @@ export class TaskerSQLDatabase implements TaskManager {
 
   private runnersByType: Dictionary<DataConnector> = {};
 
-
   constructor(private runners: DataConnector[]) {
     this.runners.forEach(runner => {
       this.runnersByType[runner.type] = runner;
@@ -56,7 +55,6 @@ export class TaskerSQLDatabase implements TaskManager {
     return;
   }
 
-
   /**
    * What should happen after a task is executed, to free the tasks lock, or insert to database
    */
@@ -71,7 +69,6 @@ export class TaskerSQLDatabase implements TaskManager {
       jobLogEntry.insertId = task.jobId;
       await jobLogEntry.update({finishDate: mysqlDate(new Date()), status: 'succeeded'});
     }
-
 
     return [];
   }
@@ -105,26 +102,30 @@ export class TaskerSQLDatabase implements TaskManager {
     }
 
     // Getting all files metadata at once can fail
-    const metadata: { start: string, end: string, size: string }[] = [];
-    for(const trackerFilesChunk of chunkArray(trackerFiles, 200)) {
+    const metadata: {start: string; end: string; size: string}[] = [];
+    for (const trackerFilesChunk of chunkArray(trackerFiles, 200)) {
       for (const m of await Promise.all(trackerFilesChunk.map(f => f.getMetadata()))) {
         metadata.push({
           ...m[0].metadata,
-          size: m[0].size
+          size: m[0].size,
         });
       }
       console.log('trackerFilesChunk');
     }
 
     const deletionDateRange: DateRange = {
-      start: new Date(metadata.map(r => r.start).reduce((a, b) => a < b ? a : b, 'z')),
-      end: new Date(metadata.map(r => r.end).reduce((a, b) => a > b ? a : b, '')),
+      start: new Date(metadata.map(r => r.start).reduce((a, b) => (a < b ? a : b), 'z')),
+      end: new Date(metadata.map(r => r.end).reduce((a, b) => (a > b ? a : b), '')),
     };
 
     // Only delete if not forced otherwise
     if (!runner.noOverride.has(query.subType)) {
       try {
-        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(deletionDateRange.end)}"`;
+        const where = runner.dateRangeInvariant.has(query.subType)
+          ? undefined
+          : `${runner.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(
+              deletionDateRange.end
+            )}"`;
 
         await db.remove(table, flatten(query.query, true), where);
       } catch (e) {
@@ -142,12 +143,14 @@ export class TaskerSQLDatabase implements TaskManager {
 
     // Smart chunks based on file sizes
     const filesChunks = [];
-    let chunk = [], chunkSize = 0;
+    let chunk = [],
+      chunkSize = 0;
     const printChunk = () => console.log('Chunk', chunk.length, (chunkSize / 1000 / 1000).toFixed(2) + 'MB');
     for (let i = 0; i < trackerFiles.length; i++) {
       chunk.push(trackerFiles[i]);
       chunkSize += Number(metadata[i].size);
-      if (chunkSize > 5 * 1000 * 1000) { // 5MB GZIP compressed (more like 100MB uncompressed)
+      if (chunkSize > 5 * 1000 * 1000) {
+        // 5MB GZIP compressed (more like 100MB uncompressed)
         filesChunks.push(chunk);
         printChunk();
         chunk = [];
@@ -170,7 +173,7 @@ export class TaskerSQLDatabase implements TaskManager {
         console.log('Updated the database');
       } catch (e) {
         if (e.code === 'ER_DATA_TOO_LONG') {
-          const field = e.message.split('\'')[1];
+          const field = e.message.split("'")[1];
           const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
           throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
         }
@@ -190,7 +193,15 @@ export class TaskerSQLDatabase implements TaskManager {
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(
+    timeOffset: number | null,
+    organizations: Set<string>,
+    days?: number,
+    from?: string,
+    subType?: string,
+    refId?: string,
+    isUsage?: boolean
+  ): Promise<InitialTask[]> {
     return [];
   }
 
@@ -206,7 +217,7 @@ export class TaskerSQLDatabase implements TaskManager {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
 
-    const filesText = await Promise.all(fileNames.map(async (name) => String(await tasksBucket.file(name).download())));
+    const filesText = await Promise.all(fileNames.map(async name => String(await tasksBucket.file(name).download())));
 
     const filesJson = filesText.map(text => JSON.parse(text));
     filesJson.forEach(json => {
@@ -219,7 +230,7 @@ export class TaskerSQLDatabase implements TaskManager {
 
     data.forEach((datum: any) => {
       if ('id' in datum) {
-        throw new UnrecoverableError('File can\'t contain `id`');
+        throw new UnrecoverableError("File can't contain `id`");
       }
     });
 

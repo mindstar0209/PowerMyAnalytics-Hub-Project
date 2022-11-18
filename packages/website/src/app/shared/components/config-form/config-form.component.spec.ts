@@ -8,9 +8,8 @@ describe('ConfigFormComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ConfigFormComponent]
-    })
-      .compileComponents();
+      declarations: [ConfigFormComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

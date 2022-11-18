@@ -11,8 +11,10 @@ function scriptRunPromise(): any {
   const ks = Object.keys(window.google.script.run);
 
   for (const scriptKey of ks) {
-    gs[scriptKey] = ((k) => { // tslint:disable
-      return function() { // tslint:disable
+    gs[scriptKey] = (k => {
+      // tslint:disable
+      return function () {
+        // tslint:disable
         const args = arguments;
 
         return new Promise((resolve, reject) => {
@@ -42,10 +44,9 @@ function scriptRunPromise(): any {
 // Implement Reports service for Google Sheets
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ReportsServiceGoogleSheets extends ReportsService {
-
   scriptRunner = scriptRunPromise();
 
   constructor(private pmaService: PMAService) {
@@ -72,15 +73,19 @@ export class ReportsServiceGoogleSheets extends ReportsService {
     // Poll the server-side selection state by running function getSheetRange() a few times per second. UGH
 
     window.google.script.run
-      .withSuccessHandler(function(range) {
-        if (this.rangeCurrent !== range) {
-          this.rangeChange(range);
-        }
-        setTimeout(this.rangeChangeEventHandler.bind(this), 500);
-      }.bind(this))
-      .withFailureHandler(function() {
-        setTimeout(this.rangeChangeEventHandler.bind(this), 500);
-      }.bind(this))
+      .withSuccessHandler(
+        function (range) {
+          if (this.rangeCurrent !== range) {
+            this.rangeChange(range);
+          }
+          setTimeout(this.rangeChangeEventHandler.bind(this), 500);
+        }.bind(this)
+      )
+      .withFailureHandler(
+        function () {
+          setTimeout(this.rangeChangeEventHandler.bind(this), 500);
+        }.bind(this)
+      )
       .getSheetRange();
   }
 
@@ -147,24 +152,48 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   }
 
   async addReport(
-    id: string, name: string,
-    sheet: string, cell: string,
-    connector: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions, friendly: string): Promise<void> {
-
+    id: string,
+    name: string,
+    sheet: string,
+    cell: string,
+    connector: string,
+    organizationId: string,
+    accountId: string,
+    config: any,
+    fields: string[],
+    fieldNames: string[],
+    filters: ReportFilter,
+    dateRange: DateRange,
+    options: ReportOptions,
+    friendly: string
+  ): Promise<void> {
     const stringDateRange = {
-      start: dateRange.start instanceof Date ? this.pmaService.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
-      end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
+      start:
+        dateRange.start instanceof Date
+          ? this.pmaService.getStringFromDate(dateRange.start)
+          : dateRange.start.substr(0, 10),
+      end:
+        dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
       predefinedRangeName: dateRange.predefinedRangeName,
-      isIncludeToday: dateRange.isIncludeToday
+      isIncludeToday: dateRange.isIncludeToday,
     };
 
     return this.scriptRunner.addReport(
-      id, name,
-      sheet, cell,
-      connector, organizationId, accountId,
-      config, fields, fieldNames, filters, stringDateRange, options,
-      friendly);
+      id,
+      name,
+      sheet,
+      cell,
+      connector,
+      organizationId,
+      accountId,
+      config,
+      fields,
+      fieldNames,
+      filters,
+      stringDateRange,
+      options,
+      friendly
+    );
   }
 
   async addReports(reports: Report[]) {
@@ -172,32 +201,62 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   }
 
   async updateReport(
-    id: string, name: string,
-    sheet: string, cell: string,
-    connector: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions, friendly: string,
-    templateId: string): Promise<void> {
-
+    id: string,
+    name: string,
+    sheet: string,
+    cell: string,
+    connector: string,
+    organizationId: string,
+    accountId: string,
+    config: any,
+    fields: string[],
+    fieldNames: string[],
+    filters: ReportFilter,
+    dateRange: DateRange,
+    options: ReportOptions,
+    friendly: string,
+    templateId: string
+  ): Promise<void> {
     const stringDateRange = {
-      start: dateRange.start instanceof Date ? this.pmaService.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
-      end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
+      start:
+        dateRange.start instanceof Date
+          ? this.pmaService.getStringFromDate(dateRange.start)
+          : dateRange.start.substr(0, 10),
+      end:
+        dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
       predefinedRangeName: dateRange.predefinedRangeName,
-      isIncludeToday: dateRange.isIncludeToday
+      isIncludeToday: dateRange.isIncludeToday,
     };
 
     return this.scriptRunner.updateReport(
-      id, name,
-      sheet, cell,
-      connector, organizationId, accountId,
-      config, fields, fieldNames, filters, stringDateRange, options, friendly, templateId);
+      id,
+      name,
+      sheet,
+      cell,
+      connector,
+      organizationId,
+      accountId,
+      config,
+      fields,
+      fieldNames,
+      filters,
+      stringDateRange,
+      options,
+      friendly,
+      templateId
+    );
   }
 
   async updateReportTemplateDateRange(dateRange: DateRange): Promise<void> {
     const stringDateRange = {
-      start: dateRange.start instanceof Date ? this.pmaService.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
-      end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
+      start:
+        dateRange.start instanceof Date
+          ? this.pmaService.getStringFromDate(dateRange.start)
+          : dateRange.start.substr(0, 10),
+      end:
+        dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
       predefinedRangeName: dateRange.predefinedRangeName,
-      isIncludeToday: dateRange.isIncludeToday
+      isIncludeToday: dateRange.isIncludeToday,
     };
 
     return this.scriptRunner.updateReportTemplateDateRange(stringDateRange);
@@ -217,15 +276,25 @@ export class ReportsServiceGoogleSheets extends ReportsService {
 
   // The following 2 methods are implemented and used only in apps script, so provide default implementations here
 
-  async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number, rowsCount: number): Promise<Report> {
+  async addReportIsOverlap(
+    id: string,
+    reportAddress: string,
+    columnsCount: number,
+    rowsCount: number
+  ): Promise<Report> {
     return Promise.resolve({} as Report);
   }
 
   addReportIsOverlapCompare(
-    startColumn: number, endColumn: number,
-    startColumnExisting: number, endColumnExisting: number,
-    startRow: number, endRow: number,
-    startRowExisting: number, endRowExisting: number): boolean {
+    startColumn: number,
+    endColumn: number,
+    startColumnExisting: number,
+    endColumnExisting: number,
+    startRow: number,
+    endRow: number,
+    startRowExisting: number,
+    endRowExisting: number
+  ): boolean {
     return false;
   }
 
@@ -262,9 +331,21 @@ export class ReportsServiceGoogleSheets extends ReportsService {
   }
 
   async setSchedledRefresh(
-    spreadsheetId: string, organizationId: string,
-    schedule: string, timezoneName: string, apiKey: string, emailConfig: any) {
-    return this.scriptRunner.triggerClockUpdateForSheet(spreadsheetId, organizationId, schedule, timezoneName, apiKey, emailConfig);
+    spreadsheetId: string,
+    organizationId: string,
+    schedule: string,
+    timezoneName: string,
+    apiKey: string,
+    emailConfig: any
+  ) {
+    return this.scriptRunner.triggerClockUpdateForSheet(
+      spreadsheetId,
+      organizationId,
+      schedule,
+      timezoneName,
+      apiKey,
+      emailConfig
+    );
   }
 
   async testSchedledRefresh(triggerId: string) {
@@ -291,7 +372,12 @@ export class ReportsServiceGoogleSheets extends ReportsService {
     return this.scriptRunner.addTemplateMerged(sheetNameMerged, formulaMerged);
   }
 
-  async copySheet(spreadsheetIdSource: string, spreadsheetIdDestination: string, sheetsInclude: string[], sheetsExclude: string[]) {
+  async copySheet(
+    spreadsheetIdSource: string,
+    spreadsheetIdDestination: string,
+    sheetsInclude: string[],
+    sheetsExclude: string[]
+  ) {
     return this.scriptRunner.copySheet(spreadsheetIdSource, spreadsheetIdDestination, sheetsInclude, sheetsExclude);
   }
 

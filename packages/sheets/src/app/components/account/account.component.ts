@@ -11,7 +11,7 @@ import {TrackingService} from '../../services/tracking.service';
 @Component({
   selector: 'app-account',
   templateUrl: './account.component.html',
-  styleUrls: ['./account.component.scss']
+  styleUrls: ['./account.component.scss'],
 })
 export class AccountComponent implements OnInit {
   @Select(state => state.data.organizations) organizations$: Observable<any[]>;
@@ -28,10 +28,7 @@ export class AccountComponent implements OnInit {
   template: TemplateStateModel;
   isSkipOrganizationSelect = false;
 
-  constructor(private store: Store,
-              private pmaService: PMAService,
-              private trackingService: TrackingService) {
-
+  constructor(private store: Store, private pmaService: PMAService, private trackingService: TrackingService) {
     // Skip organization selector when the platform is 'hub'
     if (pmaService.platform === 'hub' && pmaService.organizationId) {
       this.isSkipOrganizationSelect = true;
@@ -39,8 +36,8 @@ export class AccountComponent implements OnInit {
 
     // Observables
 
-    this.organizationId$.subscribe((organizationId) => this.organizationId = organizationId);
-    this.accountId$.subscribe((accountId) => this.accountId = accountId);
+    this.organizationId$.subscribe(organizationId => (this.organizationId = organizationId));
+    this.accountId$.subscribe(accountId => (this.accountId = accountId));
 
     // Sort accounts
 
@@ -49,7 +46,9 @@ export class AccountComponent implements OnInit {
       // NOTE: The accounts observable may an object instead of an array when there is an error
 
       if (accountsRaw !== null && Array.isArray(accountsRaw)) {
-        this.accountsSorted = accountsRaw.slice().sort((a, b) => a.displayName < b.displayName ? -1 : a.displayName > b.displayName ? 1 : 0);
+        this.accountsSorted = accountsRaw
+          .slice()
+          .sort((a, b) => (a.displayName < b.displayName ? -1 : a.displayName > b.displayName ? 1 : 0));
       }
 
       if (this.template && this.template.templateReportIndex > -1) {
@@ -64,10 +63,12 @@ export class AccountComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.connector$.pipe(
-      filter(Boolean),
-      tap((connector: string) => this.provider = connector.split('_')[0])
-    ).subscribe();
+    this.connector$
+      .pipe(
+        filter(Boolean),
+        tap((connector: string) => (this.provider = connector.split('_')[0]))
+      )
+      .subscribe();
   }
 
   setOrganization(organizationId: string) {

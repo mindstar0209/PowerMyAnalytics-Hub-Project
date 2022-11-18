@@ -14,5 +14,5 @@ export const stripeAuthenticationConfig: StripeAuthenticationConfig = {
   tokenPath: 'token',
   authorizationPath: 'authorize',
   authScope: 'read_only',
-  apiUrl: 'https://api.stripe.com/v1/'
+  apiUrl: 'https://api.stripe.com/v1/',
 };

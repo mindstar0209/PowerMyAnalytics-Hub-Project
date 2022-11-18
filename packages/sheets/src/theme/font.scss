@@ -1,4 +1,3 @@
-
 // Primary, for page and section headlines
 /*
 @font-face {
@@ -29,7 +28,7 @@
 
 // Use secondary font by default
 $pma-typography: mat-typography-config(
-  $font-family: 'Poppins'
+  $font-family: 'Poppins',
 );
 
 .font-primary {

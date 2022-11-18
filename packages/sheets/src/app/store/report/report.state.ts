@@ -9,10 +9,32 @@ import {DatesService} from '../../services/dates.service';
 import {TrackingService} from '../../services/tracking.service';
 import {ProgressComponent} from '../../components/progress/progress.component';
 
-import {ClearDataAction, GetConfigAction, GetOrganizationAccountsAction, GetSchemaAction} from '../api-data/api-data.actions';
+import {
+  ClearDataAction,
+  GetConfigAction,
+  GetOrganizationAccountsAction,
+  GetSchemaAction,
+} from '../api-data/api-data.actions';
 import {APIDataModel} from '../api-data/api-data.state';
 
-import {ClearReportAction, ClearSubTitlesAction, CreateReportAction, SetAccountAction, SetActiveTab, SetConfigAction, SetConnectorAction, SetDateRangeAction, SetFieldNames, SetFieldsAction, SetFiltersAction, SetOptionsAction, SetOrganizationAction, SetReportEditMessage, SetReportSkipped, UpdateReportAction} from './report.actions';
+import {
+  ClearReportAction,
+  ClearSubTitlesAction,
+  CreateReportAction,
+  SetAccountAction,
+  SetActiveTab,
+  SetConfigAction,
+  SetConnectorAction,
+  SetDateRangeAction,
+  SetFieldNames,
+  SetFieldsAction,
+  SetFiltersAction,
+  SetOptionsAction,
+  SetOrganizationAction,
+  SetReportEditMessage,
+  SetReportSkipped,
+  UpdateReportAction,
+} from './report.actions';
 
 import {TemplateStateModel} from '../../store/template/template.state';
 import {SetTemplateEditing, SetTemplateNextConnector} from '../../store/template/template.actions';
@@ -29,21 +51,21 @@ export interface ReportModel {
   connectorApiType: string;
   organizationId: string;
   accountId: string;
-  dateRange: { start: Date, end: Date, isIncludeToday: boolean, predefinedRangeName: string };
+  dateRange: {start: Date; end: Date; isIncludeToday: boolean; predefinedRangeName: string};
   config: any;
   fields: any[];
   fieldNames: string[];
   filters: any;
   options: {
-    limit: number,
-    orderBy: string,
-    descending: boolean,
-    showHeader: boolean,
-    showHeaderColumns: boolean,
-    showAllTimeValues: boolean,
-    showNoData: boolean,
-    showGridLines: boolean,
-    showReadableDates: boolean
+    limit: number;
+    orderBy: string;
+    descending: boolean;
+    showHeader: boolean;
+    showHeaderColumns: boolean;
+    showAllTimeValues: boolean;
+    showNoData: boolean;
+    showGridLines: boolean;
+    showReadableDates: boolean;
   };
   reportAddedOrUpdated: boolean;
   reportAddedOrUpdatedMessage: string;
@@ -67,8 +89,8 @@ export interface ReportModel {
     options: null,
     reportAddedOrUpdated: false,
     reportAddedOrUpdatedMessage: '',
-    reportEditedMessage: ''
-  }
+    reportEditedMessage: '',
+  },
 })
 export class ReportState {
   @Select(state => state.template) template$: Observable<any>;
@@ -83,8 +105,8 @@ export class ReportState {
     private trackingService: TrackingService,
     private dialog: MatDialog,
     private snackbar: MatSnackBar,
-    private ngZone: NgZone) {
-
+    private ngZone: NgZone
+  ) {
     this.template$.subscribe(template => {
       this.template = template;
     });
@@ -112,7 +134,7 @@ export class ReportState {
       config: null,
       fields: null,
       fieldNames: null,
-      filters: null
+      filters: null,
     });
 
     // Set the organization immediately when the platform is 'hub'
@@ -122,10 +144,13 @@ export class ReportState {
   }
 
   @Action(SetOrganizationAction)
-  setOrganization({patchState, getState, dispatch}: StateContext<ReportModel>, {organizationId}: SetOrganizationAction) {
+  setOrganization(
+    {patchState, getState, dispatch}: StateContext<ReportModel>,
+    {organizationId}: SetOrganizationAction
+  ) {
     patchState({
       organizationId,
-      accountId: null
+      accountId: null,
     });
 
     const {connector} = getState();
@@ -161,7 +186,7 @@ export class ReportState {
     } else {
       patchState({
         accountId,
-        activeTab: 'config'
+        activeTab: 'config',
       });
 
       const {organizationId, connector, connectorApiType} = getState();
@@ -179,41 +204,39 @@ export class ReportState {
 
     if (this.template.action === 'create' || this.template.action === 'add') {
       patchState({
-        config
+        config,
       });
 
       // Capture config for current connector in template and advance to next connector
 
-      dispatch(new SetTemplateNextConnector())
-        .subscribe({
-          next: event => {
-          },
-          error: error => {
-            console.log('Template SetTemplateNextConnector (error):', error);
-          },
-          complete: () => {
-            // console.log('Template SetTemplateNextConnector (completed)');
+      dispatch(new SetTemplateNextConnector()).subscribe({
+        next: event => {},
+        error: error => {
+          console.log('Template SetTemplateNextConnector (error):', error);
+        },
+        complete: () => {
+          // console.log('Template SetTemplateNextConnector (completed)');
 
-            if (this.template.isCompletedConfig) {
-              // Commpleted all connectors in template, finally get date range to complete the template
+          if (this.template.isCompletedConfig) {
+            // Commpleted all connectors in template, finally get date range to complete the template
 
-              // console.log('Template config completed for all connectors');
+            // console.log('Template config completed for all connectors');
 
-              patchState({
-                activeTab: 'dateRange',
-              });
-            } else {
-              // Next connector in template
+            patchState({
+              activeTab: 'dateRange',
+            });
+          } else {
+            // Next connector in template
 
-              const connectorNext = this.template.templateReports[this.template.templateReportIndex].connector;
-              // console.log('Template next connector:', connectorNext);
+            const connectorNext = this.template.templateReports[this.template.templateReportIndex].connector;
+            // console.log('Template next connector:', connectorNext);
 
-              dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
-              // console.log('Template next connector (cleared report):');
-              dispatch(new SetConnectorAction(connectorNext));
-            }
+            dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
+            // console.log('Template next connector (cleared report):');
+            dispatch(new SetConnectorAction(connectorNext));
           }
-        });
+        },
+      });
     } else {
       // When editing an existing report, verify that all accounts defined in the report are still valid options. Remove any that are not valid.
       let reportEditedMessage = '';
@@ -250,7 +273,9 @@ export class ReportState {
           if (accountsInvalid.length > 0) {
             // Use only the valid accounts
             config[configKeyAccount] = accountsValid;
-            reportEditedMessage = 'The following accounts were removed from the report because they are no longer available: ' + accountsInvalid.join(', ');
+            reportEditedMessage =
+              'The following accounts were removed from the report because they are no longer available: ' +
+              accountsInvalid.join(', ');
             // console.log('Validate report accounts (invalid account found), will use accounts:', accountsValid, config);
           }
         }
@@ -259,7 +284,7 @@ export class ReportState {
       patchState({
         activeTab: 'dateRange',
         config,
-        reportEditedMessage
+        reportEditedMessage,
       });
 
       this.trackingService.log('config', connector);
@@ -271,7 +296,7 @@ export class ReportState {
   @Action(SetReportEditMessage)
   setReportEditMessage({patchState}: StateContext<ReportModel>, {message}: SetReportEditMessage) {
     patchState({
-      reportEditedMessage: message
+      reportEditedMessage: message,
     });
   }
 
@@ -295,7 +320,10 @@ export class ReportState {
   }
 
   @Action(SetDateRangeAction)
-  setDateRange({getState, patchState}: StateContext<ReportModel>, {startDate, endDate, isIncludeToday, predefinedRangeName}: SetDateRangeAction) {
+  setDateRange(
+    {getState, patchState}: StateContext<ReportModel>,
+    {startDate, endDate, isIncludeToday, predefinedRangeName}: SetDateRangeAction
+  ) {
     patchState({dateRange: {start: startDate, end: endDate, isIncludeToday, predefinedRangeName}});
 
     const {connector} = getState();
@@ -308,7 +336,7 @@ export class ReportState {
 
     patchState({
       activeTab: 'filters',
-      fields
+      fields,
     });
 
     const {connector} = getState();
@@ -317,17 +345,26 @@ export class ReportState {
     // Ensure order-by uses one of the selected fields
 
     if (options && fields.indexOf(options.orderBy) === -1) {
-      return dispatch(new SetOptionsAction(
-        options.limit, fields[0], options.descending,
-        options.showHeader, options.showHeaderColumns, options.showAllTimeValues,
-        options.showNoData, options.showGridLines, options.showReadableDates));
+      return dispatch(
+        new SetOptionsAction(
+          options.limit,
+          fields[0],
+          options.descending,
+          options.showHeader,
+          options.showHeaderColumns,
+          options.showAllTimeValues,
+          options.showNoData,
+          options.showGridLines,
+          options.showReadableDates
+        )
+      );
     }
   }
 
   @Action(SetFieldNames)
   etFieldNames({patchState}: StateContext<ReportModel>, {fieldNames}: SetFieldNames) {
     patchState({
-      fieldNames
+      fieldNames,
     });
   }
 
@@ -335,13 +372,38 @@ export class ReportState {
   setFilters({getState, patchState, dispatch}: StateContext<ReportModel>, {filters}: SetFiltersAction) {
     patchState({
       // activeTab: 'options',
-      filters
+      filters,
     });
   }
 
   @Action(SetOptionsAction)
-  setOptions({getState, patchState}: StateContext<ReportModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines, showReadableDates}: SetOptionsAction) {
-    patchState({options: {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines, showReadableDates}});
+  setOptions(
+    {getState, patchState}: StateContext<ReportModel>,
+    {
+      limit,
+      orderBy,
+      descending,
+      showHeader,
+      showHeaderColumns,
+      showAllTimeValues,
+      showNoData,
+      showGridLines,
+      showReadableDates,
+    }: SetOptionsAction
+  ) {
+    patchState({
+      options: {
+        limit,
+        orderBy,
+        descending,
+        showHeader,
+        showHeaderColumns,
+        showAllTimeValues,
+        showNoData,
+        showGridLines,
+        showReadableDates,
+      },
+    });
 
     const {connector} = getState();
     this.trackingService.log('options', connector);
@@ -351,7 +413,18 @@ export class ReportState {
   async createReport({getState, patchState}: StateContext<ReportModel>, {name, apiData}: CreateReportAction) {
     // Get report definition
 
-    const {connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options} = getState();
+    const {
+      connector,
+      connectorApiType,
+      organizationId,
+      accountId,
+      config,
+      fields,
+      fieldNames,
+      filters,
+      dateRange,
+      options,
+    } = getState();
 
     // Validate report
 
@@ -366,7 +439,8 @@ export class ReportState {
 
     // Start creating report
 
-    this.ngZone.run(async () => { // The ProgressComponent does not render in Excel desktop:  https://github.com/ngxs/store/issues/1401
+    this.ngZone.run(async () => {
+      // The ProgressComponent does not render in Excel desktop:  https://github.com/ngxs/store/issues/1401
       const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
       try {
@@ -378,25 +452,62 @@ export class ReportState {
         // Get report data and add it to the current sheet
         // console.log('Adding report data:', sheetName, cellName, reportId);
         const result = await this.pmaService.addReportData(
-          reportId, sheetName, cellName, options.showHeader,
-          connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options, false);
+          reportId,
+          sheetName,
+          cellName,
+          options.showHeader,
+          connector,
+          connectorApiType,
+          organizationId,
+          accountId,
+          config,
+          fields,
+          fieldNames,
+          filters,
+          dateRange,
+          options,
+          false
+        );
 
         // Add report to config sheet even if there was an error
         const friendly = this.reportsService.getReportFriendly(
-          false, apiData, null, null,
-          connector, organizationId, accountId, config, fields, options.orderBy, filters);
+          false,
+          apiData,
+          null,
+          null,
+          connector,
+          organizationId,
+          accountId,
+          config,
+          fields,
+          options.orderBy,
+          filters
+        );
 
         // console.log('Adding report config:', reportId, sheetName, cellName);
         await this.reportsService.addReport(
-          reportId, name,
-          sheetName, this.pmaService.spreadsheetGetRangeComponent(rangeSelected, 'start') as string,
-          connector, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options, friendly);
+          reportId,
+          name,
+          sheetName,
+          this.pmaService.spreadsheetGetRangeComponent(rangeSelected, 'start') as string,
+          connector,
+          organizationId,
+          accountId,
+          config,
+          fields,
+          fieldNames,
+          filters,
+          dateRange,
+          options,
+          friendly
+        );
 
         await this.reportsService.refreshReportsList(); // Need to update this.reportList after adding a report
         await this.reportsService.updateReportResult(
           reportId,
           result.executionId ? result.executionId : ' ',
-          result.isError ? result.message : ' ');
+          result.isError ? result.message : ' '
+        );
 
         // Report was added
 
@@ -420,10 +531,24 @@ export class ReportState {
   }
 
   @Action(UpdateReportAction)
-  async updateReport({getState, patchState, dispatch}: StateContext<ReportModel>, {sheet, cell, id, name, apiData}: UpdateReportAction) {
+  async updateReport(
+    {getState, patchState, dispatch}: StateContext<ReportModel>,
+    {sheet, cell, id, name, apiData}: UpdateReportAction
+  ) {
     // Get report definition
 
-    const {connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options} = getState();
+    const {
+      connector,
+      connectorApiType,
+      organizationId,
+      accountId,
+      config,
+      fields,
+      fieldNames,
+      filters,
+      dateRange,
+      options,
+    } = getState();
 
     // Validate report
 
@@ -431,7 +556,12 @@ export class ReportState {
     console.log('Validating updated report:', fields.length, rowsCount);
 
     const reportAddress = sheet + '!' + cell;
-    const messageValidation = await this.reportsService.validateReportUpdate(id, reportAddress, fields.length, rowsCount);
+    const messageValidation = await this.reportsService.validateReportUpdate(
+      id,
+      reportAddress,
+      fields.length,
+      rowsCount
+    );
 
     if (messageValidation !== '') {
       this.snackbar.open(messageValidation, null, {duration: 5000, verticalPosition: 'top'});
@@ -440,7 +570,8 @@ export class ReportState {
 
     // Start updating report
 
-    this.ngZone.run(async () => { // The ProgressComponent does not render in Excel desktop:  https://github.com/ngxs/store/issues/1401
+    this.ngZone.run(async () => {
+      // The ProgressComponent does not render in Excel desktop:  https://github.com/ngxs/store/issues/1401
       const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
       try {
@@ -449,24 +580,62 @@ export class ReportState {
         // console.log('Updating report:', id, templateId, sheet, cell, options, dateRange, filters, this.template.action, this.template.templateId);
 
         const result = await this.pmaService.addReportData(
-          id, sheet, cell, options.showHeader,
-          connector, connectorApiType, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options, false);
+          id,
+          sheet,
+          cell,
+          options.showHeader,
+          connector,
+          connectorApiType,
+          organizationId,
+          accountId,
+          config,
+          fields,
+          fieldNames,
+          filters,
+          dateRange,
+          options,
+          false
+        );
 
         // Update report in config sheet even if there was an error
         const friendly = this.reportsService.getReportFriendly(
-          false, apiData, null, null,
-          connector, organizationId, accountId, config, fields, options.orderBy, filters);
+          false,
+          apiData,
+          null,
+          null,
+          connector,
+          organizationId,
+          accountId,
+          config,
+          fields,
+          options.orderBy,
+          filters
+        );
 
         // console.log('Updating report config:', id, sheet, cell, friendly);
         await this.reportsService.updateReport(
-          id, name,
-          sheet, cell,
-          connector, organizationId, accountId, config, fields, fieldNames, filters, dateRange, options, friendly, templateId);
+          id,
+          name,
+          sheet,
+          cell,
+          connector,
+          organizationId,
+          accountId,
+          config,
+          fields,
+          fieldNames,
+          filters,
+          dateRange,
+          options,
+          friendly,
+          templateId
+        );
 
         await this.reportsService.updateReportResult(
           id,
           result.executionId ? result.executionId : ' ',
-          result.isError ? result.message : ' ');
+          result.isError ? result.message : ' '
+        );
 
         // Report was updated
 
@@ -499,8 +668,10 @@ export class ReportState {
   }
 
   cleanFieldName(field: any) {
-    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
-      .replace(' [collection]', '');
+    return (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label).replace(
+      ' [collection]',
+      ''
+    );
   }
 
   @Action(ClearReportAction)
@@ -519,7 +690,7 @@ export class ReportState {
       options: null,
       reportAddedOrUpdated: false,
       reportAddedOrUpdatedMessage: '',
-      reportEditedMessage: ''
+      reportEditedMessage: '',
     });
   }
 }
@@ -546,8 +717,8 @@ export interface SubTitlesModel {
     config: '',
     fields: '',
     filters: '',
-    options: ''
-  }
+    options: '',
+  },
 })
 export class SubTitlesState {
   @Select(state => state.template) template$: Observable<any>;
@@ -561,9 +732,12 @@ export class SubTitlesState {
   }
 
   shouldShowSubtitle(): boolean {
-    return !this.template ||
-      (this.template.action === 'none' || this.template.action === 'edit') ||
-      (this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add'));
+    return (
+      !this.template ||
+      this.template.action === 'none' ||
+      this.template.action === 'edit' ||
+      (this.template.isSingleConnector && (this.template.action === 'create' || this.template.action === 'add'))
+    );
   }
 
   // @ts-ignore
@@ -594,10 +768,12 @@ export class SubTitlesState {
     }
 
     // Show selected option(s) for first config item
-    const field = fields.find(f =>
-      (f.type === 'SELECT_SINGLE' || f.type === 'SELECT_MULTIPLE') &&
-      f.name in config &&
-      (!Array.isArray(config[f.name]) || (Array.isArray(config[f.name]) && config[f.name].length > 0)));
+    const field = fields.find(
+      f =>
+        (f.type === 'SELECT_SINGLE' || f.type === 'SELECT_MULTIPLE') &&
+        f.name in config &&
+        (!Array.isArray(config[f.name]) || (Array.isArray(config[f.name]) && config[f.name].length > 0))
+    );
 
     let option;
     let label = '0 options';
@@ -621,7 +797,7 @@ export class SubTitlesState {
 
             if (config[field.name].length > 1) {
               // label = label + ' + ' + (config[field.name].length - 1).toString() + ' options'; // Show first option plus count of remaining options
-              label = (config[field.name].length).toString() + ' options'; // Show count of options only
+              label = config[field.name].length.toString() + ' options'; // Show count of options only
             }
           }
           break;
@@ -637,23 +813,29 @@ export class SubTitlesState {
 
   // @ts-ignore
   @Action(SetDateRangeAction)
-  setDateRange({getState, patchState}: StateContext<SubTitlesModel>, {startDate, endDate, isIncludeToday, predefinedRangeName}: SetDateRangeAction) {
+  setDateRange(
+    {getState, patchState}: StateContext<SubTitlesModel>,
+    {startDate, endDate, isIncludeToday, predefinedRangeName}: SetDateRangeAction
+  ) {
     // Show name of predefined range when using one
 
     let datesTitle = predefinedRangeName;
 
     if (datesTitle === 'Custom') {
-      if (this.pmaService.getStringFromDate(startDate).substr(0, 4) === this.pmaService.getStringFromDate(endDate).substr(0, 4)) {
+      if (
+        this.pmaService.getStringFromDate(startDate).substr(0, 4) ===
+        this.pmaService.getStringFromDate(endDate).substr(0, 4)
+      ) {
         // Exclude year when start and end are in the same year
         datesTitle =
-          this.pmaService.getStringFromDate(startDate).substr(5, 5) + ' to ' +
+          this.pmaService.getStringFromDate(startDate).substr(5, 5) +
+          ' to ' +
           this.pmaService.getStringFromDate(endDate).substr(5, 5);
       } else {
-        datesTitle =
-          this.pmaService.getStringFromDate(startDate) + ' to ' +
-          this.pmaService.getStringFromDate(endDate);
+        datesTitle = this.pmaService.getStringFromDate(startDate) + ' to ' + this.pmaService.getStringFromDate(endDate);
       }
-    } else if (datesTitle.indexOf(':') > -1) { // 'Last X days:45'
+    } else if (datesTitle.indexOf(':') > -1) {
+      // 'Last X days:45'
       const parts = datesTitle.split(':');
       datesTitle = parts[0].replace('X', parts[1]);
     }
@@ -666,15 +848,19 @@ export class SubTitlesState {
   setFields({getState, patchState}: StateContext<SubTitlesModel>, {fields}: SetFieldsAction) {
     const fieldsSet = new Set(fields);
 
-    this.store.select(state => state.data.schema).pipe(take(1)).subscribe(schema => {
-      let labels = [];
+    this.store
+      .select(state => state.data.schema)
+      .pipe(take(1))
+      .subscribe(schema => {
+        let labels = [];
 
-      if (schema && Array.isArray(schema)) { // When there is an error retrieving the schema it is not an array
-        labels = schema.filter(f => fieldsSet.has(f.name)).map(f => f.label);
-      }
+        if (schema && Array.isArray(schema)) {
+          // When there is an error retrieving the schema it is not an array
+          labels = schema.filter(f => fieldsSet.has(f.name)).map(f => f.label);
+        }
 
-      patchState({fields: labels.join(', ')});
-    });
+        patchState({fields: labels.join(', ')});
+      });
   }
 
   // @ts-ignore
@@ -683,28 +869,46 @@ export class SubTitlesState {
     let filtersTitle = 'No filter';
     if (filters.conditionGroups) {
       const filtersCount = filters.conditionGroups ? filters.conditionGroups.length : 0;
-      filtersTitle = filtersCount === 1 ? '1 condition' : filtersCount === 0 ? 'No filter' : filtersCount.toString() + ' conditions';
+      filtersTitle =
+        filtersCount === 1 ? '1 condition' : filtersCount === 0 ? 'No filter' : filtersCount.toString() + ' conditions';
     }
     patchState({filters: filtersTitle});
   }
 
   // @ts-ignore
   @Action(SetOptionsAction)
-  setOptions({getState, patchState}: StateContext<SubTitlesModel>, {limit, orderBy, descending, showHeader, showHeaderColumns, showAllTimeValues, showNoData, showGridLines, showReadableDates}: SetOptionsAction) {
-    this.store.select(state => state.data.schema).pipe(filter(Boolean), take(1)).subscribe(schema => {
-      let field;
+  setOptions(
+    {getState, patchState}: StateContext<SubTitlesModel>,
+    {
+      limit,
+      orderBy,
+      descending,
+      showHeader,
+      showHeaderColumns,
+      showAllTimeValues,
+      showNoData,
+      showGridLines,
+      showReadableDates,
+    }: SetOptionsAction
+  ) {
+    this.store
+      .select(state => state.data.schema)
+      .pipe(filter(Boolean), take(1))
+      .subscribe(schema => {
+        let field;
 
-      if (schema && Array.isArray(schema)) { // When there is an error retrieving the schema it is not an array
-        field = schema.find(f => orderBy === f.name);
-      }
+        if (schema && Array.isArray(schema)) {
+          // When there is an error retrieving the schema it is not an array
+          field = schema.find(f => orderBy === f.name);
+        }
 
-      if (field) {
-        const icon = descending ? '>' : '<';
-        patchState({options: icon + field.label + ' | ' + limit});
-      } else {
-        patchState({options: ''});
-      }
-    });
+        if (field) {
+          const icon = descending ? '>' : '<';
+          patchState({options: icon + field.label + ' | ' + limit});
+        } else {
+          patchState({options: ''});
+        }
+      });
   }
 
   @Action(ClearSubTitlesAction)
@@ -715,7 +919,7 @@ export class SubTitlesState {
       dateRange: '',
       config: '',
       fields: '',
-      options: ''
+      options: '',
     });
   }
 }

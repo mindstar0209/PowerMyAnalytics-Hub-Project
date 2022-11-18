@@ -21,9 +21,7 @@ import {MatTabsModule} from '@angular/material/tabs';
 
 @NgModule({
   declarations: [PlansComponent],
-  exports: [
-    PlansComponent
-  ],
+  exports: [PlansComponent],
   imports: [
     CommonModule,
     SharedModule,
@@ -44,8 +42,7 @@ import {MatTabsModule} from '@angular/material/tabs';
     MatSlideToggleModule,
     MatSliderModule,
     MatCheckboxModule,
-    MatTabsModule
-  ]
+    MatTabsModule,
+  ],
 })
-export class PlansModule {
-}
+export class PlansModule {}

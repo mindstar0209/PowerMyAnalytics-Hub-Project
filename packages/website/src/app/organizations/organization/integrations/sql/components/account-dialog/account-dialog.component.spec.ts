@@ -7,9 +7,8 @@ describe('AccountDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [AccountDialogComponent]
-    })
-      .compileComponents();
+      declarations: [AccountDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -22,7 +22,7 @@ export async function backupFirestore() {
   await client.exportDocuments({
     name: databaseName,
     outputUriPrefix: bucketUrl,
-    collectionIds: []  // An empty list exports all collections.
+    collectionIds: [], // An empty list exports all collections.
   });
   console.log('Firebase export complete');
 }

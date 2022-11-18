@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { ProgressComponent } from './progress.component';
+import {ProgressComponent} from './progress.component';
 
 describe('ProgressComponent', () => {
   let component: ProgressComponent;
@@ -8,9 +8,8 @@ describe('ProgressComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ProgressComponent ]
-    })
-    .compileComponents();
+      declarations: [ProgressComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

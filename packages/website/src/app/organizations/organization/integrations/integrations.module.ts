@@ -7,15 +7,7 @@ import {TranslocoModule} from '@ngneat/transloco';
 import {ConnectorsState} from '@store/connectors/connectors.state';
 
 @NgModule({
-  declarations: [
-    IntegrationsComponent
-  ],
-  imports: [
-    CommonModule,
-    IntegrationsRoutingModule,
-    TranslocoModule,
-    NgxsModule.forFeature([ConnectorsState])
-  ]
+  declarations: [IntegrationsComponent],
+  imports: [CommonModule, IntegrationsRoutingModule, TranslocoModule, NgxsModule.forFeature([ConnectorsState])],
 })
-export class IntegrationsModule {
-}
+export class IntegrationsModule {}

@@ -37,7 +37,7 @@ import {MatListModule} from '@angular/material/list';
     BannerComponent,
     LogsDialogComponent,
     ProgressComponent,
-    NavSideComponent
+    NavSideComponent,
   ],
   imports: [
     AppRoutingModule,
@@ -52,14 +52,14 @@ import {MatListModule} from '@angular/material/list';
     MatPaginatorModule,
     MatSortModule,
     MatTooltipModule,
-    ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production, registrationStrategy: 'registerWhenStable:30000'}),
+    ServiceWorkerModule.register('ngsw-worker.js', {
+      enabled: environment.production,
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
     MatSidenavModule,
     MatListModule,
   ],
-  exports: [
-    AuthNavItemsComponent
-  ],
-  bootstrap: [AppComponent]
+  exports: [AuthNavItemsComponent],
+  bootstrap: [AppComponent],
 })
-export class AppModule {
-}
+export class AppModule {}

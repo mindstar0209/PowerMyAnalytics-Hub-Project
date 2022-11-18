@@ -1,12 +1,17 @@
 import {HttpClient} from '@angular/common/http';
-import {Translation, TRANSLOCO_LOADER, TRANSLOCO_MISSING_HANDLER, TranslocoConfig, TranslocoLoader, TranslocoMissingHandler} from '@ngneat/transloco';
+import {
+  Translation,
+  TRANSLOCO_LOADER,
+  TRANSLOCO_MISSING_HANDLER,
+  TranslocoConfig,
+  TranslocoLoader,
+  TranslocoMissingHandler,
+} from '@ngneat/transloco';
 import {Injectable} from '@angular/core';
-
 
 @Injectable({providedIn: 'root'})
 export class HttpLoader implements TranslocoLoader {
-  constructor(private http: HttpClient) {
-  }
+  constructor(private http: HttpClient) {}
 
   getTranslation(langPath: string) {
     return this.http.get<Translation>(`/assets/i18n/${langPath}.json`);
@@ -28,5 +33,5 @@ export class CustomTranslocoMissingHandler implements TranslocoMissingHandler {
 
 export const customTranslocoMissingHandler = {
   provide: TRANSLOCO_MISSING_HANDLER,
-  useClass: CustomTranslocoMissingHandler
+  useClass: CustomTranslocoMissingHandler,
 };

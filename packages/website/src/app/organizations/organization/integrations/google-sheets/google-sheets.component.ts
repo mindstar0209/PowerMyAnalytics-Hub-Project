@@ -12,7 +12,7 @@ import {UserModel} from '@pma/shared/types/user';
 @Component({
   selector: 'app-google-sheets',
   templateUrl: './google-sheets.component.html',
-  styleUrls: ['./google-sheets.component.scss']
+  styleUrls: ['./google-sheets.component.scss'],
 })
 export class GoogleSheetsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -35,7 +35,7 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
     {name: 'Owned by me', value: 'owner'},
     {name: 'Not owned by me', value: 'ownerNot'},
     {name: 'Used by me', value: 'user'},
-    {name: 'Not used by me', value: 'userNot'}
+    {name: 'Not used by me', value: 'userNot'},
   ];
 
   constructor() {
@@ -44,39 +44,45 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     // Get current user
-    this.user$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((user: UserModel) => {
-        this.user = user;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.user$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((user: UserModel) => {
+          this.user = user;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Check for connections for organization user
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        this.connectionsCount = organization.connections.size;
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((organization: OrganizationModel) => {
+          this.connectionsCount = organization.connections.size;
 
-        if (this.user && this.user.uid in organization.users) {
-          if (organization.users[this.user.uid] === 'owner') {
-            this.userIsOwner = true;
+          if (this.user && this.user.uid in organization.users) {
+            if (organization.users[this.user.uid] === 'owner') {
+              this.userIsOwner = true;
+            }
           }
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    this.sheetsData$.pipe(
-      filter((state: SheetsStateModel) => state && state.isInitialized),
-      tap((state: SheetsStateModel) => {
-        this.sheets = state.sheets;
-        this.filterSheets();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.sheetsData$
+      .pipe(
+        filter((state: SheetsStateModel) => state && state.isInitialized),
+        tap((state: SheetsStateModel) => {
+          this.sheets = state.sheets;
+          this.filterSheets();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   filterSheets() {
@@ -85,7 +91,9 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
       this.sheetsFiltered = this.sheets;
     } else {
       const filterSearchClean = this.filterSearch.toLowerCase();
-      this.sheetsFiltered = this.sheets.filter(p => !p.spreadsheetName || p.spreadsheetName.toLowerCase().indexOf(filterSearchClean) > -1);
+      this.sheetsFiltered = this.sheets.filter(
+        p => !p.spreadsheetName || p.spreadsheetName.toLowerCase().indexOf(filterSearchClean) > -1
+      );
     }
 
     // Filter on user

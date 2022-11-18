@@ -1,9 +1,8 @@
-
 export const schedulePeriods = [
   {name: 'Monthly', id: 'month', disabled: false},
   {name: 'Weekly', id: 'week', disabled: false},
   {name: 'Daily', id: 'day', disabled: false},
-  {name: 'Hourly', id: 'hour', disabled: false}
+  {name: 'Hourly', id: 'hour', disabled: false},
 ];
 
 export const scheduleWeekDays = [
@@ -13,7 +12,7 @@ export const scheduleWeekDays = [
   {name: 'Wednesday', id: '3'},
   {name: 'Thursday', id: '4'},
   {name: 'Friday', id: '5'},
-  {name: 'Saturday', id: '6'}
+  {name: 'Saturday', id: '6'},
 ];
 
 export const scheduleMonthDays = [
@@ -47,7 +46,7 @@ export const scheduleMonthDays = [
   {name: '28th', id: '28'},
   {name: '29th', id: '29'},
   {name: '30th', id: '30'},
-  {name: '31st', id: '31'}
+  {name: '31st', id: '31'},
 ];
 
 export const scheduleHours = [
@@ -74,7 +73,7 @@ export const scheduleHours = [
   {name: '20:00 (8 PM)', id: '20'},
   {name: '21:00 (9 PM)', id: '21'},
   {name: '22:00 (10 PM)', id: '22'},
-  {name: '23:00 (11 PM)', id: '23'}
+  {name: '23:00 (11 PM)', id: '23'},
 ];
 
 export interface ExportScheduleParsed {
@@ -116,11 +115,15 @@ export function parseExportSchedule(schedule: string): ExportScheduleParsed {
     schedulePeriod,
     schedulePeriodValue,
     scheduleHour: cronHour,
-    scheduleFriendly
+    scheduleFriendly,
   } as ExportScheduleParsed;
 }
 
-export function buildExportScheduleFriendly(schedulePeriod: string, schedulePeriodValue: string, schedulePeriodHour: string) {
+export function buildExportScheduleFriendly(
+  schedulePeriod: string,
+  schedulePeriodValue: string,
+  schedulePeriodHour: string
+) {
   // Build friendly schedule description
   let scheduleParsed = schedulePeriods.find(r => r.id === schedulePeriod).name;
 
@@ -146,7 +149,11 @@ export function buildExportScheduleFriendly(schedulePeriod: string, schedulePeri
   return scheduleParsed;
 }
 
-export function buildExportSchedule(schedulePeriod: string, schedulePeriodValue: string, schedulePeriodHour: string): string {
+export function buildExportSchedule(
+  schedulePeriod: string,
+  schedulePeriodValue: string,
+  schedulePeriodHour: string
+): string {
   // Build cron-style string
 
   const cronMinute = '0';
@@ -183,4 +190,3 @@ export function buildExportSchedule(schedulePeriod: string, schedulePeriodValue:
 
   return cron;
 }
-

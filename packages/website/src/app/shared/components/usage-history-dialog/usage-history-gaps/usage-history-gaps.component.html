@@ -21,12 +21,13 @@
           <!-- Job type gaps -->
           <div id="scrollable" dir="rtl">
             <div id="chart-body" [style]="chartSize">
-
-              <div *ngFor="let datum of displayData"
-                    class="job" [style]="datum.style" dir="ltr"
-                    [matTooltip]="datum.tooltip"
-                    [matTooltipClass]="'explanation-tooltip-break-newline'">
-              </div>
+              <div
+                *ngFor="let datum of displayData"
+                class="job"
+                [style]="datum.style"
+                dir="ltr"
+                [matTooltip]="datum.tooltip"
+                [matTooltipClass]="'explanation-tooltip-break-newline'"></div>
             </div>
           </div>
         </div>

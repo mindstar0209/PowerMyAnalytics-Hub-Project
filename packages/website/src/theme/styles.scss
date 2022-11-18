@@ -1,12 +1,14 @@
 // AG Grid theming
 
-@import "ag-grid-community/src/styles/ag-grid.scss";
-@import "ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss";
+@import 'ag-grid-community/src/styles/ag-grid.scss';
+@import 'ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss';
 
 .ag-theme-alpine {
-  @include ag-theme-alpine((
-    odd-row-background-color: #CFD8DC
-  ));
+  @include ag-theme-alpine(
+    (
+      odd-row-background-color: #cfd8dc,
+    )
+  );
 }
 
 // Custom Theming for Angular Material
@@ -15,20 +17,20 @@
 // Plus imports for other components in your app.
 
 /* You can add global styles to this file, and also import other style files */
-@import "../assets/fonts/product-sans/style.css";
-@import "overrides/cards";
-@import "overrides/menus";
-@import "overrides/inputs";
-@import "overrides/tables";
-@import "overrides/dialogs";
-@import "overrides/buttons";
-@import "variables";
-@import "shared/dialog";
-@import "shared/tooltip";
-@import "shared/nav";
-@import "shared/nav-side";
-@import "shared/list";
-@import "shared/font";
+@import '../assets/fonts/product-sans/style.css';
+@import 'overrides/cards';
+@import 'overrides/menus';
+@import 'overrides/inputs';
+@import 'overrides/tables';
+@import 'overrides/dialogs';
+@import 'overrides/buttons';
+@import 'variables';
+@import 'shared/dialog';
+@import 'shared/tooltip';
+@import 'shared/nav';
+@import 'shared/nav-side';
+@import 'shared/list';
+@import 'shared/font';
 
 // Include the common styles for Angular Material. We include this here so that you only
 // have to load a single css file for Angular Material in your app.
@@ -51,7 +53,8 @@
   @include custom-theme($pma-theme-dark);
 }
 
-html, body {
+html,
+body {
   height: 100%;
 }
 
@@ -61,7 +64,7 @@ body {
 }
 
 app-root {
-  height: 100%
+  height: 100%;
 }
 
 h6 {
@@ -229,7 +232,7 @@ h6 {
   flex-flow: row;
   justify-content: space-between;
   align-items: center;
-  gap: 24px 16px;;
+  gap: 24px 16px;
 }
 
 .flex-row-start {
@@ -403,7 +406,7 @@ h6 {
 }
 
 ::-webkit-scrollbar-track {
-  box-shadow: inset 0 0 5px grey; 
+  box-shadow: inset 0 0 5px grey;
   border-radius: 8px;
 }
 
@@ -413,9 +416,9 @@ h6 {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: gray; 
+  background: gray;
 }
 
-::-webkit-scrollbar-corner { 
-  background: rgba(0,0,0,0.5); 
+::-webkit-scrollbar-corner {
+  background: rgba(0, 0, 0, 0.5);
 }

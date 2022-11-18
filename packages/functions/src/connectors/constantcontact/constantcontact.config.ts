@@ -13,5 +13,5 @@ export const constantcontactAuthenticationConfig: ConstantContactAuthenticationC
   tokenPath: 'token',
   authorizationPath: 'authorize',
   authScope: 'account_read+contact_data+campaign_data+offline_access',
-  apiUrl: 'https://api.cc.email/v3/'
+  apiUrl: 'https://api.cc.email/v3/',
 };

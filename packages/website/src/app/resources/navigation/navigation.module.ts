@@ -8,17 +8,7 @@ import {MatCardModule} from '@angular/material/card';
 
 @NgModule({
   declarations: [NavigationComponent],
-  exports: [
-    NavigationComponent
-  ],
-  imports: [
-    CommonModule,
-    SharedModule,
-    NavigationRoutingModule,
-    TranslocoModule,
-    SharedModule,
-    MatCardModule
-  ]
+  exports: [NavigationComponent],
+  imports: [CommonModule, SharedModule, NavigationRoutingModule, TranslocoModule, SharedModule, MatCardModule],
 })
-export class NavigationModule {
-}
+export class NavigationModule {}

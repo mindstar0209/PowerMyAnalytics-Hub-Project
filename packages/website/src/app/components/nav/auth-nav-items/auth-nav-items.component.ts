@@ -21,7 +21,7 @@ interface NavItemAuth {
 @Component({
   selector: 'app-auth-nav-items',
   templateUrl: './auth-nav-items.component.html',
-  styleUrls: ['./auth-nav-items.component.scss']
+  styleUrls: ['./auth-nav-items.component.scss'],
 })
 export class AuthNavItemsComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth) authState$: Observable<AuthStateModel>;
@@ -38,12 +38,12 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
     {
       titleKey: 'hub.settings',
       route: 'settings',
-      icon: 'settings'
+      icon: 'settings',
     },
     {
       titleKey: 'hub.members',
       route: 'members',
-      icon: 'people_alt'
+      icon: 'people_alt',
     },
     /*
     {
@@ -55,31 +55,32 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
     {
       titleKey: 'hub.billing',
       route: 'billing',
-      icon: 'payments'
-    }
+      icon: 'payments',
+    },
   ];
 
-  constructor(private store: Store,
-              private router: Router) {
+  constructor(private store: Store, private router: Router) {
     super();
   }
 
   ngOnInit() {
-    this.user$.pipe(
-      filter(Boolean),
-      map((user: UserModel) => Boolean(user.isAdmin)),
-      tap(isAdmin => {
-        this.isAdmin = isAdmin;
+    this.user$
+      .pipe(
+        filter(Boolean),
+        map((user: UserModel) => Boolean(user.isAdmin)),
+        tap(isAdmin => {
+          this.isAdmin = isAdmin;
 
-        if (isAdmin && !this.menuItems.find(m => m.titleKey === 'hub.admin')) {
-          this.menuItems.push({
-            titleKey: 'hub.admin',
-            route: 'admin',
-            icon: 'admin_panel_settings'
-          });
-        }
-      })
-    ).subscribe();
+          if (isAdmin && !this.menuItems.find(m => m.titleKey === 'hub.admin')) {
+            this.menuItems.push({
+              titleKey: 'hub.admin',
+              route: 'admin',
+              icon: 'admin_panel_settings',
+            });
+          }
+        })
+      )
+      .subscribe();
   }
 
   signInWithGoogle() {
@@ -100,7 +101,7 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
     return this.store.dispatch([
       new RemoveOrganizationDirect(),
       new SelectOrganization(organization.id),
-      new Navigate([redirectTo])
+      new Navigate([redirectTo]),
     ]);
   }
 }

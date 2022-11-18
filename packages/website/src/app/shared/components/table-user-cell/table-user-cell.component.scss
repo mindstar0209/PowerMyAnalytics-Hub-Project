@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 :host {
   display: flex;
@@ -22,7 +22,7 @@
 
 .user-email {
   font-size: 12px;
-  color: mat-color($mat-gray, 500)
+  color: mat-color($mat-gray, 500);
 }
 
 .user-photo {

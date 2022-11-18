@@ -14,7 +14,7 @@ export interface TemplateDialogData {
 @Component({
   selector: 'app-template-dialog',
   templateUrl: './template-dialog.component.html',
-  styleUrls: ['./template-dialog.component.scss']
+  styleUrls: ['./template-dialog.component.scss'],
 })
 export class TemplateDialogComponent extends BaseComponent {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
@@ -26,10 +26,12 @@ export class TemplateDialogComponent extends BaseComponent {
   linkDataStudio = 'https://datastudio.google.com/u/0/reporting/';
   linkGoogleSheets = 'https://docs.google.com/spreadsheets/d/';
 
-  constructor(private store: Store,
-              private transloco: TranslocoService,
-              private dialogRef: MatDialogRef<TemplateDialogComponent>,
-              @Inject(MAT_DIALOG_DATA) private data: TemplateDialogData) {
+  constructor(
+    private store: Store,
+    private transloco: TranslocoService,
+    private dialogRef: MatDialogRef<TemplateDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) private data: TemplateDialogData
+  ) {
     super();
 
     this.template = data.template;

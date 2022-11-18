@@ -8,9 +8,8 @@ describe('HubSheetsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [HubSheetsComponent]
-    })
-      .compileComponents();
+      declarations: [HubSheetsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

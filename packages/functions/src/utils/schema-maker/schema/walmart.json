@@ -1,9 +1,7 @@
 [
   {
     "name": "inventory_value",
-    "tables": [
-      "inventory"
-    ],
+    "tables": ["inventory"],
     "label": "Inventory Value",
     "description": "Inventory Value = Inventory count * Price",
     "dataType": "NUMBER",
@@ -16,9 +14,7 @@
   },
   {
     "name": "num_of_orders",
-    "tables": [
-      "orders"
-    ],
+    "tables": ["orders"],
     "label": "Number Of Orders",
     "description": "The number of orders.",
     "formula": "COUNT_DISTINCT(customerOrderId)",

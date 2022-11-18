@@ -28,11 +28,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 
 @NgModule({
-  declarations: [
-    SourcesComponent,
-    AccountsComponent,
-    AccountDetailComponent
-  ],
+  declarations: [SourcesComponent, AccountsComponent, AccountDetailComponent],
   imports: [
     CommonModule,
     SourcesRoutingModule,
@@ -57,9 +53,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
     MatCheckboxModule,
     MatRadioModule,
     MatProgressSpinnerModule,
-    MatDatepickerModule
-  ]
+    MatDatepickerModule,
+  ],
 })
-export class SourcesModule {
-}
-
+export class SourcesModule {}

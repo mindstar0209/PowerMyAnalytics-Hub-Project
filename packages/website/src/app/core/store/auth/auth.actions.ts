@@ -8,8 +8,7 @@ export class SignInWithGoogle {
   static readonly type = '[Auth] Sign In With Google';
   static readonly eventParams = ['isPopup'];
 
-  constructor(public isPopup: boolean) {
-  }
+  constructor(public isPopup: boolean) {}
 }
 
 export class UserSignUp {
@@ -19,8 +18,7 @@ export class UserSignUp {
 export class RedirectAfterSignIn {
   static readonly type = '[Auth] Redirect After Sign In';
 
-  constructor() {
-  }
+  constructor() {}
 }
 
 export class UpdateAuthProfile {
@@ -34,13 +32,11 @@ export class SignOut {
 export class PatchStreamedAuth {
   static readonly type = '[Auth] Patch State';
 
-  constructor(public payload: Partial<AuthStateModel>) {
-  }
+  constructor(public payload: Partial<AuthStateModel>) {}
 }
 
 export class RedirectThirdParty {
   static readonly type = '[Auth] Redirect to Third Party';
 
-  constructor(public redirectUri: string, public state: string) {
-  }
+  constructor(public redirectUri: string, public state: string) {}
 }

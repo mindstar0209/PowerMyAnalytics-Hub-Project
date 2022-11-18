@@ -7,69 +7,70 @@ $app-warn: mat-palette($mat-red);
 
 // Define custom palettes using PMA colors (http://mcg.mbitson.com)
 $app-primary-pma: (
-    50 : #ffeae2,
-    100 : #fecbb7,
-    200 : #fda888,
-    300 : #fc8558,
-    400 : #fc6b34,
-    500 : #fb5110,
-    600 : #fa4a0e,
-    700 : #fa400c,
-    800 : #f93709,
-    900 : #f82705,
-    A100 : #ffffff,
-    A200 : #ffeeec,
-    A400 : #ffc0b9,
-    A700 : #ffa9a0,
-    contrast: (
-        50 : #000000,
-        100 : #000000,
-        200 : #000000,
-        300 : #000000,
-        400 : #000000,
-        500 : #ffffff,
-        600 : #ffffff,
-        700 : #ffffff,
-        800 : #ffffff,
-        900 : #ffffff,
-        A100 : #000000,
-        A200 : #000000,
-        A400 : #000000,
-        A700 : #000000,
-    )
+  50: #ffeae2,
+  100: #fecbb7,
+  200: #fda888,
+  300: #fc8558,
+  400: #fc6b34,
+  500: #fb5110,
+  600: #fa4a0e,
+  700: #fa400c,
+  800: #f93709,
+  900: #f82705,
+  A100: #ffffff,
+  A200: #ffeeec,
+  A400: #ffc0b9,
+  A700: #ffa9a0,
+  contrast: (
+    50: #000000,
+    100: #000000,
+    200: #000000,
+    300: #000000,
+    400: #000000,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+    A100: #000000,
+    A200: #000000,
+    A400: #000000,
+    A700: #000000,
+  ),
 );
 
 $app-accent-pma: (
-    50 : #e0edff,
-    100 : #b3d1ff,
-    200 : #80b3ff,
-    300 : #4d94ff,
-    400 : #267dff,
-    500 : #0066ff,
-    600 : #005eff,
-    700 : #0053ff,
-    800 : #0049ff,
-    900 : #0055D6, // Originally 0038ff
-    A100 : #ffffff,
-    A200 : #f2f4ff,
-    A400 : #bfc9ff,
-    A700 : #a6b4ff,
-    contrast: (
-        50 : #000000,
-        100 : #000000,
-        200 : #000000,
-        300 : #000000,
-        400 : #ffffff,
-        500 : #ffffff,
-        600 : #ffffff,
-        700 : #ffffff,
-        800 : #ffffff,
-        900 : #ffffff,
-        A100 : #000000,
-        A200 : #000000,
-        A400 : #000000,
-        A700 : #000000,
-    )
+  50: #e0edff,
+  100: #b3d1ff,
+  200: #80b3ff,
+  300: #4d94ff,
+  400: #267dff,
+  500: #0066ff,
+  600: #005eff,
+  700: #0053ff,
+  800: #0049ff,
+  900: #0055d6,
+  // Originally 0038ff
+  A100: #ffffff,
+  A200: #f2f4ff,
+  A400: #bfc9ff,
+  A700: #a6b4ff,
+  contrast: (
+    50: #000000,
+    100: #000000,
+    200: #000000,
+    300: #000000,
+    400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+    A100: #000000,
+    A200: #000000,
+    A400: #000000,
+    A700: #000000,
+  ),
 );
 
 // Create the theme objects (Sass maps containing all of the palettes)
@@ -78,68 +79,93 @@ $pma-theme-light: mat-light-theme($app-primary-pma, $app-accent-pma, $app-warn);
 $pma-theme-dark: mat-dark-theme($app-primary-pma, $app-accent-pma, $app-warn);
 
 // Customize the background colors of the dark theme
-$background-color:#15151a;
+$background-color: #15151a;
 $background-color-sidenav: #1d1d20;
 $background-color-card: #2e2e32;
-$background-color-toolbar:#030304;
+$background-color-toolbar: #030304;
 $background: map-get($pma-theme-dark, background);
-$background: map_merge($background, (background: $background-color)); // mat-drawer-container
-$background: map-merge($background, (dialog: $background-color-sidenav)); // mat-drawer, mat-table, dialogs
-$background: map-merge($background, (card: $background-color-card)); // mat-card, mat-select
-$background: map-merge($background, (app-bar: $background-color-toolbar)); // mat-toolbar
-$pma-theme-dark: map_merge($pma-theme-dark, (background: $background));
+$background: map_merge(
+  $background,
+  (
+    background: $background-color,
+  )
+); // mat-drawer-container
+$background: map-merge(
+  $background,
+  (
+    dialog: $background-color-sidenav,
+  )
+); // mat-drawer, mat-table, dialogs
+$background: map-merge(
+  $background,
+  (
+    card: $background-color-card,
+  )
+); // mat-card, mat-select
+$background: map-merge(
+  $background,
+  (
+    app-bar: $background-color-toolbar,
+  )
+); // mat-toolbar
+$pma-theme-dark: map_merge(
+  $pma-theme-dark,
+  (
+    background: $background,
+  )
+);
 
 // Theme color variables
 $color-primary: mat-color($app-primary-pma, 500);
 $color-primary-dark: mat-color($app-primary-pma, 900);
 $color-primary-light: mat-color($app-primary-pma, 300);
-$color-primary-background: mat-color($app-primary-pma, 500, .2);
+$color-primary-background: mat-color($app-primary-pma, 500, 0.2);
 
 $color-accent: mat-color($app-accent-pma, 500);
 $color-accent-dark: mat-color($app-accent-pma, 900);
 $color-accent-light: mat-color($app-accent-pma, 300);
-$color-accent-background: mat-color($app-accent-pma, 500, .2);
+$color-accent-background: mat-color($app-accent-pma, 500, 0.2);
 
 // Secondary color variables
 $color-gray: mat-color($mat-gray, 600);
-$color-gray-background: mat-color($mat-gray, 600, .2);
+$color-gray-background: mat-color($mat-gray, 600, 0.2);
 $color-link: #00c2ff;
 $color-yellow: #ffe000;
 $color-green: #10bb66;
 $color-green-background: #10bb661a;
 $color-pink: #ff005c;
 $color-pink-background: #ff005c1a;
-$color-violet: #9A00FF;
-$color-violet-background: #9A00FF1a;
+$color-violet: #9a00ff;
+$color-violet-background: #9a00ff1a;
 $color-turquoise: #00c2ff;
 $color-iron: #dee1e2;
 $color-iron-background: #dee1e21a;
 
 // Theme mixins
 @mixin custom-theme($theme) {
-    $primary: map-get($theme, primary);
-    $accent: map-get($theme, accent);
-    $warn: map-get($theme, warn);
-    $background: map-get($theme, background);
-    $foreground: map-get($theme, foreground);
-  
-    tr:hover:not(.mat-header-row) {
-        background-color: mat-color($background, hover);
-    }
+  $primary: map-get($theme, primary);
+  $accent: map-get($theme, accent);
+  $warn: map-get($theme, warn);
+  $background: map-get($theme, background);
+  $foreground: map-get($theme, foreground);
 
-    .hover-background:hover {
-        background-color: mat-color($background, hover);
-    }
+  tr:hover:not(.mat-header-row) {
+    background-color: mat-color($background, hover);
+  }
 
-    .highlight-background {
-        background-color: mat-color($background, hover);
-    }
+  .hover-background:hover {
+    background-color: mat-color($background, hover);
+  }
 
-    .text-primary {
-        color: mat-color($foreground, text);
-    }
+  .highlight-background {
+    background-color: mat-color($background, hover);
+  }
 
-    .text-secondary {
-        color: mat-color($foreground, secondary-text);
-    }
+  .text-primary {
+    color: mat-color($foreground, text);
+  }
+
+  .text-secondary {
+    color: mat-color($foreground, secondary-text);
+  }
 }

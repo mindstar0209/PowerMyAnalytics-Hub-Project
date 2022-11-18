@@ -12,7 +12,7 @@ import {OpenConnectorInDataStudio} from '@store/providers/providers.actions';
 @Component({
   selector: 'app-google-data-studio',
   templateUrl: './google-data-studio.component.html',
-  styleUrls: ['./google-data-studio.component.scss']
+  styleUrls: ['./google-data-studio.component.scss'],
 })
 export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
@@ -30,27 +30,31 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     // Get connectors for filtering
-    this.connectorsState$.pipe(
-      filter((state: ConnectorsStateModel) => state && state.isInitialized),
-      tap((state: ConnectorsStateModel) => {
-        this.connectors = [];
-        state.collection.map(connector => this.connectors.push(Object.assign({}, connector)));
-        this.filterConnectors();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.connectorsState$
+      .pipe(
+        filter((state: ConnectorsStateModel) => state && state.isInitialized),
+        tap((state: ConnectorsStateModel) => {
+          this.connectors = [];
+          state.collection.map(connector => this.connectors.push(Object.assign({}, connector)));
+          this.filterConnectors();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Get organization connections for filtering
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
-      tap((organization: OrganizationModel) => {
-        this.organizationConnectionProviders = Array.from(organization.connections.values()).map(c => c.type);
-        console.log('Organization connection providers:', this.organizationConnectionProviders);
-        this.filterConnectors();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+        tap((organization: OrganizationModel) => {
+          this.organizationConnectionProviders = Array.from(organization.connections.values()).map(c => c.type);
+          console.log('Organization connection providers:', this.organizationConnectionProviders);
+          this.filterConnectors();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   filterConnectors() {
@@ -64,7 +68,9 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
 
     // Filter connectors for user connections
     if (this.filterForConnections && this.organizationConnectionProviders.length > 0) {
-      this.connectorsFiltered = this.connectorsFiltered.filter(c => this.organizationConnectionProviders.includes(c.provider));
+      this.connectorsFiltered = this.connectorsFiltered.filter(c =>
+        this.organizationConnectionProviders.includes(c.provider)
+      );
     }
 
     // A connector is currently unavailable

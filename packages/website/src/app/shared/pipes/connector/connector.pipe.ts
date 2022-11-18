@@ -4,10 +4,9 @@ import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {Connector} from '@pma/shared/types/connector';
 
 @Pipe({
-  name: 'connectorsProvider'
+  name: 'connectorsProvider',
 })
 export class ConnectorPipe extends DocumentPipe<Connector, ConnectorModel> implements PipeTransform {
-
   transform(doc: Connector, ...args: any[]): ConnectorModel {
     const transformed = super.transform(doc);
 
@@ -15,5 +14,4 @@ export class ConnectorPipe extends DocumentPipe<Connector, ConnectorModel> imple
 
     return transformed;
   }
-
 }

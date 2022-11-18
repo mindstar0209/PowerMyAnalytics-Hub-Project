@@ -9,10 +9,11 @@
       <app-usage-history-chart [data]="history"></app-usage-history-chart>
     </mat-tab>
     <mat-tab label="Jobs">
-      <app-usage-history-table [data]="history"
-                                [accountTimezone]="accountTimezone"
-                                [accountTimezoneAbbreviation]="accountTimezoneAbbreviation"
-                                [isAdmin]="isAdmin">
+      <app-usage-history-table
+        [data]="history"
+        [accountTimezone]="accountTimezone"
+        [accountTimezoneAbbreviation]="accountTimezoneAbbreviation"
+        [isAdmin]="isAdmin">
       </app-usage-history-table>
     </mat-tab>
     <mat-tab *ngIf="isAdmin">
@@ -20,7 +21,7 @@
         <mat-icon fontSet="material-icons-outlined" class="color-accent">admin_panel_settings</mat-icon>
         &nbsp;Data Gaps
       </ng-template>
-      
+
       <app-usage-history-gaps [data]="history"></app-usage-history-gaps>
     </mat-tab>
   </mat-tab-group>

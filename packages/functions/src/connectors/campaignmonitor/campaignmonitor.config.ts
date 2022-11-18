@@ -14,7 +14,11 @@ export const campaignMonitorAuthenticationConfig: CampaignMonitorAuthenticationC
   tokenPath: 'oauth/token',
   authorizationPath: 'oauth',
   authScope: 'ViewReports,ViewSubscribersInReports,ViewTransactional,ManageLists,AdministerAccount,automation',
-  apiUrl: 'https://api.createsend.com/api/v3.2/'
+  apiUrl: 'https://api.createsend.com/api/v3.2/',
 };
 
-export const CampaignMonitorDimensionsReports: CampaignMonitorType[] = ['lists_dimensions', 'campaigns_dimensions', 'automations_dimensions']; // , 'segments_dimensions' removed because of quota issue
+export const CampaignMonitorDimensionsReports: CampaignMonitorType[] = [
+  'lists_dimensions',
+  'campaigns_dimensions',
+  'automations_dimensions',
+]; // , 'segments_dimensions' removed because of quota issue

@@ -37,36 +37,47 @@ async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocum
   // Get pricing so its cached
   const pricing = await subscriptionService.getPricing();
 
-  await Promise.all(organizations.map(async orgSnapshot => {
-    const organization = orgSnapshot.data() as OrganizationDocument;
+  await Promise.all(
+    organizations.map(async orgSnapshot => {
+      const organization = orgSnapshot.data() as OrganizationDocument;
 
-    try {
-      const billing = calculateBilling(organization as any as Organization, pricing);
-      const billingTotalCost = Number(billing.totalCost.toFixed(2));
+      try {
+        const billing = calculateBilling(organization as any as Organization, pricing);
+        const billingTotalCost = Number(billing.totalCost.toFixed(2));
 
-      if (organization.billing.nextBilling.amount !== billingTotalCost) {
-        const addons = await organizationsService.getZohoAddons(organization.billing);
+        if (organization.billing.nextBilling.amount !== billingTotalCost) {
+          const addons = await organizationsService.getZohoAddons(organization.billing);
 
-        console.log('Billing incorrect:', orgSnapshot.id, organization.billing.status, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
-        toUpdate.push([orgSnapshot, addons]);
+          console.log(
+            'Billing incorrect:',
+            orgSnapshot.id,
+            organization.billing.status,
+            organization.billing.planCode,
+            organization.billing.nextBilling.amount,
+            billingTotalCost
+          );
+          toUpdate.push([orgSnapshot, addons]);
 
-        // Log to SQL
-        const addonsInfo = addons.map(a => a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()).join(',');
-        logEntries.push({
-          date: mysqlDate(new Date()),
-          organizationId: orgSnapshot.id,
-          planCode: organization.billing.planCode,
-          addons: addonsInfo,
-          couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
-          couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
-          totalCostZoho: organization.billing.nextBilling.amount,
-          totalCostPma: billingTotalCost
-        });
+          // Log to SQL
+          const addonsInfo = addons
+            .map(a => (a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()))
+            .join(',');
+          logEntries.push({
+            date: mysqlDate(new Date()),
+            organizationId: orgSnapshot.id,
+            planCode: organization.billing.planCode,
+            addons: addonsInfo,
+            couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
+            couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
+            totalCostZoho: organization.billing.nextBilling.amount,
+            totalCostPma: billingTotalCost,
+          });
+        }
+      } catch (e) {
+        console.error('Billing exception', e);
       }
-    } catch (e) {
-      console.error('Billing exception', e);
-    }
-  }));
+    })
+  );
 
   await SystemLogsService.log('billing', logEntries);
 
@@ -79,45 +90,58 @@ export async function handleProrating(organizations: FirebaseFirestore.QueryDocu
   // Handle prorating for yearly 'live' subscriptions by making monthly updates to addons
   const toUpdate: [FirebaseFirestore.QueryDocumentSnapshot, any[]][] = [];
 
-  await Promise.all(organizations.map(async orgSnapshot => {
-    const organization = orgSnapshot.data() as OrganizationDocument;
+  await Promise.all(
+    organizations.map(async orgSnapshot => {
+      const organization = orgSnapshot.data() as OrganizationDocument;
 
-    // Only handle yearly 'live' subscriptions
-    const isYearly = organization.billing.planCode !== undefined && organization.billing.planCode.indexOf('YRLY') > -1;
-    if (!isYearly || organization.billing.status !== 'live') {
-      return;
-    }
-
-    // Only handle subscriptions where the currentBilling amount and nextBilling amount differ
-    if (organization.billing.currentBilling && organization.billing.currentBilling.amount === organization.billing.nextBilling.amount) {
-      return;
-    }
-
-    // Handle monthly update to subscription on its billing day-of-month
-    if (organization.billing.nextBilling.date) {
-      const today = new Date();
-      const billingDate = organization.billing.nextBilling.date.toDate();
-      billingDate.setFullYear(today.getFullYear());
-
-      const todayDayOfMonth = today.getDate();
-      let billingDayOfMonth = billingDate.getDate();
-
-      // Handle current month with fewer days than the billing day-of-month
-      const lastDayThisMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-      if (billingDayOfMonth > lastDayThisMonth) {
-        billingDayOfMonth = lastDayThisMonth;
+      // Only handle yearly 'live' subscriptions
+      const isYearly =
+        organization.billing.planCode !== undefined && organization.billing.planCode.indexOf('YRLY') > -1;
+      if (!isYearly || organization.billing.status !== 'live') {
+        return;
       }
 
-      // Update Zoho addons only if the current date is not within a window of time on either side of the billing date
-      const isSafetyWindow = Math.abs(billingDate.getTime() - today.getTime()) <= 2 * dayTime;
-
-      if (billingDayOfMonth === todayDayOfMonth && !isSafetyWindow) {
-        const addons = await organizationsService.getZohoAddons(organization.billing);
-        console.log('Prorating update:', orgSnapshot.id, organization.billing.status, organization.billing.planCode, billingDayOfMonth, addons);
-        toUpdate.push([orgSnapshot, addons]);
+      // Only handle subscriptions where the currentBilling amount and nextBilling amount differ
+      if (
+        organization.billing.currentBilling &&
+        organization.billing.currentBilling.amount === organization.billing.nextBilling.amount
+      ) {
+        return;
       }
-    }
-  }));
+
+      // Handle monthly update to subscription on its billing day-of-month
+      if (organization.billing.nextBilling.date) {
+        const today = new Date();
+        const billingDate = organization.billing.nextBilling.date.toDate();
+        billingDate.setFullYear(today.getFullYear());
+
+        const todayDayOfMonth = today.getDate();
+        let billingDayOfMonth = billingDate.getDate();
+
+        // Handle current month with fewer days than the billing day-of-month
+        const lastDayThisMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        if (billingDayOfMonth > lastDayThisMonth) {
+          billingDayOfMonth = lastDayThisMonth;
+        }
+
+        // Update Zoho addons only if the current date is not within a window of time on either side of the billing date
+        const isSafetyWindow = Math.abs(billingDate.getTime() - today.getTime()) <= 2 * dayTime;
+
+        if (billingDayOfMonth === todayDayOfMonth && !isSafetyWindow) {
+          const addons = await organizationsService.getZohoAddons(organization.billing);
+          console.log(
+            'Prorating update:',
+            orgSnapshot.id,
+            organization.billing.status,
+            organization.billing.planCode,
+            billingDayOfMonth,
+            addons
+          );
+          toUpdate.push([orgSnapshot, addons]);
+        }
+      }
+    })
+  );
 
   // Update Zoho, forcing immediate update
   console.log('Subscription addon updates to make (prorating yearly):', toUpdate.length);
@@ -129,121 +153,154 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
   const today = new Date();
   const warnDaysAheadOfBillingDate = 3;
 
-  await Promise.all(organizations.map(async orgSnapshot => {
-    const organization = orgSnapshot.data() as OrganizationDocument;
+  await Promise.all(
+    organizations.map(async orgSnapshot => {
+      const organization = orgSnapshot.data() as OrganizationDocument;
 
-    try {
-      if (organization.billing.nextBilling.date) {
-        // Warn organization one time before the next billing date
-        const warnDate = organization.billing.nextBilling.date.toDate();
-        warnDate.setDate(warnDate.getDate() - warnDaysAheadOfBillingDate);
-        const timeSinceWarnDate = today.getTime() - warnDate.getTime();
+      try {
+        if (organization.billing.nextBilling.date) {
+          // Warn organization one time before the next billing date
+          const warnDate = organization.billing.nextBilling.date.toDate();
+          warnDate.setDate(warnDate.getDate() - warnDaysAheadOfBillingDate);
+          const timeSinceWarnDate = today.getTime() - warnDate.getTime();
 
-        if (timeSinceWarnDate > 0 && timeSinceWarnDate <= 1000 * 60 * 60 * 24) {
-          // Check overages
-          const overageCounts = {
-            account: 0,
-            location: 0,
-            member: 0
-          };
+          if (timeSinceWarnDate > 0 && timeSinceWarnDate <= 1000 * 60 * 60 * 24) {
+            // Check overages
+            const overageCounts = {
+              account: 0,
+              location: 0,
+              member: 0,
+            };
 
-          Object.keys(organization.billing.addons).forEach(addonKey => {
-            if (addonKey === 'location' && organization.billing.addons[addonKey] > 0) {
-              overageCounts.location = organization.billing.addons[addonKey];
-            } else if (addonKey === 'member' && organization.billing.addons[addonKey] > 0) {
-              overageCounts.member = organization.billing.addons[addonKey];
-            } else if (addonKey.indexOf('account') > -1 && organization.billing.addons[addonKey] > 0) {
-              overageCounts.account = organization.billing.addons[addonKey];
-            }
-          });
-
-          const isOverage = Object.values(overageCounts).find(v => v > 0) !== undefined;
-
-          // Send notification about plan overages OR warning about plan cost increase
-          if (isOverage || (organization.billing.warning && organization.billing.warning.isWarn)) {
-            // Get emails for hub owners and billing contacts
-            const emailsOwners = organizationsService.getOwnerEmails(organization);
-            const emailsBillingContacts = organizationsService.getBillingContactEmails(organization);
-            const emails = uniq(emailsOwners.concat(emailsBillingContacts));
-            emails.push('brian.diloreto@powermyanalytics.com');
-            
-            // Warn about plan overages, except for Agency and À La Carte plans
-            const ownerUserId = organizationsService.getOwnerUserId(organization);
-            const isNotifyBilling = await UsersService.isSettingEnabled(ownerUserId, 'notifications.email.billing');
-            if (isOverage && isNotifyBilling && organization.billing.planCode.indexOf('CART') === -1 && organization.billing.planCode.indexOf('AGEN') === -1) {
-              const planName = organizationsService.getBillingPlanName(organization.billing.planCode);
-
-              const emailSubstitutions = {
-                'ORG-ID': orgSnapshot.id,
-                'ORG-NAME': organization.name || 'Unnamed',
-                'BILLING-DATE': toShortISO(organization.billing.nextBilling.date.toDate()),
-                'PLAN-NAME': planName,
-                'OVERAGE-ACCOUNT': overageCounts.account.toString(),
-                'OVERAGE-LOCATION': overageCounts.location.toString(),
-                'OVERAGE-MEMBER': overageCounts.member.toString()
-              };
-
-              const hubNotification = await emailsService.sendEmails('hub', 'billingOverage', emails, emailSubstitutions);
-              if (hubNotification !== '') {
-                await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
+            Object.keys(organization.billing.addons).forEach(addonKey => {
+              if (addonKey === 'location' && organization.billing.addons[addonKey] > 0) {
+                overageCounts.location = organization.billing.addons[addonKey];
+              } else if (addonKey === 'member' && organization.billing.addons[addonKey] > 0) {
+                overageCounts.member = organization.billing.addons[addonKey];
+              } else if (addonKey.indexOf('account') > -1 && organization.billing.addons[addonKey] > 0) {
+                overageCounts.account = organization.billing.addons[addonKey];
               }
-            }
+            });
 
-            // Warn about plan cost increase
-            if (organization.billing.warning && organization.billing.warning.isWarn) {
-              const emailSubstitutions = {
-                'ORG-ID': orgSnapshot.id,
-                'ORG-NAME': organization.name || 'Unnamed',
-                'BILLING-DATE': toShortISO(organization.billing.nextBilling.date.toDate()),
-                'AMOUNT-CURRENT': '$' + organization.billing.currentBilling.amount.toFixed(2),
-                'AMOUNT-NEXT': '$' + organization.billing.nextBilling.amount.toFixed(2)
-              };
+            const isOverage = Object.values(overageCounts).find(v => v > 0) !== undefined;
 
-              const hubNotification = await emailsService.sendEmails('hub', 'billingIncrease', emails, emailSubstitutions);
-              if (hubNotification !== '') {
-                await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
-              }
+            // Send notification about plan overages OR warning about plan cost increase
+            if (isOverage || (organization.billing.warning && organization.billing.warning.isWarn)) {
+              // Get emails for hub owners and billing contacts
+              const emailsOwners = organizationsService.getOwnerEmails(organization);
+              const emailsBillingContacts = organizationsService.getBillingContactEmails(organization);
+              const emails = uniq(emailsOwners.concat(emailsBillingContacts));
+              emails.push('brian.diloreto@powermyanalytics.com');
 
-              // Log when the warning was sent
-              const body = {
-                'billing.warning': {
-                  isWarn: false,
-                  lastWarned: new Date()
+              // Warn about plan overages, except for Agency and À La Carte plans
+              const ownerUserId = organizationsService.getOwnerUserId(organization);
+              const isNotifyBilling = await UsersService.isSettingEnabled(ownerUserId, 'notifications.email.billing');
+              if (
+                isOverage &&
+                isNotifyBilling &&
+                organization.billing.planCode.indexOf('CART') === -1 &&
+                organization.billing.planCode.indexOf('AGEN') === -1
+              ) {
+                const planName = organizationsService.getBillingPlanName(organization.billing.planCode);
+
+                const emailSubstitutions = {
+                  'ORG-ID': orgSnapshot.id,
+                  'ORG-NAME': organization.name || 'Unnamed',
+                  'BILLING-DATE': toShortISO(organization.billing.nextBilling.date.toDate()),
+                  'PLAN-NAME': planName,
+                  'OVERAGE-ACCOUNT': overageCounts.account.toString(),
+                  'OVERAGE-LOCATION': overageCounts.location.toString(),
+                  'OVERAGE-MEMBER': overageCounts.member.toString(),
+                };
+
+                const hubNotification = await emailsService.sendEmails(
+                  'hub',
+                  'billingOverage',
+                  emails,
+                  emailSubstitutions
+                );
+                if (hubNotification !== '') {
+                  await notificationsService.notifyGeneric(
+                    organizationsService.organizationRef(orgSnapshot.id),
+                    hubNotification
+                  );
                 }
-              };
+              }
 
-              await organizationsService.update(orgSnapshot.id, body);
+              // Warn about plan cost increase
+              if (organization.billing.warning && organization.billing.warning.isWarn) {
+                const emailSubstitutions = {
+                  'ORG-ID': orgSnapshot.id,
+                  'ORG-NAME': organization.name || 'Unnamed',
+                  'BILLING-DATE': toShortISO(organization.billing.nextBilling.date.toDate()),
+                  'AMOUNT-CURRENT': '$' + organization.billing.currentBilling.amount.toFixed(2),
+                  'AMOUNT-NEXT': '$' + organization.billing.nextBilling.amount.toFixed(2),
+                };
+
+                const hubNotification = await emailsService.sendEmails(
+                  'hub',
+                  'billingIncrease',
+                  emails,
+                  emailSubstitutions
+                );
+                if (hubNotification !== '') {
+                  await notificationsService.notifyGeneric(
+                    organizationsService.organizationRef(orgSnapshot.id),
+                    hubNotification
+                  );
+                }
+
+                // Log when the warning was sent
+                const body = {
+                  'billing.warning': {
+                    isWarn: false,
+                    lastWarned: new Date(),
+                  },
+                };
+
+                await organizationsService.update(orgSnapshot.id, body);
+              }
             }
           }
         }
+      } catch (e) {
+        console.log('Exception in handleBillingWarning():', e);
       }
-    } catch(e) {
-      console.log('Exception in handleBillingWarning():', e);
-    }
-  }));
+    })
+  );
 }
 
 export async function handleSubscriptionsWithoutPayment(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
   // Pause subscriptions which have no payment method and where this is an Overdue invoice
   const toUpdate: FirebaseFirestore.QueryDocumentSnapshot[] = [];
 
-  await Promise.all(organizations.map(async orgSnapshot => {
-    const organization = orgSnapshot.data() as OrganizationDocument;
+  await Promise.all(
+    organizations.map(async orgSnapshot => {
+      const organization = orgSnapshot.data() as OrganizationDocument;
 
-    if (organization.billing.status === 'live' && !organization.billing.paymentMethod) {
-      toUpdate.push(orgSnapshot);
-    }
-  }));
+      if (organization.billing.status === 'live' && !organization.billing.paymentMethod) {
+        toUpdate.push(orgSnapshot);
+      }
+    })
+  );
 
   // Update Zoho subscriptions
   console.log('Live subscriptions with no payment:', toUpdate.length);
   await updateForMissingPaymentMethod(toUpdate);
 }
 
-async function updateAddonsZoho(updates: [FirebaseFirestore.QueryDocumentSnapshot, any[]][], forceImmediateUpdate = false, updateSource = '') {
+async function updateAddonsZoho(
+  updates: [FirebaseFirestore.QueryDocumentSnapshot, any[]][],
+  forceImmediateUpdate = false,
+  updateSource = ''
+) {
   // Update Zoho, max 100 API calls per minute
   for (const orgUpdates of chunkArray(updates, 10)) {
-    await Promise.all(orgUpdates.map(([orgSnapshot, addons]) => subscriptionService.update(orgSnapshot, addons, forceImmediateUpdate, updateSource)));
+    await Promise.all(
+      orgUpdates.map(([orgSnapshot, addons]) =>
+        subscriptionService.update(orgSnapshot, addons, forceImmediateUpdate, updateSource)
+      )
+    );
     await wait(10000);
   }
 }
@@ -261,39 +318,59 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
 
     const paymentMethod = subscriptionService.createPaymentMethod(subscription, null);
     if (paymentMethod) {
-      await organizationsService.update(orgSnapshot.id, { 'billing.paymentMethod': paymentMethod });
-      console.log('Updated organization with missing payment method:', orgSnapshot.id, organization.billing.subscriptionId);
+      await organizationsService.update(orgSnapshot.id, {'billing.paymentMethod': paymentMethod});
+      console.log(
+        'Updated organization with missing payment method:',
+        orgSnapshot.id,
+        organization.billing.subscriptionId
+      );
     } else {
       // Check if the latest invoice is Overdue
-      const transactions: any[] = await subscriptionService.getCustomerTransactions(organization.billing.customerId, 'INVOICE');
+      const transactions: any[] = await subscriptionService.getCustomerTransactions(
+        organization.billing.customerId,
+        'INVOICE'
+      );
       if (transactions.length > 0 && transactions[0].status === 'overdue') {
         const invoiceDate = new Date(transactions[0].date);
         const isUpdate = true;
 
         // Special handling for subscriptions that pay offline via wire trasfer (identified by property 'billing.paymentMethodIsOffline' manually set to true)
-        // if (organization.billing.paymentMethodIsOffline && (now.getTime() - invoiceDate.getTime()) > monthTime) {  
+        // if (organization.billing.paymentMethodIsOffline && (now.getTime() - invoiceDate.getTime()) > monthTime) {
         //   isUpdate = false;
         // }
-        
+
         if (isUpdate) {
           // Cancel or pause the subscription
           if (!isCancel) {
             // Log Zoho interaction
-            const payload = {pmaContext: {
-              action: 'Pause/Unpause subscription: ' + 'paused',
-              source: 'Automated - Overdue invoices'
-            }};
+            const payload = {
+              pmaContext: {
+                action: 'Pause/Unpause subscription: ' + 'paused',
+                source: 'Automated - Overdue invoices',
+              },
+            };
             const log = await SystemLogsService.log('zoho', {
               date: mysqlDate(new Date()),
               organizationId: orgSnapshot.id,
               subscriptionId: organization.billing.subscriptionId,
               updateType: 'to-zoho',
-              payload: JSON.stringify(payload)
+              payload: JSON.stringify(payload),
             });
 
             try {
-              await subscriptionService.pauseToggleSubscription(organization.billing.subscriptionId, 'paused', 'Overdue invoices');
-              console.log('Paused organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline, new Date().toISOString());
+              await subscriptionService.pauseToggleSubscription(
+                organization.billing.subscriptionId,
+                'paused',
+                'Overdue invoices'
+              );
+              console.log(
+                'Paused organization with no payment method and overdue invoices:',
+                orgSnapshot.id,
+                organization.billing.subscriptionId,
+                invoiceDate,
+                organization.billing.paymentMethodIsOffline,
+                new Date().toISOString()
+              );
             } catch (e) {
               await log.update({error: e.message});
               // throw e;
@@ -309,25 +386,34 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
 
               if (now.getTime() - warnDate.getTime() > dayTime * cancelAfterDays) {
                 // Log Zoho interaction
-                const pmaContext = {pmaContext: {
-                  action: 'Cancel subscription',
-                  source: 'Automated - No payment method',
-                  paymentMethodIsOffline: organization.billing.paymentMethodIsOffline,
-                  invoiceDate
-                }};
+                const pmaContext = {
+                  pmaContext: {
+                    action: 'Cancel subscription',
+                    source: 'Automated - No payment method',
+                    paymentMethodIsOffline: organization.billing.paymentMethodIsOffline,
+                    invoiceDate,
+                  },
+                };
                 const payload = {...pmaContext, ...subscription};
                 const log = await SystemLogsService.log('zoho', {
                   date: mysqlDate(new Date()),
                   organizationId: orgSnapshot.id,
                   subscriptionId: organization.billing.subscriptionId,
                   updateType: 'to-zoho',
-                  payload: JSON.stringify(payload)
+                  payload: JSON.stringify(payload),
                 });
 
                 try {
                   // Cancel subscription
                   await subscriptionService.cancelSubscription(organization.billing.subscriptionId);
-                  console.log('Cancelled organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline, new Date().toISOString());
+                  console.log(
+                    'Cancelled organization with no payment method and overdue invoices:',
+                    orgSnapshot.id,
+                    organization.billing.subscriptionId,
+                    invoiceDate,
+                    organization.billing.paymentMethodIsOffline,
+                    new Date().toISOString()
+                  );
                 } catch (e) {
                   await log.update({error: e.message});
                   // throw e;
@@ -340,7 +426,7 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
                 'ORG-ID': orgSnapshot.id,
                 'ORG-NAME': organization.name,
                 'CANCEL-DAYS': cancelAfterDays,
-                'CANCEL-DATE': toShortISO(cancelDate)
+                'CANCEL-DATE': toShortISO(cancelDate),
               };
               await emailsService.sendEmails('hub', 'paymentRequired', emails, emailSubstitutions);
 
@@ -348,10 +434,17 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
               await notificationsService.notifyGeneric(orgSnapshot.ref, 'Payment method required', 'trialEnded'); // Re-use 'trialEnded' action
 
               // Set payment warning date
-              const updateBody = { 'billing.paymentMethodWarnDate': new Date() };
+              const updateBody = {'billing.paymentMethodWarnDate': new Date()};
               await organizationsService.update(orgSnapshot.id, updateBody);
 
-              console.log('Warned organization with no payment method and overdue invoices:', orgSnapshot.id, organization.billing.subscriptionId, invoiceDate, organization.billing.paymentMethodIsOffline, new Date().toISOString());
+              console.log(
+                'Warned organization with no payment method and overdue invoices:',
+                orgSnapshot.id,
+                organization.billing.subscriptionId,
+                invoiceDate,
+                organization.billing.paymentMethodIsOffline,
+                new Date().toISOString()
+              );
             }
           }
         }
@@ -364,7 +457,10 @@ async function updateForMissingPaymentMethod(updates: FirebaseFirestore.QueryDoc
 
 const opts: functions.RuntimeOptions = {
   timeoutSeconds: 540,
-  memory: '8GB'
+  memory: '8GB',
 };
 
-export const cronBilling = functions.runWith(opts).pubsub.schedule('0 0 * * *').onRun(() => billingCron());
+export const cronBilling = functions
+  .runWith(opts)
+  .pubsub.schedule('0 0 * * *')
+  .onRun(() => billingCron());

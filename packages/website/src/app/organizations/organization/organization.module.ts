@@ -18,10 +18,7 @@ import {OrganizationComponent} from './organization.component';
 import {MatChipsModule} from '@angular/material/chips';
 
 @NgModule({
-  declarations: [
-    OrganizationComponent,
-    OrganizationNameDialogComponent,
-  ],
+  declarations: [OrganizationComponent, OrganizationNameDialogComponent],
   imports: [
     CommonModule,
     SharedModule,
@@ -41,5 +38,4 @@ import {MatChipsModule} from '@angular/material/chips';
     MatChipsModule,
   ],
 })
-export class OrganizationModule {
-}
+export class OrganizationModule {}

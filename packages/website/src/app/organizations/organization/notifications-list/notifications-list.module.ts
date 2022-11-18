@@ -18,9 +18,7 @@ import {NotificationsListRoutingModule} from './notifications-list-routing.modul
 import {NotificationsListComponent} from './notifications-list.component';
 
 @NgModule({
-  declarations: [
-    NotificationsListComponent,
-  ],
+  declarations: [NotificationsListComponent],
   imports: [
     CommonModule,
     NotificationsListRoutingModule,
@@ -38,8 +36,7 @@ import {NotificationsListComponent} from './notifications-list.component';
     MatProgressBarModule,
     MatCardModule,
     MatTooltipModule,
-    MatChipsModule
-  ]
+    MatChipsModule,
+  ],
 })
-export class NotificationsListModule {
-}
+export class NotificationsListModule {}

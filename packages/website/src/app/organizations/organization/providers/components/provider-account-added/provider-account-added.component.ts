@@ -16,7 +16,7 @@ export interface AccountAddedDialogData {
 @Component({
   selector: 'app-provider-account-added',
   templateUrl: './provider-account-added.component.html',
-  styleUrls: ['./provider-account-added.component.scss']
+  styleUrls: ['./provider-account-added.component.scss'],
 })
 export class ProviderAccountAddedComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -26,7 +26,10 @@ export class ProviderAccountAddedComponent extends BaseComponent implements OnIn
   organizationId: string;
   menuGroups: NavItemGroup[] = [];
 
-  constructor(private dialogRef: MatDialogRef<ProviderAccountAddedComponent>, @Inject(MAT_DIALOG_DATA) private data: AccountAddedDialogData) {
+  constructor(
+    private dialogRef: MatDialogRef<ProviderAccountAddedComponent>,
+    @Inject(MAT_DIALOG_DATA) private data: AccountAddedDialogData
+  ) {
     super();
 
     this.account = this.data.account;
@@ -34,13 +37,15 @@ export class ProviderAccountAddedComponent extends BaseComponent implements OnIn
 
   ngOnInit(): void {
     // Get organization ID for routing
-    this.organization$.pipe(
-      filter<OrganizationModel>(Boolean),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter<OrganizationModel>(Boolean),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Filter and sort navigation groups
     const sortList = ['sources', 'reports', 'exports'];

@@ -21,9 +21,7 @@ import {SheetsState} from '@store/sheets/sheets.state';
 import {ExcelComponent} from './excel.component';
 
 @NgModule({
-  declarations: [
-    ExcelComponent
-  ],
+  declarations: [ExcelComponent],
   imports: [
     CommonModule,
     TranslocoModule,
@@ -44,11 +42,12 @@ import {ExcelComponent} from './excel.component';
     NgxsModule.forFeature([SheetsState]),
     NgxsFormPluginModule,
 
-    RouterModule.forChild([{
-      path: '',
-      component: ExcelComponent
-    }])
-  ]
+    RouterModule.forChild([
+      {
+        path: '',
+        component: ExcelComponent,
+      },
+    ]),
+  ],
 })
-export class ExcelModule {
-}
+export class ExcelModule {}

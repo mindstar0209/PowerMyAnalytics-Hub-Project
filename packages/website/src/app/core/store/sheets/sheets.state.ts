@@ -19,33 +19,34 @@ export interface SheetsStateModel {
 const initialState: SheetsStateModel = {
   isInitialized: false,
   sheets: [],
-  excel: []
+  excel: [],
 };
 
 @Injectable()
 @State<SheetsStateModel>({
   name: 'sheets',
-  defaults: initialState
+  defaults: initialState,
 })
 export class SheetsState implements NgxsOnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   usersData: PublicUserData[];
 
-  constructor(private sheetsService: SheetsService) {
-  }
+  constructor(private sheetsService: SheetsService) {}
 
   ngxsOnInit({dispatch}: StateContext<SheetsStateModel>) {
     // Get organization usersData
 
-    this.organization$.pipe(
-      filter(Boolean),
-      tap((organization: OrganizationModel) => {
-        if (organization.usersData) {
-          this.usersData = organization.usersData;
-        }
-      })
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        tap((organization: OrganizationModel) => {
+          if (organization.usersData) {
+            this.usersData = organization.usersData;
+          }
+        })
+      )
+      .subscribe();
 
     // Get sheets data
 
@@ -55,16 +56,18 @@ export class SheetsState implements NgxsOnInit {
   @Action(StreamSheetsData)
   streamSheetsData({dispatch, patchState}: StateContext<SheetsStateModel>) {
     return this.organization$.pipe(
-      map((organization: OrganizationModel) => organization ? organization.id : null),
+      map((organization: OrganizationModel) => (organization ? organization.id : null)),
       distinctUntilChanged(),
       tap(() => patchState({isInitialized: false, sheets: []})),
       filter(Boolean),
       switchMap((organizationId: string) => this.sheetsService.getSheetsList(organizationId, this.usersData)),
-      tap(sheets => patchState({
-        isInitialized: true,
-        sheets: sheets.filter(s => s.platform === 'sheets'),
-        excel: sheets.filter(s => s.platform === 'excel')
-      })),
+      tap(sheets =>
+        patchState({
+          isInitialized: true,
+          sheets: sheets.filter(s => s.platform === 'sheets'),
+          excel: sheets.filter(s => s.platform === 'excel'),
+        })
+      ),
       catchError(e => dispatch(new DisplayError(e)))
     );
   }

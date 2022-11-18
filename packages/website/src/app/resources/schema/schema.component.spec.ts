@@ -8,9 +8,8 @@ describe('SchemaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SchemaComponent]
-    })
-      .compileComponents();
+      declarations: [SchemaComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

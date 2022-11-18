@@ -12,7 +12,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 @Component({
   selector: 'app-backfill-menu',
   templateUrl: './backfill-menu.component.html',
-  styleUrls: ['./backfill-menu.component.scss']
+  styleUrls: ['./backfill-menu.component.scss'],
 })
 export class BackfillMenuComponent extends BaseComponent {
   minDate: Date = new Date(Date.now() - yearTime * 2);
@@ -20,7 +20,7 @@ export class BackfillMenuComponent extends BaseComponent {
 
   form: FormGroup = new FormGroup({
     start: new FormControl(null, {validators: [Validators.required]}),
-    end: new FormControl(new Date(), {validators: [Validators.required]})
+    end: new FormControl(new Date(), {validators: [Validators.required]}),
   });
 
   @Input() accountId: string;
@@ -36,24 +36,24 @@ export class BackfillMenuComponent extends BaseComponent {
     }
   }
 
-  constructor(private store: Store,
-              private transloco: TranslocoService,
-              private snackBar: MatSnackBar) {
+  constructor(private store: Store, private transloco: TranslocoService, private snackBar: MatSnackBar) {
     super();
   }
 
   backfill(start: Date, end: Date) {
-    if (this.importId) { // GA import backfill
-      return this.store.dispatch(new BackfillGoogleAnalyticsImport(this.importId, start, end)).pipe(
-        tap(this.handleBackfillSuccess.bind(this)),
-        takeUntil(this.ngUnsubscribe)
-      ).subscribe();
-    } else { // Connector backfill
+    if (this.importId) {
+      // GA import backfill
+      return this.store
+        .dispatch(new BackfillGoogleAnalyticsImport(this.importId, start, end))
+        .pipe(tap(this.handleBackfillSuccess.bind(this)), takeUntil(this.ngUnsubscribe))
+        .subscribe();
+    } else {
+      // Connector backfill
       // console.log('Backfill:', this.connector, this.accountId, this.usageKey, start, end, this.reportTypes);
-      return this.store.dispatch(new BackfillEntity(this.accountId, this.connector, this.usageKey, start, end, this.reportTypes)).pipe(
-        tap(this.handleBackfillSuccess.bind(this)),
-        takeUntil(this.ngUnsubscribe)
-      ).subscribe();
+      return this.store
+        .dispatch(new BackfillEntity(this.accountId, this.connector, this.usageKey, start, end, this.reportTypes))
+        .pipe(tap(this.handleBackfillSuccess.bind(this)), takeUntil(this.ngUnsubscribe))
+        .subscribe();
     }
   }
 

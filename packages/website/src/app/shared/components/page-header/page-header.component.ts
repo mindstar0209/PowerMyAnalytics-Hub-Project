@@ -10,7 +10,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 @Component({
   selector: 'app-page-header',
   templateUrl: './page-header.component.html',
-  styleUrls: ['./page-header.component.scss']
+  styleUrls: ['./page-header.component.scss'],
 })
 export class PageHeaderComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -45,21 +45,23 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
     dataExplorer: 'header-data-explorer.svg',
     schema: 'header-schema-explorer.svg',
     templates: 'header-templates.svg',
-    downtime: 'header-downtime.svg'
+    downtime: 'header-downtime.svg',
   };
 
   pageExtras = {
     reportsGoogleSheets: {
       linkAddon: 'https://workspace.google.com/marketplace/app/data_connnector/606653648723',
-      linkIntegration: 'https://support.powermyanalytics.com/portal/en/kb/articles/google-sheets-data-integration-guide'
+      linkIntegration:
+        'https://support.powermyanalytics.com/portal/en/kb/articles/google-sheets-data-integration-guide',
     },
     reportsExcel: {
       linkAddon: 'https://appsource.microsoft.com/en-us/product/office/WA200002101',
-      linkIntegration: 'https://support.powermyanalytics.com/portal/en/kb/articles/microsoft-excel-data-integration-guide'
+      linkIntegration:
+        'https://support.powermyanalytics.com/portal/en/kb/articles/microsoft-excel-data-integration-guide',
     },
     api: {
-      linkAPI: 'https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.0'
-    }
+      linkAPI: 'https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.0',
+    },
   };
 
   constructor(private transloco: TranslocoService) {
@@ -71,7 +73,7 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
     const translationPath = this.translationPathRoot + this.page;
     this.title = this.transloco.translate(translationPath + '.title');
     this.description = this.transloco.translate(translationPath + '.description');
-    this.image = (this.page in this.pageImages) ? this.pageImages[this.page] : this.imageDefault;
+    this.image = this.page in this.pageImages ? this.pageImages[this.page] : this.imageDefault;
     // console.log('Header:', this.image, this.title, this.description);
 
     // Get header extras
@@ -80,14 +82,16 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
       // console.log('Header extras:', this.extras);
     }
 
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+          this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 }

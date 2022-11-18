@@ -8,9 +8,8 @@ describe('StaticNavItemsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [StaticNavItemsComponent]
-    })
-      .compileComponents();
+      declarations: [StaticNavItemsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -11,7 +11,10 @@ export interface PinterestAccount extends ProviderAccountDocument {
   advertisers?: PinterestAdsSubAccount[];
 }
 
-export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<PinterestAccount, PinterestAuthenticationConfig> {
+export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
+  PinterestAccount,
+  PinterestAuthenticationConfig
+> {
   title = 'Pinterest';
   color = {base: '#C92228', contrast: 'white'};
 
@@ -28,9 +31,9 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
       method: 'POST',
       body: JSON.stringify(body),
       headers: {
-        'Authorization': 'Bearer ' + token.access_token,
-        'Content-Type': 'application/json'
-      }
+        Authorization: 'Bearer ' + token.access_token,
+        'Content-Type': 'application/json',
+      },
     });
     const json = await res.json();
     console.info('Async response', json);
@@ -48,7 +51,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
 
     console.info('requesting Pinterest', url, token, other_params);
 
-    const res = await fetch(url, {headers: {'authorization': 'Bearer ' + token.access_token}});
+    const res = await fetch(url, {headers: {authorization: 'Bearer ' + token.access_token}});
     const json = await res.json();
 
     if (!res.ok) {
@@ -85,7 +88,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
       email: null,
       photoURL: account.image_small_url,
       ...account,
-      name: account.full_name
+      name: account.full_name,
     };
   }
 }

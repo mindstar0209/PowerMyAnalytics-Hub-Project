@@ -8,9 +8,8 @@ describe('ImportsTableComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ImportsTableComponent]
-    })
-      .compileComponents();
+      declarations: [ImportsTableComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

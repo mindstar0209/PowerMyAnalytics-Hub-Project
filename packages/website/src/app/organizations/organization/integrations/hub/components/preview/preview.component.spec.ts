@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { ReportPreviewComponent } from './preview.component';
+import {ReportPreviewComponent} from './preview.component';
 
 describe('ReportPreviewComponent', () => {
   let component: ReportPreviewComponent;
@@ -8,9 +8,8 @@ describe('ReportPreviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ReportPreviewComponent ]
-    })
-    .compileComponents();
+      declarations: [ReportPreviewComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

@@ -10,7 +10,7 @@ import {map, startWith} from 'rxjs/operators';
 @Component({
   selector: 'app-config',
   templateUrl: './config.component.html',
-  styleUrls: ['./config.component.scss']
+  styleUrls: ['./config.component.scss'],
 })
 export class ConfigComponent implements OnInit {
   @Select(state => state.data.config) config$: Observable<any[]>;
@@ -31,8 +31,7 @@ export class ConfigComponent implements OnInit {
   selectMultipleControlSearch = new FormControl();
   @ViewChild('search') selectMultipleSearchElement: ElementRef;
 
-  constructor(private store: Store) {
-  }
+  constructor(private store: Store) {}
 
   ngOnInit() {
     // Set existing configuration value
@@ -70,12 +69,16 @@ export class ConfigComponent implements OnInit {
         for (const row of config) {
           if (row.type === 'SELECT_SINGLE' || row.type === 'SELECT_MULTIPLE') {
             row.options.forEach(opt => {
-              if (opt.value === '') { // Default option
+              if (opt.value === '') {
+                // Default option
                 this.value[row.name] = opt.value;
               }
 
               // Identify the single multiple-select configuration item
-              if (row.type === 'SELECT_MULTIPLE' && (this.selectMultipleConfigName === '' || this.selectMultipleConfigName === row.name)) {
+              if (
+                row.type === 'SELECT_MULTIPLE' &&
+                (this.selectMultipleConfigName === '' || this.selectMultipleConfigName === row.name)
+              ) {
                 this.selectMultipleConfigName = row.name;
                 this.selectMultipleOptionsAll.push(opt);
               }
@@ -107,11 +110,10 @@ export class ConfigComponent implements OnInit {
     });
 
     // Handle searching for values in the single primary multi-select control
-    this.selectMultipleOptionsFiltered = this.selectMultipleControlSearch.valueChanges
-      .pipe(
-        startWith<string>(''),
-        map(name => this.getFilteredOptions(name))
-      );
+    this.selectMultipleOptionsFiltered = this.selectMultipleControlSearch.valueChanges.pipe(
+      startWith<string>(''),
+      map(name => this.getFilteredOptions(name))
+    );
   }
 
   extractUrl(message: string): string {
@@ -120,7 +122,7 @@ export class ConfigComponent implements OnInit {
 
     let alertUrlEnd = message.indexOf(' ', alertUrlStart + 1);
     if (alertUrlEnd === -1) {
-        alertUrlEnd = message.length - 1;
+      alertUrlEnd = message.length - 1;
     }
 
     const url = message.substr(alertUrlStart, alertUrlEnd - alertUrlStart + 1);
@@ -130,7 +132,9 @@ export class ConfigComponent implements OnInit {
   getFilteredOptions(name: string): string[] {
     // Get filtered options for the single multi-select control
     const filterValue = name.toLowerCase();
-    const filteredList = this.selectMultipleOptionsAll.filter(option => option.label.toLowerCase().indexOf(filterValue) > -1);
+    const filteredList = this.selectMultipleOptionsAll.filter(
+      option => option.label.toLowerCase().indexOf(filterValue) > -1
+    );
     // console.log('Filter:', filterValue, this.selectMultipleOptionsAll, filteredList);
 
     // Each time the search value changes and the 'selectMultipleOptionsFiltered' observable emits a new set of options, the
@@ -140,7 +144,11 @@ export class ConfigComponent implements OnInit {
 
     // Handle optional configuration item, excluding the item when no values are selected
     const configItem = this.config.find(c => c.name === this.selectMultipleConfigName);
-    if (configItem && configItem.displayName.toLowerCase().indexOf('optional') !== -1 && this.selectMultipleSelectedValues.length === 0) {
+    if (
+      configItem &&
+      configItem.displayName.toLowerCase().indexOf('optional') !== -1 &&
+      this.selectMultipleSelectedValues.length === 0
+    ) {
       delete this.value[this.selectMultipleConfigName];
     } else {
       this.value[this.selectMultipleConfigName] = this.selectMultipleSelectedValues;
@@ -163,7 +171,11 @@ export class ConfigComponent implements OnInit {
 
       // Handle optional configuration item, excluding the item when no values are selected
       const configItem = this.config.find(c => c.name === this.selectMultipleConfigName);
-      if (configItem && configItem.displayName.toLowerCase().indexOf('optional') !== -1 && this.selectMultipleSelectedValues.length === 0) {
+      if (
+        configItem &&
+        configItem.displayName.toLowerCase().indexOf('optional') !== -1 &&
+        this.selectMultipleSelectedValues.length === 0
+      ) {
         delete this.value[this.selectMultipleConfigName];
       } else {
         this.value[this.selectMultipleConfigName] = this.selectMultipleSelectedValues;
@@ -174,7 +186,7 @@ export class ConfigComponent implements OnInit {
 
   toggleAllSelectionPrimary() {
     // Select/unselect all for the primary multi-select control
-    const selectedBefore = (this.selectMultipleControl.value).filter(o => o !== ''); // Ignore blank value used for 'Select/Unselect All' option
+    const selectedBefore = this.selectMultipleControl.value.filter(o => o !== ''); // Ignore blank value used for 'Select/Unselect All' option
 
     if (selectedBefore.length === 0) {
       this.selectMultipleSelectedValues = this.selectMultipleOptionsAll.map(o => o.value);
@@ -187,7 +199,11 @@ export class ConfigComponent implements OnInit {
 
     // Handle optional configuration item, excluding the item when no values are selected
     const configItem = this.config.find(c => c.name === this.selectMultipleConfigName);
-    if (configItem && configItem.displayName.toLowerCase().indexOf('optional') !== -1 && this.selectMultipleSelectedValues.length === 0) {
+    if (
+      configItem &&
+      configItem.displayName.toLowerCase().indexOf('optional') !== -1 &&
+      this.selectMultipleSelectedValues.length === 0
+    ) {
       delete this.value[this.selectMultipleConfigName];
     } else {
       this.value[this.selectMultipleConfigName] = this.selectMultipleSelectedValues;
@@ -196,7 +212,8 @@ export class ConfigComponent implements OnInit {
 
   toggleAllSelection(row: any) {
     // Select/unselect all for secondary multi-select control
-    if (this.value[row.name] && this.value[row.name].filter(o => o !== '').length > 0) { // Ignore blank value used for 'Select/Unselect All' option
+    if (this.value[row.name] && this.value[row.name].filter(o => o !== '').length > 0) {
+      // Ignore blank value used for 'Select/Unselect All' option
       // Handle optional configuration item, excluding the item when no values are selected
       if (row.displayName.toLowerCase().indexOf('optional') !== -1) {
         delete this.value[row.name];

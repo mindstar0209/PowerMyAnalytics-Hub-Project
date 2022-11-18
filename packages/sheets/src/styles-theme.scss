@@ -1,6 +1,5 @@
-
-@import "variables";
-@import "font";
+@import 'variables';
+@import 'font';
 
 @include mat-core($pma-typography);
 

@@ -13,19 +13,21 @@ import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
 import {DocumentChangeAction} from '@angular/fire/compat/firestore/interfaces';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {serverTimestamp} from '@angular/fire/firestore'
+import {serverTimestamp} from '@angular/fire/firestore';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class GoogleAnalyticsService extends BaseService {
   endpoint = environment.apiEndpoint + '/importer-accounts/';
 
-  constructor(private http: HttpClient,
-              private afs: AngularFirestore,
-              private gaImportPipe: GAImportPipe,
-              private accountsService: AccountsService,
-              private organizationsService: OrganizationsService) {
+  constructor(
+    private http: HttpClient,
+    private afs: AngularFirestore,
+    private gaImportPipe: GAImportPipe,
+    private accountsService: AccountsService,
+    private organizationsService: OrganizationsService
+  ) {
     super();
   }
 
@@ -44,16 +46,30 @@ export class GoogleAnalyticsService extends BaseService {
   /**
    * Get GA Data Sources for a specific GA Account for an account in an organization
    */
-  getDataSources(organizationId: string, accountId: string, gaAccountId: string, gaWebPropertyId: string): Promise<GADataSource[]> {
-    const url = this.endpoint + `data-sources?organizationId=${organizationId}&accountId=${accountId}&gaAccountId=${gaAccountId}&gaWebPropertyId=${gaWebPropertyId}`;
+  getDataSources(
+    organizationId: string,
+    accountId: string,
+    gaAccountId: string,
+    gaWebPropertyId: string
+  ): Promise<GADataSource[]> {
+    const url =
+      this.endpoint +
+      `data-sources?organizationId=${organizationId}&accountId=${accountId}&gaAccountId=${gaAccountId}&gaWebPropertyId=${gaWebPropertyId}`;
     return this.http.get(url).pipe(first()).toPromise() as Promise<GADataSource[]>;
   }
 
   /**
    * Get GA Profiles for a specific GA Account for an account in an organization
    */
-  getProfiles(organizationId: string, accountId: string, gaAccountId: string, gaWebPropertyId: string): Promise<GAProfile[]> {
-    const url = this.endpoint + `profiles?organizationId=${organizationId}&accountId=${accountId}&gaAccountId=${gaAccountId}&gaWebPropertyId=${gaWebPropertyId}`;
+  getProfiles(
+    organizationId: string,
+    accountId: string,
+    gaAccountId: string,
+    gaWebPropertyId: string
+  ): Promise<GAProfile[]> {
+    const url =
+      this.endpoint +
+      `profiles?organizationId=${organizationId}&accountId=${accountId}&gaAccountId=${gaAccountId}&gaWebPropertyId=${gaWebPropertyId}`;
     return this.http.get(url).pipe(first()).toPromise() as Promise<GAProfile[]>;
   }
 
@@ -66,7 +82,7 @@ export class GoogleAnalyticsService extends BaseService {
       account: this.accountsService.ref(gaImport.account).ref,
       organization: this.organizationsService.ref(organizationId).ref,
       createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
+      updatedAt: serverTimestamp(),
     });
   }
 
@@ -76,11 +92,14 @@ export class GoogleAnalyticsService extends BaseService {
   update(importId: string, gaImport: Partial<GoogleAnalyticsImportModel>): Promise<void> {
     console.log('Update Import');
 
-    return this.afs.collection('gaImports').doc(importId).update({
-      ...gaImport,
-      account: this.accountsService.ref(gaImport.account).ref,
-      updatedAt: serverTimestamp()
-    });
+    return this.afs
+      .collection('gaImports')
+      .doc(importId)
+      .update({
+        ...gaImport,
+        account: this.accountsService.ref(gaImport.account).ref,
+        updatedAt: serverTimestamp(),
+      });
   }
 
   /**
@@ -88,14 +107,18 @@ export class GoogleAnalyticsService extends BaseService {
    */
   listImports(organizationId: string): Observable<GoogleAnalyticsImportModel[]> {
     const organizationRef = this.organizationsService.ref(organizationId).ref;
-    return this.afs.collection('gaImports',
-      ref => ref.where(`organization`, '==', organizationRef)).snapshotChanges().pipe(
-      map((imports: DocumentChangeAction<GoogleAnalyticsImportDocument>[]) => imports.map(im => {
-        const data = im.payload.doc.data();
-        const id = im.payload.doc.id;
-        return this.gaImportPipe.transform(data, id);
-      }))
-    );
+    return this.afs
+      .collection('gaImports', ref => ref.where(`organization`, '==', organizationRef))
+      .snapshotChanges()
+      .pipe(
+        map((imports: DocumentChangeAction<GoogleAnalyticsImportDocument>[]) =>
+          imports.map(im => {
+            const data = im.payload.doc.data();
+            const id = im.payload.doc.id;
+            return this.gaImportPipe.transform(data, id);
+          })
+        )
+      );
   }
 
   /**
@@ -112,6 +135,9 @@ export class GoogleAnalyticsService extends BaseService {
    */
   backfillImport(importId: string, start: Date, end: Date) {
     const path = `/http-gaImports/backfill?importId=${importId}&start=${toShortISO(start)}&end=${toShortISO(end)}`;
-    return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
+    return this.http
+      .get(environment.apiEndpoint + path)
+      .pipe(first())
+      .toPromise();
   }
 }

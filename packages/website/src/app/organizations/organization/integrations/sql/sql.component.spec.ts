@@ -8,9 +8,8 @@ describe('SqlComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SqlComponent]
-    })
-      .compileComponents();
+      declarations: [SqlComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

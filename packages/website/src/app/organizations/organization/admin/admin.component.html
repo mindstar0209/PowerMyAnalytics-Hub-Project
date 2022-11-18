@@ -13,7 +13,7 @@
         <!-- Search field -->
         <mat-form-field appearance="outline" class="list-header-element filter-input-sm" *ngIf="isEntitiesLoaded">
           <mat-label>{{ t('search') }}</mat-label>
-          <input [(ngModel)]="search" matInput (keyup)="lookup()"/>
+          <input [(ngModel)]="search" matInput (keyup)="lookup()" />
 
           <button mat-icon-button matSuffix aria-label="Clear" *ngIf="search != ''" (click)="search = ''; lookup()">
             <mat-icon fontSet="material-icons-outlined">close</mat-icon>
@@ -24,22 +24,28 @@
         <mat-form-field appearance="outline" class="list-header-element filter-input-lg">
           <mat-label>{{ t('lookupGroup') }}</mat-label>
           <mat-select [(ngModel)]="lookupGroupSelected">
-            <mat-option *ngFor="let lookupGroup of lookupGroups" [value]="lookupGroup.value">{{ lookupGroup.name }}</mat-option>
+            <mat-option *ngFor="let lookupGroup of lookupGroups" [value]="lookupGroup.value">{{
+              lookupGroup.name
+            }}</mat-option>
           </mat-select>
         </mat-form-field>
-        
+
         <!-- Use cached data -->
         <mat-checkbox [(ngModel)]="lookupIsCached" class="lookup-cache">{{ t('lookupCached') }}</mat-checkbox>
 
         <!-- Fetch ogranizations list -->
-        <button mat-flat-button class="button-standard button-large" (click)="fetchOrganizationsLookup()" [disabled]="isEntitiesLoading">
+        <button
+          mat-flat-button
+          class="button-standard button-large"
+          (click)="fetchOrganizationsLookup()"
+          [disabled]="isEntitiesLoading">
           {{ t('lookupFetch') }}
         </button>
       </div>
     </div>
 
     <!-- Loading lookup data -->
-    <br/>
+    <br />
     <mat-progress-bar *ngIf="isEntitiesLoading" mode="indeterminate" color="accent"></mat-progress-bar>
 
     <!-- Organizations in lookup -->
@@ -82,11 +88,19 @@
                 <mat-icon class="button-icon">fingerprint</mat-icon>
                 {{ t('useOrganization') }}
               </button>
-              <button mat-flat-button *ngIf="canAddSelfToOrganization(result.id)" class="button-standard button-large" (click)="addSelfToOrganization(result.id)">
+              <button
+                mat-flat-button
+                *ngIf="canAddSelfToOrganization(result.id)"
+                class="button-standard button-large"
+                (click)="addSelfToOrganization(result.id)">
                 <mat-icon class="button-icon">person_add</mat-icon>
                 {{ t('addSelfToOrganization') }}
               </button>
-              <button mat-flat-button *ngIf="canRemoveSelfFromOrganization(result.id)" class="button-warn button-large" (click)="removeSelfFromOrganization(result.id)">
+              <button
+                mat-flat-button
+                *ngIf="canRemoveSelfFromOrganization(result.id)"
+                class="button-warn button-large"
+                (click)="removeSelfFromOrganization(result.id)">
                 <mat-icon class="button-icon">person_remove</mat-icon>
                 {{ t('removeSelfToOrganization') }}
               </button>

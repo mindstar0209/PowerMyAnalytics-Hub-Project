@@ -14,10 +14,9 @@ import {Router} from '@angular/router';
 @Component({
   selector: 'app-notifications',
   templateUrl: './notifications.component.html',
-  styleUrls: ['./notifications.component.scss']
+  styleUrls: ['./notifications.component.scss'],
 })
 export class NotificationsComponent extends BaseComponent implements OnInit, AfterViewInit {
-
   @Select(NotificationsState.countUnread) unreadCount$: Observable<number>;
   @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
   @Select(state => state.organizations.selectedId) organizationId$: Observable<string>;
@@ -31,12 +30,14 @@ export class NotificationsComponent extends BaseComponent implements OnInit, Aft
   }
 
   ngOnInit(): void {
-    this.organizationId$.pipe(
-      tap(organizationId => {
-        this.organizationId = organizationId;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organizationId$
+      .pipe(
+        tap(organizationId => {
+          this.organizationId = organizationId;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   ngAfterViewInit(): void {
@@ -59,10 +60,11 @@ export class NotificationsComponent extends BaseComponent implements OnInit, Aft
   }
 
   private onCloseMenu() {
-    this.menu.close.pipe(
-      tap(() => this.store.dispatch(MarkNotificationsAsRead)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.menu.close
+      .pipe(
+        tap(() => this.store.dispatch(MarkNotificationsAsRead)),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
-
 }

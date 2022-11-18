@@ -17,7 +17,8 @@
     "deploy": "firebase deploy"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "packages/connectors/*"
   ],
   "engines": {
     "node": "16",

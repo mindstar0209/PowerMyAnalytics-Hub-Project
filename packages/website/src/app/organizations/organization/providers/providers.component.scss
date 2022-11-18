@@ -1,5 +1,5 @@
-@import "breakpoints";
-@import "variables";
+@import 'breakpoints';
+@import 'variables';
 
 *:focus {
   outline: none;
@@ -10,19 +10,58 @@
   grid-gap: 16px;
   grid-template-columns: repeat(2, 1fr);
 
-  @include media-breakpoint-up(sm, (xs: 0, sm: 576px, md: 768px, lg: 992px, xl: 1200px)) {
+  @include media-breakpoint-up(
+    sm,
+    (
+      xs: 0,
+      sm: 576px,
+      md: 768px,
+      lg: 992px,
+      xl: 1200px,
+    )
+  ) {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  @include media-breakpoint-up(md, (xs: 0, sm: 576px, md: 992px, lg: 1200px, xl: 1450px)) { /* Adjust to match sidenav breakpoint */
+  @include media-breakpoint-up(
+    md,
+    (
+      xs: 0,
+      sm: 576px,
+      md: 992px,
+      lg: 1200px,
+      xl: 1450px,
+    )
+  ) {
+    /* Adjust to match sidenav breakpoint */
     grid-template-columns: repeat(4, 1fr);
   }
 
-  @include media-breakpoint-up(lg, (xs: 0, sm: 576px, md: 992px, lg: 1200px, xl: 1450px)) { /* Adjust to match sidenav breakpoint */
+  @include media-breakpoint-up(
+    lg,
+    (
+      xs: 0,
+      sm: 576px,
+      md: 992px,
+      lg: 1200px,
+      xl: 1450px,
+    )
+  ) {
+    /* Adjust to match sidenav breakpoint */
     grid-template-columns: repeat(5, 1fr);
   }
 
-  @include media-breakpoint-up(xl, (xs: 0, sm: 576px, md: 992px, lg: 1200px, xl: 1450px)) { /* Adjust to match sidenav breakpoint */
+  @include media-breakpoint-up(
+    xl,
+    (
+      xs: 0,
+      sm: 576px,
+      md: 992px,
+      lg: 1200px,
+      xl: 1450px,
+    )
+  ) {
+    /* Adjust to match sidenav breakpoint */
     grid-template-columns: repeat(6, 1fr);
   }
 }

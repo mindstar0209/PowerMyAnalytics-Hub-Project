@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 button.notifications-icon {
   box-sizing: border-box;
@@ -74,7 +74,9 @@ button.notifications-icon {
     background-color: mat-color($app-primary-pma, 500, 0.04);
   }
 
-  .type, .timestamp, .final-state {
+  .type,
+  .timestamp,
+  .final-state {
     font-weight: 500;
     font-size: 14px;
   }

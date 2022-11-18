@@ -6,12 +6,11 @@ const routes: Routes = [
   {
     path: '',
     component: SourcesComponent,
-  }
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class SourcesRoutingModule {
-}
+export class SourcesRoutingModule {}

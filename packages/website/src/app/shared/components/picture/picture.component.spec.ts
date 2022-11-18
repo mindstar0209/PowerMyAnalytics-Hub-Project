@@ -8,9 +8,8 @@ describe('PictureComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PictureComponent]
-    })
-      .compileComponents();
+      declarations: [PictureComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

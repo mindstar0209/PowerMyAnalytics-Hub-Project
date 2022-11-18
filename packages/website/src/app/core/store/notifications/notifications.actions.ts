@@ -11,43 +11,37 @@ export class StreamBannerNotifications {
 export class GetNotificationsAll {
   static readonly type = '[Notifications] Get All';
 
-  constructor(public userId: string, public organizationId: string) {
-  }
+  constructor(public userId: string, public organizationId: string) {}
 }
 
 export class GetNotificationsByType {
   static readonly type = '[Notifications] Get By Type';
 
-  constructor(public userId: string, public organizationId: string, public type: string) {
-  }
+  constructor(public userId: string, public organizationId: string, public type: string) {}
 }
 
 export class GetNotificationsByTypeForUser {
   static readonly type = '[Notifications] Get By Type For User';
 
-  constructor(public userId: string, public types: string[]) {
-  }
+  constructor(public userId: string, public types: string[]) {}
 }
 
 export class GetNotificationsByTypeForOrganization {
   static readonly type = '[Notifications] Get By Type For Organization';
 
-  constructor(public organizationId: string, public types: string[]) {
-  }
+  constructor(public organizationId: string, public types: string[]) {}
 }
 
 export class PatchStreamedNotifications {
   static readonly type = '[Notifications] Patch Synced Data';
 
-  constructor(public notifications: NotificationModel[]) {
-  }
+  constructor(public notifications: NotificationModel[]) {}
 }
 
 export class PatchStreamedBannerNotifications {
   static readonly type = '[Notifications] Patch Banner Notifications';
 
-  constructor(public notifications: NotificationModel[]) {
-  }
+  constructor(public notifications: NotificationModel[]) {}
 }
 
 export class MarkNotificationsAsRead {
@@ -57,6 +51,5 @@ export class MarkNotificationsAsRead {
 export class PatchNotificationStatus {
   static readonly type = '[Notifications] Patch Status';
 
-  constructor(public notification: NotificationModel, public action: NotificationAction) {
-  }
+  constructor(public notification: NotificationModel, public action: NotificationAction) {}
 }

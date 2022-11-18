@@ -19,18 +19,16 @@ export interface AppStateModel {
 const initialState: AppStateModel = {
   isLoading: false,
   isIframe: false,
-  error: null
+  error: null,
 };
 
 @Injectable()
 @State<AppStateModel>({
   name: 'app',
-  defaults: initialState
+  defaults: initialState,
 })
 export class AppState {
-
-  constructor(private pricingService: PricingService) {
-  }
+  constructor(private pricingService: PricingService) {}
 
   @Action(StartLoading)
   async startLoading({patchState}: StateContext<AppStateModel>) {
@@ -62,7 +60,7 @@ export class AppState {
     let {pricing} = getState();
     if (!pricing) {
       try {
-        pricing = await this.pricingService.getPricingInfo() as AppStatePricingModel;
+        pricing = (await this.pricingService.getPricingInfo()) as AppStatePricingModel;
       } catch (e) {
         dispatch(new DisplayError(e));
       }

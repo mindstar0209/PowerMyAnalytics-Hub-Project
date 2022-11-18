@@ -1,16 +1,17 @@
 <ng-container *transloco="let t; read: 'app.home'">
   <div class="container-vertical">
-
     <div class="home-login">
       <div class="home-section">
-        <img class="home-logo" src="assets/images/logo-horizontal-cb.svg"/>
+        <img class="home-logo" src="assets/images/logo-horizontal-cb.svg" />
       </div>
 
       <div class="home-section home-message font-bold" [class.home-section-md]="texts['messageTextAdditional'] == ''">
         {{ t('message', {message: texts['message']}) }}
       </div>
 
-      <div *ngIf="texts['messageTextAdditional'] != ''" class="home-section home-message-additional home-section-md text-secondary">
+      <div
+        *ngIf="texts['messageTextAdditional'] != ''"
+        class="home-section home-message-additional home-section-md text-secondary">
         {{ t('message', {message: texts['messageAdditional']}) }}
       </div>
 
@@ -45,11 +46,11 @@
       </div>
 
       <div class="home-section home-section-sm">
-        <hr/>
+        <hr />
       </div>
 
       <div class="home-section home-fineprint">
-        <img src="assets/images/login-rating.svg"/>
+        <img src="assets/images/login-rating.svg" />
       </div>
     </div>
   </div>

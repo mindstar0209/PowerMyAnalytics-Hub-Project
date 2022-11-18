@@ -8,9 +8,8 @@ describe('ExportConfigurationsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ExportConfigurationsComponent]
-    })
-      .compileComponents();
+      declarations: [ExportConfigurationsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

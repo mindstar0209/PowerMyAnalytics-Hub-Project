@@ -1,9 +1,7 @@
 [
   {
     "name": "Arrived",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Arrived",
     "description": "",
     "formula": "Recipients - Bounced",
@@ -16,9 +14,7 @@
   },
   {
     "name": "NotOpened",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Not Opened",
     "description": "",
     "formula": "Arrived - UniqueOpened",
@@ -31,9 +27,7 @@
   },
   {
     "name": "Campaigns_Sent",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Campaigns Sent",
     "description": "The number of email campaigns sent to recipients.",
     "formula": "COUNT_DISTINCT(campaign_id_helper)",
@@ -46,9 +40,7 @@
   },
   {
     "name": "Open_Rate",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Open Rate",
     "description": "The open rate, determined by email unique opens divided by email arrived.",
     "formula": "SUM(UniqueOpened)/SUM(Arrived)",
@@ -61,9 +53,7 @@
   },
   {
     "name": "Delivery_Rate",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Delivery Rate",
     "description": "The delivery rate, determined by email arrived divided by email sent.",
     "formula": "SUM(Arrived)/SUM(Recipients)",
@@ -76,9 +66,7 @@
   },
   {
     "name": "Click_Rate",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Click Rate",
     "description": "The click through rate, determined by email clicks divided by email delivered.",
     "formula": "SUM(Clicks)/SUM(Arrived)",
@@ -91,9 +79,7 @@
   },
   {
     "name": "CTOR",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "CTOR",
     "description": "The click-to-open rate, determined by email clicks divided by email unique opens.",
     "formula": "SUM(Clicks)/SUM(UniqueOpened)",
@@ -106,9 +92,7 @@
   },
   {
     "name": "Bounce_Rate",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Bounce Rate",
     "description": "The bounce rate, determined by email bounces divided by email sent.",
     "formula": "SUM(Bounced)/SUM(Recipients)",
@@ -121,9 +105,7 @@
   },
   {
     "name": "Unsubscribed_Rate",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Unsubscribed Rate",
     "description": "The unsubscribed rate, determined by email unsubscribed divided by email arrived.",
     "formula": "SUM(Unsubscribed)/SUM(Arrived)",
@@ -136,9 +118,7 @@
   },
   {
     "name": "Spam_Rate",
-    "tables": [
-      "campaigns"
-    ],
+    "tables": ["campaigns"],
     "label": "Spam Rate",
     "description": "The spam rate, determined by email spam complaints divided by email arrived.",
     "formula": "SUM(SpamComplaints)/SUM(Arrived)",
@@ -151,9 +131,7 @@
   },
   {
     "name": "active_journey_ids",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Active Journey Ids",
     "description": "The number of active journey ids.",
     "formula": "CASE  WHEN journey_status = \"Active\" THEN journey_id ELSE NULL END",
@@ -165,9 +143,7 @@
   },
   {
     "name": "active_journeys",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Active Journeys",
     "description": "The number of active automations.",
     "formula": "COUNT_DISTINCT(active_journey_ids)",
@@ -180,9 +156,7 @@
   },
   {
     "name": "automation_Arrived",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Automation Arrived",
     "description": "",
     "formula": "automation_Sent - automation_Bounced",
@@ -195,9 +169,7 @@
   },
   {
     "name": "automation_NotOpened",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Automation Not Opened",
     "description": "",
     "formula": "automation_Arrived - automation_UniqueOpened",
@@ -210,9 +182,7 @@
   },
   {
     "name": "Emails_Sent",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Emails Sent",
     "description": "The number of automation emails sent.",
     "formula": "COUNT(automation_email_id)",
@@ -225,9 +195,7 @@
   },
   {
     "name": "automation_Open_Rate",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Automation Open Rate",
     "description": "The open rate, determined by email unique opens divided by email arrived.",
     "formula": "SUM(automation_UniqueOpened)/SUM(automation_Arrived)",
@@ -240,9 +208,7 @@
   },
   {
     "name": "automation_Delivery_Rate",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Automation Delivery Rate",
     "description": "The delivery rate, determined by email arrived divided by email sent.",
     "formula": "SUM(automation_Arrived)/SUM(automation_Sent)",
@@ -255,9 +221,7 @@
   },
   {
     "name": "automation_Click_Rate",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Automation Click Rate",
     "description": "The click through rate, determined by email clicks divided by email delivered.",
     "formula": "SUM(automation_Clicked)/SUM(automation_Arrived)",
@@ -270,9 +234,7 @@
   },
   {
     "name": "automation_CTOR",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Automation CTOR",
     "description": "The click-to-open rate, determined by email clicks divided by email unique opens.",
     "formula": "SUM(automation_Clicked)/SUM(automation_UniqueOpened)",
@@ -285,9 +247,7 @@
   },
   {
     "name": "automation_Bounce_Rate",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Automation Bounce Rate",
     "description": "The bounce rate, determined by email bounces divided by email sent.",
     "formula": "SUM(automation_Bounced)/SUM(automation_Sent)",
@@ -300,9 +260,7 @@
   },
   {
     "name": "automation_Unsubscribed_Rate",
-    "tables": [
-      "automations"
-    ],
+    "tables": ["automations"],
     "label": "Automation Unsubscribed Rate",
     "description": "The unsubscribed rate, determined by email unsubscribed divided by email arrived.",
     "formula": "SUM(automation_Unsubscribed)/SUM(automation_Arrived)",

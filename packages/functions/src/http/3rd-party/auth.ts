@@ -6,7 +6,6 @@ import * as cors from 'cors';
 import {UsersService} from '../../services/users.service';
 import * as functions from 'firebase-functions';
 
-
 export class DataStudioAuth {
   async tokenRequest(req: express.Request, res: express.Response) {
     if (!req.body.code) {
@@ -22,7 +21,7 @@ export class DataStudioAuth {
     res.json({
       token_type: 'bearer',
       access_token: user.get('apiToken'),
-      expires_in: 10 * 365 * 24 * 60 * 60 * 1000
+      expires_in: 10 * 365 * 24 * 60 * 60 * 1000,
     });
   }
 
@@ -38,7 +37,7 @@ export class DataStudioAuth {
 
   exports() {
     return {
-      token: this.exportToken()
+      token: this.exportToken(),
     };
   }
 }

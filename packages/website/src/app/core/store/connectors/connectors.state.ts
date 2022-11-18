@@ -71,18 +71,16 @@ export class ConnectorsState implements NgxsOnInit {
    */
   @Action(FetchConnectors)
   async fetch({patchState, dispatch}: StateContext<ConnectorsStateModel>) {
-    let collection;
     try {
-      collection = await retryPromise(() => this.service.list());
+      const collection = await retryPromise(() => this.service.list());
+      return patchState({
+        isInitialized: true,
+        entities: keyBy<ConnectorModel>(collection, 'type'),
+        collection
+      });
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
-
-    return patchState({
-      isInitialized: true,
-      entities: keyBy<ConnectorModel>(collection, 'type'),
-      collection
-    });
   }
 
   @Action(SyncTemplateStatuses)

@@ -413,7 +413,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
           case 'performance_keywords':
             body['segment'] = 'query';
             if (config.campaignType === 'sb') {
-              metrics = ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d'].concat(amazonAdsSBVideoMetrics, additionalMetrics);
+              metrics = ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d', 'attributedSales14d'].concat(amazonAdsSBVideoMetrics, additionalMetrics);
             }
             break;
           case 'performance_placement':

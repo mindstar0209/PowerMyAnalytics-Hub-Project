@@ -2,3 +2,9 @@ node_modules
 .idea/
 *.csv
 .firebase/
+.yarn/cache
+.pnp.loader.mjs
+.pnp.cjs
+.yarn/install-state.gz
+**/firebase-debug.log
+packages/functions-v4/.npm-debug.log

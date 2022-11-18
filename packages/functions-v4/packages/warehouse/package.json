@@ -1,0 +1,20 @@
+{
+  "name": "@pma-functions/warehouse",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "@pma-functions/core": "file:../core",
+    "@pma-functions/database": "file:../database",
+    "@pma-functions/shared": "file:../shared",
+    "@pma/shared": "file:../../../shared"
+  },
+  "devDependencies": {
+    "@google-cloud/storage": "^6.7.0",
+    "@types/jest": "^29.2.3",
+    "typescript": "^4.9.3"
+  }
+}

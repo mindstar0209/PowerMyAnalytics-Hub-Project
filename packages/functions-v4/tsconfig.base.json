@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "lib": ["ES2021"],
+    "module": "commonjs",
+    "target": "ES2021",
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "outDir": "lib",
+    "sourceMap": true,
+    "strict": true,
+    "resolveJsonModule": true,
+    "useUnknownInCatchVariables": false,
+    "esModuleInterop": true,
+    "moduleResolution": "Node"
+  },
+  "compileOnSave": true,
+  "include": ["src"],
+  "types": ["packages/http/src/type.d.ts"]
+}

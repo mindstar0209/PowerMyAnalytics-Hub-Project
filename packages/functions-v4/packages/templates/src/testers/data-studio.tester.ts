@@ -1,13 +1,13 @@
 import {ScreenshotError, TemplateTester} from './base.tester';
-import {Template} from '../../../../../shared/types/template/template.interface';
-import {wait} from '../../../../../shared/utils/wait/wait';
+import {Template} from '@pma/shared/types/template/template.interface';
+import {wait} from '@pma/shared/utils/wait/wait';
 import {BoundingBox, ElementHandle, Page, Viewport} from 'puppeteer';
-import {Task} from '../../../core/src/scheduler/scheduler';
+import {Task} from '@pma-functions/core/src/scheduler/scheduler';
 
 const DATA_STUDIO_REPORT = 'https://datastudio.google.com/u/0/reporting/';
 
 export class DataStudioTemplateTester extends TemplateTester {
-  type = 'dataStudio';
+  types = ['dataStudio', 'sheetsDataStudio'];
 
   style = `
     report-navigation-drawer, header-zone, .dataUpdateInfo {display: none;}
@@ -16,7 +16,6 @@ export class DataStudioTemplateTester extends TemplateTester {
     .down-scaled {transform: none !important;}
   `;
 
-
   async test(template: Template, task: Task): Promise<Task[]> {
     const browser = await this.getBrowser();
     const page = await browser.newPage();
@@ -24,7 +23,7 @@ export class DataStudioTemplateTester extends TemplateTester {
 
     const url = DATA_STUDIO_REPORT + template.templateId;
     await page.goto(url, {timeout: 60000});
-    await page.waitForSelector('.xap-nav-menu-content');    // Wait for full page load
+    await page.waitForSelector('.xap-nav-menu-content'); // Wait for full page load
 
     const navPages = await page.$$('.xap-nav-item-label');
 
@@ -43,7 +42,9 @@ export class DataStudioTemplateTester extends TemplateTester {
     const pageName = await this.getInnerText(navPages[task.page]);
     const pageIndex = task.page + 1;
 
-    await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${pageIndex})`, nav => (nav.children[0].children[0] as any).click());
+    await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${pageIndex})`, nav =>
+      (nav.children[0].children[0] as any).click()
+    );
 
     await page.addStyleTag({content: this.style});
     await wait(5000); // initial wait for angular to load the page
@@ -72,16 +73,17 @@ export class DataStudioTemplateTester extends TemplateTester {
       throw new ScreenshotError(pageIndex, errorEls.length, errorText);
     }
 
-    const path = `screenshots/${template.templateId}/${pageIndex}.${pageName}.png`;
-    await this.uploadScreenshot(page, path);
+    const path = `screenshots/${task.refId}/${pageIndex}. ${pageName}.png`;
+    const bbox = await this.getReportBBOX(page, pageIndex, template);
+    await this.uploadScreenshot(page, path, bbox);
     await page.close();
 
     return [];
   }
 
-  async getReportBBOX(page: Page) {
-    const mainEl = await page.$('lego-report') as ElementHandle;
-    const bbox = await mainEl.boundingBox() as BoundingBox;
+  async getReportBBOX(page: Page, pageIndex: number, template: Template) {
+    const mainEl = (await page.$('report-wrapper')) as ElementHandle;
+    const bbox = (await mainEl.boundingBox()) as BoundingBox;
     const viewport = page.viewport() as Viewport;
 
     // Get report's dimensions

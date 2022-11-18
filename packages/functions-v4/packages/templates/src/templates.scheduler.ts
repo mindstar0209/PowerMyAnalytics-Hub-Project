@@ -1,21 +1,21 @@
 import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
-import {admin} from '../../core/src/firebase';
-import {v4 as uuid} from 'uuid';
 import {TemplateTester} from './testers/base.tester';
 import {DataStudioTemplateTester} from './testers/data-studio.tester';
-import firebase from 'firebase/compat';
-import {Template} from '../../../../shared/types/template/template.interface';
-import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
+import {Template} from '@pma/shared/types/template/template.interface';
+import {GoogleSheetsTemplateTester} from './testers/google-sheets.tester';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
+import {LogsService} from '@pma-functions/logs/src/logs.service';
+import {Storage} from '@google-cloud/storage';
+import {v4 as uuid} from 'uuid';
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
 
-  static testers: TemplateTester[] = [
-    new DataStudioTemplateTester()
-  ];
+  testers: TemplateTester[] = [new DataStudioTemplateTester(this.bucket), new GoogleSheetsTemplateTester(this.bucket)];
 
-  constructor() {
-    super('templates');
+  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
+    super('templates', rtdb, firestore, storage);
   }
 
   async run(task: Task, snapshot?: DocumentSnapshot<Template>): Promise<Task[]> {
@@ -23,30 +23,45 @@ export class TemplatesScheduler extends Scheduler {
       throw new Error('Missing template snapshot');
     }
 
-    const tester = TemplatesScheduler.testers.find(t => t.type == task.type);
+    const tester = this.testers.find(t => t.types.includes(task.type));
     if (!tester) {
       throw new Error(`Missing tester for type '${task.type}'`);
     }
 
     const template = snapshot.data() as Template;
+    template.id = snapshot.id;
     return tester.test(template, task);
+  }
 
-    // Update current status in RTDB for DataStudio templates
-    // if (!this.templateModel) {
-    //   await admin.database().ref().child('templateStatus').child(templateConnectorType).set(errorPages.length === 0 ? Date.now() : false);
-    //   // Update Log with error
-    //   if (errorPages.length > 0) {
-    //     const reference = admin.firestore().collection('connectors').doc(templateConnectorType);
-    //     await LogsService.log(reference, 'templateError', {
-    //       connector: templateConnectorType,
-    //       pages: errorPages,
-    //       messages: errorMessages
-    //     });
-    //   }
-    // }
+  async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
+    const isFailed = (task.failed || 0) >= Scheduler.FAILED_TOLERANCE;
 
+    const templateSnapshot = await this.getTaskEntity(task);
+    const connectors = templateSnapshot?.get('connectors') || [];
+    if (connectors.length === 1) {
+      const connector = connectors[0];
 
-    return [];
+      if (isFailed) {
+        // Update Log with error
+        const reference = this.firestore.collection('connectors').doc(connector);
+        await LogsService.log(reference as any, 'templateError', {
+          connector,
+          pages: [task.page || 0],
+          messages: task.errors,
+        });
+      }
+
+      if (task.tracker && tracker === null) {
+        // Update current status in RTDB for DataStudio templates
+        await this.rtdb
+          .ref()
+          .child('templateStatus')
+          .child(connector)
+          .set(isFailed ? false : Date.now());
+      }
+    }
+
+    return super.postRun(task, tracker);
   }
 
   currentMinute() {
@@ -54,7 +69,7 @@ export class TemplatesScheduler extends Scheduler {
   }
 
   getTemplatesCollection() {
-    return admin.firestore().collection('templates');
+    return this.firestore.collection('templates');
   }
 
   async periodicJobs(): Promise<Job[]> {
@@ -73,7 +88,7 @@ export class TemplatesScheduler extends Scheduler {
         collection: collection.path,
         refId: doc.id,
         type: platform,
-        tracker: `${platform}/${uuid()}`
+        tracker: `${platform}/${uuid()}`,
       };
     });
   }

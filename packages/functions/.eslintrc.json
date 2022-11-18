@@ -14,7 +14,7 @@
   "ignorePatterns": ["src/**/*.spec.ts", "src/playground.ts"],
   "rules": {
     "indent": [
-      "error",
+      "off",
       2,
       {
         "SwitchCase": 1,
@@ -27,7 +27,7 @@
       }
     ],
     "linebreak-style": ["warn", "unix"],
-    "quotes": ["error", "single"],
+    "quotes": ["off", "single"],
     "semi": ["error", "always"],
     "no-empty": [
       "error",

@@ -4,7 +4,7 @@ import {DataConnector, ReportDataConfig} from './base.connector';
 import {AsyncDataResponse, DataResponse} from './data-response/data-response';
 import {DateRange} from '../../utils/cache-live-range/cache-live-range';
 import {InitialTask, Task} from '../../background/tasker/tasker';
-import {currentTotalMemory} from '../../utils/inspect/memory';
+import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
 import * as parser from 'cron-parser';
 import {exportsService} from '../../services';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';

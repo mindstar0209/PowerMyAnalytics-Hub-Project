@@ -2,6 +2,7 @@ const path = require('path');
 const builtinModules = require('builtin-modules');
 const textReplace = require('esbuild-plugin-text-replace');
 const fs = require('fs').promises;
+const {existsSync} = require('fs');
 const args = new Set(process.argv);
 
 // let makeAllPackagesExternalPlugin = {
@@ -36,12 +37,14 @@ function myPlugin() {
   };
 }
 
+const entryPoints = [
+  path.resolve(__dirname, 'packages/_deploy/src/index.ts'),
+  path.resolve(__dirname, 'packages/_deploy/src/playground.ts'),
+].filter(f => existsSync(f));
+
 require('esbuild')
   .build({
-    entryPoints: [
-      path.resolve(__dirname, 'packages/_deploy/src/index.ts'),
-      path.resolve(__dirname, 'packages/_deploy/src/playground.ts'),
-    ],
+    entryPoints,
     outdir: 'lib',
     bundle: true,
     sourcemap: 'inline',

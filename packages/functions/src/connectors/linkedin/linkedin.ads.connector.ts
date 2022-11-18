@@ -21,7 +21,7 @@ import {
   LinkedInAdsReverseDictionary,
   LinkedInAdsURNPrefix,
 } from './linkedin.config';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {Request} from 'express';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';

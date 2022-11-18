@@ -11,7 +11,7 @@ import {Parser as JSONParser} from 'json2csv';
 import {accountsService} from '../../services';
 import {uniq} from 'lodash';
 import * as fs from 'fs';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 
 const os = require('os');
 const {BigQuery} = require('@google-cloud/bigquery');

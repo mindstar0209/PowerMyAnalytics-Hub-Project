@@ -18,7 +18,7 @@ import {
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
 import {ReportFilter, ReportFilterConditionGroup} from '../../../../shared/types/filter/filter';
 import {Request} from 'express';

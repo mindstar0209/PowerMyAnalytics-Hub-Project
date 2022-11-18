@@ -19,7 +19,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as crypto from 'crypto';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {facebookOauthScopes} from './facebook.oauth_scopes';
 
 export interface FacebookAccount extends ProviderAccountDocument {

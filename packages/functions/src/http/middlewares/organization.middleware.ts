@@ -69,9 +69,8 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   next();
 };
 
-// @ts-ignore
 export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, res, next) =>
-  organizationMiddleware(req, res, next, false);
+  (organizationMiddleware as any)(req, res, next, false);
 
 /**
  * Organization middleware when passing organization ID

@@ -174,6 +174,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
   client(account: AmazonMWSAccount) {
     const marketplace = account.marketplace; // default marketplace
 
+    // @ts-ignore
     return new SellingPartnerAPI({
       region: amazonMWSMarketplaces[marketplace].region,
       refresh_token: 'Mock', // our system refresh tokens, do not want to share this for nothing

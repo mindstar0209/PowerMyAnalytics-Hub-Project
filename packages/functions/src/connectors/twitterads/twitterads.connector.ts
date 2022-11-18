@@ -14,7 +14,7 @@ import {
 } from './twitterads.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';

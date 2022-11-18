@@ -12,7 +12,7 @@ import {mysqlDate} from '../../../../shared/utils/date/date';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
 
 export class TaskerSQLDatabase implements TaskManager {
@@ -120,12 +120,12 @@ export class TaskerSQLDatabase implements TaskManager {
 
     // Only delete if not forced otherwise
     if (!runner.noOverride.has(query.subType)) {
+      const start = mysqlDate(deletionDateRange.start);
+      const end = mysqlDate(deletionDateRange.end);
       try {
         const where = runner.dateRangeInvariant.has(query.subType)
           ? undefined
-          : `${runner.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(
-              deletionDateRange.end
-            )}"`;
+          : `${runner.dateColumn} BETWEEN "${start}" AND "${end}"`;
 
         await db.remove(table, flatten(query.query, true), where);
       } catch (e) {

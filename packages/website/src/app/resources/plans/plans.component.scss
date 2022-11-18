@@ -95,7 +95,7 @@ td {
 
 #action-pause,
 #action-resume {
-  color: mat-color($app-warn, 800);
+  color: mat.get-color-from-palette($app-warn, 800);
   margin-bottom: 0;
 }
 
@@ -180,7 +180,7 @@ h3 {
 .estimate-best {
   margin-left: 20px;
   font-size: 18px;
-  color: mat-color($mat-green, 600);
+  color: mat.get-color-from-palette($mat-green, 600);
 }
 
 .estimate-header {

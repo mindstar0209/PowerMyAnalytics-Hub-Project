@@ -178,7 +178,7 @@ td.mat-column-actions {
 
 .report-error {
   font-size: 18px;
-  color: mat-color($app-warn, 600) !important;
+  color: mat.get-color-from-palette($app-warn, 600) !important;
 }
 
 .report-error-margin {

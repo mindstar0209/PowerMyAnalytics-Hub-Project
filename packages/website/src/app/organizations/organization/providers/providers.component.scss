@@ -67,7 +67,7 @@
 }
 
 .provider-error {
-  border: 3px solid mat-color($app-warn, 600) !important;
+  border: 3px solid mat.get-color-from-palette($app-warn, 600) !important;
   border-radius: 10px;
 }
 

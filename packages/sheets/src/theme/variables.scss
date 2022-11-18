@@ -1,9 +1,10 @@
+@use '@angular/material' as mat;
 @import '@angular/material/theming';
 
 // Define basic palettes
-$app-primary: mat-palette($mat-orange);
-$app-accent: mat-palette($mat-blue, A200, A100, A400);
-$app-warn: mat-palette($mat-red);
+$app-primary: mat.define-palette(mat.$orange-palette);
+$app-accent: mat.define-palette(mat.$blue-palette, A200, A100, A400);
+$app-warn: mat.define-palette(mat.$red-palette);
 
 // Define custom palettes using PMA colors (http://mcg.mbitson.com)
 $app-primary-pma: (
@@ -74,9 +75,9 @@ $app-accent-pma: (
 );
 
 // Create the theme objects (Sass maps containing all of the palettes)
-$pma-theme: mat-light-theme($app-primary, $app-accent, $app-warn);
-$pma-theme-light: mat-light-theme($app-primary-pma, $app-accent-pma, $app-warn);
-$pma-theme-dark: mat-dark-theme($app-primary-pma, $app-accent-pma, $app-warn);
+$pma-theme: mat.define-light-theme($app-primary, $app-accent, $app-warn);
+$pma-theme-light: mat.define-light-theme($app-primary-pma, $app-accent-pma, $app-warn);
+$pma-theme-dark: mat.define-dark-theme($app-primary-pma, $app-accent-pma, $app-warn);
 
 // Customize the background colors of the dark theme
 $background-color: #15151a;
@@ -116,19 +117,19 @@ $pma-theme-dark: map_merge(
 );
 
 // Theme color variables
-$color-primary: mat-color($app-primary-pma, 500);
-$color-primary-dark: mat-color($app-primary-pma, 900);
-$color-primary-light: mat-color($app-primary-pma, 300);
-$color-primary-background: mat-color($app-primary-pma, 500, 0.2);
+$color-primary: mat.get-color-from-palette($app-primary-pma, 500);
+$color-primary-dark: mat.get-color-from-palette($app-primary-pma, 900);
+$color-primary-light: mat.get-color-from-palette($app-primary-pma, 300);
+$color-primary-background: mat.get-color-from-palette($app-primary-pma, 500, 0.2);
 
-$color-accent: mat-color($app-accent-pma, 500);
-$color-accent-dark: mat-color($app-accent-pma, 900);
-$color-accent-light: mat-color($app-accent-pma, 300);
-$color-accent-background: mat-color($app-accent-pma, 500, 0.2);
+$color-accent: mat.get-color-from-palette($app-accent-pma, 500);
+$color-accent-dark: mat.get-color-from-palette($app-accent-pma, 900);
+$color-accent-light: mat.get-color-from-palette($app-accent-pma, 300);
+$color-accent-background: mat.get-color-from-palette($app-accent-pma, 500, 0.2);
 
 // Secondary color variables
-$color-gray: mat-color($mat-gray, 600);
-$color-gray-background: mat-color($mat-gray, 600, 0.2);
+$color-gray: mat.get-color-from-palette($mat-gray, 600);
+$color-gray-background: mat.get-color-from-palette($mat-gray, 600, 0.2);
 $color-link: #00c2ff;
 $color-yellow: #ffe000;
 $color-green: #10bb66;
@@ -150,22 +151,22 @@ $color-iron-background: #dee1e21a;
   $foreground: map-get($theme, foreground);
 
   tr:hover:not(.mat-header-row) {
-    background-color: mat-color($background, hover);
+    background-color: mat.get-color-from-palette($background, hover);
   }
 
   .hover-background:hover {
-    background-color: mat-color($background, hover);
+    background-color: mat.get-color-from-palette($background, hover);
   }
 
   .highlight-background {
-    background-color: mat-color($background, hover);
+    background-color: mat.get-color-from-palette($background, hover);
   }
 
   .text-primary {
-    color: mat-color($foreground, text);
+    color: mat.get-color-from-palette($foreground, text);
   }
 
   .text-secondary {
-    color: mat-color($foreground, secondary-text);
+    color: mat.get-color-from-palette($foreground, secondary-text);
   }
 }

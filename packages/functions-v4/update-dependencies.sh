@@ -1,6 +1,6 @@
 #rm -rf node_modules **/node_modules
 
-REJECT=node-fetch,faker,simple-oauth2,@types/simple-oauth2
+REJECT=node-fetch,faker,simple-oauth2,@types/simple-oauth2,typescript
 npx ncu --cwd . -u --reject $REJECT
 npx ncu --cwd packages/_deploy -u --reject $REJECT
 npx ncu --cwd packages/core -u --reject $REJECT

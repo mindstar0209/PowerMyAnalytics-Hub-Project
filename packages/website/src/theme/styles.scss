@@ -1,3 +1,5 @@
+@use '@angular/material' as mat;
+
 // AG Grid theming
 
 @import 'ag-grid-community/src/styles/ag-grid.scss';
@@ -35,21 +37,21 @@
 // Include the common styles for Angular Material. We include this here so that you only
 // have to load a single css file for Angular Material in your app.
 // Be sure that you only ever include this mixin once!
-@include mat-core($pma-typography);
+@include mat.core-typography($pma-typography);
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
 
-@include angular-material-theme($pma-theme); // Progress bars don't work without this
+@include mat.all-component-colors($pma-theme); // Progress bars don't work without this
 
 .light-mode {
-  @include angular-material-theme($pma-theme-light);
+  @include mat.all-component-colors($pma-theme-light);
   @include custom-theme($pma-theme-light);
 }
 
 .dark-mode {
-  @include angular-material-theme($pma-theme-dark);
+  @include mat.all-component-colors($pma-theme-dark);
   @include custom-theme($pma-theme-dark);
 }
 
@@ -68,7 +70,7 @@ app-root {
 }
 
 h6 {
-  color: mat-color($app-accent-pma, 900, 0.87);
+  color: mat.get-color-from-palette($app-accent-pma, 900, 0.87);
   font-weight: 500;
   font-size: 24px;
   margin: 0 0 32px;
@@ -168,11 +170,11 @@ h6 {
 }
 
 .color-warn {
-  color: mat-color($app-warn, 800);
+  color: mat.get-color-from-palette($app-warn, 800);
 }
 
 .color-background-warn {
-  background-color: mat-color($app-warn, 800);
+  background-color: mat.get-color-from-palette($app-warn, 800);
 }
 
 .color-background-primary {
@@ -325,10 +327,10 @@ h6 {
 
 .button-warn:not(.mat-button-disabled) {
   color: white;
-  background-color: mat-color($app-warn, 500);
+  background-color: mat.get-color-from-palette($app-warn, 500);
 
   &:hover {
-    background-color: mat-color($app-warn, 900);
+    background-color: mat.get-color-from-palette($app-warn, 900);
   }
 }
 

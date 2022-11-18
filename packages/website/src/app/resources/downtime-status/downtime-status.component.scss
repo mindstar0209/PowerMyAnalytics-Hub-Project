@@ -65,7 +65,7 @@ table {
     .historic {
       position: absolute;
       transform: translate(-50%, -50%);
-      color: mat-color($app-warn, 500);
+      color: mat.get-color-from-palette($app-warn, 500);
       background: #eee;
     }
   }

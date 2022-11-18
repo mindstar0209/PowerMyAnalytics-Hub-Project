@@ -56,7 +56,7 @@ button + button {
 }
 
 .badge-error {
-  background-color: mat-color($app-warn, 600) !important;
+  background-color: mat.get-color-from-palette($app-warn, 600) !important;
 }
 
 .badge-error-icon {

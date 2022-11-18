@@ -117,7 +117,7 @@ app-accounts {
   position: absolute;
   top: 10px;
   left: 24px;
-  background-color: mat-color($app-warn, 600) !important;
+  background-color: mat.get-color-from-palette($app-warn, 600) !important;
   color: white;
   font-size: 22px;
   border-radius: 16px;

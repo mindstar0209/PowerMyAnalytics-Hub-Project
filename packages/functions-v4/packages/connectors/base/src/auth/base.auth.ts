@@ -1,17 +1,22 @@
 import * as oauth2 from 'simple-oauth2';
 import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {OAuth2} from 'oauth';
-import {functions} from '@pma-functions/core/src/firebase';
-import {AuthorizationError, CodedError, ServerError} from '@pma-functions/core/src/errors';
+import * as functions from 'firebase-functions';
+import {CodedError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {wait} from '@pma/shared/utils/wait/wait';
-import {accountsService, notificationsService, organizationsService} from '@pma/functions/src/services';
+import {accountsService, notificationsService, organizationsService} from '@pma-functions/core/src/services';
 import {ProviderAccountDocument} from '../account.document';
 import {ProviderAccount} from '@pma/shared/types/account';
-import {Analytics} from '@pma/functions/src/utils/ga/ga';
+import {Analytics} from '@pma-functions/shared/src/ga/ga';
+import express from 'express';
+import {LogsService} from '@pma-functions/logs/src/logs.service';
+import {OrganizationDocument} from '@pma/shared/types/organization';
+import {DocumentReference, DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseAuth} from '@firebase/auth-types';
+import * as httpErrors from 'http-errors';
+
 const md5 = require('js-md5');
-import * as express from 'express';
-import {LogsService} from '@pma/functions/src/services/logs/logs.service';
 
 export interface AuthenticationConfig {
   tokenHost: string;
@@ -30,8 +35,10 @@ export interface oAuth2Config extends AuthenticationConfig {
   redirectUri?: string;
 }
 
-
-export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDocument, R extends AuthenticationConfig = AuthenticationConfig> {
+export abstract class Auth<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  R extends AuthenticationConfig = AuthenticationConfig
+> {
   abstract readonly oAuthType: OAUTH_TYPES;
 
   // Define the authorization type this connector has
@@ -39,8 +46,12 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
   protected readonly oAuthScope: string | string[] | null = this.config.authScope || null;
 
-  protected constructor(public type: string, public config: R) {
-  }
+  protected constructor(
+    public type: string,
+    public config: R,
+    protected firestore?: FirebaseFirestore,
+    protected auth?: FirebaseAuth
+  ) {}
 
   private static formatExpiresAt(token: oauth2.Token) {
     if (token.expires_at) {
@@ -54,9 +65,9 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
   private static isTokenExpired(token: oauth2.Token) {
     // Expired and not a long-lived token
-    return token.token.expires_at &&
-      (token.token.expires_at.getTime() - 10 * 1000) < Date.now() &&
-      token.token.expires_in > 0;
+    return (
+      token.token.expires_at && token.token.expires_at.getTime() - 10 * 1000 < Date.now() && token.token.expires_in > 0
+    );
   }
 
   createSimpleOAuth2Client(config?: oAuth2Config): oauth2.OAuthClient {
@@ -65,7 +76,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
       clientSecret: '',
       tokenHost: 'http://null.com', // Can't be empty, must be valid host
       tokenPath: '/', // Can't be empty
-      authorizationPath: '/' // Can't be empty
+      authorizationPath: '/', // Can't be empty
     };
 
     return oauth2.create({
@@ -77,18 +88,28 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
         tokenHost: newConfig.tokenHost,
         tokenPath: newConfig.tokenPath,
         authorizeHost: newConfig.authorizationHost,
-        authorizePath: newConfig.authorizationPath
-      }
+        authorizePath: newConfig.authorizationPath,
+      },
     });
   }
 
   createOAuth2Client(config: oAuth2Config): OAuth2 {
-    return new OAuth2(config.clientId, config.clientSecret, config.tokenHost, config.authorizationPath, config.tokenPath);
+    return new OAuth2(
+      config.clientId,
+      config.clientSecret,
+      config.tokenHost,
+      config.authorizationPath,
+      config.tokenPath
+    );
   }
 
-  protected async requestToken(client: OAuth2, code: any, details: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken> {
+  protected async requestToken(
+    client: OAuth2,
+    code: any,
+    details: any,
+    grantType: GRANT_TYPE
+  ): Promise<oauth2.AccessToken> {
     return new Promise((resolve, reject) => {
-
       console.info({code});
       console.info({details});
 
@@ -107,7 +128,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
           if (e.statusCode && e.data.error_description) {
             reject(new CodedError(e.statusCode, e.data.error_description));
           } else if (e.data.error === 'invalid_grant') {
-            reject(new AuthorizationError('Failed to get token for given credentials'));
+            reject(new httpErrors.Unauthorized('Failed to get token for given credentials'));
           } else {
             console.error('Error getting access token:', grantType, 'code', code, 'error', e);
             reject(e);
@@ -130,36 +151,44 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     });
   }
 
-  protected abstract getAccessToken(code: any, grantType: GRANT_TYPE, account?: ProviderAccount): Promise<oauth2.AccessToken>;
+  protected abstract getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE,
+    account?: ProviderAccount
+  ): Promise<oauth2.AccessToken>;
 
   async createAccount(organizationId: string, token: oauth2.Token, extra?: Dictionary) {
     // Some connectors require a short wait time before first token and profile request
     await wait(0);
 
     // Get profile
-    const organizationReference = await organizationsService.organizationRef(organizationId);
-    const account = (await this.account(token, organizationReference, extra)) as T;
+    const organizationSnapshot = await organizationsService.get(organizationId);
+    const account = (await this.account(token, organizationSnapshot.ref, extra)) as unknown as T;
     account.type = this.type; // Add provider type
 
     // Create GA Page view
-    const organizationSnapshot = await organizationReference.get();
-    const clientId = (organizationSnapshot.exists) ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
+    const clientId = organizationSnapshot.exists ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
     const extraParams = {cd7: account.type};
-    await Analytics.pageView(clientId, null, organizationId, {
-      path: '/vp/organizations/providers/add',
-      title: 'Power My Analytics - Add Provider Account ' + account.type
-    }, extraParams);
+    await Analytics.pageView(
+      clientId,
+      null,
+      organizationId,
+      {
+        path: '/vp/organizations/providers/add',
+        title: 'Power My Analytics - Add Provider Account ' + account.type,
+      },
+      extraParams
+    );
 
     account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
     console.info('Got account', account);
 
     if (!('id' in account)) {
-      throw new ServerError('Account ID undefined');
+      throw new httpErrors.InternalServerError('Account ID undefined');
     }
 
     // id cannot contain period for database reasons
-    account.id = String(account.id)
-      .replace(/[./]/g, '-');
+    account.id = String(account.id).replace(/[./]/g, '-');
 
     // make sure properties are not undefined
     account.email = account.email || null;
@@ -175,7 +204,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     return accountsService.addOrganization(accountId, organizationId);
   }
 
-  async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
+  async getAccount(accountSnapshot: DocumentSnapshot<T>): Promise<T> {
     const account: T = accountSnapshot.data() as T;
     return this.getAccountByData(account);
   }
@@ -186,8 +215,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     return {...account, token};
   }
 
-
-  async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
+  async getToken(accountSnapshot: DocumentSnapshot<T>) {
     const account: T = accountSnapshot.data() as T;
     return this.getTokenByData(account);
   }
@@ -198,7 +226,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
     if (Auth.isTokenExpired(token)) {
       if (!token.token.refresh_token && !token.token.credentials) {
-        throw new AuthorizationError('Could not refresh access token without refresh_token or credentials');
+        throw new httpErrors.Unauthorized('Could not refresh access token without refresh_token or credentials');
       }
 
       console.info('Token expired, refreshing', token.token);
@@ -220,17 +248,23 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
         // Wait 5 seconds to check if a parallel process refreshed token successfully
         await wait(5000);
 
-        const newAccountRef = accountsService.accountRef(accountsService.id(account));
-        const newAccountSnapshot = await newAccountRef.get();
-        const newAccount = newAccountSnapshot.data() as T;
+        const newAccountSnapshot = await accountsService.get(accountsService.id(account));
+        const newAccount = newAccountSnapshot.data() as unknown as T;
         Auth.formatExpiresAt(newAccount.token);
 
         token = this.simpleOAuth2Client.accessToken.create(newAccount.token);
 
         if (Auth.isTokenExpired(token)) {
-          await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await notificationsService.notifyAccountTokenExpired(newAccountRef, this.type, account.name, account.organizations || []);
-          throw new AuthorizationError('Access Token Expired, please disconnect and reconnect | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub');
+          await LogsService.log(newAccountSnapshot.ref, 'tokenRefreshFailed');
+          await notificationsService.notifyAccountTokenExpired(
+            newAccountSnapshot.ref,
+            this.type,
+            account.name,
+            account.organizations || []
+          );
+          throw new httpErrors.Unauthorized(
+            'Access Token Expired, please disconnect and reconnect |  See this article: https://support.powermyanalytics.com/portal/en/kb/articles/disconnect-and-reconnect-a-source-from-your-hub'
+          );
         }
       }
     }
@@ -238,16 +272,24 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
     return token.token;
   }
 
+  async lostAccountCredentials(account: T, message = '') {
+    const accountId = accountsService.id(account);
+    await accountsService.update(accountId, {'token.invalid': true, 'token.message': message});
+    await notificationsService.notifyAccountTokenExpired(
+      accountsService.ref(accountId),
+      this.type,
+      account.name,
+      account.organizations || []
+    );
+  }
+
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference, extra?: Dictionary): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
+  abstract account(
+    tokenObj: oauth2.Token,
+    organizationRef?: DocumentReference<OrganizationDocument>,
+    extra?: Dictionary
+  ): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   abstract exports(): functions.HttpsFunction;
 }
-
-
-
-
-
-
-

@@ -1,22 +1,32 @@
-import {Task} from '../../../../core/src/scheduler/scheduler';
-
-const moment = require('moment-timezone');
-import {isIterable, mapGenerator} from '@pma/functions/src/utils/flat-array/flat-array';
+import {Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 
+const moment = require('moment-timezone');
+
 export type ComplexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
+
+export function isDateTime(value: any): boolean {
+  return value instanceof Date && value.getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
+}
+
+export function isDateTimeString(value: any): boolean {
+  return (
+    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?(\+\d{2}:\d{2})?$/.test(value)
+  );
+}
 
 export class DataResponse<T = any> {
   constructor(public data: T, public extras: ComplexDataResponse[] = [], timezone?: string) {
-    console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
+    // console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
 
     if (timezone) {
       this.tz(timezone);
     }
   }
 
-  tz(timezone: string, data?: any): DataResponse {
+  tz(timezone?: string, data?: any): DataResponse {
     if (timezone) {
       if (!data) {
         data = this.data;
@@ -25,7 +35,8 @@ export class DataResponse<T = any> {
       if (isIterable(data)) {
         if (Array.isArray(data)) {
           data.forEach(datum => this.tz(timezone, datum));
-        } else { // generator function
+        } else {
+          // generator function
           this.data = mapGenerator(data, (datum: any) => {
             this.tz(timezone, datum);
             return datum;
@@ -35,9 +46,7 @@ export class DataResponse<T = any> {
         }
       } else {
         Object.keys(data).forEach(key => {
-          const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
-          const isDateString = typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
-          if (isDateTime || isDateString) {
+          if (isDateTime(data[key]) || isDateTimeString(data[key])) {
             data[key] = moment.tz(data[key], timezone).format().substr(0, 19); // convert + trim the timezone info
           } else if (data[key] && typeof data[key] === 'object') {
             this.tz(timezone, data[key]);
@@ -49,12 +58,11 @@ export class DataResponse<T = any> {
     return this;
   }
 
-  map(callback: any) {
+  map(callback: (value: any, index: number) => any): DataResponse {
     this.data = (this.data as unknown as any[]).map(callback) as any;
     return this;
   }
 }
-
 
 export class AsyncDataResponse extends DataResponse {
   constructor(data: any) {
@@ -63,8 +71,7 @@ export class AsyncDataResponse extends DataResponse {
 }
 
 export class AsyncComplexResponse {
-  constructor(public data: any) {
-  }
+  constructor(public data: any) {}
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
@@ -74,8 +81,7 @@ export class AsyncComplexResponse {
 }
 
 export class PaginationComplexResponse {
-  constructor(public page: any) {
-  }
+  constructor(public page: any) {}
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
@@ -86,8 +92,7 @@ export class PaginationComplexResponse {
 }
 
 export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date, public resetAsync = false) {
-  }
+  constructor(public start: Date, public end: Date, public resetAsync = false) {}
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
@@ -95,7 +100,7 @@ export class DateSplitComplexResponse {
     newTask.dates = {
       start: toShortISO(this.start),
       end: toShortISO(this.end),
-      exclusive: newTask.dates.exclusive || false,
+      exclusive: newTask.dates?.exclusive || false,
     };
 
     if (this.resetAsync) {
@@ -106,4 +111,3 @@ export class DateSplitComplexResponse {
     return newTask;
   }
 }
-

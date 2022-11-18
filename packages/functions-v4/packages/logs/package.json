@@ -1,0 +1,12 @@
+{
+  "name": "@pma-functions/logs",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "devDependencies": {
+    "typescript": "^4.9.3"
+  }
+}

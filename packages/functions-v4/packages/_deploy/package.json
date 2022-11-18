@@ -1,0 +1,18 @@
+{
+  "name": "@pma-functions/deploy",
+  "version": "1.0.0",
+  "scripts": {
+    "test": ""
+  },
+  "dependencies": {
+    "@pma-functions/connectors-dummy": "file:../connectors/dummy",
+    "@pma-functions/connectors-mailchimp": "file:../connectors/mailchimp",
+    "@pma-functions/connectors-criteo": "file:../connectors/criteo",
+    "@pma-functions/monitoring": "file:../monitoring",
+    "@pma-functions/templates": "file:../templates",
+    "mock-express-request": "^0.2.2",
+    "mock-express-response": "^0.3.0",
+    "@pma-functions/connectors-pinterest": "file:../connectors/pinterest",
+    "@pma-functions/connectors-adroll": "file:../connectors/adroll"
+  }
+}

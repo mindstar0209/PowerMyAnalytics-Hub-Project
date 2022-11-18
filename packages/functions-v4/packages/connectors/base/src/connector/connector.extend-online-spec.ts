@@ -1,18 +1,85 @@
 import {Connector} from './connector';
 import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
-import {calcFormula} from '@pma/functions/src/utils/sum-objects/sum-objects';
-import {sql} from '@pma/functions/src/services';
-import {DateInvariantConnectorReport} from './report/connector.report';
+import {ConfigItem, Schema, SchemaItem} from '@pma/shared/types/connector';
+import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
+import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
+import {accountsService, sql} from '@pma-functions/core/src/services';
+import {setupFirebaseOnlineEnvironment} from '@pma-functions/core/src/firebase.extend-online-spec';
+import {functionsURL} from '@pma-functions/core/src/constants';
+import fetch from 'node-fetch';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
-type AdditionalContext = { config: ConfigItem[], schema: SchemaItem[] } & Dictionary;
+type AdditionalContext = {config: ConfigItem[]; schema: SchemaItem[]} & Dictionary;
 
-export function testConnectorOnline(context: { connector: Connector, accountId: string } & AdditionalContext) {
+// TODO move all possible tests to test.each
+
+export function testConnectorOnline(
+  context: {connector: Connector; accountId: string; organizationId: string} & AdditionalContext
+) {
+  setupFirebaseOnlineEnvironment();
+
   const authContext: any = {auth: context.connector.provider.auth, accountId: context.accountId};
   testAuthAccountOnline(authContext);
+
+  const connectorEndpoint = `connectors-${context.connector.type.replace(/_/, '-')}/`;
+  describe('Connector HTTP Endpoints', () => {
+    function request(path: string, method?: string, params?: any, body?: any) {
+      const options: any = {
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer 2368392c-fd6f-41f9-8c2d-b873ba6cf9eb',
+        },
+      };
+      if (method) {
+        options.method = method;
+      }
+      if (body) {
+        options.body = JSON.stringify(body);
+      }
+      const queryParams = new URLSearchParams({
+        accountId: accountsService.id(authContext.account),
+        organizationId: context.organizationId,
+        ...params,
+      });
+      const url = `${functionsURL}${connectorEndpoint}${path}?${queryParams.toString()}`;
+      console.log('Requesting', {url, ...options, query: queryParams});
+      return fetch(`${functionsURL}${connectorEndpoint}${path}?${queryParams.toString()}`, options);
+    }
+
+    let config: ConfigItem[];
+    it(`${connectorEndpoint}config`, async () => {
+      const response = await request('config', 'GET');
+      config = await response.json();
+      expect(response.status).toBe(200);
+      expect(config).toBeTruthy();
+    });
+
+    let schema: Schema;
+    it(`${connectorEndpoint}schema`, async () => {
+      const response = await request('schema', 'GET');
+      schema = await response.json();
+      expect(response.status).toBe(200);
+      expect(schema).toBeTruthy();
+    });
+
+    it(`${connectorEndpoint}report`, async () => {
+      expect(config).toBeDefined();
+      expect(schema).toBeDefined();
+
+      const randomSchemaItem = schema[Math.floor(Math.random() * schema.length)];
+      const today = toShortISO(new Date());
+      const params = {fields: randomSchemaItem.name, start: today, end: today};
+      const body = {config: {}};
+      const response = await request('report', 'POST', params, body);
+      const report = await response.json();
+      console.log(report);
+      expect(response.status).toBe(200);
+      expect(report).toBeTruthy();
+    });
+  });
 
   describe('Account Config', () => {
     it('should get config', async () => {
@@ -55,7 +122,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
   describe('Schema', () => {
     it('should get schema', async () => {
       const config: any = {currency: 'ILS'};
-      context.connector.config.mainKeys.forEach(k => config[k] = new Set([]));
+      context.connector.config.mainKeys.forEach(k => (config[k] = new Set([])));
 
       context.schema = await context.connector.getSchema(config);
       expect(Array.isArray(context.schema)).toBeTruthy();
@@ -79,8 +146,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
       }
     });
 
-
-    it('Schema column name shouldn\'t have special characters', () => {
+    it("Schema column name shouldn't have special characters", () => {
       expect(context.schema).toBeDefined();
 
       const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
@@ -90,7 +156,7 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
       }
     });
 
-    it('Schema shouldn\'t have two columns with the same name', () => {
+    it("Schema shouldn't have two columns with the same name", () => {
       expect(context.schema).toBeDefined();
 
       const set = new Set();
@@ -123,6 +189,12 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
             fakeDimensions[s.name] = '20200101';
           } else if (s.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
             fakeDimensions[s.name] = '2020010116';
+          } else if (s.semantics.semanticType === 'YEAR') {
+            fakeDimensions[s.name] = '2020';
+          } else if (s.semantics.semanticType === 'QUARTER') {
+            fakeDimensions[s.name] = '1';
+          } else if (s.semantics.semanticType === 'WEEK') {
+            fakeDimensions[s.name] = '11';
           } else {
             fakeDimensions[s.name] = 'random string';
           }
@@ -132,145 +204,152 @@ export function testConnectorOnline(context: { connector: Connector, accountId: 
       });
 
       for (const s of context.schema.filter(s => s.formula)) {
-        calcFormula(fakeDimensions, [fakeData], fakeData, s.formula as string);
+        try {
+          fakeData[s.name] = calcFormula(fakeDimensions, [fakeData], fakeData, s.formula as string);
+        } catch (e) {
+          console.log(s.name, fakeDimensions);
+          e.message += `\n\nFormula: ${s.formula}`;
+          throw e;
+        }
       }
     });
   });
 
+  describe.each(context.connector.reports)('Report "$type"', (report: ConnectorReport) => {
+    let queries: Dictionary[];
 
-  for (const report of context.connector.reports) {
-    describe(`Report "${report.type}"`, () => {
-      let queries: Dictionary[];
-
-      describe('Queries', () => {
-        it('should get queries from account', async () => {
-          expect(authContext.account).toBeDefined();
-          queries = report.queries(authContext.account);
-        });
-
-        const {mainKeys} = context.connector.config;
-        if (mainKeys.length) {
-          it('queries should use config main key', () => {
-            expect(queries).toBeDefined();
-
-            for (const query of queries) {
-              expect(query).toHaveProperty(mainKeys[0]);
-            }
-          });
-
-          // TODO add getConfigNameMethod
-          // it('Method getConfigName should be defined in the connector', () => {
-          //   expect(this.queries).toBeDefined();
-          //
-          //   const firstQuery = Object.values(this.queries)[0][0];
-          //   expect(this.connector.getConfigName(this.account, firstQuery)).not.toEqual('UNKNOWN');
-          // });
-        }
+    describe('Queries', () => {
+      it('should get queries from account', async () => {
+        expect(authContext.account).toBeDefined();
+        queries = report.queries(authContext.account);
       });
 
-      if (report.isCache) {
-        const types = report.children || [report.type];
+      const {mainKeys} = context.connector.config;
+      if (mainKeys.length) {
+        it('queries should use config main key', () => {
+          expect(queries).toBeDefined();
 
-        for (const type of types) {
-          describe(`Indexes for ${type}`, () => {
-            let indexSets: Set<any>[];
+          for (const query of queries) {
+            expect(query).toHaveProperty(mainKeys[0]);
+          }
+        });
 
-            // function - returns true if sets equal
-            const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
-              const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
-              return union.size === s.size && union.size === f.length;
-            });
+        it('Method getConfigName should be defined', () => {
+          expect(queries).toBeDefined();
+          expect(authContext.account).toBeDefined();
 
-            const table = context.connector.type + '_' + type;
+          expect(context.connector.config.getName(authContext.account, queries[0])).not.toEqual('UNKNOWN');
+        });
+      }
+    });
 
-            let fields: string[];
-            beforeAll(async () => {
-              const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
+    if (report.isCache) {
+      const types = report.children || [report.type];
 
-              // grouping indexes
-              const mapIndexes: Dictionary<Set<any>> = {};
-              indexes.forEach(element => {
-                if (!(element.Key_name in mapIndexes)) {
-                  mapIndexes[element.Key_name] = new Set();
-                }
-                mapIndexes[element.Key_name].add(element.Column_name);
-              });
+      describe.each(types as string[])('Indexes for %s', (type: string) => {
+        let indexSets: Set<any>[];
 
-              indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
+        // function - returns true if sets equal
+        const indexExists = (f: any[]) =>
+          indexSets.some((s: Set<any>) => {
+            const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
+            return union.size === s.size && union.size === f.length;
+          });
 
-              if (queries && queries.length > 0) {
-                fields = Object.keys(queries[0]);
-              }
-            });
+        const table = context.connector.type + '_' + type;
 
-            it('Should include index of query fields', () => {
+        let fields: string[];
+        beforeAll(async () => {
+          const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
+
+          // grouping indexes
+          const mapIndexes: Dictionary<Set<any>> = {};
+          indexes.forEach(element => {
+            if (!(element.Key_name in mapIndexes)) {
+              mapIndexes[element.Key_name] = new Set();
+            }
+            mapIndexes[element.Key_name].add(element.Column_name);
+          });
+
+          indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
+
+          if (queries && queries.length > 0) {
+            fields = Object.keys(queries[0]);
+          }
+        });
+
+        it('Should include index of query fields', () => {
+          expect(fields).toBeDefined();
+
+          const exists = indexExists(fields);
+          if (!exists) {
+            console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+          }
+          expect(exists).toBeTruthy();
+        });
+
+        let dates = new Set<string>([]);
+        if (!(report instanceof LifetimeConnectorReport)) {
+          dates = new Set([...dates, ...report.dateColumns]);
+        }
+
+        if (!(report instanceof DateInvariantConnectorReport)) {
+          for (const d of dates) {
+            it(`should include index of query fields + ${d}`, () => {
               expect(fields).toBeDefined();
 
-              const exists = indexExists(fields);
+              const indexFields = [...fields, d];
+              const exists = indexExists(indexFields);
               if (!exists) {
-                console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+                console.warn(
+                  `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
+                );
               }
               expect(exists).toBeTruthy();
             });
-
-            const dates = new Set<string>(report.dateColumns);
-
-            if (!(report instanceof DateInvariantConnectorReport)) {
-              for (const d of dates) {
-                it(`should include index of query fields + ${d}`, () => {
-                  expect(fields).toBeDefined();
-
-                  const indexFields = [...fields, d];
-                  const exists = indexExists(indexFields);
-                  if (!exists) {
-                    console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
-                  }
-                  expect(exists).toBeTruthy();
-                });
-              }
-            }
-
-            const joinKey = (name: string, obj: any) => {
-              if (obj.extra) {
-                Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
-              }
-
-              if (name === type) {
-                it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
-                  const exists = indexExists(obj.keys);
-                  if (!exists) {
-                    console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
-                  }
-                  expect(exists).toBeTruthy();
-                });
-              }
-            };
-
-            Object.values<any>(report.joins).forEach((t: any) => {
-              Object.entries(t).forEach(([n, v]: [string, any]) => joinKey(n, v));
-            });
-          });
+          }
         }
-      }
 
-      describe('Report', () => {
-        const start = new Date();
-        start.setDate(start.getDate() - 2);
-        const dateRange: DateRange = {start, end: new Date()};
+        const joinKey = (name: string, obj: any) => {
+          if (obj.extra) {
+            Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
+          }
 
-        it('report should work', async () => {
-          expect(queries).toBeDefined();
-          expect(queries.length).toBeGreaterThan(0);
+          if (name === type) {
+            it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
+              const exists = indexExists(obj.keys);
+              if (!exists) {
+                console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
+              }
+              expect(exists).toBeTruthy();
+            });
+          }
+        };
 
-          const config = queries[0];
-
-          const data = await report.report(authContext.account, dateRange, config as any);
-          expect(data).toBeInstanceOf(DataResponse);
+        Object.values<any>(report.joins).forEach((t: any) => {
+          Object.entries(t).forEach(([n, v]: [string, any]) => joinKey(n, v));
         });
       });
-    });
-  }
+    }
 
+    describe('Report', () => {
+      const start = new Date();
+      start.setDate(start.getDate() - 2);
+      const dateRange: DateRange = {start, end: new Date()};
+
+      it('report should work', async () => {
+        expect(queries).toBeDefined();
+        expect(queries.length).toBeGreaterThan(0);
+
+        const config = queries[0];
+
+        const data = await report.report(authContext.account, dateRange, config as any);
+        expect(data).toBeInstanceOf(DataResponse);
+      });
+
+      // TODO @AmichayMiara @AmitMoryossef: add generic connector report tests to the above report (online) data
+    });
+  });
 }
 
 // TODO ga config

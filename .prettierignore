@@ -1,0 +1,9 @@
+packages/sheets/.angular
+packages/website/.angular
+packages/sheets/dist
+packages/website/dist
+packages/functions/lib
+**/*.js
+**/coverage/**/*
+
+packages/functions-v4/packages/connectors/base/template

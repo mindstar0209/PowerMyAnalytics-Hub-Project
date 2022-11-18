@@ -1,0 +1,19 @@
+{
+  "name": "@pma-functions/shared",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "@pma/shared": "file:../../../shared",
+    "@google-cloud/storage": "^6.7.0",
+    "moment-timezone": "^0.5.39",
+    "universal-analytics": "^0.5.3"
+  },
+  "devDependencies": {
+    "typescript": "^4.9.3",
+    "@types/universal-analytics": "^0.4.5"
+  }
+}

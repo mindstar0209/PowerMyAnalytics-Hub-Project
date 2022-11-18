@@ -1,49 +1,56 @@
-import {Job, Scheduler, Task} from './scheduler';
-import firebase from 'firebase/compat';
+import {QueueEmptyError, Scheduler, Task} from './scheduler';
 import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
-import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
-import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
-
+import {v4 as uuid} from 'uuid';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {Storage} from '@google-cloud/storage';
 
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 
 describe('Scheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
-  let db: firebase.database.Database;
+  let db: FirebaseDatabase;
+  let storage: Storage;
+  let firestore: FirebaseFirestore;
   beforeAll(async () => {
     db = testEnvironment.database;
-
-
+    storage = testEnvironment.storage;
+    firestore = testEnvironment.firestore;
   });
 
   class MockSchedulerBase extends Scheduler {
     constructor() {
-      super('test');
+      super('test', db, firestore, storage);
     }
 
-    async logNewJobs(tasks: Job[]) {
-      return;
-    }
-
-    async updateTaskJob(task: Task, update: Dictionary) {
-      return null as any;
-    }
-
-    dbRef() {
-      return db.ref().child('scheduler').child(this.path) as any;
-    }
-
-    async run(task: Task, snapshot: DocumentSnapshot): Promise<Task[]> {
+    async run(task: Task): Promise<Task[]> {
       return [];
     }
   }
+
+  it('scheduler with a schedule should export a "periodicJobs" function', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const exports = scheduler.exports();
+
+    (expect(exports) as any).toHaveProperty('periodicJobs');
+  });
+
+  it('scheduler without a schedule should not export a "periodicJobs" function', async () => {
+    const scheduler = new MockSchedulerBase();
+    scheduler.schedule = null;
+
+    const exports = scheduler.exports();
+
+    (expect(exports) as any).not.toHaveProperty('periodicJobs');
+  });
 
   it('queueChanged should throw error when empty', async () => {
     const scheduler = new MockSchedulerBase();
 
     const snapshot: any = await scheduler.queueRef.get();
     const change = scheduler.queueChanged(snapshot);
-    await (expect(change) as any).rejects.toEqual(new Error('Queue is empty'));
+    await (expect(change) as any).rejects.toEqual(new QueueEmptyError());
   });
 
   it('preRun should update database management', async () => {
@@ -93,7 +100,7 @@ describe('Scheduler', () => {
   });
 
   const createTask = async (scheduler: Scheduler, props = {}): Promise<[string, Task]> => {
-    const task: Task = {refId: '123', dates: MOCK_DATES, ...props} as any;
+    const task: Task = {refId: '123', tracker: uuid(), dates: MOCK_DATES, ...props} as any;
     await scheduler.createTasks([task]);
 
     const snapshot: any = await scheduler.queueRef.get();
@@ -120,7 +127,7 @@ describe('Scheduler', () => {
 
   it('"running" task with error, should move to "failed"', async () => {
     class MockScheduler extends MockSchedulerBase {
-      async run(task: Task, snapshot: DocumentSnapshot): Promise<Task[]> {
+      async run(task: Task): Promise<Task[]> {
         throw new Error('test error');
       }
     }
@@ -151,6 +158,34 @@ describe('Scheduler', () => {
     expect(t2.state).toEqual('done');
   });
 
+  it('Finished "postRun" task should have tracker not existing', async () => {
+    const scheduler = new MockSchedulerBase();
+    const [taskId, t] = await createTask(scheduler, {state: 'done'});
+
+    const trackerRef = scheduler.trackerRef.child(t.tracker as string);
+    const trackerSnap1 = await trackerRef.get();
+    expect(trackerSnap1.val()).toEqual(1);
+
+    const spy = jest.spyOn(scheduler, 'wrapPostRun');
+    await stateUpdate(scheduler, taskId, t);
+    expect(spy).toHaveBeenCalled();
+
+    const trackerSnap2 = await trackerRef.get();
+    expect(trackerSnap2.exists()).toEqual(false);
+  });
+
+  it('"done" task should be removed', async () => {
+    const scheduler = new MockSchedulerBase();
+    const [taskId, t] = await createTask(scheduler, {state: 'done'});
+
+    const spy = jest.spyOn(scheduler, 'wrapPostRun');
+    await stateUpdate(scheduler, taskId, t);
+    expect(spy).toHaveBeenCalled();
+
+    const queueSnapshot2 = await scheduler.queueRef.get();
+    expect(queueSnapshot2.exists()).toBeFalsy();
+  });
+
   it('"failed" task (1st time) should update failed counter and move to queue', async () => {
     const scheduler = new MockSchedulerBase();
     const [taskId, t] = await createTask(scheduler, {state: 'failed', lastError: 'last error'});
@@ -161,6 +196,8 @@ describe('Scheduler', () => {
 
     const queueSnapshot2 = await scheduler.queueRef.get();
     const [t2] = Object.values(queueSnapshot2.val()) as Task[];
+
+    console.log('task', t2);
 
     expect(t2.state).toEqual(undefined);
     expect(t2.lastError).toEqual(undefined);
@@ -181,5 +218,4 @@ describe('Scheduler', () => {
 
     expect(t2.state).toEqual('done');
   });
-
 });

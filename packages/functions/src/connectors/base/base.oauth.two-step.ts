@@ -6,10 +6,12 @@ import * as express from 'express';
 import {TempService} from '../../services/temp.service';
 import * as functions from 'firebase-functions';
 
+export type TwoStepAuthenticationConfig = GrantAuthenticationConfig;
 
-export type TwoStepAuthenticationConfig = GrantAuthenticationConfig
-
-export abstract class ConnectorTwoStepOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends TwoStepAuthenticationConfig = TwoStepAuthenticationConfig> extends ConnectorGrantOAuthProvider<T, R> {
+export abstract class ConnectorTwoStepOAuthProvider<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  R extends TwoStepAuthenticationConfig = TwoStepAuthenticationConfig
+> extends ConnectorGrantOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.TWO_STEP;
 
   providerDetails = new OAuthDetailsProvider(this, defaultCredentialsFields);
@@ -30,7 +32,7 @@ export abstract class ConnectorTwoStepOAuthProvider<T extends ProviderAccountDoc
   exports(runTimeOpts: functions.RuntimeOptions): any {
     return {
       ...super.exports(runTimeOpts),
-      ...this.providerDetails.exports(runTimeOpts)
+      ...this.providerDetails.exports(runTimeOpts),
     };
   }
 }

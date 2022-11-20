@@ -32,7 +32,6 @@ export const authMiddleware: RequestHandler = async (req, res, next) => {
     throw new NotFoundError('user');
   }
 
-
   next();
 };
 
@@ -44,11 +43,7 @@ export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
 
   const token = getAuthToken(req);
 
-  const collection = await admin.firestore()
-    .collection('users')
-    .where('apiToken', '==', token)
-    .limit(1)
-    .get();
+  const collection = await admin.firestore().collection('users').where('apiToken', '==', token).limit(1).get();
 
   if (collection.docs.length === 0) {
     throw new AuthorizationError('Failed while verifying OAuth ID token');
@@ -60,7 +55,6 @@ export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
   next();
 };
 
-
 /**
  * Authentication middleware when using organization-level access tokens for API
  */
@@ -69,11 +63,7 @@ export const apiAuthMiddleware: RequestHandler = async (req, res, next) => {
 
   const token = getAuthToken(req);
 
-  const collection = await admin.firestore()
-    .collection('tokens')
-    .where('apiToken', '==', token)
-    .limit(1)
-    .get();
+  const collection = await admin.firestore().collection('tokens').where('apiToken', '==', token).limit(1).get();
 
   if (collection.docs.length === 0) {
     throw new AuthorizationError('API access token is invalid');

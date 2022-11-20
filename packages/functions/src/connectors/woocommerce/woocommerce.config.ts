@@ -7,7 +7,16 @@ export interface WooCommerceAuthenticationConfig extends CredentialsAuthenticati
 export const woocommerceAuthenticationConfig: WooCommerceAuthenticationConfig = {
   tokenHost: 'https://host',
   tokenPath: '-',
-  apiUrl: '/wp-json/wc/v3/'
+  apiUrl: '/wp-json/wc/v3/',
 };
 
-export const wooCommerceOrderStatuses = ['completed', 'pending', 'processing', 'on-hold', 'cancelled', 'refunded', 'failed', 'trash'];
+export const wooCommerceOrderStatuses = [
+  'completed',
+  'pending',
+  'processing',
+  'on-hold',
+  'cancelled',
+  'refunded',
+  'failed',
+  'trash',
+];

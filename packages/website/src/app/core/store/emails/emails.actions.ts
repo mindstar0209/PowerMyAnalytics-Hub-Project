@@ -5,20 +5,23 @@ export class StreamEmailTemplates {
 export class UpdateEmailTemplate {
   static readonly type = '[Emails] Update Email Template';
 
-  constructor(public group: string, public name: string, public lang: string, public template: any) {
-  }
+  constructor(public group: string, public name: string, public lang: string, public template: any) {}
 }
 
 export class DeleteEmailTemplate {
   static readonly type = '[Emails] Delete Email Template';
 
-  constructor(public group: string, public name: string, public lang: string) {
-  }
+  constructor(public group: string, public name: string, public lang: string) {}
 }
 
 export class TestEmailTemplate {
   static readonly type = '[Emails] Test Email Template';
 
-  constructor(public group: string, public name: string, public lang: string, public email: string, public isEndToEnd: boolean) {
-  }
+  constructor(
+    public group: string,
+    public name: string,
+    public lang: string,
+    public email: string,
+    public isEndToEnd: boolean
+  ) {}
 }

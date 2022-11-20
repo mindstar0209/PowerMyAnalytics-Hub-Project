@@ -18,18 +18,19 @@ export interface ProviderDialogData {
 @Component({
   selector: 'app-provider-credentials-dialog',
   templateUrl: './provider-credentials-dialog.component.html',
-  styleUrls: ['./provider-credentials-dialog.component.scss']
+  styleUrls: ['./provider-credentials-dialog.component.scss'],
 })
 export class ProviderCredentialsDialogComponent extends BaseComponent {
-
   @Select(state => state.connectorsProviders.credentialsFields) fields$: Observable<ConfigItem[]>;
 
   form: FormGroup = new FormGroup({}); // Initialize empty form
 
-  constructor(@Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
-              private dialogRef: MatDialogRef<ProviderCredentialsDialogComponent>,
-              private store: Store,
-              private route: ActivatedRoute) {
+  constructor(
+    @Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
+    private dialogRef: MatDialogRef<ProviderCredentialsDialogComponent>,
+    private store: Store,
+    private route: ActivatedRoute
+  ) {
     super();
   }
 
@@ -38,19 +39,24 @@ export class ProviderCredentialsDialogComponent extends BaseComponent {
       // Add query params to form for callback
       Object.keys(this.route.snapshot.queryParams)
         .filter(f => ['orgRoute', 'provider'].indexOf(f) === -1)
-        .forEach(f => this.form.value[f] = this.route.snapshot.queryParams[f]);
+        .forEach(f => (this.form.value[f] = this.route.snapshot.queryParams[f]));
       // console.log('Callback form values', this.form.value);
     }
 
     const organizationId = this.store.snapshot().organizations.selectedId;
-    if (this.data.callback) { // If has explicit callback, for example 2-step-auth
+    if (this.data.callback) {
+      // If has explicit callback, for example 2-step-auth
       this.data.callback(this.form.value);
       return this.dialogRef.close();
-    } else { // default behavior for client-credentials authentication
-      this.store.dispatch(new AddProviderCredentialsAccount(this.data.type, organizationId, this.form.value)).pipe(
-        tap(() => this.dialogRef.close()),
-        takeUntil(this.ngUnsubscribe)
-      ).subscribe();
+    } else {
+      // default behavior for client-credentials authentication
+      this.store
+        .dispatch(new AddProviderCredentialsAccount(this.data.type, organizationId, this.form.value))
+        .pipe(
+          tap(() => this.dialogRef.close()),
+          takeUntil(this.ngUnsubscribe)
+        )
+        .subscribe();
     }
   }
 }

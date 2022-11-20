@@ -8,7 +8,7 @@ import {anyAuthMiddleware} from '../middlewares/auth.middleware';
 
 const app = express();
 app.use(cors({origin: true}));
-app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
+app.use(optionalMiddleware(anyAuthMiddleware)); // Add authorization if exists
 
 app.post('/test', EmailsController.testEmail);
 app.use(errorMiddleware); // Handle errors

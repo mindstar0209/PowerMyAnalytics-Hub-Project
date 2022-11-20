@@ -1,15 +1,20 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {MailchimpAccount} from '../../../mailchimp.account';
 
-interface MailchimpListGrowthReportConfig extends ReportDataConfig {
+export interface MailchimpListGrowthReportConfig extends ReportDataConfig {
   list_id: string;
 }
 
-export class MailchimpListGrowthReport extends DateInvariantConnectorReport<MailchimpAccount, MailchimpListGrowthReportConfig> {
+export class MailchimpListGrowthReport extends DateInvariantConnectorReport<
+  MailchimpAccount,
+  MailchimpListGrowthReportConfig
+> {
   type = 'list_growth';
+
+  dataAvailabilityDescription = 'Data is available on a monthly basis';
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpListGrowthReportConfig) {
     const client = MailchimpAuth.getClient(account);

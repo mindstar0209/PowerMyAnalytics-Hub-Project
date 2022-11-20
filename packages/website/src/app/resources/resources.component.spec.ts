@@ -8,9 +8,8 @@ describe('ResourcesComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ResourcesComponent]
-    })
-      .compileComponents();
+      declarations: [ResourcesComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

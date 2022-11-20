@@ -8,9 +8,8 @@ describe('AddMemberDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [InviteMemberDialogComponent]
-    })
-      .compileComponents();
+      declarations: [InviteMemberDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

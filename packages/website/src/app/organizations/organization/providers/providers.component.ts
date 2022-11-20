@@ -19,15 +19,14 @@ import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interfa
 import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {ProviderAccountAddedComponent} from './components/provider-account-added/provider-account-added.component';
 import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
-import { ConnectorsProvidersService } from '@core/services/conntectors-providers/connectors-providers.service';
+import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 
 @Component({
   selector: 'app-connectors',
   templateUrl: './providers.component.html',
-  styleUrls: ['./providers.component.scss']
+  styleUrls: ['./providers.component.scss'],
 })
 export class ProvidersComponent extends BaseComponent implements OnInit {
-
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
@@ -39,13 +38,15 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
   filterSearch = '';
   accountsIdsAdded: string[] = [];
 
-  constructor(private router: Router,
-              private route: ActivatedRoute,
-              private dialog: MatDialog,
-              private snackBar: MatSnackBar,
-              private store: Store,
-              private transloco: TranslocoService,
-              private providersService: ConnectorsProvidersService) {
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar,
+    private store: Store,
+    private transloco: TranslocoService,
+    private providersService: ConnectorsProvidersService
+  ) {
     super();
   }
 
@@ -55,48 +56,52 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     this.manageAccountAdded();
 
     // Sort providers by accounts, then by popularity rank
-    combineLatest([this.organization$, this.providersState$]).pipe(
-      filter(all => all.every(Boolean)),
-      tap(([organization, providers]) => {
-        // console.log('Providers:', providers);
+    combineLatest([this.organization$, this.providersState$])
+      .pipe(
+        filter(all => all.every(Boolean)),
+        tap(([organization, providers]) => {
+          // console.log('Providers:', providers);
 
-        // Get count of accounts per provider
-        this.accountsCounter = {};
+          // Get count of accounts per provider
+          this.accountsCounter = {};
 
-        providers.collection.forEach(connection => {
-          this.accountsCounter[connection.type] = 0;
-        });
+          providers.collection.forEach(connection => {
+            this.accountsCounter[connection.type] = 0;
+          });
 
-        organization.connections.forEach(connection => {
-          this.accountsCounter[connection.type]++;
-        });
+          organization.connections.forEach(connection => {
+            this.accountsCounter[connection.type]++;
+          });
 
-        const providersSorted = Array.from(providers.collection as ConnectorProviderModel[]).sort((a, b) => {
-          if (this.accountsCounter[a.type] > this.accountsCounter[b.type]) {
-            return -1;
-          } else if (this.accountsCounter[a.type] < this.accountsCounter[b.type]) {
-            return 1;
-          } else {
-            return 1;
-          }
-        });
+          const providersSorted = Array.from(providers.collection as ConnectorProviderModel[]).sort((a, b) => {
+            if (this.accountsCounter[a.type] > this.accountsCounter[b.type]) {
+              return -1;
+            } else if (this.accountsCounter[a.type] < this.accountsCounter[b.type]) {
+              return 1;
+            } else {
+              return 1;
+            }
+          });
 
-        // Identify providers which have connections with exired tokens
-        const connections = Array.from(organization.connections.values());
-        const connectionsTokenExpired = connections.filter(c => c.data.isTokenValid !== undefined && !c.data.isTokenValid);
+          // Identify providers which have connections with exired tokens
+          const connections = Array.from(organization.connections.values());
+          const connectionsTokenExpired = connections.filter(
+            c => c.data.isTokenValid !== undefined && !c.data.isTokenValid
+          );
 
-        this.providersSorted = [];
-        providersSorted.forEach((provider: ConnectorProviderModel) => {
-          const providerCopy: ConnectorProviderModel = Object.assign({}, provider) as ConnectorProviderModel;
-          // Hide account errors when adding a new account
-          // providerCopy.isError = connectionsTokenExpired.find(c => c.type === provider.type) ? true : false;
-          this.providersSorted.push(providerCopy);
-        });
+          this.providersSorted = [];
+          providersSorted.forEach((provider: ConnectorProviderModel) => {
+            const providerCopy: ConnectorProviderModel = Object.assign({}, provider) as ConnectorProviderModel;
+            // Hide account errors when adding a new account
+            // providerCopy.isError = connectionsTokenExpired.find(c => c.type === provider.type) ? true : false;
+            this.providersSorted.push(providerCopy);
+          });
 
-        this.filterProviders();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          this.filterProviders();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   filterProviders() {
@@ -119,56 +124,63 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
   }
 
   private onQueryParams() {
-    this.route.queryParams.pipe(
-      distinctUntilChanged(),
-      filter(Boolean),
-      tap((params: any) => {
-        // Add account for given provider
-        if (params.provider) {
-          const provider = params.provider;
+    this.route.queryParams
+      .pipe(
+        distinctUntilChanged(),
+        filter(Boolean),
+        tap((params: any) => {
+          // Add account for given provider
+          if (params.provider) {
+            const provider = params.provider;
 
-          // Do nothing if provider is unavailable
-          const providerModel = this.providersFiltered.find(p => p.type === provider);
-          if (providerModel && providerModel.isUnavailable) {
-            console.log('Provider is unavailable:', provider);
-          } else {
-            if (params.redirect_uri && params.state && params.scope) {
-              // Add account initiated from Data Studio
-              // E.G. providers?provider=linkedin&client_id=PMA-GDS-YW1pdA&response_type=code&redirect_uri=xxxk&state=xxx&scope=pma&approval_prompt=force
-              this.openProviderDialog(provider);
+            // Do nothing if provider is unavailable
+            const providerModel = this.providersFiltered.find(p => p.type === provider);
+            if (providerModel && providerModel.isUnavailable) {
+              console.log('Provider is unavailable:', provider);
             } else {
-              // Add account initiated from Hub, when user clicks on provider card
-              this.providersService.addAccount(provider);
+              if (params.redirect_uri && params.state && params.scope) {
+                // Add account initiated from Data Studio
+                // E.G. providers?provider=linkedin&client_id=PMA-GDS-YW1pdA&response_type=code&redirect_uri=xxxk&state=xxx&scope=pma&approval_prompt=force
+                this.openProviderDialog(provider);
+              } else {
+                // Add account initiated from Hub, when user clicks on provider card
+                this.providersService.addAccount(provider);
 
-              // Remove provider query param so that the oauth dialog will open again
-              this.router.navigate([], {queryParamsHandling: 'merge', queryParams: {provider: null}});
+                // Remove provider query param so that the oauth dialog will open again
+                this.router.navigate([], {queryParamsHandling: 'merge', queryParams: {provider: null}});
+              }
             }
           }
-        }
-      }),
-      takeUntil((this.ngUnsubscribe))
-    ).subscribe();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   private redirectThirdParty() {
-    this.route.queryParams.pipe(
-      first(),
-      filter(params => params.redirect_uri && params.state && !params.scope),
-      tap((params) => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.route.queryParams
+      .pipe(
+        first(),
+        filter(params => params.redirect_uri && params.state && !params.scope),
+        tap(params => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   private openProviderDialog(providerType: ProviderType) {
     const dialogRef = this.dialog.open(ProviderDialogComponent, {
       data: {type: providerType},
-      panelClass: ['provider-dialog', 'main-dialog']
+      panelClass: ['provider-dialog', 'main-dialog'],
     });
 
-    dialogRef.afterClosed().pipe(
-      tap(() => this.router.navigate([])),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        tap(() => this.router.navigate([])),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   /* TODO Remove
@@ -245,38 +257,43 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
 
   manageAccountAdded() {
     // Detect when an account has been added in order to show an "Account added" dialog
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
-        // Get accounts added
-        const acccountIdsCurrent = Array.from(curr.connections.keys());
-        const acccountIdsPrevious = Array.from(prev.connections.keys());
-        this.accountsIdsAdded = acccountIdsCurrent.filter(e => acccountIdsPrevious.indexOf(e) === -1);
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
+          // Get accounts added
+          const acccountIdsCurrent = Array.from(curr.connections.keys());
+          const acccountIdsPrevious = Array.from(prev.connections.keys());
+          this.accountsIdsAdded = acccountIdsCurrent.filter(e => acccountIdsPrevious.indexOf(e) === -1);
 
-        const isUnchanged = (prev.id !== curr.id) || (prev.id === curr.id && curr.connections.size <= prev.connections.size);
-        console.log('Account added:', prev.id, curr.id, curr.connections.size, prev.connections.size, isUnchanged);
+          const isUnchanged =
+            prev.id !== curr.id || (prev.id === curr.id && curr.connections.size <= prev.connections.size);
+          console.log('Account added:', prev.id, curr.id, curr.connections.size, prev.connections.size, isUnchanged);
 
-        return isUnchanged;
-      }),
-      tap((organization: OrganizationModel) => {
-        if (this.accountsIdsAdded.length > 0) {
-          // Handle account added
-          const accountAdded = Array.from(organization.connections.values()).find(c => c.id === this.accountsIdsAdded[0]);
+          return isUnchanged;
+        }),
+        tap((organization: OrganizationModel) => {
+          if (this.accountsIdsAdded.length > 0) {
+            // Handle account added
+            const accountAdded = Array.from(organization.connections.values()).find(
+              c => c.id === this.accountsIdsAdded[0]
+            );
 
-          const translationPath = 'organizations.organization.providers.dialogs.provider.snackbars.accountAdded';
-          const translationParams = {name: accountAdded.data.displayName};
-          const translation = this.transloco.translate(translationPath, translationParams);
-          this.snackBar.open(translation, null, {duration: 3000});
+            const translationPath = 'organizations.organization.providers.dialogs.provider.snackbars.accountAdded';
+            const translationParams = {name: accountAdded.data.displayName};
+            const translation = this.transloco.translate(translationPath, translationParams);
+            this.snackBar.open(translation, null, {duration: 3000});
 
-          // Show account-added dialog where user can choose what to do next
-          const dialogRef = this.dialog.open(ProviderAccountAddedComponent, {
-            data: {account: accountAdded},
-            panelClass: ['account-added-dialog'],
-            maxWidth: '100vw' // This must be applied directly, not via dialog class
-          });
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+            // Show account-added dialog where user can choose what to do next
+            const dialogRef = this.dialog.open(ProviderAccountAddedComponent, {
+              data: {account: accountAdded},
+              panelClass: ['account-added-dialog'],
+              maxWidth: '100vw', // This must be applied directly, not via dialog class
+            });
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 }

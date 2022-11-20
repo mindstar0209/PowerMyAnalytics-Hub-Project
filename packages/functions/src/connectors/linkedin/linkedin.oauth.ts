@@ -35,19 +35,19 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       case 'functions':
       case 'titles':
         entities = await this.requestSync(`/v2/${map}`, token, map);
-        entities.forEach((p: any) => dictionary[p['$URN']] = p.name.localized.en_US);
+        entities.forEach((p: any) => (dictionary[p['$URN']] = p.name.localized.en_US));
         break;
       // dictionary path 2
       case 'regions':
       case 'countries':
         entities = await this.requestSync(`/v2/${map}`, token, map);
-        entities.forEach((p: any) => dictionary[p['$URN']] = p.name.value);
+        entities.forEach((p: any) => (dictionary[p['$URN']] = p.name.value));
         break;
       // industries new API
       case 'industries':
         // https://learn.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/industrytaxonomyversions
         entities = await this.requestSync('/v2/industryTaxonomyVersions/DEFAULT/industries', token, map);
-        entities.forEach((p: any) => dictionary[`urn:li:industry:${p.id}`] = p.name.localized.en_US);
+        entities.forEach((p: any) => (dictionary[`urn:li:industry:${p.id}`] = p.name.localized.en_US));
         break;
     }
     return dictionary;
@@ -62,32 +62,38 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       const response = req.data;
       data = data.concat(response.elements);
 
-      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
+      pagination = req.extras.length > 0 ? (req.extras[0] as PaginationComplexResponse) : null;
     }
 
     return data;
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams = false): Promise<DataResponse> {
+  async request(
+    path: string,
+    token: Token,
+    type: string,
+    otherParams: any = {},
+    useStringParams = false
+  ): Promise<DataResponse> {
     const url = this.config.apiUrl + path;
 
     console.info('requesting LinkedIn', url, token, type, otherParams);
 
     const res = await fetch(url, {
       headers: {
-        'authorization': 'Bearer ' + token.access_token,
+        authorization: 'Bearer ' + token.access_token,
         'content-type': 'application/x-www-form-urlencoded',
         'x-http-method-override': 'GET',
       },
       method: 'POST',
-      body: this.queryString(otherParams)
+      body: this.queryString(otherParams),
     });
     const json = await res.json();
 
     if ('serviceErrorCode' in json) {
       console.error(json);
-      if (json.serviceErrorCode === 65601 ||
-        json.serviceErrorCode === 65608) { // Member is restricted
+      if (json.serviceErrorCode === 65601 || json.serviceErrorCode === 65608) {
+        // Member is restricted
         throw new AuthorizationError(json.message);
       }
       throw new Error(json.message);
@@ -95,7 +101,8 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
 
     const extras = [];
     if ('paging' in json) {
-      if (json.elements.length === json.paging.count) { // regular pagination
+      if (json.elements.length === json.paging.count) {
+        // regular pagination
         console.log('in pagination');
         otherParams.count = json.paging.count;
         otherParams.start = json.paging.start + json.paging.count;
@@ -109,7 +116,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
 
   async account(token: Token, organizationRef?: FirebaseFirestore.DocumentReference) {
     const accountReq = await this.request('/v2/me', token, 'profile', {
-      projection: '(*,profilePicture(displayImage~digitalmediaAsset:playableStreams))'
+      projection: '(*,profilePicture(displayImage~digitalmediaAsset:playableStreams))',
     });
     const account = accountReq.data;
     account.name = account.localizedFirstName + ' ' + account.localizedLastName;
@@ -117,13 +124,15 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     // get email
     const handles = await this.requestSync('/v2/clientAwareMemberHandles', token, 'email', {
       q: 'members',
-      projection: '(elements*(primary,type,handle~))'
+      projection: '(elements*(primary,type,handle~))',
     });
 
     const primary = handles.find((e: any) => e.primary === true);
     const email = primary.type === 'EMAIL' ? primary['handle~'].emailAddress : primary['handle~'].phoneNumber.number;
 
-    let photoURL = account.profilePicture ? account.profilePicture['displayImage~'].elements[0].identifiers[0].identifier : null;
+    let photoURL = account.profilePicture
+      ? account.profilePicture['displayImage~'].elements[0].identifiers[0].identifier
+      : null;
     if (photoURL) {
       photoURL = await cacheImage(photoURL, `linkedin/accounts/${account.id}.jpeg`);
     }
@@ -132,7 +141,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       id: account.id,
       name: account.name,
       email,
-      photoURL
+      photoURL,
     };
   }
 }

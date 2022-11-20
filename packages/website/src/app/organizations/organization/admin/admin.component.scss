@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 .lookup-cache {
   margin-right: 32px;
@@ -37,5 +37,5 @@
 }
 
 ::ng-deep .input-smaller .mat-form-field-appearance-outline .mat-form-field-wrapper {
-  padding-bottom: 0px
+  padding-bottom: 0px;
 }

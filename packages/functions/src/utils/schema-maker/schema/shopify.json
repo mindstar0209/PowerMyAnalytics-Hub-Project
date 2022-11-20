@@ -1,9 +1,7 @@
 [
   {
     "name": "is_returning_customer_readable",
-    "tables": [
-      "orders_dimensions"
-    ],
+    "tables": ["orders_dimensions"],
     "label": "Readable Is Returning Customer",
     "description": "readable is returning customer",
     "dataType": "STRING",
@@ -15,9 +13,7 @@
   },
   {
     "name": "line_item_net_amount",
-    "tables": [
-      "line_items"
-    ],
+    "tables": ["line_items"],
     "label": "Line Item Net Amount",
     "description": "Line Item Net Amount = Line Item Amount - Line Item Taxes - Line Item Discount",
     "dataType": "NUMBER",
@@ -29,11 +25,7 @@
   },
   {
     "name": "num_of_orders",
-    "tables": [
-      "line_items",
-      "orders",
-      "orders_dimensions"
-    ],
+    "tables": ["line_items", "orders", "orders_dimensions"],
     "label": "Orders",
     "description": "The number of orders.",
     "formula": "SUM(orders)",
@@ -46,9 +38,7 @@
   },
   {
     "name": "AOV",
-    "tables": [
-      "orders"
-    ],
+    "tables": ["orders"],
     "label": "Average order value",
     "description": "The Average order value, Total value of all orders—including taxes, shipping, and discounts, without subtracting the value of returns—divided by the total number of orders.",
     "formula": "SUM(order_total_amount)/SUM(num_of_orders)",
@@ -61,9 +51,7 @@
   },
   {
     "name": "returning_customer_rate",
-    "tables": [
-      "orders_dimensions"
-    ],
+    "tables": ["orders_dimensions"],
     "label": "Returning customer rate",
     "description": "The percentage of customers that have placed more than one order from your store, out of customers that placed an order within the selected date range.",
     "formula": "SUM(is_returning_customer)/SUM(num_of_orders)",
@@ -76,9 +64,7 @@
   },
   {
     "name": "customer_name",
-    "tables": [
-      "orders_dimensions"
-    ],
+    "tables": ["orders_dimensions"],
     "label": "Customer Name",
     "description": "",
     "formula": "CONCAT(customer_firstName, CONCAT(\" \", customer_lastName))",
@@ -90,9 +76,7 @@
   },
   {
     "name": "num_of_customers",
-    "tables": [
-      "orders_dimensions"
-    ],
+    "tables": ["orders_dimensions"],
     "label": "Number Of Customers",
     "description": "The number of customers.",
     "formula": "COUNT_DISTINCT(customer_id)",

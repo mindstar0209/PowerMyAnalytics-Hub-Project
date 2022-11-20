@@ -3,12 +3,10 @@ import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 import {EntityLogDocument, EntityLogModel} from '@pma/shared/types/logs';
 
 @Pipe({
-  name: 'log'
+  name: 'log',
 })
 export class LogPipe extends DocumentPipe<EntityLogDocument, EntityLogModel> implements PipeTransform {
-
   transform(doc: EntityLogDocument, ...args: any[]): EntityLogModel {
     return super.transform(doc);
   }
-
 }

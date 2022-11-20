@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  platform: 'excel'
+  platform: 'excel',
 };

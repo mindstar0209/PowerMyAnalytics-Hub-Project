@@ -1,5 +1,4 @@
 <ng-container *transloco="let t; read: 'organizations.organization.accountDetail'">
-
   <!-- Account usage header-->
   <div class="usage-header flex-row-start flex-row-align-center">
     <!-- Back to accounts list -->
@@ -9,36 +8,44 @@
 
     <!-- Usage connector and name (subaccount or 'Main account') -->
     <div *ngIf="connectors$ | async as connectors" class="flex-row-start flex-row-align-center">
-      <app-picture class="connector-logo"
-                   [alt]="connectors.entities[connectorUsage.connector]?.title"
-                   [formats]="['svg', 'png']"
-                   [matTooltip]="connectors.entities[connectorUsage.connector]?.title"
-                   [matTooltipClass]="'explanation-tooltip'"
-                   [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"
-                   [encapsulate]="'height'"></app-picture>
+      <app-picture
+        class="connector-logo"
+        [alt]="connectors.entities[connectorUsage.connector]?.title"
+        [formats]="['svg', 'png']"
+        [matTooltip]="connectors.entities[connectorUsage.connector]?.title"
+        [matTooltipClass]="'explanation-tooltip'"
+        [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"
+        [encapsulate]="'height'"></app-picture>
 
       <span class="connector-title text-secondary">{{ connectors.entities[connectorUsage.connector].title }}</span>
       <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
       <span *ngIf="!connectorUsage.usageName" class="usage-name">Main account</span>
-      <mat-icon *ngIf="!connectorUsage.usageIsActive" fontSet="material-icons-outlined" class="color-warn"
-                [matTooltip]="t('successfullyBlocked')"
-                [matTooltipClass]="'explanation-tooltip'">block</mat-icon>
+      <mat-icon
+        *ngIf="!connectorUsage.usageIsActive"
+        fontSet="material-icons-outlined"
+        class="color-warn"
+        [matTooltip]="t('successfullyBlocked')"
+        [matTooltipClass]="'explanation-tooltip'"
+        >block</mat-icon
+      >
     </div>
   </div>
 
   <!-- Account usage info -->
   <div class="usage-info flex-row-between flex-row-align-start">
-
     <!-- Usage info -->
     <mat-card class="usage-card">
       <mat-card-content>
         <!-- Account user -->
         <app-table-user-cell [userData]="account.data"></app-table-user-cell>
-        <mat-icon fontSet="material-icons-outlined" class="error-icon"
-                  *ngIf="connectorUsage.account.isTokenValid == false"
-                  [matTooltip]="'organizations.organization.sources.actions.refresh' | transloco"
-                  [matTooltipPosition]="'right'"
-                  [matTooltipClass]="'explanation-tooltip'">warning
+        <mat-icon
+          fontSet="material-icons-outlined"
+          class="error-icon"
+          *ngIf="connectorUsage.account.isTokenValid == false"
+          [matTooltip]="'organizations.organization.sources.actions.refresh' | transloco"
+          [matTooltipPosition]="'right'"
+          [matTooltipClass]="'explanation-tooltip'"
+          >warning
         </mat-icon>
 
         <!-- Usage details -->
@@ -60,12 +67,11 @@
       <!-- Backfill account is not applicable -->
       <div *ngIf="!canBackfillAccount(connectorUsage)" class="flex-row-start flex-row-align-center note-margin">
         <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
-        <span>{{t('actions.backfillNotApplicable')}}</span>
+        <span>{{ t('actions.backfillNotApplicable') }}</span>
       </div>
-      
+
       <!-- Backfill account, when applicable and account token is valid -->
       <div *ngIf="canBackfillAccount(connectorUsage) && connectorUsage.account.isTokenValid !== false">
-
         <!-- Provide backfill target options when this is not the connection Main Account -->
         <mat-radio-group *ngIf="!isMainAccount" [(ngModel)]="backfillTarget">
           <mat-radio-button class="backfill-radio" [value]="'main'">
@@ -87,8 +93,13 @@
           <mat-form-field class="backill-report-types">
             <mat-label>{{ t('backfillReportTypes') }}</mat-label>
             <mat-select [(ngModel)]="backfillReportTypesSelected" multiple>
-              <mat-option *ngIf="backfillReportTypesSelected.length > 0" (click)="unselectBackfillReportTypes()" [value]="''">-- Unselect All --</mat-option>
-              <mat-option *ngFor="let type of backfillReportTypes" [value]="type">{{type}}</mat-option>
+              <mat-option
+                *ngIf="backfillReportTypesSelected.length > 0"
+                (click)="unselectBackfillReportTypes()"
+                [value]="''"
+                >-- Unselect All --</mat-option
+              >
+              <mat-option *ngFor="let type of backfillReportTypes" [value]="type">{{ type }}</mat-option>
             </mat-select>
           </mat-form-field>
         </ng-container>
@@ -96,27 +107,32 @@
         <!-- Backfill -->
         <div class="flex-row-between flex-row-align-center backfill-actions">
           <!-- Backfill action -->
-          <button mat-flat-button class="button-standard button-large backfill-button-action"
-                  [disabled]="backfillTarget == ''"
-                  [matMenuTriggerFor]="backfillMenu"
-                  [matTooltip]="t('actions.backfillConnection')"
-                  [matTooltipClass]="'explanation-tooltip'">
+          <button
+            mat-flat-button
+            class="button-standard button-large backfill-button-action"
+            [disabled]="backfillTarget == ''"
+            [matMenuTriggerFor]="backfillMenu"
+            [matTooltip]="t('actions.backfillConnection')"
+            [matTooltipClass]="'explanation-tooltip'">
             <mat-icon fontSet="material-icons-outlined" class="button-icon">cloud_upload</mat-icon>
             {{ t('actions.backfillConnection') }}
           </button>
           <mat-menu #backfillMenu="matMenu" xPosition="before">
-            <app-backfill-menu [accountId]="connectorUsage.accountId"
-                              [connector]="connectorUsage.connector"
-                              [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"
-                              [reportTypes]="backfillReportTypesSelected"
-                              [isAdmin]="isAdmin"></app-backfill-menu>
+            <app-backfill-menu
+              [accountId]="connectorUsage.accountId"
+              [connector]="connectorUsage.connector"
+              [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"
+              [reportTypes]="backfillReportTypesSelected"
+              [isAdmin]="isAdmin"></app-backfill-menu>
           </mat-menu>
 
           <!-- Backfill history -->
-          <button mat-stroked-button class="button-large backfill-button-history"
-                  (click)="backfillHistory(connectorUsage)"
-                  [matTooltip]="t('actions.backfillHistoryTooltip')"
-                  [matTooltipClass]="'explanation-tooltip'">
+          <button
+            mat-stroked-button
+            class="button-large backfill-button-history"
+            (click)="backfillHistory(connectorUsage)"
+            [matTooltip]="t('actions.backfillHistoryTooltip')"
+            [matTooltipClass]="'explanation-tooltip'">
             <mat-icon fontSet="material-icons-outlined" class="button-icon">history</mat-icon>
             {{ t('actions.backfillHistory') }}
           </button>
@@ -125,23 +141,29 @@
 
       <div class="flex-row-between flex-row-align-center">
         <!-- Remove account -->
-        <button mat-flat-button class="button-warn usage-action"
-                (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
+        <button
+          mat-flat-button
+          class="button-warn usage-action"
+          (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
           <mat-icon fontSet="material-icons-outlined" class="button-icon">link_off</mat-icon>
           {{ t('actions.remove') }}
         </button>
 
         <!-- Block/unblock account -->
-        <button mat-flat-button class="button-warn usage-action"
-                *ngIf="!connectorUsage.usageIsActive"
-                (click)="updateUsageActive(connectorUsage, true, t('actions.unBlockConfirm'))">
+        <button
+          mat-flat-button
+          class="button-warn usage-action"
+          *ngIf="!connectorUsage.usageIsActive"
+          (click)="updateUsageActive(connectorUsage, true, t('actions.unBlockConfirm'))">
           <mat-icon fontSet="material-icons-outlined" class="button-icon">block</mat-icon>
           {{ t('actions.unBlock') }}
         </button>
 
-        <button mat-flat-button class="button-warn usage-action"
-                *ngIf="connectorUsage.usageIsActive"
-                (click)="updateUsageActive(connectorUsage, false, t('actions.blockConfirm'))">
+        <button
+          mat-flat-button
+          class="button-warn usage-action"
+          *ngIf="connectorUsage.usageIsActive"
+          (click)="updateUsageActive(connectorUsage, false, t('actions.blockConfirm'))">
           <mat-icon fontSet="material-icons-outlined" class="button-icon">block</mat-icon>
           {{ t('actions.block') }}
         </button>

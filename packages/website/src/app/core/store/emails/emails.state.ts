@@ -22,7 +22,7 @@ export interface EmailTemplate {
 export interface EmailTemplates {
   [group: string]: {
     [id: string]: {
-      [lang: string]: EmailTemplate
+      [lang: string]: EmailTemplate;
     };
   };
 }
@@ -32,18 +32,16 @@ export interface EmailsStateModel {
 }
 
 const initialState: EmailsStateModel = {
-  templates: null
+  templates: null,
 };
 
 @Injectable()
 @State<EmailsStateModel>({
   name: 'emails',
-  defaults: initialState
+  defaults: initialState,
 })
 export class EmailsState {
-
-  constructor(private service: EmailsAdminService, private httpErrorsService: HttpErrorsService) {
-  }
+  constructor(private service: EmailsAdminService, private httpErrorsService: HttpErrorsService) {}
 
   ngxsOnInit({dispatch}: StateContext<EmailsStateModel>): void {
     dispatch(StreamEmailTemplates);
@@ -60,7 +58,10 @@ export class EmailsState {
   }
 
   @Action(UpdateEmailTemplate)
-  async updateEmailTemplate({dispatch}: StateContext<EmailsStateModel>, {group, name, lang, template}: UpdateEmailTemplate) {
+  async updateEmailTemplate(
+    {dispatch}: StateContext<EmailsStateModel>,
+    {group, name, lang, template}: UpdateEmailTemplate
+  ) {
     try {
       await this.service.updateEmailTemplate(group, name, lang, template);
     } catch (e) {
@@ -78,7 +79,10 @@ export class EmailsState {
   }
 
   @Action(TestEmailTemplate)
-  async testEmailTemplate({dispatch}: StateContext<EmailsStateModel>, {group, name, lang, email, isEndToEnd}: TestEmailTemplate) {
+  async testEmailTemplate(
+    {dispatch}: StateContext<EmailsStateModel>,
+    {group, name, lang, email, isEndToEnd}: TestEmailTemplate
+  ) {
     try {
       await this.service.testEmailTemplate(group, name, lang, email, isEndToEnd);
     } catch (e) {

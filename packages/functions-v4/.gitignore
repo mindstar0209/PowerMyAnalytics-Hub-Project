@@ -1,6 +1,11 @@
 # Compiled JavaScript files
 **/*.js
 **/*.js.map
+!link-dependencies.js
+
+**/*.d.ts
+!packages/http/src/http.type.d.ts
+!.esbuild.js
 
 # Except the ESLint config file
 !.eslintrc.js
@@ -18,3 +23,5 @@ database-debug.log
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+packages/_deploy/src/playground.ts

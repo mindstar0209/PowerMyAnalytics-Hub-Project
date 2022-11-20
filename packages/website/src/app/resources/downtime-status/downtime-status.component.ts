@@ -13,13 +13,16 @@ import {UserModel} from '@pma/shared/types/user';
 @Component({
   selector: 'app-downtime-status',
   templateUrl: './downtime-status.component.html',
-  styleUrls: ['./downtime-status.component.scss']
+  styleUrls: ['./downtime-status.component.scss'],
 })
 export class DowntimeStatusComponent extends BaseComponent implements OnInit, OnDestroy {
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
-  days = new Array(7).fill(Date.now()).map((d, i) => new Date(d - i * dayTime).getDate()).reverse();
+  days = new Array(7)
+    .fill(Date.now())
+    .map((d, i) => new Date(d - i * dayTime).getDate())
+    .reverse();
   logBuckets: Dictionary<EntityLogModel[]> = {};
 
   isAdmin = false;
@@ -39,7 +42,7 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit, On
     'google_storage',
     'google_storage_postgre',
     'google_search_ads_360',
-    'sql'
+    'sql',
   ];
 
   constructor(private store: Store) {
@@ -49,56 +52,60 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit, On
   ngOnInit() {
     this.store.dispatch(new SyncTemplateStatuses());
 
-    this.connectorsState$.pipe(
-      filter(state => Boolean(state.historicStatuses)),
-      tap(({historicStatuses, templateStatus, collection}) => {
-        this.logBuckets = {};
-        collection.forEach(c => this.logBuckets[c.type] = []);
+    this.connectorsState$
+      .pipe(
+        filter(state => Boolean(state.historicStatuses)),
+        tap(({historicStatuses, templateStatus, collection}) => {
+          this.logBuckets = {};
+          collection.forEach(c => (this.logBuckets[c.type] = []));
 
-        historicStatuses.forEach(log => {
-          if (log.params.connector in this.logBuckets) {
-            this.logBuckets[log.params.connector].push(log);
-          }
-        });
-
-        Object.keys(this.logBuckets).forEach(k => {
-          this.logBuckets[k] = this.logBuckets[k].sort((a, b) => a.createdAt > b.createdAt ? 1 : -1);
-        });
-
-        // Get latest status for each connector. A connector is experiencing an outage when the template status is false and logs exist
-        this.connectorsOutage = {};
-        collection.forEach(connnector => {
-          const logsCount = this.logBuckets[connnector.type].length;
-
-          if (!templateStatus[connnector.type] && logsCount > 0) {
-            // Determine type of outage from last log
-            let outageIsPma = false;
-            let message = '';
-            const logLast = this.logBuckets[connnector.type][logsCount - 1];
-
-            if (logLast.params.messages) {
-              message = logLast.params.messages.join('');
-              if (message.indexOf('"executionId"') > -1) {
-                outageIsPma = true;
-              }
+          historicStatuses.forEach(log => {
+            if (log.params.connector in this.logBuckets) {
+              this.logBuckets[log.params.connector].push(log);
             }
+          });
 
-            this.connectorsOutage[connnector.type] = outageIsPma;
-          }
-          // console.log('Connector outage:', connnector.type, templateStatus[connnector.type], logsCount);
-        });
-      }),
-      takeUntil(this.ngUnsubscribe),
-    ).subscribe();
+          Object.keys(this.logBuckets).forEach(k => {
+            this.logBuckets[k] = this.logBuckets[k].sort((a, b) => (a.createdAt > b.createdAt ? 1 : -1));
+          });
 
-    this.user$.pipe(
-      filter(Boolean),
-      map((user: UserModel) => Boolean(user.isAdmin)),
-      tap(isAdmin => {
-        this.isAdmin = isAdmin;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          // Get latest status for each connector. A connector is experiencing an outage when the template status is false and logs exist
+          this.connectorsOutage = {};
+          collection.forEach(connnector => {
+            const logsCount = this.logBuckets[connnector.type].length;
+
+            if (!templateStatus[connnector.type] && logsCount > 0) {
+              // Determine type of outage from last log
+              let outageIsPma = false;
+              let message = '';
+              const logLast = this.logBuckets[connnector.type][logsCount - 1];
+
+              if (logLast.params.messages) {
+                message = logLast.params.messages.join('');
+                if (message.indexOf('"executionId"') > -1) {
+                  outageIsPma = true;
+                }
+              }
+
+              this.connectorsOutage[connnector.type] = outageIsPma;
+            }
+            // console.log('Connector outage:', connnector.type, templateStatus[connnector.type], logsCount);
+          });
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+
+    this.user$
+      .pipe(
+        filter(Boolean),
+        map((user: UserModel) => Boolean(user.isAdmin)),
+        tap(isAdmin => {
+          this.isAdmin = isAdmin;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   ngOnDestroy() {
@@ -128,8 +135,8 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit, On
 
   getLogOffset(log: EntityLogModel) {
     const now = new Date();
-    const denominator = now.getDate() === log.createdAt.getDate() ? now.getHours() + (now.getMinutes() / 60) : 24;
-    return 100 * (log.createdAt.getHours() + log.createdAt.getMinutes() / 60) / denominator;
+    const denominator = now.getDate() === log.createdAt.getDate() ? now.getHours() + now.getMinutes() / 60 : 24;
+    return (100 * (log.createdAt.getHours() + log.createdAt.getMinutes() / 60)) / denominator;
   }
 
   isOmitConnector(connector: string): boolean {

@@ -1,8 +1,10 @@
 {
   "name": "@pma/root",
+  "version": "0.0.0",
   "private": true,
   "scripts": {
-    "postinstall": "node scripts/postinstall.js"
+    "postinstall": "node scripts/postinstall.js",
+    "prepare": "husky install"
   },
   "workspaces": [
     "packages/website",
@@ -12,10 +14,20 @@
     "packages/sheets/apps-script"
   ],
   "engines": {
-    "node": "14",
-    "npm": "6"
+    "node": "16",
+    "npm": "8"
+  },
+  "lint-staged": {
+    "**/*": "prettier --write --ignore-unknown"
   },
   "devDependencies": {
+    "glob": "8.0.3",
+    "husky": "^8.0.2",
+    "lint-staged": "^13.0.3",
+    "typescript": "4.8.4"
+  },
+  "dependencies": {
+    "prettier": "^2.7.1",
     "glob": "8.0.3",
     "typescript": "4.8.4"
   }

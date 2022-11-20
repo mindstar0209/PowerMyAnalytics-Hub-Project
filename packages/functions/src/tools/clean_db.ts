@@ -3,7 +3,6 @@ import {SQLDatabaseService} from '../services/sql-database/sql-database.service'
 import {ConnectorsList} from '../connectors';
 import {accountsService, organizationsService, sql} from '../services';
 
-
 async function main() {
   const organizations = new Set(await organizationsService.listActiveIds());
 
@@ -28,7 +27,7 @@ async function main() {
 
 main()
   .then(() => process.exit(0))
-  .catch((e) => {
+  .catch(e => {
     console.error(e);
     process.exit(1);
   });

@@ -30,7 +30,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
     sourceNames: ['MYSQL', 'MICROSOFT_SQL'],
     appsScriptId: '1XO2tul-WPqIztNyyO5d8J1T394FXsVHy_lRqoTtTTV_G6beT6n16LAr9',
     deploymentId: 'AKfycbxN1ZTagCV5oln9Zca99pJB-nG8_G5txur2tbw5Vzh5YX07h6VpFVVx9rGtpwovusUQ',
-    templateId: '2d468b4d-792f-4fa7-a185-59aac13e3c1e'
+    templateId: '2d468b4d-792f-4fa7-a185-59aac13e3c1e',
   };
 
   reportTypes: SQLType[] = ['data'];
@@ -50,7 +50,8 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
 
     // date cases
     if (cleanValues[0] instanceof Date) {
-      if (cleanValues.every(d => d.getTime() % (1000 * 60 * 60 * 24) === 0)) { // Just date no time
+      if (cleanValues.every(d => d.getTime() % (1000 * 60 * 60 * 24) === 0)) {
+        // Just date no time
         return 'date';
       }
       return 'datetime';
@@ -87,10 +88,12 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
       config.database = [...config.database][0];
 
       // build schema from report
-      const report: any[] = (await this.reportData(account, dateRange, {
-        ...config,
-        type: 'data'
-      })).data;
+      const report: any[] = (
+        await this.reportData(account, dateRange, {
+          ...config,
+          type: 'data',
+        })
+      ).data;
 
       const tables = ['data'];
       const columns = SQLGenerator.collectColumns(report);
@@ -103,7 +106,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
       }));
 
       const builtColumns = this.schemaMaker.buildColumns(dbColumns);
-      builtColumns.forEach(c => c.description = '');
+      builtColumns.forEach(c => (c.description = ''));
 
       schema = schema
         .concat(buildPreColumns(tables))
@@ -130,30 +133,38 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
 
     await accountsService.update(this.provider.id(account), {databases});
 
-    return [{
-      type: 'INFO',
-      name: 'sqlWriteQueryInstructions',
-      displayName: 'Write SQL Query:',
-    }, {
-      type: 'INFO',
-      name: 'sqlQueryInstructions',
-      displayName: 'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the report date range values.',
-    }, {
-      type: 'INFO',
-      name: 'sqlQueryColumnsInstructions',
-      displayName: 'Data Studio support only English column names. If needed, please rename columns using "column name AS [column name in English]" in the query.',
-    }, {
-      type: 'SELECT_SINGLE', // must be select single (if for some insane reason clients want select multiple - should handle it during schema).
-      name: 'database',
-      displayName: 'Database',
-      helpText: 'Select the database you want to report on',
-      options: databases.map(a => ({label: a, value: a}))
-    }, {
-      type: 'TEXTINPUT',
-      name: 'query',
-      displayName: 'SQL Query',
-      helpText: 'SELECT * FROM table_name WHERE date BETWEEN $start$ AND $end$'
-    }];
+    return [
+      {
+        type: 'INFO',
+        name: 'sqlWriteQueryInstructions',
+        displayName: 'Write SQL Query:',
+      },
+      {
+        type: 'INFO',
+        name: 'sqlQueryInstructions',
+        displayName:
+          'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the report date range values.',
+      },
+      {
+        type: 'INFO',
+        name: 'sqlQueryColumnsInstructions',
+        displayName:
+          'Data Studio support only English column names. If needed, please rename columns using "column name AS [column name in English]" in the query.',
+      },
+      {
+        type: 'SELECT_SINGLE', // must be select single (if for some insane reason clients want select multiple - should handle it during schema).
+        name: 'database',
+        displayName: 'Database',
+        helpText: 'Select the database you want to report on',
+        options: databases.map(a => ({label: a, value: a})),
+      },
+      {
+        type: 'TEXTINPUT',
+        name: 'query',
+        displayName: 'SQL Query',
+        helpText: 'SELECT * FROM table_name WHERE date BETWEEN $start$ AND $end$',
+      },
+    ];
   }
 
   async reportData(account: SQLAccount, dateRange: DateRange, config: SQLReportDataConfig): Promise<DataResponse> {
@@ -178,7 +189,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
     const configs = databases.map(a => ({database: a, query: ''}));
 
     const tasks: Dictionary<Omit<SQLReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => (tasks[t] = configs));
 
     return tasks;
   }

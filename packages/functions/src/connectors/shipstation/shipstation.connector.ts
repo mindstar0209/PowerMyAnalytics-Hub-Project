@@ -21,39 +21,38 @@ export interface ShipStationReportDataConfig extends ReportDataConfig {
 }
 
 export class ShipStationConnector extends DataConnector<ShipStationAccount, ShipStationOAuthProvider> {
-
   dateRangeExclusive = new Set<ShipStationType>(['orders_line_items']);
   noOverride = new Set<ShipStationType>(['orders', 'orders_dimensions', 'line_items', 'shipments']); // do not delete by date range, replace by key. for updated entities.
 
   childTables: TypedDictionary<ShipStationType, ShipStationType[]> = {
-    orders_line_items: ['orders', 'orders_dimensions', 'line_items']
+    orders_line_items: ['orders', 'orders_dimensions', 'line_items'],
   };
 
   tablesJoin = {
     orders: {
       orders_dimensions: {
         isUnique: true,
-        keys: ['orderId', this.mainKey]
-      }
+        keys: ['orderId', this.mainKey],
+      },
     },
     line_items: {
       orders_dimensions: {
         isUnique: true,
-        keys: ['orderId', this.mainKey]
-      }
+        keys: ['orderId', this.mainKey],
+      },
     },
     shipments: {
       orders_dimensions: {
         isUnique: true,
-        keys: ['orderId', this.mainKey]
-      }
-    }
+        keys: ['orderId', this.mainKey],
+      },
+    },
   };
 
   dataStudioConfig = {
     appsScriptId: '1V3G0Da8jdMtsROcbyAWfB2LuQRIOTfVs2bzo3uRUdhF5QjCtZFHwdWQM',
     deploymentId: 'AKfycbz4aq5dPRscW1px2LA6MvyZ7j7qO33cKeiuF6HcPc0TD_ATSOTlofwPBLUZRGGztiM',
-    templateId: 'b7a4057a-741b-4f59-88db-8982e822f7f4'
+    templateId: 'b7a4057a-741b-4f59-88db-8982e822f7f4',
   };
 
   reportTypes: ShipStationType[] = ['orders_line_items', 'orders', 'orders_dimensions', 'line_items', 'shipments'];
@@ -85,12 +84,16 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
         name: 'orderStatus',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
-        options: shipstationOrderStatuses.map(s => ({label: readableName(s), value: s}))
-      }
+        options: shipstationOrderStatuses.map(s => ({label: readableName(s), value: s})),
+      },
     ];
   }
 
-  async reportData(account: ShipStationAccount, dateRange: DateRange, config: ShipStationReportDataConfig): Promise<AsyncDataResponse> {
+  async reportData(
+    account: ShipStationAccount,
+    dateRange: DateRange,
+    config: ShipStationReportDataConfig
+  ): Promise<AsyncDataResponse> {
     if (config.fields) {
       return new DataResponse([]);
     }
@@ -98,7 +101,7 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
     let req, res: any, report: any;
     const otherParams: any = {
       pageSize: 500,
-      page: config.page || 1
+      page: config.page || 1,
     };
 
     switch (config.type) {
@@ -109,72 +112,110 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
         req = await this.provider.request('orders', account.token, config.type, {
           [config.filter + 'Start']: toShortISO(dateRange.start),
           [config.filter + 'End']: toShortISO(dateRange.end),
-          ...otherParams
+          ...otherParams,
         });
 
         res = req.data.orders;
 
         report = {};
         report.orders = res.map((datum: any) => {
-          const orderData: any = pick(datum, [
-            'orderId', 'orderTotal', 'amountPaid', 'taxAmount', 'shippingAmount'
-          ]);
+          const orderData: any = pick(datum, ['orderId', 'orderTotal', 'amountPaid', 'taxAmount', 'shippingAmount']);
 
           orderData.date = datum.orderDate;
-          orderData.total_quantity = datum.items.map((item: any) => item.quantity).reduce((a: number, b: number) => a + b, 0);
+          orderData.total_quantity = datum.items
+            .map((item: any) => item.quantity)
+            .reduce((a: number, b: number) => a + b, 0);
           return orderData;
         });
 
         report.orders_dimensions = res.map((datum: any) => {
           const orderDimensionsData: any = pick(datum, [
-            'orderId', 'orderNumber', 'createDate', 'modifyDate', 'paymentDate', 'shipByDate', 'orderKey', 'orderStatus', 'customerUsername',
-            'customerEmail', 'customerNotes', 'gift', 'giftMessage', 'paymentMethod', 'requestedShippingService', 'carrierCode',
-            'serviceCode', 'packageCode', 'confirmation'
+            'orderId',
+            'orderNumber',
+            'createDate',
+            'modifyDate',
+            'paymentDate',
+            'shipByDate',
+            'orderKey',
+            'orderStatus',
+            'customerUsername',
+            'customerEmail',
+            'customerNotes',
+            'gift',
+            'giftMessage',
+            'paymentMethod',
+            'requestedShippingService',
+            'carrierCode',
+            'serviceCode',
+            'packageCode',
+            'confirmation',
           ]);
 
           orderDimensionsData.date = datum.orderDate;
-          orderDimensionsData.storeName = account.stores && datum.advancedOptions ? account.stores[datum.advancedOptions.storeId] : null; // resolve order related store (endpoint fetch all stores orders)
+          orderDimensionsData.storeName =
+            account.stores && datum.advancedOptions ? account.stores[datum.advancedOptions.storeId] : null; // resolve order related store (endpoint fetch all stores orders)
           orderDimensionsData.recipient = datum.shipTo.name;
           return orderDimensionsData;
         });
 
-        report.line_items = res.map((order: any) => {
-          const date = order.orderDate;
-          const orderId = order.orderId;
-          return order.items.map((item: any) => {
-            const itemData: any = pick(item, [
-              'orderItemId', 'lineItemKey', 'sku', 'name', 'imageUrl', 'quantity', 'productId', 'unitPrice',
-              'warehouseLocation', 'fulfillmentSku'
-            ]);
+        report.line_items = res
+          .map((order: any) => {
+            const date = order.orderDate;
+            const orderId = order.orderId;
+            return order.items.map((item: any) => {
+              const itemData: any = pick(item, [
+                'orderItemId',
+                'lineItemKey',
+                'sku',
+                'name',
+                'imageUrl',
+                'quantity',
+                'productId',
+                'unitPrice',
+                'warehouseLocation',
+                'fulfillmentSku',
+              ]);
 
-            itemData.date = date;
-            itemData.orderId = orderId;
+              itemData.date = date;
+              itemData.orderId = orderId;
 
-            itemData.line_item_tax = item.taxAmount;
-            itemData.line_item_shipping = item.shippingAmount;
-            return itemData;
-          });
-        }).reduce((a: any[], b: any[]) => a.concat(b), []);
+              itemData.line_item_tax = item.taxAmount;
+              itemData.line_item_shipping = item.shippingAmount;
+              return itemData;
+            });
+          })
+          .reduce((a: any[], b: any[]) => a.concat(b), []);
 
         return new DataResponse(report, req.extras);
       case 'shipments':
         req = await this.provider.request('shipments', account.token, config.type, {
           [config.filter + 'Start']: toShortISO(dateRange.start),
           [config.filter + 'End']: toShortISO(dateRange.end),
-          ...otherParams
+          ...otherParams,
         });
 
         res = req.data.shipments;
         report = res.map((datum: any) => {
           const shipmentData: any = pick(datum, [
-            'shipmentId', 'createDate', 'shipDate', 'shipmentCost', 'insuranceCost', 'trackingNumber', 'isReturnLabel',
-            'batchNumber', 'shipTo', 'packageCode', 'carrierCode', 'serviceCode', 'confirmation'
+            'shipmentId',
+            'createDate',
+            'shipDate',
+            'shipmentCost',
+            'insuranceCost',
+            'trackingNumber',
+            'isReturnLabel',
+            'batchNumber',
+            'shipTo',
+            'packageCode',
+            'carrierCode',
+            'serviceCode',
+            'confirmation',
           ]);
 
           return {
             date: datum.shipDate,
             orderId: datum.orderId,
-            shipment: shipmentData
+            shipment: shipmentData,
           };
         });
         return new DataResponse(report, req.extras);
@@ -195,14 +236,18 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
       }
       const statuses = new Set(status.split(','));
       return {
-        conditionGroups: [{
-          includeExclude: 'include',
-          conditions: [{
-            field: 'orderStatus',
-            operator: 'in',
-            value: [...statuses]
-          }]
-        }]
+        conditionGroups: [
+          {
+            includeExclude: 'include',
+            conditions: [
+              {
+                field: 'orderStatus',
+                operator: 'in',
+                value: [...statuses],
+              },
+            ],
+          },
+        ],
       };
     }
   }
@@ -211,11 +256,11 @@ export class ShipStationConnector extends DataConnector<ShipStationAccount, Ship
     const tasks = super.queries(account);
     tasks['orders_line_items'] = [
       {[this.mainKey]: account.id, filter: 'orderDate'},
-      {[this.mainKey]: account.id, filter: 'modifyDate'}
+      {[this.mainKey]: account.id, filter: 'modifyDate'},
     ];
     tasks['shipments'] = [
       {[this.mainKey]: account.id, filter: 'createDate'},
-      {[this.mainKey]: account.id, filter: 'shipDate'}
+      {[this.mainKey]: account.id, filter: 'shipDate'},
     ];
 
     return tasks;

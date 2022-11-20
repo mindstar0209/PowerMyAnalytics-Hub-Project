@@ -1,9 +1,7 @@
 [
   {
     "name": "VIEWS_TOTAL",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Total Views",
     "description": "Total Views = Search Views + Maps Views",
     "dataType": "NUMBER",
@@ -16,9 +14,7 @@
   },
   {
     "name": "PHOTOS_VIEWS",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Photo Views",
     "description": "Photo Views = Photo Views Merchant + Photo Views Customers",
     "dataType": "NUMBER",
@@ -31,9 +27,7 @@
   },
   {
     "name": "ACTIVITY",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Activity",
     "description": "Activity = Website visits + Calls + Direction requests + Photo Views",
     "dataType": "NUMBER",
@@ -46,9 +40,7 @@
   },
   {
     "name": "TOTAL_SEARCHES",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Total Searches",
     "description": "Total Searches = Direct Searches + Discovery Searches + Branded Searches",
     "dataType": "NUMBER",
@@ -61,9 +53,7 @@
   },
   {
     "name": "starRating_number",
-    "tables": [
-      "reviews"
-    ],
+    "tables": ["reviews"],
     "label": "Star Rating Number",
     "description": "Convert's Star-Rating from word to number",
     "dataType": "NUMBER",

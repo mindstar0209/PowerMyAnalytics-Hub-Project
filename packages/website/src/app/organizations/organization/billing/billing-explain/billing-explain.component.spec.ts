@@ -8,9 +8,8 @@ describe('BillingExplainComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [BillingExplainComponent]
-    })
-      .compileComponents();
+      declarations: [BillingExplainComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

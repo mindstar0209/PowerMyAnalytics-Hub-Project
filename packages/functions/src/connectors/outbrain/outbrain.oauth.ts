@@ -15,7 +15,10 @@ export interface OutbrainAccount extends ProviderAccountDocument {
   marketers?: OutbrainSubAccount[];
 }
 
-export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<OutbrainAccount, OutbrainAuthenticationConfig> {
+export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<
+  OutbrainAccount,
+  OutbrainAuthenticationConfig
+> {
   title = 'Outbrain';
   color = {base: '#ff9900', contrast: 'white'};
 
@@ -28,31 +31,33 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
         {label: 'For using Outbrain API register for the beta plan.', value: ''},
         {
           label: 'Registration link',
-          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/'
+          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/',
         },
         {
-          label: 'Then try to generate token via web interface using email and password (If you can\'t see Amplify API Token form, this means that your email doesn\'t have access to the Amplify API).',
-          value: ''
+          label:
+            "Then try to generate token via web interface using email and password (If you can't see Amplify API Token form, this means that your email doesn't have access to the Amplify API).",
+          value: '',
         },
         {
           label: 'Generating token link',
-          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/'
+          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/',
         },
-        {label: 'Be careful, every user have only 2 attempts to connect every hour (Outbrain\'s limit).', value: ''},
-        {label: 'Use your Outbrain email and password as an input.', value: ''}
-      ]
+        {label: "Be careful, every user have only 2 attempts to connect every hour (Outbrain's limit).", value: ''},
+        {label: 'Use your Outbrain email and password as an input.', value: ''},
+      ],
     },
     {
       type: 'TEXTINPUT',
       name: 'email',
       displayName: 'Email',
-      helpText: 'Your Email'
-    }, {
+      helpText: 'Your Email',
+    },
+    {
       type: 'TEXTINPUT',
       name: 'password',
       displayName: 'Password',
-      helpText: 'Your Password'
-    }
+      helpText: 'Your Password',
+    },
   ]);
 
   constructor() {
@@ -61,7 +66,8 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     console.info('email', code.email);
-    if (code.password) {  // is first login or refresh token
+    if (code.password) {
+      // is first login or refresh token
       console.info('password', code.password);
     } else {
       console.info('encryptedClientSecret', code.encryptedPassword);
@@ -73,11 +79,11 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
     const authorization = base64encode(code.email + ':' + code.password);
 
     const headers = {
-      'Authorization': 'Basic ' + authorization
+      Authorization: 'Basic ' + authorization,
     };
 
     const res = await fetch(reqUrl, {
-      headers
+      headers,
     });
 
     const json = await res.json();
@@ -87,14 +93,14 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
     }
 
     const token: any = {
-      access_token: json['OB-TOKEN-V1']
+      access_token: json['OB-TOKEN-V1'],
     };
 
     token.expires_in = (20 * dayTime) / 1000; // token expire after 30 days
-    token.expires_at = new Date(Date.now() + (20 * dayTime));
+    token.expires_at = new Date(Date.now() + 20 * dayTime);
     token.credentials = {
       email: code.email,
-      encryptedPassword: code.encryptedPassword ? code.encryptedPassword : encrypt(code.password)
+      encryptedPassword: code.encryptedPassword ? code.encryptedPassword : encrypt(code.password),
     };
 
     return this.simpleOAuth2Client.accessToken.create(token);
@@ -107,16 +113,19 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
 
     const res = await fetch(reqUrl, {
       headers: {
-        'OB-TOKEN-V1': token.access_token
-      }
+        'OB-TOKEN-V1': token.access_token,
+      },
     });
 
     const json = await res.json();
 
     if (!res.ok) {
       console.error(json);
-      if (res.status === 429) { // Number of Reports requests for Marketer exceeded rate limit - 10 report requests per minute
-        throw new TooManyRequestsError(json.message + ' Please wait 1 minute and retry. If it didn\'t help please backfill this date range');
+      if (res.status === 429) {
+        // Number of Reports requests for Marketer exceeded rate limit - 10 report requests per minute
+        throw new TooManyRequestsError(
+          json.message + " Please wait 1 minute and retry. If it didn't help please backfill this date range"
+        );
       }
       if ('errorMessage' in json) {
         if (json.errorMessage === 'Unauthorized') {
@@ -159,7 +168,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
       id: email,
       name: email,
       email: null,
-      photoURL: null
+      photoURL: null,
     };
   }
 }

@@ -15,17 +15,18 @@ import {TranslocoService} from '@ngneat/transloco';
 @Component({
   selector: 'app-organization',
   templateUrl: './organization.component.html',
-  styleUrls: ['./organization.component.scss']
+  styleUrls: ['./organization.component.scss'],
 })
 export class OrganizationComponent extends BaseComponent implements OnInit {
-
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(private store: Store,
-              private route: ActivatedRoute,
-              private dialog: MatDialog,
-              private router: Router,
-              private transloco: TranslocoService) {
+  constructor(
+    private store: Store,
+    private route: ActivatedRoute,
+    private dialog: MatDialog,
+    private router: Router,
+    private transloco: TranslocoService
+  ) {
     super();
   }
 
@@ -37,57 +38,72 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
   }
 
   checkOrganizationName() {
-    return this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
-      filter(organization => !organization.name),
-      tap(this.openOrganizationNameDialog.bind(this)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    return this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+        filter(organization => !organization.name),
+        tap(this.openOrganizationNameDialog.bind(this)),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   checkOrganizationSubscriptionStatus() {
-    return this.organization$.pipe(
-      filter(organization => Boolean(organization)),
-      distinctUntilChanged((prev, curr) => prev.id === curr.id),
-      filter((organization: OrganizationModel) =>
-        !organization.billing.isActive && organization.billing.status !== 'cancelled' && organization.billing.status !== 'paused'),
-      tap(this.promptPayment.bind(this)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    return this.organization$
+      .pipe(
+        filter(organization => Boolean(organization)),
+        distinctUntilChanged((prev, curr) => prev.id === curr.id),
+        filter(
+          (organization: OrganizationModel) =>
+            !organization.billing.isActive &&
+            organization.billing.status !== 'cancelled' &&
+            organization.billing.status !== 'paused'
+        ),
+        tap(this.promptPayment.bind(this)),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   checkSheetsLogin() {
-    this.route.queryParams.pipe(
-      filter((params: any) => params.sheets),
-      tap(this.promptSheetsLogin.bind(this)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.route.queryParams
+      .pipe(
+        filter((params: any) => params.sheets),
+        tap(this.promptSheetsLogin.bind(this)),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   async promptSheetsLogin() {
     // Wait for translations
-    this.transloco.selectTranslateObject('app.dialogs.confirm.sheetsLogin').pipe(
-      filter(Boolean),
-      first(),
-      tap((translation: any) => {
-        const title = translation.title;
-        const content = translation.content;
+    this.transloco
+      .selectTranslateObject('app.dialogs.confirm.sheetsLogin')
+      .pipe(
+        filter(Boolean),
+        first(),
+        tap((translation: any) => {
+          const title = translation.title;
+          const content = translation.content;
 
-        const actions = [{
-          primary: true,
-          value: 'ok',
-          callback: () => {
-            dialogRef.close();
-          }
-        }];
+          const actions = [
+            {
+              primary: true,
+              value: 'ok',
+              callback: () => {
+                dialogRef.close();
+              },
+            },
+          ];
 
-        const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-          data: {title, content, actions}
-        });
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+            data: {title, content, actions},
+          });
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   private promptPayment(organization: OrganizationModel) {
@@ -97,26 +113,24 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
         value: 'payLater',
         callback: () => {
           dialogRef.close();
-        }
+        },
       },
       {
         primary: true,
         value: 'payNow',
         callback: () => {
           dialogRef.close();
-          return this.router.navigate(
-            ['organizations', organization.id, 'billing'],
-            {queryParams: {manage: ''}});
-        }
-      }
+          return this.router.navigate(['organizations', organization.id, 'billing'], {queryParams: {manage: ''}});
+        },
+      },
     ];
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
         title: 'Your Trial has Expired!',
         content: 'To continue using PowerMyAnalytics please proceed to payment.',
-        actions
-      }
+        actions,
+      },
     });
   }
 
@@ -124,15 +138,12 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
    * Set organization by a given parameter
    */
   private setOrganizationByParams() {
-    this.store.dispatch(
-      new SelectOrganization(this.route.snapshot.paramMap.get('id'))
-    );
+    this.store.dispatch(new SelectOrganization(this.route.snapshot.paramMap.get('id')));
   }
 
   private openOrganizationNameDialog() {
     this.dialog.open(OrganizationNameDialogComponent, {
-      disableClose: true
+      disableClose: true,
     });
   }
-
 }

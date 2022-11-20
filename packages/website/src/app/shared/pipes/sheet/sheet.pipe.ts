@@ -4,10 +4,9 @@ import {SheetDocument, SheetModel} from '@pma/shared/types/sheets';
 import {PublicUserData} from '@pma/shared/types/user';
 
 @Pipe({
-  name: 'sheets'
+  name: 'sheets',
 })
 export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implements PipeTransform {
-
   transform(doc: SheetDocument, docId: string, userData: PublicUserData[]): SheetModel {
     const newDoc = super.transform(doc);
     newDoc.id = docId;
@@ -53,7 +52,7 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
       {name: 'Monthly', id: 'month', disabled: false},
       {name: 'Weekly', id: 'week', disabled: false},
       {name: 'Daily', id: 'day', disabled: false},
-      {name: 'Hourly', id: 'hour', disabled: true}
+      {name: 'Hourly', id: 'hour', disabled: true},
     ];
 
     const refreshWeekDays = [
@@ -63,7 +62,7 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
       {name: 'Wednesday', id: '3'},
       {name: 'Thursday', id: '4'},
       {name: 'Friday', id: '5'},
-      {name: 'Saturday', id: '6'}
+      {name: 'Saturday', id: '6'},
     ];
 
     const refreshMonthDays = [
@@ -97,7 +96,7 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
       {name: '28th', id: '28'},
       {name: '29th', id: '29'},
       {name: '30th', id: '30'},
-      {name: '31st', id: '31'}
+      {name: '31st', id: '31'},
     ];
 
     const refreshHours = [
@@ -124,7 +123,7 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
       {name: '20:00 (8 PM)', id: '20'},
       {name: '21:00 (9 PM)', id: '21'},
       {name: '22:00 (10 PM)', id: '22'},
-      {name: '23:00 (11 PM)', id: '23'}
+      {name: '23:00 (11 PM)', id: '23'},
     ];
 
     // Parse schedule
@@ -176,4 +175,3 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
     return scheduleParsed;
   }
 }
-

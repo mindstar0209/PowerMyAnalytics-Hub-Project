@@ -6,7 +6,7 @@ import {ConnectorsList} from './index';
 import {DataConnectorTest} from './connector.spec';
 
 const connectorInstances: Dictionary<DataConnector> = {};
-ConnectorsList.forEach(c => connectorInstances[c.type] = c);
+ConnectorsList.forEach(c => (connectorInstances[c.type] = c));
 
 // const stagingConnectors: [string, DataConnector][] = [
 //   // ['facebook-1580411788887233', connectorInstances.facebook_ads],

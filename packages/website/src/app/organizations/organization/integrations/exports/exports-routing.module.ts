@@ -6,13 +6,12 @@ import {ExportConfigurationsComponent} from './export-configurations/export-conf
 const routes: Routes = [
   {
     path: '',
-    component: ExportConfigurationsComponent
-  }
+    component: ExportConfigurationsComponent,
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class ExportRoutingModule {
-}
+export class ExportRoutingModule {}

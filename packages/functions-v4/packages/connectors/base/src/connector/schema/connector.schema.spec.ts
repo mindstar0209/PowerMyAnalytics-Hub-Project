@@ -1,9 +1,12 @@
 import {ConnectorSchema, NUMBER_FIELDS, TEXT_FIELDS} from './connector.schema';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('ConnectorSchema', () => {
+  const testEnvironment = setupFirebaseTestEnvironment();
+
   let schema: ConnectorSchema;
   beforeEach(() => {
-    schema = new ConnectorSchema('test');
+    schema = new ConnectorSchema('test', testEnvironment.database, []);
   });
 
   it('should create', () => {
@@ -30,10 +33,12 @@ describe('ConnectorSchema', () => {
 
   describe('columns', () => {
     it('should create columns based on database columns', async () => {
-      jest.spyOn(schema, 'informationSchemaColumns').mockImplementation(() => Promise.resolve([
-        {COLUMN_NAME: 'col1', DATA_TYPE: 'text', COLUMN_COMMENTS: 'c,d,c', TABLE_NAMES: 'test_a,test_b'},
-        {COLUMN_NAME: 'col2', DATA_TYPE: 'int', COLUMN_COMMENTS: '', TABLE_NAMES: 'test_a'},
-      ]));
+      jest.spyOn(schema, 'informationSchemaColumns').mockImplementation(() =>
+        Promise.resolve([
+          {COLUMN_NAME: 'col1', DATA_TYPE: 'text', COLUMN_COMMENTS: 'c,d,c', TABLE_NAMES: 'test_a,test_b'},
+          {COLUMN_NAME: 'col2', DATA_TYPE: 'int', COLUMN_COMMENTS: '', TABLE_NAMES: 'test_a'},
+        ])
+      );
       const columns = await schema.columns();
       expect(columns).toEqual([
         {name: 'col1', dataType: 'text', comments: new Set(['c', 'd']), tables: ['a', 'b']},
@@ -42,13 +47,15 @@ describe('ConnectorSchema', () => {
     });
 
     it('should create override column type based on database comment', async () => {
-      jest.spyOn(schema, 'informationSchemaColumns').mockImplementation(() => Promise.resolve([
-        {COLUMN_NAME: 'col1', DATA_TYPE: 'text', COLUMN_COMMENTS: 'a,type=abc,b', TABLE_NAMES: 'test_a,test_b'}
-      ]));
+      jest
+        .spyOn(schema, 'informationSchemaColumns')
+        .mockImplementation(() =>
+          Promise.resolve([
+            {COLUMN_NAME: 'col1', DATA_TYPE: 'text', COLUMN_COMMENTS: 'a,type=abc,b', TABLE_NAMES: 'test_a,test_b'},
+          ])
+        );
       const columns = await schema.columns();
       expect(columns[0].dataType).toEqual('abc');
     });
   });
-
-
 });

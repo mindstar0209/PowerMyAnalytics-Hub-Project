@@ -15,10 +15,9 @@ import {GoogleAnalyticsImportModel} from '@pma/shared/types/import';
 @Component({
   selector: 'app-google-analytics',
   templateUrl: './google-analytics.component.html',
-  styleUrls: ['./google-analytics.component.scss']
+  styleUrls: ['./google-analytics.component.scss'],
 })
 export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
-
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
 
@@ -26,10 +25,7 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   importsFiltered: GoogleAnalyticsImportModel[] = [];
   filterSearch = '';
 
-  constructor(private router: Router,
-              private route: ActivatedRoute,
-              private dialog: MatDialog,
-              private store: Store) {
+  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store) {
     super();
   }
 
@@ -38,14 +34,16 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
     this.onNoImports();
 
     // Get imports for filtering
-    this.googleAnalytics$.pipe(
-      filter((state: GoogleAnalyticsStateModel) => state && state.isImportsInitialized),
-      tap((state: GoogleAnalyticsStateModel) => {
-        this.imports = state.imports;
-        this.filterImports();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.googleAnalytics$
+      .pipe(
+        filter((state: GoogleAnalyticsStateModel) => state && state.isImportsInitialized),
+        tap((state: GoogleAnalyticsStateModel) => {
+          this.imports = state.imports;
+          this.filterImports();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   filterImports() {
@@ -56,7 +54,10 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
       const filterSearchClean = this.filterSearch.toLowerCase();
 
       this.importsFiltered = this.imports.filter(imp =>
-        [imp.connector.type, imp.gaData.webPropertyName || '', imp.gaData.profileName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1));
+        [imp.connector.type, imp.gaData.webPropertyName || '', imp.gaData.profileName || ''].some(
+          s => s.toLowerCase().indexOf(filterSearchClean) > -1
+        )
+      );
     }
   }
 
@@ -70,34 +71,41 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   }
 
   private onNoImports() {
-    this.googleAnalytics$.pipe(
-      filter(ga => ga.isAccountsInitialized && ga.isImportsInitialized),
-      first(),
-      filter(ga => ga.accounts.length > 0 && ga.imports.length === 0),
-      tap(this.addImportDialog.bind(this)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.googleAnalytics$
+      .pipe(
+        filter(ga => ga.isAccountsInitialized && ga.isImportsInitialized),
+        first(),
+        filter(ga => ga.accounts.length > 0 && ga.imports.length === 0),
+        tap(this.addImportDialog.bind(this)),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   private onQueryParams() {
-    this.route.queryParams.pipe(
-      map(params => params.importId || ('new-import' in params ? null : false)),
-      distinctUntilChanged(),
-      filter(importId => importId !== false),
-      tap((importId) => this.openImportDialog(importId)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.route.queryParams
+      .pipe(
+        map(params => params.importId || ('new-import' in params ? null : false)),
+        distinctUntilChanged(),
+        filter(importId => importId !== false),
+        tap(importId => this.openImportDialog(importId)),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   private openImportDialog(importId?: string) {
     const dialogRef = this.dialog.open(ImportDialogComponent, {
       data: {importId},
-      panelClass: ['import-dialog', 'main-dialog']
+      panelClass: ['import-dialog', 'main-dialog'],
     });
 
-    dialogRef.afterClosed().pipe(
-      tap(() => this.router.navigate([])),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        tap(() => this.router.navigate([])),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 }

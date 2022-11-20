@@ -14,7 +14,7 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   tokenPath: 'access_token',
   authorizationPath: 'authorize',
   authScope: 'read_orders,read_all_orders,read_products,read_customers,read_inventory',
-  apiSecretKey: '212b316cd7b289a91de880bf457ce851'
+  apiSecretKey: '212b316cd7b289a91de880bf457ce851',
 };
 
 export const innerQuery: TypedDictionary<ShopifyType> = {
@@ -308,12 +308,12 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                   }
                 }
               }
-            }`
+            }`,
 };
 innerQuery.orders_and_dimensions = innerQuery.orders_dimensions = innerQuery.orders;
 
 export const ShopifyDateFields: TypedDictionary<ShopifyType, string[]> = {
   orders: ['createdAt', 'closedAt', 'updatedAt', 'cancelledAt'],
   line_items: ['createdAt'],
-  inventory: ['createdAt', 'updatedAt', 'publishedAt']
+  inventory: ['createdAt', 'updatedAt', 'publishedAt'],
 };

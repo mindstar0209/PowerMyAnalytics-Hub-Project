@@ -19,14 +19,16 @@ export async function updateGoogleAdsGeotargets() {
   const types = ['City', 'Country', 'Region', 'State', 'Province', 'Postal Code'];
   for (const type of types) {
     let tLower = type.toLowerCase().split(' ').join('_');
-    tLower = (tLower === 'state' || tLower === 'province') ? 'region' : tLower;
+    tLower = tLower === 'state' || tLower === 'province' ? 'region' : tLower;
     const tId = tLower + '_id';
     const name = type === 'Postal Code' ? 'Canonical Name' : 'Name';
-    const targets = geotargets.filter(t => t['Target Type'] === type).map(t => ({
-      [tId]: t['Criteria ID'],
-      [tLower]: t[name],
-      countryCode: t['Country Code']
-    }));
+    const targets = geotargets
+      .filter(t => t['Target Type'] === type)
+      .map(t => ({
+        [tId]: t['Criteria ID'],
+        [tLower]: t[name],
+        countryCode: t['Country Code'],
+      }));
     await sql.insert('google_ads_geotargets_' + tLower, targets);
   }
 
@@ -34,4 +36,3 @@ export async function updateGoogleAdsGeotargets() {
 }
 
 export const cronUpdateGoogleAdsGeotargets = functions.pubsub.schedule('0 0 * * *').onRun(updateGoogleAdsGeotargets);
-

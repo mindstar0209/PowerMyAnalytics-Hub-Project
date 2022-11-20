@@ -3,25 +3,22 @@ import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
-import {functions, functionsURL} from '@pma-functions/core/src/firebase';
-// @ts-ignore
 import {v4 as uuid} from 'uuid';
-import * as express from 'express';
-import * as cors from 'cors';
-import {BadRequestError} from '@pma-functions/core/src/errors';
-import {decrypt, encrypt} from '@pma/functions/src/utils/encryption/encryption';
-import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
-import {organizationsService} from '@pma/functions/src/services';
-import {NotFoundError, ServerError} from '@pma/functions/src/utils/errors/errors';
-import {TempService} from '@pma/functions/src/services/temp.service';
-import {pageViewMiddleware} from '@pma/functions/src/http/middlewares/pageview.middleware';
-import {errorMiddleware} from '@pma/functions/src/http/middlewares/error.middleware';
-import * as cookieParser from 'cookie-parser';
-import {authMiddleware} from '@pma/functions/src/http/middlewares/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
-import {RoleAction} from '@pma/functions/src/utils/permission/role';
+import express from 'express';
+import cors from 'cors';
+import {organizationsService} from '@pma-functions/core/src/services';
+import * as httpErrors from 'http-errors';
+import {TempService} from '@pma-functions/core/src/services/temp/temp.service';
+import cookieParser from 'cookie-parser';
 import * as core from 'express-serve-static-core';
-
+import {decrypt, encrypt} from '@pma-functions/encryption/src/encryption';
+import {authMiddleware} from '@pma-functions/http/src/auth.middleware';
+import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
+import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
+import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
+import {ProviderAccountDocument} from '../account.document';
+import * as functions from 'firebase-functions';
+import {functionsURL} from '@pma-functions/core/src/constants';
 
 /**
  * Redirect URLs:
@@ -29,7 +26,10 @@ import * as core from 'express-serve-static-core';
  * https://us-central1-pma-auth-dev.cloudfunctions.net/connectors-{}/auth/token
  * http://127.0.0.1:5000/pma-auth-dev/us-central1/connectors-{}/auth/token
  */
-export abstract class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDocument> extends Auth<T, oAuth2Config> {
+export abstract class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDocument> extends Auth<
+  T,
+  oAuth2Config
+> {
   readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
 
   // We need two clients because both have something different missing
@@ -40,9 +40,8 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
   protected additionalRedirectAuthFields: Dictionary<string> = {
     approval_prompt: 'force',
     prompt: 'select_account',
-    auth_type: 'reauthenticate'
+    auth_type: 'reauthenticate',
   };
-
 
   // Redirect URI for authentication
   get redirectUri(): string {
@@ -54,15 +53,19 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     console.log(req.query.state);
 
     if (req.query.error) {
-      throw new BadRequestError(req.query.error + ' - ' + req.query.error_description);
+      throw new httpErrors.BadRequest(req.query.error + ' - ' + req.query.error_description);
     }
     if (!req.cookies.state) {
-      if (req.query.state) { // For people that didn't manage to set cookie
+      if (req.query.state) {
+        // For people that didn't manage to set cookie
         req.cookies.state = req.query.state;
       } else {
         console.warn('State cookie not set');
-        const supportURL = 'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
-        res.send(`Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`);
+        const supportURL =
+          'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
+        res.send(
+          `Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`
+        );
         return;
       }
     }
@@ -70,11 +73,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     // Try to decrypt the organization ID from the state cookie
     const organizationId = decrypt(req.cookies.state.split(':')[0]);
 
-    const snapshot = await organizationsService.organizationRef(organizationId).get();
-    if (!snapshot.exists) {
-      throw new NotFoundError('organization');
-    }
-
+    await organizationsService.get(organizationId); // Make sure the organization exists
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
     let extra;
@@ -104,21 +103,22 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
       redirect_uri: this.redirectUri,
       scope: this.oAuthScope || '',
       state: this.getState(organizationId, res),
-      ...this.additionalRedirectAuthFields
+      ...this.additionalRedirectAuthFields,
     });
 
     // The simple-oauth2 Library has a bug, might add three slashes which fails on safari
-    return redirectUri
-      .replace('http:///', 'http://')
-      .replace('https:///', 'https://');
+    return redirectUri.replace('http:///', 'http://').replace('https:///', 'https://');
   }
 
-
-  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
+  protected getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'authorization_code',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
 
     if (!code) {
-      throw new ServerError('Code not supplied');
+      throw new httpErrors.InternalServerError('Code not supplied');
     }
 
     if (grantType === 'authorization_code') {
@@ -135,7 +135,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
   async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
     const organizationId = req.query.organizationId as string;
     if (!organizationId) {
-      throw new BadRequestError('Missing organization ID');
+      throw new httpErrors.BadRequest('Missing organization ID');
     }
 
     const authorizeURL = await this.authorizeURL(organizationId, req, res);
@@ -145,18 +145,22 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
   }
 
   exportEndpoints(app: core.Express) {
-    app.get('/redirect', [
-      authMiddleware,
-      organizationMiddleware,
-      pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type),
-      permissionMiddleware(RoleAction.AddAccount),
-      cookieParser(),
-    ], this.redirect.bind(this));
+    app.get(
+      '/redirect',
+      [
+        authMiddleware(this.auth!, this.firestore!),
+        organizationMiddleware,
+        pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type),
+        cookieParser(),
+      ],
+      this.redirect.bind(this)
+    );
 
-    app.get('/token', [
-      pageViewMiddleware(this.type, 'token', 'Token ' + this.type),
-      cookieParser(),
-    ], this.tokenRequest.bind(this));
+    app.get(
+      '/token',
+      [pageViewMiddleware(this.type, 'token', 'Token ' + this.type), cookieParser()],
+      this.tokenRequest.bind(this)
+    );
   }
 
   exports() {
@@ -170,5 +174,3 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     return functions.https.onRequest(app as any); // TODO remove any
   }
 }
-
-

@@ -1,31 +1,37 @@
-import {DataStudioTemplateErrorNotification, AccountTokenExpiredNotification, SqlConnectionInvalidNotification, InvitationNotification, RemovalNotification, GenericNotification, NotificationAction} from './notification.interface';
+import {
+  DataStudioTemplateErrorNotification,
+  AccountTokenExpiredNotification,
+  SqlConnectionInvalidNotification,
+  InvitationNotification,
+  RemovalNotification,
+  GenericNotification,
+  NotificationAction,
+} from './notification.interface';
 import {BaseModel} from '../base';
 
 export type NotificationModel =
-  GenericNotificationModel
+  | GenericNotificationModel
   | InvitationNotificationModel
   | RemovalNotificationModel
   | DataStudioTemplateErrorNotificationModel
   | AccountTokenExpiredNotificationModel
   | SqlConnectionInvalidNotificationModel;
 
-export interface GenericNotificationModel extends BaseNotificationModel, GenericNotification {
-}
+export interface GenericNotificationModel extends BaseNotificationModel, GenericNotification {}
 
-export interface InvitationNotificationModel extends BaseNotificationModel, InvitationNotification {
-}
+export interface InvitationNotificationModel extends BaseNotificationModel, InvitationNotification {}
 
-export interface RemovalNotificationModel extends BaseNotificationModel, RemovalNotification {
-}
+export interface RemovalNotificationModel extends BaseNotificationModel, RemovalNotification {}
 
-export interface DataStudioTemplateErrorNotificationModel extends BaseNotificationModel, DataStudioTemplateErrorNotification {
-}
+export interface DataStudioTemplateErrorNotificationModel
+  extends BaseNotificationModel,
+    DataStudioTemplateErrorNotification {}
 
-export interface AccountTokenExpiredNotificationModel extends BaseNotificationModel, AccountTokenExpiredNotification {
-}
+export interface AccountTokenExpiredNotificationModel extends BaseNotificationModel, AccountTokenExpiredNotification {}
 
-export interface SqlConnectionInvalidNotificationModel extends BaseNotificationModel, SqlConnectionInvalidNotification {
-}
+export interface SqlConnectionInvalidNotificationModel
+  extends BaseNotificationModel,
+    SqlConnectionInvalidNotification {}
 
 export interface NotificationActionCustom {
   type: 'route' | 'url';
@@ -38,6 +44,6 @@ export type NotificationIcon = 'success' | 'warning' | 'error' | 'membership' | 
 
 export interface BaseNotificationModel extends BaseModel {
   id: string;
-  actions: Array<{ value: NotificationAction, primary?: boolean, actionCustom?: NotificationActionCustom }>;
+  actions: Array<{value: NotificationAction; primary?: boolean; actionCustom?: NotificationActionCustom}>;
   icon?: NotificationIcon;
 }

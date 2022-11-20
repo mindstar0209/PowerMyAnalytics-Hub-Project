@@ -1,20 +1,19 @@
-import {admin, functions} from '../firebase';
-import {UnrecoverableError} from '@pma/functions/src/utils/errors/errors';
-import {currentTotalMemory} from '@pma/functions/src/utils/inspect/memory';
-import {mysqlDate} from '../../../../../shared/utils/date/date';
-import {sql} from '@pma/functions/src/services';
-import {chunkArray} from '@pma/functions/src/utils/chunk-array/chunk-array';
-import {retry} from '@pma/functions/src/utils/retry/retry';
-import {SystemLogEntry, SystemLogsService} from '@pma/functions/src/services/system-logs/system-logs.service';
+import {UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
+import {mysqlDate} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
-import {v4 as uuid} from 'uuid';
-import {Change, EventContext} from 'firebase-functions';
-import firebase from 'firebase/compat';
+import {Change, EventContext, RuntimeOptions, runWith} from 'firebase-functions';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import DataSnapshot = firebase.database.DataSnapshot;
-import DocumentSnapshot = firebase.firestore.DocumentSnapshot;
-
+import {SystemLogEntry, SystemLogsService} from '../services/system-logs/system-logs.service';
+import {retryPromise} from '@pma/shared/utils/retry/retry';
+import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
+import {sql} from '../services';
+import {DataSnapshot, FirebaseDatabase, Reference} from '@firebase/database-types';
+import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
+import {Bucket, Storage} from '@google-cloud/storage';
+import {wait} from '@pma/shared/utils/wait/wait';
+import {v4 as uuid} from 'uuid';
 
 export interface Job {
   collection?: string;
@@ -31,10 +30,10 @@ export interface Task extends Job {
   time: number;
 
   state?: 'running' | 'failed' | 'done';
+  tries?: number;
 
   async?: any;
   page?: any;
-
 
   failed?: number;
   errors?: string[];
@@ -43,19 +42,33 @@ export interface Task extends Job {
 
 type TaskLike = Job | Task;
 
-export abstract class Scheduler {
-  schedule = '0 * * * *'; // Run every hour
-
-  readonly ref: admin.database.Reference = this.dbRef();
-  readonly queueRef: admin.database.Reference = this.ref.child('queue');
-  readonly trackerRef: admin.database.Reference = this.ref.child('tracker');
-  readonly manageRef: admin.database.Reference = this.ref.child('management');
-
-  protected constructor(public path: string) {
+export class QueueEmptyError extends Error {
+  constructor() {
+    super('Queue is empty');
   }
+}
 
-  dbRef(): firebase.database.Reference {
-    return admin.database().ref().child('scheduler').child(this.path);
+export abstract class Scheduler {
+  static FAILED_TOLERANCE = 3;
+
+  schedule: string | null = '0 * * * *'; // Run every hour
+
+  readonly ref: Reference = this.rtdb.ref().child('scheduler').child(this.path);
+  readonly queueRef: Reference = this.ref.child('queue');
+  readonly trackerRef: Reference = this.ref.child('tracker');
+  readonly manageRef: Reference = this.ref.child('management');
+
+  readonly bucket!: Bucket;
+
+  protected constructor(
+    public path: string,
+    protected rtdb: FirebaseDatabase,
+    protected firestore: FirebaseFirestore,
+    protected storage: Storage
+  ) {
+    if ('bucket' in this.storage) {
+      this.bucket = this.storage.bucket('tasks-data-production') as unknown as Bucket;
+    }
   }
 
   // Can we currently run a given task?
@@ -72,7 +85,7 @@ export abstract class Scheduler {
     return;
   }
 
-  abstract run(task: Task, snapshot?: DocumentSnapshot): Promise<Task[]>;
+  abstract run(task: Task, snapshot?: DocumentSnapshot<any>): Promise<Task[]>;
 
   // What should happen after a task is executed, to free other tasks from getting in
   async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
@@ -92,14 +105,16 @@ export abstract class Scheduler {
     if (!task.collection || !task.refId) {
       return undefined;
     }
-    const snapshot = await admin.firestore().collection(task.collection).doc(task.refId).get() as unknown as DocumentSnapshot;
+    const snapshot = await this.firestore.collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError('Reference for task doesn\'t exist');
+      throw new UnrecoverableError("Reference for task doesn't exist");
     }
     return snapshot;
   }
 
-  async wrapRun(task: Task, taskRef: admin.database.Reference) {
+  async wrapRun(task: Task, taskRef: Reference) {
+    console.log('Running', task);
+
     const snapshot = await this.getTaskEntity(task);
 
     const dates = task.dates ?? {start: null, end: null};
@@ -113,7 +128,7 @@ export abstract class Scheduler {
       start: dates.start,
       end: dates.end,
       page: JSON.stringify(task.page),
-      async: JSON.stringify(task.async)
+      async: JSON.stringify(task.async),
     });
 
     const updatePayload: Dictionary = {};
@@ -123,6 +138,7 @@ export abstract class Scheduler {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks);
+      // TODO update tracker 1 down
       await taskRef.update({state: 'done'});
     } catch (e) {
       console.error(e);
@@ -135,15 +151,18 @@ export abstract class Scheduler {
     await log.update(updatePayload);
   }
 
-  async wrapFailed(task: Task, taskRef: admin.database.Reference) {
+  async wrapFailed(task: Task, taskRef: Reference) {
+    console.log('Failed', task);
+
     const counter = (task.failed || 0) + 1;
-    if (counter >= 3) {
+    if (counter >= Scheduler.FAILED_TOLERANCE) {
       await this.updateTaskJob(task, {
         finishDate: mysqlDate(new Date()),
-        error: task.lastError || 'Unknown'
+        error: task.lastError || 'Unknown',
       });
 
-      return taskRef.update({state: 'done'}); // Runs post-run, then deletes the failed task
+      // Runs post-run, then deletes the failed task
+      return taskRef.update({state: 'done', failed: counter});
     }
 
     const errors = task.errors || [];
@@ -152,30 +171,35 @@ export abstract class Scheduler {
     return taskRef.update({
       state: null,
       lastError: null,
+      time: null,
       errors,
-      failed: counter
+      failed: counter,
     });
   }
 
   updateTaskJob(task: Task, update: Dictionary) {
+    if (!task.jobId) {
+      return;
+    }
     const jobLogEntry = new SystemLogEntry(sql, 'jobs');
     jobLogEntry.insertId = task.jobId;
     return jobLogEntry.update(update);
   }
 
-  async wrapPostRun(task: Task) {
+  async wrapPostRun(task: Task, taskRef: Reference) {
+    console.log('Done', task);
+
     let tracker;
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      const update = () => trackerRef.transaction(value => {
-        tracker = (!value || value === 0) ? null : value;
-        return tracker;
-      });
-      await retry(update);
+      const update = () =>
+        trackerRef.transaction(value => {
+          value--;
+          tracker = !value || value <= 0 ? null : value;
+          return tracker;
+        });
+      await retryPromise(update);
     }
-
-    // TODO update job log, job time if this is done?
-
 
     const tasks = await this.postRun(task, tracker);
 
@@ -183,9 +207,8 @@ export abstract class Scheduler {
     if (!tracker && tasks.length === 0) {
       await this.updateTaskJob(task, {finishDate: mysqlDate(new Date())});
     }
-
+    await taskRef.remove();
     return this.createTasks(tasks);
-
   }
 
   async stateUpdate(change: Change<DataSnapshot>, context: EventContext) {
@@ -197,7 +220,7 @@ export abstract class Scheduler {
     const taskRef = this.queueRef.child(context.params.taskId);
     const taskSnapshot = await taskRef.get();
     if (!taskSnapshot.exists) {
-      throw new UnrecoverableError('Task doesn\'t exist');
+      throw new UnrecoverableError("Task doesn't exist");
     }
     const task = taskSnapshot.val();
 
@@ -207,7 +230,7 @@ export abstract class Scheduler {
       case 'failed':
         return this.wrapFailed(task, taskRef);
       case 'done':
-        return this.wrapPostRun(task);
+        return this.wrapPostRun(task, taskRef);
       default:
         throw new Error('unknown state');
     }
@@ -217,7 +240,6 @@ export abstract class Scheduler {
 
   async addPeriodicJobs() {
     const tasks = await this.periodicJobs();
-
     return this.createTasks(tasks.filter(this.isValidTask.bind(this), true));
   }
 
@@ -242,11 +264,13 @@ export abstract class Scheduler {
 
       const chunks = chunkArray(Object.keys(trackers), 5000);
       console.log(chunks.length, 'chunks');
-      await Promise.all(chunks.map(chunk => {
-        const chunkTrackers: Dictionary<number> = {};
-        chunk.forEach(t => chunkTrackers[t] = trackers[t]);
-        return this.trackerRef.update(chunkTrackers);
-      }));
+      await Promise.all(
+        chunks.map(chunk => {
+          const chunkTrackers: Dictionary<number> = {};
+          chunk.forEach(t => (chunkTrackers[t] = trackers[t]));
+          return this.trackerRef.update(chunkTrackers);
+        })
+      );
     } else {
       const toUpdate: Dictionary<number> = {};
       tasks.forEach(task => {
@@ -255,24 +279,26 @@ export abstract class Scheduler {
         }
       });
 
-      await Promise.all(Object.entries(toUpdate).map(async ([k, v]) => {
-        const trackerRef = this.trackerRef.child(k);
-        const update = () => trackerRef.transaction(value => (value || 0) + v);
-        return retry(update);
-      }));
+      await Promise.all(
+        Object.entries(toUpdate).map(async ([k, v]) => {
+          const trackerRef = this.trackerRef.child(k);
+          const update = () => trackerRef.transaction(value => (value || 0) + v);
+          return retryPromise(update);
+        })
+      );
     }
   }
 
-  async chunkUpdate(ref: admin.database.Reference, tasks: TaskLike[]) {
+  async chunkUpdate(ref: Reference, tasks: TaskLike[]) {
     for (const chunk of chunkArray(tasks, 100)) {
-      const tasksChunk: { [key: string]: any } = {};
-      chunk.forEach(task => tasksChunk[uuid()] = Object.assign({time: Date.now()}, task));
+      const tasksChunk: {[key: string]: any} = {};
+      chunk.forEach(task => (tasksChunk[uuid()] = Object.assign({time: Date.now()}, task)));
       await ref.update(tasksChunk);
     }
   }
 
   async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
-    console.log('Creating', tasks.length, 'tasks');
+    // console.log('Creating', tasks.length, 'tasks');
 
     if (tasks.length === 0) {
       return 0;
@@ -333,17 +359,16 @@ export abstract class Scheduler {
         type: this.path,
         subType: t.type,
         query: 'query' in t ? JSON.stringify(t.query) : null,
-        tracker: t.tracker
+        tracker: t.tracker,
       }));
       const log = await SystemLogsService.log('jobs', jobs);
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {
-        (task as any).jobId = insertId++;
+        (task as any).jobId = insertId ? insertId++ : 0;
       }
-      // First add jobId to noTrackers tasks
       for (const tasks of trackerTasks) {
-        const jobId = insertId++;
+        const jobId = insertId ? insertId++ : 0;
         for (const task of tasks) {
           (task as any).jobId = jobId;
         }
@@ -353,8 +378,7 @@ export abstract class Scheduler {
 
   async queueChanged(snapshot: DataSnapshot) {
     if (!snapshot.exists()) {
-      // TODO make sure this kills the function
-      throw new Error('Queue is empty');
+      throw new QueueEmptyError();
     }
     const tasks = Object.entries<Task>(snapshot.val());
 
@@ -369,6 +393,7 @@ export abstract class Scheduler {
     // Handle running tasks and timeouts
     for (const [k, task] of runningTasks) {
       if (Date.now() - task.time > 10 * 60 * 1000) {
+        console.log('Task', k, 'Timed out');
         update[`${k}/state`] = 'failed';
         update[`${k}/lastError`] = 'Timeout';
 
@@ -387,7 +412,6 @@ export abstract class Scheduler {
         continue;
       }
 
-
       const canRun = this.canRun(task, management);
       if (canRun) {
         runningTasksCount++;
@@ -405,31 +429,67 @@ export abstract class Scheduler {
     }
   }
 
+  // THIS METHOD IS FOR DEBUGGING ONLY
+  async runSync(task: Task, waitTime = 0): Promise<void> {
+    let snapshot: DocumentSnapshot | undefined = undefined;
+    if (task.collection && task.refId) {
+      snapshot = await this.firestore.collection(task.collection).doc(task.refId).get();
+    }
+
+    try {
+      const newTasks = await this.run(task, snapshot);
+      await wait(waitTime);
+      await Promise.all(newTasks.map(t => this.runSync(t, waitTime)));
+    } catch (e) {
+      if (e.temporary) {
+        await wait(waitTime);
+        await this.runSync(task, waitTime);
+      } else {
+        throw e;
+      }
+    }
+  }
+
   async manageQueue() {
     let lock = false; // Lock to prevent simultaneous updates when queue changes
-    this.queueRef.on('value', async (snapshot) => {
-      if (lock) {
-        return;
+    try {
+      await this.queueRef.on('value', async snapshot => {
+        if (lock) {
+          return;
+        }
+        lock = true;
+        await this.queueChanged(snapshot as any);
+        lock = false;
+      });
+    } catch (e) {
+      if (!(e instanceof QueueEmptyError)) {
+        throw e;
       }
-      lock = true;
-      await this.queueChanged(snapshot as any);
-      lock = false;
-    });
+    }
   }
 
   exports() {
-    const opts: functions.RuntimeOptions = {
+    const opts: RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '4GB',
-      maxInstances: 150
+      maxInstances: 150,
     };
 
-    return {
-      periodicJobs: functions.runWith(opts).pubsub.schedule(this.schedule).onRun(() => this.addPeriodicJobs()),
-      manageQueue: functions.pubsub.schedule('* * * * *').onRun(() => this.manageQueue()),
-      stateUpdate: functions.runWith(opts).database.ref(this.queueRef.ref + '/{taskId}/state').onUpdate(this.stateUpdate.bind(this)),
+    const queuePath = this.queueRef.ref.toString().split('.com')[1];
+
+    const exportedFunctions: Dictionary = {
+      manageQueue: runWith({maxInstances: 1}).pubsub.schedule('* * * * *').onRun(this.manageQueue.bind(this)),
+      stateUpdate: runWith(opts)
+        .database.ref(queuePath + '/{taskId}/state')
+        .onWrite(this.stateUpdate.bind(this)),
     };
+
+    if (this.schedule !== null) {
+      exportedFunctions.periodicJobs = runWith(opts)
+        .pubsub.schedule(this.schedule)
+        .onRun(this.addPeriodicJobs.bind(this));
+    }
+
+    return exportedFunctions;
   }
 }
-
-

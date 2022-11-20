@@ -24,7 +24,7 @@ interface APIEndpoint {
 @Component({
   selector: 'app-api',
   templateUrl: './api.component.html',
-  styleUrls: ['./api.component.scss']
+  styleUrls: ['./api.component.scss'],
 })
 export class ApiComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) userState$: Observable<UserModel>;
@@ -41,39 +41,45 @@ export class ApiComponent extends BaseComponent implements OnInit {
   dataSource: MatTableDataSource<OrganizationTokenModel>;
   displayedColumns: string[] = ['apiToken', 'createdAt', 'actions'];
 
-  constructor(private store: Store,
-              private transloco: TranslocoService,
-              private snackBar: MatSnackBar,
-              private dialog: MatDialog) {
+  constructor(
+    private store: Store,
+    private transloco: TranslocoService,
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog
+  ) {
     super();
   }
 
   ngOnInit() {
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+          this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
 
-        if (this.isPlanEnterprise) {
-          this.store.dispatch(StreamApiTokens);
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          if (this.isPlanEnterprise) {
+            this.store.dispatch(StreamApiTokens);
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    this.organizationTokens$.pipe(
-      distinctUntilChanged(),
-      filter(Boolean),
-      tap((tokens: OrganizationTokenModel[]) => {
-        // console.log('Tokens:', tokens);
-        this.dataSource = new MatTableDataSource(tokens);
-        this.dataSource.sort = this.sort;
-        this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organizationTokens$
+      .pipe(
+        distinctUntilChanged(),
+        filter(Boolean),
+        tap((tokens: OrganizationTokenModel[]) => {
+          // console.log('Tokens:', tokens);
+          this.dataSource = new MatTableDataSource(tokens);
+          this.dataSource.sort = this.sort;
+          this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   private getSortingDataAccessor() {
@@ -100,25 +106,27 @@ export class ApiComponent extends BaseComponent implements OnInit {
     const title = this.transloco.translate(this.translationPathRoot + 'tokenDeleteConfirm');
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
 
-    dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new DeleteApiToken(token.id))),
-      tap(() => {
-        dialogRef.close();
-        const messageNotify = this.transloco.translate(this.translationPathRoot + 'tokenDeleteDone');
-        this.snackBar.open(messageNotify, null, { duration: 3000 });
-      }),
-      catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-    ).subscribe();
+    dialogRef.componentInstance.action
+      .pipe(
+        filter(Boolean),
+        tap(() => (dialogRef.componentInstance.isLoading = true)),
+        switchMap(() => this.store.dispatch(new DeleteApiToken(token.id))),
+        tap(() => {
+          dialogRef.close();
+          const messageNotify = this.transloco.translate(this.translationPathRoot + 'tokenDeleteDone');
+          this.snackBar.open(messageNotify, null, {duration: 3000});
+        }),
+        catchError(this.handleError.bind(this)),
+        tap(() => dialogRef.close()),
+        takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+      )
+      .subscribe();
   }
 
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'danger-background',
-      duration: 5000
+      duration: 5000,
     });
 
     return of(e);

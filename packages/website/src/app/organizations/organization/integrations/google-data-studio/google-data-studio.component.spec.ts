@@ -8,9 +8,8 @@ describe('GoogleDataStudioComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [GoogleDataStudioComponent]
-    })
-      .compileComponents();
+      declarations: [GoogleDataStudioComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -3,7 +3,7 @@ import {Component, Input, OnInit} from '@angular/core';
 @Component({
   selector: 'app-picture',
   templateUrl: './picture.component.html',
-  styleUrls: ['./picture.component.scss']
+  styleUrls: ['./picture.component.scss'],
 })
 export class PictureComponent {
   @Input() srcset: string;
@@ -17,8 +17,7 @@ export class PictureComponent {
 
   loading = true;
 
-  constructor() {
-  }
+  constructor() {}
 
   presentImage() {
     this.loading = false;

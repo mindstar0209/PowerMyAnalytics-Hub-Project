@@ -7,10 +7,9 @@ import {ReportsServiceMicrosoftExcel} from './reports.service.excel';
 // Implement Reports service for Hub
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
-
   constructor(public pmaService: PMAService) {
     super(pmaService);
     this.initialize();
@@ -82,7 +81,7 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
       }
 
       if (obj['Show Grid Lines'] === undefined) {
-          obj['Show Grid Lines'] = true;
+        obj['Show Grid Lines'] = true;
       }
 
       if (obj['Show Readable Dates'] === undefined) {
@@ -166,14 +165,29 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
   // Report create/edit
 
   async updateReport(
-    id: string, name: string,
-    sheet: string, cell: string,
-    connector: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions, friendly: string, templateId: string) {
-
+    id: string,
+    name: string,
+    sheet: string,
+    cell: string,
+    connector: string,
+    organizationId: string,
+    accountId: string,
+    config: any,
+    fields: string[],
+    fieldNames: string[],
+    filters: ReportFilter,
+    dateRange: DateRange,
+    options: ReportOptions,
+    friendly: string,
+    templateId: string
+  ) {
     const stringDateRange = {
-      start: dateRange.start instanceof Date ? this.pmaService.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
-      end: dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10)
+      start:
+        dateRange.start instanceof Date
+          ? this.pmaService.getStringFromDate(dateRange.start)
+          : dateRange.start.substr(0, 10),
+      end:
+        dateRange.end instanceof Date ? this.pmaService.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
     };
 
     const reportUpdated = {
@@ -204,7 +218,7 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
       Friendly: friendly,
       'Execution ID': ' ',
       Error: ' ',
-      'Template ID': templateId
+      'Template ID': templateId,
     } as Report;
 
     const reports: Report[] = await this.getReportsList();
@@ -234,8 +248,7 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
     }
   }
 
-  async moveReport(id: string, sheetName: string, cellName: string) {
-  }
+  async moveReport(id: string, sheetName: string, cellName: string) {}
 
   async addReportIsOverlap(id: string, reportAddress: string, columnsCount: number, rowsCount: number) {
     return null;
@@ -281,7 +294,12 @@ export class ReportsServiceHub extends ReportsServiceMicrosoftExcel {
     return;
   }
 
-  async copySheet(spreadsheetIdSource: string, spreadsheetIdDestination: string, sheetsInclude: string[], sheetsExclude: string[]): Promise<void> {
+  async copySheet(
+    spreadsheetIdSource: string,
+    spreadsheetIdDestination: string,
+    sheetsInclude: string[],
+    sheetsExclude: string[]
+  ): Promise<void> {
     // Templates are not implemented for 'hub'
     return;
   }

@@ -2,7 +2,6 @@ import {Request, Response} from 'express';
 import {zohoDeskConfig} from '../../config/zoho';
 
 export class FeedbackController {
-
   private static accessToken = '';
   private static accessTokenExpiry = 0;
 
@@ -17,24 +16,28 @@ export class FeedbackController {
     const agentID = '376603000011426206'; // matthew.kretman@powermyanalytics.com
 
     const ticketData = {
-      'classification': 'Problem',
-      'status': 'Open',
-      'channel': 'Web', // req.body.channel
-      'category': 'Technical', // req.body.category
-      'subCategory': '-None-',
-      'departmentId': departmentID,
-      'assigneeId': agentID,
-      'email': req.userSnapshot.get('email'),
-      'contact': {'lastName': req.userSnapshot.get('displayName')},
-      'subject': req.body.subject,
-      'description': req.body.description +
-        '<br/><br/>' + req.body.linkSpreadsheet +
-        '<br/><br/>' + req.body.config +
-        '<br/><br/>' + req.body.bugId,
-      'cf': {
+      classification: 'Problem',
+      status: 'Open',
+      channel: 'Web', // req.body.channel
+      category: 'Technical', // req.body.category
+      subCategory: '-None-',
+      departmentId: departmentID,
+      assigneeId: agentID,
+      email: req.userSnapshot.get('email'),
+      contact: {lastName: req.userSnapshot.get('displayName')},
+      subject: req.body.subject,
+      description:
+        req.body.description +
+        '<br/><br/>' +
+        req.body.linkSpreadsheet +
+        '<br/><br/>' +
+        req.body.config +
+        '<br/><br/>' +
+        req.body.bugId,
+      cf: {
         'Custom ID': req.body.bugId,
-        'cf_data_destination' : req.body.platform, // 'Google Sheets' or 'Microsoft Excel'
-      }
+        cf_data_destination: req.body.platform, // 'Google Sheets' or 'Microsoft Excel'
+      },
     };
 
     console.log('Zoho request body', req.body);
@@ -46,11 +49,11 @@ export class FeedbackController {
     const responseTicket = await fetch(zohoDeskConfig.apiEndpointTicket, {
       method: 'POST',
       headers: {
-        'orgId': zohoDeskConfig.organizationId,
-        'Authorization': 'Zoho-oauthtoken ' + accessToken,
-        'Content-Type': 'application/json'
+        orgId: zohoDeskConfig.organizationId,
+        Authorization: 'Zoho-oauthtoken ' + accessToken,
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(ticketData)
+      body: JSON.stringify(ticketData),
     });
     const jsonTicket = await responseTicket.json();
     console.log('Zoho ticket created', jsonTicket);
@@ -64,16 +67,20 @@ export class FeedbackController {
     // Use refresh token to get new access token if expired
 
     if (Date.now() > this.accessTokenExpiry) {
-      const urlToken = zohoDeskConfig.apiEndpointToken +
-        '?refresh_token=' + zohoDeskConfig.refreshToken +
+      const urlToken =
+        zohoDeskConfig.apiEndpointToken +
+        '?refresh_token=' +
+        zohoDeskConfig.refreshToken +
         '&grant_type=refresh_token' +
-        '&client_id=' + zohoDeskConfig.clientID +
-        '&client_secret=' + zohoDeskConfig.clientSecret +
+        '&client_id=' +
+        zohoDeskConfig.clientID +
+        '&client_secret=' +
+        zohoDeskConfig.clientSecret +
         '&redirect_uri=';
 
       const responseToken = await fetch(urlToken, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'}
+        headers: {'Content-Type': 'application/json'},
       });
       const jsonToken = await responseToken.json();
       console.log('Zoho access token request:', urlToken);

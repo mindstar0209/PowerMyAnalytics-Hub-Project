@@ -8,7 +8,13 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {quoraConversionTypes, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
+import {
+  quoraConversionTypes,
+  quoraCurrencyFields,
+  quoraFields,
+  quoraMetrics,
+  quoraRequiredFields,
+} from './quora.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import * as url from 'url';
 import {accountsService} from '../../services';
@@ -44,7 +50,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   dataStudioConfig = {
     appsScriptId: '1v3fVU7w_MV661U3kzf_OEqA04njCtKvLTJm5fqdVZDXMqn2TWtUbDvFw',
     deploymentId: 'AKfycbyIMmFN8Wq6L8cYOsxBmiTQN8iOcqHfIHmPQRvXXWm69e3WCcf_p1DEjc-oAtv7udFr',
-    templateId: '0a4ce4e2-380e-41c4-9e6c-1a48965cec4a'
+    templateId: '0a4ce4e2-380e-41c4-9e6c-1a48965cec4a',
   };
 
   reportTypes: QuoraType[] = ['daily', 'non_daily'];
@@ -68,7 +74,10 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
         throw new BadRequestError('Can not access one or more of these quora accounts. Please reconnect. | ');
       }
 
-      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+      this.accountSchemaCurrency(
+        schema,
+        accounts.map(a => a.currency)
+      );
     }
 
     return schema;
@@ -77,7 +86,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   async getCampaigns(account_id: string, token: Token): Promise<QuoraAccountsCampaign[]> {
     const res = await this.provider.requestSync(`accounts/${account_id}`, token, 'campaigns', {
       level: 'CAMPAIGN',
-      fields: 'campaignId,campaignName'
+      fields: 'campaignId,campaignName',
     });
 
     return res.map((c: any) => ({id: c.campaignId, name: c.campaignName}));
@@ -87,22 +96,24 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     const accountsReq = await this.provider.request('accounts/', token, 'accounts');
     const accounts = accountsReq.data.data;
 
-    const accountsDetails = await Promise.all(accounts.map(async (account: any) => {
-      const currencyReq = await this.provider.request(`accounts/${account.accountId}`, token, 'accountCurrency', {
-        level: 'ACCOUNT',
-        fields: 'accountCurrency'
-      });
-      const currency = currencyReq.data.data[0].accountCurrency;
+    const accountsDetails = await Promise.all(
+      accounts.map(async (account: any) => {
+        const currencyReq = await this.provider.request(`accounts/${account.accountId}`, token, 'accountCurrency', {
+          level: 'ACCOUNT',
+          fields: 'accountCurrency',
+        });
+        const currency = currencyReq.data.data[0].accountCurrency;
 
-      const campaigns = await this.getCampaigns(account.accountId, token);
+        const campaigns = await this.getCampaigns(account.accountId, token);
 
-      return {
-        id: String(account.accountId),
-        name: account.accountName,
-        campaigns,
-        currency: currency,
-      };
-    }));
+        return {
+          id: String(account.accountId),
+          name: account.accountName,
+          campaigns,
+          currency: currency,
+        };
+      })
+    );
 
     return accountsDetails as QuoraSubAccount[];
   }
@@ -119,10 +130,10 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
   buildAttributionWindows() {
     const click = {
-      'CLICK_28_DAY': '28 Days Click (live only)',
+      CLICK_28_DAY: '28 Days Click (live only)',
     };
     const view = {
-      'VIEW_1_DAY': '1 Days View (live only)',
+      VIEW_1_DAY: '1 Days View (live only)',
     };
 
     const windows: Dictionary<string> = {'': 'Default - 28 Days Click + 1 Days View (db support)', ...click, ...view};
@@ -142,17 +153,18 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
         name: this.configMainKey,
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: accounts.map(a => ({label: this.accountName(a), value: a.id}))
-      }, {
+        options: accounts.map(a => ({label: this.accountName(a), value: a.id})),
+      },
+      {
         type: 'SELECT_SINGLE',
         name: 'attribution_windows',
         displayName: 'Action Attribution Windows',
         helpText: 'Select the attribution to report on',
         integrations: {
-          ga: false
+          ga: false,
         },
-        options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
-      }
+        options: Object.entries(windows).map(([value, label]) => ({label: label, value})),
+      },
     ];
   }
 
@@ -167,7 +179,8 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
   reportLevel(fields: string[]): string {
     for (const level of ['AD', 'AD_SET', 'CAMPAIGN']) {
-      if (quoraFields[level].filter(f => fields.includes(f)).length > 0) { // intersection check
+      if (quoraFields[level].filter(f => fields.includes(f)).length > 0) {
+        // intersection check
         return level;
       }
     }
@@ -180,29 +193,36 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
     const otherParams: any = {
       startDate: start,
-      endDate: end
+      endDate: end,
     };
 
     config.attribution_windows = config.attribution_windows || '';
-    const attributionWindows = config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows;
+    const attributionWindows =
+      config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows;
 
     let fields;
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'daily':
-        if ((!config.fields) || (config.fields && config.fields.includes('date'))) {
+        if (!config.fields || (config.fields && config.fields.includes('date'))) {
           otherParams.granularity = 'DAY'; // if undefined it 'TOTAL'
         }
 
         fields = subsetFields(quoraMetrics, config.fields, quoraRequiredFields);
 
-        req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
-          level: 'ACCOUNT',
-          fields: fields.join(','),
-          attributionWindows,
-          conversionTypes: quoraConversionTypes.join(','),
-          ...otherParams
-        }, Boolean(config.page));
+        req = await this.provider.request(
+          config.page || `accounts/${config.account_id}`,
+          account.token,
+          'campaigns',
+          {
+            level: 'ACCOUNT',
+            fields: fields.join(','),
+            attributionWindows,
+            conversionTypes: quoraConversionTypes.join(','),
+            ...otherParams,
+          },
+          Boolean(config.page)
+        );
         res = req.data.data;
 
         report = res.map((datum: any) => {
@@ -217,15 +237,25 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
         return new DataResponse(report, req.extras);
       case 'non_daily':
-        fields = subsetFields(quoraMetrics.concat(Object.values(quoraFields).reduce((a, b) => a.concat(b), [])), config.fields, quoraRequiredFields);
+        fields = subsetFields(
+          quoraMetrics.concat(Object.values(quoraFields).reduce((a, b) => a.concat(b), [])),
+          config.fields,
+          quoraRequiredFields
+        );
 
-        req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
-          level: this.reportLevel(fields),
-          fields: fields.join(','),
-          attributionWindows,
-          conversionTypes: quoraConversionTypes.join(','),
-          ...otherParams
-        }, Boolean(config.page));
+        req = await this.provider.request(
+          config.page || `accounts/${config.account_id}`,
+          account.token,
+          'campaigns',
+          {
+            level: this.reportLevel(fields),
+            fields: fields.join(','),
+            attributionWindows,
+            conversionTypes: quoraConversionTypes.join(','),
+            ...otherParams,
+          },
+          Boolean(config.page)
+        );
         res = req.data.data;
 
         report = res.map((datum: any) => {
@@ -247,7 +277,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
           return {
             ...datum,
-            utm
+            utm,
           };
         });
 
@@ -263,7 +293,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     const configs = adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));
 
     const tasks: Dictionary<Omit<QuoraReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => (tasks[t] = configs));
 
     return tasks;
   }

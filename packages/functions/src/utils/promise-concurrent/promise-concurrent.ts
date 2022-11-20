@@ -18,18 +18,19 @@ export async function concurrentPromises(maxConcurrent: number, promiseMakers: P
         }
       } else {
         const promise = (promiseMakers.pop() as PromiseMaker)();
-        promise.then(r => {
-          results.push(r);
-          runPromise();
-        }).catch(e => {
-          didReject = true;
-          reject(e);
-        });
+        promise
+          .then(r => {
+            results.push(r);
+            runPromise();
+          })
+          .catch(e => {
+            didReject = true;
+            reject(e);
+          });
       }
     };
     for (let i = 0; i < maxConcurrent; i++) {
       runPromise();
     }
   });
-
 }

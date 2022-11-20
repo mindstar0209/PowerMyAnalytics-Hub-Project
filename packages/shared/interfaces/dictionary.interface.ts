@@ -3,5 +3,5 @@ export interface Dictionary<T = any> {
 }
 
 export type TypedDictionary<T extends symbol | string, S = any> = {
-  [key in T]?: S
+  [key in T]?: S;
 };

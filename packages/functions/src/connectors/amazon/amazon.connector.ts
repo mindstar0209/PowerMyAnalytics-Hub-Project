@@ -11,13 +11,19 @@ import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {BadRequestError, ServerError, TryAgainSoonError} from '../../utils/errors/errors';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import fetch from 'node-fetch';
-import {amazonAdsAsinsReportMetrics, amazonAdsMetrics, amazonAdsRegions, amazonAdsReportAdditionalMetrics, amazonAdsSBVideoMetrics} from './amazon.config';
+import {
+  amazonAdsAsinsReportMetrics,
+  amazonAdsMetrics,
+  amazonAdsRegions,
+  amazonAdsReportAdditionalMetrics,
+  amazonAdsSBVideoMetrics,
+} from './amazon.config';
 import {Request} from 'express';
 import {accountsService} from '../../services';
 
 // performance reports name should be "performance_<recordType>"
 export type AmazonAdsType =
-  'performance_campaigns'
+  | 'performance_campaigns'
   | 'performance_adGroups'
   | 'performance_keywords'
   | 'performance_placement'
@@ -56,7 +62,7 @@ export interface AmazonAdsSubAccount {
 const campaignsDimensionsJoin = {
   canUseQuery: true,
   isUnique: true,
-  keys: ['campaignId']
+  keys: ['campaignId'],
 };
 
 const adgroupsDimensionsJoin = {
@@ -64,11 +70,15 @@ const adgroupsDimensionsJoin = {
   isUnique: true,
   keys: ['adGroupId'],
   extra: {
-    campaigns: campaignsDimensionsJoin
-  }
+    campaigns: campaignsDimensionsJoin,
+  },
 };
 
-export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAdsOAuthProvider, AmazonAdsReportDataConfig> {
+export class AmazonAdsConnector extends DataConnector<
+  AmazonAdsAccount,
+  AmazonAdsOAuthProvider,
+  AmazonAdsReportDataConfig
+> {
   wwwConnectorId = 'amazon-ads';
 
   configMainKey = 'profile_id';
@@ -85,60 +95,73 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     performance_targets: 1,
   };
 
-  tablesPriority: AmazonAdsType[] = ['performance_campaigns', 'performance_adGroups', 'performance_productAds', 'performance_ads', 'performance_keywords'];
+  tablesPriority: AmazonAdsType[] = [
+    'performance_campaigns',
+    'performance_adGroups',
+    'performance_productAds',
+    'performance_ads',
+    'performance_keywords',
+  ];
 
   tablesJoin = {
     performance_campaigns: {
-      campaigns: campaignsDimensionsJoin
+      campaigns: campaignsDimensionsJoin,
     },
     performance_adGroups: {
       adGroups: adgroupsDimensionsJoin,
-      campaigns: campaignsDimensionsJoin
+      campaigns: campaignsDimensionsJoin,
     },
     performance_productAds: {
       adGroups: adgroupsDimensionsJoin,
-      campaigns: campaignsDimensionsJoin
+      campaigns: campaignsDimensionsJoin,
     },
     performance_ads: {
       adGroups: adgroupsDimensionsJoin,
-      campaigns: campaignsDimensionsJoin
+      campaigns: campaignsDimensionsJoin,
     },
     performance_keywords: {
       adGroups: adgroupsDimensionsJoin,
-      campaigns: campaignsDimensionsJoin
+      campaigns: campaignsDimensionsJoin,
     },
     performance_placement: {
-      campaigns: campaignsDimensionsJoin
+      campaigns: campaignsDimensionsJoin,
     },
     performance_targets: {
       adGroups: adgroupsDimensionsJoin,
-      campaigns: campaignsDimensionsJoin
+      campaigns: campaignsDimensionsJoin,
     },
     performance_asins: {
       adGroups: adgroupsDimensionsJoin,
-      campaigns: campaignsDimensionsJoin
+      campaigns: campaignsDimensionsJoin,
     },
     adGroups: {
-      campaigns: campaignsDimensionsJoin
-    }
+      campaigns: campaignsDimensionsJoin,
+    },
   };
 
-  googleAnalyticsConfig = { // only campaign level include all the campaign types https://advertising.amazon.com/API/docs/en-us/concepts/reporting/report-types#availability-by-ad-type
+  googleAnalyticsConfig = {
+    // only campaign level include all the campaign types https://advertising.amazon.com/API/docs/en-us/concepts/reporting/report-types#availability-by-ad-type
     date: [this.dateColumn],
     campaign: ['campaignName'],
     adCost: ['cost'],
     adClicks: ['clicks'],
-    impressions: ['impressions']
+    impressions: ['impressions'],
   };
 
   dataStudioConfig = {
     sourceNames: ['AMAZON_ADS'],
     appsScriptId: '1oB9eaXnPwmOu8ekAyyZpxv5Tqwc5F7KqhQbVVDzp-B6Svtal5HeU2AWn',
     deploymentId: 'AKfycbx2nYZLvTT2Qg1Kg6h-HMPRbk2ss5n8-rouvMDFxNN7_GLnVbhN8gI',
-    templateId: 'ce06c8cd-d0db-4ebe-bb21-5943885aab3b' // owner: dev1@powermyanalytics.com
+    templateId: 'ce06c8cd-d0db-4ebe-bb21-5943885aab3b', // owner: dev1@powermyanalytics.com
   };
 
-  reportTypes: AmazonAdsType[] = AmazonAdsDimensionsCommonTypes.concat(AmazonAdsPerformanceCommonTypes, AmazonAdsSpAndSbTypes, AmazonAdsSpAndSdTypes, AmazonAdsSpTypes, AmazonAdsSbTypes);
+  reportTypes: AmazonAdsType[] = AmazonAdsDimensionsCommonTypes.concat(
+    AmazonAdsPerformanceCommonTypes,
+    AmazonAdsSpAndSbTypes,
+    AmazonAdsSpAndSdTypes,
+    AmazonAdsSpTypes,
+    AmazonAdsSbTypes
+  );
 
   constructor() {
     super('amazon', new AmazonAdsOAuthProvider());
@@ -159,7 +182,10 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
         throw new BadRequestError('Can not access one or more of these amazon ads profiles. Please reconnect. | ');
       }
 
-      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+      this.accountSchemaCurrency(
+        schema,
+        accounts.map(a => a.currency)
+      );
     }
 
     return schema;
@@ -169,10 +195,14 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
   async getManagedProfiles(token: Token): Promise<Dictionary<AmazonAdsSubAccount>> {
     const managedProfiles: Dictionary<AmazonAdsSubAccount> = {};
 
-    const adAccountsReq = await this.provider.request(`${amazonAdsRegions[token.region].apiUrl}managerAccounts`, 'GET', {
-      'Amazon-Advertising-API-ClientId': token.clientId,
-      'Authorization': 'Bearer ' + token.access_token
-    });
+    const adAccountsReq = await this.provider.request(
+      `${amazonAdsRegions[token.region].apiUrl}managerAccounts`,
+      'GET',
+      {
+        'Amazon-Advertising-API-ClientId': token.clientId,
+        Authorization: 'Bearer ' + token.access_token,
+      }
+    );
 
     const managerAdAccounts = adAccountsReq.data.managerAccounts;
 
@@ -202,7 +232,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
     const adAccountsReq = await this.provider.request(`${amazonAdsRegions[token.region].apiUrl}v2/profiles`, 'GET', {
       'Amazon-Advertising-API-ClientId': token.clientId,
-      'Authorization': 'Bearer ' + token.access_token
+      Authorization: 'Bearer ' + token.access_token,
     });
 
     const adAccounts = adAccountsReq.data;
@@ -225,7 +255,6 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
 
     return profiles;
   }
-
 
   async profiles(token: Token): Promise<AmazonAdsSubAccount[]> {
     const managedProfiles = await this.getManagedProfiles(token);
@@ -257,20 +286,24 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
         helpText: 'Select the account you want to report on',
         options: adAccounts.map(a => ({
           label: this.adAccountName(a),
-          value: a.id
-        }))
-      }
+          value: a.id,
+        })),
+      },
     ];
   }
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
     let req;
     try {
-      req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}v2/reports/${reportInfo}`, 'GET', {
-        'Amazon-Advertising-API-ClientId': account.token.clientId,
-        'Amazon-Advertising-API-Scope': config.profile_id,
-        'Authorization': 'Bearer ' + account.token.access_token
-      });
+      req = await this.provider.request(
+        `${amazonAdsRegions[account.token.region].apiUrl}v2/reports/${reportInfo}`,
+        'GET',
+        {
+          'Amazon-Advertising-API-ClientId': account.token.clientId,
+          'Amazon-Advertising-API-Scope': config.profile_id,
+          Authorization: 'Bearer ' + account.token.access_token,
+        }
+      );
     } catch (e) {
       if (e instanceof TryAgainSoonError) {
         return false;
@@ -296,14 +329,20 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
     throw new ServerError(`Explore report status - ${reportStatus.report_status}`);
   }
 
-  async asyncReportData(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig, reportInfo: any, reportStatus: any) {
+  async asyncReportData(
+    account: AmazonAdsAccount,
+    dateRange: DateRange,
+    config: AmazonAdsReportDataConfig,
+    reportInfo: any,
+    reportStatus: any
+  ) {
     const res = await fetch(reportStatus.location, {
       headers: {
         'Amazon-Advertising-API-ClientId': account.token.clientId,
         'Amazon-Advertising-API-Scope': config.profile_id,
-        'Authorization': 'Bearer ' + account.token.access_token
+        Authorization: 'Bearer ' + account.token.access_token,
       },
-      redirect: 'manual'
+      redirect: 'manual',
     });
     const location = res.headers.get('location');
     const content = await new RemoteUnZipper(location as string, 'gz').load();
@@ -333,7 +372,7 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
           datum[d] = datum[d].slice(0, 4) + '-' + datum[d].slice(4, 6) + '-' + datum[d].slice(6, 8);
         }
       });
-      datum.status = datum.endDate ? datum.endDate < toShortISO(new Date()) ? 'Ended' : 'Running' : 'Running';
+      datum.status = datum.endDate ? (datum.endDate < toShortISO(new Date()) ? 'Ended' : 'Running') : 'Running';
 
       datum.profileType = type; // required for calculating Orders and Sales formulas https://advertising.amazon.com/help/ref=ams_head_help?entityId=ENTITY1JL1IRSSRZXDY#GG44RFW942U9F6F5
 
@@ -363,13 +402,19 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
       case 'campaigns':
       case 'adGroups':
         version = config.campaignType === 'sp' ? 'v2/' : '';
-        req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}${version}${config.campaignType}/${config.type}`, 'GET', {
-          'Amazon-Advertising-API-ClientId': account.token.clientId,
-          'Amazon-Advertising-API-Scope': config.profile_id,
-          'Authorization': 'Bearer ' + account.token.access_token
-        }, null, {
-          startIndex: config.page || 0
-        });
+        req = await this.provider.request(
+          `${amazonAdsRegions[account.token.region].apiUrl}${version}${config.campaignType}/${config.type}`,
+          'GET',
+          {
+            'Amazon-Advertising-API-ClientId': account.token.clientId,
+            'Amazon-Advertising-API-Scope': config.profile_id,
+            Authorization: 'Bearer ' + account.token.access_token,
+          },
+          null,
+          {
+            startIndex: config.page || 0,
+          }
+        );
         res = req.data;
 
         switch (config.type) {
@@ -413,7 +458,14 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
           case 'performance_keywords':
             body['segment'] = 'query';
             if (config.campaignType === 'sb') {
-              metrics = ['campaignId', 'clicks', 'cost', 'impressions', 'attributedConversions14d'].concat(amazonAdsSBVideoMetrics, additionalMetrics);
+              metrics = [
+                'campaignId',
+                'clicks',
+                'cost',
+                'impressions',
+                'attributedConversions14d',
+                'attributedSales14d',
+              ].concat(amazonAdsSBVideoMetrics, additionalMetrics);
             }
             break;
           case 'performance_placement':
@@ -440,26 +492,33 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
             break;
         }
 
-        if (config.campaignType === 'sb') { // include video campaigns (SBV)
+        if (config.campaignType === 'sb') {
+          // include video campaigns (SBV)
           body['creativeType'] = 'all';
         }
 
-        if (config.tactic) { // for Sponsored Display reports
+        if (config.tactic) {
+          // for Sponsored Display reports
           body['tactic'] = config.tactic;
         }
 
         version = config.campaignType === 'sd' ? '' : 'v2/';
         type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
-        req = await this.provider.request(`${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`, 'POST', {
-          'Amazon-Advertising-API-ClientId': account.token.clientId,
-          'Amazon-Advertising-API-Scope': config.profile_id,
-          'Authorization': 'Bearer ' + account.token.access_token,
-          'Content-Type': 'application/json'
-        }, {
-          reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD
-          metrics: metrics.join(','),
-          ...body
-        });
+        req = await this.provider.request(
+          `${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`,
+          'POST',
+          {
+            'Amazon-Advertising-API-ClientId': account.token.clientId,
+            'Amazon-Advertising-API-Scope': config.profile_id,
+            Authorization: 'Bearer ' + account.token.access_token,
+            'Content-Type': 'application/json',
+          },
+          {
+            reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD
+            metrics: metrics.join(','),
+            ...body,
+          }
+        );
 
         res = req.data;
         return new AsyncDataResponse(res.reportId);
@@ -478,18 +537,19 @@ export class AmazonAdsConnector extends DataConnector<AmazonAdsAccount, AmazonAd
       .map(a => ({profile_id: a.id, campaignType: 'sd'}));
     const sdPerformanceConfigs: any = adAccounts
       .filter(a => amazonMWSMarketplaces[a.marketplaceId].supportSponsoredDisplayAds)
-      .map(a => ([
+      .map(a => [
         {profile_id: a.id, campaignType: 'sd', tactic: 'T00020'},
-        {profile_id: a.id, campaignType: 'sd', tactic: 'T00030'}
-      ])).reduce((a, b) => a.concat(b), []);
+        {profile_id: a.id, campaignType: 'sd', tactic: 'T00030'},
+      ])
+      .reduce((a, b) => a.concat(b), []);
 
     const tasks: Dictionary<Omit<AmazonAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
-    AmazonAdsDimensionsCommonTypes.forEach(t => tasks[t] = spConfigs.concat(sbConfigs, sdConfigs));
-    AmazonAdsPerformanceCommonTypes.forEach(t => tasks[t] = spConfigs.concat(sbConfigs, sdPerformanceConfigs));
-    AmazonAdsSpAndSbTypes.forEach(t => tasks[t] = spConfigs.concat(sbConfigs));
-    AmazonAdsSpAndSdTypes.forEach(t => tasks[t] = spConfigs.concat(sdPerformanceConfigs));
-    AmazonAdsSpTypes.forEach(t => tasks[t] = spConfigs);
-    AmazonAdsSbTypes.forEach(t => tasks[t] = sbConfigs);
+    AmazonAdsDimensionsCommonTypes.forEach(t => (tasks[t] = spConfigs.concat(sbConfigs, sdConfigs)));
+    AmazonAdsPerformanceCommonTypes.forEach(t => (tasks[t] = spConfigs.concat(sbConfigs, sdPerformanceConfigs)));
+    AmazonAdsSpAndSbTypes.forEach(t => (tasks[t] = spConfigs.concat(sbConfigs)));
+    AmazonAdsSpAndSdTypes.forEach(t => (tasks[t] = spConfigs.concat(sdPerformanceConfigs)));
+    AmazonAdsSpTypes.forEach(t => (tasks[t] = spConfigs));
+    AmazonAdsSbTypes.forEach(t => (tasks[t] = sbConfigs));
 
     return tasks;
   }

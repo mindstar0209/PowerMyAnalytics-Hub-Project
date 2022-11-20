@@ -23,15 +23,12 @@ export class OnWriteOrganization extends OnWriteDocument {
     {
       description: 'On Tags Changed',
       fields: ['billing', 'connections', 'usersData', 'integrations'],
-      handler: this.handleTagsChange.bind(this)
-    }
+      handler: this.handleTagsChange.bind(this),
+    },
   ];
 
   async onCreate(): Promise<any> {
-    return Promise.all([
-      super.onCreate(),
-      organizationsService.patchUsersData(this.snapshot.after),
-    ]);
+    return Promise.all([super.onCreate(), organizationsService.patchUsersData(this.snapshot.after)]);
   }
 
   async onUpdate(): Promise<any> {
@@ -67,7 +64,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       progress: ['none'],
       payment: billing.paymentMethod ? ['yes'] : ['no'],
       status: [billing.status],
-      plan: [billing.planCode]
+      plan: [billing.planCode],
     };
 
     Object.values(connections).forEach((connection: any) => {
@@ -79,7 +76,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       if (connection.usage && Object.keys(connection.usage).length > 0) {
         tags['progress'] = ['report'];
         tags[connection.type] = ['report'];
-        Object.keys(connection.usage).forEach(usageKey => tags[usageKey] = ['report']);
+        Object.keys(connection.usage).forEach(usageKey => (tags[usageKey] = ['report']));
       }
     });
 
@@ -123,10 +120,16 @@ export class OnWriteOrganization extends OnWriteDocument {
     const addedUsersIds = afterUsersIds.filter(userId => !beforeUsersIds.includes(userId));
 
     if (addedUsersIds.length) {
-      return Promise.all(addedUsersIds.map(uid => Promise.all([
-        UsersService.addOrganizationAccess(uid, this.snapshot.after.ref),
-        LogsService.log(UsersService.userRef(uid), 'user.addedOrganizationAccess', { organizationId: this.snapshot.after.id })
-      ])));
+      return Promise.all(
+        addedUsersIds.map(uid =>
+          Promise.all([
+            UsersService.addOrganizationAccess(uid, this.snapshot.after.ref),
+            LogsService.log(UsersService.userRef(uid), 'user.addedOrganizationAccess', {
+              organizationId: this.snapshot.after.id,
+            }),
+          ])
+        )
+      );
     }
     return;
   }
@@ -137,12 +140,14 @@ export class OnWriteOrganization extends OnWriteDocument {
     const removedUsersIds = beforeUsersIds.filter(userId => !afterUsersIds.includes(userId));
 
     if (removedUsersIds.length) {
-      const usersUpdate = removedUsersIds.map(uid => UsersService.removeOrganizationAccess(uid, this.snapshot.after.ref));
+      const usersUpdate = removedUsersIds.map(uid =>
+        UsersService.removeOrganizationAccess(uid, this.snapshot.after.ref)
+      );
 
       return Promise.all([
         organizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds),
         Promise.all(usersUpdate),
-        LogsService.log(this.snapshot.after.ref, 'organization.memberRemoved', { removedUsersIds })
+        LogsService.log(this.snapshot.after.ref, 'organization.memberRemoved', {removedUsersIds}),
       ]);
     }
 
@@ -152,10 +157,14 @@ export class OnWriteOrganization extends OnWriteDocument {
   async handleRemovedConnections() {
     const beforeConnectionIds = Object.keys(this.snapshot.before.get('connections'));
     const afterConnectionIds = Object.keys(this.snapshot.after.get('connections'));
-    const removedConnectionsIds = beforeConnectionIds.filter(connectionId => !afterConnectionIds.includes(connectionId));
+    const removedConnectionsIds = beforeConnectionIds.filter(
+      connectionId => !afterConnectionIds.includes(connectionId)
+    );
 
     if (removedConnectionsIds.length) {
-      return Promise.all(removedConnectionsIds.map(id => accountsService.removeOrganization(id, this.context.params.id)));
+      return Promise.all(
+        removedConnectionsIds.map(id => accountsService.removeOrganization(id, this.context.params.id))
+      );
     }
 
     return;
@@ -193,7 +202,11 @@ export class OnWriteOrganization extends OnWriteDocument {
         }
       }
 
-      await (subscriptionService as SubscriptionsService).setSubscriptionContacts(org.billing.customerId, org.billing.subscriptionId, userEmails);
+      await (subscriptionService as SubscriptionsService).setSubscriptionContacts(
+        org.billing.customerId,
+        org.billing.subscriptionId,
+        userEmails
+      );
     }
 
     // Calculate billing
@@ -209,7 +222,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       accountAgency: 0,
       accountPro: 0,
       accountBiz: 0,
-      accountCart: 0
+      accountCart: 0,
     };
 
     switch (billing.planCode.split('-')[0]) {
@@ -229,7 +242,7 @@ export class OnWriteOrganization extends OnWriteDocument {
         addonsNew.accountEnt += billing.addons.accounts;
         break;
     }
-  
+
     const didAddonsChange = !isEqual(addonsNew, org.billing.addons);
 
     // For monthy plans update Zoho end-of-term if the plan code or addons changed.
@@ -255,34 +268,49 @@ export class OnWriteOrganization extends OnWriteDocument {
       // Update Zoho
       org.billing.addons = addonsNew;
       const addons = await organizationsService.getZohoAddons(org.billing);
-      console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);
-      await subscriptionService.update(this.snapshot.after, addons, forceImmediateUpdate, 'Automated - Plan or addons changed');
+      console.log(
+        'Subscription addon updates to make (organization on-write)',
+        this.snapshot.after.id,
+        forceImmediateUpdate,
+        addons
+      );
+      await subscriptionService.update(
+        this.snapshot.after,
+        addons,
+        forceImmediateUpdate,
+        'Automated - Plan or addons changed'
+      );
     }
 
     // Notify support when a customer switches to Enterprise
     if (isPlanChanged && org.billing.planCode.indexOf('ENT') > -1) {
-      const emailsEnterprise = ['support@powermyanalytics.com','morgan.jones@powermyanalytics.com','brian.diloreto@powermyanalytics.com'];
+      const emailsEnterprise = [
+        'support@powermyanalytics.com',
+        'morgan.jones@powermyanalytics.com',
+        'brian.diloreto@powermyanalytics.com',
+      ];
       const emailSubstitutions = {
         'ORG-ID': this.snapshot.after.id,
-        'ORG-NAME': org.name || 'Unnamed'
+        'ORG-NAME': org.name || 'Unnamed',
       };
       await emailsService.sendEmails('hub', 'enterprisePlan', emailsEnterprise, emailSubstitutions);
     }
 
     // Track plan changes in GA
     if (isPlanChanged) {
-      const planChangeDescription = organizationsService.getBillingPlanChangeDescription(orgBefore.billing.planCode, org.billing.planCode) + ` (${orgBefore.billing.planCode} -> ${org.billing.planCode})`;
+      const planChangeDescription =
+        organizationsService.getBillingPlanChangeDescription(orgBefore.billing.planCode, org.billing.planCode) +
+        ` (${orgBefore.billing.planCode} -> ${org.billing.planCode})`;
 
       await Analytics.event(null, null, this.snapshot.after.id, {
         category: 'Billing',
         action: 'Plan change',
         label: planChangeDescription,
-        value: billing.totalCost
+        value: billing.totalCost,
       });
     }
   }
 }
-
 
 const onWrite = new OnWriteOrganization();
 

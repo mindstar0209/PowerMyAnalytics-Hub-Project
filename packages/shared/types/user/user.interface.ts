@@ -1,7 +1,7 @@
 export enum UserRole {
   Owner = 'owner',
   Editor = 'editor',
-  Viewer = 'viewer'
+  Viewer = 'viewer',
 }
 
 export interface PublicUserData {

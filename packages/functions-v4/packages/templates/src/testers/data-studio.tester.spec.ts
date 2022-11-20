@@ -1,5 +1,5 @@
 import {DataStudioTemplateTester} from './data-studio.tester';
-import {Template} from '../../../../../shared/types/template/template.interface';
+import {Template} from '@pma/shared/types/template/template.interface';
 import {toMatchImageSnapshot} from 'jest-image-snapshot';
 import {Task} from '../../../core/src/scheduler/scheduler';
 
@@ -15,7 +15,7 @@ describe('DataStudioTemplateTester', () => {
   });
 
   beforeEach(async () => {
-    templateTester = new DataStudioTemplateTester();
+    templateTester = new DataStudioTemplateTester(null as any);
   });
 
   const expectNoPages = async () => {
@@ -38,14 +38,14 @@ describe('DataStudioTemplateTester', () => {
   it('should take a screenshot of a working page', async () => {
     const uploadSpy = jest.spyOn(templateTester, 'upload').mockReturnValue(Promise.resolve());
 
-    const task = {page: 0} as Task;
+    const task = {page: 0, refId: 'test-refId'} as Task;
     const tasks = await templateTester.test(template, task);
     expect(tasks).toEqual([]);
 
     expect(uploadSpy).toHaveBeenCalledTimes(1);
     const [path, buffer]: [string, Buffer] = uploadSpy.mock.calls[0];
-    expect(path).toEqual(`screenshots/${template.templateId}/1.Working.png`);
-    expect(buffer).toMatchImageSnapshot();
+    expect(path).toEqual('screenshots/test-refId/1. Working.png');
+    (expect(buffer) as any).toMatchImageSnapshot({failureThreshold: 1, failureThresholdType: 'percent'});
 
     await expectNoPages();
   }, 60000);
@@ -55,15 +55,15 @@ describe('DataStudioTemplateTester', () => {
 
     const task = {page: 1} as Task;
 
-    await templateTester.test(template, task)
+    await templateTester
+      .test(template, task)
       .then(() => {
         throw new Error('Promise resolved instead of rejecting');
       })
       .catch((e: any) => {
         expect(e.errors).toEqual(1);
         expect(e.page).toEqual(2);
-        expect(e.text.includes('There was an error caused by the community connector.')).toBeTruthy();
-        expect(e.text.includes('Can\'t mix and match fields from different tables')).toBeTruthy();
+        expect(e.text).toContain("Can't mix and match fields from different tables");
       });
 
     expect(uploadSpy).not.toHaveBeenCalled();

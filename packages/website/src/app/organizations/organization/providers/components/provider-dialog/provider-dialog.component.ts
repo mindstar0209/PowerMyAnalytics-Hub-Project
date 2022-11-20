@@ -15,7 +15,7 @@ import {RedirectThirdParty} from '@store/auth/auth.actions';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {TranslocoService} from '@ngneat/transloco';
 import {Dictionary} from '../../../../../../../../shared/interfaces/dictionary.interface';
-import { ConnectorsProvidersService } from '@core/services/conntectors-providers/connectors-providers.service';
+import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 
 export interface ProviderDialogData {
   type: ProviderType;
@@ -25,28 +25,31 @@ export interface ProviderDialogData {
 @Component({
   selector: 'app-provider-dialog',
   templateUrl: './provider-dialog.component.html',
-  styleUrls: ['./provider-dialog.component.scss']
+  styleUrls: ['./provider-dialog.component.scss'],
 })
 export class ProviderDialogComponent extends BaseComponent implements OnInit {
-
   provider$: Observable<ConnectorProviderModel>;
   connections$: Observable<OrganizationModelConnection[]>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   isAddImmediately = false;
 
-  constructor(@Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
-              private dialogRef: MatDialogRef<ProviderDialogComponent>,
-              private dialog: MatDialog,
-              private route: ActivatedRoute,
-              private transloco: TranslocoService,
-              private store: Store,
-              private providersService: ConnectorsProvidersService) {
+  constructor(
+    @Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
+    private dialogRef: MatDialogRef<ProviderDialogComponent>,
+    private dialog: MatDialog,
+    private route: ActivatedRoute,
+    private transloco: TranslocoService,
+    private store: Store,
+    private providersService: ConnectorsProvidersService
+  ) {
     super();
   }
 
   ngOnInit() {
-    this.provider$ = this.store.select<ConnectorProviderModel>(state => state.connectorsProviders.entities[this.data.type]);
+    this.provider$ = this.store.select<ConnectorProviderModel>(
+      state => state.connectorsProviders.entities[this.data.type]
+    );
 
     this.connections$ = this.organization$.pipe(
       filter(Boolean),
@@ -55,16 +58,18 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     );
 
     // Listen to connections changed, if no connections, add account
-    this.connections$.pipe(
-      map(connections => connections.length),
-      first(),
-      tap(connections => {
-        if (connections === 0 && this.isAddImmediately) {
-          this.addAccount();
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.connections$
+      .pipe(
+        map(connections => connections.length),
+        first(),
+        tap(connections => {
+          if (connections === 0 && this.isAddImmediately) {
+            this.addAccount();
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     this.redirectThirdParty();
   }
@@ -78,16 +83,18 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
   }
 
   private redirectThirdParty() {
-    this.route.queryParams.pipe(
-      first(),
-      filter(params => params.redirect_uri && params.state && params.scope),
-      switchMap(params => {
-        return this.connections$.pipe(
-          filter(connections => connections.length > 0),
-          tap(() => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
-        );
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.route.queryParams
+      .pipe(
+        first(),
+        filter(params => params.redirect_uri && params.state && params.scope),
+        switchMap(params => {
+          return this.connections$.pipe(
+            filter(connections => connections.length > 0),
+            tap(() => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state)))
+          );
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 }

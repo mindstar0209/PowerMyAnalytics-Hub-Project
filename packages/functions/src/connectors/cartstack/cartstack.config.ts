@@ -7,5 +7,5 @@ export interface CartStackAuthenticationConfig extends CredentialsAuthentication
 export const cartstackAuthenticationConfig: CartStackAuthenticationConfig = {
   tokenHost: 'https://host',
   tokenPath: '-',
-  apiUrl: 'https://admin.cartstack.com/secure/'
+  apiUrl: 'https://admin.cartstack.com/secure/',
 };

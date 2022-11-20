@@ -7,19 +7,18 @@ class MockMailchimpAPI {
       dc: 'us9',
       accountname: 'Power My Analytics',
       user_id: 33369841,
-      login: {email: 'amitmoryossef@gmail.com', avatar: null}
+      login: {email: 'amitmoryossef@gmail.com', avatar: null},
     };
   }
 
   async me() {
     return {
-      account_timezone: 'America/New_York'
+      account_timezone: 'America/New_York',
     };
   }
 }
 
 describe('Mailchimp Auth', () => {
-
   let api: MailchimpAPIClient;
 
   beforeAll(() => {
@@ -39,7 +38,6 @@ describe('Mailchimp Auth', () => {
     metadataSpy = jest.spyOn(api, 'metadata');
   });
 
-
   it('should create', () => {
     expect(auth).toBeTruthy();
   });
@@ -57,7 +55,7 @@ describe('Mailchimp Auth', () => {
       email: 'amitmoryossef@gmail.com',
       photoURL: null,
       metadata: {dc: 'us9', accountname: 'Power My Analytics', user_id: 33369841},
-      timezone: 'America/New_York'
+      timezone: 'America/New_York',
     });
   });
 });

@@ -11,7 +11,6 @@ import {flatArrayList} from '../utils/flat-array/flat-array';
 
 // const parallel = require('mocha.parallel');
 
-
 export class DataConnectorTest {
   account!: ProviderAccountDocument;
   config!: ConfigItem[];
@@ -153,26 +152,44 @@ export class DataConnectorTest {
       let allGood = true;
 
       for (let item of this.schema) {
-        if (item.dataType !== 'NUMBER' || (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))) {
+        if (
+          item.dataType !== 'NUMBER' ||
+          (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))
+        ) {
           continue;
         }
 
         const name = item.name.toLowerCase();
 
-        if ((name.includes('cpc') ||
-          name.includes('cpm') ||
-          name.includes('cost') ||
-          name.includes('revenue') ||
-          (name.includes('spend') && !name.includes('suspended') && !name.includes('pending') && !name.includes('credits')) ||
-          name.includes('spent') ||
-          name.includes('cpa') ||
-          name.includes('price') ||
-          (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) &&
-          !(name.includes('numerator') || name.includes('denominator'))) {
+        if (
+          (name.includes('cpc') ||
+            name.includes('cpm') ||
+            name.includes('cost') ||
+            name.includes('revenue') ||
+            (name.includes('spend') &&
+              !name.includes('suspended') &&
+              !name.includes('pending') &&
+              !name.includes('credits')) ||
+            name.includes('spent') ||
+            name.includes('cpa') ||
+            name.includes('price') ||
+            (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) &&
+          !(name.includes('numerator') || name.includes('denominator'))
+        ) {
           if (item.requestColumn) {
             // TODO make sure column is DOUBLE not INT
             item.tables.forEach((table: any) => {
-              console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
+              console.error(
+                'ALTER TABLE `' +
+                  this.connector.type +
+                  '_' +
+                  table +
+                  '` CHANGE ' +
+                  item.requestColumn +
+                  ' ' +
+                  item.requestColumn +
+                  ' DOUBLE NULL DEFAULT NULL COMMENT "currency";'
+              );
             });
           } else {
             console.warn('Item Should be Currency?', JSON.stringify(item));
@@ -191,7 +208,10 @@ export class DataConnectorTest {
       let allGood = true;
 
       for (let item of this.schema) {
-        if (item.dataType !== 'NUMBER' || (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))) {
+        if (
+          item.dataType !== 'NUMBER' ||
+          (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))
+        ) {
           continue;
         }
 
@@ -200,7 +220,17 @@ export class DataConnectorTest {
         if (name.includes('rate') && !name.includes('generate') && !name.includes('collaborate')) {
           if (item.requestColumn) {
             item.tables.forEach((table: any) => {
-              console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
+              console.error(
+                'ALTER TABLE `' +
+                  this.connector.type +
+                  '_' +
+                  table +
+                  '` CHANGE ' +
+                  item.requestColumn +
+                  ' ' +
+                  item.requestColumn +
+                  ' DOUBLE NULL DEFAULT NULL COMMENT "percent";'
+              );
             });
           } else {
             console.warn('Item Should be percent?', JSON.stringify(item));
@@ -212,7 +242,6 @@ export class DataConnectorTest {
       expect(allGood).toBeTruthy();
     });
 
-
     it('Schema fields should have tables array', () => {
       expect(this.schema).toBeDefined();
 
@@ -223,7 +252,7 @@ export class DataConnectorTest {
 
     const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
 
-    it('Schema column name shouldn\'t have special characters', () => {
+    it("Schema column name shouldn't have special characters", () => {
       expect(this.schema).toBeDefined();
 
       for (const f of this.schema) {
@@ -231,8 +260,7 @@ export class DataConnectorTest {
       }
     });
 
-
-    it('Schema shouldn\'t have two columns with the same name', () => {
+    it("Schema shouldn't have two columns with the same name", () => {
       expect(this.schema).toBeDefined();
 
       let duplicates = false;
@@ -251,7 +279,7 @@ export class DataConnectorTest {
       expect(duplicates).toBeFalsy();
     });
 
-    it('Schema shouldn\'t have two columns with the same label', () => {
+    it("Schema shouldn't have two columns with the same label", () => {
       expect(this.schema).toBeDefined();
 
       let duplicates = false;
@@ -323,7 +351,7 @@ export class DataConnectorTest {
     it('Should get queries from account', async () => {
       expect(this.account).toBeDefined();
 
-      this.queries = await this.connector.reportQueries(this.account) as Dictionary<any[]>;
+      this.queries = (await this.connector.reportQueries(this.account)) as Dictionary<any[]>;
       expect(Object.keys(this.queries).length).toBeGreaterThan(0);
     });
 
@@ -361,17 +389,20 @@ export class DataConnectorTest {
 
   testQueryIndexes() {
     flatArrayList(Object.values(this.connector.childTables)).forEach(t => this.connector.dontFetch.delete(t)); // child tables should also have indexes
-    const TablesWithIndexes = this.connector.reportTypes.filter(t => !this.connector.dontFetch.has(t) && !(t in this.connector.childTables));
+    const TablesWithIndexes = this.connector.reportTypes.filter(
+      t => !this.connector.dontFetch.has(t) && !(t in this.connector.childTables)
+    );
 
     TablesWithIndexes.forEach(type => {
       describe(type, () => {
         let indexSets: Set<any>[];
 
         // function - returns true if sets equal
-        const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
-          const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
-          return union.size === s.size && union.size === f.length;
-        });
+        const indexExists = (f: any[]) =>
+          indexSets.some((s: Set<any>) => {
+            const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
+            return union.size === s.size && union.size === f.length;
+          });
 
         const table = this.connector.type + '_' + type;
 
@@ -396,9 +427,9 @@ export class DataConnectorTest {
           if (this.queries && this.queries[type].length > 0) {
             const fieldsSet: Set<string> = new Set<string>();
             this.queries[type].forEach(t => {
-              Object.keys(t).forEach(f=> {
+              Object.keys(t).forEach(f => {
                 fieldsSet.add(f);
-              })
+              });
             });
             fields = Array.from(fieldsSet);
           }
@@ -417,7 +448,7 @@ export class DataConnectorTest {
         let dates: Set<string> = new Set<string>([]);
         if (type in this.connector.datesConfig) {
           (this.connector.datesConfig as any)[type].options
-            .map(({value}: { value: string }) => value)
+            .map(({value}: {value: string}) => value)
             .forEach((d: any) => dates.add(d));
         } else if (!(type in this.connector.lifetimeReporting)) {
           dates.add(this.connector.dateColumn);
@@ -431,7 +462,9 @@ export class DataConnectorTest {
               const indexFields = [...fields, d];
               const exists = indexExists(indexFields);
               if (!exists) {
-                console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+                console.warn(
+                  `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
+                );
               }
               expect(exists).toBeTruthy();
             });
@@ -449,7 +482,9 @@ export class DataConnectorTest {
               const indexFields = Array.from(new Set([...fields, ...lifetimeFields]));
               const exists = indexExists(indexFields);
               if (!exists) {
-                console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+                console.warn(
+                  `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
+                );
               }
               expect(exists).toBeTruthy();
             });
@@ -509,7 +544,6 @@ await connector.syncData(account, dateRange, config);
         expect(Array.isArray(data)).toBeTruthy();
       });
     });
-
   }
 
   test() {

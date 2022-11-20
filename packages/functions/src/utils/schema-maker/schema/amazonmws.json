@@ -1,9 +1,7 @@
 [
   {
     "name": "order_total",
-    "tables": [
-      "orders"
-    ],
+    "tables": ["orders"],
     "label": "Order Total",
     "description": "Order Total = Item Price + Item Tax + Shipping Price + Shipping Tax",
     "dataType": "NUMBER",
@@ -16,9 +14,7 @@
   },
   {
     "name": "fees",
-    "tables": [
-      "fees"
-    ],
+    "tables": ["fees"],
     "label": "Fees",
     "description": "SUM of all Fees",
     "dataType": "NUMBER",
@@ -31,9 +27,7 @@
   },
   {
     "name": "sales_channel_name",
-    "tables": [
-      "orders"
-    ],
+    "tables": ["orders"],
     "label": "Orders Marketplace Name",
     "description": "orders marketplace name. map by sales channel",
     "dataType": "STRING",
@@ -45,9 +39,7 @@
   },
   {
     "name": "TotalSupplyQuantity",
-    "tables": [
-      "inventory_FBA"
-    ],
+    "tables": ["inventory_FBA"],
     "label": "Total Supply Quantity",
     "description": "The total item quantity that a seller has in Amazon's fulfillment network supply chain. This includes inventory that is available for shipping, inventory in inbound shipments, and inventory being transferred between Amazon fulfillment centers.",
     "formula": "afn_inbound_shipped_quantity + afn_inbound_receiving_quantity + afn_fulfillable_quantity",
@@ -60,14 +52,7 @@
   },
   {
     "name": "num_of_orders",
-    "tables": [
-      "feedback",
-      "fees",
-      "orders",
-      "reimb",
-      "returns",
-      "returns_FBA"
-    ],
+    "tables": ["feedback", "fees", "orders", "reimb", "returns", "returns_FBA"],
     "label": "Number Of Orders",
     "description": "The number of orders.",
     "formula": "COUNT_DISTINCT(amazon_order_id)",

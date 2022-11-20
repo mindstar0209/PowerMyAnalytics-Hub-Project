@@ -45,9 +45,13 @@ function applyFiltersLegacy(data: any[], filters: ReportFilterLegacy, isDimensio
   }
 
   // Prepare filter conditions, retaining only conditions for the current filtering pass (dimensions or metrics)
-  const conditions = filters.conditions.filter((c: any) => (isDimensions && fieldTypesMetric.indexOf(c.type) === -1) || (!isDimensions && fieldTypesMetric.indexOf(c.type) > -1));
+  const conditions = filters.conditions.filter(
+    (c: any) =>
+      (isDimensions && fieldTypesMetric.indexOf(c.type) === -1) ||
+      (!isDimensions && fieldTypesMetric.indexOf(c.type) > -1)
+  );
   prepareConditionValues(conditions);
-  
+
   // Return original data if there are no filters to apply
   if (conditions.length == 0) {
     return data;
@@ -72,7 +76,11 @@ function applyFiltersNew(data: any[], filters: ReportFilter, isDimensions: boole
   const filtersClone = cloneDeep(filters);
 
   filtersClone.conditionGroups.forEach(g => {
-    g.conditions = g.conditions.filter((c: any) => (isDimensions && fieldTypesMetric.indexOf(c.type) === -1) || (!isDimensions && fieldTypesMetric.indexOf(c.type) > -1));
+    g.conditions = g.conditions.filter(
+      (c: any) =>
+        (isDimensions && fieldTypesMetric.indexOf(c.type) === -1) ||
+        (!isDimensions && fieldTypesMetric.indexOf(c.type) > -1)
+    );
     prepareConditionValues(g.conditions as ReportFilterCondition[]);
   });
 
@@ -120,12 +128,12 @@ function dataPassesFilters(row: any, conditions: ReportFilterCondition[], operat
 
     // Convert date value from string
     let rowConditionValue = row[condition.field];
-    if (condition.value instanceof Date && typeof (rowConditionValue) === 'string') {
+    if (condition.value instanceof Date && typeof rowConditionValue === 'string') {
       rowConditionValue = new Date(rowConditionValue);
     }
 
     // Skip condition if the data types don't match (excluding array type)
-    if (typeof (rowConditionValue) !== typeof (condition.value) && !Array.isArray(condition.value)) {
+    if (typeof rowConditionValue !== typeof condition.value && !Array.isArray(condition.value)) {
       return false;
     }
 
@@ -146,11 +154,11 @@ function dataPassesFilters(row: any, conditions: ReportFilterCondition[], operat
         return (rowConditionValue as string).match(regex);
 
       case 'regexMatch':
-        regex = new RegExp((condition.value as string), 'i');
+        regex = new RegExp(condition.value as string, 'i');
         return (rowConditionValue as string).match(regex);
 
       case 'regexMatchSensitive':
-        regex = new RegExp((condition.value as string));
+        regex = new RegExp(condition.value as string);
         return (rowConditionValue as string).match(regex);
 
       case 'in':
@@ -184,7 +192,7 @@ function dataPassesFilters(row: any, conditions: ReportFilterCondition[], operat
 function prepareConditionValues(conditions: ReportFilterCondition[]) {
   for (const condition of conditions) {
     // Use dates for comparison
-    if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
+    if (typeof condition.value === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
       condition.value = new Date(condition.value as string);
     }
   }

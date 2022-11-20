@@ -9,12 +9,13 @@ export interface TransactionDialogData {
 @Component({
   selector: 'app-transaction-dialog',
   templateUrl: './transaction-dialog.component.html',
-  styleUrls: ['./transaction-dialog.component.scss']
+  styleUrls: ['./transaction-dialog.component.scss'],
 })
 export class TransactionDialogComponent extends BaseComponent {
-
-  constructor(@Inject(MAT_DIALOG_DATA) public data: TransactionDialogData,
-              private dialogRef: MatDialogRef<TransactionDialogComponent>) {
+  constructor(
+    @Inject(MAT_DIALOG_DATA) public data: TransactionDialogData,
+    private dialogRef: MatDialogRef<TransactionDialogComponent>
+  ) {
     super();
   }
 

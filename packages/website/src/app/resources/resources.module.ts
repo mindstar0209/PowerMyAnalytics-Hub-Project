@@ -4,10 +4,6 @@ import {ResourcesRoutingModule} from './resources-routing.module';
 
 @NgModule({
   declarations: [],
-  imports: [
-    CommonModule,
-    ResourcesRoutingModule
-  ]
+  imports: [CommonModule, ResourcesRoutingModule],
 })
-export class ResourcesModule {
-}
+export class ResourcesModule {}

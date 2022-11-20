@@ -19,16 +19,16 @@ export const quickbooksAuthenticationConfig: QuickBooksAuthenticationConfig = {
   authScope: 'com.intuit.quickbooks.accounting openid profile email phone address',
   apiUrl: 'https://quickbooks.api.intuit.com/',
   profileUrl: 'https://accounts.platform.intuit.com/',
-  defaultMinorversion: 38
+  defaultMinorversion: 38,
 };
 
 export const quickbooksInvoiceType: Dictionary<string> = {
-  'Invoice': 'findInvoices',
-  'SalesReceipt': 'findSalesReceipts',
+  Invoice: 'findInvoices',
+  SalesReceipt: 'findSalesReceipts',
 };
 
 export const quickbooksDictionary: Dictionary<string> = {
   // Portuguese
-  'Atual': 'Current',
+  Atual: 'Current',
   '91 e acima': '91 and over',
 };

@@ -8,9 +8,8 @@ describe('ProviderAccountAddedComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ProviderAccountAddedComponent]
-    })
-      .compileComponents();
+      declarations: [ProviderAccountAddedComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

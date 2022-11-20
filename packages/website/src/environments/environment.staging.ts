@@ -9,6 +9,6 @@ export const environment = {
     storageBucket: 'pma-auth-dev.appspot.com',
     messagingSenderId: '584386727065',
     appId: '1:584386727065:web:7c1f7265357b6d2f7fbc08',
-    measurementId: 'G-JEWPCJ5NTD'
-  }
+    measurementId: 'G-JEWPCJ5NTD',
+  },
 };

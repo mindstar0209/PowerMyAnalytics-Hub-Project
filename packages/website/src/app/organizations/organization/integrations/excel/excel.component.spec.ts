@@ -8,9 +8,8 @@ describe('ExcelComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ExcelComponent]
-    })
-      .compileComponents();
+      declarations: [ExcelComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

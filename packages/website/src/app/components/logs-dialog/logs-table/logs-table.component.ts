@@ -7,10 +7,9 @@ import {MatSort} from '@angular/material/sort';
 @Component({
   selector: 'app-logs-table',
   templateUrl: './logs-table.component.html',
-  styleUrls: ['./logs-table.component.scss']
+  styleUrls: ['./logs-table.component.scss'],
 })
 export class LogsTableComponent implements OnInit, AfterViewInit {
-
   displayedColumns: string[] = ['type', 'createdAt'];
   dataSource: MatTableDataSource<EntityLogModel>;
 
@@ -37,7 +36,8 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
         if (l.params.error.indexOf(tagHtmlTitle) > -1) {
           // Extract title from HTML as the error message
           const startIndex = log.params.error.indexOf(tagHtmlTitle) + tagHtmlTitle.length;
-          log.params.error = ': ' + log.params.error.substr(startIndex, log.params.error.indexOf('</title>') - startIndex);
+          log.params.error =
+            ': ' + log.params.error.substr(startIndex, log.params.error.indexOf('</title>') - startIndex);
         } else if (l.params.error.indexOf(removeHtml) > -1) {
           // Replace HTML completely
           log.params.error = 'Error: HTML document';
@@ -47,7 +47,6 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
       this.logsFixed.push(log);
     });
 
-
     this.dataSource = new MatTableDataSource(this.logsFixed);
     // console.log('Logs:', this.logsFixed);
   }
@@ -56,5 +55,4 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
-
 }

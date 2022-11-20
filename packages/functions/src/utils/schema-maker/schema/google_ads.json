@@ -1,13 +1,7 @@
 [
   {
     "name": "CTR",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "CTR",
     "description": "The number of clicks your ad receives (Clicks) divided by the number of times your ad is shown (Impressions)",
     "formula": "SUM(clicks)/SUM(impressions)",
@@ -20,12 +14,7 @@
   },
   {
     "name": "conv_rate",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "Conv. rate",
     "description": "Conversion rate shows how often, on average, an ad interaction leads to a conversion. It’s conversions divided by the interactions with your ad",
     "formula": "SUM(conversions)/SUM(interactions)",
@@ -38,13 +27,7 @@
   },
   {
     "name": "interaction_rate",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "Interaction Rate",
     "description": "How often people interact with your ad after it is shown to them. This is the number of interactions divided by the number of times your ad is shown.",
     "formula": "SUM(interactions)/SUM(impressions)",
@@ -57,12 +40,7 @@
   },
   {
     "name": "engagement_rate",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "Engagement Rate",
     "description": "Engagement rate is used to measure how often people engage with your ad after it's been shown to them. Use it to help you figure out how effective your ad is. Engagement rate is the number of engagements divided by total impressions.",
     "formula": "SUM(engagements)/SUM(impressions)",
@@ -75,12 +53,7 @@
   },
   {
     "name": "impressions_if_video_views_not_zero",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "Impressions if video views not zero",
     "description": "Take impressions if video views is not zero",
     "formula": "CASE  WHEN video_views > 0 THEN impressions ELSE 0 END",
@@ -93,12 +66,7 @@
   },
   {
     "name": "view_rate",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "View Rate",
     "description": "The percentage of people who watched your video after they first saw the video or thumbnail. It equals the number of views your ad receives divided by the number of impressions",
     "formula": "SUM(video_views)/SUM(impressions_if_video_views_not_zero)",
@@ -111,13 +79,7 @@
   },
   {
     "name": "all_conv_rate",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "All conv. rate",
     "description": "All conversion rate shows how often, on average, an ad interaction leads to a conversion. It’s calculated by dividing the total number of conversions by the total number of ad interactions.",
     "formula": "SUM(all_conversions)/SUM(interactions)",
@@ -130,14 +92,7 @@
   },
   {
     "name": "avg_cpc",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo",
-      "shopping"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo", "shopping"],
     "label": "Avg. CPC",
     "description": "Average cost-per-click is the amount you've paid for your ad divided by its total clicks.",
     "formula": "SUM(cost)/SUM(clicks)",
@@ -149,13 +104,7 @@
   },
   {
     "name": "avg_cpm",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "Avg. CPM",
     "description": "Average cost-per-thousand impressions is the average amount that you've been charged for 1,000 impressions.",
     "formula": "SUM(cost)/SUM(impressions) * 1000",
@@ -167,12 +116,7 @@
   },
   {
     "name": "avg_cpe",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "Avg. CPE",
     "description": "Average cost-per-engagement is the average amount that you've been charged for an ad engagement",
     "formula": "SUM(cost)/SUM(engagements)",
@@ -184,13 +128,7 @@
   },
   {
     "name": "cost_if_video_views_not_zero",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "Cost if video views not zero",
     "description": "Take cost if video views is not zero",
     "formula": "CASE  WHEN video_views > 0 THEN cost ELSE 0 END",
@@ -202,13 +140,7 @@
   },
   {
     "name": "avg_cpv",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "Avg. CPV",
     "description": "Average cost-per-view is the average amount you paid each time someone viewed your video ad. It equals the total cost of all views divided by the total number of views.",
     "formula": "SUM(cost_if_video_views_not_zero)/SUM(video_views)",
@@ -220,13 +152,7 @@
   },
   {
     "name": "avg_cost",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "Avg. Cost",
     "description": "The average amount you pay per interaction.",
     "formula": "SUM(cost)/SUM(interactions)",
@@ -238,12 +164,7 @@
   },
   {
     "name": "all_conv_value_per_cost",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "All conv. value/cost",
     "description": "All conversion value per cost measures your return on investment for All conversions. It’s the All conv. value divided by the total cost of all ad interactions.",
     "formula": "SUM(all_conversions_value)/SUM(cost)",
@@ -256,12 +177,7 @@
   },
   {
     "name": "all_conv_value_per_click",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "All conv. value/click",
     "description": "The average conversion value of each ad interaction.",
     "formula": "SUM(all_conversions_value)/SUM(interactions)",
@@ -274,12 +190,7 @@
   },
   {
     "name": "conv_value_per_cost",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "Conv. value/cost",
     "description": "Conversion value per cost measures your return on investment. It’s the conversion value divided by the total cost of all ad interactions.",
     "formula": "SUM(conversions_value)/SUM(cost)",
@@ -292,12 +203,7 @@
   },
   {
     "name": "conv_value_per_click",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "Conv. value/click",
     "description": "Conversion value per click is the average conversion value of your ad interactions.",
     "formula": "SUM(conversions_value)/SUM(interactions)",
@@ -310,13 +216,7 @@
   },
   {
     "name": "value_per_conv",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "Value/conv.",
     "description": "Value per conversion is approximately how much, on average, each of your conversions is worth. It’s the conversion value divided by Conversions.",
     "formula": "SUM(conversions_value)/SUM(conversions)",
@@ -329,13 +229,7 @@
   },
   {
     "name": "value_per_all_conv",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo"],
     "label": "Value/all conv.",
     "description": "Value per all conversions is approximately how much, on average, each conversion in your All conv. column is worth",
     "formula": "SUM(all_conversions_value)/SUM(all_conversions)",
@@ -348,12 +242,7 @@
   },
   {
     "name": "cost_if_conv_not_zero",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search"],
     "label": "Cost if conversion is not zero",
     "description": "Take cost if conversion is not zero",
     "formula": "CASE  WHEN conversions > 0 THEN cost ELSE 0 END",
@@ -365,14 +254,7 @@
   },
   {
     "name": "cost_per_conv",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo",
-      "shopping"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo", "shopping"],
     "label": "Cost/conv.",
     "description": "The average cost of a conversion. It's your cost divided by the number in the Conversions",
     "formula": "SUM(cost)/SUM(conversions)",
@@ -384,14 +266,7 @@
   },
   {
     "name": "cost_per_all_conv",
-    "tables": [
-      "insights",
-      "campaigns_insights",
-      "keywords",
-      "search",
-      "geo",
-      "shopping"
-    ],
+    "tables": ["insights", "campaigns_insights", "keywords", "search", "geo", "shopping"],
     "label": "Cost/all conv.",
     "description": "Shows the average cost of a conversion in All conversions. It's your total cost divided by All conversions.",
     "formula": "SUM(cost)/SUM(all_conversions)",
@@ -403,9 +278,7 @@
   },
   {
     "name": "unified_image",
-    "tables": [
-      "ads_dimensions"
-    ],
+    "tables": ["ads_dimensions"],
     "label": "Image",
     "description": "",
     "formula": "CASE WHEN LENGTH(imageUrl) > 0 THEN imageUrl ELSE assetImageUrl END",
@@ -417,10 +290,7 @@
   },
   {
     "name": "relative_ctr",
-    "tables": [
-      "insights",
-      "campaigns_insights"
-    ],
+    "tables": ["insights", "campaigns_insights"],
     "requestColumn": "relative_ctr",
     "column": "`relative_ctr`",
     "label": "Relative CTR",

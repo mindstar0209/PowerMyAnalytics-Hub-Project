@@ -1,10 +1,10 @@
 @use '../../../../theme/mixins/constants';
-@import "variables";
+@import 'variables';
 
 /* Header */
 
 ::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
-  padding-bottom: 0px
+  padding-bottom: 0px;
 }
 
 .sources-disconnected {
@@ -25,7 +25,7 @@
   width: 140px;
 }
 
-/* Accounts table */ 
+/* Accounts table */
 
 .account-row-subaccounts td {
   border-bottom-width: 0px !important;
@@ -117,7 +117,7 @@ app-accounts {
   position: absolute;
   top: 10px;
   left: 24px;
-  background-color: mat-color($app-warn, 600) !important;
+  background-color: mat.get-color-from-palette($app-warn, 600) !important;
   color: white;
   font-size: 22px;
   border-radius: 16px;

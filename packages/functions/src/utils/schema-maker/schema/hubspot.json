@@ -1,9 +1,7 @@
 [
   {
     "name": "clickratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Click Rate",
     "description": "The click rate, determined by email clicks divided by email sent.",
     "formula": "SUM(click)/SUM(sent)",
@@ -16,9 +14,7 @@
   },
   {
     "name": "clickthroughratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "CTR",
     "description": "The click through rate, determined by email clicks divided by email open.",
     "formula": "SUM(click)/SUM(open)",
@@ -31,9 +27,7 @@
   },
   {
     "name": "deliveredratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Delivered Rate",
     "description": "The delivered rate, determined by email delivered divided by email sent.",
     "formula": "SUM(delivered)/SUM(sent)",
@@ -46,9 +40,7 @@
   },
   {
     "name": "openratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Open Rate",
     "description": "The opne rate, determined by email opens divided by email delivered.",
     "formula": "SUM(open)/SUM(delivered)",
@@ -61,9 +53,7 @@
   },
   {
     "name": "unsubscribedratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Unsubscribed Rate",
     "description": "The unsubscribed rate, determined by email unsubscribed divided by email delivered.",
     "formula": "SUM(unsubscribed)/SUM(delivered)",
@@ -76,9 +66,7 @@
   },
   {
     "name": "spamreportratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Spam Report Rate",
     "description": "The spam report rate, determined by email spamreport divided by email delivered.",
     "formula": "SUM(spamreport)/SUM(delivered)",
@@ -91,9 +79,7 @@
   },
   {
     "name": "bounceratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Bounce Rate",
     "description": "The bounce rate, determined by email bounce divided by email sent.",
     "formula": "SUM(bounce)/SUM(sent)",
@@ -106,9 +92,7 @@
   },
   {
     "name": "hardbounceratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Hard Bounce Rate",
     "description": "The hard bounce rate, determined by email hardbounced divided by email sent.",
     "formula": "SUM(hardbounced)/SUM(sent)",
@@ -121,9 +105,7 @@
   },
   {
     "name": "softbounceratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Soft Bounce Rate",
     "description": "The soft bounce rate, determined by email softbounced divided by email sent.",
     "formula": "SUM(softbounced)/SUM(sent)",
@@ -136,9 +118,7 @@
   },
   {
     "name": "contactslostratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Contacts Lost Rate",
     "description": "The contacts lost rate, determined by contactslost divided by email sent.",
     "formula": "SUM(contactslost)/SUM(sent)",
@@ -151,9 +131,7 @@
   },
   {
     "name": "pendingratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Pending Rate",
     "description": "The pending rate, determined by email pending divided by email sent.",
     "formula": "SUM(pending)/SUM(sent)",
@@ -166,9 +144,7 @@
   },
   {
     "name": "notsentratio",
-    "tables": [
-      "emails_stats"
-    ],
+    "tables": ["emails_stats"],
     "label": "Not Sent Rate",
     "description": "The not sent rate, determined by email notsent divided by email sent and notsent.",
     "formula": "SUM(notsent)/(SUM(notsent)+SUM(sent))",
@@ -181,15 +157,7 @@
   },
   {
     "name": "contactToCustomerRate",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term",
-      "landing_pages"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term", "landing_pages"],
     "label": "Contact To Customer Rate",
     "description": "The contact to customer rate, determined by customers divided by contacts.",
     "formula": "SUM(customers)/SUM(contacts)",
@@ -202,14 +170,7 @@
   },
   {
     "name": "timePerSession",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term"],
     "label": "Time Per Session",
     "description": "The Time Per Session, determined by time divided by visits.",
     "formula": "SUM(time)/SUM(visits)",
@@ -222,14 +183,7 @@
   },
   {
     "name": "pageviewsPerSession",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term"],
     "label": "Pageviews Per Session",
     "description": "The pageviews per session, determined by rawViews divided by visits.",
     "formula": "SUM(rawViews)/SUM(visits)",
@@ -242,14 +196,7 @@
   },
   {
     "name": "bounceRate",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term"],
     "label": "Bounce Rate",
     "description": "The bounce rate, determined by bounces divided by visits.",
     "formula": "SUM(bounces)/SUM(visits)",
@@ -262,14 +209,7 @@
   },
   {
     "name": "newVisitorSessionRate",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term"],
     "label": "New Visitor Session Rate",
     "description": "The new visitor session rate, determined by visitors divided by visits.",
     "formula": "SUM(visitors)/SUM(visits)",
@@ -282,9 +222,7 @@
   },
   {
     "name": "geo_newVisitorSessionRate",
-    "tables": [
-      "geo"
-    ],
+    "tables": ["geo"],
     "label": "New Visitor Session Rate",
     "description": "The new visitor session rate, determined by visitors divided by visits.",
     "formula": "SUM(geo_visitors)/SUM(geo_visits)",
@@ -297,15 +235,7 @@
   },
   {
     "name": "contactsPerPageview",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term",
-      "landing_pages"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term", "landing_pages"],
     "label": "Contacts Per Pageview",
     "description": "The contacts per pageview, determined by contacts divided by rawViews.",
     "formula": "SUM(contacts)/SUM(rawViews)",
@@ -318,14 +248,7 @@
   },
   {
     "name": "sessionToContactRate",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term"],
     "label": "Session To Contact Rate",
     "description": "The session to contact rate, determined by contacts divided by visits.",
     "formula": "SUM(contacts)/SUM(visits)",
@@ -338,15 +261,7 @@
   },
   {
     "name": "customersPerPageview",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term",
-      "landing_pages"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term", "landing_pages"],
     "label": "Customers Per Pageview",
     "description": "The customers per pageview, determined by customers divided by rawViews.",
     "formula": "SUM(customers)/SUM(rawViews)",
@@ -359,14 +274,7 @@
   },
   {
     "name": "leadsPerView",
-    "tables": [
-      "sources",
-      "utm_campaign",
-      "utm_source",
-      "utm_medium",
-      "utm_content",
-      "utm_term"
-    ],
+    "tables": ["sources", "utm_campaign", "utm_source", "utm_medium", "utm_content", "utm_term"],
     "label": "Leads Per View",
     "description": "The leads per view, determined by leads divided by rawViews.",
     "formula": "SUM(leads)/SUM(rawViews)",
@@ -379,10 +287,7 @@
   },
   {
     "name": "exitsPerPageview",
-    "tables": [
-      "landing_pages",
-      "pages"
-    ],
+    "tables": ["landing_pages", "pages"],
     "label": "Exits Per Pageview",
     "description": "The exits per pageview, determined by exits divided by rawViews.",
     "formula": "SUM(exits)/SUM(rawViews)",
@@ -395,10 +300,7 @@
   },
   {
     "name": "timePerPageview",
-    "tables": [
-      "landing_pages",
-      "pages"
-    ],
+    "tables": ["landing_pages", "pages"],
     "label": "Time Per Pageview",
     "description": "The time per pageview, determined by pageTime divided by pageviewsMinusExits.",
     "formula": "SUM(pageTime)/SUM(pageviewsMinusExits)",
@@ -411,9 +313,7 @@
   },
   {
     "name": "submissionsPerPageview",
-    "tables": [
-      "landing_pages"
-    ],
+    "tables": ["landing_pages"],
     "label": "Submissions Per Pageview",
     "description": "The submissions per pageview, determined by submissions divided by views.",
     "formula": "SUM(submissions)/SUM(rawViews)",
@@ -426,9 +326,7 @@
   },
   {
     "name": "submissionsPerCtaClick",
-    "tables": [
-      "landing_pages"
-    ],
+    "tables": ["landing_pages"],
     "label": "Submissions Per CTA Clicks",
     "description": "The submissions per CTA clicks, determined by submissions divided by CTA clicks.",
     "formula": "SUM(submissions)/SUM(ctaClicks)",
@@ -441,10 +339,7 @@
   },
   {
     "name": "pageBounceRate",
-    "tables": [
-      "landing_pages",
-      "pages"
-    ],
+    "tables": ["landing_pages", "pages"],
     "label": "Page Bounce Rate",
     "description": "The page bounce rate, determined by pageBounces divided by entrances.",
     "formula": "SUM(pageBounces)/SUM(entrances)",
@@ -457,10 +352,7 @@
   },
   {
     "name": "ctaRate",
-    "tables": [
-      "landing_pages",
-      "pages"
-    ],
+    "tables": ["landing_pages", "pages"],
     "label": "CTA Rate",
     "description": "The cta rate, determined by ctaClicks divided by ctaViews.",
     "formula": "SUM(ctaClicks)/SUM(ctaViews)",
@@ -473,10 +365,7 @@
   },
   {
     "name": "submissionsPerFormView",
-    "tables": [
-      "forms",
-      "forms_daily"
-    ],
+    "tables": ["forms", "forms_daily"],
     "label": "Submissions Per Form View",
     "description": "The submissions per form view, determined by submissions divided by form views.",
     "formula": "SUM(submissions)/SUM(formViews)",
@@ -489,10 +378,7 @@
   },
   {
     "name": "clickThroughPerFormView",
-    "tables": [
-      "forms",
-      "forms_daily"
-    ],
+    "tables": ["forms", "forms_daily"],
     "label": "ClickThrough Per FormView",
     "description": "The visibles per form view, determined by visibles divided by form views.",
     "formula": "SUM(visibles)/SUM(formViews)",
@@ -505,10 +391,7 @@
   },
   {
     "name": "submissionsPerClickThrough",
-    "tables": [
-      "forms",
-      "forms_daily"
-    ],
+    "tables": ["forms", "forms_daily"],
     "label": "Submissions Per ClickThrough",
     "description": "The submissions per visibles, determined by submissions divided by visibles.",
     "formula": "SUM(submissions)/SUM(visibles)",
@@ -521,9 +404,7 @@
   },
   {
     "name": "time_to_close_in_days",
-    "tables": [
-      "tickets"
-    ],
+    "tables": ["tickets"],
     "label": "Time To Close - In Days",
     "description": "Time To Close calculated to days",
     "formula": "time_to_close/1000/60/60/24",
@@ -536,9 +417,7 @@
   },
   {
     "name": "time_to_first_agent_reply_in_days",
-    "tables": [
-      "tickets"
-    ],
+    "tables": ["tickets"],
     "label": "Time To First Agent Reply - In Days",
     "description": "Time To First Agent Reply calculated to days",
     "formula": "time_to_first_agent_reply/1000/60/60/24",

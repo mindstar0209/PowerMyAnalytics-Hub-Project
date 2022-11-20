@@ -26,19 +26,10 @@
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/manifest.webmanifest"
-            ],
-            "styles": [
-              "src/theme/styles.scss"
-            ],
+            "assets": ["src/favicon.ico", "src/assets", "src/manifest.webmanifest"],
+            "styles": ["src/theme/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "src/theme/mixins",
-                "src/theme"
-              ]
+              "includePaths": ["src/theme/mixins", "src/theme"]
             },
             "scripts": []
           },
@@ -107,19 +98,10 @@
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
             "inlineStyleLanguage": "scss",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/manifest.webmanifest"
-            ],
-            "styles": [
-              "src/theme/styles.scss"
-            ],
+            "assets": ["src/favicon.ico", "src/assets", "src/manifest.webmanifest"],
+            "styles": ["src/theme/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "src/theme/mixins",
-                "src/theme"
-              ]
+              "includePaths": ["src/theme/mixins", "src/theme"]
             },
             "scripts": []
           }
@@ -127,9 +109,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "src/**/*.ts"
-            ]
+            "lintFilePatterns": ["src/**/*.ts"]
           }
         }
       }

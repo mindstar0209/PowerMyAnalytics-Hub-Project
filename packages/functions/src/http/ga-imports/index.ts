@@ -29,7 +29,7 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
   await tasker.create(tasks);
 
   res.status(200).json({
-    message: 'Successfully created backfill task'
+    message: 'Successfully created backfill task',
   });
 });
 

@@ -25,22 +25,22 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
   dateRangeSensitive = {
     account: Infinity,
     tweets: Infinity,
-    tweets_organic: Infinity
+    tweets_organic: Infinity,
   };
 
   dataStudioConfig = {
     appsScriptId: '1Q6Z7h9SVjIgPIQrbV5Csp8zZnl49goemfeQsTTF6oWzbWsli6ww7ftQC',
     deploymentId: 'AKfycbyuHGP0JwDlevtwlwY-jI_dHqEokgcyG3l_ejBC8_cSY78UrbB8i17c',
-    templateId: 'a0afda86-b7dc-4448-9f9d-cc13358f307f'
+    templateId: 'a0afda86-b7dc-4448-9f9d-cc13358f307f',
   };
 
   tablesJoin = {
     tweets_organic: {
       tweets: {
         isUnique: true,
-        keys: ['tweet_id']
-      }
-    }
+        keys: ['tweet_id'],
+      },
+    },
   };
 
   reportTypes: TwitterType[] = ['account', 'tweets', 'tweets_organic'];
@@ -131,14 +131,16 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
           friends_count: res.friends_count,
           listed_count: res.listed_count,
           favourites_count: res.favourites_count,
-          statuses_count: res.statuses_count
+          statuses_count: res.statuses_count,
         };
 
-        const statusReport = !('status' in res) ? {} : {
-          status_text: res.status.text,
-          status_retweet_count: res.status.retweet_count,
-          status_favorite_count: res.status.favorite_count
-        };
+        const statusReport = !('status' in res)
+          ? {}
+          : {
+              status_text: res.status.text,
+              status_retweet_count: res.status.retweet_count,
+              status_favorite_count: res.status.favorite_count,
+            };
 
         report = [{...accountReport, ...statusReport}];
 
@@ -176,7 +178,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
           trim_user: true,
           exclude_replies: true,
           count: 200,
-          ...next
+          ...next,
         };
 
         // TODO check 3200 tweets condition. returns [] / error ?
@@ -203,7 +205,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
             main_media_url,
             all_media,
             retweet_count: datum.retweet_count,
-            favorite_count: datum.favorite_count
+            favorite_count: datum.favorite_count,
           };
         });
 

@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
-import {AngularFirestore} from '@angular/fire/firestore';
-import {CollectionReference} from '@angular/fire/firestore/interfaces';
+import {AngularFirestore} from '@angular/fire/compat/firestore';
+import {CollectionReference} from '@angular/fire/compat/firestore/interfaces';
 import {AuthService} from '@core/services/auth/auth.service';
 import {NotificationPipe} from '@shared/pipes/notification/notification.pipe';
 import {combineLatest, Observable} from 'rxjs';
@@ -10,15 +10,15 @@ import {NotificationAction, NotificationDocument, NotificationModel} from '@pma/
 import {UserModel} from '@pma/shared/types/user';
 import {Select} from '@ngxs/store';
 import {orderBy} from 'lodash';
-import firebase from 'firebase/app';
+import {serverTimestamp} from '@angular/fire/firestore';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class NotificationsService {
   static readonly MAX_LIMIT: number = 100;
 
-  @Select(state => state.organizations ? state.organizations.selectedId : null) organizationId$: Observable<string>;
+  @Select(state => (state.organizations ? state.organizations.selectedId : null)) organizationId$: Observable<string>;
 
   // @ts-ignore
   notifications$: Observable<NotificationModel[]> = combineLatest([this.auth.user$, this.organizationId$]).pipe(
@@ -28,13 +28,13 @@ export class NotificationsService {
 
   notificationsBanner$: Observable<NotificationModel[]>;
 
-  constructor(private auth: AuthService,
-              private afs: AngularFirestore,
-              private notificationPipe: NotificationPipe) {
+  constructor(private auth: AuthService, private afs: AngularFirestore, private notificationPipe: NotificationPipe) {
     // Stream banner notifications (with specfic types) into a seperate collection
     this.notificationsBanner$ = this.organizationId$.pipe(
       filter(organizationId => Boolean(organizationId)),
-      switchMap(organizationId => this.getNotificationsByTypeForOrganization(organizationId, ['accountTokenExpired', 'sqlConnectionInvalid']))
+      switchMap(organizationId =>
+        this.getNotificationsByTypeForOrganization(organizationId, ['accountTokenExpired', 'sqlConnectionInvalid'])
+      )
     );
   }
 
@@ -42,10 +42,10 @@ export class NotificationsService {
     // To a user OR organization, any type
     const refs = this.getRelevantRefs(userId, organizationId);
 
-    return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
-      .where('to', 'array-contains-any', refs)
-      .orderBy('createdAt', 'desc')
-      .limit(NotificationsService.MAX_LIMIT))
+    return this.afs
+      .collection<NotificationDocument>('notifications', (ref: CollectionReference) =>
+        ref.where('to', 'array-contains-any', refs).orderBy('createdAt', 'desc').limit(NotificationsService.MAX_LIMIT)
+      )
       .valueChanges({idField: 'id'})
       .pipe(
         map(collection => this.transformCollection(collection)),
@@ -57,11 +57,14 @@ export class NotificationsService {
     // To a user OR organization, singe type
     const refs = this.getRelevantRefs(userId, organizationId);
 
-    return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
-      .where('to', 'array-contains-any', refs)
-      .where('type', '==', type)
-      .orderBy('createdAt', 'desc')
-      .limit(NotificationsService.MAX_LIMIT))
+    return this.afs
+      .collection<NotificationDocument>('notifications', (ref: CollectionReference) =>
+        ref
+          .where('to', 'array-contains-any', refs)
+          .where('type', '==', type)
+          .orderBy('createdAt', 'desc')
+          .limit(NotificationsService.MAX_LIMIT)
+      )
       .valueChanges({idField: 'id'})
       .pipe(
         map(collection => this.transformCollection(collection)),
@@ -73,11 +76,14 @@ export class NotificationsService {
     // To a user, multiple types
     const toRef = this.afs.doc(`users/${userId}`).ref;
 
-    return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
-      .where('to', 'array-contains', toRef)
-      .where('type', 'in', types)
-      .orderBy('createdAt', 'desc')
-      .limit(NotificationsService.MAX_LIMIT))
+    return this.afs
+      .collection<NotificationDocument>('notifications', (ref: CollectionReference) =>
+        ref
+          .where('to', 'array-contains', toRef)
+          .where('type', 'in', types)
+          .orderBy('createdAt', 'desc')
+          .limit(NotificationsService.MAX_LIMIT)
+      )
       .valueChanges({idField: 'id'})
       .pipe(
         map(collection => this.transformCollection(collection)),
@@ -85,15 +91,18 @@ export class NotificationsService {
       );
   }
 
-   getNotificationsByTypeForOrganization(organizationId: string, types: string[]) {
+  getNotificationsByTypeForOrganization(organizationId: string, types: string[]) {
     // To an organization, multiple types
     const toRef = this.afs.doc(`organizations/${organizationId}`).ref;
 
-    return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
-      .where('to', 'array-contains', toRef)
-      .where('type', 'in', types)
-      .orderBy('createdAt', 'desc')
-      .limit(NotificationsService.MAX_LIMIT))
+    return this.afs
+      .collection<NotificationDocument>('notifications', (ref: CollectionReference) =>
+        ref
+          .where('to', 'array-contains', toRef)
+          .where('type', 'in', types)
+          .orderBy('createdAt', 'desc')
+          .limit(NotificationsService.MAX_LIMIT)
+      )
       .valueChanges({idField: 'id'})
       .pipe(
         map(collection => this.transformCollection(collection)),
@@ -108,7 +117,7 @@ export class NotificationsService {
   patchStatus(notification: NotificationModel, action: NotificationAction) {
     return this.afs.collection('notifications').doc(notification.id).update({
       status: action,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
   }
 
@@ -118,10 +127,9 @@ export class NotificationsService {
   markAsRead(notifications: NotificationModel[]) {
     const promises = notifications
       .filter(notification => !notification.hasRead)
-      .map(notification => this.afs
-        .collection<NotificationDocument>('notifications')
-        .doc(notification.id)
-        .update({hasRead: true}));
+      .map(notification =>
+        this.afs.collection<NotificationDocument>('notifications').doc(notification.id).update({hasRead: true})
+      );
 
     return Promise.all(promises);
   }

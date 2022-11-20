@@ -26,12 +26,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatCardModule} from '@angular/material/card';
 
 @NgModule({
-  declarations: [
-    ProvidersComponent,
-    ProviderDialogComponent,
-    ProviderAccountsComponent,
-    ProviderAccountAddedComponent
-  ],
+  declarations: [ProvidersComponent, ProviderDialogComponent, ProviderAccountsComponent, ProviderAccountAddedComponent],
   imports: [
     CommonModule,
     ProvidersRoutingModule,
@@ -53,8 +48,7 @@ import {MatCardModule} from '@angular/material/card';
     MatMenuModule,
     MatProgressSpinnerModule,
     MatIconModule,
-    MatCardModule
-  ]
+    MatCardModule,
+  ],
 })
-export class ProvidersModule {
-}
+export class ProvidersModule {}

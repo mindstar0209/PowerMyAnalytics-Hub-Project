@@ -1,11 +1,7 @@
 [
   {
     "name": "engagement",
-    "tables": [
-      "daily_share",
-      "lifetime_share",
-      "posts"
-    ],
+    "tables": ["daily_share", "lifetime_share", "posts"],
     "label": "Engagement Rate",
     "description": "The number of organic clicks, likes, comments, and shares over impressions.",
     "formula": "SUM(engagement_)/SUM(impressionCount)",
@@ -18,11 +14,7 @@
   },
   {
     "name": "engagement_",
-    "tables": [
-      "daily_share",
-      "lifetime_share",
-      "posts"
-    ],
+    "tables": ["daily_share", "lifetime_share", "posts"],
     "label": "Engagement",
     "description": "The number of organic clicks, likes, comments, and shares.",
     "formula": "SUM(shareCount+clickCount+likeCount+commentCount)",
@@ -35,11 +27,7 @@
   },
   {
     "name": "ctr",
-    "tables": [
-      "daily_share",
-      "lifetime_share",
-      "posts"
-    ],
+    "tables": ["daily_share", "lifetime_share", "posts"],
     "label": "Click through Rate",
     "description": "The Click through Rate is clicks over impressions.",
     "formula": "SUM(clickCount)/SUM(impressionCount)",
@@ -52,9 +40,7 @@
   },
   {
     "name": "post_link",
-    "tables": [
-      "posts"
-    ],
+    "tables": ["posts"],
     "label": "Post Link",
     "description": "Link to post",
     "formula": "CONCAT(\"https://www.linkedin.com/feed/update/\", ugc_urn)",

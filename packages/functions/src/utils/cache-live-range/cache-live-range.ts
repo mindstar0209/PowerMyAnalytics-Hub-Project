@@ -1,9 +1,7 @@
-export type DateRange = { start: Date, end: Date };
-
+export type DateRange = {start: Date; end: Date};
 
 export function cacheLiveRange(cachedRange: DateRange, requestRange: DateRange): DateRange[][] {
   console.log(cachedRange, requestRange);
-
 
   if (!cachedRange.start || !cachedRange.end) {
     return [[], [{...requestRange}]];
@@ -24,8 +22,10 @@ export function cacheLiveRange(cachedRange: DateRange, requestRange: DateRange):
       if (requestRange.start > cachedRange.end) {
         return [[], [{...requestRange}].filter(endAfterStart)];
       } else {
-        return [[{start: requestRange.start, end: cachedRange.end}],
-          [{start: afterCacheEnd, end: requestRange.end}].filter(endAfterStart)];
+        return [
+          [{start: requestRange.start, end: cachedRange.end}],
+          [{start: afterCacheEnd, end: requestRange.end}].filter(endAfterStart),
+        ];
       }
     }
   } else {
@@ -33,21 +33,35 @@ export function cacheLiveRange(cachedRange: DateRange, requestRange: DateRange):
       if (cachedRange.start > requestRange.end) {
         return [[], [{...requestRange}]];
       } else {
-        return [[{start: cachedRange.start, end: requestRange.end}], [{
-          start: requestRange.start,
-          end: beforeCacheStart
-        }].filter(endAfterStart)];
+        return [
+          [{start: cachedRange.start, end: requestRange.end}],
+          [
+            {
+              start: requestRange.start,
+              end: beforeCacheStart,
+            },
+          ].filter(endAfterStart),
+        ];
       }
     } else {
-      return [[{...cachedRange}], [
-        {start: requestRange.start, end: beforeCacheStart},
-        {start: afterCacheEnd, end: requestRange.end}].filter(endAfterStart)];
+      return [
+        [{...cachedRange}],
+        [
+          {start: requestRange.start, end: beforeCacheStart},
+          {start: afterCacheEnd, end: requestRange.end},
+        ].filter(endAfterStart),
+      ];
     }
   }
 }
 
-export function timeSplits(data: DateRange, request: DateRange, isTimeTravel: boolean, forceLive: boolean, forceCache: boolean): DateRange[][] {
-
+export function timeSplits(
+  data: DateRange,
+  request: DateRange,
+  isTimeTravel: boolean,
+  forceLive: boolean,
+  forceCache: boolean
+): DateRange[][] {
   const onlyCache = [[{start: request.start, end: request.end}], []];
   const onlyLive = [[], [{start: request.start, end: request.end}]];
 
@@ -68,4 +82,3 @@ export function timeSplits(data: DateRange, request: DateRange, isTimeTravel: bo
 
   return cacheLiveRange(data, request);
 }
-

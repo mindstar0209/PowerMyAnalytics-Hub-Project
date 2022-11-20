@@ -6,7 +6,7 @@ import {ReportFilter} from '@pma/shared/types/filter/filter';
 // Implement PMA Service for Hub
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PMAServiceHub extends PMAServiceMicrsoftExcel {
   requestSource = 'hub';
@@ -18,19 +18,35 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
     this.isSignedIn = true;
 
     // Listen for data posted from parent window
-    window.addEventListener('message', (event) => {
-      // console.log("Received message from parent window:", event);
-      if (event.origin !== this.iframeParentUrl) {
-        return;
-      }
-    }, false);
+    window.addEventListener(
+      'message',
+      event => {
+        // console.log("Received message from parent window:", event);
+        if (event.origin !== this.iframeParentUrl) {
+          return;
+        }
+      },
+      false
+    );
   }
 
   async addReportData(
-    reportId: string, sheetName: string, cellName: string, isAddHeader: boolean,
-    connector: string, connectorApiType: string, organizationId: string, accountId: string,
-    config: any, fields: string[], fieldNames: string[], filters: ReportFilter, dateRange: DateRange, options: ReportOptions,
-    isReturnData: boolean) {
+    reportId: string,
+    sheetName: string,
+    cellName: string,
+    isAddHeader: boolean,
+    connector: string,
+    connectorApiType: string,
+    organizationId: string,
+    accountId: string,
+    config: any,
+    fields: string[],
+    fieldNames: string[],
+    filters: ReportFilter,
+    dateRange: DateRange,
+    options: ReportOptions,
+    isReturnData: boolean
+  ) {
     // Either return data directly, or when using iframes post the report data to parent window (letting parent know the request has started)
     if (!isReturnData) {
       const requestInfo = {status: 'requestStart'};
@@ -42,12 +58,22 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
       start: dateRange.start instanceof Date ? this.getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
       end: dateRange.end instanceof Date ? this.getStringFromDate(dateRange.end) : dateRange.end.substr(0, 10),
       predefinedRangeName: dateRange.predefinedRangeName,
-      isIncludeToday: dateRange.isIncludeToday
+      isIncludeToday: dateRange.isIncludeToday,
     };
 
     const reportName = 'Report';
     let message = ''; // Non-error message
-    const response = await this.getData(connector, connectorApiType, organizationId, accountId, config, fields, filters, stringDateRange, options);
+    const response = await this.getData(
+      connector,
+      connectorApiType,
+      organizationId,
+      accountId,
+      config,
+      fields,
+      filters,
+      stringDateRange,
+      options
+    );
 
     // Handle error
     if (response === undefined) {
@@ -56,7 +82,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
         status: 'requestError',
         message: 'No response',
         reportId,
-        reportName
+        reportName,
       };
 
       console.log('Response with error:', errorInfo);
@@ -72,7 +98,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
         ...response,
         status: 'requestError',
         reportId,
-        reportName
+        reportName,
       };
 
       console.log('Response with error:', errorInfo);
@@ -210,13 +236,32 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
                   dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1);
                   break;
                 case 'YEAR_MONTH_DAY':
-                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate());
+                  dateFormatted =
+                    date.getFullYear() +
+                    '/' +
+                    this.appendLeadingZeroes(date.getMonth() + 1) +
+                    '/' +
+                    this.appendLeadingZeroes(date.getDate());
                   break;
                 case 'YEAR_MONTH_DAY_HOUR':
-                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, true);
+                  dateFormatted =
+                    date.getFullYear() +
+                    '/' +
+                    this.appendLeadingZeroes(date.getMonth() + 1) +
+                    '/' +
+                    this.appendLeadingZeroes(date.getDate()) +
+                    ' ' +
+                    this.formatDateTime(date, true);
                   break;
                 case 'YEAR_MONTH_DAY_SECOND':
-                  dateFormatted = date.getFullYear() + '/' + this.appendLeadingZeroes(date.getMonth() + 1) + '/' + this.appendLeadingZeroes(date.getDate()) + ' ' + this.formatDateTime(date, false);
+                  dateFormatted =
+                    date.getFullYear() +
+                    '/' +
+                    this.appendLeadingZeroes(date.getMonth() + 1) +
+                    '/' +
+                    this.appendLeadingZeroes(date.getDate()) +
+                    ' ' +
+                    this.formatDateTime(date, false);
                   break;
               }
             }
@@ -236,7 +281,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
       status: 'requestData',
       header, // isAddHeader ? header : '',
       schema,
-      data
+      data,
     };
 
     // Post report data to parent window
@@ -253,7 +298,7 @@ export class PMAServiceHub extends PMAServiceMicrsoftExcel {
       reportId,
       reportName,
       executionId: response.executionId ? response.executionId : '',
-      reportData: isReturnData ? reportData : {}
+      reportData: isReturnData ? reportData : {},
     };
 
     return responseInfo;

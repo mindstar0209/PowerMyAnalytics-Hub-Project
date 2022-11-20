@@ -3,23 +3,26 @@ import {ConnectorReport} from './report/connector.report';
 import {ProviderAccountDocument} from '../account.document';
 import {Metadata} from '../metadata/metadata';
 import {ConnectorConfig} from './config/connector.config';
-import {functions} from '@pma-functions/core/src/firebase';
-import * as express from 'express';
-import * as cors from 'cors';
-import * as compression from 'compression';
-import {errorMiddleware} from '@pma/functions/src/http/middlewares/error.middleware';
-import {anyAuthMiddleware, jwtAuthMiddleware} from '@pma/functions/src/http/middlewares/auth.middleware';
-import {organizationMiddleware} from '@pma/functions/src/http/middlewares/organization.middleware';
-import {pageViewMiddleware} from '@pma/functions/src/http/middlewares/pageview.middleware';
+import * as functions from 'firebase-functions';
+import express from 'express';
+import cors from 'cors';
+import compression from 'compression';
 import * as core from 'express-serve-static-core';
-import {accountMiddleware} from '@pma/functions/src/http/middlewares/account.middleware';
-import {optionalMiddleware} from '@pma/functions/src/http/middlewares/optional.middleware';
 import {ConnectorSchema} from './schema/connector.schema';
-import {BadRequestError} from '@pma/functions/src/utils/errors/errors';
 import {body, query} from 'express-validator';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {SchemaItem} from '@pma/shared/types/connector';
+import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReporter} from './reporter/connector.reporter';
+import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
+import {optionalMiddleware} from '@pma-functions/http/src/optional.middleware';
+import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
+import {anyAuthMiddleware, jwtAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
+import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
+import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
+import * as httpErrors from 'http-errors';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseAuth} from '@firebase/auth-types';
+import {FirebaseDatabase} from '@firebase/database-types';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -27,8 +30,11 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   abstract readonly provider: Provider<T>;
   metadata!: Metadata;
 
-  abstract readonly config: ConnectorConfig;
+  abstract readonly config: ConnectorConfig<T>;
   schema!: ConnectorSchema;
+  customSchema: Schema = [];
+  schemaClass: any = ConnectorSchema; // TODO this any is a temporary hack!
+
   readonly reports: ConnectorReport<T>[] = []; // The order of the reports sets their priority
 
   asyncPollingWait = 1000; // Time to wait between asynchronous polling
@@ -40,6 +46,15 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     templateId?: string;
     type?: string; // Type for data studio, for connectors like instagram_ads
   };
+
+  readonly secrets: string[] = [];
+
+  // These parameters are only used for the exported cloud functions
+  constructor(
+    protected database: FirebaseDatabase,
+    protected firestore: FirebaseFirestore,
+    protected auth: FirebaseAuth
+  ) {}
 
   protected init() {
     // Set metadata to be the provider metadata if not set
@@ -53,18 +68,28 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
 
     if (!this.schema) {
-      this.schema = new ConnectorSchema(this.type);
+      this.schema = new this.schemaClass(this.type, this.database, this.customSchema);
     }
   }
 
-  async getAccount(req: express.Request): Promise<T> {
-    return this.provider.auth.getAccount(req.accountSnapshot);
+  async getAccount(res: express.Response): Promise<T> {
+    return this.provider.auth.getAccount(res.locals.accountSnapshot);
+  }
+
+  async formatReportData(data: Dictionary[], account?: T, config?: any): Promise<Dictionary[]> {
+    return data;
   }
 
   reqConfig(req: express.Request) {
+    console.log('req', req.method, req.body);
+
     // For POST requests
     if (req.body && 'config' in req.body) {
       return this.config.parse(req.body.config);
+    }
+
+    if (!req.query.config) {
+      throw new httpErrors.BadRequest('Must include a config');
     }
 
     // For GET requests
@@ -72,15 +97,27 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     try {
       config = JSON.parse(req.query.config as string);
     } catch (e) {
-      throw new BadRequestError('Must include a valid JSON config');
+      throw new httpErrors.BadRequest('Must include a valid JSON config');
     }
 
     return this.config.parse(config);
   }
 
+  optionalReqConfig(req: express.Request) {
+    let config: any;
+    try {
+      config = this.reqConfig(req);
+    } catch (e) {
+      if (e.message !== 'Must include a config') {
+        throw e;
+      }
+    }
+    return config;
+  }
+
   /** Config **/
   async configRequest(req: express.Request, res: express.Response) {
-    const account = await this.getAccount(req);
+    const account = await this.getAccount(res);
 
     // Start with the base config, shared between all reports
     const config = await this.config.get(account);
@@ -97,12 +134,16 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   }
 
   exportConfigEndpoint(app: core.Express): void {
-    app.get('/config', [
-      anyAuthMiddleware,
-      organizationMiddleware,
-      pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
-      accountMiddleware,
-    ], this.configRequest.bind(this));
+    app.get(
+      '/config',
+      [
+        anyAuthMiddleware(this.firestore, this.auth),
+        organizationMiddleware,
+        pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
+        accountMiddleware(this.firestore),
+      ],
+      this.configRequest.bind(this)
+    );
   }
 
   /** Schema **/
@@ -125,22 +166,21 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return joins;
   }
 
-  async getSchema(config: Dictionary, hideFields = true, lang?: string): Promise<SchemaItem[]> {
+  async getSchema(config: Dictionary, hideFields = true, lang?: string, account?: T): Promise<SchemaItem[]> {
     const dbColumns = await this.schema.columns();
-    let schemaItems = await this.schema.columnsSchemaItems(dbColumns);
+    let schemaItems = this.schema.columnsSchemaItems(dbColumns);
 
     // Add schema date columns
     const dates = new Set(this.reports.filter(r => r.dateColumns.length > 0).map(r => r.dateColumns[0]));
     for (const date of dates) {
       schemaItems.push(...this.schema.dateSchemaItems(schemaItems, date));
     }
-
     schemaItems = await this.schema.internationalize(schemaItems, lang, hideFields);
+    // TODO cache up to here
 
-    // TODO add custom schema?
+    schemaItems = await this.schema.customize(schemaItems as Schema, config, account);
 
-    this.schema.applyCurrency(schemaItems, config);
-
+    this.schema.applyCurrency(schemaItems, config, account);
     this.schema.applyJoins(schemaItems, this.joinPaths());
 
     return schemaItems as SchemaItem[];
@@ -148,20 +188,22 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   async schemaRequest(req: express.Request, res: express.Response) {
     const lang = req && req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : undefined;
-    const isAdmin = req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false;
-    const config = this.reqConfig(req);
-    const schema = await this.getSchema(config, !isAdmin, lang);
+    const isAdmin = req && res.locals.userSnapshot ? Boolean(res.locals.userSnapshot.get('isAdmin')) : false;
+    const config = this.optionalReqConfig(req);
+    const account = res.locals.accountSnapshot ? res.locals.accountSnapshot.data() : undefined;
+    const schema = await this.getSchema(config, !isAdmin, lang, account);
     res.json(schema);
   }
 
   exportSchemaEndpoint(app: core.Express): void {
-    app.get('/schema', [
-      optionalMiddleware(anyAuthMiddleware),
+    const middleware = [
+      optionalMiddleware(anyAuthMiddleware(this.firestore!, this.auth!)),
       optionalMiddleware(organizationMiddleware),
-      optionalMiddleware(accountMiddleware),
+      optionalMiddleware(accountMiddleware(this.firestore!)),
       pageViewMiddleware(this.type, 'schema', 'Schema ' + this.metadata.title),
-      accountMiddleware,
-    ], this.schemaRequest.bind(this));
+    ];
+    app.get('/schema', middleware, this.schemaRequest.bind(this));
+    app.post('/schema', middleware, this.schemaRequest.bind(this));
   }
 
   /** Report **/
@@ -170,15 +212,15 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const schema = await this.getSchema(config, false);
     const params = ConnectorReporter.reportRequestParams(req, config);
     const reqParams = {
-      uid: req.uid,
+      uid: res.locals.uid,
       executionId: req.header('function-execution-id'),
-      source: (req.query.source as any) || null
+      source: (req.query.source as any) || null,
     };
 
-    const organization = req.organizationSnapshot;
-    const account = await this.getAccount(req);
+    const organization = res.locals.organizationSnapshot;
+    const account = await this.getAccount(res);
 
-    const report = new ConnectorReporter(this.type, organization, account, params, reqParams, schema, this.reports, this.config.mainKeys);
+    const report = new ConnectorReporter(this, organization, account, params, reqParams, schema);
     await report.log();
     try {
       await report.init();
@@ -210,28 +252,37 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   exportReportEndpoint(app: core.Express): void {
     const middleware = [
       compression(),
-      jwtAuthMiddleware,
+      jwtAuthMiddleware(this.firestore!),
       organizationMiddleware,
       pageViewMiddleware(this.type, 'report', 'Report ' + this.metadata.title),
-      accountMiddleware,
+      accountMiddleware(this.firestore!),
     ];
 
-    const reportMiddleware = [
-      ...middleware,
-      query('start').exists(),
-      query('end').exists(),
-      query('fields').exists()
-    ];
+    const reportMiddleware = [...middleware, query('start').exists(), query('end').exists(), query('fields').exists()];
     app.get('/report', [...reportMiddleware, query('config').exists()], this.reportRequest.bind(this));
     app.post('/report', [...reportMiddleware, body('config').exists()], this.reportRequest.bind(this));
-
 
     // TODO move "poll report" and "creare async report" to `GET/POST scheduler/report`
     // const pollMiddleware = [...middleware, query('asyncId').exists()];
     // app.get('/poll-report', pollMiddleware, this.pollReportRequest.bind(this));
   }
 
+  exportIndexEndpoint(app: core.Express): void {
+    app.get('/', (req, res) => {
+      res.json({
+        type: this.type,
+        metadata: {
+          title: this.metadata.title,
+          color: this.metadata.color,
+          logo: this.metadata.logo,
+        },
+        endpoints: ['/config', '/schema', '/report'],
+      });
+    });
+  }
+
   exportEndpoints(app: core.Express): void {
+    this.exportIndexEndpoint(app);
     this.exportConfigEndpoint(app);
     this.exportSchemaEndpoint(app);
     this.exportReportEndpoint(app);
@@ -243,27 +294,25 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     this.exportEndpoints(app);
     app.use(errorMiddleware);
 
-    const opts: functions.RuntimeOptions = {timeoutSeconds: 60, memory: '1GB'};
+    const opts: functions.RuntimeOptions = {
+      timeoutSeconds: 60,
+      memory: '1GB',
+      secrets: this.secrets,
+    };
     return functions.runWith(opts).https.onRequest(app as any);
   }
 }
 
-
 //   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
 //
-//   readonly onlyLastDay: TypedDictionary<S['type'], number> = {}; // Lifetime, but still can snapshot days in the past TODO
 //   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
 
-
-//   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 //   protected readonly tasksManagementParallelCounter: number | null = null;
 //   protected readonly minTaskDays: number = 2;
 //   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 //   protected readonly tasksCollection: string = 'accounts';
 //   readonly firstCronDays: number = 31;
 
-
-//   tablesJoin: TypedDictionary<S['type'], ExtraTablesJoin<S['type']>> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
 //   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 //   readonly reportTypes: S['type'][] = [];
 //   readonly optionalQueries: Set<string> = new Set(); // TODO not sure what this is

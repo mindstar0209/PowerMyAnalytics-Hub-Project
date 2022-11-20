@@ -21,8 +21,14 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
   constructor() {
     super('twitter', twitterAuthenticationConfig);
     this.client = new OAuth(
-      this.config.tokenHost + this.config.reqPath, this.config.tokenHost + this.config.tokenPath,
-      this.config.clientId, this.config.clientSecret, '1.0A', this.redirectUri, 'HMAC-SHA1');
+      this.config.tokenHost + this.config.reqPath,
+      this.config.tokenHost + this.config.tokenPath,
+      this.config.clientId,
+      this.config.clientSecret,
+      '1.0A',
+      this.redirectUri,
+      'HMAC-SHA1'
+    );
   }
 
   getOAuthRequestToken(): Promise<string> {
@@ -57,22 +63,31 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     return false;
   }
 
-  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
+  async getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'client_credentials',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
     console.log(extra.cookies.state);
     console.log(extra.query.oauth_token, extra.cookies.state, extra.query.oauth_verifier);
 
-    const token: oauth2.Token = await new Promise((resolve) => {
-      this.client.getOAuthAccessToken(extra.query.oauth_token, extra.cookies.state, extra.query.oauth_verifier, (error, oauthAccessToken, oauthAccessTokenSecret, results) => {
-        if (error) {
-          throw new Error('Error getting access token');
-        } else {
-          console.log('getOAuthAccessToken', {oauthAccessToken, oauthAccessTokenSecret, results});
-          resolve({
-            access_token: oauthAccessToken,
-            access_token_secret: oauthAccessTokenSecret
-          });
+    const token: oauth2.Token = await new Promise(resolve => {
+      this.client.getOAuthAccessToken(
+        extra.query.oauth_token,
+        extra.cookies.state,
+        extra.query.oauth_verifier,
+        (error, oauthAccessToken, oauthAccessTokenSecret, results) => {
+          if (error) {
+            throw new Error('Error getting access token');
+          } else {
+            console.log('getOAuthAccessToken', {oauthAccessToken, oauthAccessTokenSecret, results});
+            resolve({
+              access_token: oauthAccessToken,
+              access_token_secret: oauthAccessTokenSecret,
+            });
+          }
         }
-      });
+      );
     });
 
     return this.simpleOAuth2Client.accessToken.create(token);
@@ -120,7 +135,13 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
   // }
 
   // start v1 request
-  async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, start?: Date): Promise<DataResponse> {
+  async request(
+    path: string,
+    token: oauth2.Token,
+    type: string,
+    other_params: any = {},
+    start?: Date
+  ): Promise<DataResponse> {
     console.info('requesting Twitter', path, token, type, other_params, start);
     const twitterRequest = new TwitterRequest({
       subdomain: 'api',
@@ -128,7 +149,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
       consumer_key: this.config.clientId,
       consumer_secret: this.config.clientSecret,
       access_token_key: token.access_token,
-      access_token_secret: token.access_token_secret
+      access_token_secret: token.access_token_secret,
     });
 
     try {
@@ -140,7 +161,8 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
       if (type === 'tweets' && json.length > 0) {
         const lastTweetDate = new Date(json[json.length - 1].created_at);
         const lastTweetId = json[json.length - 1].id_str;
-        if (start && lastTweetDate > start) { // if we have more dates of tweets to fetch
+        if (start && lastTweetDate > start) {
+          // if we have more dates of tweets to fetch
           extras.push(new PaginationComplexResponse(this.nextTweet(lastTweetId)));
         }
       }

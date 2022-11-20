@@ -8,9 +8,8 @@ describe('ImportDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ImportDialogComponent]
-    })
-      .compileComponents();
+      declarations: [ImportDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

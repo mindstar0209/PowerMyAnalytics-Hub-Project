@@ -8,9 +8,8 @@ describe('TableUserCellComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [TableUserCellComponent]
-    })
-      .compileComponents();
+      declarations: [TableUserCellComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

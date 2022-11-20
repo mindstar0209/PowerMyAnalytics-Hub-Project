@@ -1,9 +1,7 @@
 [
   {
     "name": "avgUserEngagementDuration",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Average engagement time (sec)",
     "description": "Average engagement time per user for the time period selected",
     "formula": "SUM(userEngagementDuration)/SUM(activeUsers)",
@@ -16,9 +14,7 @@
   },
   {
     "name": "eventsPerSession",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Events per session",
     "description": "The average number of events per session (Event count divided by Sessions)",
     "formula": "SUM(eventCount)/SUM(sessions)",
@@ -31,9 +27,7 @@
   },
   {
     "name": "sessionsPerUser",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Sessions Per User",
     "description": "",
     "formula": "SUM(sessions)/SUM(activeUsers)",

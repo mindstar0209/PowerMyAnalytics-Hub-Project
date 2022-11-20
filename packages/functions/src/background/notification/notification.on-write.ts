@@ -9,7 +9,7 @@ class OnWriteNotification extends OnWriteDocument {
   entity = 'Notification';
 
   updateFieldsTriggers = [
-    {description: 'Notification Status Changed', fields: ['status'], handler: this.onUpdateStatus.bind(this)}
+    {description: 'Notification Status Changed', fields: ['status'], handler: this.onUpdateStatus.bind(this)},
   ];
 
   /**
@@ -38,16 +38,22 @@ class OnWriteNotification extends OnWriteDocument {
       // Get organization data
       const toDocSnapshot = await (to[0] as FirebaseFirestore.DocumentReference).get();
       const toCollectionId = (to[0] as FirebaseFirestore.DocumentReference).parent.id;
-        
+
       if (toDocSnapshot.exists && toCollectionId === 'organizations') {
         const clientId = toDocSnapshot.get('trackers.ga.latestClientId');
         const subscriptionId = toDocSnapshot.get('billing.subscriptionId');
         const extraParams = {cd8: subscriptionId};
-      
-        await Analytics.pageView(clientId, null, toDocSnapshot.id, {
-          path: '/vp/notification/' + subType,
-          title: subType,
-        }, extraParams);
+
+        await Analytics.pageView(
+          clientId,
+          null,
+          toDocSnapshot.id,
+          {
+            path: '/vp/notification/' + subType,
+            title: subType,
+          },
+          extraParams
+        );
       }
     }
   }

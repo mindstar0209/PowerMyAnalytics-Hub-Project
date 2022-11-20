@@ -8,7 +8,7 @@ import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/conne
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Observable, of} from 'rxjs';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
-import firebase from 'firebase/app';
+import {deleteField} from '@angular/fire/firestore';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
@@ -22,17 +22,18 @@ import {MatDialog} from '@angular/material/dialog';
 import {LogsService} from '@core/services/logs/logs.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ConnectorsProvidersService extends BaseService {
-
-  constructor(private http: HttpClient,
-              private transformer: ConnectorsProviderPipe,
-              private organizations: OrganizationsService,
-              private store: Store,
-              private dialog: MatDialog,
-              private transloco: TranslocoService,
-              private logs: LogsService) {
+  constructor(
+    private http: HttpClient,
+    private transformer: ConnectorsProviderPipe,
+    private organizations: OrganizationsService,
+    private store: Store,
+    private dialog: MatDialog,
+    private transloco: TranslocoService,
+    private logs: LogsService
+  ) {
     super();
   }
 
@@ -40,20 +41,20 @@ export class ConnectorsProvidersService extends BaseService {
    * TODO docs
    */
   list(): Observable<ConnectorProviderModel[]> {
-    return this.http.get(environment.apiEndpoint + '/http-providers').pipe(
-      map((providers: ConnectorProvider[]) => providers.map(this.transformer.transform))
-    );
+    return this.http
+      .get(environment.apiEndpoint + '/http-providers')
+      .pipe(map((providers: ConnectorProvider[]) => providers.map(this.transformer.transform)));
   }
 
   /**
    * TODO docs
    */
-  getRedirectUri(type: string, organizationId: string, extra?: Dictionary): Observable<{ uri: string }> {
+  getRedirectUri(type: string, organizationId: string, extra?: Dictionary): Observable<{uri: string}> {
     let requestUrl = environment.apiEndpoint + `/connectors-${type}-redirect/?organizationId=${organizationId}`;
     if (extra) {
       requestUrl += '&' + new URLSearchParams(extra);
     }
-    return this.http.get(requestUrl, {withCredentials: true}) as Observable<{ uri: string }>;
+    return this.http.get(requestUrl, {withCredentials: true}) as Observable<{uri: string}>;
   }
 
   /**
@@ -73,29 +74,42 @@ export class ConnectorsProvidersService extends BaseService {
     return this.http.get(requestUrl).pipe(first()).toPromise() as Promise<ConfigItem[]>;
   }
 
-  async removeUsage(organizationId: string, accountId: string, connector: string, usageKey: string, usageName: string): Promise<void> {
+  async removeUsage(
+    organizationId: string,
+    accountId: string,
+    connector: string,
+    usageKey: string,
+    usageName: string
+  ): Promise<void> {
     const pathUsageKey = ['connections', accountId, 'usage', connector, usageKey].join('.');
     const pathUsageName = ['connections', accountId, 'usageNames', connector, usageKey].join('.');
 
-    await this.organizations.update(organizationId, {[pathUsageKey]: firebase.firestore.FieldValue.delete()});
-    await this.organizations.update(organizationId, {[pathUsageName]: firebase.firestore.FieldValue.delete()});
+    await this.organizations.update(organizationId, {[pathUsageKey]: deleteField()});
+    await this.organizations.update(organizationId, {[pathUsageName]: deleteField()});
 
     // Remove usage in new format
     const pathUsage = ['usage', connector, accountId, usageKey].join('.');
-    await this.organizations.update(organizationId, {[pathUsage]: firebase.firestore.FieldValue.delete()});
+    await this.organizations.update(organizationId, {[pathUsage]: deleteField()});
 
     const ref = this.logs.getLogRef('organizations', organizationId);
     const params = {
       type: connector,
       accountId,
       usageNames: [usageName],
-      usageKeys: [usageKey]
+      usageKeys: [usageKey],
     };
     await this.logs.log(ref, 'organization.usageRemoved', params);
     // console.log('organization.usageRemoved', params);
   }
 
-  async updateUsageActive(organizationId: string, accountId: string, connector: string, usageKey: string, usageName: string, isActive: boolean): Promise<void> {
+  async updateUsageActive(
+    organizationId: string,
+    accountId: string,
+    connector: string,
+    usageKey: string,
+    usageName: string,
+    isActive: boolean
+  ): Promise<void> {
     const pathUsageKey = ['usage', connector, accountId, usageKey, 'isActive'].join('.');
     await this.organizations.update(organizationId, {[pathUsageKey]: isActive});
 
@@ -106,13 +120,20 @@ export class ConnectorsProvidersService extends BaseService {
       usageNames: [usageName],
       usageKeys: [usageKey],
       date: toShortISO(new Date()),
-      isActive
+      isActive,
     };
     await this.logs.log(ref, 'organization.usageUpdated', params);
     // console.log('organization.usageUpdated', params);
   }
 
-  async addUsage(organizationId: string, accountId: string, connector: string, configType: string, usageKeys: string[], usageNames: string[]): Promise<any> {
+  async addUsage(
+    organizationId: string,
+    accountId: string,
+    connector: string,
+    configType: string,
+    usageKeys: string[],
+    usageNames: string[]
+  ): Promise<any> {
     // Add connector usage directly to Firestore organizations document
     // NOTE:  This is not currently used. It is an alternative to using the organization HTTP endpoint 'update-usage' but would require changes to Firestore rules
     const today = toShortISO(new Date());
@@ -144,9 +165,9 @@ export class ConnectorsProvidersService extends BaseService {
       const dialogRef = this.dialog.open(ProviderCredentialsDialogComponent, {
         data: {
           type: providerType,
-          callback
+          callback,
         },
-        panelClass: ['main-dialog', 'provider-credentials-dialog']
+        panelClass: ['main-dialog', 'provider-credentials-dialog'],
       });
     };
 
@@ -175,7 +196,7 @@ export class ConnectorsProvidersService extends BaseService {
                 callback: () => {
                   dialogRef.close();
                   userGrantAction();
-                }
+                },
               },
               {
                 primary: false,
@@ -184,9 +205,9 @@ export class ConnectorsProvidersService extends BaseService {
                 callback: () => {
                   dialogRef.close();
                   clientCredentialsAction();
-                }
-              }
-            ]
+                },
+              },
+            ],
           },
         });
 
@@ -197,8 +218,14 @@ export class ConnectorsProvidersService extends BaseService {
     }
   }
 
-  getAccountScopes(organizationId: string, accountId: string): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
+  getAccountScopes(
+    organizationId: string,
+    accountId: string
+  ): Promise<Dictionary<{label: string; isAuthorized: boolean}>> {
     const path = `/http-organizations/${organizationId}/scopes?accountId=${accountId}`;
-    return this.http.get<Dictionary<{label: string, isAuthorized: boolean}>>(environment.apiEndpoint + path).pipe(first()).toPromise();
+    return this.http
+      .get<Dictionary<{label: string; isAuthorized: boolean}>>(environment.apiEndpoint + path)
+      .pipe(first())
+      .toPromise();
   }
 }

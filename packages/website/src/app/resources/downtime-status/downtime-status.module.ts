@@ -21,8 +21,7 @@ import {DowntimeStatusComponent} from './downtime-status.component';
     TranslocoModule,
     MatTooltipModule,
     MatProgressBarModule,
-    MatMenuModule
-  ]
+    MatMenuModule,
+  ],
 })
-export class DowntimeStatusModule {
-}
+export class DowntimeStatusModule {}

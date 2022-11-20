@@ -21,8 +21,8 @@ describe('Data Object keys', () => {
   it(`recursive blank should be replaced by underscore`, () => {
     const data = {
       'word  word': {
-        'bla bla': 5
-      }
+        'bla bla': 5,
+      },
     };
 
     const fixed = fixKeysName(data);

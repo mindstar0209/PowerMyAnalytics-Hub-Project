@@ -2,7 +2,13 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse, DateSplitComplexResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {AuthorizationError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  AuthorizationError,
+  ServerError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError,
+} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
@@ -26,7 +32,7 @@ import {functionsURL} from '../../firebase';
 const md5 = require('js-md5');
 
 export type ShopifyType =
-  'orders_and_dimensions'
+  | 'orders_and_dimensions'
   | 'orders_dimensions'
   | 'orders'
   | 'line_items'
@@ -44,7 +50,7 @@ const ShopifyAccountMiddleware: RequestHandler = async (req, res, next) => {
 
   if (!accountSnapshot.exists) {
     // Shopify expect status 200 if account not found
-    res.status(200).send('Account doesn\'t exists');
+    res.status(200).send("Account doesn't exists");
     return;
   }
 
@@ -62,9 +68,7 @@ const ShopifyWebhookVerificationMiddleware: RequestHandler = async (req, res, ne
   console.log('body', body);
 
   const provider = new ShopifyOAuthProvider();
-  const hash = crypto.createHmac('sha256', provider.config.apiSecretKey)
-    .update(body)
-    .digest('base64');
+  const hash = crypto.createHmac('sha256', provider.config.apiSecretKey).update(body).digest('base64');
 
   if (hash !== hmac) {
     throw new AuthorizationError();
@@ -80,24 +84,37 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   dateRangeSensitive = {
     orders_and_dimensions: Infinity,
-    line_items: Infinity
+    line_items: Infinity,
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
   dateRangeExclusive = new Set<ShopifyType>(['orders_and_dimensions', 'line_items']);
-  forcedCache = new Set<ShopifyType>(['orders', 'orders_dimensions', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
+  forcedCache = new Set<ShopifyType>([
+    'orders',
+    'orders_dimensions',
+    'line_items',
+    'inventory',
+    'inventory_variations',
+  ]); // All shopify reports are cached because of rate limit
   noOverride = new Set<ShopifyType>(['orders', 'orders_dimensions', 'line_items']); // do not delete by date range, replace by key. for updated entities.
 
   childTables: TypedDictionary<ShopifyType, ShopifyType[]> = {
-    orders_and_dimensions: ['orders_dimensions', 'orders']
+    orders_and_dimensions: ['orders_dimensions', 'orders'],
   };
 
-  tablesPriority = ['orders_and_dimensions', 'orders', 'orders_dimensions', 'inventory', 'inventory_variations', 'line_items'];
+  tablesPriority = [
+    'orders_and_dimensions',
+    'orders',
+    'orders_dimensions',
+    'inventory',
+    'inventory_variations',
+    'line_items',
+  ];
   tablesJoin = {
     orders: {
       orders_dimensions: {
         isUnique: true,
         keys: ['order_id'],
-      }
+      },
     },
     line_items: {
       orders_dimensions: {
@@ -106,7 +123,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       },
       inventory: {
         isUnique: true,
-        keys: ['product_id']
+        keys: ['product_id'],
       },
       inventory_variations: {
         isUnique: true,
@@ -114,17 +131,17 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         extra: {
           inventory: {
             isUnique: true,
-            keys: ['product_id']
-          }
-        }
-      }
+            keys: ['product_id'],
+          },
+        },
+      },
     },
     inventory_variations: {
       inventory: {
         isUnique: true,
-        keys: ['product_id']
-      }
-    }
+        keys: ['product_id'],
+      },
+    },
   };
 
   tasksManagementParallelCounter = 1;
@@ -133,10 +150,17 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   dataStudioConfig = {
     appsScriptId: '1mdeiD4MdcsUSKtlTUvqRAC_8egV1TlkmaAtnU748YlcvkzJORP58HzSL',
     deploymentId: 'AKfycbxV0--B1PTl6TuPsnqJ7RaZl9P09FlT7OQ7Isbq38Na3hjhkNEhypDG1wgTgoWPTKQ',
-    templateId: 'ed3ae7b3-bf3b-4bb3-bfaa-cfeb68a3fcbc'
+    templateId: 'ed3ae7b3-bf3b-4bb3-bfaa-cfeb68a3fcbc',
   };
 
-  reportTypes: ShopifyType[] = ['orders_and_dimensions', 'orders_dimensions', 'orders', 'line_items', 'inventory', 'inventory_variations'];
+  reportTypes: ShopifyType[] = [
+    'orders_and_dimensions',
+    'orders_dimensions',
+    'orders',
+    'line_items',
+    'inventory',
+    'inventory_variations',
+  ];
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
@@ -199,212 +223,240 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         });
       case 'inventory_variations':
         // filter only Variants from JSONL
-        return mapGenerator(filterGenerator(res, (variant: any) => variant.__parentId), (datum: any) => {
-          datum.date = today;
-          datum.product_id = this.extractId(datum.__parentId);
-          delete datum.__parentId;
+        return mapGenerator(
+          filterGenerator(res, (variant: any) => variant.__parentId),
+          (datum: any) => {
+            datum.date = today;
+            datum.product_id = this.extractId(datum.__parentId);
+            delete datum.__parentId;
 
-          datum.variantTitle = datum.title;
-          delete datum.title;
+            datum.variantTitle = datum.title;
+            delete datum.title;
 
-          return datum;
-        });
+            return datum;
+          }
+        );
       case 'orders_and_dimensions':
       case 'orders':
       case 'orders_dimensions':
-        return flatArray(mapGenerator(res, (o: any) => {
-          const date = o.processedAt;
-          const orderId = this.extractId(o.id);
-          delete o.id;
+        return flatArray(
+          mapGenerator(res, (o: any) => {
+            const date = o.processedAt;
+            const orderId = this.extractId(o.id);
+            delete o.id;
 
-          o.channel = o.publication; // channel is deprecated. use publication instead.
-          delete o.publication;
+            o.channel = o.publication; // channel is deprecated. use publication instead.
+            delete o.publication;
 
-          const discountAmount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0; // only order level discounts
-          const totalDiscountAmount = o.totalDiscountsSet ? Number(o.totalDiscountsSet.shopMoney.amount) : 0; // #2129 order total discounts include line item level discounts
-          const shippingAmount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
-          const totalAmount = Number(o.totalPriceSet.shopMoney.amount);
-          const taxAmount = Number(o.totalTaxSet.shopMoney.amount);
-          const receivedAmount = Number(o.totalReceivedSet.shopMoney.amount);
-          const subtotalLineItemsQuantity = o.subtotalLineItemsQuantity;
-          delete o.cartDiscountAmountSet;
-          delete o.totalDiscountsSet;
-          delete o.totalShippingPriceSet;
-          delete o.totalPriceSet;
-          delete o.totalTaxSet;
-          delete o.totalReceivedSet;
-          delete o.subtotalLineItemsQuantity;
+            const discountAmount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0; // only order level discounts
+            const totalDiscountAmount = o.totalDiscountsSet ? Number(o.totalDiscountsSet.shopMoney.amount) : 0; // #2129 order total discounts include line item level discounts
+            const shippingAmount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
+            const totalAmount = Number(o.totalPriceSet.shopMoney.amount);
+            const taxAmount = Number(o.totalTaxSet.shopMoney.amount);
+            const receivedAmount = Number(o.totalReceivedSet.shopMoney.amount);
+            const subtotalLineItemsQuantity = o.subtotalLineItemsQuantity;
+            delete o.cartDiscountAmountSet;
+            delete o.totalDiscountsSet;
+            delete o.totalShippingPriceSet;
+            delete o.totalPriceSet;
+            delete o.totalTaxSet;
+            delete o.totalReceivedSet;
+            delete o.subtotalLineItemsQuantity;
 
-          o.order_refund_created_at = undefined; // find latest refund date
-          const refunds = o.refunds;
-          refunds.forEach((r: any) => {
-            o.order_refund_created_at = o.order_refund_created_at > r.createdAt ? o.order_refund_created_at : r.createdAt;
-          });
-          delete o.refunds;
+            o.order_refund_created_at = undefined; // find latest refund date
+            const refunds = o.refunds;
+            refunds.forEach((r: any) => {
+              o.order_refund_created_at =
+                o.order_refund_created_at > r.createdAt ? o.order_refund_created_at : r.createdAt;
+            });
+            delete o.refunds;
 
-          // order and customer tags #1879
-          o.tags = o.tags.join(', ');
-          if (o.customer) {
-            o.customer.tags = o.customer.tags ? o.customer.tags.join(', ') : null;
-          }
-          o.payment_method = o.paymentGatewayNames.join(', ');
-          delete o.paymentGatewayNames;
-
-          o.is_returning_customer = o.customerJourneySummary ? o.customerJourneySummary.customerOrderIndex > 1 : false;
-
-          // asking about better wat to get referrer source - https://community.shopify.com/c/Shopify-APIs-SDKs/Traffic-referrer-source-via-Shopify-Admin-API-GraphiQL/m-p/675954#M45914
-          o.referrer_source = 'Direct';
-          if (o.customerJourneySummary) {
-            if (!o.customerJourneySummary.lastVisit) { // lastVisit is firstVisit if you only have firstVisit
-              o.customerJourneySummary.lastVisit = o.customerJourneySummary.firstVisit;
+            // order and customer tags #1879
+            o.tags = o.tags.join(', ');
+            if (o.customer) {
+              o.customer.tags = o.customer.tags ? o.customer.tags.join(', ') : null;
             }
-            o.referrer_source = o.customerJourneySummary.lastVisit ? o.customerJourneySummary.lastVisit.sourceType ? o.customerJourneySummary.lastVisit.sourceType : o.customerJourneySummary.lastVisit.source === 'direct' ? o.referrer_source : 'Unknown' : 'Unknown';
-          }
+            o.payment_method = o.paymentGatewayNames.join(', ');
+            delete o.paymentGatewayNames;
 
-          // customerJourney is deprecated, use customerJourneySummary, but keep the old name for not breaking reports
-          o.customerJourney = o.customerJourneySummary;
-          delete o.customerJourneySummary;
+            o.is_returning_customer = o.customerJourneySummary
+              ? o.customerJourneySummary.customerOrderIndex > 1
+              : false;
 
-          const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
-          const netSales = grossSales - totalDiscountAmount;
-
-          // Order row
-          const d1: Dictionary = {
-            orders: {
-              date: date,
-              order_id: orderId,
-              entity_id: orderId, // required for define unique row, now that orders and refunds are in the same table.
-              order_discount_amount: -discountAmount,
-              order_total_discount_amount: -totalDiscountAmount,
-              order_shipping_amount: shippingAmount,
-              order_total_amount: totalAmount,
-              order_tax_amount: taxAmount,
-              order_refunded_amount: 0,
-              order_gross_amount: grossSales,
-              order_net_amount: netSales,
-              order_received_amount: receivedAmount,
-              subtotalLineItemsQuantity: subtotalLineItemsQuantity,
-              orders: 1
-            },
-            orders_dimensions: {
-              date: date,
-              order_id: orderId,
-              ...o
-            }
-          };
-
-          const rows = [d1];
-          // Return rows
-          const buildReturn = (r: any, refundTotalAmount: number, refundNetSales: number, orderStatus?: string) => ({
-            orders: {
-              date: r.createdAt,
-              order_id: orderId,
-              entity_id: orderId + '_' + this.extractId(r.id),
-              order_discount_amount: 0,
-              order_total_discount_amount: 0,
-              order_shipping_amount: orderStatus === 'unpaidPartialRefund' ? 0 : shippingAmount / totalAmount * refundTotalAmount,
-              order_total_amount: refundTotalAmount,
-              order_tax_amount: orderStatus === 'unpaidPartialRefund' ? 0 : taxAmount / totalAmount * refundTotalAmount,
-              order_refunded_amount: -refundNetSales,
-              order_gross_amount: 0,
-              order_net_amount: -refundNetSales,
-              orders: 0
-            }
-          });
-
-          if (refunds.length) {
-            let refundTotalAmount, refundNetSales, orderStatus;
-            if (refunds.length === 1 && Number(refunds[0].totalRefundedSet.shopMoney.amount) === 0) { // add a refund row that resets the order row when there is only one refund and the amount is zero.
-              refundTotalAmount = -(netSales + shippingAmount + taxAmount);
-              refundNetSales = netSales;
-              if (receivedAmount !== 0) { // dealing with unpaid partial refund order, the refund amount is zero, some of the items in the order was canceled.
-                refundNetSales = netSales - receivedAmount + shippingAmount;
-                refundTotalAmount = -refundNetSales;
-                orderStatus = 'unpaidPartialRefund';
+            // asking about better wat to get referrer source - https://community.shopify.com/c/Shopify-APIs-SDKs/Traffic-referrer-source-via-Shopify-Admin-API-GraphiQL/m-p/675954#M45914
+            o.referrer_source = 'Direct';
+            if (o.customerJourneySummary) {
+              if (!o.customerJourneySummary.lastVisit) {
+                // lastVisit is firstVisit if you only have firstVisit
+                o.customerJourneySummary.lastVisit = o.customerJourneySummary.firstVisit;
               }
-              rows.push(buildReturn(refunds[0], refundTotalAmount, refundNetSales, orderStatus));
-
-            } else { // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
-              refunds.forEach((r: any) => {
-                refundTotalAmount = r.totalRefundedSet.shopMoney.amount;
-                refundNetSales = netSales / totalAmount * refundTotalAmount;
-                rows.push(buildReturn(r, -refundTotalAmount, refundNetSales));
-              });
+              o.referrer_source = o.customerJourneySummary.lastVisit
+                ? o.customerJourneySummary.lastVisit.sourceType
+                  ? o.customerJourneySummary.lastVisit.sourceType
+                  : o.customerJourneySummary.lastVisit.source === 'direct'
+                  ? o.referrer_source
+                  : 'Unknown'
+                : 'Unknown';
             }
-          }
 
-          return rows;
-        }));
+            // customerJourney is deprecated, use customerJourneySummary, but keep the old name for not breaking reports
+            o.customerJourney = o.customerJourneySummary;
+            delete o.customerJourneySummary;
+
+            const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
+            const netSales = grossSales - totalDiscountAmount;
+
+            // Order row
+            const d1: Dictionary = {
+              orders: {
+                date: date,
+                order_id: orderId,
+                entity_id: orderId, // required for define unique row, now that orders and refunds are in the same table.
+                order_discount_amount: -discountAmount,
+                order_total_discount_amount: -totalDiscountAmount,
+                order_shipping_amount: shippingAmount,
+                order_total_amount: totalAmount,
+                order_tax_amount: taxAmount,
+                order_refunded_amount: 0,
+                order_gross_amount: grossSales,
+                order_net_amount: netSales,
+                order_received_amount: receivedAmount,
+                subtotalLineItemsQuantity: subtotalLineItemsQuantity,
+                orders: 1,
+              },
+              orders_dimensions: {
+                date: date,
+                order_id: orderId,
+                ...o,
+              },
+            };
+
+            const rows = [d1];
+            // Return rows
+            const buildReturn = (r: any, refundTotalAmount: number, refundNetSales: number, orderStatus?: string) => ({
+              orders: {
+                date: r.createdAt,
+                order_id: orderId,
+                entity_id: orderId + '_' + this.extractId(r.id),
+                order_discount_amount: 0,
+                order_total_discount_amount: 0,
+                order_shipping_amount:
+                  orderStatus === 'unpaidPartialRefund' ? 0 : (shippingAmount / totalAmount) * refundTotalAmount,
+                order_total_amount: refundTotalAmount,
+                order_tax_amount:
+                  orderStatus === 'unpaidPartialRefund' ? 0 : (taxAmount / totalAmount) * refundTotalAmount,
+                order_refunded_amount: -refundNetSales,
+                order_gross_amount: 0,
+                order_net_amount: -refundNetSales,
+                orders: 0,
+              },
+            });
+
+            if (refunds.length) {
+              let refundTotalAmount, refundNetSales, orderStatus;
+              if (refunds.length === 1 && Number(refunds[0].totalRefundedSet.shopMoney.amount) === 0) {
+                // add a refund row that resets the order row when there is only one refund and the amount is zero.
+                refundTotalAmount = -(netSales + shippingAmount + taxAmount);
+                refundNetSales = netSales;
+                if (receivedAmount !== 0) {
+                  // dealing with unpaid partial refund order, the refund amount is zero, some of the items in the order was canceled.
+                  refundNetSales = netSales - receivedAmount + shippingAmount;
+                  refundTotalAmount = -refundNetSales;
+                  orderStatus = 'unpaidPartialRefund';
+                }
+                rows.push(buildReturn(refunds[0], refundTotalAmount, refundNetSales, orderStatus));
+              } else {
+                // when an order may have more than one refund, add a row for each refund, indicating the proportionate share.
+                refunds.forEach((r: any) => {
+                  refundTotalAmount = r.totalRefundedSet.shopMoney.amount;
+                  refundNetSales = (netSales / totalAmount) * refundTotalAmount;
+                  rows.push(buildReturn(r, -refundTotalAmount, refundNetSales));
+                });
+              }
+            }
+
+            return rows;
+          })
+        );
 
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
         const orders: Dictionary = {}; // map of order and it create date & isOrder flag
         const data = Array.from(res);
 
-        data.filter((line: any) => !line.__parentId).forEach((o: any) => {
-          orders[this.extractId(o.id)] = {date: o.processedAt, isOrder: 1};
-        });
+        data
+          .filter((line: any) => !line.__parentId)
+          .forEach((o: any) => {
+            orders[this.extractId(o.id)] = {date: o.processedAt, isOrder: 1};
+          });
 
         // filter only LineItems from JSONL
-        return mapGenerator(filterGenerator(data, (line: any) => line.__parentId), (datum: any) => {
-          datum.line_item_id = this.extractId(datum.id);
-          delete datum.id;
-          datum.order_id = this.extractId(datum.__parentId);
-          delete datum.__parentId;
-          datum.date = orders[datum.order_id].date;
+        return mapGenerator(
+          filterGenerator(data, (line: any) => line.__parentId),
+          (datum: any) => {
+            datum.line_item_id = this.extractId(datum.id);
+            delete datum.id;
+            datum.order_id = this.extractId(datum.__parentId);
+            delete datum.__parentId;
+            datum.date = orders[datum.order_id].date;
 
-          datum.orders = orders[datum.order_id].isOrder;
-          delete orders[datum.order_id].isOrder; // for proper order counting, only one item from the order should be counted as one.
+            datum.orders = orders[datum.order_id].isOrder;
+            delete orders[datum.order_id].isOrder; // for proper order counting, only one item from the order should be counted as one.
 
-          datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
-          delete datum.taxLines;
+            datum.line_item_taxes = datum.taxLines
+              .map((t: any) => Number(t.priceSet.shopMoney.amount))
+              .reduce((a: number, b: number) => a + b, 0);
+            delete datum.taxLines;
 
-          const discounts = datum.totalDiscountSet ? Number(datum.totalDiscountSet.shopMoney.amount) : 0;
-          datum.line_item_discount = -discounts; // in the UI the discounts data displayed with a negative sign
-          delete datum.totalDiscountSet;
+            const discounts = datum.totalDiscountSet ? Number(datum.totalDiscountSet.shopMoney.amount) : 0;
+            datum.line_item_discount = -discounts; // in the UI the discounts data displayed with a negative sign
+            delete datum.totalDiscountSet;
 
-          const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
-          delete datum.deliveryCategory;
-          switch (lineType) {
-            // TODO add the title of the shipping line
-            case 'shipping':
-              datum.line_item_shipping = Number(datum.originalPriceSet.shopMoney.amount) + datum.line_item_discount;
-              delete datum.originalPriceSet;
+            const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
+            delete datum.deliveryCategory;
+            switch (lineType) {
+              // TODO add the title of the shipping line
+              case 'shipping':
+                datum.line_item_shipping = Number(datum.originalPriceSet.shopMoney.amount) + datum.line_item_discount;
+                delete datum.originalPriceSet;
 
-              datum.line_item_gross_amount = 0;
-              datum.line_item_net_amount = 0;
+                datum.line_item_gross_amount = 0;
+                datum.line_item_net_amount = 0;
 
-              if (datum.line_item_shipping === 0) { // free shipping
-                datum.line_item_total_amount = 0;
-                datum.line_item_discount = 0;
-              } else {
-                datum.line_item_total_amount = datum.line_item_shipping + datum.line_item_taxes;
-              }
-              break;
-
-            case 'items':
-              if (datum.product) {
-                datum.product.id = this.extractId(datum.product.id);
-                if (datum.product.tags) {
-                  datum.product.tags = datum.product.tags.join(',');
+                if (datum.line_item_shipping === 0) {
+                  // free shipping
+                  datum.line_item_total_amount = 0;
+                  datum.line_item_discount = 0;
+                } else {
+                  datum.line_item_total_amount = datum.line_item_shipping + datum.line_item_taxes;
                 }
-              } else { // fallback for deleted products - get only title and vendor #1426
-                datum.product = {title: datum.title, vendor: datum.vendor};
-              }
-              delete datum.title;
-              delete datum.vendor;
+                break;
 
-              datum.line_item_amount = Number(datum.originalUnitPriceSet.shopMoney.amount);
-              datum.line_item_gross_amount = Number(datum.originalTotalSet.shopMoney.amount);
-              delete datum.originalUnitPriceSet;
-              delete datum.originalTotalSet;
+              case 'items':
+                if (datum.product) {
+                  datum.product.id = this.extractId(datum.product.id);
+                  if (datum.product.tags) {
+                    datum.product.tags = datum.product.tags.join(',');
+                  }
+                } else {
+                  // fallback for deleted products - get only title and vendor #1426
+                  datum.product = {title: datum.title, vendor: datum.vendor};
+                }
+                delete datum.title;
+                delete datum.vendor;
 
-              datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
-              datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_taxes;
+                datum.line_item_amount = Number(datum.originalUnitPriceSet.shopMoney.amount);
+                datum.line_item_gross_amount = Number(datum.originalTotalSet.shopMoney.amount);
+                delete datum.originalUnitPriceSet;
+                delete datum.originalTotalSet;
+
+                datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
+                datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_taxes;
+            }
+
+            return datum;
           }
-
-          return datum;
-        });
+        );
     }
   }
 
@@ -451,7 +503,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       if (canSplitDateRange(dRange)) {
         const dateRanges = equallySplitDateRange(dRange);
         console.info('Data limit reached. Splitting request by date', dateRanges);
-        return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)));
+        return new DataResponse(
+          [],
+          dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true))
+        );
       }
 
       throw new TryAgainSoonResetAuxiliaryError();
@@ -460,14 +515,24 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return false;
   }
 
-  async asyncReportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig, reportInfo: any, reportStatus: any) {
-    if (reportStatus.status === 'COMPLETED' && !reportStatus.url) {  // done no data
+  async asyncReportData(
+    account: ShopifyAccount,
+    dateRange: DateRange,
+    config: ShopifyReportDataConfig,
+    reportInfo: any,
+    reportStatus: any
+  ) {
+    if (reportStatus.status === 'COMPLETED' && !reportStatus.url) {
+      // done no data
       return new DataResponse([]);
     }
 
     const r = await fetch(reportStatus.url);
     const t = await r.text();
-    const content = mapGenerator(t.split('\n').filter(rows => Boolean(rows)), (row: any) => JSON.parse(row));
+    const content = mapGenerator(
+      t.split('\n').filter(rows => Boolean(rows)),
+      (row: any) => JSON.parse(row)
+    );
     console.info('done downloading');
 
     const report = this.buildData(content, config.type);
@@ -475,7 +540,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return new DataResponse(report, [], account.timezone);
   }
 
-  async reportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig): Promise<DataResponse> {
+  async reportData(
+    account: ShopifyAccount,
+    dateRange: DateRange,
+    config: ShopifyReportDataConfig
+  ): Promise<DataResponse> {
     const timezone = account.timezone;
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
@@ -553,7 +622,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     } else {
       const message = res.bulkOperationRunQuery.userErrors[0].message;
       if (message) {
-        if (message.indexOf('is already in progress') > -1) { // A bulk operation for this app and shop is already in progress
+        if (message.indexOf('is already in progress') > -1) {
+          // A bulk operation for this app and shop is already in progress
           throw new TryAgainSoonError(message);
         } else {
           throw new Error('Investigate report creation failed: ' + message);
@@ -566,7 +636,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   async bulkOperationCancel(account: ShopifyAccount, bulkId: string) {
     // bulkId is like: "gid://shopify/BulkOperation/338607341635"
-    return this.provider.requestReport(account.token, `mutation {
+    return this.provider.requestReport(
+      account.token,
+      `mutation {
       bulkOperationCancel(id: "${bulkId}") {
         bulkOperation {
           id
@@ -576,7 +648,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           message
         }
       }
-    }`);
+    }`
+    );
   }
 
   // reportTypeFilter(type: ShopifyType, config: any): ReportFilter | null {
@@ -610,33 +683,37 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const shopEmail = req.accountSnapshot.get('email');
 
-    const downloadLinks: { title: string, link: string }[] = [];
+    const downloadLinks: {title: string; link: string}[] = [];
 
     const ordersToFetch: number[] = req.body.orders_requested;
     if (ordersToFetch.length) {
       const ordersTables = [
         {table: 'shopify_orders_dimensions', title: 'Orders Dimensions'},
         {table: 'shopify_orders', title: 'Orders'},
-        {table: 'shopify_line_items', title: 'Line Items'}
+        {table: 'shopify_line_items', title: 'Line Items'},
       ];
       const basePath = `${shopId}_${md5(ordersToFetch.join('_'))}`;
 
-      await Promise.all(ordersTables.map(async t => {
-        const shopifyBucket = admin.storage().bucket('shopify-customer-data');
-        const file = shopifyBucket.file(`${basePath}/${t.table}.csv`);
+      await Promise.all(
+        ordersTables.map(async t => {
+          const shopifyBucket = admin.storage().bucket('shopify-customer-data');
+          const file = shopifyBucket.file(`${basePath}/${t.table}.csv`);
 
-        const data = await sql.query(`SELECT * From ${t.table} WHERE shop_id=${shopId} and order_id IN (${ordersToFetch.map(escape).join(',')})`);
+          const data = await sql.query(
+            `SELECT * From ${t.table} WHERE shop_id=${shopId} and order_id IN (${ordersToFetch.map(escape).join(',')})`
+          );
 
-        if (data.length) {
-          const json2csvParser = new JSONParser({fields: Object.keys(data[0])});
-          const csv = json2csvParser.parse(data);
+          if (data.length) {
+            const json2csvParser = new JSONParser({fields: Object.keys(data[0])});
+            const csv = json2csvParser.parse(data);
 
-          await file.save(csv);
-          const signedURL = await file.getSignedUrl({action: 'read', expires: new Date(Date.now() + 7 * dayTime)});
+            await file.save(csv);
+            const signedURL = await file.getSignedUrl({action: 'read', expires: new Date(Date.now() + 7 * dayTime)});
 
-          downloadLinks.push({title: t.title, link: signedURL[0]});
-        }
-      }));
+            downloadLinks.push({title: t.title, link: signedURL[0]});
+          }
+        })
+      );
 
       console.log('Send email to', shopEmail, Boolean(downloadLinks.length));
       const customerEmail: string = req.body.customer.email;
@@ -644,17 +721,21 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         await emailsService.sendFreeFormEmail(
           shopEmail,
           'Shopify customer data requested',
-          'The requested data is ready for the customer at ' + customerEmail + '.\n' +
-          '\n' +
-          'Download the CSV-formatted data from the links below and send them to the customer.\n' +
-          downloadLinks.map(l => `${l.title}: ${l.link}`).join('\n')
+          'The requested data is ready for the customer at ' +
+            customerEmail +
+            '.\n' +
+            '\n' +
+            'Download the CSV-formatted data from the links below and send them to the customer.\n' +
+            downloadLinks.map(l => `${l.title}: ${l.link}`).join('\n')
         );
       } else {
         await emailsService.sendFreeFormEmail(
           shopEmail,
           'Shopify customer data requested',
-          'The requested data is ready for the customer at ' + customerEmail + '.\n' +
-          'This customer doesn\'t have data in our database.'
+          'The requested data is ready for the customer at ' +
+            customerEmail +
+            '.\n' +
+            "This customer doesn't have data in our database."
         );
       }
     }
@@ -672,12 +753,17 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       // TODO also handle hidden PII fields, issue #3028 (v4)
       const SchemaReq = await fetch(`${functionsURL}connectors-shopify-schema`);
       const schema: SchemaItem[] = await SchemaReq.json();
-      const PIIFields = schema.filter(f => f.isPII && f.tables.includes('orders_dimensions') && !f.formula).map(f => f.name);
+      const PIIFields = schema
+        .filter(f => f.isPII && f.tables.includes('orders_dimensions') && !f.formula)
+        .map(f => f.name);
 
       if (PIIFields.length) {
         const PIIDictionary: Dictionary = {};
-        PIIFields.forEach(f => PIIDictionary[f] = null);
-        await sql.update('shopify_orders_dimensions', PIIDictionary, {[this.mainKey]: shopId, order_id: ordersToRedact});
+        PIIFields.forEach(f => (PIIDictionary[f] = null));
+        await sql.update('shopify_orders_dimensions', PIIDictionary, {
+          [this.mainKey]: shopId,
+          order_id: ordersToRedact,
+        });
       }
     }
 
@@ -691,7 +777,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     await accountsService.deleteAccount(accountId);
     for (const type of this.reportTypes) {
-      if (!(type in this.childTables)) { // Do not run remove query for fathers of child tables
+      if (!(type in this.childTables)) {
+        // Do not run remove query for fathers of child tables
         const tableName = `${this.type}_${type}`;
         await sql.remove(tableName, {[this.mainKey]: shopId});
       }
@@ -713,7 +800,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exports(runTimeOpts: functions.RuntimeOptions): { [key: string]: any } {
+  exports(runTimeOpts: functions.RuntimeOptions): {[key: string]: any} {
     const exports = super.exports(runTimeOpts);
     exports.webhooks = this.exportWebhooks(runTimeOpts);
 

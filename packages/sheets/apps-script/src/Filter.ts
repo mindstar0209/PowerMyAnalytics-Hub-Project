@@ -1,4 +1,3 @@
-
 // A legacy report filter includes OR excludes data matching ANY/ALL OF the filter conditions
 export interface ReportFilterLegacy {
   behaviorIncludeExclude: 'include' | 'exclude';
@@ -26,7 +25,20 @@ export interface ReportFilterConditionGroup {
 export interface ReportFilterCondition {
   field: string;
   type?: string;
-  operator: 'equal' | 'startsWith' | 'contains' | 'isWhiteSpace' | 'regexMatch' | 'regexMatchSensitive' | 'in' | 'exclude' | '=' | '>' | '>=' | '<' | '<=';
+  operator:
+    | 'equal'
+    | 'startsWith'
+    | 'contains'
+    | 'isWhiteSpace'
+    | 'regexMatch'
+    | 'regexMatchSensitive'
+    | 'in'
+    | 'exclude'
+    | '='
+    | '>'
+    | '>='
+    | '<'
+    | '<=';
   value: any;
 }
 

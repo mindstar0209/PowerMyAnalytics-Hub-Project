@@ -7,5 +7,5 @@ export interface ActiveCampaignAuthenticationConfig extends CredentialsAuthentic
 export const activecampaignAuthenticationConfig: ActiveCampaignAuthenticationConfig = {
   tokenHost: 'https://host',
   tokenPath: '-',
-  apiUrl: '/api/3/'
+  apiUrl: '/api/3/',
 };

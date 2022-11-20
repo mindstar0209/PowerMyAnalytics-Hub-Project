@@ -1,16 +1,14 @@
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import {UsageHistoryTableComponent} from '@shared/components/usage-history-dialog/usage-history-table/usage-history-table.component';
 
-
 describe('LogsTableComponent', () => {
   let component: UsageHistoryTableComponent;
   let fixture: ComponentFixture<UsageHistoryTableComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [UsageHistoryTableComponent]
-    })
-      .compileComponents();
+      declarations: [UsageHistoryTableComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

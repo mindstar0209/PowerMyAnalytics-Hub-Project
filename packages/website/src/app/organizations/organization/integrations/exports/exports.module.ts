@@ -28,11 +28,7 @@ import {ExportConfigurationsComponent} from './export-configurations/export-conf
 import {ExportDialogComponent} from './components/export-dialog/export-dialog.component';
 
 @NgModule({
-  declarations: [
-    ExportsComponent,
-    ExportConfigurationsComponent,
-    ExportDialogComponent
-  ],
+  declarations: [ExportsComponent, ExportConfigurationsComponent, ExportDialogComponent],
   imports: [
     NgxsModule.forFeature([ReportsState, ExportsState]),
     ExportRoutingModule,
@@ -55,8 +51,7 @@ import {ExportDialogComponent} from './components/export-dialog/export-dialog.co
     MatMenuModule,
     MatButtonToggleModule,
     MatStepperModule,
-    MatProgressSpinnerModule
-  ]
+    MatProgressSpinnerModule,
+  ],
 })
-export class ExportsModule {
-}
+export class ExportsModule {}

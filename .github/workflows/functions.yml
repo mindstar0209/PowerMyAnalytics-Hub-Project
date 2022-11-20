@@ -4,12 +4,14 @@ on:
   push:
     branches: [master]
     paths:
+      - '.github/actions/dependencies/action.yml'
       - '.github/workflows/functions.yml'
       - 'packages/shared/**'
       - 'packages/functions/**'
   pull_request:
     branches: [master]
     paths:
+      - '.github/actions/dependencies/action.yml'
       - '.github/workflows/functions.yml'
       - 'packages/shared/**'
       - 'packages/functions/**'
@@ -27,11 +29,12 @@ jobs:
     needs: functions-dependencies
     steps:
       - uses: actions/checkout@v2
+
       - uses: ./.github/actions/dependencies
 
       - name: Build code
         working-directory: packages/functions
-        run: yarn run build
+        run: npm run build
 
       - name: Archive lib
         uses: actions/upload-artifact@v2
@@ -54,11 +57,11 @@ jobs:
 
       - name: Install madge
         working-directory: packages/functions
-        run: yarn add madge
+        run: npm install madge
 
       - name: Run madge
         working-directory: packages/functions
-        run: yarn run test:circular
+        run: npm run test:circular
 
   functions-tests-static:
     name: Static Unit Tests
@@ -66,11 +69,12 @@ jobs:
     needs: functions-build
     steps:
       - uses: actions/checkout@v2
+
       - uses: ./.github/actions/dependencies
 
       - name: Run static tests
         working-directory: packages/functions
-        run: yarn run test:others
+        run: npm run test:others
         env:
           GCLOUD_PROJECT: power-my-analytics
 
@@ -92,7 +96,7 @@ jobs:
   #
   #      - name: Run static tests
   #        working-directory: packages/functions
-  #        run: yarn run test:connectors
+  #        run: npm run test:connectors
   #        env:
   #          GCLOUD_PROJECT: power-my-analytics
   #          GOOGLE_APPLICATION_CREDENTIALS: /tmp/service-account.json
@@ -103,8 +107,9 @@ jobs:
     needs: functions-dependencies
     steps:
       - uses: actions/checkout@v2
+
       - uses: ./.github/actions/dependencies
 
       - name: Analyze code style
         working-directory: packages/functions
-        run: yarn run lint
+        run: npm run lint

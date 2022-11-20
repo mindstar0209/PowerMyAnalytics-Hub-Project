@@ -14,13 +14,27 @@ import {TranslocoService} from '@ngneat/transloco';
 import {ReportsStateModel} from '@core/store/reports/reports.state';
 import {ExportDestinationAccount, ExportDestination, ExportModel} from '@pma/shared/types/exports';
 import {ReportDefinitionModel, ReportGroupModel} from '@pma/shared/types/reports';
-import {AddExport, GetDestinationConfig, InitializeDestinationConfig, UpdateExport} from '@core/store/exports/exports.actions';
+import {
+  AddExport,
+  GetDestinationConfig,
+  InitializeDestinationConfig,
+  UpdateExport,
+} from '@core/store/exports/exports.actions';
 import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 import {isEqual} from 'lodash';
-import {schedulePeriods, scheduleWeekDays, scheduleMonthDays, scheduleHours, parseExportSchedule, buildExportSchedule, ExportScheduleParsed} from '@shared/utils/schedule';
+import {
+  schedulePeriods,
+  scheduleWeekDays,
+  scheduleMonthDays,
+  scheduleHours,
+  parseExportSchedule,
+  buildExportSchedule,
+  ExportScheduleParsed,
+} from '@shared/utils/schedule';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
 import {ExportsService} from '@core/services/exports/exports.service';
 import {Router} from '@angular/router';
+import {ConnectorProviderModel} from '@pma/shared/types/connector-provider';
 
 interface DialogData {
   exportEdit: ExportModel;
@@ -34,7 +48,7 @@ interface ReportGroupWithCount extends ReportGroupModel {
 @Component({
   selector: 'app-export-dialog',
   templateUrl: './export-dialog.component.html',
-  styleUrls: ['./export-dialog.component.scss']
+  styleUrls: ['./export-dialog.component.scss'],
 })
 export class ExportDialogComponent extends BaseComponent implements OnInit, OnDestroy {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -71,15 +85,17 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
   scheduleHours: any[];
   timezoneName = 'Timezone';
 
-  constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
-              private dialogRef: MatDialogRef<ExportDialogComponent>,
-              private router: Router,
-              private store: Store,
-              private snackBar: MatSnackBar,
-              private dialog: MatDialog,
-              private transloco: TranslocoService,
-              private providersService: ConnectorsProvidersService,
-              private exportsService: ExportsService) {
+  constructor(
+    @Inject(MAT_DIALOG_DATA) private data: DialogData,
+    private dialogRef: MatDialogRef<ExportDialogComponent>,
+    private router: Router,
+    private store: Store,
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog,
+    private transloco: TranslocoService,
+    private providersService: ConnectorsProvidersService,
+    private exportsService: ExportsService
+  ) {
     super();
 
     this.exportEditIsInitialized = false;
@@ -100,8 +116,8 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
       schedule: new FormGroup({
         schedulePeriod: new FormControl(undefined, [Validators.required]),
         schedulePeriodValue: new FormControl(undefined),
-        schedulePeriodHour: new FormControl(undefined)
-      })
+        schedulePeriodHour: new FormControl(undefined),
+      }),
     });
 
     this.schedulePeriods = schedulePeriods;
@@ -120,16 +136,11 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
       filter(Boolean),
       distinctUntilChanged(),
       tap((destinations: ExportDestination[]) => {
-        this.destinationTypes = [];
-
-        destinations.map(destination => {
-          this.destinationTypes.push(Object.assign({}, destination));
-        });
-        // console.log('Destinations:', this.destinationTypes);
+        this.destinationTypes = destinations;
 
         // Set destination type
         if (this.destinationType) {
-          this.form.get('destination.destinationType').patchValue(this.destinationType, { emitEvent: true });
+          this.form.get('destination.destinationType').patchValue(this.destinationType, {emitEvent: true});
         }
       }),
       takeUntil(this.ngUnsubscribe)
@@ -138,159 +149,196 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
     this.destinations$.subscribe();
 
     // Get destination accounts
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
-        // Compare connections
-        const prevConnections: string[] = [];
-        const currentConnections: string[] = [];
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
+          // Compare connections
+          const prevConnections: string[] = [];
+          const currentConnections: string[] = [];
 
-        prev.connections.forEach((connection, accountId) => {
-          prevConnections.push(accountId);
-        });
-
-        curr.connections.forEach((connection, accountId) => {
-          currentConnections.push(accountId);
-        });
-
-        const connectionsIsEqual = prev && prev.id === curr.id && isEqual(prevConnections.sort(), currentConnections.sort());
-        // console.log('distinctUntilChanged connections:', connectionsIsEqual, prevConnections, currentConnections);
-        return (prev && prev.id === curr.id) && connectionsIsEqual;
-      }),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-
-        // Set accounts
-        this.destinationAccounts = [];
-
-        organization.connections.forEach((connection, accountId) => {
-          this.destinationAccounts.push({
-            organizationId: organization.id,
-            accountId,
-            account: connection.data,
-            provider: connection.type,
-            createdAt: connection.createdAt
+          prev.connections.forEach((connection, accountId) => {
+            prevConnections.push(accountId);
           });
-        });
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+
+          curr.connections.forEach((connection, accountId) => {
+            currentConnections.push(accountId);
+          });
+
+          const connectionsIsEqual =
+            prev && prev.id === curr.id && isEqual(prevConnections.sort(), currentConnections.sort());
+          // console.log('distinctUntilChanged connections:', connectionsIsEqual, prevConnections, currentConnections);
+          return prev && prev.id === curr.id && connectionsIsEqual;
+        }),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+
+          // Set accounts
+          this.destinationAccounts = [];
+
+          organization.connections.forEach((connection, accountId) => {
+            this.destinationAccounts.push({
+              organizationId: organization.id,
+              accountId,
+              account: connection.data,
+              provider: connection.type,
+              createdAt: connection.createdAt,
+            });
+          });
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Get report groups
-    this.reportsData$.pipe(
-      filter((state: ReportsStateModel) => state && state.isInitialized && state.isInitializedGroups),
-      tap((state: ReportsStateModel) => {
-        this.reports = [];
-        this.reportGroups = [];
-        const reportGroupCounts = {};
+    this.reportsData$
+      .pipe(
+        filter((state: ReportsStateModel) => state && state.isInitialized && state.isInitializedGroups),
+        tap((state: ReportsStateModel) => {
+          this.reports = [];
+          this.reportGroups = [];
+          const reportGroupCounts = {};
 
-        // Get a count of reports in each group
-        state.reports.map(report => {
-          this.reports.push(Object.assign({}, report));
+          // Get a count of reports in each group
+          state.reports.map(report => {
+            this.reports.push(Object.assign({}, report));
 
-          if (!reportGroupCounts[report.groupId]) {
-            reportGroupCounts[report.groupId] = 1;
-          } else {
-            reportGroupCounts[report.groupId]++;
-          }
-        });
+            if (!reportGroupCounts[report.groupId]) {
+              reportGroupCounts[report.groupId] = 1;
+            } else {
+              reportGroupCounts[report.groupId]++;
+            }
+          });
 
-        state.reportGroups.map(group => {
-          if (reportGroupCounts[group.id]) {
-            const groupWithReports = Object.assign({}, group) as ReportGroupWithCount;
-            groupWithReports.countInfo = ' (' + reportGroupCounts[group.id].toString() + ' reports)';
-            this.reportGroups.push(groupWithReports);
-          }
-        });
+          state.reportGroups.map(group => {
+            if (reportGroupCounts[group.id]) {
+              const groupWithReports = Object.assign({}, group) as ReportGroupWithCount;
+              groupWithReports.countInfo = ' (' + reportGroupCounts[group.id].toString() + ' reports)';
+              this.reportGroups.push(groupWithReports);
+            }
+          });
 
-        // Sort reports and groups
-        this.reports.sort((a, b) => a.name.toLowerCase() > b.name.toLowerCase() ? 1 : -1);
-        this.reportGroups.sort((a, b) => a.groupName.toLowerCase() > b.groupName.toLowerCase() ? 1 : -1);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          // Sort reports and groups
+          this.reports.sort((a, b) => (a.name.toLowerCase() > b.name.toLowerCase() ? 1 : -1));
+          this.reportGroups.sort((a, b) => (a.groupName.toLowerCase() > b.groupName.toLowerCase() ? 1 : -1));
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Edit the export
     if (this.exportEdit) {
       // When editing, patch the form state after the destination accounts and reports are loaded
-      combineLatest([this.organization$, this.reportsData$, this.destinations$]).pipe(
-        filter(([organization, reportState, destinations]) => Boolean(organization && reportState && reportState.isInitialized && reportState.isInitializedGroups && destinations)),
-        tap(([organization, reportState, destinations]: [OrganizationModel, ReportsStateModel, ExportDestination[]]) => {
-          // Patch form values except for destination config which will be patched later
-          // console.log('Patch form, core');
+      combineLatest([this.organization$, this.reportsData$, this.destinations$])
+        .pipe(
+          filter(([organization, reportState, destinations]) =>
+            Boolean(
+              organization &&
+                reportState &&
+                reportState.isInitialized &&
+                reportState.isInitializedGroups &&
+                destinations
+            )
+          ),
+          tap(
+            ([organization, reportState, destinations]: [
+              OrganizationModel,
+              ReportsStateModel,
+              ExportDestination[]
+            ]) => {
+              // Patch form values except for destination config which will be patched later
+              // console.log('Patch form, core');
 
-          // Destination, get config
-          this.form.get('destination.destinationType').patchValue(this.exportEdit.destination, { emitEvent: false });
-          this.form.get('destination.destinationAccount').patchValue(this.exportEdit.destinationAccount, { emitEvent: false });
-          this.filterDestinationAccounts();
-          this.store.dispatch(new GetDestinationConfig(this.exportEdit.destination, organization.id, this.exportEdit.destinationAccount));
+              // Destination, get config
+              this.form.get('destination.destinationType').patchValue(this.exportEdit.destination, {emitEvent: false});
+              this.form
+                .get('destination.destinationAccount')
+                .patchValue(this.exportEdit.destinationAccount, {emitEvent: false});
+              this.filterDestinationAccounts();
+              this.store.dispatch(
+                new GetDestinationConfig(
+                  this.exportEdit.destination,
+                  organization.id,
+                  this.exportEdit.destinationAccount
+                )
+              );
 
-          // Report
-          this.form.get('report.reportOrGroup').patchValue(this.exportEdit.reportOrGroup);
-          this.form.get('report.report').patchValue(this.exportEdit.report);
+              // Report
+              this.form.get('report.reportOrGroup').patchValue(this.exportEdit.reportOrGroup);
+              this.form.get('report.report').patchValue(this.exportEdit.report);
 
-          // Schedule
-          const scheduleParsed: ExportScheduleParsed = parseExportSchedule(this.exportEdit.schedule);
-          this.form.get('schedule.schedulePeriod').patchValue(scheduleParsed.schedulePeriod);
-          this.form.get('schedule.schedulePeriodHour').patchValue(scheduleParsed.scheduleHour);
-          if (scheduleParsed.schedulePeriodValue) {
-            this.form.get('schedule.schedulePeriodValue').patchValue(scheduleParsed.schedulePeriodValue);
-          }
-        }),
-        takeUntil(this.ngUnsubscribe)
-      ).subscribe();
+              // Schedule
+              const scheduleParsed: ExportScheduleParsed = parseExportSchedule(this.exportEdit.schedule);
+              this.form.get('schedule.schedulePeriod').patchValue(scheduleParsed.schedulePeriod);
+              this.form.get('schedule.schedulePeriodHour').patchValue(scheduleParsed.scheduleHour);
+              if (scheduleParsed.schedulePeriodValue) {
+                this.form.get('schedule.schedulePeriodValue').patchValue(scheduleParsed.schedulePeriodValue);
+              }
+            }
+          ),
+          takeUntil(this.ngUnsubscribe)
+        )
+        .subscribe();
     }
 
     // Get destination accounts when destination provider changes
-    this.form.get('destination.destinationType').valueChanges.pipe(
-      distinctUntilChanged(),
-      tap((provider) => {
-        // Clear destination account config
-        // console.log('Account provider changed:', provider);
-        Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c));
-        this.store.dispatch(new InitializeDestinationConfig());
+    this.form
+      .get('destination.destinationType')
+      .valueChanges.pipe(
+        distinctUntilChanged(),
+        tap(provider => {
+          // Clear destination account config
+          // console.log('Account provider changed:', provider);
+          Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c));
+          this.store.dispatch(new InitializeDestinationConfig());
 
-        this.filterDestinationAccounts();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          this.filterDestinationAccounts();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Get destination configuration when destination account changes
-    this.form.get('destination.destinationAccount').valueChanges.pipe(
-      distinctUntilChanged(),
-      tap((accountId) => {
-        // Clear destination account config
-        // console.log('Account changed, get account config:', accountId);
-        Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c));
+    this.form
+      .get('destination.destinationAccount')
+      .valueChanges.pipe(
+        distinctUntilChanged(),
+        tap(accountId => {
+          // Clear destination account config
+          // console.log('Account changed, get account config:', accountId);
+          Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c));
 
-        // Get destination account config
-        if (accountId) {
-          const destinationType = this.form.get('destination.destinationType').value;
-          this.store.dispatch(new GetDestinationConfig(destinationType, this.organizationId, accountId));
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          // Get destination account config
+          if (accountId) {
+            const destinationType = this.form.get('destination.destinationType').value;
+            this.store.dispatch(new GetDestinationConfig(destinationType, this.organizationId, accountId));
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Set destination account config when editing
-    this.exports$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      filter((exports: ExportsStateModel) => Boolean(exports.isInitialized && exports.destinationConfig)),
-      tap((exports: ExportsStateModel) => {
-        // Patch destination account config in form when editing
-        if (this.exportEdit && !this.exportEditIsInitialized) {
-          this.exportEditIsInitialized = true;
-          // console.log('Patch form, destination account config:', this.exportEdit.destinationConfig, exports.destinationConfig);
+    this.exports$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        filter((exports: ExportsStateModel) => Boolean(exports.isInitialized && exports.destinationConfig)),
+        tap((exports: ExportsStateModel) => {
+          // Patch destination account config in form when editing
+          if (this.exportEdit && !this.exportEditIsInitialized) {
+            this.exportEditIsInitialized = true;
+            // console.log('Patch form, destination account config:', this.exportEdit.destinationConfig, exports.destinationConfig);
 
-          // Delay to allow form to initialize
-          setTimeout(() => {
-            this.configGroup.patchValue(this.exportEdit.destinationConfig);
-          }, 500);
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+            // Delay to allow form to initialize
+            setTimeout(() => {
+              this.configGroup.patchValue(this.exportEdit.destinationConfig);
+            }, 500);
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   filterDestinationAccounts() {
@@ -300,7 +348,9 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
 
     // console.log('Destination accounts unfiltered:', this.destinationAccounts);
     this.destinationAccountsFiltered = this.destinationAccounts.filter(d => d.provider === provider);
-    this.destinationAccountsFiltered.sort((a, b) => a.account.displayName.toLowerCase() > b.account.displayName.toLowerCase() ? 1 : -1);
+    this.destinationAccountsFiltered.sort((a, b) =>
+      a.account.displayName.toLowerCase() > b.account.displayName.toLowerCase() ? 1 : -1
+    );
     // console.log('Destination accounts filtered:', provider, this.destinationAccountsFiltered);
   }
 
@@ -408,42 +458,48 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
       timezone: this.timezoneName,
       status,
       statusMessage,
-      isRunning: false
+      isRunning: false,
     };
 
     // Add or update export
     console.log('Export add/update:', theExport);
-    const confirmTitle = this.transloco.translate(this.translationPathRoot + (this.exportEdit ? 'exportUpdateConfirm' : 'exportAddConfirm'));
+    const confirmTitle = this.transloco.translate(
+      this.translationPathRoot + (this.exportEdit ? 'exportUpdateConfirm' : 'exportAddConfirm')
+    );
     const confirmMessage = '';
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title: confirmTitle, content: confirmMessage}});
-    dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => {
-        if (this.exportEdit) {
-          return this.store.dispatch(new UpdateExport(this.exportEdit.id, theExport));
-        } else {
-          return this.store.dispatch(new AddExport(this.organizationId, theExport));
-        }
-      }),
-      tap(() => {
-        const messageNotify = this.transloco.translate(this.translationPathRoot + (this.exportEdit ? 'exportUpdated' : 'exportAdded'));
-        this.snackBar.open(messageNotify, null, { duration: 3000 });
-      }),
-      catchError(this.handleError.bind(this)),
-      tap(() => {
-        dialogRef.close();
-        this.dialogRef.close();
-      }),
-      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-    ).subscribe();
+    dialogRef.componentInstance.action
+      .pipe(
+        filter(Boolean),
+        tap(() => (dialogRef.componentInstance.isLoading = true)),
+        switchMap(() => {
+          if (this.exportEdit) {
+            return this.store.dispatch(new UpdateExport(this.exportEdit.id, theExport));
+          } else {
+            return this.store.dispatch(new AddExport(this.organizationId, theExport));
+          }
+        }),
+        tap(() => {
+          const messageNotify = this.transloco.translate(
+            this.translationPathRoot + (this.exportEdit ? 'exportUpdated' : 'exportAdded')
+          );
+          this.snackBar.open(messageNotify, null, {duration: 3000});
+        }),
+        catchError(this.handleError.bind(this)),
+        tap(() => {
+          dialogRef.close();
+          this.dialogRef.close();
+        }),
+        takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+      )
+      .subscribe();
   }
 
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'color-background-warn',
-      duration: 5000
+      duration: 5000,
     });
 
     return of(e);

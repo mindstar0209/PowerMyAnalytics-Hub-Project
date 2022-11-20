@@ -30,7 +30,7 @@ import {BillingActivitiesComponent} from './billing-activities/billing-activitie
     BillingExplainComponent,
     BillingInvoicesComponent,
     TransactionDialogComponent,
-    BillingActivitiesComponent
+    BillingActivitiesComponent,
   ],
   imports: [
     CommonModule,
@@ -49,8 +49,7 @@ import {BillingActivitiesComponent} from './billing-activities/billing-activitie
     MatSelectModule,
     MatTableModule,
     MatMenuModule,
-    MatButtonToggleModule
-  ]
+    MatButtonToggleModule,
+  ],
 })
-export class BillingModule {
-}
+export class BillingModule {}

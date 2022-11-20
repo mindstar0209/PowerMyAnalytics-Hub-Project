@@ -8,9 +8,8 @@ describe('GoogleSheetsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [GoogleSheetsComponent]
-    })
-      .compileComponents();
+      declarations: [GoogleSheetsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

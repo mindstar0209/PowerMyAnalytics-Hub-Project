@@ -6,7 +6,12 @@ import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ActivatedRoute, Router} from '@angular/router';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {AccountTokenExpiredNotificationModel, NotificationAction, NotificationModel, NotificationType} from '@pma/shared/types/notification';
+import {
+  AccountTokenExpiredNotificationModel,
+  NotificationAction,
+  NotificationModel,
+  NotificationType,
+} from '@pma/shared/types/notification';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
@@ -37,81 +42,118 @@ export class BannerComponent extends BaseComponent implements OnInit {
   translationPathRoot = 'app.nav.auth.notifications.';
   didPromptAccountDisconnected = false;
 
-  constructor(private store: Store,
-              private router: Router,
-              private route: ActivatedRoute,
-              private transloco: TranslocoService,
-              private dialog: MatDialog) {
+  constructor(
+    private store: Store,
+    private router: Router,
+    private route: ActivatedRoute,
+    private transloco: TranslocoService,
+    private dialog: MatDialog
+  ) {
     super();
   }
 
   ngOnInit() {
     // Get banner notifications
     // NOTE: Providers state is neeed to add provider title to some notifications
-    this.banner$ = combineLatest([this.notificationsState$, this.providersState$]).pipe(
-      filter(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) =>
-        Boolean(notificationState && notificationState.isInitializedBanner && providersState && providersState.isInitialized)),
-      distinctUntilChanged((a: [NotificationsStateModel, ProvidersStateModel], b: [NotificationsStateModel, ProvidersStateModel]) =>
-        this.isBannerNotificationsChanged(a[0], b[0])),
-      tap(([notificationState, providersState]: [NotificationsStateModel, ProvidersStateModel]) => {
-        this.rawNotifications = notificationState.collectionBanner;
-        // console.log('Banner notifications raw:', this.rawNotifications);
+    this.banner$ = combineLatest([this.notificationsState$, this.providersState$, this.organization$]).pipe(
+      filter(
+        ([notificationState, providersState, organization]: [
+          NotificationsStateModel,
+          ProvidersStateModel,
+          OrganizationModel
+        ]) =>
+          Boolean(
+            notificationState &&
+              notificationState.isInitializedBanner &&
+              providersState &&
+              providersState.isInitialized &&
+              organization
+          )
+      ),
+      distinctUntilChanged(
+        (
+          a: [NotificationsStateModel, ProvidersStateModel, OrganizationModel],
+          b: [NotificationsStateModel, ProvidersStateModel, OrganizationModel]
+        ) => this.isBannerNotificationsChanged(a[0], b[0])
+      ),
+      tap(
+        ([notificationState, providersState, organization]: [
+          NotificationsStateModel,
+          ProvidersStateModel,
+          OrganizationModel
+        ]) => {
+          this.rawNotifications = notificationState.collectionBanner;
+          // console.log('Banner notifications raw:', this.rawNotifications);
 
-        // Get unique notifications for the banner which are not viewed (dismissed)
-        this.bannerNotifications = [];
-        this.bannerNotification = null;
-        const accountsExpired = new Set<string>();
+          // Get unique notifications for the banner which are not viewed (dismissed)
+          this.bannerNotifications = [];
+          this.bannerNotification = null;
+          const accountsExpired = new Set<string>();
 
-        this.rawNotifications.forEach(notification => {
-          // Exclude viewed (dismissed) notifications
-          if (notification.status && notification.status === 'view') {
-            return;
-          }
+          this.rawNotifications.forEach(notification => {
+            // Exclude viewed (dismissed) notifications
+            if (notification.status && notification.status === 'view') {
+              return;
+            }
 
-          // Include only most recent instance of each AccountTokenExpired notification
-          if (notification.type === NotificationType.AccountTokenExpired && !accountsExpired.has(notification.accountId)) {
-            accountsExpired.add(notification.accountId);
-          } else {
-            return;
-          }
+            // Include only most recent instance of each AccountTokenExpired notification
+            if (
+              notification.type === NotificationType.AccountTokenExpired &&
+              !accountsExpired.has(notification.accountId)
+            ) {
+              accountsExpired.add(notification.accountId);
+            } else if (notification.type === NotificationType.SqlConnectionInvalid) {
+              // skip if connection is valid
+              if (organization.sqlDatabase?.status?.isValid) {
+                return;
+              }
+            } else {
+              return;
+            }
 
-          // Add action to dismiss notification
-          const notificationAmended = Object.assign({}, notification);
-          notificationAmended.actions = Array.from(notification.actions);
-          notificationAmended.actions.push({value: NotificationAction.ViewAndDismiss, primary: false});
+            // Add action to dismiss notification
+            const notificationAmended = Object.assign({}, notification);
+            notificationAmended.actions = Array.from(notification.actions ?? []);
+            notificationAmended.actions.push({value: NotificationAction.ViewAndDismiss, primary: false});
 
-          // Add missing provider title to AccountTokenExpired notification
-          if (notification.type === NotificationType.AccountTokenExpired && typeof notification.provider === 'string') {
-            const providerType = notification.provider as string;
-            const provider = providersState.collection.find(p => p.type === providerType);
+            // Add missing provider title to AccountTokenExpired notification
+            if (
+              notification.type === NotificationType.AccountTokenExpired &&
+              typeof notification.provider === 'string'
+            ) {
+              const providerType = notification.provider as string;
+              const provider = providersState.collection.find(p => p.type === providerType);
 
-            notificationAmended.provider = {
-              type: notification.provider,
-              title: provider ? provider.title : notification.provider
-            };
-          }
+              (notificationAmended as AccountTokenExpiredNotificationModel).provider = {
+                type: notification.provider,
+                title: provider ? provider.title : notification.provider,
+              };
+            }
 
-          this.bannerNotifications.push(notificationAmended);
-        });
-        // console.log('Banner notifications prepared:', this.bannerNotifications);
+            this.bannerNotifications.push(notificationAmended);
+          });
+          // console.log('Banner notifications prepared:', this.bannerNotifications);
 
-        // Show first notification
-        if (this.bannerNotifications.length > 0) {
-          this.bannerNotificationIndex = 0;
-          this.bannerNotification = this.bannerNotifications[this.bannerNotificationIndex];
+          // Show first notification
+          if (this.bannerNotifications.length > 0) {
+            this.bannerNotificationIndex = 0;
+            this.bannerNotification = this.bannerNotifications[this.bannerNotificationIndex];
 
-          // Prompt user to address disconnected account
-          const notificationPrompt = this.bannerNotifications.find(n => n.type === NotificationType.AccountTokenExpired);
-          if (notificationPrompt && !this.didPromptAccountDisconnected) {
-            this.didPromptAccountDisconnected = true;
+            // Prompt user to address disconnected account
+            const notificationPrompt = this.bannerNotifications.find(
+              n => n.type === NotificationType.AccountTokenExpired
+            );
+            if (notificationPrompt && !this.didPromptAccountDisconnected) {
+              this.didPromptAccountDisconnected = true;
 
-            // Don't prompt when logging into sheets
-            if (!this.route.snapshot.queryParams.sheets) {
-              this.promptAccountDisconnected(notificationPrompt);
+              // Don't prompt when logging into sheets
+              if (!this.route.snapshot.queryParams.sheets) {
+                this.promptAccountDisconnected(notificationPrompt);
+              }
             }
           }
         }
-      })
+      )
     );
   }
 
@@ -128,7 +170,7 @@ export class BannerComponent extends BaseComponent implements OnInit {
           dialogRef.close();
           this.dismissNotification(notification);
           this.viewNotificationAccountDisconnected(notification as AccountTokenExpiredNotificationModel, true);
-        }
+        },
       },
       {
         primary: true,
@@ -136,13 +178,16 @@ export class BannerComponent extends BaseComponent implements OnInit {
         callback: () => {
           dialogRef.close();
           this.dismissNotification(notification);
-        }
-      }
+        },
+      },
     ];
 
     const title = this.transloco.translate(this.translationPathRoot + notification.type + '.title');
-    const content = this.transloco.translate(this.translationPathRoot + notification.type + '.contents', flatten(notification));
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, { data: { title, content, actions } });
+    const content = this.transloco.translate(
+      this.translationPathRoot + notification.type + '.contents',
+      flatten(notification)
+    );
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content, actions}});
   }
 
   async dispatch(notification: NotificationModel, action: NotificationAction) {
@@ -173,8 +218,8 @@ export class BannerComponent extends BaseComponent implements OnInit {
         notification: notification.name,
         accountId: notification.accountId ? notification.accountId : null,
         reconnect: isReconnect ? 'yes' : 'no',
-        id: Math.floor(Math.random() * 10000) // Include unique query param value in order to refresh the page
-      }
+        id: Math.floor(Math.random() * 10000), // Include unique query param value in order to refresh the page
+      },
     });
   }
 
@@ -189,9 +234,13 @@ export class BannerComponent extends BaseComponent implements OnInit {
     let notificationsSimilar = [];
 
     if (notification.type === NotificationType.AccountTokenExpired) {
-      notificationsSimilar = this.rawNotifications.filter(n => n.type === notification.type && n.accountId === notification.accountId && !n.status);
+      notificationsSimilar = this.rawNotifications.filter(
+        n => n.type === notification.type && n.accountId === notification.accountId && !n.status
+      );
     } else if (notification.type === NotificationType.SqlConnectionInvalid) {
-      notificationsSimilar = this.rawNotifications.filter(n => n.type === notification.type && n.host === notification.host && !n.status);
+      notificationsSimilar = this.rawNotifications.filter(
+        n => n.type === notification.type && n.host === notification.host && !n.status
+      );
     }
     // console.log('Notifications similar:', notificationsSimilar);
 
@@ -207,7 +256,7 @@ export class BannerComponent extends BaseComponent implements OnInit {
 
     // Truncate name when it is a string that is too long
     const maxLengthName = 30;
-    if (flattened.name && typeof (flattened.name) === 'string' && flattened.name.length > maxLengthName) {
+    if (flattened.name && typeof flattened.name === 'string' && flattened.name.length > maxLengthName) {
       flattened.name = flattened.name.substr(0, maxLengthName) + '...';
     }
 

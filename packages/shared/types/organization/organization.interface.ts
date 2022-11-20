@@ -1,8 +1,19 @@
 import {PublicUserData, UserRole} from '../user';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 
-export type OrganizationBillingStatus = 'live' | 'trial' | 'dunning' | 'unpaid' | 'non_renewing' | 'cancelled' |
-  'creation_failed' | 'cancelled_from_dunning' | 'expired' | 'trial_expired' | 'future' | 'paused';
+export type OrganizationBillingStatus =
+  | 'live'
+  | 'trial'
+  | 'dunning'
+  | 'unpaid'
+  | 'non_renewing'
+  | 'cancelled'
+  | 'creation_failed'
+  | 'cancelled_from_dunning'
+  | 'expired'
+  | 'trial_expired'
+  | 'future'
+  | 'paused';
 export type PublicOrganizationConnectionData = PublicUserData;
 
 export interface SubscriptionPlan {
@@ -55,7 +66,7 @@ export interface OrganizationBilling<Time = Date> {
   nextBilling: OrganizationBillingEvent<Time>;
   paymentMethod?: {
     type: 'creditCard' | 'paypal';
-    id: string
+    id: string;
   };
   paymentMethodIsOffline?: boolean; // Manually set to true for organizations paying offline via wire-transfer
   paymentMethodWarnDate?: Time | null; // Date when the organization was warned to provide a payment method
@@ -81,8 +92,8 @@ export interface OrganizationBillingDetails {
 export interface OrganizationConnection<Time = Date> {
   type: string;
   data: PublicOrganizationConnectionData;
-  usage: { [key: string]: { [key: string]: Time } };
-  usageNames?: { [key: string]: { [key: string]: string } };
+  usage: {[key: string]: {[key: string]: Time}};
+  usageNames?: {[key: string]: {[key: string]: string}};
   createdAt: Time;
 }
 
@@ -126,7 +137,7 @@ export interface Organization<Time = Date> {
   connections: Map<string, OrganizationConnection<Time>>;
   trackers: OrganizationTrackers;
   sqlDatabase?: OrganizationSQLDatabase<Time>;
-  integrations?: { [key: string]: OrganizationIntegration<Time> };
+  integrations?: {[key: string]: OrganizationIntegration<Time>};
   settings?: any;
   usage: Map<string, Map<string, Map<string, OrganizationAccountUsage>>>; // connector -> account -> subaccount
 }

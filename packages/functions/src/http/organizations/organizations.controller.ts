@@ -1,6 +1,13 @@
 import {Request, Response} from 'express';
 import {UsersService} from '../../services/users.service';
-import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationDocumentSQLDatabase, OrganizationLookup, OrganizationModel} from '../../../../shared/types/organization';
+import {
+  OrganizationDocument,
+  OrganizationDocumentBilling,
+  OrganizationDocumentConnection,
+  OrganizationDocumentSQLDatabase,
+  OrganizationLookup,
+  OrganizationModel,
+} from '../../../../shared/types/organization';
 import {admin} from '../../firebase';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
@@ -16,7 +23,6 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 
 export class OrganizationsController {
-
   private static collection = admin.firestore().collection('organizations');
 
   /**
@@ -30,7 +36,8 @@ export class OrganizationsController {
     const inviter = req.userSnapshot;
     const role = req.body.role;
 
-    try { // Does the user exist?
+    try {
+      // Does the user exist?
       const user = await UsersService.getByEmail(req.body.email);
 
       if (req.organizationSnapshot.get('users')[user.id]) {
@@ -38,7 +45,8 @@ export class OrganizationsController {
       }
 
       await InvitationsService.inviteNotification(organization, user, role);
-    } catch (e) { // If user doesn't exist
+    } catch (e) {
+      // If user doesn't exist
       await InvitationsService.createInvitation(organization.id, req.body.email, role);
     } finally {
       await InvitationsService.inviteEmail(organization, inviter, req.body.email);
@@ -89,16 +97,24 @@ export class OrganizationsController {
     }
 
     // Sort alphabetically with inactive organizations last
-    const docs = importsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
+    const docs = importsSnapshot.docs
+      .map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
       .sort((org1, org2) => {
         if (!SubscriptionsService.isActive(org1.billing.status) && SubscriptionsService.isActive(org2.billing.status)) {
           return 1;
-        } else if (SubscriptionsService.isActive(org1.billing.status) && !SubscriptionsService.isActive(org2.billing.status)) {
+        } else if (
+          SubscriptionsService.isActive(org1.billing.status) &&
+          !SubscriptionsService.isActive(org2.billing.status)
+        ) {
           return -1;
         } else if (!org1.name || !org2.name) {
           return Number(Boolean(org2.name)) - Number(Boolean(org1.name));
         } else {
-          return (org1.name.toLowerCase() < org2.name.toLowerCase()) ? -1 : (org1.name.toLowerCase() > org2.name.toLowerCase()) ? 1 : 0;
+          return org1.name.toLowerCase() < org2.name.toLowerCase()
+            ? -1
+            : org1.name.toLowerCase() > org2.name.toLowerCase()
+            ? 1
+            : 0;
         }
       });
 
@@ -106,7 +122,7 @@ export class OrganizationsController {
       id: doc.id,
       // @ts-ignore
       name: 'New Organization',
-      ...organizationsService.getPublicData(doc)
+      ...organizationsService.getPublicData(doc),
     }));
     return res.json(publicDocs);
   }
@@ -120,8 +136,12 @@ export class OrganizationsController {
     const group = req.params.group || 'standard'; // 'standard' | 'extended'
     const lookupCache = 'lookup-' + group;
     const isCache = req.query.nocache ? false : true;
-    
-    const lookup = await cachedMethod<OrganizationLookup[]>(lookupCache, async () => OrganizationsController.listLookupFetch(group), isCache ? 6 * hourTime : 0);
+
+    const lookup = await cachedMethod<OrganizationLookup[]>(
+      lookupCache,
+      async () => OrganizationsController.listLookupFetch(group),
+      isCache ? 6 * hourTime : 0
+    );
     return res.json(lookup);
   }
 
@@ -134,16 +154,29 @@ export class OrganizationsController {
     recent.setDate(recent.getDate() - recentDays);
 
     const [orgsActive, orgsTrialExpired] = await Promise.all([
-      admin.firestore().collection('organizations').where('billing.status', 'in', group === 'standard' ? statusStandard : statusCancelled).get(),
-      admin.firestore().collection('organizations').where('billing.status', '==', 'trial_expired').where('createdAt', '>', recent).get()
+      admin
+        .firestore()
+        .collection('organizations')
+        .where('billing.status', 'in', group === 'standard' ? statusStandard : statusCancelled)
+        .get(),
+      admin
+        .firestore()
+        .collection('organizations')
+        .where('billing.status', '==', 'trial_expired')
+        .where('createdAt', '>', recent)
+        .get(),
     ]);
 
     if (orgsActive.empty && orgsTrialExpired.empty) {
       return [];
     }
 
-    const docsLookupActive: OrganizationLookup[] = orgsActive.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
-    const docsLookupTrialExpired: OrganizationLookup[] = orgsTrialExpired.docs.map(doc => organizationsService.getLookupData(doc) as OrganizationLookup);
+    const docsLookupActive: OrganizationLookup[] = orgsActive.docs.map(
+      doc => organizationsService.getLookupData(doc) as OrganizationLookup
+    );
+    const docsLookupTrialExpired: OrganizationLookup[] = orgsTrialExpired.docs.map(
+      doc => organizationsService.getLookupData(doc) as OrganizationLookup
+    );
     const docsLookup = docsLookupActive.concat(docsLookupTrialExpired);
 
     return docsLookup;
@@ -157,16 +190,20 @@ export class OrganizationsController {
   static async listAccounts(req: Request, res: Response) {
     const organization = req.organizationSnapshot.data() as OrganizationDocument;
 
-    let accounts: OrganizationDocumentConnection[] = Array.from(new Map(Object.entries(organization.connections)).values());
+    let accounts: OrganizationDocumentConnection[] = Array.from(
+      new Map(Object.entries(organization.connections)).values()
+    );
 
     if (req.params.provider) {
       accounts = accounts.filter(a => a.type === req.params.provider);
     }
 
-    return res.json(accounts.map(a => ({
-      ...a.data,
-      id: a.ref.id
-    })));
+    return res.json(
+      accounts.map(a => ({
+        ...a.data,
+        id: a.ref.id,
+      }))
+    );
   }
 
   /**
@@ -201,14 +238,18 @@ export class OrganizationsController {
       } else if (e.code === 'ER_ACCESS_DENIED_ERROR') {
         throw new BadRequestError('Access Denied for given credentials');
       } else if (e.code === 'ER_SPECIFIC_ACCESS_DENIED_ERROR') {
-        throw new BadRequestError('Could not set global database flag. Please elevate this user\'s permissions OR set `max_allowed_packet = 536870912`');
+        throw new BadRequestError(
+          "Could not set global database flag. Please elevate this user's permissions OR set `max_allowed_packet = 536870912`"
+        );
       } else {
         throw new BadRequestError('Unknown error - ' + e.message);
       }
     }
 
     try {
-      await orgSql.query('CREATE DATABASE IF NOT EXISTS `' + database + '` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci');
+      await orgSql.query(
+        'CREATE DATABASE IF NOT EXISTS `' + database + '` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci'
+      );
     } catch (e) {
       throw new BadRequestError('Could not create database. Missing write permission.');
     }
@@ -218,13 +259,15 @@ export class OrganizationsController {
     await orgSql.destroy();
 
     // Create schema syncing task
-    const initTasks = [{
-      refId: orgId,
-      type: 'sql_integration',
-      subType: 'sync_schema',
-      dates: {start: new Date(), end: new Date(), exclusive: false},
-      priority: true
-    }];
+    const initTasks = [
+      {
+        refId: orgId,
+        type: 'sql_integration',
+        subType: 'sync_schema',
+        dates: {start: new Date(), end: new Date(), exclusive: false},
+        priority: true,
+      },
+    ];
     await tasker.create(initTasks);
 
     res.status(201).send('');
@@ -236,8 +279,15 @@ export class OrganizationsController {
     const usageKeysEscaped = req.body.usageKeys.map((k: string) => escapeDBString(k));
 
     await Promise.all([
-      organizationsService.updateUsage(req.organizationSnapshot.id, req.accountSnapshot.id, req.body.type, usageKeysEscaped, req.body.usageNames, today),
-      accountsService.updateUsage(req.accountSnapshot.id, req.body.type, usageKeysEscaped, req.body.usageNames, today)
+      organizationsService.updateUsage(
+        req.organizationSnapshot.id,
+        req.accountSnapshot.id,
+        req.body.type,
+        usageKeysEscaped,
+        req.body.usageNames,
+        today
+      ),
+      accountsService.updateUsage(req.accountSnapshot.id, req.body.type, usageKeysEscaped, req.body.usageNames, today),
     ]);
 
     res.status(201).send('');
@@ -251,7 +301,7 @@ export class OrganizationsController {
         type: usageData.type,
         accountId: usageData.accountId,
         usageKey: escapeDBString(usageData.usageKey),
-        usageName: usageData.usageName
+        usageName: usageData.usageName,
       };
     });
 
@@ -277,7 +327,8 @@ export class OrganizationsController {
     // Google My Business tasks are created in the account level, not the organization level;
     let usageKey = req.query.key as string;
     if (connector === 'google_mybusiness') {
-      const myBusinessAccounts = req.accountSnapshot.get('myBusinessAccounts') as GoogleAccount['myBusinessAccounts'] || [];
+      const myBusinessAccounts =
+        (req.accountSnapshot.get('myBusinessAccounts') as GoogleAccount['myBusinessAccounts']) || [];
       const relevantAccount = myBusinessAccounts.find((a: any) => usageKey in a.locations);
       if (!relevantAccount) {
         // This should not happen
@@ -287,14 +338,15 @@ export class OrganizationsController {
     }
 
     const querySearch = `%${usageKey}%`;
-    const query = 'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType NOT IN ("config", "converage", "report") AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
+    const query =
+      'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType NOT IN ("config", "converage", "report") AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
     const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
 
     res.json(rows);
   }
 
   static async accountScopes(req: Request, res: Response) {
-    let scopes: Dictionary<{label: string, isAuthorized: boolean}> = {};
+    let scopes: Dictionary<{label: string; isAuthorized: boolean}> = {};
     const type = req.accountSnapshot.get('type');
 
     const provider = ProvidersList.find(c => c.type === type);
@@ -314,8 +366,13 @@ export class OrganizationsController {
     const connections = await req.organizationSnapshot.get('connections');
 
     if (Object.keys(connections).length > 0) {
-      const accountIds = Object.keys(connections).map(id => `'${id}'`).join(',');
-      const query = 'SELECT SUM(jobsCount) as count FROM `pma-meta`.`jobs_count` WHERE date > DATE_SUB(DATE(NOW()), INTERVAL 2 DAY) and refId in (' + accountIds + ')';
+      const accountIds = Object.keys(connections)
+        .map(id => `'${id}'`)
+        .join(',');
+      const query =
+        'SELECT SUM(jobsCount) as count FROM `pma-meta`.`jobs_count` WHERE date > DATE_SUB(DATE(NOW()), INTERVAL 2 DAY) and refId in (' +
+        accountIds +
+        ')';
       const rows = await sql.query(query);
 
       if (rows.length > 0) {
@@ -332,10 +389,11 @@ export class OrganizationsController {
     const usageHistoric = await organizationsService.getHistoricUsage(req.organizationSnapshot.id, req.params.date);
     return res.json(usageHistoric);
   }
-  
+
   static async getZohoRequests(req: Request, res: Response) {
     // Get Zoho requests for the organization
-    const query = 'SELECT * FROM `pma-meta`.`zoho` WHERE updateType = "to-zoho" and organizationId LIKE ? ORDER BY id DESC LIMIT 200';
+    const query =
+      'SELECT * FROM `pma-meta`.`zoho` WHERE updateType = "to-zoho" and organizationId LIKE ? ORDER BY id DESC LIMIT 200';
     const rows = await sql.query(query, [[req.organizationSnapshot.id]]);
     res.json(rows);
   }

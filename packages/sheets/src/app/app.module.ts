@@ -24,10 +24,9 @@ import {TemplateState} from './store/template/template.state';
     NgxsModule.forRoot([APIDataState, ReportState, SubTitlesState, TemplateState], ngxsConfig),
     NgxsReduxDevtoolsPluginModule.forRoot(),
     NgxsLoggerPluginModule.forRoot({
-      disabled: environment.production || true
-    })
+      disabled: environment.production || true,
+    }),
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
-export class AppModule {
-}
+export class AppModule {}

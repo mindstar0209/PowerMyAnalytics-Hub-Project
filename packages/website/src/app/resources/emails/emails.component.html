@@ -1,6 +1,5 @@
 <div id="container-emails">
   <ng-container *transloco="let t; read: 'resources.emails'">
-
     <div class="flex-row-between flex-row-align-center">
       <!-- Filters and search -->
       <div class="flex-row-start flex-row-align-center">
@@ -16,14 +15,15 @@
         <mat-form-field>
           <mat-label>{{ t('filterLanguage') }}</mat-label>
           <mat-select (selectionChange)="updateTable()" [(ngModel)]="language">
-            <mat-option *ngFor="let language of languages"
-                        [value]="language">{{ 'languages.' + language | transloco }}</mat-option>
+            <mat-option *ngFor="let language of languages" [value]="language">{{
+              'languages.' + language | transloco
+            }}</mat-option>
           </mat-select>
         </mat-form-field>
 
         <mat-form-field>
           <mat-label>{{ t('filterSearch') }}</mat-label>
-          <input (keyup)="updateTable()" [(ngModel)]="search" matInput/>
+          <input (keyup)="updateTable()" [(ngModel)]="search" matInput />
         </mat-form-field>
       </div>
 
@@ -31,10 +31,10 @@
       <div *ngIf="isAdmin" class="flex-row-start flex-row-align-center">
         <h3>{{ t('test') }}:</h3>
 
-        <input matInput #inputTest id="input-test" class="test-control"/>
+        <input matInput #inputTest id="input-test" class="test-control" />
         <mat-checkbox [(ngModel)]="testEndToEnd" labelPosition="after" class="test-control">End to End</mat-checkbox>
         <button mat-flat-button class="button-standard test-control" (click)="testTemplate()">
-          {{ t('testSend')}}
+          {{ t('testSend') }}
         </button>
       </div>
     </div>
@@ -42,19 +42,26 @@
     <!-- Email templates -->
     <div class="table-wrapper table-emails">
       <table [dataSource]="dataSource" mat-table matSort>
-
         <!-- Editing actions -->
         <ng-container matColumnDef="action">
           <th *matHeaderCellDef mat-header-cell mat-sort-header></th>
           <td *matCellDef="let imp" mat-cell class="td-action">
             <div class="action-group">
-              <button mat-icon-button *ngIf="isAdmin" (click)="editTemplate(imp.name)" [matTooltip]="'Edit'"
-                      [matTooltipClass]="'explanation-tooltip'">
+              <button
+                mat-icon-button
+                *ngIf="isAdmin"
+                (click)="editTemplate(imp.name)"
+                [matTooltip]="'Edit'"
+                [matTooltipClass]="'explanation-tooltip'">
                 <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
               </button>
 
-              <button mat-icon-button *ngIf="isAdmin && imp.name != nameEditing" (click)="deleteTemplate(imp)"
-                      [matTooltip]="'Delete'" [matTooltipClass]="'explanation-tooltip'">
+              <button
+                mat-icon-button
+                *ngIf="isAdmin && imp.name != nameEditing"
+                (click)="deleteTemplate(imp)"
+                [matTooltip]="'Delete'"
+                [matTooltipClass]="'explanation-tooltip'">
                 <mat-icon fontSet="material-icons-outlined" class="color-warn">delete</mat-icon>
               </button>
             </div>
@@ -64,14 +71,14 @@
         <ng-container matColumnDef="name">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.name') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <h3>{{imp.name}}</h3>
+            <h3>{{ imp.name }}</h3>
 
             <!-- Clone -->
             <div id="clone-div" *ngIf="isAdmin && imp.name == nameEditing" class="flex-row-start flex-row-align-center">
               <button mat-flat-button class="button-standard" (click)="cloneTemplate(imp)">
-                {{ t('cloneAs')}}
+                {{ t('cloneAs') }}
               </button>
-              &nbsp;&nbsp;<input id="input-action" #inputClone matInput/>
+              &nbsp;&nbsp;<input id="input-action" #inputClone matInput />
             </div>
           </td>
         </ng-container>
@@ -79,70 +86,107 @@
         <ng-container matColumnDef="tokens">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>&nbsp;{{ t('columns.tokens') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <div class="overflow" *ngFor="let token of imp.tokensList">{{token}}</div>
-        </ng-container>
+            <div class="overflow" *ngFor="let token of imp.tokensList">{{ token }}</div>
+          </td></ng-container
+        >
 
         <ng-container matColumnDef="template">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>&nbsp;{{ t('columns.template') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <div *ngIf="imp.name != nameEditing" class="overflow">{{imp.template}}</div>
-            <textarea *ngIf="imp.name == nameEditing" matInput
-                      (change)="updateTemplate(imp, 'template', $event.target['value'])" [value]="imp.template" rows="4"
-                      cols="30"></textarea></td>
+            <div *ngIf="imp.name != nameEditing" class="overflow">{{ imp.template }}</div>
+            <textarea
+              *ngIf="imp.name == nameEditing"
+              matInput
+              (change)="updateTemplate(imp, 'template', $event.target['value'])"
+              [value]="imp.template"
+              rows="4"
+              cols="30"></textarea>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="subject">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>&nbsp;{{ t('columns.subject') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <div *ngIf="imp.name != nameEditing" class="overflow">{{imp.subject}}</div>
-            <textarea *ngIf="imp.name == nameEditing" matInput
-                      (change)="updateTemplate(imp, 'subject', $event.target['value'])" [value]="imp.subject" matInput
-                      rows="4" cols="30"></textarea></td>
+            <div *ngIf="imp.name != nameEditing" class="overflow">{{ imp.subject }}</div>
+            <textarea
+              *ngIf="imp.name == nameEditing"
+              matInput
+              (change)="updateTemplate(imp, 'subject', $event.target['value'])"
+              [value]="imp.subject"
+              matInput
+              rows="4"
+              cols="30"></textarea>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="titleText">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>&nbsp;{{ t('columns.titleText') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <div *ngIf="imp.name != nameEditing" class="overflow">{{imp.titleText}}</div>
-            <textarea *ngIf="imp.name == nameEditing" matInput
-                      (change)="updateTemplate(imp, 'titleText', $event.target['value'])" [value]="imp.titleText"
-                      rows="4" cols="30"></textarea></td>
+            <div *ngIf="imp.name != nameEditing" class="overflow">{{ imp.titleText }}</div>
+            <textarea
+              *ngIf="imp.name == nameEditing"
+              matInput
+              (change)="updateTemplate(imp, 'titleText', $event.target['value'])"
+              [value]="imp.titleText"
+              rows="4"
+              cols="30"></textarea>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="subtitleHtml">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>&nbsp;{{ t('columns.subtitleHtml') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <div *ngIf="imp.name != nameEditing" class="overflow">{{imp.subtitleHtml}}</div>
-            <textarea *ngIf="imp.name == nameEditing" matInput
-                      (change)="updateTemplate(imp, 'subtitleHtml', $event.target['value'])" [value]="imp.subtitleHtml"
-                      rows="4" cols="30"></textarea></td>
+            <div *ngIf="imp.name != nameEditing" class="overflow">{{ imp.subtitleHtml }}</div>
+            <textarea
+              *ngIf="imp.name == nameEditing"
+              matInput
+              (change)="updateTemplate(imp, 'subtitleHtml', $event.target['value'])"
+              [value]="imp.subtitleHtml"
+              rows="4"
+              cols="30"></textarea>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="footerHtml">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>&nbsp;{{ t('columns.footerHtml') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <div *ngIf="imp.name != nameEditing" class="overflow">{{imp.footerHtml}}</div>
-            <textarea *ngIf="imp.name == nameEditing" matInput
-                      (change)="updateTemplate(imp, 'footerHtml', $event.target['value'])" [value]="imp.footerHtml"
-                      rows="4" cols="30"></textarea></td>
+            <div *ngIf="imp.name != nameEditing" class="overflow">{{ imp.footerHtml }}</div>
+            <textarea
+              *ngIf="imp.name == nameEditing"
+              matInput
+              (change)="updateTemplate(imp, 'footerHtml', $event.target['value'])"
+              [value]="imp.footerHtml"
+              rows="4"
+              cols="30"></textarea>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="buttonText">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>&nbsp;{{ t('columns.buttonText') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <div *ngIf="imp.name != nameEditing" class="overflow">{{imp.buttonText}}</div>
-            <textarea *ngIf="imp.name == nameEditing" matInput
-                      (change)="updateTemplate(imp, 'buttonText', $event.target['value'])" [value]="imp.buttonText"
-                      rows="4" cols="30"></textarea></td>
+            <div *ngIf="imp.name != nameEditing" class="overflow">{{ imp.buttonText }}</div>
+            <textarea
+              *ngIf="imp.name == nameEditing"
+              matInput
+              (change)="updateTemplate(imp, 'buttonText', $event.target['value'])"
+              [value]="imp.buttonText"
+              rows="4"
+              cols="30"></textarea>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="buttonUrl">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>&nbsp;{{ t('columns.buttonUrl') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <div *ngIf="imp.name != nameEditing" class="overflow">{{imp.buttonUrl}}</div>
-            <textarea *ngIf="imp.name == nameEditing" matInput
-                      (change)="updateTemplate(imp, 'buttonUrl', $event.target['value'])" [value]="imp.buttonUrl"
-                      rows="4" cols="30"></textarea></td>
+            <div *ngIf="imp.name != nameEditing" class="overflow">{{ imp.buttonUrl }}</div>
+            <textarea
+              *ngIf="imp.name == nameEditing"
+              matInput
+              (change)="updateTemplate(imp, 'buttonUrl', $event.target['value'])"
+              [value]="imp.buttonUrl"
+              rows="4"
+              cols="30"></textarea>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="isHubNotification">
@@ -150,10 +194,11 @@
           <td *matCellDef="let imp" mat-cell>
             &nbsp;&nbsp;
             <!-- Hub notifications for organization-invte and token-expired are handled separately -->
-            <mat-checkbox *ngIf="imp.name !== 'orgInvite' && imp.name !== 'tokenExpired'"
-                          [disabled]="imp.name != nameEditing"
-                          [checked]="imp.isHubNotification"
-                          (change)="updateTemplate(imp, 'isHubNotification', $event.checked)"></mat-checkbox>
+            <mat-checkbox
+              *ngIf="imp.name !== 'orgInvite' && imp.name !== 'tokenExpired'"
+              [disabled]="imp.name != nameEditing"
+              [checked]="imp.isHubNotification"
+              (change)="updateTemplate(imp, 'isHubNotification', $event.checked)"></mat-checkbox>
           </td>
         </ng-container>
 
@@ -162,16 +207,20 @@
           <td *matCellDef="let imp" mat-cell>
             <!-- Hub notifications for organization-invte and token-expired are handled separately -->
             <ng-container *ngIf="imp.name !== 'orgInvite' && imp.name !== 'tokenExpired'">
-              <div *ngIf="imp.name != nameEditing" class="overflow">{{imp.hubNotification}}</div>
-              <textarea *ngIf="imp.name == nameEditing" matInput
-                        (change)="updateTemplate(imp, 'hubNotification', $event.target['value'])"
-                        [value]="imp.hubNotification" rows="4" cols="30"></textarea>
+              <div *ngIf="imp.name != nameEditing" class="overflow">{{ imp.hubNotification }}</div>
+              <textarea
+                *ngIf="imp.name == nameEditing"
+                matInput
+                (change)="updateTemplate(imp, 'hubNotification', $event.target['value'])"
+                [value]="imp.hubNotification"
+                rows="4"
+                cols="30"></textarea>
             </ng-container>
           </td>
         </ng-container>
 
         <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-        <tr *matRowDef="let log; columns: displayedColumns;" mat-row></tr>
+        <tr *matRowDef="let log; columns: displayedColumns" mat-row></tr>
       </table>
 
       <mat-paginator [pageSizeOptions]="[25, 50]"></mat-paginator>

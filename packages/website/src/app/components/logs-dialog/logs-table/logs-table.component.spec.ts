@@ -8,9 +8,8 @@ describe('LogsTableComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [LogsTableComponent]
-    })
-      .compileComponents();
+      declarations: [LogsTableComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

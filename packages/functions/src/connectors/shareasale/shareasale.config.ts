@@ -7,5 +7,5 @@ export interface ShareASaleAuthenticationConfig extends CredentialsAuthenticatio
 export const shareASaleAuthenticationConfig: ShareASaleAuthenticationConfig = {
   tokenHost: 'https://host',
   tokenPath: '-',
-  apiUrl: 'https://api.shareasale.com/w.cfm'
+  apiUrl: 'https://api.shareasale.com/w.cfm',
 };

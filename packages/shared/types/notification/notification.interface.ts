@@ -10,14 +10,14 @@ export enum NotificationType {
   Removal = 'removal',
   DataStudioTemplateError = 'dataStudioTemplateError',
   AccountTokenExpired = 'accountTokenExpired',
-  SqlConnectionInvalid = 'sqlConnectionInvalid'
+  SqlConnectionInvalid = 'sqlConnectionInvalid',
 }
 
 export enum NotificationAction {
   Accept = 'accept',
   Decline = 'decline',
   View = 'view',
-  ViewAndDismiss = 'viewAndDismiss'
+  ViewAndDismiss = 'viewAndDismiss',
 }
 
 export interface GenericNotification extends Notification {
@@ -73,4 +73,3 @@ export interface Notification {
   hasRead?: boolean;
   status: undefined | NotificationAction;
 }
-

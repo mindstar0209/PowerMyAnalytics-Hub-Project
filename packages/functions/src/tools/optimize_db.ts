@@ -1,9 +1,10 @@
 import {sql} from '../services';
 
-
 async function main() {
   const queries: string[] = [];
-  const rows: any[] = await sql.query('SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = \'pma\' AND TABLE_ROWS > 0 AND DATA_LENGTH > 1667891200 ORDER BY (DATA_LENGTH + INDEX_LENGTH)');
+  const rows: any[] = await sql.query(
+    "SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'pma' AND TABLE_ROWS > 0 AND DATA_LENGTH > 1667891200 ORDER BY (DATA_LENGTH + INDEX_LENGTH)"
+  );
   for (const row of rows) {
     const table = row.TABLE_NAME;
     console.log(table, row.TABLE_ROWS);
@@ -16,7 +17,7 @@ async function main() {
 
 main()
   .then(() => process.exit(0))
-  .catch((e) => {
+  .catch(e => {
     console.error(e);
     process.exit(1);
   });

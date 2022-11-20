@@ -2,39 +2,45 @@
 
 <div *ngIf="config">
   <!-- Template multi-connector -->
-  <div class="expansion-panel-margin layout_flex_row_start layout_flex_align_items_center"
-       *ngIf="template &&
-              (template.action === 'create' || template.action === 'add') &&
-              !template.isSingleConnector && template.templateReportIndex >= 0">
+  <div
+    class="expansion-panel-margin layout_flex_row_start layout_flex_align_items_center"
+    *ngIf="
+      template &&
+      (template.action === 'create' || template.action === 'add') &&
+      !template.isSingleConnector &&
+      template.templateReportIndex >= 0
+    ">
     <span class="font-14">Account for&nbsp;&nbsp;</span>
-    <span class="font-bold font-16">{{template.templateReports[template.templateReportIndex].connector.title}}</span>
+    <span class="font-bold font-16">{{ template.templateReports[template.templateReportIndex].connector.title }}</span>
     <div class="layout_spacer"></div>
-    <img [src]="connectorImage(template.templateReports[template.templateReportIndex].connector.logoName)"
-         [alt]="template.templateReports[template.templateReportIndex].connector.title" width="30"/>
+    <img
+      [src]="connectorImage(template.templateReports[template.templateReportIndex].connector.logoName)"
+      [alt]="template.templateReports[template.templateReportIndex].connector.title"
+      width="30" />
   </div>
 
-  <br/>
+  <br />
   <div *ngFor="let row of config" [ngSwitch]="row.type" class="layout_flex_row_start layout_flex_align_items_center">
     <!-- Info -->
     <div *ngSwitchCase="'INFO'" class="layout_flex_row_start layout_flex_align_items_top config-info">
       <mat-icon class="color-gray font-16">info</mat-icon>
       <div class="config-info-text">
-        <span>{{row.displayName}}</span>
-        <a *ngIf="row.url" href="{{row.url}}" target="_blank">info</a>
+        <span>{{ row.displayName }}</span>
+        <a *ngIf="row.url" href="{{ row.url }}" target="_blank">info</a>
       </div>
     </div>
 
     <!-- Text input -->
     <mat-form-field *ngSwitchCase="'TEXTINPUT'">
-      <mat-label>{{row.displayName}}</mat-label>
-      <input matInput [(ngModel)]="value[row.name]">
+      <mat-label>{{ row.displayName }}</mat-label>
+      <input matInput [(ngModel)]="value[row.name]" />
     </mat-form-field>
 
     <!-- Select single -->
     <mat-form-field *ngSwitchCase="'SELECT_SINGLE'">
-      <mat-label>{{row.displayName}}</mat-label>
+      <mat-label>{{ row.displayName }}</mat-label>
       <mat-select [(ngModel)]="value[row.name]" class="select-font-sm">
-        <mat-option *ngFor="let option of row.options" [value]="option.value">{{option.label}}</mat-option>
+        <mat-option *ngFor="let option of row.options" [value]="option.value">{{ option.label }}</mat-option>
       </mat-select>
     </mat-form-field>
 
@@ -42,51 +48,78 @@
     <ng-container *ngSwitchCase="'SELECT_MULTIPLE'">
       <!-- A secondary multiple-select control without the ability to search -->
       <mat-form-field *ngIf="row.name != selectMultipleConfigName">
-        <mat-label>{{row.displayName}}</mat-label>
+        <mat-label>{{ row.displayName }}</mat-label>
 
         <mat-select [(ngModel)]="value[row.name]" multiple class="select-font-sm">
           <!-- Improve trigger label for multiselect -->
           <mat-select-trigger>
-            {{value[row.name] ? getOptionLabel(row.options, value[row.name][0]) : ''}}
+            {{ value[row.name] ? getOptionLabel(row.options, value[row.name][0]) : '' }}
             <span *ngIf="value[row.name]?.length > 1" class="color-gray">
-              (+{{value[row.name].length - 1}} {{value[row.name]?.length === 2 ? 'option' : 'options'}})
+              (+{{ value[row.name].length - 1 }} {{ value[row.name]?.length === 2 ? 'option' : 'options' }})
             </span>
           </mat-select-trigger>
 
           <!-- Provide option to select/unselect all when there are many options -->
-          <mat-option *ngIf="row.options.length > 3 && (!value[row.name] || value[row.name]?.length === 0)" (click)="toggleAllSelection(row)" [value]="''">-- Select All --</mat-option>
-          <mat-option *ngIf="row.options.length > 3 && value[row.name]?.length > 0" (click)="toggleAllSelection(row)" [value]="''">-- Unselect All --</mat-option>
+          <mat-option
+            *ngIf="row.options.length > 3 && (!value[row.name] || value[row.name]?.length === 0)"
+            (click)="toggleAllSelection(row)"
+            [value]="''"
+            >-- Select All --</mat-option
+          >
+          <mat-option
+            *ngIf="row.options.length > 3 && value[row.name]?.length > 0"
+            (click)="toggleAllSelection(row)"
+            [value]="''"
+            >-- Unselect All --</mat-option
+          >
 
-          <mat-option *ngFor="let option of row.options"
-                      [value]="option.value"
-                      matTooltip="{{option.label}}">{{option.label}}</mat-option>
+          <mat-option *ngFor="let option of row.options" [value]="option.value" matTooltip="{{ option.label }}">{{
+            option.label
+          }}</mat-option>
         </mat-select>
       </mat-form-field>
 
       <!-- The primary multiple-select control will have the ability to search (for account selection) -->
       <mat-form-field *ngIf="row.name === selectMultipleConfigName">
-        <mat-label>{{row.displayName}}</mat-label>
+        <mat-label>{{ row.displayName }}</mat-label>
 
-        <mat-select (openedChange)="openedChange($event)" placeholder="Select" [formControl]="selectMultipleControl" multiple>
+        <mat-select
+          (openedChange)="openedChange($event)"
+          placeholder="Select"
+          [formControl]="selectMultipleControl"
+          multiple>
           <!-- Improve trigger label for multiselect -->
           <mat-select-trigger>
-            {{selectMultipleControl.value ? getOptionLabel(row.options, selectMultipleControl.value[0]) : ''}}
+            {{ selectMultipleControl.value ? getOptionLabel(row.options, selectMultipleControl.value[0]) : '' }}
             <span *ngIf="selectMultipleControl.value?.length > 1" class="additional-selection">
-                (+{{selectMultipleControl.value.length - 1}} {{selectMultipleControl.value?.length === 2 ? 'option' : 'options'}})
-              </span>
+              (+{{ selectMultipleControl.value.length - 1 }}
+              {{ selectMultipleControl.value?.length === 2 ? 'option' : 'options' }})
+            </span>
           </mat-select-trigger>
 
           <div class="select-container">
             <!-- Filter options using search -->
             <mat-optgroup>
-              <mat-form-field style="width:90%;">
-                <input #search autocomplete="off" placeholder="Search" aria-label="Search" matInput [formControl]="selectMultipleControlSearch">
+              <mat-form-field style="width: 90%">
+                <input
+                  #search
+                  autocomplete="off"
+                  placeholder="Search"
+                  aria-label="Search"
+                  matInput
+                  [formControl]="selectMultipleControlSearch" />
 
                 <button *ngIf="!search.value" matSuffix mat-icon-button aria-label="Search" [disableRipple]="true">
                   <mat-icon class="color-accent">search</mat-icon>
                 </button>
 
-                <button *ngIf="search.value" matSuffix mat-icon-button aria-label="Clear" [disableRipple]="true" (click)="clearSearch($event)">
+                <button
+                  *ngIf="search.value"
+                  matSuffix
+                  mat-icon-button
+                  aria-label="Clear"
+                  [disableRipple]="true"
+                  (click)="clearSearch($event)">
                   <mat-icon>close</mat-icon>
                 </button>
               </mat-form-field>
@@ -97,24 +130,44 @@
             </mat-optgroup>
 
             <!-- Provide options to select/unselect all when there are many options -->
-            <mat-option *ngIf="selectMultipleControlSearch.value === '' && selectMultipleControl.value && selectMultipleControl.value.length === 0" (click)="toggleAllSelectionPrimary()" [value]="''">-- Select All --</mat-option>
-            <mat-option *ngIf="selectMultipleControlSearch.value === '' && selectMultipleControl.value && selectMultipleControl.value.length > 0 && selectMultipleControl.value[0] != ''" (click)="toggleAllSelectionPrimary()" [value]="''">-- Unselect All --</mat-option>
+            <mat-option
+              *ngIf="
+                selectMultipleControlSearch.value === '' &&
+                selectMultipleControl.value &&
+                selectMultipleControl.value.length === 0
+              "
+              (click)="toggleAllSelectionPrimary()"
+              [value]="''"
+              >-- Select All --</mat-option
+            >
+            <mat-option
+              *ngIf="
+                selectMultipleControlSearch.value === '' &&
+                selectMultipleControl.value &&
+                selectMultipleControl.value.length > 0 &&
+                selectMultipleControl.value[0] != ''
+              "
+              (click)="toggleAllSelectionPrimary()"
+              [value]="''"
+              >-- Unselect All --</mat-option
+            >
 
             <mat-option
               *ngFor="let option of selectMultipleOptionsFiltered | async"
               [value]="option.value"
               (onSelectionChange)="selectionChange($event)"
-              matTooltip="{{option.label}}">{{option.label}}</mat-option>
+              matTooltip="{{ option.label }}"
+              >{{ option.label }}</mat-option
+            >
           </div>
         </mat-select>
       </mat-form-field>
-
     </ng-container>
 
     <!-- Help text-->
     <ng-container *ngIf="row.helpText">
       <div class="layout_spacer_small"></div>
-      <mat-icon class="color-gray help-icon" matTooltip="{{row.helpText}}" matTooltipPosition="left">help</mat-icon>
+      <mat-icon class="color-gray help-icon" matTooltip="{{ row.helpText }}" matTooltipPosition="left">help</mat-icon>
     </ng-container>
   </div>
 

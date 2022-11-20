@@ -4,7 +4,7 @@ import {ConnectorProvider} from './connector-provider.interface';
 export interface ConnectorProviderModel extends BaseModel, ConnectorProvider {
   id: string;
   logoPath: string;
-  actions: Array<{ value: NotificationAction, primary?: boolean }>;
+  actions: Array<{value: NotificationAction; primary?: boolean}>;
   isError?: boolean;
   isUnavailable?: boolean;
 }

@@ -1,13 +1,7 @@
 [
   {
     "name": "CTR",
-    "tables": [
-      "audience_segment",
-      "domain_performance",
-      "performance",
-      "search_performance",
-      "site_performance"
-    ],
+    "tables": ["audience_segment", "domain_performance", "performance", "search_performance", "site_performance"],
     "label": "CTR",
     "description": "The click through rate, determined by clicks divided by impressions.",
     "formula": "SUM(Clicks)/SUM(Impressions)",
@@ -20,13 +14,7 @@
   },
   {
     "name": "CPC",
-    "tables": [
-      "audience_segment",
-      "domain_performance",
-      "performance",
-      "search_performance",
-      "site_performance"
-    ],
+    "tables": ["audience_segment", "domain_performance", "performance", "search_performance", "site_performance"],
     "label": "Average CPC",
     "description": "The average cost per click bid value.",
     "formula": "SUM(Spend)/SUM(Clicks)",
@@ -39,13 +27,7 @@
   },
   {
     "name": "CPM",
-    "tables": [
-      "audience_segment",
-      "domain_performance",
-      "performance",
-      "search_performance",
-      "site_performance"
-    ],
+    "tables": ["audience_segment", "domain_performance", "performance", "search_performance", "site_performance"],
     "label": "Average CPM",
     "description": "The average cost per thousand impressions.",
     "formula": "1000 * SUM(Spend)/SUM(Impressions)",
@@ -58,10 +40,7 @@
   },
   {
     "name": "Max_Bid",
-    "tables": [
-      "performance",
-      "search_performance"
-    ],
+    "tables": ["performance", "search_performance"],
     "label": "Max Bid",
     "description": "",
     "formula": "MAX(Max_Bid)",
@@ -74,9 +53,7 @@
   },
   {
     "name": "cost_per_install",
-    "tables": [
-      "performance"
-    ],
+    "tables": ["performance"],
     "label": "Cost Per Install",
     "description": "The cost per install value.",
     "formula": "SUM(Spend)/SUM(Installs)",

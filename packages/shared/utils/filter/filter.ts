@@ -19,7 +19,7 @@ export class FilterUtils {
               field: c.field.name,
               operator: c.operator,
               value: c.value,
-              type: c.field.type
+              type: c.field.type,
             };
           });
 
@@ -34,7 +34,7 @@ export class FilterUtils {
           field: f.field.name,
           operator: f.operator,
           value: f.value,
-          type: f.field.type
+          type: f.field.type,
         };
       });
     }
@@ -45,7 +45,7 @@ export class FilterUtils {
   static migrateFilter(filters: any): ReportFilter {
     // Convert legacy filter to new filter format
     const filterNew: ReportFilter = {
-      conditionGroups: []
+      conditionGroups: [],
     } as ReportFilter;
 
     if (filters.behaviorAndOr === 'and' && filters.conditions.length > 0) {
@@ -57,14 +57,14 @@ export class FilterUtils {
           conditionId: uuid(),
           field: c.field,
           operator: c.operator,
-          value: c.value
+          value: c.value,
         } as ReportFilterConditionEdit);
       });
 
       filterNew.conditionGroups.push({
         groupId: uuid(),
         includeExclude: filters.behaviorIncludeExclude,
-        conditionsEditing: conditionsNew
+        conditionsEditing: conditionsNew,
       } as ReportFilterConditionGroup);
     } else if (filters.behaviorAndOr === 'or') {
       // Create multiple condition groups, one for each of the legacy conditions
@@ -73,13 +73,13 @@ export class FilterUtils {
           conditionId: uuid(),
           field: c.field,
           operator: c.operator,
-          value: c.value
+          value: c.value,
         } as ReportFilterConditionEdit;
 
         filterNew.conditionGroups.push({
           groupId: uuid(),
           includeExclude: filters.behaviorIncludeExclude,
-          conditionsEditing: [conditionNew]
+          conditionsEditing: [conditionNew],
         } as ReportFilterConditionGroup);
       });
     }

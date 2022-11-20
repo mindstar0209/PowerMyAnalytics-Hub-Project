@@ -44,7 +44,7 @@ export class MYSQLDatabase implements Database {
       port: token.port,
       user: token.user,
       password: decrypt(token.password),
-      ...this.config
+      ...this.config,
     });
 
     // End connections on process exit. Not clear if necessary, but keep for good sake.
@@ -54,7 +54,7 @@ export class MYSQLDatabase implements Database {
   end(): void {
     try {
       this.connection.end();
-    } catch(e) {
+    } catch (e) {
       console.log('Tried to close a connection that is already closed.', e);
     }
   }
@@ -72,7 +72,9 @@ export class MYSQLDatabase implements Database {
   }
 
   async listDatabases(): Promise<string[]> {
-    const databases = await this.query('SELECT `schema_name` from INFORMATION_SCHEMA.SCHEMATA  WHERE `schema_name` NOT IN(\'information_schema\', \'mysql\', \'performance_schema\');');
+    const databases = await this.query(
+      "SELECT `schema_name` from INFORMATION_SCHEMA.SCHEMATA  WHERE `schema_name` NOT IN('information_schema', 'mysql', 'performance_schema');"
+    );
     return databases.map((s: any) => s.schema_name);
   }
 }
@@ -93,7 +95,7 @@ export class MSSQLDatabase implements Database {
       password: decrypt(token.password),
       parseJSON: true,
       trustServerCertificate: true,
-      ...this.config
+      ...this.config,
     });
 
     // End connections on process exit. Not clear if necessary, but keep for good sake.
@@ -126,47 +128,45 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
       type: 'INFO_LIST',
       name: 'sqlInstructions',
       displayName: 'Connect your SQL Server',
-      options: [
-        {label: 'PMA interacts with your database from the IP: 35.188.118.242', value: ''}
-      ]
+      options: [{label: 'PMA interacts with your database from the IP: 35.188.118.242', value: ''}],
     },
     {
       type: 'SELECT_SINGLE',
       name: 'type',
       displayName: 'Type',
       helpText: 'Select the type of your SQL server',
-      options: ['MYSQL', 'MSSQL'].map(o => ({label: o, value: o}))
+      options: ['MYSQL', 'MSSQL'].map(o => ({label: o, value: o})),
     },
     {
       type: 'TEXTINPUT',
       name: 'host',
       displayName: 'Host (IP/Domain)',
-      helpText: 'Your SQL server Host, could be IP or Host name'
+      helpText: 'Your SQL server Host, could be IP or Host name',
     },
     {
       type: 'TEXTINPUT',
       name: 'port',
       displayName: 'Port',
-      helpText: 'Default 3306 for MYSQL, 1433 for MSSQL'
+      helpText: 'Default 3306 for MYSQL, 1433 for MSSQL',
     },
     {
       type: 'TEXTINPUT',
       name: 'user',
       displayName: 'Username',
-      helpText: 'Your Username'
+      helpText: 'Your Username',
     },
     {
       type: 'TEXTINPUT',
       name: 'password',
       displayName: 'Password',
-      helpText: 'Your Password'
+      helpText: 'Your Password',
     },
     {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Name',
-      helpText: 'Give your SQL server a nickname'
-    }
+      helpText: 'Give your SQL server a nickname',
+    },
   ]);
 
   constructor() {
@@ -183,7 +183,7 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
       port: code.port,
       user: code.user,
       password: password,
-      name: code.name
+      name: code.name,
     };
     return this.simpleOAuth2Client.accessToken.create(token);
   }
@@ -199,7 +199,7 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
         database = new MSSQLDatabase(config);
         break;
       default:
-        throw new BadRequestError('Should\'t get here');
+        throw new BadRequestError("Should't get here");
     }
 
     await database.connect(token);
@@ -214,7 +214,7 @@ export class SQLOAuthProvider extends ConnectorCredentialsOAuthProvider<SQLAccou
       id: md5(token.host + token.user + token.port),
       name: `${token.name} (${token.host})`,
       email: null,
-      photoURL: null
+      photoURL: null,
     };
   }
 }

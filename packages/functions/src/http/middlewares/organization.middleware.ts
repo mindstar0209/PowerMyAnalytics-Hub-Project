@@ -3,7 +3,13 @@ import {Role, RoleAction} from '../../utils/permission/role';
 import {UserRole} from '../../../../shared/types/user';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
 import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
-import {EntityNotFoundError, ForbiddenError, MissingParamError, ServerError, SubscriptionExpiredError} from '../../utils/errors/errors';
+import {
+  EntityNotFoundError,
+  ForbiddenError,
+  MissingParamError,
+  ServerError,
+  SubscriptionExpiredError,
+} from '../../utils/errors/errors';
 import {organizationsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
@@ -16,7 +22,9 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   }
 
   // Take organization ID from request parameters or query
-  const organizationId: string = ('organizationId' in req.params ? req.params.organizationId.toString() : req.query.organizationId) as string;
+  const organizationId: string = (
+    'organizationId' in req.params ? req.params.organizationId.toString() : req.query.organizationId
+  ) as string;
 
   if (!organizationId) {
     throw new MissingParamError('organization');
@@ -46,18 +54,23 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     if (organizationRef.id !== organizationId) {
       throw new ForbiddenError('API access token does not belong to the organization');
     }
-  } else if(req.uid) {
+  } else if (req.uid) {
     const organizationUsers = req.organizationSnapshot.get('users') as Dictionary<UserRole>;
     if (!(req.uid in organizationUsers)) {
-      throw new ForbiddenError('You are not part of this organization, please check your access token or organization ID');
+      const userIsAdmin = req.userSnapshot.get('isAdmin') || false;
+      if (!userIsAdmin) {
+        throw new ForbiddenError(
+          'You are not part of this organization, please check your access token or organization ID'
+        );
+      }
     }
   }
 
   next();
 };
 
-// @ts-ignore
-export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, res, next) => organizationMiddleware(req, res, next, false);
+export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, res, next) =>
+  (organizationMiddleware as any)(req, res, next, false);
 
 /**
  * Organization middleware when passing organization ID

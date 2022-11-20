@@ -9,6 +9,6 @@ export const environment = {
     storageBucket: 'power-my-analytics.appspot.com',
     messagingSenderId: '256696640167',
     appId: '1:256696640167:web:ca4768653e874b08ef3182',
-    measurementId: 'G-1EF54TQWLX'
-  }
+    measurementId: 'G-1EF54TQWLX',
+  },
 };

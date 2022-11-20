@@ -3,9 +3,9 @@ import {Component, Input, OnInit} from '@angular/core';
 @Component({
   selector: 'app-picture',
   templateUrl: './picture.component.html',
-  styleUrls: ['./picture.component.scss']
+  styleUrls: ['./picture.component.scss'],
 })
-export class PictureComponent implements OnInit {
+export class PictureComponent {
   @Input() srcset: string;
   @Input() src: string;
   @Input() encapsulate = 'width';
@@ -17,11 +17,7 @@ export class PictureComponent implements OnInit {
 
   loading = true;
 
-  constructor() {
-  }
-
-  ngOnInit() {
-  }
+  constructor() {}
 
   presentImage() {
     this.loading = false;

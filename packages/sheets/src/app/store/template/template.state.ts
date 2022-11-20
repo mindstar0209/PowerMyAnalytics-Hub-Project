@@ -4,15 +4,31 @@ import {Observable} from 'rxjs';
 
 import {PMAService} from '../../services/pma.service.interface';
 import {ReportsService} from '../../services/reports.service.interface';
+import {ProgressComponent} from '../../components/progress/progress.component';
 import {APIDataModel} from '../api-data/api-data.state';
 import {ReportModel} from '../report/report.state';
 import {Report} from '../../types/report.types';
-import {AddTemplateReports, GetTemplateInfo, SetTemplateApiDataAccountAction, SetTemplateApiDataConfigAction, SetTemplateClear, SetTemplateCompletedDateRange, SetTemplateCompletedFilters, SetTemplateConnectorsAction, SetTemplateDeleteExisting, SetTemplateEditing, SetTemplateNextConnector, SetTemplateReports, SetTemplateSkipConnector, SetTemplateStarted} from './template.actions';
+import {
+  AddTemplateReports,
+  GetTemplateInfo,
+  SetTemplateApiDataAccountAction,
+  SetTemplateApiDataConfigAction,
+  SetTemplateClear,
+  SetTemplateCompletedDateRange,
+  SetTemplateCompletedFilters,
+  SetTemplateConnectorsAction,
+  SetTemplateDeleteExisting,
+  SetTemplateEditing,
+  SetTemplateNextConnector,
+  SetTemplateReports,
+  SetTemplateSkipConnector,
+  SetTemplateStarted,
+} from './template.actions';
 import {SetReportSkipped} from '../report/report.actions';
 
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSpinner} from '@angular/material/progress-spinner';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
 // Minimal report data gathered for each connector report in a template
 
@@ -91,8 +107,8 @@ export interface TemplateStateModel {
     templateFieldsMapKeys: [],
     templateFieldsColumns: [],
     templateInfo: [], // Template definitions from database
-    isSingleConnector: false
-  }
+    isSingleConnector: false,
+  },
 })
 export class TemplateState {
   @Select(state => state.report) report$: Observable<ReportModel>;
@@ -116,8 +132,8 @@ export class TemplateState {
     private reportsService: ReportsService,
     private store: Store,
     private dialog: MatDialog,
-    private snackbar: MatSnackBar) {
-
+    private snackbar: MatSnackBar
+  ) {
     // Subscribe to api data model changes
 
     this.apiData$.subscribe(apiData => {
@@ -134,8 +150,7 @@ export class TemplateState {
     this.defineTemplates();
   }
 
-  ngxsOnInit({dispatch}: StateContext<TemplateState>): void {
-  }
+  ngxsOnInit({dispatch}: StateContext<TemplateState>): void {}
 
   defineTemplates(): void {
     // Define multi-connector templates
@@ -150,26 +165,26 @@ export class TemplateState {
     // TODO: remove when V1 templates are obsolete
     this.templateFieldsMap = {
       facebook_ads: {
-        facebook_ads: true
+        facebook_ads: true,
       },
 
       social: {
         facebook_pages: {
           date: 'date',
-          followers: 'net_likes_day'
+          followers: 'net_likes_day',
         },
         facebook_instagram: {
           date: 'date_actual',
-          followers: 'follower_count_day' // 'followers_count' = Lifetime followers
+          followers: 'follower_count_day', // 'followers_count' = Lifetime followers
         },
         twitter_analytics: {
           date: 'date_actual',
-          followers: 'followers_count' // 'followers_count' = Lifetime followers
+          followers: 'followers_count', // 'followers_count' = Lifetime followers
         },
         linkedin_companies: {
           date: 'date_actual',
           followers: 'total', // 'total = New followers, 'organic' = Organic followers, 'totalFollowerStatistics' = Lifetime followers
-        }
+        },
       },
 
       advertising: {
@@ -178,56 +193,57 @@ export class TemplateState {
           adCost: 'cost',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'conversions'
+          conversions: 'conversions',
         },
         adroll: {
           date: 'date',
           adCost: 'cost',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'conversions'
+          conversions: 'conversions',
         },
         bing: {
           date: 'TimePeriod',
           adCost: 'Spend',
           adClicks: 'Clicks',
           impressions: 'Impressions',
-          conversions: 'Conversions'
+          conversions: 'Conversions',
         },
         facebook_ads: {
           date: 'date',
           adCost: 'spend',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'conversions'
+          conversions: 'conversions',
         },
-        facebook_instagram_ads: { // Same schema as facebook_ads
+        facebook_instagram_ads: {
+          // Same schema as facebook_ads
           date: 'date',
           adCost: 'spend',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'conversions'
+          conversions: 'conversions',
         },
         linkedin_ads: {
           date: 'date',
           adCost: 'costInLocalCurrency',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'externalWebsiteConversions' // externalWebsiteConversions, externalWebsitePostClickConversions, externalWebsitePostViewConversions
+          conversions: 'externalWebsiteConversions', // externalWebsiteConversions, externalWebsitePostClickConversions, externalWebsitePostViewConversions
         },
         perfect_audience: {
           date: 'date',
           adCost: 'costs',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'conversions'
+          conversions: 'conversions',
         },
         snapchat: {
           date: 'date_actual',
           adCost: 'spend',
           adClicks: 'swipes',
           impressions: 'impressions',
-          conversions: 'conversion_purchases'
+          conversions: 'conversion_purchases',
           /*
           conversion_add_billing
           conversion_add_cart
@@ -249,29 +265,29 @@ export class TemplateState {
           adCost: 'spent',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'conversions' // conversions, conversions_from_clicks, conversions_from_views
+          conversions: 'conversions', // conversions, conversions_from_clicks, conversions_from_views
         },
         tiktok: {
           date: 'date',
           adCost: 'spend',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'real_time_conversion'
+          conversions: 'real_time_conversion',
         },
         yahoo_gemini: {
           date: 'Day',
           adCost: 'Spend',
           adClicks: 'Clicks',
           impressions: 'Impressions',
-          conversions: 'Conversions'
+          conversions: 'Conversions',
         },
         outbrain: {
           date: 'date_actual',
           adCost: 'spend',
           adClicks: 'clicks',
           impressions: 'impressions',
-          conversions: 'totalConversions'
-        }
+          conversions: 'totalConversions',
+        },
         /*
         Exclude these connectors. Sharesale is affiliate, Criteo doesn't provide conversions metric.
         'criteo': {
@@ -293,12 +309,12 @@ export class TemplateState {
 
     this.templateFieldsMapKeys = {
       social: ['date', 'followers'],
-      advertising: ['date', 'impressions', 'adClicks', 'conversions', 'adCost']
+      advertising: ['date', 'impressions', 'adClicks', 'conversions', 'adCost'],
     };
 
     this.templateFieldsColumns = {
       social: ['Day', 'Followers'],
-      advertising: ['Day', 'Impressions', 'Clicks', 'Conversions', 'Cost']
+      advertising: ['Day', 'Impressions', 'Clicks', 'Conversions', 'Cost'],
     };
   }
 
@@ -310,7 +326,7 @@ export class TemplateState {
 
       if (Array.isArray(templates)) {
         patchState({
-          templateInfo: templates
+          templateInfo: templates,
         });
       }
 
@@ -343,12 +359,15 @@ export class TemplateState {
       templateFieldsMap: {},
       templateFieldsMapKeys: [],
       templateFieldsColumns: [],
-      isSingleConnector: false
+      isSingleConnector: false,
     });
   }
 
   @Action(SetTemplateDeleteExisting)
-  async setTemplateDeleteExisting({getState, patchState}: StateContext<TemplateStateModel>, {templateId}: SetTemplateDeleteExisting) {
+  async setTemplateDeleteExisting(
+    {getState, patchState}: StateContext<TemplateStateModel>,
+    {templateId}: SetTemplateDeleteExisting
+  ) {
     const {templateInfo} = getState();
 
     // Delete existing template reports (all reports that have explicit field names)
@@ -370,16 +389,15 @@ export class TemplateState {
         for (const c of connectorsTemplateTypes) {
           await this.reportsService.deleteSheet(c);
         }
-
       }
     }
   }
 
   @Action(SetTemplateStarted)
-  async setTemplateStarted({getState, patchState}: StateContext<TemplateStateModel>, {
-    templateId,
-    templateAction
-  }: SetTemplateStarted) {
+  async setTemplateStarted(
+    {getState, patchState}: StateContext<TemplateStateModel>,
+    {templateId, templateAction}: SetTemplateStarted
+  ) {
     const {templateInfo} = getState();
 
     const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
@@ -401,12 +419,15 @@ export class TemplateState {
       templateFieldsMap: this.templateFieldsMap[templateId],
       templateFieldsMapKeys: this.templateFieldsMapKeys[templateId],
       templateFieldsColumns: this.templateFieldsColumns[templateId],
-      isSingleConnector: templateInfoSelected.isSingleConnector
+      isSingleConnector: templateInfoSelected.isSingleConnector,
     });
   }
 
   @Action(SetTemplateEditing)
-  async setTemplateEditing({getState, patchState}: StateContext<TemplateStateModel>, {isEditingToggle, templateId}: SetTemplateEditing) {
+  async setTemplateEditing(
+    {getState, patchState}: StateContext<TemplateStateModel>,
+    {isEditingToggle, templateId}: SetTemplateEditing
+  ) {
     const {templateInfo} = getState();
     const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
 
@@ -418,12 +439,12 @@ export class TemplateState {
         action: 'edit',
         templateId,
         isAllowEditFields,
-        isCreated: false
+        isCreated: false,
       });
     } else {
       patchState({
         action: 'none',
-        isCreated: true
+        isCreated: true,
       });
     }
   }
@@ -441,19 +462,22 @@ export class TemplateState {
         apiDataAccount: [],
         apiDataConfig: [],
         isSkipped: false,
-        isCompleted: false
+        isCompleted: false,
       } as TemplateReportModel;
     });
 
     patchState({
       isCompletedConnectors: true,
       templateReports,
-      templateReportIndex: 0
+      templateReportIndex: 0,
     });
   }
 
   @Action(SetTemplateApiDataAccountAction)
-  setTemplateApiDataAccountAction({getState, patchState}: StateContext<TemplateStateModel>, {apiDataAccount}: SetTemplateApiDataAccountAction) {
+  setTemplateApiDataAccountAction(
+    {getState, patchState}: StateContext<TemplateStateModel>,
+    {apiDataAccount}: SetTemplateApiDataAccountAction
+  ) {
     const {templateReportIndex, templateReports} = getState();
 
     const templateReportsNew = [];
@@ -470,7 +494,10 @@ export class TemplateState {
   }
 
   @Action(SetTemplateApiDataConfigAction)
-  setTemplateApiDataAccountConfig({getState, patchState}: StateContext<TemplateStateModel>, {apiDataConfig}: SetTemplateApiDataConfigAction) {
+  setTemplateApiDataAccountConfig(
+    {getState, patchState}: StateContext<TemplateStateModel>,
+    {apiDataConfig}: SetTemplateApiDataConfigAction
+  ) {
     const {templateReportIndex, templateReports} = getState();
 
     const templateReportsNew = [];
@@ -505,7 +532,7 @@ export class TemplateState {
           apiDataAccount: report.apiDataAccount,
           apiDataConfig: report.apiDataConfig,
           isSkipped: false,
-          isCompleted: true
+          isCompleted: true,
         } as TemplateReportModel;
       }
     });
@@ -527,12 +554,15 @@ export class TemplateState {
     patchState({
       templateReports: templateReportsNew,
       templateReportIndex: templateReportIndexNext,
-      isCompletedConfig
+      isCompletedConfig,
     });
   }
 
   @Action(SetTemplateSkipConnector)
-  setTemplateSkipConnector({getState, patchState, dispatch}: StateContext<TemplateStateModel>, {}: SetTemplateSkipConnector) {
+  setTemplateSkipConnector(
+    {getState, patchState, dispatch}: StateContext<TemplateStateModel>,
+    {}: SetTemplateSkipConnector
+  ) {
     const {templateReportIndex, templateReports} = getState();
 
     // Skip current connector
@@ -550,7 +580,7 @@ export class TemplateState {
           apiDataAccount: null,
           apiDataConfig: null,
           isSkipped: true,
-          isCompleted: true
+          isCompleted: true,
         } as TemplateReportModel;
       }
     });
@@ -572,7 +602,7 @@ export class TemplateState {
     patchState({
       templateReports: templateReportsNew,
       templateReportIndex: templateReportIndexNext,
-      isCompletedConfig
+      isCompletedConfig,
     });
 
     if (isCompletedConfig) {
@@ -596,7 +626,7 @@ export class TemplateState {
 
         patchState({
           isCreating: false,
-          isCreated: true
+          isCreated: true,
         });
       }
     } else {
@@ -610,7 +640,7 @@ export class TemplateState {
       console.log('Template completed date range');
     }
     patchState({
-      isCompletedDateRange: true
+      isCompletedDateRange: true,
     });
   }
 
@@ -620,7 +650,7 @@ export class TemplateState {
       console.log('Template completed filters');
     }
     patchState({
-      isCompletedFilters: true
+      isCompletedFilters: true,
     });
   }
 
@@ -633,23 +663,23 @@ export class TemplateState {
       templateFieldsMapKeys,
       templateFieldsColumns,
       isSingleConnector,
-      templateInfo
+      templateInfo,
     } = getState();
 
     const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
 
     // Begin creating template
     patchState({
-      isCreating: true
+      isCreating: true,
     });
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
     try {
       // Build either single-connector or multi-connector template, using reports and dashboards from external spreadsheet
       this.snackbar.open('Preparing dashboard', null, {
         duration: 2000,
         verticalPosition: 'top',
-        panelClass: 'snackbar-multiline'
+        panelClass: 'snackbar-multiline',
       });
 
       if (templateInfoSelected.version === 2) {
@@ -690,7 +720,7 @@ export class TemplateState {
         this.snackbar.open('Getting dashboard reports', null, {
           duration: 2000,
           verticalPosition: 'top',
-          panelClass: 'snackbar-multiline'
+          panelClass: 'snackbar-multiline',
         });
 
         const spreadsheetIdSource = templateInfoSelected.spreadsheetId;
@@ -719,12 +749,21 @@ export class TemplateState {
             }
 
             const friendly = this.reportsService.getReportFriendly(
-              true, this.apiData, templateReport.apiDataAccount, templateReport.apiDataConfig,
-              templateReport.connector.type, templateReport.organizationId, templateReport.accountId, templateReport.config,
-              report.Fields, report['Order By'], null);
+              true,
+              this.apiData,
+              templateReport.apiDataAccount,
+              templateReport.apiDataConfig,
+              templateReport.connector.type,
+              templateReport.organizationId,
+              templateReport.accountId,
+              templateReport.config,
+              report.Fields,
+              report['Order By'],
+              null
+            );
 
-            report.Sheet = templateInfoSelected.sheetData,
-              report['Organization ID'] = templateReport.organizationId;
+            (report.Sheet = templateInfoSelected.sheetData),
+              (report['Organization ID'] = templateReport.organizationId);
             report['Account ID'] = templateReport.accountId;
             report.Configuration = templateReport.config;
 
@@ -748,7 +787,6 @@ export class TemplateState {
           }
         }
 
-
         // Add all updated reports to config sheet
         if (this.debugTemplate) {
           console.log('Template reports configured:', reportsListUpdated);
@@ -759,7 +797,7 @@ export class TemplateState {
         this.snackbar.open('Refreshing ' + reportsListUpdated.length.toString() + ' dashboard reports', null, {
           duration: 15000,
           verticalPosition: 'top',
-          panelClass: 'snackbar-multiline'
+          panelClass: 'snackbar-multiline',
         });
         const results = await this.reportsService.refreshReports('');
 
@@ -775,13 +813,13 @@ export class TemplateState {
         if (resultsPrepared.isSnackbarRequireClose) {
           this.snackbar.open(resultsPrepared.message, 'Close', {
             verticalPosition: 'top',
-            panelClass: 'snackbar-multiline'
+            panelClass: 'snackbar-multiline',
           });
         } else {
           this.snackbar.open(resultsPrepared.message, null, {
             duration: 2000,
             verticalPosition: 'top',
-            panelClass: 'snackbar-multiline'
+            panelClass: 'snackbar-multiline',
           });
         }
 
@@ -789,12 +827,17 @@ export class TemplateState {
         this.snackbar.open('Creating dashboard', null, {
           duration: 2000,
           verticalPosition: 'top',
-          panelClass: 'snackbar-multiline'
+          panelClass: 'snackbar-multiline',
         });
         const spreadsheetIdDestination = await this.reportsService.getSpreadsheetId();
 
         if (templateInfoSelected.sheetsWork) {
-          await this.reportsService.copySheet(spreadsheetIdSource, spreadsheetIdDestination, templateInfoSelected.sheetsWork, []);
+          await this.reportsService.copySheet(
+            spreadsheetIdSource,
+            spreadsheetIdDestination,
+            templateInfoSelected.sheetsWork,
+            []
+          );
         }
 
         await this.reportsService.copySheet(spreadsheetIdSource, spreadsheetIdDestination, [], sheetsExclude);
@@ -810,7 +853,7 @@ export class TemplateState {
         this.snackbar.open('Dashboard created successfully', null, {
           duration: 2000,
           verticalPosition: 'top',
-          panelClass: 'snackbar-multiline'
+          panelClass: 'snackbar-multiline',
         });
       } else if (templateInfoSelected.version === 1 && !isSingleConnector) {
         // V1 multi-connector templates do not use and external spreadsheet
@@ -830,9 +873,7 @@ export class TemplateState {
         for (const report of templateReports) {
           const connectorType = report.connector.type;
 
-          if (report.isSkipped ||
-            !(connectorType in templateFieldsMap) ||
-            !this.report.dateRange) {
+          if (report.isSkipped || !(connectorType in templateFieldsMap) || !this.report.dateRange) {
             continue;
           }
 
@@ -864,7 +905,7 @@ export class TemplateState {
             showAllTimeValues: true,
             showNoData: true,
             showGridLines: true,
-            showReadableDates: true
+            showReadableDates: true,
           };
 
           // Create the sheet if necessary
@@ -890,33 +931,74 @@ export class TemplateState {
           }
 
           formulaTotals = formulaTotals + sheetName + '!CELL_COLUMN' + 'CELL_ROW';
-          formulaMerged = formulaMerged + sheetName + '!A' + mergeRowStart.toString() + ':' + this.pmaService.spreadsheetColumnNumToLetter(fields.length + 1);
+          formulaMerged =
+            formulaMerged +
+            sheetName +
+            '!A' +
+            mergeRowStart.toString() +
+            ':' +
+            this.pmaService.spreadsheetColumnNumToLetter(fields.length + 1);
 
           // Get report data and add it to the sheet
           // console.log('Adding report:', sheetName, cellName, reportId, report, fields, fieldNames, filters, dateRange, options);
           const result = await this.pmaService.addReportData(
-            reportId, sheetName, cellName, options.showHeader,
-            report.connector.type, report.connector.apiType, report.organizationId, report.accountId, report.config,
-            fields, fieldNames, filters, dateRange, options, false);
+            reportId,
+            sheetName,
+            cellName,
+            options.showHeader,
+            report.connector.type,
+            report.connector.apiType,
+            report.organizationId,
+            report.accountId,
+            report.config,
+            fields,
+            fieldNames,
+            filters,
+            dateRange,
+            options,
+            false
+          );
 
           // console.log('Added report:', result);
           // Add report to config sheet, including friendly attributes
           const friendly = this.reportsService.getReportFriendly(
-            true, this.apiData, report.apiDataAccount, report.apiDataConfig,
-            report.connector.type, report.organizationId, report.accountId, report.config, fields, options.orderBy, null);
+            true,
+            this.apiData,
+            report.apiDataAccount,
+            report.apiDataConfig,
+            report.connector.type,
+            report.organizationId,
+            report.accountId,
+            report.config,
+            fields,
+            options.orderBy,
+            null
+          );
 
           // console.log('Adding report config:', reportId, sheetName, cellName, friendly);
           await this.reportsService.addReport(
-            reportId, sheetName,
-            sheetName, this.pmaService.spreadsheetGetRangeComponent(rangeSelected, 'start') as string,
-            report.connector.type, report.organizationId, report.accountId, report.config,
-            fields, fieldNames, filters, dateRange, options, friendly);
+            reportId,
+            sheetName,
+            sheetName,
+            this.pmaService.spreadsheetGetRangeComponent(rangeSelected, 'start') as string,
+            report.connector.type,
+            report.organizationId,
+            report.accountId,
+            report.config,
+            fields,
+            fieldNames,
+            filters,
+            dateRange,
+            options,
+            friendly
+          );
 
-          await this.reportsService.refreshReportsList();  // Need to update this.reportList after adding a report
+          await this.reportsService.refreshReportsList(); // Need to update this.reportList after adding a report
           await this.reportsService.updateReportResult(
             reportId,
             result.executionId ? result.executionId : ' ',
-            result.isError ? result.message : ' ');
+            result.isError ? result.message : ' '
+          );
         }
 
         // Complete formula for totals sheet
@@ -947,7 +1029,7 @@ export class TemplateState {
 
     patchState({
       isCreating: false,
-      isCreated: true
+      isCreated: true,
     });
 
     // Update list of reports
@@ -964,23 +1046,23 @@ export class TemplateState {
       templateFieldsMapKeys,
       templateFieldsColumns,
       isSingleConnector,
-      templateInfo
+      templateInfo,
     } = getState();
 
     const templateInfoSelected: TemplateInfo = templateInfo.find(t => t.id === templateId);
 
     // Begin creating template
     patchState({
-      isCreating: true
+      isCreating: true,
     });
 
-    const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
+    const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
     try {
       // Add connectors to a V2 multi-connector template
       this.snackbar.open('Adding template reports', null, {
         duration: 2000,
         verticalPosition: 'top',
-        panelClass: 'snackbar-multiline'
+        panelClass: 'snackbar-multiline',
       });
 
       // Get template report definitions from external spreadsheet
@@ -990,7 +1072,7 @@ export class TemplateState {
       this.snackbar.open('Getting dashboard reports', null, {
         duration: 2000,
         verticalPosition: 'top',
-        panelClass: 'snackbar-multiline'
+        panelClass: 'snackbar-multiline',
       });
 
       const spreadsheetIdSource = templateInfoSelected.spreadsheetId;
@@ -1010,12 +1092,20 @@ export class TemplateState {
           }
 
           const friendly = this.reportsService.getReportFriendly(
-            true, this.apiData, templateReport.apiDataAccount, templateReport.apiDataConfig,
-            templateReport.connector.type, templateReport.organizationId, templateReport.accountId, templateReport.config,
-            report.Fields, report['Order By'], null);
+            true,
+            this.apiData,
+            templateReport.apiDataAccount,
+            templateReport.apiDataConfig,
+            templateReport.connector.type,
+            templateReport.organizationId,
+            templateReport.accountId,
+            templateReport.config,
+            report.Fields,
+            report['Order By'],
+            null
+          );
 
-          report.Sheet = templateInfoSelected.sheetData,
-            report['Organization ID'] = templateReport.organizationId;
+          (report.Sheet = templateInfoSelected.sheetData), (report['Organization ID'] = templateReport.organizationId);
           report['Account ID'] = templateReport.accountId;
           report.Configuration = templateReport.config;
 
@@ -1039,7 +1129,6 @@ export class TemplateState {
         }
       }
 
-
       // Add all new reports to config sheet
       if (this.debugTemplate) {
         console.log('Template reports configured:', reportsListUpdated);
@@ -1050,7 +1139,7 @@ export class TemplateState {
       this.snackbar.open('Refreshing ' + reportsListUpdated.length.toString() + ' dashboard reports', null, {
         duration: 15000,
         verticalPosition: 'top',
-        panelClass: 'snackbar-multiline'
+        panelClass: 'snackbar-multiline',
       });
       const results = await this.reportsService.refreshReports('');
 
@@ -1066,13 +1155,13 @@ export class TemplateState {
       if (resultsPrepared.isSnackbarRequireClose) {
         this.snackbar.open(resultsPrepared.message, 'Close', {
           verticalPosition: 'top',
-          panelClass: 'snackbar-multiline'
+          panelClass: 'snackbar-multiline',
         });
       } else {
         this.snackbar.open(resultsPrepared.message, null, {
           duration: 2000,
           verticalPosition: 'top',
-          panelClass: 'snackbar-multiline'
+          panelClass: 'snackbar-multiline',
         });
       }
     } catch (e) {
@@ -1094,7 +1183,7 @@ export class TemplateState {
 
     patchState({
       isCreating: false,
-      isCreated: true
+      isCreated: true,
     });
 
     // Update list of reports

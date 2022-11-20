@@ -24,6 +24,8 @@ import {OptionsComponent} from './components/options/options.component';
 import {ScheduleComponent} from './components/schedule/schedule.component';
 import {PreviewComponent} from './components/preview/preview.component';
 import {FiltersComponent} from './components/filters/filters.component';
+import {ProgressComponent} from './components/progress/progress.component';
+
 import {ArraySortPipe} from './services/pipe.sortby';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatInputModule} from '@angular/material/input';
@@ -44,6 +46,7 @@ import {DragDropModule} from '@angular/cdk/drag-drop';
 import {MatIconModule} from '@angular/material/icon';
 import {MatListModule} from '@angular/material/list';
 import {MatMenuModule} from '@angular/material/menu';
+import {MatDialogModule} from '@angular/material/dialog';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {CommonModule} from '@angular/common';
 
@@ -60,7 +63,8 @@ import {CommonModule} from '@angular/common';
     ScheduleComponent,
     PreviewComponent,
     FiltersComponent,
-    ArraySortPipe
+    ProgressComponent,
+    ArraySortPipe,
   ],
   imports: [
     CommonModule,
@@ -86,14 +90,9 @@ import {CommonModule} from '@angular/common';
     MatTooltipModule,
     MatMenuModule,
     DragDropModule,
+    MatDialogModule,
   ],
-  entryComponents: [
-    ConnectorsComponent,
-    DatesComponent,
-    ConfigComponent,
-    FieldsComponent,
-    OptionsComponent,
-  ],
+  entryComponents: [ConnectorsComponent, DatesComponent, ConfigComponent, FieldsComponent, OptionsComponent],
   providers: [
     DatesService,
     TrackingService,
@@ -127,11 +126,11 @@ import {CommonModule} from '@angular/common';
               return service;
           }
         }
-      }
+      },
     },
     {
       provide: ReportsService,
-      useFactory: (pmaService) => {
+      useFactory: pmaService => {
         const urlParams = new URLSearchParams(window.location.search);
         const paramPlatform = urlParams.get('platform');
 
@@ -152,7 +151,7 @@ import {CommonModule} from '@angular/common';
             return new ReportsServiceHub(pmaService);
         }
       },
-      deps: [PMAService]
+      deps: [PMAService],
     },
   ],
   exports: [
@@ -164,8 +163,7 @@ import {CommonModule} from '@angular/common';
     ConfigComponent,
     FieldsComponent,
     FiltersComponent,
-    OptionsComponent
-  ]
+    OptionsComponent,
+  ],
 })
-export class DataExplorerModule {
-}
+export class DataExplorerModule {}

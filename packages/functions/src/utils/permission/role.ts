@@ -8,7 +8,6 @@ export enum RoleAction {
 }
 
 export class Role {
-
   private static actions = {
     [RoleAction.Invite]: [UserRole.Owner, UserRole.Editor],
     [RoleAction.AddAccount]: [UserRole.Owner, UserRole.Editor],
@@ -18,5 +17,4 @@ export class Role {
   static can(action: RoleAction, permission: UserRole) {
     return this.actions[action].includes(permission);
   }
-
 }

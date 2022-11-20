@@ -6,4 +6,3 @@ export const sqlAuthenticationConfig: SQLAuthenticationConfig = {
   tokenHost: 'https://host',
   tokenPath: '-',
 };
-

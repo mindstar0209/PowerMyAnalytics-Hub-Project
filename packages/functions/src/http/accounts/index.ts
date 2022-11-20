@@ -63,7 +63,7 @@ app.post('/backfill', async (req: express.Request, res: express.Response) => {
   await tasker.create(tasks);
 
   res.status(201).json({
-    message: `Successfully created ${tasks.length} backfill tasks`
+    message: `Successfully created ${tasks.length} backfill tasks`,
   });
 });
 

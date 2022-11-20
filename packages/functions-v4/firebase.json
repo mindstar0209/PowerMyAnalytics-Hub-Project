@@ -1,0 +1,32 @@
+{
+  "functions": {
+    "predeploy": ["rm -rf lib", "npm run build"],
+    "source": "."
+  },
+  "emulators": {
+    "firestore": {
+      "port": 5010
+    },
+    "database": {
+      "port": 5011
+    },
+    "storage": {
+      "port": 5012
+    },
+    "functions": {
+      "port": 5013
+    },
+    "eventarc": {
+      "port": 5014
+    },
+    "hosting": {
+      "port": 5015
+    },
+    "ui": {
+      "enabled": true
+    }
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

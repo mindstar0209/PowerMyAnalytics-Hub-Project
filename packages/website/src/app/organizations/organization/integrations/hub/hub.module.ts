@@ -41,10 +41,7 @@ import {ReportsState} from '@store/reports/reports.state';
 import {ExportsState} from '@store/exports/exports.state';
 
 @NgModule({
-  declarations: [
-    HubSheetsComponent,
-    ReportPreviewComponent
-  ],
+  declarations: [HubSheetsComponent, ReportPreviewComponent],
   imports: [
     SharedModule,
     CommonModule,
@@ -81,15 +78,16 @@ import {ExportsState} from '@store/exports/exports.state';
 
     NgxsModule.forFeature([ReportsState, ExportsState, APIDataState, ReportState, SubTitlesState, TemplateState]),
 
-    RouterModule.forChild([{
-      path: '',
-      component: HubSheetsComponent
-    }]),
+    RouterModule.forChild([
+      {
+        path: '',
+        component: HubSheetsComponent,
+      },
+    ]),
 
     DataExplorerModule,
 
-    AgGridModule.withComponents([])
-  ]
+    AgGridModule,
+  ],
 })
-export class HubSheetsModule {
-}
+export class HubSheetsModule {}

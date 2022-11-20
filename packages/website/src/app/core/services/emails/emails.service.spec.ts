@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 
-import {EmailsAdminService} from './emails-admin.service';
+import {EmailsAdminService} from './emails.service';
 
 describe('EmailsAdminService', () => {
   let service: EmailsAdminService;

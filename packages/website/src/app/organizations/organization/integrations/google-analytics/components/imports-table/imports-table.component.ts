@@ -16,10 +16,9 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 @Component({
   selector: 'app-imports-table',
   templateUrl: './imports-table.component.html',
-  styleUrls: ['./imports-table.component.scss']
+  styleUrls: ['./imports-table.component.scss'],
 })
 export class ImportsTableComponent extends BaseComponent implements AfterViewInit {
-
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
   displayedColumns: string[] = ['connector', 'dataSource', 'profile', 'time', 'createdAt', 'actions'];
@@ -62,20 +61,25 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
   async remove(importId: string) {
     const dialogRef = this.dialog.open(ConfirmDialogComponent);
 
-    const sub = dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveGoogleAnalyticsImport(importId))),
-      tap(() => dialogRef.close()),
-      catchError(this.handleAccountRemovalError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    const sub = dialogRef.componentInstance.action
+      .pipe(
+        filter(Boolean),
+        tap(() => (dialogRef.componentInstance.isLoading = true)),
+        switchMap(() => this.store.dispatch(new RemoveGoogleAnalyticsImport(importId))),
+        tap(() => dialogRef.close()),
+        catchError(this.handleAccountRemovalError.bind(this)),
+        tap(() => dialogRef.close()),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        tap(() => sub.unsubscribe()),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   gaID(gaImport: GoogleAnalyticsImportModel) {
@@ -83,17 +87,25 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
   }
 
   openGAView(gaImport: GoogleAnalyticsImportModel) {
-    window.open(`https://analytics.google.com/analytics/web/#/report/trafficsources-clicks-cost/${this.gaID(gaImport)}/explorer-table-dataTable.sortColumnName=analytics.impressions&explorer-table-dataTable.sortDescending=true`);
+    window.open(
+      `https://analytics.google.com/analytics/web/#/report/trafficsources-clicks-cost/${this.gaID(
+        gaImport
+      )}/explorer-table-dataTable.sortColumnName=analytics.impressions&explorer-table-dataTable.sortDescending=true`
+    );
   }
 
   openGADataSource(gaImport: GoogleAnalyticsImportModel) {
-    window.open(`https://analytics.google.com/analytics/web/#/${this.gaID(gaImport)}/admin/dataimport/datasets/${gaImport.ga.dataSourceId}/records`);
+    window.open(
+      `https://analytics.google.com/analytics/web/#/${this.gaID(gaImport)}/admin/dataimport/datasets/${
+        gaImport.ga.dataSourceId
+      }/records`
+    );
   }
 
   private handleAccountRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'color-background-warn',
-      duration: 5000
+      duration: 5000,
     });
 
     return of(e);

@@ -20,11 +20,7 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 
 @NgModule({
-  declarations: [
-    MembersComponent,
-    MemberSettingsComponent,
-    InviteMemberDialogComponent
-  ],
+  declarations: [MembersComponent, MemberSettingsComponent, InviteMemberDialogComponent],
   imports: [
     CommonModule,
     MembersRoutingModule,
@@ -42,8 +38,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
     MatSelectModule,
     MatDialogModule,
     MatProgressBarModule,
-    MatCheckboxModule
-  ]
+    MatCheckboxModule,
+  ],
 })
-export class MembersModule {
-}
+export class MembersModule {}

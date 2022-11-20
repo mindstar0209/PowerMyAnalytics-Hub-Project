@@ -8,9 +8,8 @@ describe('PromptDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PromptDialogComponent]
-    })
-      .compileComponents();
+      declarations: [PromptDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

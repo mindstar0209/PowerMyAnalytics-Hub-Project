@@ -1,9 +1,7 @@
 [
   {
     "name": "cost_per_generate_lead",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Cost per Generate Lead",
     "formula": "SUM(spend)/SUM(total_sales_lead)",
     "dataType": "NUMBER",
@@ -14,9 +12,7 @@
   },
   {
     "name": "cost_per_unique_generate_lead",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Cost per Unique Generate Lead",
     "formula": "SUM(spend)/SUM(sales_lead)",
     "dataType": "NUMBER",
@@ -27,9 +23,7 @@
   },
   {
     "name": "real_time_app_install_cost",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Cost per Real-time App Install",
     "formula": "SUM(spend)/SUM(real_time_app_install)",
     "dataType": "NUMBER",
@@ -40,9 +34,7 @@
   },
   {
     "name": "value_per_generate_lead",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Value per Generate Lead",
     "formula": "SUM(total_sales_lead_value)/SUM(total_sales_lead)",
     "dataType": "NUMBER",
@@ -54,9 +46,7 @@
   },
   {
     "name": "sales_lead_rate",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Generate Lead Rate",
     "formula": "SUM(sales_lead)/SUM(app_install)",
     "dataType": "NUMBER",
@@ -68,13 +58,7 @@
   },
   {
     "name": "CTR",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "CTR",
     "description": "The percentage of times people saw your ad and performed a click",
     "formula": "SUM(clicks)/SUM(impressions)",
@@ -87,13 +71,7 @@
   },
   {
     "name": "CPC",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "CPC",
     "description": "The average amount of money you've spent on a click",
     "formula": "SUM(spend)/SUM(clicks)",
@@ -105,9 +83,7 @@
   },
   {
     "name": "CPM",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "CPM",
     "description": "The average amount of money you've spent per 1,000 impressions",
     "formula": "SUM(spend)/SUM(impressions) * 1000",
@@ -119,13 +95,7 @@
   },
   {
     "name": "cost_per_show_uv_mille",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "Cost per 1,000 People Reached",
     "description": "The average cost to reach 1,000 unique users",
     "formula": "SUM(spend)/SUM(reach) * 1000",
@@ -137,13 +107,7 @@
   },
   {
     "name": "CPA",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "Real-time CPA",
     "description": "The average amount of money you've spent on a conversion",
     "formula": "SUM(spend)/SUM(real_time_conversion)",
@@ -155,9 +119,7 @@
   },
   {
     "name": "non_real_time_cpa",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "CPA",
     "description": "The average amount of money you've spent on a conversion.",
     "formula": "SUM(spend)/SUM(conversion)",
@@ -169,13 +131,7 @@
   },
   {
     "name": "conversion_rate",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "Real-time CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(real_time_conversion)/SUM(clicks) / 100",
@@ -188,13 +144,7 @@
   },
   {
     "name": "non_real_time_conversion_rate",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(conversion)/SUM(clicks)",
@@ -207,13 +157,7 @@
   },
   {
     "name": "effect_cost",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "Real-time Cost Per Result",
     "description": "The average amount of money you've spent on a result",
     "formula": "SUM(spend)/SUM(real_time_result)",
@@ -225,13 +169,7 @@
   },
   {
     "name": "non_real_time_effect_cost",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "Cost Per Result",
     "description": "The average cost for each result from your ads.",
     "formula": "SUM(spend)/SUM(result)",
@@ -243,13 +181,7 @@
   },
   {
     "name": "effect_rate",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "Real-time Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(real_time_result)/SUM(impressions) / 100",
@@ -262,13 +194,7 @@
   },
   {
     "name": "non_real_time_effect_rate",
-    "tables": [
-      "ads",
-      "ads_age_gender",
-      "ads_country_code",
-      "ads_platform",
-      "ads_placement"
-    ],
+    "tables": ["ads", "ads_age_gender", "ads_country_code", "ads_platform", "ads_placement"],
     "label": "Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(result)/SUM(impressions) / 100",
@@ -281,9 +207,7 @@
   },
   {
     "name": "value_per_complete_payment",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Value per Complete Payment",
     "description": "The average value returned from complete payment events.",
     "formula": "SUM(total_complete_payment_rate)/SUM(complete_payment)",
@@ -295,9 +219,7 @@
   },
   {
     "name": "active_campaigns",
-    "tables": [
-      "campaigns_dimensions"
-    ],
+    "tables": ["campaigns_dimensions"],
     "label": "Active Campaign Count",
     "description": "The number of active campaigns.",
     "formula": "SUM(CASE  WHEN status = \"Advertising in delivery\" THEN 1 ELSE 0 END)",
@@ -310,9 +232,7 @@
   },
   {
     "name": "active_adsgroups",
-    "tables": [
-      "adsgroups_dimensions"
-    ],
+    "tables": ["adsgroups_dimensions"],
     "label": "Active Ad Group Count",
     "description": "The number of active adsgroups.",
     "formula": "SUM(CASE  WHEN adgroup_status = \"Advertising in delivery\" THEN 1 ELSE 0 END)",
@@ -325,9 +245,7 @@
   },
   {
     "name": "active_ads",
-    "tables": [
-      "ads_dimensions"
-    ],
+    "tables": ["ads_dimensions"],
     "label": "Active Ad Count",
     "description": "The number of active ads.",
     "formula": "SUM(CASE  WHEN ad_status = \"Advertising in delivery\" THEN 1 ELSE 0 END)",
@@ -340,9 +258,7 @@
   },
   {
     "name": "skan_result_rate",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Result Rate (%) (SKAN)",
     "description": "The percentage of results you achieved out of all of the views/clicks on your ads.",
     "formula": "SUM(skan_result)/SUM(impressions) / 100",
@@ -355,9 +271,7 @@
   },
   {
     "name": "skan_cost_per_result",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Cost Per Result (SKAN)",
     "description": "The average cost for each result from your ads.",
     "formula": "SUM(spend)/SUM(skan_result)",
@@ -369,9 +283,7 @@
   },
   {
     "name": "skan_conversion_rate",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "CVR (%) (SKAN)",
     "description": "The percentage of results you received out of all the clicks of your ads.",
     "formula": "SUM(skan_conversion)/SUM(clicks) / 100",
@@ -384,9 +296,7 @@
   },
   {
     "name": "skan_cost_per_conversion",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "CPA (SKAN)",
     "description": "The average amount of money you've spent on a conversion.",
     "formula": "SUM(spend)/SUM(skan_conversion)",
@@ -398,9 +308,7 @@
   },
   {
     "name": "cost_per_web_event_add_to_cart",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Add to Cart Cost",
     "description": "The average cost of each add to cart event.",
     "formula": "SUM(spend)/SUM(web_event_add_to_cart)",
@@ -412,9 +320,7 @@
   },
   {
     "name": "web_event_add_to_cart_rate",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Add to Cart Rate (%)",
     "description": "The percentage of add to cart events out of all click events.",
     "formula": "SUM(web_event_add_to_cart)/SUM(clicks) / 100",
@@ -427,9 +333,7 @@
   },
   {
     "name": "value_per_web_event_add_to_cart",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Value per Add to Cart",
     "description": "The average value returned from add to cart events.",
     "formula": "SUM(total_web_event_add_to_cart_value)/SUM(web_event_add_to_cart)",
@@ -442,9 +346,7 @@
   },
   {
     "name": "cost_per_user_registration",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "User Registration Cost",
     "description": "The average cost of each user registration event.",
     "formula": "SUM(spend)/SUM(user_registration)",
@@ -456,9 +358,7 @@
   },
   {
     "name": "user_registration_rate",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "User Registration Rate (%)",
     "description": "The percentage of user registration events out of all click events.",
     "formula": "SUM(user_registration)/SUM(clicks) / 100",
@@ -471,9 +371,7 @@
   },
   {
     "name": "value_per_user_registration",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Value per User Registration",
     "description": "The average value returned from user registration events.",
     "formula": "SUM(total_user_registration_value)/SUM(user_registration)",
@@ -486,9 +384,7 @@
   },
   {
     "name": "cost_per_form",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Form Submission Cost",
     "description": "The average cost of each form submission event.",
     "formula": "SUM(spend)/SUM(form)",
@@ -500,9 +396,7 @@
   },
   {
     "name": "form_rate",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Form Submission Rate (%)",
     "description": "The percentage of form submission events out of all click events.",
     "formula": "SUM(form)/SUM(clicks) / 100",
@@ -515,9 +409,7 @@
   },
   {
     "name": "value_per_form",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Value per Form Submission",
     "description": "The average value returned from form submission events.",
     "formula": "SUM(total_form_value)/SUM(form)",
@@ -530,9 +422,7 @@
   },
   {
     "name": "complete_payment_roas",
-    "tables": [
-      "ads"
-    ],
+    "tables": ["ads"],
     "label": "Complete Payment ROAS",
     "description": "The return on ad spend from complete payments.",
     "dataType": "NUMBER",

@@ -10,10 +10,13 @@ import {base64encode} from '../../utils/base64/base64';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface ShipStationAccount extends ProviderAccountDocument {
-  stores?: Dictionary
+  stores?: Dictionary;
 }
 
-export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<ShipStationAccount, shipStationAuthenticationConfig> {
+export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
+  ShipStationAccount,
+  shipStationAuthenticationConfig
+> {
   title = 'ShipStation';
   color = {base: '#111111', contrast: 'white'};
 
@@ -25,20 +28,21 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
       options: [
         {
           label: 'Follow the instructions in How to Connect to Shipstation',
-          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shipstation#Check_Your_Permissions'
-        }
-      ]
+          value:
+            'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shipstation#Check_Your_Permissions',
+        },
+      ],
     },
     {
       type: 'TEXTINPUT',
       name: 'apiKey',
-      displayName: 'API Key'
+      displayName: 'API Key',
     },
     {
       type: 'TEXTINPUT',
       name: 'apiSecret',
-      displayName: 'API Secret'
-    }
+      displayName: 'API Secret',
+    },
   ]);
 
   constructor() {
@@ -65,7 +69,7 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
     console.info('requesting ShipStation', url, token, otherParams);
 
     const res = await fetch(url, {
-      headers: {'Authorization': `Basic ${token.authorization}`}
+      headers: {Authorization: `Basic ${token.authorization}`},
     });
 
     if (res.status === 401) {
@@ -97,7 +101,7 @@ export class ShipStationOAuthProvider extends ConnectorCredentialsOAuthProvider<
       name: user.name,
       email: null,
       photoURL: null,
-      userName: user.userName
+      userName: user.userName,
     };
   }
 }

@@ -7,9 +7,8 @@ describe('ProviderCardComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ProviderCardComponent]
-    })
-      .compileComponents();
+      declarations: [ProviderCardComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

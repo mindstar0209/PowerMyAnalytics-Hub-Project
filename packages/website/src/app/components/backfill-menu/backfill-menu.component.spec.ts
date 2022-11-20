@@ -8,9 +8,8 @@ describe('BackfillMenuComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [BackfillMenuComponent]
-    })
-      .compileComponents();
+      declarations: [BackfillMenuComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

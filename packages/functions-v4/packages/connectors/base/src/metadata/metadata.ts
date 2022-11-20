@@ -1,6 +1,5 @@
 export class MetadataColor {
-  constructor(public base: string, public contrast: string) {
-  }
+  constructor(public base: string, public contrast: string) {}
 }
 
 interface OptionalMetadata {
@@ -10,7 +9,7 @@ interface OptionalMetadata {
 
 export class Metadata {
   logo: string;
-  websiteType: string; // Id for link to www website
+  websiteType: string; // ID for link to www website
 
   constructor(private type: string, public title: string, public color?: MetadataColor, optional?: OptionalMetadata) {
     this.logo = (optional && optional.logo) || this.type + '/' + this.type;

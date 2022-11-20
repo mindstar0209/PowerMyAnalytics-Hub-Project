@@ -3,10 +3,9 @@ import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 import {ExportDocument, ExportModel} from '@pma/shared/types/exports';
 
 @Pipe({
-  name: 'export'
+  name: 'export',
 })
 export class ExportPipe extends DocumentPipe<ExportDocument, ExportModel> implements PipeTransform {
-
   transform(doc: ExportDocument, docId: string): ExportModel {
     const newDoc = super.transform(doc);
     newDoc.id = docId;
@@ -17,4 +16,3 @@ export class ExportPipe extends DocumentPipe<ExportDocument, ExportModel> implem
     return newDoc;
   }
 }
-

@@ -7,7 +7,13 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {ExportModel} from '@pma/shared/types/exports';
 import {ExportsService} from '@core/services/exports/exports.service';
-import {StreamExports, GetDestinationConfig, InitializeDestinationConfig, UpdateExportReportsDeleted, RunExportTask} from '@store/exports/exports.actions';
+import {
+  StreamExports,
+  GetDestinationConfig,
+  InitializeDestinationConfig,
+  UpdateExportReportsDeleted,
+  RunExportTask,
+} from '@store/exports/exports.actions';
 import {AddExport, UpdateExport, UpdateExportStatus, RemoveExport} from '@store/exports/exports.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {LogsService} from '@core/services/logs/logs.service';
@@ -23,21 +29,22 @@ const initialState: ExportsStateModel = {
   isInitialized: false,
   exports: [],
   destinationConfig: undefined,
-  destinationConfigIsLoading: false
+  destinationConfigIsLoading: false,
 };
 
 @Injectable()
 @State<ExportsStateModel>({
   name: 'exports',
-  defaults: initialState
+  defaults: initialState,
 })
 export class ExportsState implements NgxsOnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(private service: ExportsService,
-              private logService: LogsService,
-              private httpErrorsService: HttpErrorsService) {
-  }
+  constructor(
+    private service: ExportsService,
+    private logService: LogsService,
+    private httpErrorsService: HttpErrorsService
+  ) {}
 
   ngxsOnInit({dispatch}: StateContext<ExportsStateModel>) {
     dispatch([StreamExports]);
@@ -46,7 +53,7 @@ export class ExportsState implements NgxsOnInit {
   @Action(StreamExports)
   streamExports({dispatch, patchState}: StateContext<ExportsStateModel>) {
     return this.organization$.pipe(
-      map((organization: OrganizationModel) => organization ? organization.id : null),
+      map((organization: OrganizationModel) => (organization ? organization.id : null)),
       distinctUntilChanged(),
       tap(() => patchState({isInitialized: false, exports: []})),
       filter(Boolean),
@@ -55,7 +62,7 @@ export class ExportsState implements NgxsOnInit {
         // console.log('StreamExports:', exports);
         patchState({
           isInitialized: true,
-          exports
+          exports,
         });
       }),
       catchError(e => dispatch(new DisplayError(e)))
@@ -66,16 +73,19 @@ export class ExportsState implements NgxsOnInit {
   async initializeDestinationConfig({dispatch, patchState, getState}: StateContext<ExportsStateModel>) {
     return patchState({
       destinationConfig: undefined,
-      destinationConfigIsLoading: false
+      destinationConfigIsLoading: false,
     });
   }
 
   @Action(GetDestinationConfig)
-  async getDestinationConfig({dispatch, patchState, getState}: StateContext<ExportsStateModel>, {type, organizationId, accountId}: GetDestinationConfig) {
+  async getDestinationConfig(
+    {dispatch, patchState, getState}: StateContext<ExportsStateModel>,
+    {type, organizationId, accountId}: GetDestinationConfig
+  ) {
     dispatch(new StartLoading());
 
     patchState({
-      destinationConfigIsLoading: true
+      destinationConfigIsLoading: true,
     });
 
     let destinationConfig;
@@ -90,7 +100,7 @@ export class ExportsState implements NgxsOnInit {
 
     return patchState({
       destinationConfig,
-      destinationConfigIsLoading: false
+      destinationConfigIsLoading: false,
     });
   }
 
@@ -134,7 +144,10 @@ export class ExportsState implements NgxsOnInit {
   }
 
   @Action(UpdateExportReportsDeleted)
-  async updateExportReportsDeleted({dispatch}: StateContext<ExportsStateModel>, {exportIds, isDeleteExports, reportOrGroup, name}: UpdateExportReportsDeleted) {
+  async updateExportReportsDeleted(
+    {dispatch}: StateContext<ExportsStateModel>,
+    {exportIds, isDeleteExports, reportOrGroup, name}: UpdateExportReportsDeleted
+  ) {
     let affected;
 
     try {

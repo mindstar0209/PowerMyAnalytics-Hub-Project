@@ -21,8 +21,9 @@ export function getAllAccountUsageOld(organization: Organization): ConnectorUsag
           connector,
           lastUsed: new Date(date),
           usageKey: k,
-          usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null,
-          usageIsActive: true // Assume usage is active
+          usageName:
+            connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null,
+          usageIsActive: true, // Assume usage is active
         });
       });
     });
@@ -34,7 +35,7 @@ export function getAllAccountUsageOld(organization: Organization): ConnectorUsag
 export function getAllAccountUsage(organization: Organization): ConnectorUsage[] {
   // Get all account usage from newer organization property 'usage' (introduced November 2021)
   const connectorUsage: ConnectorUsage[] = [];
-  
+
   // Ensure connections property is a Map
   let connectionsMap = organization.connections;
   if (!(organization.connections instanceof Map)) {
@@ -54,39 +55,49 @@ export function getAllAccountUsage(organization: Organization): ConnectorUsage[]
           lastUsed: new Date(subAccountUsage.date),
           usageKey: subAccountId,
           usageName: subAccountUsage.name,
-          usageIsActive: subAccountUsage.isActive
+          usageIsActive: subAccountUsage.isActive,
         });
       });
     });
   });
-  
+
   return connectorUsage;
 }
 
-function getAccountUsage(organization: Organization, accountIdSearch: string): Map<string, Map<string, OrganizationAccountUsage>> {
+function getAccountUsage(
+  organization: Organization,
+  accountIdSearch: string
+): Map<string, Map<string, OrganizationAccountUsage>> {
   // Get account usage by connector
   // Because the new account usage is organized by connector type, it is necessary to search all connectors (of a provider) to find a specfic account
-  const accountUsageSearch: Map<string, Map<string, OrganizationAccountUsage>> = new Map<string, Map<string, OrganizationAccountUsage>>();
+  const accountUsageSearch: Map<string, Map<string, OrganizationAccountUsage>> = new Map<
+    string,
+    Map<string, OrganizationAccountUsage>
+  >();
 
   if (organization.usage) {
-    Object.entries(organization.usage).forEach(([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage>>]) => {
-      // Search the connector if its name begins with the account provider name
-      const provider = accountIdSearch.split('-')[0];
+    Object.entries(organization.usage).forEach(
+      ([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage>>]) => {
+        // Search the connector if its name begins with the account provider name
+        const provider = accountIdSearch.split('-')[0];
 
-      if (connector.indexOf(provider) > -1) {
-        Object.entries(accounts).forEach(([accountId, accountUsage]: [string, Map<string, OrganizationAccountUsage>]) => {
-          if (accountId === accountIdSearch) {
-            accountUsageSearch.set(connector, accountUsage);
-          }
-        });
+        if (connector.indexOf(provider) > -1) {
+          Object.entries(accounts).forEach(
+            ([accountId, accountUsage]: [string, Map<string, OrganizationAccountUsage>]) => {
+              if (accountId === accountIdSearch) {
+                accountUsageSearch.set(connector, accountUsage);
+              }
+            }
+          );
+        }
       }
-    });
+    );
   }
 
   return accountUsageSearch;
 }
 
-export function isUsageEqual(prev: OrganizationModel, curr: OrganizationModel)  {
+export function isUsageEqual(prev: OrganizationModel, curr: OrganizationModel) {
   // Determine whether usage has changed
 
   // Compare connections (because not all connections have usage to compare)
@@ -105,16 +116,22 @@ export function isUsageEqual(prev: OrganizationModel, curr: OrganizationModel)  
   const usageArrayBuild = (usageObj: Map<string, Map<string, Map<string, OrganizationAccountUsage>>>) => {
     const usageArray: string[] = [];
 
-    Object.entries(usageObj).forEach(([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage>>]) => {
-      Object.entries(accounts).forEach(([accountId, subAccounts]: [string, Map<string, OrganizationAccountUsage>]) => {
-        Object.entries(subAccounts).forEach(([subAccountId, subAccountUsage]: [string, OrganizationAccountUsage]) => {
-          usageArray.push([connector, accountId, subAccountId, subAccountUsage.isActive.toString()].join(','));
-        });
-      });
-    });
-    
+    Object.entries(usageObj).forEach(
+      ([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage>>]) => {
+        Object.entries(accounts).forEach(
+          ([accountId, subAccounts]: [string, Map<string, OrganizationAccountUsage>]) => {
+            Object.entries(subAccounts).forEach(
+              ([subAccountId, subAccountUsage]: [string, OrganizationAccountUsage]) => {
+                usageArray.push([connector, accountId, subAccountId, subAccountUsage.isActive.toString()].join(','));
+              }
+            );
+          }
+        );
+      }
+    );
+
     return usageArray;
-   };
+  };
 
   const prevUsage = usageArrayBuild(prev.usage);
   const currUsage = usageArrayBuild(curr.usage);
@@ -124,5 +141,5 @@ export function isUsageEqual(prev: OrganizationModel, curr: OrganizationModel)  
   // console.log('Connections equal:', connectionsIsEqual, prevConnections, currentConnections);
   // console.log('Usage equal:', connectionUsageIsEqual, prevUsage, currUsage);
 
-  return (prev && prev.id === curr.id) && connectionsIsEqual && connectionUsageIsEqual;
+  return prev && prev.id === curr.id && connectionsIsEqual && connectionUsageIsEqual;
 }

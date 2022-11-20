@@ -1,27 +1,37 @@
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {map, tap} from 'rxjs/operators';
-import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
-import {CollectionReference, DocumentChangeAction, QuerySnapshot} from '@angular/fire/firestore/interfaces';
+import {map} from 'rxjs/operators';
+import {AngularFirestore, DocumentReference, CollectionReference} from '@angular/fire/compat/firestore';
+import {DocumentChangeAction} from '@angular/fire/compat/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
 import {ReportPipe} from '@shared/pipes/report/report.pipe';
-import {Report, ReportDocument, ReportGroupDocument, ReportGroupModel, ReportDefinitionModel, ReportDateRange, ReportExecution} from '@pma/shared/types/reports';
+import {
+  Report,
+  ReportDocument,
+  ReportGroupDocument,
+  ReportGroupModel,
+  ReportDefinitionModel,
+  ReportDateRange,
+  ReportExecution,
+} from '@pma/shared/types/reports';
 import {PublicUserData} from '@pma/shared/types/user';
-import firebase from 'firebase/app';
+import {serverTimestamp} from '@angular/fire/firestore';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {omit} from 'lodash';
 import {TemplateDataExplorer} from '@pma/shared/types/template';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ReportsService extends BaseService {
   dbPathReports = 'reports';
   dbPathReportGroups = 'reportGroups';
 
-  constructor(private afs: AngularFirestore,
-              private organizationsService: OrganizationsService,
-              private reportPipe: ReportPipe) {
+  constructor(
+    private afs: AngularFirestore,
+    private organizationsService: OrganizationsService,
+    private reportPipe: ReportPipe
+  ) {
     super();
   }
 
@@ -39,18 +49,21 @@ export class ReportsService extends BaseService {
     // Get reports for the organization
     const organizationRef = this.afs.collection('organizations').doc(organizationId).ref;
 
-    return this.afs.collection(this.dbPathReports, ref => {
-      let q: any = ref;
-      q = q.where('organization', '==', organizationRef);
-      return q;
-    })
+    return this.afs
+      .collection(this.dbPathReports, ref => {
+        let q: any = ref;
+        q = q.where('organization', '==', organizationRef);
+        return q;
+      })
       .snapshotChanges()
       .pipe(
-        map((reports: DocumentChangeAction<ReportDocument>[]) => reports.map(s => {
-          const data = s.payload.doc.data();
-          const id = s.payload.doc.id;
-          return this.reportPipe.transform(data, id, userData);
-        }))
+        map((reports: DocumentChangeAction<ReportDocument>[]) =>
+          reports.map(s => {
+            const data = s.payload.doc.data();
+            const id = s.payload.doc.id;
+            return this.reportPipe.transform(data, id, userData);
+          })
+        )
       );
   }
 
@@ -58,30 +71,40 @@ export class ReportsService extends BaseService {
     return this.afs.collection(this.dbPathReports).add({
       ...report,
       organization: this.organizationsService.ref(organizationId).ref,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
   }
 
   updateReportDefinition(id: string, report: Report): Promise<void> {
-    return this.ref(id).update({
-      ...report,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp() as any
-    });
+    return this.afs
+      .collection(this.dbPathReports)
+      .doc(id)
+      .update({
+        ...report,
+        updatedAt: serverTimestamp(),
+      });
   }
 
   updateReportDateRange(id: string, reportDateRange: ReportDateRange): Promise<void> {
     return this.ref(id).update({dateRange: reportDateRange});
   }
 
-  logReportExecution(id: string, source: string, executionId: string, exportId: string, message: string, isError: boolean): Promise<void> {
+  logReportExecution(
+    id: string,
+    source: string,
+    executionId: string,
+    exportId: string,
+    message: string,
+    isError: boolean
+  ): Promise<void> {
     const logEntry = {
       date: new Date(),
       executionSource: source,
       executionId,
       exportId,
       message,
-      isError
+      isError,
     } as ReportExecution;
 
     return Promise.resolve(); // this.ref(id).update({logs: firebase.firestore.FieldValue.arrayUnion(logEntry)}); // TODO
@@ -101,25 +124,28 @@ export class ReportsService extends BaseService {
     // Get reports groups for the organization
     const organizationRef = this.afs.collection('organizations').doc(organizationId).ref;
 
-    return this.afs.collection(this.dbPathReportGroups, ref => {
-      let q: any = ref;
-      q = q.where('organization', '==', organizationRef);
-      return q;
-    })
+    return this.afs
+      .collection(this.dbPathReportGroups, ref => {
+        let q: any = ref;
+        q = q.where('organization', '==', organizationRef);
+        return q;
+      })
       .snapshotChanges()
       .pipe(
-        map((reportGroups: DocumentChangeAction<ReportGroupDocument>[]) => reportGroups.map(s => {
-          const data = s.payload.doc.data();
-          const id = s.payload.doc.id;
-          return {...omit(data, 'organization'), id} as ReportGroupModel;
-        }))
+        map((reportGroups: DocumentChangeAction<ReportGroupDocument>[]) =>
+          reportGroups.map(s => {
+            const data = s.payload.doc.data();
+            const id = s.payload.doc.id;
+            return {...omit(data, 'organization'), id} as ReportGroupModel;
+          })
+        )
       );
   }
 
   createReportGroup(organizationId: string, groupName: string): Promise<DocumentReference> {
     return this.afs.collection(this.dbPathReportGroups).add({
       groupName,
-      organization: this.organizationsService.ref(organizationId).ref
+      organization: this.organizationsService.ref(organizationId).ref,
     });
   }
 
@@ -134,6 +160,8 @@ export class ReportsService extends BaseService {
   // Report templates
 
   get templatesDataExplorer$(): Observable<TemplateDataExplorer[]> {
-    return this.afs.collection<TemplateDataExplorer>('templatesDataExplorer', (ref: CollectionReference) => ref).valueChanges({idField: 'id'});
+    return this.afs
+      .collection<TemplateDataExplorer>('templatesDataExplorer', (ref: CollectionReference) => ref)
+      .valueChanges({idField: 'id'});
   }
 }

@@ -18,21 +18,18 @@ export interface SqlStateModel {
 const initialState: SqlStateModel = {
   isInitialized: true,
   connectorType: undefined,
-  connectorConfig: undefined
+  connectorConfig: undefined,
 };
 
 @Injectable()
 @State<SqlStateModel>({
   name: 'sql',
-  defaults: initialState
+  defaults: initialState,
 })
 export class SqlState {
-
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(private httpErrorsService: HttpErrorsService,
-              private connectorsService: ConnectorsService) {
-  }
+  constructor(private httpErrorsService: HttpErrorsService, private connectorsService: ConnectorsService) {}
 
   @Action(InitializeConnectorConfig)
   async initializeConnectorConfig({dispatch, patchState, getState}: StateContext<SqlStateModel>) {
@@ -40,7 +37,10 @@ export class SqlState {
   }
 
   @Action(GetConnectorConfig)
-  async getConnectorConfig({dispatch, patchState, getState}: StateContext<SqlStateModel>, {connectorType, accountId, organizationId}: GetConnectorConfig) {
+  async getConnectorConfig(
+    {dispatch, patchState, getState}: StateContext<SqlStateModel>,
+    {connectorType, accountId, organizationId}: GetConnectorConfig
+  ) {
     dispatch(new StartLoading());
 
     let connectorConfig;
@@ -55,7 +55,7 @@ export class SqlState {
 
     return patchState({
       connectorType,
-      connectorConfig
+      connectorConfig,
     });
   }
 }

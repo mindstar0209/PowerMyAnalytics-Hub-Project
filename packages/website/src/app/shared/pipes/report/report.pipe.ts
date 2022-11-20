@@ -4,10 +4,9 @@ import {ReportDocument, ReportDefinitionModel} from '@pma/shared/types/reports';
 import {PublicUserData} from '@pma/shared/types/user';
 
 @Pipe({
-  name: 'reports'
+  name: 'reports',
 })
 export class ReportPipe extends DocumentPipe<ReportDocument, ReportDefinitionModel> implements PipeTransform {
-
   transform(doc: ReportDocument, docId: string, userData: PublicUserData[]): ReportDefinitionModel {
     const newDoc = super.transform(doc);
     newDoc.id = docId;
@@ -36,4 +35,3 @@ export class ReportPipe extends DocumentPipe<ReportDocument, ReportDefinitionMod
     return newDoc;
   }
 }
-

@@ -6,7 +6,7 @@
         <!-- Notification title -->
         <mat-icon fontSet="material-icons-outlined" class="banner-icon">warning</mat-icon>
         <div class="banner-separator-right">{{ t(bannerNotification.type + '.title') }}:</div>
-        
+
         <!-- Notification content-->
         <div>{{ t(bannerNotification.type + '.contents', flatten(bannerNotification)) }}</div>
 
@@ -26,21 +26,25 @@
       <div *ngIf="bannerNotifications.length > 1" class="banner-nav">
         <!-- Navigate left -->
         <div *ngIf="bannerNotificationIndex == 0" class="banner-nav-placeholder"></div>
-        <mat-icon fontSet="material-icons-outlined" class="banner-separator"
-                  *ngIf="bannerNotificationIndex > 0"
-                  (click)="bannerNavigate(false)">chevron_left
+        <mat-icon
+          fontSet="material-icons-outlined"
+          class="banner-separator"
+          *ngIf="bannerNotificationIndex > 0"
+          (click)="bannerNavigate(false)"
+          >chevron_left
         </mat-icon>
 
         <!-- Navigation indecies -->
-        <div>
-          {{bannerNotificationIndex + 1}} of {{bannerNotifications.length}} issues
-        </div>
+        <div>{{ bannerNotificationIndex + 1 }} of {{ bannerNotifications.length }} issues</div>
 
         <!-- Navigate right -->
         <div *ngIf="bannerNotificationIndex == bannerNotifications.length - 1" class="banner-nav-placeholder"></div>
-        <mat-icon fontSet="material-icons-outlined" class="banner-separator"
-                  *ngIf="bannerNotificationIndex < bannerNotifications.length - 1"
-                  (click)="bannerNavigate(true)">chevron_right
+        <mat-icon
+          fontSet="material-icons-outlined"
+          class="banner-separator"
+          *ngIf="bannerNotificationIndex < bannerNotifications.length - 1"
+          (click)="bannerNavigate(true)"
+          >chevron_right
         </mat-icon>
       </div>
     </div>

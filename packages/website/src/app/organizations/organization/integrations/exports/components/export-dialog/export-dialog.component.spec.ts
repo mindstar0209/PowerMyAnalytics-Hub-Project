@@ -7,9 +7,8 @@ describe('ExportDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ExportDialogComponent]
-    })
-      .compileComponents();
+      declarations: [ExportDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

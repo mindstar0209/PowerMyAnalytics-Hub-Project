@@ -11,5 +11,5 @@ export const DatabaseServiceConfig: DatabaseServiceConfigModel = {
   host: '35.225.158.27',
   database: 'pma', // process.env.GCLOUD_PROJECT === 'pma-auth-dev' ? 'pma-dev' : 'pma',
   user: 'firebase',
-  password: 'zp329j6lyztcdcqq'
+  password: 'zp329j6lyztcdcqq',
 };

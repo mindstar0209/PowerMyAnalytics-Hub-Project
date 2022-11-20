@@ -5,7 +5,6 @@ import {OrganizationDocument} from '../../../../shared/types/organization';
 import {admin} from '../../firebase';
 
 export class SheetsController {
-
   static async list(req: Request, res: Response) {
     // Get either a single 'sheets' document (given a spreadsheetId or a refreshTriggerId), or get a list of documents for the user's organization
 
@@ -67,7 +66,8 @@ export class SheetsController {
       req.userSnapshot.id,
       req.body.connectors,
       req.body.status,
-      req.body.templateId);
+      req.body.templateId
+    );
 
     res.status(201).send('');
   }
@@ -88,7 +88,8 @@ export class SheetsController {
       req.body.refreshSchedule,
       req.body.refreshTimezone,
       req.body.refreshApiKey,
-      req.body.email || {});
+      req.body.email || {}
+    );
 
     res.status(201).send('');
   }
@@ -99,9 +100,11 @@ export class SheetsController {
     const organization = req.organizationSnapshot.data() as OrganizationDocument;
 
     const tracking = {
-      'subscriptionId': organization.billing.subscriptionId,
-      'initialClientId': (organization.trackers && organization.trackers.ga) ? organization.trackers.ga.initialClientId || null : null,
-      'latestClientId': (organization.trackers && organization.trackers.ga) ? organization.trackers.ga.latestClientId || null : null
+      subscriptionId: organization.billing.subscriptionId,
+      initialClientId:
+        organization.trackers && organization.trackers.ga ? organization.trackers.ga.initialClientId || null : null,
+      latestClientId:
+        organization.trackers && organization.trackers.ga ? organization.trackers.ga.latestClientId || null : null,
     };
 
     return res.json(tracking);
@@ -128,7 +131,10 @@ export class SheetsController {
       return res.json([]);
     }
 
-    const query: admin.firestore.Query = admin.firestore().collection('organizations').where(`users.${req.uid}`, '>', '');
+    const query: admin.firestore.Query = admin
+      .firestore()
+      .collection('organizations')
+      .where(`users.${req.uid}`, '>', '');
     const orgsSnapshot = await query.get();
     const organizationIds = orgsSnapshot.docs.map(doc => doc.id);
 
@@ -145,11 +151,12 @@ export class SheetsController {
       req.organizationSnapshot.id,
       req.body.connector,
       req.body.filterName,
-      req.body.filterJson);
+      req.body.filterJson
+    );
 
     res.json({reportFilterIdUpdated});
   }
-  
+
   static async deleteFilter(req: Request, res: Response) {
     if (!req.organizationSnapshot) {
       throw new AuthorizationError();

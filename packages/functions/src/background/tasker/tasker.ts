@@ -2,17 +2,22 @@ import {admin} from '../../firebase';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  ServerError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError,
+} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../utils/retry/retry';
-import {currentTotalMemory} from '../../utils/inspect/memory';
+import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
 import {SystemLogEntry, SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
@@ -20,7 +25,6 @@ import {wait} from '../../../../shared/utils/wait/wait';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
-
 
 export class TaskerLock {
   ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
@@ -39,7 +43,7 @@ export class TaskerLock {
     this.memoryLockTime = Date.now();
 
     return new Promise<void>(async (resolve, reject) => {
-      await this.ref.transaction((lock) => {
+      await this.ref.transaction(lock => {
         console.log('Lock', lock);
         if (lock && this.isLocked(new Date(lock).getTime())) {
           this.memoryLockTime = 0;
@@ -57,7 +61,6 @@ export class TaskerLock {
     return this.ref.remove();
   }
 }
-
 
 export interface InitialTask<D = Date> {
   refId?: string;
@@ -95,7 +98,6 @@ export interface TaskManager {
 
   asyncPrefix: string;
 
-
   canRun(task: Task, management: any): boolean;
 
   localPreRun(task: Task, management: any, exists: boolean): void;
@@ -106,7 +108,15 @@ export interface TaskManager {
 
   postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null): Promise<InitialTask<any>[]>;
 
-  getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]>;
+  getTasks(
+    timeOffset: number | null,
+    organizations: Set<string>,
+    days?: number,
+    from?: string,
+    subType?: string,
+    refId?: string,
+    isUsage?: boolean
+  ): Promise<InitialTask[]>;
 }
 
 export class Tasker {
@@ -157,7 +167,7 @@ export class Tasker {
 
     return {
       start: toShortISO(startDate),
-      end: toShortISO(endDate)
+      end: toShortISO(endDate),
     };
   }
 
@@ -206,7 +216,8 @@ export class Tasker {
     const runSnapshot = await this.runRef.once('value');
     if (runSnapshot.exists()) {
       const runTasks: Task[] = Object.values(runSnapshot.val());
-      if (runTasks.length >= limit) { // TODO create a counter outside of downloading the list over and over
+      if (runTasks.length >= limit) {
+        // TODO create a counter outside of downloading the list over and over
         console.log('Not adding from queue, run has enough tasks');
         return this.lock.unlock();
       }
@@ -229,11 +240,11 @@ export class Tasker {
       });
     }
 
-
     let queueQuery: any = this.queueRef;
     const runLastTasks = Math.random() < 0.5;
     console.log('runLastTasks', runLastTasks);
-    if (runLastTasks) { // 50% of the time
+    if (runLastTasks) {
+      // 50% of the time
       queueQuery = queueQuery.orderByChild('time');
     }
     let queueSnapshot = await queueQuery.limitToFirst(limit).once('value'); // Get up to `limit` tasks
@@ -247,8 +258,8 @@ export class Tasker {
     const counterSnapshot = await this.counterRef.once('value');
     const counter = counterSnapshot.exists() ? counterSnapshot.val() : {};
 
-    const tasks: { [key: string]: any } = {};
-    const queueUpdate: { [key: string]: null } = {};
+    const tasks: {[key: string]: any} = {};
+    const queueUpdate: {[key: string]: null} = {};
     const promises: Promise<any>[] = [];
 
     let lastTaskKey = '';
@@ -289,13 +300,17 @@ export class Tasker {
         }
       }
 
-      if (Object.keys(tasks).length > limit * 3 / 4) {
+      if (Object.keys(tasks).length > (limit * 3) / 4) {
         break;
       }
 
       console.log('Next page, after', lastTaskKey);
       if (runLastTasks) {
-        queueSnapshot = await this.queueRef.orderByChild('time').startAt(lastTaskTime).limitToFirst(limit).once('value');
+        queueSnapshot = await this.queueRef
+          .orderByChild('time')
+          .startAt(lastTaskTime)
+          .limitToFirst(limit)
+          .once('value');
       } else {
         queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
       }
@@ -352,7 +367,7 @@ export class Tasker {
     const tasks: Task[] = [];
     const promises: Promise<any>[] = [];
     Object.keys(failed)
-      .map((k): { k: string, v: Task } => ({k, v: {...failed[k], failed: resetFailed ? 0 : failed[k].failed}}))
+      .map((k): {k: string; v: Task} => ({k, v: {...failed[k], failed: resetFailed ? 0 : failed[k].failed}}))
       .filter(({v}) => !v.failed || v.failed < 3)
       .forEach(({k, v}) => {
         const [lastError] = v.errors || ['NONE'];
@@ -366,11 +381,13 @@ export class Tasker {
             delete v.auxiliary;
           }
 
-          dateRanges.forEach((dates: DateRange, i) => tasks.push({
-            ...v,
-            taskId: v.taskId + '-' + i,
-            dates: dateRangeToStringRange(dates)
-          }));
+          dateRanges.forEach((dates: DateRange, i) =>
+            tasks.push({
+              ...v,
+              taskId: v.taskId + '-' + i,
+              dates: dateRangeToStringRange(dates),
+            })
+          );
 
           if (v.tracker) {
             const trackerRef = this.trackerRef.child(v.tracker);
@@ -390,7 +407,7 @@ export class Tasker {
     return this.create(tasks, false, false);
   }
 
-  async execTask(taskId: string, task: Task): Promise<{ extraTasks: number, trackerValue: number | null }> {
+  async execTask(taskId: string, task: Task): Promise<{extraTasks: number; trackerValue: number | null}> {
     const runner: TaskManager = this.getRunner(task.type);
 
     const extraTasks: Task[] = await runner.run(task);
@@ -400,7 +417,10 @@ export class Tasker {
       const isPreviousAsync = task.auxiliary && task.auxiliary.async;
       const isNextAsync = extraTasks[0].auxiliary && extraTasks[0].auxiliary.async;
 
-      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? (extraTasks[0].priority ? '-' + runner.asyncPrefix : runner.asyncPrefix) + '-' : '';
+      const newTaskPrefix =
+        !isPreviousAsync && isNextAsync
+          ? (extraTasks[0].priority ? '-' + runner.asyncPrefix : runner.asyncPrefix) + '-'
+          : '';
       extraTasks[0].taskId = newTaskPrefix + taskId;
 
       // Creating additional tasks
@@ -411,13 +431,14 @@ export class Tasker {
     let trackerValue = null;
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      const update = () => trackerRef.transaction(value => {
-        if (isNaN(value)) {
-          console.warn('Tracker before update', value);
-        }
-        trackerValue = Math.max((value || 0) - 1, 0) || 0;
-        return trackerValue;
-      });
+      const update = () =>
+        trackerRef.transaction(value => {
+          if (isNaN(value)) {
+            console.warn('Tracker before update', value);
+          }
+          trackerValue = Math.max((value || 0) - 1, 0) || 0;
+          return trackerValue;
+        });
       await retry(update);
     }
 
@@ -442,14 +463,18 @@ export class Tasker {
     const task: Task = snapshot.val();
     console.log('Found task', task);
 
-    const log = await SystemLogsService.log('jobs_tasks', {
-      jobId: task.jobId || null,
-      date: mysqlDate(new Date(startTime)),
-      type: task.type,
-      start: toShortISO(task.dates.start),
-      end: toShortISO(task.dates.end),
-      auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null
-    }, 30000);
+    const log = await SystemLogsService.log(
+      'jobs_tasks',
+      {
+        jobId: task.jobId || null,
+        date: mysqlDate(new Date(startTime)),
+        type: task.type,
+        start: toShortISO(task.dates.start),
+        end: toShortISO(task.dates.end),
+        auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null,
+      },
+      30000
+    );
 
     let updatePayload: Dictionary = {};
 
@@ -466,8 +491,8 @@ export class Tasker {
       task.errors.unshift(e.message ? e.message : 'UNKNOWN');
       updatePayload.error = e.message;
 
-
-      if (e.temporary) { // Reset Temporary Errors
+      if (e.temporary) {
+        // Reset Temporary Errors
         if (e instanceof TryAgainSoonResetAuxiliaryError) {
           if (task.auxiliary) {
             delete task.auxiliary;
@@ -481,7 +506,8 @@ export class Tasker {
         console.log('Temporary error, back to queue', e.message);
         await this.queueRef.child(context.params.taskId).set(task);
         updatePayload.errorType = 'temp';
-      } else { // Move task to failed
+      } else {
+        // Move task to failed
         console.error(e);
 
         task.failed = (task.failed || 0) + 1;
@@ -490,12 +516,12 @@ export class Tasker {
         if (task.refId && task.collection && !e.temporary) {
           await LogsService.log(admin.firestore().collection(task.collection).doc(task.refId), 'taskError', {
             permanent: Boolean(e.permanent),
-            error: String(e)
+            error: String(e),
           });
         }
 
         // Log failed jobs
-        if(e.permanent || task.failed >= 3) {
+        if (e.permanent || task.failed >= 3) {
           const jobLogEntry = new SystemLogEntry(sql, 'jobs');
           jobLogEntry.insertId = task.jobId;
           await jobLogEntry.update({finishDate: mysqlDate(new Date()), status: 'failed'});
@@ -525,13 +551,15 @@ export class Tasker {
 
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      const update = () => trackerRef.transaction(value => {
-        tracker = value;
-        return (!value || value === 0) ? null : value;
-      });
+      const update = () =>
+        trackerRef.transaction(value => {
+          tracker = value;
+          return !value || value === 0 ? null : value;
+        });
       await retry(update);
 
-      if (tracker === null || tracker === undefined) { // prevent parallel postRuns
+      if (tracker === null || tracker === undefined) {
+        // prevent parallel postRuns
         return;
       }
       tracker = tracker || null;
@@ -550,7 +578,7 @@ export class Tasker {
     // MD5 returns "input is invalid type" if given undefined
     const queryString = md5((task.refId || '') + JSON.stringify(task.query || ''));
     const dateString = md5(JSON.stringify(task.dates));
-    const prefix = task.priority ? '-priority' : (prefixSuggestion || this.randomTaskPrefix());
+    const prefix = task.priority ? '-priority' : prefixSuggestion || this.randomTaskPrefix();
 
     return [prefix, task.type, task.subType, queryString, dateString].join('-');
   }
@@ -596,8 +624,8 @@ export class Tasker {
 
   async chunkUpdate(ref: admin.database.Reference, tasks: InitialTask[]) {
     for (const chunk of chunkArray(tasks, 100)) {
-      const tasksChunk: { [key: string]: any } = {};
-      chunk.forEach(task => tasksChunk[task.taskId] = Object.assign({time: Date.now()}, task));
+      const tasksChunk: {[key: string]: any} = {};
+      chunk.forEach(task => (tasksChunk[task.taskId] = Object.assign({time: Date.now()}, task)));
       await ref.update(tasksChunk);
     }
   }
@@ -642,7 +670,7 @@ export class Tasker {
         type: t.type,
         subType: t.subType || null,
         query: t.query ? JSON.stringify(t.query) : null,
-        tracker: t.tracker
+        tracker: t.tracker,
       }));
       const log = await SystemLogsService.log('jobs', jobs, 30000);
       let insertId = log.insertId as number;
@@ -687,7 +715,6 @@ export class Tasker {
     // log new jobs if any
     await this.logNewJobs(tasks);
 
-
     if (track) {
       if (isNewTasks) {
         console.log('Updating tracker for new tasks');
@@ -700,11 +727,13 @@ export class Tasker {
 
         const chunks = chunkArray(Object.keys(trackers), 5000);
         console.log(chunks.length, 'chunks');
-        await Promise.all(chunks.map(chunk => {
-          const chunkTrackers: Dictionary<number> = {};
-          chunk.forEach(t => chunkTrackers[t] = trackers[t]);
-          return this.trackerRef.update(chunkTrackers);
-        }));
+        await Promise.all(
+          chunks.map(chunk => {
+            const chunkTrackers: Dictionary<number> = {};
+            chunk.forEach(t => (chunkTrackers[t] = trackers[t]));
+            return this.trackerRef.update(chunkTrackers);
+          })
+        );
       } else {
         console.log('Running individual tracker transactions');
 
@@ -714,11 +743,13 @@ export class Tasker {
             toUpdate[task.tracker] = (toUpdate[task.tracker] || 0) + 1;
           }
         });
-        await Promise.all(Object.entries(toUpdate).map(async ([k, v]) => {
-          const trackerRef = this.trackerRef.child(k);
-          const update = () => trackerRef.transaction(value => (value || 0) + v);
-          return retry(update);
-        }));
+        await Promise.all(
+          Object.entries(toUpdate).map(async ([k, v]) => {
+            const trackerRef = this.trackerRef.child(k);
+            const update = () => trackerRef.transaction(value => (value || 0) + v);
+            return retry(update);
+          })
+        );
       }
     }
 
@@ -738,23 +769,21 @@ export class Tasker {
       return;
     }
 
-    const run: { [key: string]: Task } = runSnapshot.val();
+    const run: {[key: string]: Task} = runSnapshot.val();
 
     const promises: Promise<any>[] = Object.keys(run).map(k => {
       const task = run[k];
       const multiplier = task.startedRunning ? 1 : 2;
 
-      if (Date.now() - task.time > 10 * 60 * 1000 * multiplier) { // 9 Minutes is the maximum for cloud functions
+      if (Date.now() - task.time > 10 * 60 * 1000 * multiplier) {
+        // 9 Minutes is the maximum for cloud functions
         task.failed = (task.failed ? task.failed : 0) + 1;
         if (!task.errors) {
           task.errors = [];
         }
         task.errors.unshift('Timeout');
 
-        return Promise.all([
-          this.failedRef.child(k).set(task),
-          this.runRef.child(k).remove()
-        ]);
+        return Promise.all([this.failedRef.child(k).set(task), this.runRef.child(k).remove()]);
       }
 
       return Promise.resolve();
@@ -769,16 +798,21 @@ export class Tasker {
   }
 
   async resetTasker(req: express.Request, res: express.Response) {
-    await Promise.all([
-      this.unrecoverableRef.remove(),
-      this.failedRef.remove(),
-      this.queueRef.remove(),
-    ]);
+    await Promise.all([this.unrecoverableRef.remove(), this.failedRef.remove(), this.queueRef.remove()]);
 
     res.json({message: 'Successfully removed all tasks'});
   }
 
-  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: string, refId?: string, isUsage?: boolean, except?: string[]) {
+  async cronCreateTasks(
+    overrideOffset = false,
+    type?: string,
+    subType?: string,
+    days?: number,
+    from?: string,
+    refId?: string,
+    isUsage?: boolean,
+    except?: string[]
+  ) {
     const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
     console.log('Creating tasks at offset', timeOffset);
 
@@ -830,10 +864,19 @@ export class Tasker {
     const days = req.query.days ? Number(req.query.days) : undefined;
     const from = req.query.from ? req.query.from : undefined;
     const refId = req.query.refId || undefined;
-    const except = (req.query.except as string || '').split(',');
+    const except = ((req.query.except as string) || '').split(',');
     const isUsage = !('noUsage' in req.query) || !refId;
 
-    const tasksNumber = await this.cronCreateTasks(true, type as string, subType as string, days, from as string, refId as string, isUsage, except);
+    const tasksNumber = await this.cronCreateTasks(
+      true,
+      type as string,
+      subType as string,
+      days,
+      from as string,
+      refId as string,
+      isUsage,
+      except
+    );
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 
@@ -849,13 +892,13 @@ export class Tasker {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '2GB',
-      maxInstances: 150
+      maxInstances: 150,
     };
 
     const runFromQueueOpts: functions.RuntimeOptions = {
       timeoutSeconds: 60,
       memory: '4GB',
-      maxInstances: 1
+      maxInstances: 1,
     };
 
     const runTasks = () => this.addRunsFromQueue();
@@ -863,13 +906,24 @@ export class Tasker {
     return {
       resetFailed: functions.runWith(opts).https.onRequest(this.resetFailedTasks.bind(this) as any),
       reset: functions.https.onRequest(this.resetTasker.bind(this) as any),
-      cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
+      cronRemoveTimedoutRuns: functions.pubsub
+        .schedule('every 5 minutes')
+        .timeZone('Europe/London')
+        .onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
-      cronRunFromQueue: functions.runWith(runFromQueueOpts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(() => this.addRunsForever()),
+      cronRunFromQueue: functions
+        .runWith(runFromQueueOpts)
+        .pubsub.schedule('* * * * *')
+        .timeZone('Europe/London')
+        .onRun(() => this.addRunsForever()),
       onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
 
-      cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),
+      cron: functions
+        .runWith(opts)
+        .pubsub.schedule('0 * * * *')
+        .timeZone('Europe/London')
+        .onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
       onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
@@ -917,11 +971,11 @@ export class Tasker {
       dates: {
         start: new Date(job.start),
         end: new Date(job.end),
-        exclusive: false
+        exclusive: false,
       },
       query: JSON.parse(job.query),
       tracker: job.tracker,
-      priority: true
+      priority: true,
     };
 
     if (taskId) {
@@ -937,7 +991,7 @@ export class Tasker {
           priority: true,
           jobId: 0,
           query: jobTask,
-          tracker: jobTask.tracker + '/db'
+          tracker: jobTask.tracker + '/db',
         };
 
         if (orgId) {

@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { UsageHistoryDialogComponent } from './usage-history-dialog.component';
+import {UsageHistoryDialogComponent} from './usage-history-dialog.component';
 
 describe('UsageHistoryDialogComponent', () => {
   let component: UsageHistoryDialogComponent;
@@ -8,9 +8,8 @@ describe('UsageHistoryDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UsageHistoryDialogComponent ]
-    })
-    .compileComponents();
+      declarations: [UsageHistoryDialogComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

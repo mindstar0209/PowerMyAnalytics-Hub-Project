@@ -1,12 +1,18 @@
 export function CSVToArray(strData: string, strDelimiter = ',') {
   // Create a regular expression to parse the CSV values.
-  const objPattern = new RegExp((
+  const objPattern = new RegExp(
     // Delimiters.
-    '(\\' + strDelimiter + '|\\r?\\n|\\r|^)' +
-    // Quoted fields.
-    '(?:"([^"]*(?:""[^"]*)*)"|' +
-    // Standard fields.
-    '([^"\\' + strDelimiter + '\\r\\n]*))'), 'gi');
+    '(\\' +
+      strDelimiter +
+      '|\\r?\\n|\\r|^)' +
+      // Quoted fields.
+      '(?:"([^"]*(?:""[^"]*)*)"|' +
+      // Standard fields.
+      '([^"\\' +
+      strDelimiter +
+      '\\r\\n]*))',
+    'gi'
+  );
   // Create an array to hold our data. Give the array
   // a default empty first row.
   const arrData: string[][] = [[]];
@@ -21,14 +27,13 @@ export function CSVToArray(strData: string, strDelimiter = ',') {
       break;
     }
 
-
     // Get the delimiter that was found.
     const strMatchedDelimiter = arrMatches[1];
     // Check to see if the given delimiter has a length
     // (is not the start of string) and if it matches
     // field delimiter. If id does not, then we know
     // that this delimiter is a row delimiter.
-    if (strMatchedDelimiter.length && (strMatchedDelimiter !== strDelimiter)) {
+    if (strMatchedDelimiter.length && strMatchedDelimiter !== strDelimiter) {
       // Since we have reached a new row of data,
       // add an empty row to our data array.
       arrData.push([]);
@@ -50,7 +55,7 @@ export function CSVToArray(strData: string, strDelimiter = ',') {
     arrData[arrData.length - 1].push(strMatchedValue);
   }
   // Return the parsed data.
-  return (arrData);
+  return arrData;
 }
 
 export function CSV2JSON(csv: string) {

@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 /* List header containing filters */
 
@@ -24,7 +24,7 @@
   width: 64px;
   height: 64px;
 }
-  
+
 /* Reduce height on form fields */
 
 .input-smaller {
@@ -32,7 +32,7 @@
 }
 
 ::ng-deep .input-smaller .mat-form-field-appearance-outline .mat-form-field-wrapper {
-  padding-bottom: 0px
+  padding-bottom: 0px;
 }
 
 /* Field counts */
@@ -116,11 +116,11 @@ td.mat-column-join {
 }
 
 .color-dimension {
-  color: #40C985; //$color-accent;
+  color: #40c985; //$color-accent;
 }
 
 .color-metric {
-  color: #3385FF; //$color-primary;
+  color: #3385ff; //$color-primary;
 }
 
 .color-dimmed {
@@ -128,7 +128,7 @@ td.mat-column-join {
 }
 
 .edit-text {
-  width: 100%
+  width: 100%;
 }
 
 /* Faker */

@@ -1,5 +1,5 @@
 @use '../../../theme/mixins/constants';
-@import "variables";
+@import 'variables';
 
 .banner {
   position: sticky;
@@ -15,7 +15,7 @@
   align-items: center;
   font-size: 16px;
   font-weight: 300;
-  background-color: mat-color($app-warn, 600) !important;
+  background-color: mat.get-color-from-palette($app-warn, 600) !important;
   color: white;
   border-bottom: 1px solid lightgray;
 }

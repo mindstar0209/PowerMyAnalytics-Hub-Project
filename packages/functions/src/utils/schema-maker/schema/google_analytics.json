@@ -232,5 +232,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "bounceRate",
+    "tables": [
+      "insights"
+    ],
+    "label": "Bounce Rate",
+    "description": "The percentage of single-page session",
+    "formula": "SUM(bounces)/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

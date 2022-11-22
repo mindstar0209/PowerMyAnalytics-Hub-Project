@@ -43,7 +43,7 @@
     "tables": ["insights"],
     "label": "Avg. Time on Page",
     "description": "The average time users spent viewing this page or a set of pages.",
-    "formula": "SUM(sessionDuration)/SUM(pageviews)",
+    "formula": "SUM(timeOnPage)/SUM(pageviews - exits)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

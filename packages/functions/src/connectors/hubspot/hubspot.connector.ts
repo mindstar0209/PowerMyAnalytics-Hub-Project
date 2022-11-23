@@ -441,6 +441,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       dealStages,
       ticketStages,
       customproperties,
+      customObjects,
     });
 
     return super.accountConfig(account);

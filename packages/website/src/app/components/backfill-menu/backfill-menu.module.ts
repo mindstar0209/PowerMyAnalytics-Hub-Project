@@ -10,12 +10,9 @@ import {MatButtonModule} from '@angular/material/button';
 import {ReactiveFormsModule} from '@angular/forms';
 import {TranslocoModule} from '@ngneat/transloco';
 
-
 @NgModule({
   declarations: [BackfillMenuComponent],
-  exports: [
-    BackfillMenuComponent
-  ],
+  exports: [BackfillMenuComponent],
   imports: [
     CommonModule,
     MatMenuModule,
@@ -25,11 +22,8 @@ import {TranslocoModule} from '@ngneat/transloco';
     MatInputModule,
     MatButtonModule,
     ReactiveFormsModule,
-    TranslocoModule
+    TranslocoModule,
   ],
-  providers: [
-    MatDatepickerModule
-  ]
+  providers: [MatDatepickerModule],
 })
-export class BackfillMenuModule {
-}
+export class BackfillMenuModule {}

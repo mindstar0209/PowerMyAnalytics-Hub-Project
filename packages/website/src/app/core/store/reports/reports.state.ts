@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {Observable, of, from} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, switchMap, tap } from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, map, switchMap, tap} from 'rxjs/operators';
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
@@ -8,8 +8,23 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {PublicUserData} from '@pma/shared/types/user';
 import {ReportGroupModel, ReportDefinitionModel} from '@pma/shared/types/reports';
 import {ReportsService} from '@core/services/reports/reports.service';
-import {StreamReportsData, AddReport, UpdateReport, RemoveReport, UpdateReportDateRange, LogReportExecution, AssignReportGroupMultiple, StreamReportTemplates} from '@store/reports/reports.actions';
-import {StreamReportGroups, CreateReportGroup, DeleteReportGroup, RenameReportGroup, AssignReportGroup} from '@store/reports/reports.actions';
+import {
+  StreamReportsData,
+  AddReport,
+  UpdateReport,
+  RemoveReport,
+  UpdateReportDateRange,
+  LogReportExecution,
+  AssignReportGroupMultiple,
+  StreamReportTemplates,
+} from '@store/reports/reports.actions';
+import {
+  StreamReportGroups,
+  CreateReportGroup,
+  DeleteReportGroup,
+  RenameReportGroup,
+  AssignReportGroup,
+} from '@store/reports/reports.actions';
 import {TemplateDataExplorer} from '@pma/shared/types/template/template.interface';
 
 export interface ReportsStateModel {
@@ -27,33 +42,34 @@ const initialState: ReportsStateModel = {
   isInitializedTemplates: false,
   reports: [],
   reportGroups: [],
-  reportTemplates: []
+  reportTemplates: [],
 };
 
 @Injectable()
 @State<ReportsStateModel>({
   name: 'reports',
-  defaults: initialState
+  defaults: initialState,
 })
 export class ReportsState implements NgxsOnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   usersData: PublicUserData[];
 
-  constructor(private service: ReportsService) {
-  }
+  constructor(private service: ReportsService) {}
 
   ngxsOnInit({dispatch}: StateContext<ReportsStateModel>) {
     // Get organization users
-    this.organization$.pipe(
-      filter(Boolean),
-      map((organization: OrganizationModel) => organization.usersData),
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((usersData: PublicUserData[]) => {
-        this.usersData = usersData;
-      })
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        map((organization: OrganizationModel) => organization.usersData),
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((usersData: PublicUserData[]) => {
+          this.usersData = usersData;
+        })
+      )
+      .subscribe();
 
     // Get reports and report groups
     dispatch([StreamReportsData, StreamReportGroups, StreamReportTemplates]);
@@ -62,7 +78,7 @@ export class ReportsState implements NgxsOnInit {
   @Action(StreamReportsData)
   streamReportsData({dispatch, patchState}: StateContext<ReportsStateModel>) {
     return this.organization$.pipe(
-      map((organization: OrganizationModel) => organization ? organization.id : null),
+      map((organization: OrganizationModel) => (organization ? organization.id : null)),
       filter(Boolean),
       distinctUntilChanged(),
       tap((organizationId: string) => {
@@ -74,7 +90,7 @@ export class ReportsState implements NgxsOnInit {
         // console.log('StreamReportsData reports:', reports);
         patchState({
           isInitialized: true,
-          reports
+          reports,
         });
       }),
       catchError(e => dispatch(new DisplayError(e)))
@@ -84,7 +100,7 @@ export class ReportsState implements NgxsOnInit {
   @Action(StreamReportGroups)
   streamReportGroups({dispatch, patchState}: StateContext<ReportsStateModel>) {
     return this.organization$.pipe(
-      map((organization: OrganizationModel) => organization ? organization.id : null),
+      map((organization: OrganizationModel) => (organization ? organization.id : null)),
       filter(Boolean),
       distinctUntilChanged(),
       tap(() => patchState({isInitializedGroups: false, reportGroups: []})),
@@ -93,7 +109,7 @@ export class ReportsState implements NgxsOnInit {
         // console.log('StreamReportGroups:', reportGroups);
         patchState({
           isInitializedGroups: true,
-          reportGroups
+          reportGroups,
         });
       }),
       catchError(e => dispatch(new DisplayError(e)))
@@ -106,7 +122,7 @@ export class ReportsState implements NgxsOnInit {
       tap((reportTemplates: TemplateDataExplorer[]) => {
         patchState({
           isInitializedTemplates: true,
-          reportTemplates
+          reportTemplates,
         });
       }),
       catchError(e => dispatch(new DisplayError(e)))
@@ -140,7 +156,10 @@ export class ReportsState implements NgxsOnInit {
   }
 
   @Action(UpdateReportDateRange)
-  async updateReportDateRange({dispatch}: StateContext<ReportsStateModel>, {id, reportDateRange}: UpdateReportDateRange) {
+  async updateReportDateRange(
+    {dispatch}: StateContext<ReportsStateModel>,
+    {id, reportDateRange}: UpdateReportDateRange
+  ) {
     let reportUpdated;
 
     try {
@@ -153,7 +172,10 @@ export class ReportsState implements NgxsOnInit {
   }
 
   @Action(LogReportExecution)
-  async logReportExecution({dispatch}: StateContext<ReportsStateModel>, {id, source, executionId, exportId, message, isError}: LogReportExecution) {
+  async logReportExecution(
+    {dispatch}: StateContext<ReportsStateModel>,
+    {id, source, executionId, exportId, message, isError}: LogReportExecution
+  ) {
     let log;
 
     try {
@@ -217,7 +239,10 @@ export class ReportsState implements NgxsOnInit {
   }
 
   @Action(AssignReportGroupMultiple)
-  async assignReportGroupMultiple({dispatch}: StateContext<ReportsStateModel>, {reportIds, groupId}: AssignReportGroupMultiple) {
+  async assignReportGroupMultiple(
+    {dispatch}: StateContext<ReportsStateModel>,
+    {reportIds, groupId}: AssignReportGroupMultiple
+  ) {
     let updated;
 
     try {

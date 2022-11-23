@@ -1,0 +1,49 @@
+name: V4
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/v4.yml'
+      - 'packages/shared/**'
+      - 'packages/functions-v4/**'
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/v4.yml'
+      - 'packages/shared/**'
+      - 'packages/functions-v4/**'
+
+jobs:
+  build:
+    name: Build Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Cache node_modules
+        uses: actions/cache@v3
+        with:
+          path: |
+            packages/functions-v4/node_modules
+          key: functions-v4-${{ runner.os }} # Key is generic as for frequent package updates
+
+      - name: Install dependencies
+        working-directory: packages/functions-v4
+        run: npm install
+
+      - name: Analyze code style
+        working-directory: packages/functions-v4
+        run: npm run lint
+
+      - name: Build code
+        working-directory: packages/functions-v4
+        run: npm run build
+
+      - name: Check for type errors
+        working-directory: packages/functions-v4
+        run: npm run _tsc
+
+      - name: Run Tests
+        working-directory: packages/functions-v4
+        run: firebase emulators:exec --only database,firestore,storage "npm run test --exit"

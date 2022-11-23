@@ -1,4 +1,4 @@
-import {PublicOrganizationConnectionData} from "../organization";
+import {PublicOrganizationConnectionData} from '../organization';
 
 export type ExportStatus = 'active' | 'paused' | 'error';
 export type ExportReportOrGroup = 'report' | 'group';
@@ -36,5 +36,5 @@ export interface ExportDestinationAccount {
   accountId: string;
   account: PublicOrganizationConnectionData;
   provider: string;
-  createdAt: Date
+  createdAt: Date;
 }

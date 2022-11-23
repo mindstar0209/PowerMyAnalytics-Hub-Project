@@ -1,10 +1,7 @@
 [
   {
     "name": "ctr",
-    "tables": [
-      "campaigns",
-      "ads"
-    ],
+    "tables": ["campaigns", "ads"],
     "label": "CTR",
     "description": "CTR=Clicks/Impressions",
     "dataType": "NUMBER",
@@ -17,10 +14,7 @@
   },
   {
     "name": "cpc",
-    "tables": [
-      "campaigns",
-      "ads"
-    ],
+    "tables": ["campaigns", "ads"],
     "label": "CPC",
     "description": "The CPC, determined by Cost divided by Clicks.",
     "formula": "SUM(costs)/SUM(clicks)",
@@ -33,10 +27,7 @@
   },
   {
     "name": "cpm",
-    "tables": [
-      "campaigns",
-      "ads"
-    ],
+    "tables": ["campaigns", "ads"],
     "label": "CPM",
     "description": "CPM=1000 x (Costs/Impressions)",
     "dataType": "NUMBER",
@@ -49,10 +40,7 @@
   },
   {
     "name": "conversion_rate",
-    "tables": [
-      "campaigns",
-      "ads"
-    ],
+    "tables": ["campaigns", "ads"],
     "label": "Conversion Rate",
     "description": "The number of conversions divided by the number of clicks.",
     "formula": "SUM(conversions)/SUM(clicks)",

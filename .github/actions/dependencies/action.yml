@@ -1,5 +1,5 @@
 runs:
-  using: "composite"
+  using: 'composite'
   steps:
     - name: Cache node_modules
       uses: actions/cache@v2

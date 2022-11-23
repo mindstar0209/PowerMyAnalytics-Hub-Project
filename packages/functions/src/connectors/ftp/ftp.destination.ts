@@ -6,7 +6,6 @@ import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 
 const path = require('path');
 
-
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
 
@@ -20,12 +19,16 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
         type: 'TEXTINPUT',
         name: 'path',
         displayName: 'Directory Path',
-        helpText: 'Where do you want your files saved?'
-      }
+        helpText: 'Where do you want your files saved?',
+      },
     ];
   }
 
-  async exportReports(account: FTPAccount, exportData: any, reportsData: Dictionary<{report: any, request: Promise<Response>}>): Promise<void> {
+  async exportReports(
+    account: FTPAccount,
+    exportData: any,
+    reportsData: Dictionary<{report: any; request: Promise<Response>}>
+  ): Promise<void> {
     const now = new Date();
     const remoteDir = path.join(exportData.destinationConfig.path, now.toISOString().split('.')[0]).toString();
     let client: any;
@@ -38,20 +41,24 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
       const message = 'Verifying FTP access: ' + e.message;
       throw new ExportError([message]);
     }
-    
+
     const promises = [];
     for (const [reportId, reportData] of Object.entries(reportsData)) {
       const errorPrefix = `Report '${reportData.report.name}': `;
 
-      promises.push(reportData.request.then(async (res) => {
-        // Upload report
-        console.log('Uploading', reportId);
-        await client.uploadFrom(res.body, reportId + '.json');
-        return '';
-      }).catch(e => {
-        console.error(errorPrefix + e.message);
-        return errorPrefix + e.message;
-      }));
+      promises.push(
+        reportData.request
+          .then(async res => {
+            // Upload report
+            console.log('Uploading', reportId);
+            await client.uploadFrom(res.body, reportId + '.json');
+            return '';
+          })
+          .catch(e => {
+            console.error(errorPrefix + e.message);
+            return errorPrefix + e.message;
+          })
+      );
     }
 
     const results = await Promise.all(promises); // Wait for all to finish

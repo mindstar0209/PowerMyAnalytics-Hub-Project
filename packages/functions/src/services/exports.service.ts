@@ -3,7 +3,6 @@ import {AdminDocumentReference} from '../../../shared/types/document-reference';
 import {ExportDocument} from '../../../shared/types/exports';
 
 export class ExportsService {
-
   collection = admin.firestore().collection('exports');
 
   exportRef(id: string) {
@@ -21,10 +20,8 @@ export class ExportsService {
   }
 
   async getReportGroup(groupId: string): Promise<AdminDocumentReference[]> {
-    const reportsSnapshot = await admin.firestore().collection('reports')
-      .where('groupId', '==', groupId)
-      .get();
-   
+    const reportsSnapshot = await admin.firestore().collection('reports').where('groupId', '==', groupId).get();
+
     if (reportsSnapshot.empty) {
       return [];
     }

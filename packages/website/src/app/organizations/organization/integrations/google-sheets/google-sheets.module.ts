@@ -21,9 +21,7 @@ import {SheetsState} from '@store/sheets/sheets.state';
 import {GoogleSheetsComponent} from './google-sheets.component';
 
 @NgModule({
-  declarations: [
-    GoogleSheetsComponent
-  ],
+  declarations: [GoogleSheetsComponent],
   imports: [
     CommonModule,
     TranslocoModule,
@@ -44,11 +42,12 @@ import {GoogleSheetsComponent} from './google-sheets.component';
     NgxsModule.forFeature([SheetsState]),
     NgxsFormPluginModule,
 
-    RouterModule.forChild([{
-      path: '',
-      component: GoogleSheetsComponent
-    }])
-  ]
+    RouterModule.forChild([
+      {
+        path: '',
+        component: GoogleSheetsComponent,
+      },
+    ]),
+  ],
 })
-export class GoogleSheetsModule {
-}
+export class GoogleSheetsModule {}

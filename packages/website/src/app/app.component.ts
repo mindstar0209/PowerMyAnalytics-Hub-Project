@@ -24,7 +24,7 @@ const SMALL_WIDTH_BREAKPOINT = 576;
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit {
   title = 'pma';
@@ -52,27 +52,28 @@ export class AppComponent implements OnInit {
   breakpointsCss = {
     sm: `(max-width: ${SMALL_WIDTH_BREAKPOINT}px)`,
     md: `(max-width: ${MEDIUM_WIDTH_BREAKPOINT}px)`,
-    lg: `(max-width: ${LARGE_WIDTH_BREAKPOINT}px)`
+    lg: `(max-width: ${LARGE_WIDTH_BREAKPOINT}px)`,
   };
 
   // Dark or light mode
   isDarkMode = false;
   @HostBinding('class') hostClass = '';
 
-  constructor(private router: Router,
-              private route: ActivatedRoute,
-              private activatedRoute: ActivatedRoute,
-              private snackBar: MatSnackBar,
-              private dialog: MatDialog,
-              private store: Store,
-              private breakpoints: BreakpointObserver,
-              private overlay: OverlayContainer) {
-
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private activatedRoute: ActivatedRoute,
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog,
+    private store: Store,
+    private breakpoints: BreakpointObserver,
+    private overlay: OverlayContainer
+  ) {
     (window as any).store = this.store.select(state => state);
 
     // Observe screen size
-    this.isScreenSmall$ = breakpoints.observe(Object.values(this.breakpointsCss))
-      .pipe(map(breakpointState => {
+    this.isScreenSmall$ = breakpoints.observe(Object.values(this.breakpointsCss)).pipe(
+      map(breakpointState => {
         this.screenSize = 'xl';
 
         for (const breakpointKey of Object.keys(this.breakpointsCss)) {
@@ -87,7 +88,8 @@ export class AppComponent implements OnInit {
         this.isSmallScreen = this.isSmallerScreen();
         // console.log('Screen size:', this.screenSize, this.isSmallScreen);
         return this.isSmallScreen;
-      }));
+      })
+    );
   }
 
   ngOnInit() {
@@ -104,10 +106,12 @@ export class AppComponent implements OnInit {
 
     // Combine params from all of the path into a single object.
     this.params = combineLatest(
-      this.activatedRoute.pathFromRoot.map(route => route.params), Object.assign);
+      this.activatedRoute.pathFromRoot.map(route => route.params),
+      Object.assign
+    );
 
     // Detect login page
-    this.router.events.subscribe((e) => {
+    this.router.events.subscribe(e => {
       if (e instanceof NavigationEnd) {
         // console.log('Route:', e.url);
         this.isLoginRoute = e.url === '/' || e.url === '/trial';
@@ -159,23 +163,25 @@ export class AppComponent implements OnInit {
   }
 
   manageUser() {
-    this.user$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((user: UserModel) => {
-        // Set dark mode
-        if (user.settings && user.settings.defaultModeDark !== undefined) {
-          this.isDarkMode = user.settings.defaultModeDark;
+    this.user$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((user: UserModel) => {
+          // Set dark mode
+          if (user.settings && user.settings.defaultModeDark !== undefined) {
+            this.isDarkMode = user.settings.defaultModeDark;
 
-          // Do NOT use dark mode for authorization requests
-          if (this.route.snapshot.queryParams.response_type && this.route.snapshot.queryParams.redirect_uri) {
-            this.isDarkMode = false;
+            // Do NOT use dark mode for authorization requests
+            if (this.route.snapshot.queryParams.response_type && this.route.snapshot.queryParams.redirect_uri) {
+              this.isDarkMode = false;
+            }
+
+            this.setTheme();
           }
-
-          this.setTheme();
-        }
-      }),
-    ).subscribe();
+        })
+      )
+      .subscribe();
   }
 
   manageRouteClass() {
@@ -194,46 +200,52 @@ export class AppComponent implements OnInit {
   }
 
   manageLoading() {
-    this.isLoading$.pipe(
-      filter(isLoading => isLoading || Boolean(this.loaderDialog)),
-      tap(isLoading => {
-        if (isLoading) {
-          this.loaderDialog = this.dialog.open(ProgressComponent, {panelClass: 'app-loader-dialog'});
-        } else {
-          this.loaderDialog.close();
-          delete this.loaderDialog;
-        }
-      })
-    ).subscribe();
+    this.isLoading$
+      .pipe(
+        filter(isLoading => isLoading || Boolean(this.loaderDialog)),
+        tap(isLoading => {
+          if (isLoading) {
+            this.loaderDialog = this.dialog.open(ProgressComponent, {panelClass: 'app-loader-dialog'});
+          } else {
+            this.loaderDialog.close();
+            delete this.loaderDialog;
+          }
+        })
+      )
+      .subscribe();
   }
 
   manageLogsDialog() {
-    this.route.queryParams.pipe(
-      map(params => params.logs),
-      distinctUntilChanged(),
-      filter(Boolean),
-      tap((logs: string) => this.openLogsDialog(logs)),
-    ).subscribe();
+    this.route.queryParams
+      .pipe(
+        map(params => params.logs),
+        distinctUntilChanged(),
+        filter(Boolean),
+        tap((logs: string) => this.openLogsDialog(logs))
+      )
+      .subscribe();
   }
 
   manageAppErrors() {
-    this.error$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((prev, curr) => prev === curr),
-      tap((error: string) => {
-        this.store.dispatch(new ResetError());
+    this.error$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged((prev, curr) => prev === curr),
+        tap((error: string) => {
+          this.store.dispatch(new ResetError());
 
-        this.dialog.open(PromptDialogComponent, {
-          panelClass: 'app-error-dialog',
-          data: {
-            title: 'error',
-            content: error
-          }
-        });
+          this.dialog.open(PromptDialogComponent, {
+            panelClass: 'app-error-dialog',
+            data: {
+              title: 'error',
+              content: error,
+            },
+          });
 
-        return of(error);
-      })
-    ).subscribe();
+          return of(error);
+        })
+      )
+      .subscribe();
   }
 
   manageAfterLoginRedirect() {
@@ -250,16 +262,18 @@ export class AppComponent implements OnInit {
     const dialogRef = this.dialog.open(LogsDialogComponent, {panelClass: ['logs-dialog']});
 
     // After Dialog closes, stop streaming
-    dialogRef.afterClosed().pipe(
-      first(),
-      tap(() => this.store.dispatch(new ResetLogs())),
-      tap(() => {
-        const params = {...this.route.snapshot.queryParams};
-        delete params.logs;
+    dialogRef
+      .afterClosed()
+      .pipe(
+        first(),
+        tap(() => this.store.dispatch(new ResetLogs())),
+        tap(() => {
+          const params = {...this.route.snapshot.queryParams};
+          delete params.logs;
 
-        this.router.navigate([], {queryParams: params});
-      })
-    ).subscribe();
+          this.router.navigate([], {queryParams: params});
+        })
+      )
+      .subscribe();
   }
-
 }

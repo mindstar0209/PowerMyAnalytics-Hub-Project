@@ -19,12 +19,10 @@ function union(setA, setB) {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FieldsService {
-
-  constructor() {
-  }
+  constructor() {}
 
   getAvailableFields(fieldsAll: any[], fieldsSelected: any[]): any[] {
     // Given the set of all fields and the set of fields already selected, return the set of unselected fields available for selection

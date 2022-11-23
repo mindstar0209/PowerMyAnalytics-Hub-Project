@@ -1,12 +1,19 @@
 import {MailchimpConnector} from './mailchimp.connector';
 import {testConnector} from '@pma-functions/connectors-base/src/connector/connector.extend-spec';
+import {setupFirebaseTestEnvironment, TestEnvironmentContext} from '@pma-functions/core/src/firebase.extend-spec';
+
+type TestEnvironment = TestEnvironmentContext & {connector: MailchimpConnector};
 
 describe('Mailchimp Connector', () => {
-  const context: { connector: MailchimpConnector } = {} as any;
+  const testEnvironment = setupFirebaseTestEnvironment() as TestEnvironment;
 
   beforeEach(() => {
-    context.connector = new MailchimpConnector();
+    testEnvironment.connector = new MailchimpConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth
+    );
   });
 
-  testConnector(context);
+  testConnector(testEnvironment);
 });

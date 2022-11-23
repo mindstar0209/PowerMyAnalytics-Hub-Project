@@ -37,8 +37,7 @@ export class DataConnectorTemplateTester {
   linkGoogleSheetsSuffix = '/edit?usp=sharing';
   linkGoogleSheetsSuffixPage = '/edit#gid=';
 
-  constructor(private connector: DataConnector, private templateModel?: TemplateModel) {
-  }
+  constructor(private connector: DataConnector, private templateModel?: TemplateModel) {}
 
   setMinutes(atMinute: number) {
     this.atMinute = atMinute;
@@ -61,7 +60,7 @@ export class DataConnectorTemplateTester {
         '--no-first-run',
         '--no-zygote',
         '--single-process', // <- this one doesn't works in Windows
-      ]
+      ],
     });
   }
 
@@ -75,9 +74,10 @@ export class DataConnectorTemplateTester {
     if (this.templateModel) {
       // Use template information from database
       templateTitle = this.templateModel.title;
-      templateUrl = (this.templateModel.platform === 'dataStudio' || this.templateModel.platform === 'sheetsDataStudio') ?
-        this.linkDataStudio + this.templateModel.templateId :
-        this.linkGoogleSheets + this.templateModel.spreadsheetId + this.linkGoogleSheetsSuffix;
+      templateUrl =
+        this.templateModel.platform === 'dataStudio' || this.templateModel.platform === 'sheetsDataStudio'
+          ? this.linkDataStudio + this.templateModel.templateId
+          : this.linkGoogleSheets + this.templateModel.spreadsheetId + this.linkGoogleSheetsSuffix;
     } else {
       // Use template information hard-coded in connector
       templateTitle = this.connector.title;
@@ -138,7 +138,11 @@ export class DataConnectorTemplateTester {
 
       // Navigate to tab directly via URL
       if (this.templateModel && this.templateModel.tabs && this.templateModel.tabs.length > i) {
-        const url = this.linkGoogleSheets + this.templateModel.spreadsheetId + this.linkGoogleSheetsSuffixPage + this.templateModel.tabs[i];
+        const url =
+          this.linkGoogleSheets +
+          this.templateModel.spreadsheetId +
+          this.linkGoogleSheetsSuffixPage +
+          this.templateModel.tabs[i];
         await page.goto(url, {timeout: 60000});
       } else {
         console.log('Page', i + 1, 'Skipped');
@@ -151,11 +155,13 @@ export class DataConnectorTemplateTester {
       // Data Studio template
       if (i > 0) {
         // Wait for nav to exist
-        while (await page.$('.xap-nav-menu-content') === null) {
+        while ((await page.$('.xap-nav-menu-content')) === null) {
           await wait(1000);
         }
         console.log('Navigating to', i + 1, 'Page');
-        await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${i + 1})`, nav => (nav.children[0].children[0] as any).click());
+        await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${i + 1})`, nav =>
+          (nav.children[0].children[0] as any).click()
+        );
         // $('.xap-nav-menu-content div.ng-star-inserted:nth-of-type(1)')[0].children[0].children[0].click()
       }
 
@@ -225,7 +231,7 @@ export class DataConnectorTemplateTester {
   }
 
   async getInnerText(el: ElementHandle) {
-    return (await ((await el.getProperty('textContent')) as JSHandle).jsonValue() as string).trim();
+    return ((await ((await el.getProperty('textContent')) as JSHandle).jsonValue()) as string).trim();
   }
 
   async test() {
@@ -235,7 +241,9 @@ export class DataConnectorTemplateTester {
     }
 
     const systemNotificationUsersSnapshot = await admin.database().ref().child('systemNotifications').once('value');
-    const systemNotificationUsers: string[] = systemNotificationUsersSnapshot.exists() ? systemNotificationUsersSnapshot.val() : [];
+    const systemNotificationUsers: string[] = systemNotificationUsersSnapshot.exists()
+      ? systemNotificationUsersSnapshot.val()
+      : [];
 
     const browser = await this.openBrowser();
     const template = await this.openTemplate(browser);
@@ -275,17 +283,19 @@ export class DataConnectorTemplateTester {
 
     // Delete existing screenshots that are no longer relevant
     const [files]: File[][] = await defaultBucket.getFiles({prefix: screenshotFolder});
-    await Promise.all(files.map(async file => {
-      const split = (file.name.split('/').pop() as string).split('.');
-      const number = Number(split[0]);
-      split.pop();
-      split.shift();
-      const title = split.join('.').trim();
-      if (number > pagesNames.length || pagesNames[number - 1] !== title) {
-        console.log('Deleting', file.name);
-        await file.delete();
-      }
-    }));
+    await Promise.all(
+      files.map(async file => {
+        const split = (file.name.split('/').pop() as string).split('.');
+        const number = Number(split[0]);
+        split.pop();
+        split.shift();
+        const title = split.join('.').trim();
+        if (number > pagesNames.length || pagesNames[number - 1] !== title) {
+          console.log('Deleting', file.name);
+          await file.delete();
+        }
+      })
+    );
 
     const errorPages: number[] = [];
     const errorMessages: string[] = [];
@@ -311,7 +321,13 @@ export class DataConnectorTemplateTester {
           } else {
             errorPages.push(i + 1);
             errorMessages.push(e.text || 'No Error Text');
-            await notificationsService.notifyTemplateError(systemNotificationUsers, templateTitle, templateConnectorType, i + 1, e.errors);
+            await notificationsService.notifyTemplateError(
+              systemNotificationUsers,
+              templateTitle,
+              templateConnectorType,
+              i + 1,
+              e.errors
+            );
             break;
           }
         }
@@ -325,18 +341,22 @@ export class DataConnectorTemplateTester {
 
     // Update current status in RTDB for DataStudio templates
     if (!this.templateModel) {
-      await admin.database().ref().child('templateStatus').child(templateConnectorType).set(errorPages.length === 0 ? Date.now() : false);
+      await admin
+        .database()
+        .ref()
+        .child('templateStatus')
+        .child(templateConnectorType)
+        .set(errorPages.length === 0 ? Date.now() : false);
       // Update Log with error
       if (errorPages.length > 0) {
         const reference = admin.firestore().collection('connectors').doc(templateConnectorType);
         await LogsService.log(reference, 'templateError', {
           connector: templateConnectorType,
           pages: errorPages,
-          messages: errorMessages
+          messages: errorMessages,
         });
       }
     }
-
 
     await browser.close();
   }
@@ -345,10 +365,14 @@ export class DataConnectorTemplateTester {
     const options: RuntimeOptions = {
       ...runTimeOpts,
       timeoutSeconds: 540, // We wait at least 60 seconds after opening the pages for taking the screenshot
-      memory: this.memoryRequired // Chrome takes lots of memory
+      memory: this.memoryRequired, // Chrome takes lots of memory
     };
 
-    return functions.runWith(options).pubsub.schedule(this.atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test());
+    return functions
+      .runWith(options)
+      .pubsub.schedule(this.atMinute + ' * * * *')
+      .timeZone('Europe/London')
+      .onRun(() => this.test());
   }
 
   private async getReportBBOX(page: Page) {
@@ -356,12 +380,12 @@ export class DataConnectorTemplateTester {
     let mainEl: ElementHandle;
 
     if (templatePlatform === 'sheets') {
-      mainEl = await page.$('.goog-inline-block.grid4-inner-container:nth-of-type(2)') as ElementHandle;
+      mainEl = (await page.$('.goog-inline-block.grid4-inner-container:nth-of-type(2)')) as ElementHandle;
     } else {
-      mainEl = await page.$('lego-report') as ElementHandle;
+      mainEl = (await page.$('lego-report')) as ElementHandle;
     }
 
-    const bbox = await mainEl.boundingBox() as BoundingBox;
+    const bbox = (await mainEl.boundingBox()) as BoundingBox;
 
     const viewport = page.viewport() as Viewport;
 

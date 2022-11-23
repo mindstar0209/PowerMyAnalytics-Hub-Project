@@ -1,12 +1,16 @@
+@use '@angular/material' as mat;
+
 // AG Grid theming
 
-@import "ag-grid-community/src/styles/ag-grid.scss";
-@import "ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss";
+@import 'ag-grid-community/src/styles/ag-grid.scss';
+@import 'ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss';
 
 .ag-theme-alpine {
-  @include ag-theme-alpine((
-    odd-row-background-color: #CFD8DC
-  ));
+  @include ag-theme-alpine(
+    (
+      odd-row-background-color: #cfd8dc,
+    )
+  );
 }
 
 // Custom Theming for Angular Material
@@ -15,43 +19,44 @@
 // Plus imports for other components in your app.
 
 /* You can add global styles to this file, and also import other style files */
-@import "../assets/fonts/product-sans/style.css";
-@import "overrides/cards";
-@import "overrides/menus";
-@import "overrides/inputs";
-@import "overrides/tables";
-@import "overrides/dialogs";
-@import "overrides/buttons";
-@import "variables";
-@import "shared/dialog";
-@import "shared/tooltip";
-@import "shared/nav";
-@import "shared/nav-side";
-@import "shared/list";
-@import "shared/font";
+@import '../assets/fonts/product-sans/style.css';
+@import 'overrides/cards';
+@import 'overrides/menus';
+@import 'overrides/inputs';
+@import 'overrides/tables';
+@import 'overrides/dialogs';
+@import 'overrides/buttons';
+@import 'variables';
+@import 'shared/dialog';
+@import 'shared/tooltip';
+@import 'shared/nav';
+@import 'shared/nav-side';
+@import 'shared/list';
+@import 'shared/font';
 
 // Include the common styles for Angular Material. We include this here so that you only
 // have to load a single css file for Angular Material in your app.
 // Be sure that you only ever include this mixin once!
-@include mat-core($pma-typography);
+@include mat.core-typography($pma-typography);
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
 
-@include angular-material-theme($pma-theme); // Progress bars don't work without this
+@include mat.all-component-colors($pma-theme); // Progress bars don't work without this
 
 .light-mode {
-  @include angular-material-theme($pma-theme-light);
+  @include mat.all-component-colors($pma-theme-light);
   @include custom-theme($pma-theme-light);
 }
 
 .dark-mode {
-  @include angular-material-theme($pma-theme-dark);
+  @include mat.all-component-colors($pma-theme-dark);
   @include custom-theme($pma-theme-dark);
 }
 
-html, body {
+html,
+body {
   height: 100%;
 }
 
@@ -61,11 +66,11 @@ body {
 }
 
 app-root {
-  height: 100%
+  height: 100%;
 }
 
 h6 {
-  color: mat-color($app-accent-pma, 900, 0.87);
+  color: mat.get-color-from-palette($app-accent-pma, 900, 0.87);
   font-weight: 500;
   font-size: 24px;
   margin: 0 0 32px;
@@ -165,11 +170,11 @@ h6 {
 }
 
 .color-warn {
-  color: mat-color($app-warn, 800);
+  color: mat.get-color-from-palette($app-warn, 800);
 }
 
 .color-background-warn {
-  background-color: mat-color($app-warn, 800);
+  background-color: mat.get-color-from-palette($app-warn, 800);
 }
 
 .color-background-primary {
@@ -229,7 +234,7 @@ h6 {
   flex-flow: row;
   justify-content: space-between;
   align-items: center;
-  gap: 24px 16px;;
+  gap: 24px 16px;
 }
 
 .flex-row-start {
@@ -322,10 +327,10 @@ h6 {
 
 .button-warn:not(.mat-button-disabled) {
   color: white;
-  background-color: mat-color($app-warn, 500);
+  background-color: mat.get-color-from-palette($app-warn, 500);
 
   &:hover {
-    background-color: mat-color($app-warn, 900);
+    background-color: mat.get-color-from-palette($app-warn, 900);
   }
 }
 
@@ -403,7 +408,7 @@ h6 {
 }
 
 ::-webkit-scrollbar-track {
-  box-shadow: inset 0 0 5px grey; 
+  box-shadow: inset 0 0 5px grey;
   border-radius: 8px;
 }
 
@@ -413,9 +418,9 @@ h6 {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: gray; 
+  background: gray;
 }
 
-::-webkit-scrollbar-corner { 
-  background: rgba(0,0,0,0.5); 
+::-webkit-scrollbar-corner {
+  background: rgba(0, 0, 0, 0.5);
 }

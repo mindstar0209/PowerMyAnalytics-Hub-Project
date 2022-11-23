@@ -8,7 +8,11 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {ChangeOrganizationBillingCode, ChangePlanAndExtendTrial, RemoveSQLDatabase} from '@store/organizations/organizations.actions';
+import {
+  ChangeOrganizationBillingCode,
+  ChangePlanAndExtendTrial,
+  RemoveSQLDatabase,
+} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
@@ -36,7 +40,7 @@ interface SubscriptionPlanExtended extends SubscriptionPlan {
 @Component({
   selector: 'app-plans',
   templateUrl: './plans.component.html',
-  styleUrls: ['./plans.component.scss']
+  styleUrls: ['./plans.component.scss'],
 })
 export class PlansComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
@@ -60,7 +64,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
     code: '',
     codeMonthly: '',
     isYearly: false,
-    level: 0
+    level: 0,
   };
 
   pricingAddons: any[];
@@ -100,13 +104,15 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
   trialExtendedCountMax = 1;
 
-  constructor(private store: Store,
-              private snackBar: MatSnackBar,
-              private transloco: TranslocoService,
-              private dialog: MatDialog,
-              private router: Router,
-              private activatedRoute: ActivatedRoute,
-              public billingService: BillingService) {
+  constructor(
+    private store: Store,
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService,
+    private dialog: MatDialog,
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
+    public billingService: BillingService
+  ) {
     super();
   }
 
@@ -118,10 +124,12 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
     // Form for pause/resume subscription
 
-    this.form = new FormGroup({
-        email: new FormControl(null, {validators: [Validators.required]})
+    this.form = new FormGroup(
+      {
+        email: new FormControl(null, {validators: [Validators.required]}),
       },
-      {validators: this.formCancelValidator.bind(this)});
+      {validators: this.formCancelValidator.bind(this)}
+    );
   }
 
   formCancelValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
@@ -132,10 +140,12 @@ export class PlansComponent extends BaseComponent implements OnInit {
     } else {
       return null;
     }
-  }
+  };
 
   setPlan() {
-    this.planCurrent.plan = this.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(this.organization.billing.planCode) > -1);
+    this.planCurrent.plan = this.plans.find(
+      p => [p.monthlyCode, p.yearlyCode].indexOf(this.organization.billing.planCode) > -1
+    );
     this.planCurrent.code = this.organization.billing.planCode;
     this.setPlanProperties();
     this.setAddonPricing();
@@ -200,8 +210,8 @@ export class PlansComponent extends BaseComponent implements OnInit {
       panelClass: 'app-error-dialog',
       data: {
         title: 'information',
-        content: contactUs + ' ' + contactTelephone
-      }
+        content: contactUs + ' ' + contactTelephone,
+      },
     });
   }
 
@@ -214,9 +224,12 @@ export class PlansComponent extends BaseComponent implements OnInit {
   }
 
   canExtendTrial(): boolean {
-    if (this.organization &&
+    if (
+      this.organization &&
       this.organization.billing.status === 'trial_expired' &&
-      (!this.organization.billing.trialExtendedCount || this.organization.billing.trialExtendedCount < this.trialExtendedCountMax)) {
+      (!this.organization.billing.trialExtendedCount ||
+        this.organization.billing.trialExtendedCount < this.trialExtendedCountMax)
+    ) {
       return true;
     }
 
@@ -237,51 +250,56 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
-    dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => {
-        const actions = [];
+    dialogRef.componentInstance.action
+      .pipe(
+        filter(Boolean),
+        tap(() => (dialogRef.componentInstance.isLoading = true)),
+        switchMap(() => {
+          const actions = [];
 
-        if (this.canExtendTrial()) {
-          // Change the plan and extend trial for a subscription with status 'trial_expired'
-          actions.push(new ChangePlanAndExtendTrial(planCodeNew));
-        } else {
-          // Change the plan for an active subscription
-          actions.push(new ChangeOrganizationBillingCode(planCodeNew));
-        }
+          if (this.canExtendTrial()) {
+            // Change the plan and extend trial for a subscription with status 'trial_expired'
+            actions.push(new ChangePlanAndExtendTrial(planCodeNew));
+          } else {
+            // Change the plan for an active subscription
+            actions.push(new ChangeOrganizationBillingCode(planCodeNew));
+          }
 
-        // Remove SQL database when downgrading from Enterprise plan
-        if (this.planCurrent.code.indexOf('ENT') > -1) {
-          actions.push(new RemoveSQLDatabase());
-        }
+          // Remove SQL database when downgrading from Enterprise plan
+          if (this.planCurrent.code.indexOf('ENT') > -1) {
+            actions.push(new RemoveSQLDatabase());
+          }
 
-        return this.store.dispatch(actions);
-      }),
-      tap(() => {
-        console.log('Plan updated:', planCodeNew);
-        this.planCurrent.plan = plan;
-        this.planCurrent.code = planCodeNew;
-        this.setPlanProperties();
+          return this.store.dispatch(actions);
+        }),
+        tap(() => {
+          console.log('Plan updated:', planCodeNew);
+          this.planCurrent.plan = plan;
+          this.planCurrent.code = planCodeNew;
+          this.setPlanProperties();
 
-        // Notify user of change
-        const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionUpdated');
-        this.snackBar.open(messageNotify, null, {
-          duration: 5000
-        });
-      }),
-      catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-    ).subscribe();
+          // Notify user of change
+          const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionUpdated');
+          this.snackBar.open(messageNotify, null, {
+            duration: 5000,
+          });
+        }),
+        catchError(this.handleError.bind(this)),
+        tap(() => dialogRef.close()),
+        takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+      )
+      .subscribe();
 
     // Redirect to billing page
-    dialogRef.afterClosed().pipe(
-      tap(() => {
-        this.router.navigate(['organizations', this.organization.id, 'billing']);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        tap(() => {
+          this.router.navigate(['organizations', this.organization.id, 'billing']);
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   getPlanCodeFromId(planId: string) {
@@ -324,105 +342,112 @@ export class PlansComponent extends BaseComponent implements OnInit {
     const addonUser = this.pricingAddons.find(a => a.id === 'member');
     const addonLocation = this.pricingAddons.find(a => a.id === 'location');
 
-    this.priceAddonSpreadsheet = this.isYearly ? (addonSpreadsheet.yearlyPrice / 12) : addonSpreadsheet.monthlyPrice;
-    this.priceAddonAccount = this.isYearly ? (addonAccount.yearlyPrice / 12) : addonAccount.monthlyPrice;
-    this.priceAddonUser = this.isYearly ? (addonUser.yearlyPrice / 12) : addonUser.monthlyPrice;
-    this.priceAddonLocation = this.isYearly ? (addonLocation.yearlyPrice / 12) : addonLocation.monthlyPrice;
+    this.priceAddonSpreadsheet = this.isYearly ? addonSpreadsheet.yearlyPrice / 12 : addonSpreadsheet.monthlyPrice;
+    this.priceAddonAccount = this.isYearly ? addonAccount.yearlyPrice / 12 : addonAccount.monthlyPrice;
+    this.priceAddonUser = this.isYearly ? addonUser.yearlyPrice / 12 : addonUser.monthlyPrice;
+    this.priceAddonLocation = this.isYearly ? addonLocation.yearlyPrice / 12 : addonLocation.monthlyPrice;
   }
 
   private updateCurrentOnChange() {
     // Handle route to show all plans or a specific plan
-    this.activatedRoute.paramMap.pipe(
-      tap((params) => {
-        if (params.has('id')) {
-          this.plansFilter = params.get('id');
+    this.activatedRoute.paramMap
+      .pipe(
+        tap(params => {
+          if (params.has('id')) {
+            this.plansFilter = params.get('id');
 
-          if (this.plans) {
-            this.filterPlans();
-            this.setAddonPricing();
-          }
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    // Current user
-    this.user$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((user: UserModel) => {
-        this.user = user;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    // Organization (available when user is logged in)
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        this.organization = organization;
-
-        // Get subscription owner email
-
-        if (organization.usersData) {
-          for (const userData of organization.usersData) {
-            if (organization.users[userData.uid] === 'owner') {
-              this.accountEmail = userData.email;
+            if (this.plans) {
+              this.filterPlans();
+              this.setAddonPricing();
             }
           }
-        }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-        // Set current plan info
+    // Current user
+    this.user$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((user: UserModel) => {
+          this.user = user;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-        if (this.plans) {
-          this.setPlan();
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    // Organization (available when user is logged in)
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((organization: OrganizationModel) => {
+          this.organization = organization;
+
+          // Get subscription owner email
+
+          if (organization.usersData) {
+            for (const userData of organization.usersData) {
+              if (organization.users[userData.uid] === 'owner') {
+                this.accountEmail = userData.email;
+              }
+            }
+          }
+
+          // Set current plan info
+
+          if (this.plans) {
+            this.setPlan();
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Pricing
-    this.pricing$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((pricing: AppStatePricingModel) => {
-        // Plans info
-        this.pricing = pricing;
-        this.pricingAddons = Array.from(pricing.addons);
-        this.plans = [];
+    this.pricing$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((pricing: AppStatePricingModel) => {
+          // Plans info
+          this.pricing = pricing;
+          this.pricingAddons = Array.from(pricing.addons);
+          this.plans = [];
 
-        pricing.plans
-          .forEach(plan => {
-            const spreadsheets = (plan.id === 'agency' || plan.id === 'enterprise') ? 1 : 0;
+          pricing.plans.forEach(plan => {
+            const spreadsheets = plan.id === 'agency' || plan.id === 'enterprise' ? 1 : 0;
             this.plans.push({
               ...plan,
               spreadsheets,
-              level: 0
+              level: 0,
             });
           });
 
-        // Set plan level numbers to allow easy comparison of current planCode
-        this.plans.forEach(plan => {
-          plan.level = this.getPlanLevel(plan);
-        });
+          // Set plan level numbers to allow easy comparison of current planCode
+          this.plans.forEach(plan => {
+            plan.level = this.getPlanLevel(plan);
+          });
 
-        // Show all plans or an individual plan
-        this.filterPlans();
+          // Show all plans or an individual plan
+          this.filterPlans();
 
-        // Set current plan info
-        if (this.organization) {
-          this.setPlan();
-        }
+          // Set current plan info
+          if (this.organization) {
+            this.setPlan();
+          }
 
-        // Set addon pricing
-        this.setAddonPricing();
+          // Set addon pricing
+          this.setAddonPricing();
 
-        // Estimate costs
-        this.estimatorChange();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          // Estimate costs
+          this.estimatorChange();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   filterPlans() {
@@ -432,7 +457,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'color-background-warn',
-      duration: 5000
+      duration: 5000,
     });
 
     return of(e);
@@ -447,7 +472,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
       accounts: this.estimatorAccounts,
       locations: this.estimatorLocations,
       spreadsheet: this.isIntegrationSpreadsheets,
-      sql: this.isIntegrationSql
+      sql: this.isIntegrationSql,
     };
 
     if (this.pricing) {

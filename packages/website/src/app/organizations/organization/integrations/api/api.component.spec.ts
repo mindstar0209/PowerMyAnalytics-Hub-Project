@@ -10,9 +10,8 @@ describe('ApiComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [NgxsTestModule],
-      declarations: [ApiComponent]
-    })
-      .compileComponents();
+      declarations: [ApiComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

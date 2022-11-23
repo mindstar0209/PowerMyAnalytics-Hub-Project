@@ -6,5 +6,5 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 export interface ProviderAccountDocument extends ProviderAccount {
   token: oauth2.Token;
   organizations?: admin.firestore.DocumentReference[];
-  usage?: Dictionary<Dictionary<string>>
+  usage?: Dictionary<Dictionary<string>>;
 }

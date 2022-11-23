@@ -4,20 +4,23 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 interface ScopesDialogData {
   title: string;
-  scopesDictionary: Dictionary<{label: string, isAuthorized: boolean}>;
+  scopesDictionary: Dictionary<{label: string; isAuthorized: boolean}>;
 }
 
 @Component({
   selector: 'app-scopes-dialog',
   templateUrl: './scopes-dialog.component.html',
-  styleUrls: ['./scopes-dialog.component.scss']
+  styleUrls: ['./scopes-dialog.component.scss'],
 })
 export class ScopesDialogComponent {
   title: string;
-  scopesDictionary: Dictionary<{label: string, isAuthorized: boolean}>;
+  scopesDictionary: Dictionary<{label: string; isAuthorized: boolean}>;
   scopesArray: any[];
 
-  constructor(private dialogRef: MatDialogRef<ScopesDialogComponent>, @Inject(MAT_DIALOG_DATA) private data: ScopesDialogData) {
+  constructor(
+    private dialogRef: MatDialogRef<ScopesDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) private data: ScopesDialogData
+  ) {
     this.title = data.title;
     this.scopesDictionary = data.scopesDictionary;
 
@@ -26,7 +29,7 @@ export class ScopesDialogComponent {
       this.scopesArray.push({
         name: key,
         label: value.label,
-        isAuthorized: value.isAuthorized
+        isAuthorized: value.isAuthorized,
       });
     });
   }

@@ -1,9 +1,7 @@
 [
   {
     "name": "audience_gender_lifetime_key_formula",
-    "tables": [
-      "account_lifetime"
-    ],
+    "tables": ["account_lifetime"],
     "label": "Audience Gender Lifetime Key [collection]",
     "formula": "REGEXP_EXTRACT(audience_gender_age_lifetime_key, '(.*)\\\\.')",
     "description": "Gender Key",
@@ -16,9 +14,7 @@
   },
   {
     "name": "audience_age_lifetime_key_formula",
-    "tables": [
-      "account_lifetime"
-    ],
+    "tables": ["account_lifetime"],
     "label": "Audience Age Lifetime Key [collection]",
     "formula": "REGEXP_EXTRACT(audience_gender_age_lifetime_key, '\\\\.(.*)')",
     "description": "Age Key",
@@ -31,9 +27,7 @@
   },
   {
     "name": "num_of_posts",
-    "tables": [
-      "media"
-    ],
+    "tables": ["media"],
     "label": "Number Of Posts",
     "description": "The number of posts.",
     "formula": "COUNT_DISTINCT(media_id)",
@@ -46,9 +40,7 @@
   },
   {
     "name": "num_of_stories",
-    "tables": [
-      "stories"
-    ],
+    "tables": ["stories"],
     "label": "Number Of Stories",
     "description": "The number of stories.",
     "formula": "COUNT_DISTINCT(story_id)",
@@ -61,9 +53,7 @@
   },
   {
     "name": "actions",
-    "tables": [
-      "account_daily"
-    ],
+    "tables": ["account_daily"],
     "label": "Actions",
     "description": "Actions taken on your account.",
     "formula": "profile_views_day + text_message_clicks_day + website_clicks_day + get_directions_clicks_day + phone_call_clicks_day",
@@ -76,9 +66,7 @@
   },
   {
     "name": "post_engagement_rate",
-    "tables": [
-      "media_insights"
-    ],
+    "tables": ["media_insights"],
     "label": "Post Engagement Rate",
     "description": "Total post engagement divided by post reach.",
     "dataType": "NUMBER",

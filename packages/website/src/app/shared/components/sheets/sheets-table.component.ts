@@ -14,7 +14,7 @@ import {DeleteScheduledRefresh} from '@store/sheets/sheets.actions';
 @Component({
   selector: 'app-sheets-table',
   templateUrl: './sheets-table.component.html',
-  styleUrls: ['./sheets-table.component.scss']
+  styleUrls: ['./sheets-table.component.scss'],
 })
 export class SheetsTableComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -44,12 +44,14 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
 
   ngOnInit() {
     // Get current organization ID
-    this.organization$.pipe(
-      filter(Boolean),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-      })
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+        })
+      )
+      .subscribe();
 
     this.updateColumns();
   }

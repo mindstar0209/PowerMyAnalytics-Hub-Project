@@ -1,7 +1,8 @@
-@import "variables";
+@import 'variables';
 
 /* Prevent resizing toolbar to height of 56px on very small screen widths */
-::ng-deep .mat-toolbar-row, .mat-toolbar-single-row {
+::ng-deep .mat-toolbar-row,
+.mat-toolbar-single-row {
   height: 64px !important;
 }
 

@@ -38,8 +38,7 @@ import {FormsModule} from '@angular/forms';
     MatSelectModule,
     MatCheckboxModule,
     MatInputModule,
-    FormsModule
-  ]
+    FormsModule,
+  ],
 })
-export class EmailsModule {
-}
+export class EmailsModule {}

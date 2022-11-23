@@ -1,9 +1,13 @@
 import {NgModule} from '@angular/core';
 import {ActivatedRouteSnapshot, ExtraOptions, RouterModule, Routes} from '@angular/router';
-import {AngularFireAuthGuard, AngularFireAuthGuardModule, loggedIn, redirectLoggedInTo} from '@angular/fire/compat/auth-guard';
+import {
+  AngularFireAuthGuard,
+  AngularFireAuthGuardModule,
+  loggedIn,
+  redirectLoggedInTo,
+} from '@angular/fire/compat/auth-guard';
 import {pipe} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
-
 
 const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
   const path = route.pathFromRoot.map(v => v.url.map(segment => segment.toString()).join('/')).join('/');
@@ -11,7 +15,7 @@ const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
 
   return pipe(
     loggedIn,
-    tap((isLoggedIn) => {
+    tap(isLoggedIn => {
       if (!isLoggedIn) {
         console.log('Saving afterLogin');
         sessionStorage.setItem('afterLogin', JSON.stringify({path, params}));
@@ -24,7 +28,7 @@ const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
 const loginRoute = {
   loadChildren: () => import('./home/home.module').then(mod => mod.HomeModule),
   canActivate: [AngularFireAuthGuard],
-  data: {} as any
+  data: {} as any,
 };
 
 // After login redirect to 'organizations' route unless a specific route is requested
@@ -38,36 +42,32 @@ const routes: Routes = [
     path: 'organizations',
     loadChildren: () => import('./organizations/organizations.module').then(mod => mod.OrganizationsModule),
     canActivate: [AngularFireAuthGuard],
-    data: {authGuardPipe: redirectUnauthorizedToLogin}
+    data: {authGuardPipe: redirectUnauthorizedToLogin},
   },
   {
     path: 'resources',
-    loadChildren: () => import('./resources/resources.module').then(mod => mod.ResourcesModule)
+    loadChildren: () => import('./resources/resources.module').then(mod => mod.ResourcesModule),
   },
   {
     path: 'invites/join',
-    redirectTo: 'organizations'
+    redirectTo: 'organizations',
   },
   {
     path: '',
-    ...loginRoute
+    ...loginRoute,
   },
   {
     path: ':type',
-    ...loginRoute
+    ...loginRoute,
   },
 ];
 
 const extraOptions: ExtraOptions = {
-  enableTracing: false
+  enableTracing: false,
 };
 
 @NgModule({
-  imports: [
-    RouterModule.forRoot(routes, extraOptions),
-    AngularFireAuthGuardModule
-  ],
-  exports: [RouterModule]
+  imports: [RouterModule.forRoot(routes, extraOptions), AngularFireAuthGuardModule],
+  exports: [RouterModule],
 })
-export class AppRoutingModule {
-}
+export class AppRoutingModule {}

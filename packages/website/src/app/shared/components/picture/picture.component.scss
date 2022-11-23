@@ -1,11 +1,11 @@
-@import "variables";
+@import 'variables';
 
 picture {
   transition: all 200ms ease;
 }
 
 picture.loading {
-  background-color: mat-color($app-accent-pma, 50);
+  background-color: mat.get-color-from-palette($app-accent-pma, 50);
   opacity: 0;
 }
 

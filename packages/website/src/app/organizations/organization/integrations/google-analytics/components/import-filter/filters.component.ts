@@ -8,7 +8,12 @@ import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytic
 import {BaseComponent} from '@shared/components/base/base.component';
 import {SetImportFilter} from '@core/store/google-analytics/google-analytics.actions';
 import {TranslocoService} from '@ngneat/transloco';
-import {ReportFilter, ReportFilterConditionGroup, ReportFilterConditionEdit, FilterField} from '@pma/shared/types/filter/filter';
+import {
+  ReportFilter,
+  ReportFilterConditionGroup,
+  ReportFilterConditionEdit,
+  FilterField,
+} from '@pma/shared/types/filter/filter';
 import {FilterUtils} from '@pma/shared/utils/filter/filter';
 import {cloneDeep, uniq} from 'lodash';
 import {v4 as uuid} from 'uuid';
@@ -16,7 +21,7 @@ import {v4 as uuid} from 'uuid';
 @Component({
   selector: 'app-filters',
   templateUrl: './filters.component.html',
-  styleUrls: ['./filters.component.scss']
+  styleUrls: ['./filters.component.scss'],
 })
 export class FiltersComponent extends BaseComponent {
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
@@ -37,7 +42,7 @@ export class FiltersComponent extends BaseComponent {
 
   filtersInclude: any[] = [
     {name: 'Include data', value: 'include'},
-    {name: 'Exclude data', value: 'exclude'}
+    {name: 'Exclude data', value: 'exclude'},
   ];
 
   filtersField: FilterField[] = []; // All available fields
@@ -51,7 +56,7 @@ export class FiltersComponent extends BaseComponent {
     {name: 'Is whitespace (blank)', nameShort: 'Is blank', value: 'isWhiteSpace'},
     {name: 'Regex (case-insensitive)', nameShort: 'Regex', value: 'regexMatch'},
     {name: 'Regex (case-sensitive)', nameShort: 'Regex', value: 'regexMatchSensitive'},
-    {name: 'In comma-separated list', nameShort: 'In List', value: 'in'}
+    {name: 'In comma-separated list', nameShort: 'In List', value: 'in'},
   ];
 
   filtersOperatorNumber: any[] = [
@@ -59,7 +64,7 @@ export class FiltersComponent extends BaseComponent {
     {name: 'Greater than (>)', nameShort: '>', value: '>'},
     {name: 'Greater than or equal to (>=)', nameShort: '>=', value: '>='},
     {name: 'Less than (<)', nameShort: '<', value: '<'},
-    {name: 'Less than or equal to (<=)', nameShort: '<=', value: '<='}
+    {name: 'Less than or equal to (<=)', nameShort: '<=', value: '<='},
   ];
 
   translationPathRoot = 'organizations.organization.integrations.ga.dialogs.import.form.filter.';
@@ -75,7 +80,7 @@ export class FiltersComponent extends BaseComponent {
     adDestinationUrl: 'Ad Destination Ur',
     adCost: 'Ad Cost',
     adClicks: 'Ad Clicks',
-    impressions: 'Ad Impressions'
+    impressions: 'Ad Impressions',
   };
 
   constructor(private store: Store, private transloco: TranslocoService) {
@@ -87,43 +92,46 @@ export class FiltersComponent extends BaseComponent {
     this.isFilterImport = false;
 
     // Filter condition editing form
-    this.form = new FormGroup({
+    this.form = new FormGroup(
+      {
         fieldInput: new FormControl(null),
         filterComparisonOperator: new FormControl(null, {validators: [Validators.required]}),
         filterComparisonValue: new FormControl(null, {validators: [Validators.required]}),
-        filterComparisonValueDate: new FormControl(null, {validators: [Validators.required]})
+        filterComparisonValueDate: new FormControl(null, {validators: [Validators.required]}),
       },
       {validators: this.filterValidator.bind(this)}
     );
 
     // Get filters from state
-    this.googleAnalytics$.pipe(
-      filter(state => state.isImportInitialized),
-      first(),
-      map((state: GoogleAnalyticsStateModel) => state.import.settingsForm.model.connector.filter),
-      tap(filtersObjectJson => {
-        console.log('Filter from state (JSON):', filtersObjectJson);
+    this.googleAnalytics$
+      .pipe(
+        filter(state => state.isImportInitialized),
+        first(),
+        map((state: GoogleAnalyticsStateModel) => state.import.settingsForm.model.connector.filter),
+        tap(filtersObjectJson => {
+          console.log('Filter from state (JSON):', filtersObjectJson);
 
-        if (filtersObjectJson) {
-          const filtersObject = JSON.parse(filtersObjectJson);
-          if (filtersObject) {
-            if (filtersObject.conditions) {
-              // Convert legacy filter to new format
-              this.filter = FilterUtils.migrateFilter(filtersObject);
-              this.setFilters();
-            } else if (filtersObject.conditionGroups) {
-              // Copy the read-only state object
-              this.filter = cloneDeep(filtersObject);
-              this.conditionGroupsSort();
+          if (filtersObjectJson) {
+            const filtersObject = JSON.parse(filtersObjectJson);
+            if (filtersObject) {
+              if (filtersObject.conditions) {
+                // Convert legacy filter to new format
+                this.filter = FilterUtils.migrateFilter(filtersObject);
+                this.setFilters();
+              } else if (filtersObject.conditionGroups) {
+                // Copy the read-only state object
+                this.filter = cloneDeep(filtersObject);
+                this.conditionGroupsSort();
+              }
+
+              this.isFilterImport = this.filter.conditionGroups.length > 0;
+              console.log('Filter from state (migrated):', this.filter);
             }
-
-            this.isFilterImport = this.filter.conditionGroups.length > 0;
-            console.log('Filter from state (migrated):', this.filter);
           }
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Get available fields for filtering
     this.filtersField = [];
@@ -138,7 +146,7 @@ export class FiltersComponent extends BaseComponent {
         type,
         label: this.fieldsGoogleAnalytics[field],
         name: 'ga:' + field,
-        description: field
+        description: field,
       });
     });
   }
@@ -180,13 +188,14 @@ export class FiltersComponent extends BaseComponent {
     }
 
     return null;
-  }
+  };
 
   cleanFieldName(field: any, isShortened: boolean) {
     const fieldLengthMax = 40;
 
-    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
-      .replace(' [collection]', '');
+    let fieldNew = (
+      field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label
+    ).replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
 
@@ -240,10 +249,12 @@ export class FiltersComponent extends BaseComponent {
     }
 
     // Set appropriate operators
-    if (this.conditionEditing.field.type === 'TEXT') { // TEXT
+    if (this.conditionEditing.field.type === 'TEXT') {
+      // TEXT
       this.filtersOperator = this.filtersOperatorText;
       this.conditionEditing.operator = 'equal';
-    } else { // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
+    } else {
+      // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
       this.filtersOperator = this.filtersOperatorNumber;
       this.conditionEditing.operator = '>';
     }
@@ -339,7 +350,7 @@ export class FiltersComponent extends BaseComponent {
     this.filter.conditionGroups.unshift({
       groupId: conditionGroupId,
       includeExclude: 'include',
-      conditionsEditing: []
+      conditionsEditing: [],
     } as ReportFilterConditionGroup);
 
     this.conditionAdd(conditionGroupId);
@@ -362,7 +373,7 @@ export class FiltersComponent extends BaseComponent {
   }
 
   conditionGroupsSort() {
-    this.filter.conditionGroups.sort((a, b) => a.includeExclude === 'include' ? -1 : 1); // Include groups come first
+    this.filter.conditionGroups.sort((a, b) => (a.includeExclude === 'include' ? -1 : 1)); // Include groups come first
   }
 
   conditionGroupSetIncludExclude() {
@@ -395,7 +406,7 @@ export class FiltersComponent extends BaseComponent {
       conditionId,
       field: {name: '', type: '', label: '', description: ''},
       operator: undefined,
-      value: undefined
+      value: undefined,
     } as ReportFilterConditionEdit);
 
     this.conditionEdit(groupId, conditionId);
@@ -404,12 +415,15 @@ export class FiltersComponent extends BaseComponent {
   conditionEdit(groupId: string, conditionId: string) {
     // Clone the condition and start editing it
     const group = this.filter.conditionGroups.find(g => g.groupId === groupId);
-    this.conditionEditing = cloneDeep(group.conditionsEditing.find((c: ReportFilterConditionEdit) => c.conditionId === conditionId));
+    this.conditionEditing = cloneDeep(
+      group.conditionsEditing.find((c: ReportFilterConditionEdit) => c.conditionId === conditionId)
+    );
     // console.log('Condition edit:', groupId, conditionId, group, this.conditionEditing);
 
     if (this.conditionEditing.field.type === 'TEXT') {
       this.filtersOperator = this.filtersOperatorText;
-    } else { // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
+    } else {
+      // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
       this.filtersOperator = this.filtersOperatorNumber;
     }
 
@@ -419,7 +433,7 @@ export class FiltersComponent extends BaseComponent {
     if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
       if (this.conditionEditing.value instanceof Date) {
         conditionValue = this.conditionEditing.value;
-      } else if (typeof (this.conditionEditing.value) === 'string') {
+      } else if (typeof this.conditionEditing.value === 'string') {
         conditionValue = new Date(this.conditionEditing.value);
       }
     }
@@ -430,7 +444,7 @@ export class FiltersComponent extends BaseComponent {
       fieldInput: {value: '', disabled: false},
       filterComparisonOperator: {value: this.conditionEditing.operator, disabled: false},
       filterComparisonValue: {value: conditionValue, disabled: false},
-      filterComparisonValueDate: {value: conditionValue, disabled: false}
+      filterComparisonValueDate: {value: conditionValue, disabled: false},
     });
 
     // Enable appropriate comparison value control
@@ -511,7 +525,9 @@ export class FiltersComponent extends BaseComponent {
 
     // Assign the updated condition
     const group = this.filter.conditionGroups.find(g => g.groupId === this.editingGroupId);
-    const conditionIndex = group.conditionsEditing.findIndex((c: ReportFilterConditionEdit) => c.conditionId === this.editingConditionId);
+    const conditionIndex = group.conditionsEditing.findIndex(
+      (c: ReportFilterConditionEdit) => c.conditionId === this.editingConditionId
+    );
     group.conditionsEditing[conditionIndex] = this.conditionEditing;
 
     this.conditionEditFinish();

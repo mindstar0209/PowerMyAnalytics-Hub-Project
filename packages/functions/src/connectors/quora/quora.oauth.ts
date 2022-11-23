@@ -23,21 +23,33 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
     let data: any[] = [];
     while (pagination) {
-      const response: DataResponse = await this.request(pagination.page || path, token, type, otherParams, Boolean(pagination.page));
+      const response: DataResponse = await this.request(
+        pagination.page || path,
+        token,
+        type,
+        otherParams,
+        Boolean(pagination.page)
+      );
       data = data.concat(response.data.data);
 
-      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
     }
 
     return data;
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging = false): Promise<DataResponse> {
+  async request(
+    path: string,
+    token: Token,
+    type: string,
+    otherParams: any = {},
+    isPaging = false
+  ): Promise<DataResponse> {
     const reqUrl = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('Requesting Quora', reqUrl, token, type, otherParams);
 
-    const res = await fetch(reqUrl, {headers: {'authorization': 'Bearer ' + token.access_token}});
+    const res = await fetch(reqUrl, {headers: {authorization: 'Bearer ' + token.access_token}});
 
     const json = await res.json();
 
@@ -68,7 +80,7 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
       id: account.id,
       name: account.publicName,
       email: null,
-      photoURL: null
+      photoURL: null,
     };
   }
 }

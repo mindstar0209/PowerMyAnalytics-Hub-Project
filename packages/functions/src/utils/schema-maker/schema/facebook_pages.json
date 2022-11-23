@@ -1,9 +1,7 @@
 [
   {
     "name": "net_likes_day",
-    "tables": [
-      "pages"
-    ],
+    "tables": ["pages"],
     "label": "Daily Net Likes",
     "description": "Net Likes = New Likes - Unlikes",
     "dataType": "NUMBER",
@@ -15,9 +13,7 @@
   },
   {
     "name": "page_fans_age_day_key_formula",
-    "tables": [
-      "pages_lifetime"
-    ],
+    "tables": ["pages_lifetime"],
     "label": "Page Fans by Age Key",
     "formula": "REGEXP_EXTRACT(page_fans_gender_age_day_key, '\\\\.(.*)')",
     "description": "Page fans Age Key",
@@ -30,9 +26,7 @@
   },
   {
     "name": "page_fans_gender_day_key_formula",
-    "tables": [
-      "pages_lifetime"
-    ],
+    "tables": ["pages_lifetime"],
     "label": "Page Fans by Gender Key",
     "formula": "REGEXP_EXTRACT(page_fans_gender_age_day_key, '(.*)\\\\.')",
     "description": "Page fans Gender Key",
@@ -45,9 +39,7 @@
   },
   {
     "name": "post_reactions_total_lifetime",
-    "tables": [
-      "posts"
-    ],
+    "tables": ["posts"],
     "label": "Post Reactions Total",
     "description": "Total reactions of a post.",
     "formula": "post_reactions_like_total_lifetime + post_reactions_love_total_lifetime + post_reactions_wow_total_lifetime + post_reactions_haha_total_lifetime + post_reactions_sorry_total_lifetime + post_reactions_anger_total_lifetime",
@@ -60,9 +52,7 @@
   },
   {
     "name": "on_post_reactions_total_lifetime",
-    "tables": [
-      "posts"
-    ],
+    "tables": ["posts"],
     "label": "On Post Reactions Total",
     "description": "Total reactions of a post - on post.",
     "formula": "on_post_like + on_post_love + on_post_wow + on_post_haha + on_post_sad + on_post_angry",
@@ -75,9 +65,7 @@
   },
   {
     "name": "on_post_share_reactions_total_lifetime",
-    "tables": [
-      "posts"
-    ],
+    "tables": ["posts"],
     "label": "On Post Share Reactions Total",
     "description": "Total reactions of a post - on post share.",
     "formula": "on_post_share_like + on_post_share_love + on_post_share_wow + on_post_share_haha + on_post_share_sad + on_post_share_angry",
@@ -90,9 +78,7 @@
   },
   {
     "name": "post_engagements_total_lifetime",
-    "tables": [
-      "posts"
-    ],
+    "tables": ["posts"],
     "label": "Post Engagements Total",
     "description": "Total engagements of a post.",
     "formula": "post_reactions_total_lifetime + comments_total + shares_total + post_clicks_lifetime",
@@ -105,9 +91,7 @@
   },
   {
     "name": "on_post_engagements_total_lifetime",
-    "tables": [
-      "posts"
-    ],
+    "tables": ["posts"],
     "label": "On Post Engagements Total",
     "description": "Total engagements of a post - on post.",
     "formula": "on_post_reactions_total_lifetime + comments + shares_count",
@@ -120,9 +104,7 @@
   },
   {
     "name": "on_post_share_engagements_total_lifetime",
-    "tables": [
-      "posts"
-    ],
+    "tables": ["posts"],
     "label": "On Post Share Engagements Total",
     "description": "Total engagements of a post - on post share.",
     "formula": "on_post_share_reactions_total_lifetime + comments_on_post_share + shares_on_post_share",
@@ -135,9 +117,7 @@
   },
   {
     "name": "post_engagement_rate",
-    "tables": [
-      "posts"
-    ],
+    "tables": ["posts"],
     "label": "Post Engagement Rate",
     "description": "Total post total engagement divided by post reach.",
     "dataType": "NUMBER",
@@ -150,9 +130,7 @@
   },
   {
     "name": "total_video_view_total_minutes_lifetime",
-    "tables": [
-      "videos"
-    ],
+    "tables": ["videos"],
     "label": "Minutes Viewed",
     "description": "Total number of minutes viewed.",
     "formula": "total_video_view_total_time_lifetime/60000",
@@ -165,9 +143,7 @@
   },
   {
     "name": "post_video_avg_time_watched_lifetime",
-    "tables": [
-      "videos"
-    ],
+    "tables": ["videos"],
     "label": "Video Avg Time Watched",
     "formula": "SUM(total_video_view_total_time_lifetime)/(1000*SUM(total_video_play_count_lifetime))",
     "description": "The average time, in milliseconds, people viewed your videos. Only available for videos created after August 25th 2016. Returns 0 for reshared videos.",
@@ -180,9 +156,7 @@
   },
   {
     "name": "page_video_view_time_day_in_sec",
-    "tables": [
-      "pages"
-    ],
+    "tables": ["pages"],
     "label": "Videos Total Time Viewed In Seconds",
     "formula": "SUM(page_video_view_time_day)/1000",
     "description": "Videos Total Time Viewed In Seconds",

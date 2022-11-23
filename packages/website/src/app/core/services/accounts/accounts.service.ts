@@ -7,12 +7,10 @@ import {combineLatest, of} from 'rxjs';
 import {AccountPipe} from '@shared/pipes/account/account.pipe';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AccountsService extends BaseService {
-
-  constructor(private afs: AngularFirestore,
-              private accountPipe: AccountPipe) {
+  constructor(private afs: AngularFirestore, private accountPipe: AccountPipe) {
     super();
   }
 
@@ -25,14 +23,18 @@ export class AccountsService extends BaseService {
       return of([]);
     }
 
-    const accounts = accountIds.map(accountId => this.ref(accountId).valueChanges().pipe(
-      filter(Boolean),
-      map((account: ProviderAccountClientDocument) => this.accountPipe.transform(account, accountId)),
-      // catchError(e => {
-      //   console.error('missing', accountId);
-      //   return e;
-      // })
-    ));
+    const accounts = accountIds.map(accountId =>
+      this.ref(accountId)
+        .valueChanges()
+        .pipe(
+          filter(Boolean),
+          map((account: ProviderAccountClientDocument) => this.accountPipe.transform(account, accountId))
+          // catchError(e => {
+          //   console.error('missing', accountId);
+          //   return e;
+          // })
+        )
+    );
     return combineLatest(accounts);
   }
 

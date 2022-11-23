@@ -13,7 +13,8 @@ if (environment.production) {
 if (environment.platform === 'sheets' || environment.platform === 'hub') {
   // Bootstrap AppModule
 
-  platformBrowserDynamic().bootstrapModule(AppModule)
+  platformBrowserDynamic()
+    .bootstrapModule(AppModule)
     .catch(err => console.error(err));
 } else if (environment.platform === 'excel') {
   // Initialize office first
@@ -29,7 +30,8 @@ if (environment.platform === 'sheets' || environment.platform === 'hub') {
 
     // Bootstrap AppModule
 
-    platformBrowserDynamic().bootstrapModule(AppModule)
+    platformBrowserDynamic()
+      .bootstrapModule(AppModule)
       .catch(err => console.error(err));
   };
 }

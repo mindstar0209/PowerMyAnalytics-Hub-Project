@@ -2,7 +2,48 @@ import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
 
-import {AddOrganizationMember, CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, ChangePlanAndExtendTrial, CollectInvoices, CreateApiToken, DeleteApiToken, FetchOrganizationBillingUrl, FetchOrganizationsLookup, GetCustomerTransaction, GetOrganizationInvoice, GetOverviewStats, GetUsageHistoric, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ListSubscriptionActivities, ListSubscriptionZohoRequests, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationDirect, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, RemoveUsage, SelectOrganization, SetAccountTimezone, SetIntegrationStatus, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamApiTokens, StreamOrganizationDirect, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails, UpdateUsage} from '@store/organizations/organizations.actions';
+import {
+  AddOrganizationMember,
+  CancelPlan,
+  ChangeOrganizationBillingCode,
+  ChangeOrganizationMemberRole,
+  ChangePlanAndExtendTrial,
+  CollectInvoices,
+  CreateApiToken,
+  DeleteApiToken,
+  FetchOrganizationBillingUrl,
+  FetchOrganizationsLookup,
+  GetCustomerTransaction,
+  GetOrganizationInvoice,
+  GetOverviewStats,
+  GetUsageHistoric,
+  InviteOrganizationMember,
+  ListCustomerTransactions,
+  ListOrganizationInvoices,
+  ListSubscriptionActivities,
+  ListSubscriptionZohoRequests,
+  ModifyAddonQuantity,
+  PatchStreamedOrganizations,
+  PauseTogglePlan,
+  ReactivateSubscription,
+  RemoveOrganizationDirect,
+  RemoveOrganizationMember,
+  RemovePaymentMethod,
+  RemoveSQLDatabase,
+  RemoveUsage,
+  SelectOrganization,
+  SetAccountTimezone,
+  SetIntegrationStatus,
+  SetOrganizationName,
+  SetTrackerGAInitial,
+  SetTrackerGALatest,
+  StreamApiTokens,
+  StreamOrganizationDirect,
+  StreamOrganizations,
+  UpdateOrganizationBillingDetails,
+  UpdateSQLDatabaseDetails,
+  UpdateUsage,
+} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of, Subject} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
@@ -11,7 +52,11 @@ import {OrganizationLookup, OrganizationModel, OrganizationTokenModel} from '@pm
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {ZohoCustomerTransaction, ZohoInvoice, ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscriptions.interface';
+import {
+  ZohoCustomerTransaction,
+  ZohoInvoice,
+  ZohoSubscriptionActivity,
+} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {getFirstKey} from '@pma/shared/utils';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 import {UserModel} from '@pma/shared/types/user';
@@ -59,35 +104,37 @@ const initialState: OrganizationsStateModel = {
   invoices: {
     list: undefined,
     isLoadingInvoice: false,
-    currentInvoiceUrl: undefined
+    currentInvoiceUrl: undefined,
   },
   transactions: {
     list: undefined,
     isLoadingInvoice: false,
-    currentInvoiceUrl: undefined
+    currentInvoiceUrl: undefined,
   },
   tokens: undefined,
   stats: {jobsCount: 0, databaseSize: 0} as OrganizationStats,
   usageHistoric: undefined,
   zohoActivities: undefined,
-  zohoRequests: undefined
+  zohoRequests: undefined,
 };
 
 @Injectable()
 @State<OrganizationsStateModel>({
   name: 'organizations',
-  defaults: initialState
+  defaults: initialState,
 })
 export class OrganizationsState implements NgxsOnInit {
   static organizationSelectedChanged = new Subject<void>();
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(private service: OrganizationsService,
-              private accountsService: AccountsService,
-              private store: Store,
-              private httpErrorsService: HttpErrorsService) {
-    (window as any).setLatestGATracker = (clientId) => store.dispatch(new SetTrackerGALatest(clientId));
-    (window as any).setInitialGATracker = (clientId) => store.dispatch(new SetTrackerGAInitial(clientId));
+  constructor(
+    private service: OrganizationsService,
+    private accountsService: AccountsService,
+    private store: Store,
+    private httpErrorsService: HttpErrorsService
+  ) {
+    (window as any).setLatestGATracker = clientId => store.dispatch(new SetTrackerGALatest(clientId));
+    (window as any).setInitialGATracker = clientId => store.dispatch(new SetTrackerGAInitial(clientId));
   }
 
   /**
@@ -98,7 +145,7 @@ export class OrganizationsState implements NgxsOnInit {
     if (state && state.entityDirect) {
       return state.entityDirect;
     } else {
-      return (state && state.entities) ? state.entities[state.selectedId] : undefined;
+      return state && state.entities ? state.entities[state.selectedId] : undefined;
     }
   }
 
@@ -126,7 +173,7 @@ export class OrganizationsState implements NgxsOnInit {
       } else if (!a.name || !b.name) {
         return Number(Boolean(a.name)) - Number(Boolean(b.name));
       } else {
-        return (a.name.toLowerCase() < b.name.toLowerCase()) ? -1 : (a.name.toLowerCase() > b.name.toLowerCase()) ? 1 : 0;
+        return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0;
       }
     });
 
@@ -144,30 +191,32 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   listenGATrackers(dispatch) {
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => prev && prev.id === curr.id),
-      tap((organization: OrganizationModel) => {
-        // @ts-ignore
-        if ((window as any).ga) {
-          const [ga] = (window as any).ga.getAll();
-          if (!ga) {
-            return;
-          }
-          const currentClientId = ga.get('clientId');
-          if (!organization.trackers || !organization.trackers.ga) {
-            dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
-          } else {
-            if (!organization.trackers.ga.initialClientId) {
-              dispatch(new SetTrackerGAInitial(currentClientId));
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => prev && prev.id === curr.id),
+        tap((organization: OrganizationModel) => {
+          // @ts-ignore
+          if ((window as any).ga) {
+            const [ga] = (window as any).ga.getAll();
+            if (!ga) {
+              return;
             }
-            if (organization.trackers.ga.latestClientId !== currentClientId) {
-              dispatch(new SetTrackerGALatest(currentClientId));
+            const currentClientId = ga.get('clientId');
+            if (!organization.trackers || !organization.trackers.ga) {
+              dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
+            } else {
+              if (!organization.trackers.ga.initialClientId) {
+                dispatch(new SetTrackerGAInitial(currentClientId));
+              }
+              if (organization.trackers.ga.latestClientId !== currentClientId) {
+                dispatch(new SetTrackerGALatest(currentClientId));
+              }
             }
           }
-        }
-      })
-    ).subscribe();
+        })
+      )
+      .subscribe();
   }
 
   /**
@@ -181,8 +230,9 @@ export class OrganizationsState implements NgxsOnInit {
         dispatch(
           new PatchStreamedOrganizations({
             isInitialized: true,
-            entities
-          }));
+            entities,
+          })
+        );
 
         // A new user does not belong to any organization for a moment
         if (Object.keys(entities).length === 0) {
@@ -203,7 +253,12 @@ export class OrganizationsState implements NgxsOnInit {
         } else if (selectedNotMyOrganization || notSelectedOrganization) {
           let organizationId = getFirstKey(entities);
 
-          if (user && user.settings && user.settings.defaultOrganization && user.settings.defaultOrganization in entities) {
+          if (
+            user &&
+            user.settings &&
+            user.settings.defaultOrganization &&
+            user.settings.defaultOrganization in entities
+          ) {
             organizationId = user.settings.defaultOrganization;
           }
 
@@ -235,7 +290,7 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(StreamApiTokens)
   streamApiTokens({dispatch, patchState}: StateContext<OrganizationsStateModel>) {
     return this.organization$.pipe(
-      map((organization: OrganizationModel) => organization ? organization.id : null),
+      map((organization: OrganizationModel) => (organization ? organization.id : null)),
       distinctUntilChanged(),
       tap(() => patchState({tokens: undefined})),
       filter(Boolean),
@@ -277,10 +332,10 @@ export class OrganizationsState implements NgxsOnInit {
    * Get organization lookup
    */
   @Action(FetchOrganizationsLookup)
-  async fetchOrganizationsLookup({getState, dispatch, patchState}: StateContext<OrganizationsStateModel>, {
-    group,
-    isCached
-  }: FetchOrganizationsLookup) {
+  async fetchOrganizationsLookup(
+    {getState, dispatch, patchState}: StateContext<OrganizationsStateModel>,
+    {group, isCached}: FetchOrganizationsLookup
+  ) {
     const lookup = getState().entityLookup;
 
     try {
@@ -318,7 +373,7 @@ export class OrganizationsState implements NgxsOnInit {
         stats: initialState.stats,
         usageHistoric: initialState.usageHistoric,
         zohoActivities: initialState.zohoActivities,
-        zohoRequests: initialState.zohoRequests
+        zohoRequests: initialState.zohoRequests,
       });
     } else {
       // Selected an organization directly by an administrator
@@ -341,7 +396,7 @@ export class OrganizationsState implements NgxsOnInit {
           stats: initialState.stats,
           usageHistoric: initialState.usageHistoric,
           zohoActivities: initialState.zohoActivities,
-          zohoRequests: initialState.zohoRequests
+          zohoRequests: initialState.zohoRequests,
         });
       } else {
         return null;
@@ -367,11 +422,10 @@ export class OrganizationsState implements NgxsOnInit {
    * TODO docs
    */
   @Action(InviteOrganizationMember)
-  async inviteMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {
-    organizationId,
-    email,
-    role
-  }: InviteOrganizationMember) {
+  async inviteMember(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {organizationId, email, role}: InviteOrganizationMember
+  ) {
     let invite;
     try {
       invite = await this.service.inviteMember(organizationId, email, role);
@@ -386,11 +440,10 @@ export class OrganizationsState implements NgxsOnInit {
    * TODO docs
    */
   @Action(FetchOrganizationBillingUrl)
-  async fetchBillingUrl({
-                          getState,
-                          patchState,
-                          dispatch
-                        }: StateContext<OrganizationsStateModel>, {organizationId}: FetchOrganizationBillingUrl) {
+  async fetchBillingUrl(
+    {getState, patchState, dispatch}: StateContext<OrganizationsStateModel>,
+    {organizationId}: FetchOrganizationBillingUrl
+  ) {
     try {
       const {url} = await this.service.getBillingUrl(organizationId);
       patchState({billingUrl: url});
@@ -403,10 +456,10 @@ export class OrganizationsState implements NgxsOnInit {
    * Remove member from current organization
    */
   @Action(RemoveOrganizationMember)
-  async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {
-    uid,
-    organizationId
-  }: RemoveOrganizationMember) {
+  async removeMember(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {uid, organizationId}: RemoveOrganizationMember
+  ) {
     try {
       return of(await this.service.removeMember(organizationId, uid));
     } catch (e) {
@@ -418,11 +471,10 @@ export class OrganizationsState implements NgxsOnInit {
    * Add member to organization
    */
   @Action(AddOrganizationMember)
-  async addMember({dispatch}: StateContext<OrganizationsStateModel>, {
-    uid,
-    organizationId,
-    role
-  }: AddOrganizationMember) {
+  async addMember(
+    {dispatch}: StateContext<OrganizationsStateModel>,
+    {uid, organizationId, role}: AddOrganizationMember
+  ) {
     try {
       return of(await this.service.addMember(organizationId, uid, role));
     } catch (e) {
@@ -431,11 +483,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(ChangeOrganizationMemberRole)
-  async changeMemberRole({getState, dispatch}: StateContext<OrganizationsStateModel>, {
-    uid,
-    role,
-    organizationId
-  }: ChangeOrganizationMemberRole) {
+  async changeMemberRole(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {uid, role, organizationId}: ChangeOrganizationMemberRole
+  ) {
     try {
       return await this.service.changeRole(organizationId, uid, role);
     } catch (e) {
@@ -444,11 +495,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(ChangeOrganizationBillingCode)
-  async changeOrganizationBillingCode({
-                                        getState,
-                                        patchState,
-                                        dispatch
-                                      }: StateContext<OrganizationsStateModel>, {planCode}: ChangeOrganizationBillingCode) {
+  async changeOrganizationBillingCode(
+    {getState, patchState, dispatch}: StateContext<OrganizationsStateModel>,
+    {planCode}: ChangeOrganizationBillingCode
+  ) {
     // Get price
     const plans = this.store.snapshot().app.pricing.plans;
     let plan = plans.find(p => p.monthlyCode === planCode);
@@ -481,10 +531,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(ChangePlanAndExtendTrial)
-  async changePlanAndExtendTrial({
-                                   getState,
-                                   dispatch
-                                 }: StateContext<OrganizationsStateModel>, {planCode}: ChangePlanAndExtendTrial) {
+  async changePlanAndExtendTrial(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {planCode}: ChangePlanAndExtendTrial
+  ) {
     try {
       return await this.service.changePlanAndExtendTrial(getState().selectedId, planCode);
     } catch (e) {
@@ -493,10 +543,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(UpdateOrganizationBillingDetails)
-  async updateOrganizationBillingDetails({
-                                           getState,
-                                           dispatch
-                                         }: StateContext<OrganizationsStateModel>, {details}: UpdateOrganizationBillingDetails) {
+  async updateOrganizationBillingDetails(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {details}: UpdateOrganizationBillingDetails
+  ) {
     try {
       return await this.service.updateBillingDetails(getState().selectedId, details);
     } catch (e) {
@@ -518,11 +568,10 @@ export class OrganizationsState implements NgxsOnInit {
    * Remove account from provider
    */
   @Action(RemoveProviderAccount)
-  async removeConnection({getState, dispatch}: StateContext<OrganizationsStateModel>, {
-    accountId,
-    type,
-    name
-  }: RemoveProviderAccount) {
+  async removeConnection(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {accountId, type, name}: RemoveProviderAccount
+  ) {
     const organization = OrganizationsState.selected(getState());
 
     try {
@@ -555,11 +604,10 @@ export class OrganizationsState implements NgxsOnInit {
    * Get subscription invoice
    */
   @Action(GetOrganizationInvoice)
-  async getOrganizationInvoice({
-                                 getState,
-                                 patchState,
-                                 dispatch
-                               }: StateContext<OrganizationsStateModel>, {invoiceId}: GetOrganizationInvoice) {
+  async getOrganizationInvoice(
+    {getState, patchState, dispatch}: StateContext<OrganizationsStateModel>,
+    {invoiceId}: GetOrganizationInvoice
+  ) {
     const {selectedId, invoices} = getState();
     patchState({invoices: {...invoices, isLoadingInvoice: true, currentInvoiceUrl: undefined}});
 
@@ -575,11 +623,10 @@ export class OrganizationsState implements NgxsOnInit {
    * List customer transactions
    */
   @Action(ListCustomerTransactions)
-  async listOrganizationTransactions({
-                                       getState,
-                                       patchState,
-                                       dispatch
-                                     }: StateContext<OrganizationsStateModel>, {organizationId}: ListCustomerTransactions) {
+  async listOrganizationTransactions(
+    {getState, patchState, dispatch}: StateContext<OrganizationsStateModel>,
+    {organizationId}: ListCustomerTransactions
+  ) {
     const {transactions} = getState();
 
     patchState({transactions: {...transactions, currentInvoiceUrl: undefined}});
@@ -599,11 +646,10 @@ export class OrganizationsState implements NgxsOnInit {
    * Get customer transaction
    */
   @Action(GetCustomerTransaction)
-  async getCustomerTransaction({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {
-    organizationId,
-    transactionId,
-    transactionType
-  }: GetCustomerTransaction) {
+  async getCustomerTransaction(
+    {getState, patchState, dispatch}: StateContext<OrganizationsStateModel>,
+    {organizationId, transactionId, transactionType}: GetCustomerTransaction
+  ) {
     const {transactions} = getState();
     patchState({transactions: {...transactions, isLoadingInvoice: true, currentInvoiceUrl: undefined}});
 
@@ -614,8 +660,8 @@ export class OrganizationsState implements NgxsOnInit {
         transactions: {
           list: state.transactions.list,
           isLoadingInvoice: false,
-          currentInvoiceUrl: currentInvoice
-        }
+          currentInvoiceUrl: currentInvoice,
+        },
       });
     } catch (e) {
       dispatch(new DisplayError(e));
@@ -626,10 +672,10 @@ export class OrganizationsState implements NgxsOnInit {
    * List subscription activities
    */
   @Action(ListSubscriptionActivities)
-  async listSubscriptionActivities({
-                                     patchState,
-                                     dispatch
-                                   }: StateContext<OrganizationsStateModel>, {organizationId}: ListSubscriptionActivities) {
+  async listSubscriptionActivities(
+    {patchState, dispatch}: StateContext<OrganizationsStateModel>,
+    {organizationId}: ListSubscriptionActivities
+  ) {
     patchState({zohoActivities: undefined});
 
     try {
@@ -644,10 +690,10 @@ export class OrganizationsState implements NgxsOnInit {
    * List subscription Zoho requests
    */
   @Action(ListSubscriptionZohoRequests)
-  async listSubscriptionZohoRequests({
-                                       patchState,
-                                       dispatch
-                                     }: StateContext<OrganizationsStateModel>, {organizationId}: ListSubscriptionZohoRequests) {
+  async listSubscriptionZohoRequests(
+    {patchState, dispatch}: StateContext<OrganizationsStateModel>,
+    {organizationId}: ListSubscriptionZohoRequests
+  ) {
     patchState({zohoRequests: undefined});
 
     try {
@@ -736,10 +782,10 @@ export class OrganizationsState implements NgxsOnInit {
    * Reactivate a cancelled subscription
    */
   @Action(ReactivateSubscription)
-  async reactivateSubscription({
-                                 getState,
-                                 dispatch
-                               }: StateContext<OrganizationsStateModel>, {organizationId}: ReactivateSubscription) {
+  async reactivateSubscription(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {organizationId}: ReactivateSubscription
+  ) {
     const {selectedId} = getState();
 
     let reactivate;
@@ -761,10 +807,10 @@ export class OrganizationsState implements NgxsOnInit {
    * Remove usage for given path
    */
   @Action(ModifyAddonQuantity)
-  async modifyAddon({getState, dispatch}: StateContext<OrganizationsStateModel>, {
-    addon,
-    quantity
-  }: ModifyAddonQuantity) {
+  async modifyAddon(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {addon, quantity}: ModifyAddonQuantity
+  ) {
     const {selectedId, entities} = getState();
     const addons = entities[selectedId].billing.addons;
 
@@ -778,10 +824,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(SetTrackerGALatest)
-  async setTrackerGALatest({
-                             getState,
-                             dispatch
-                           }: StateContext<OrganizationsStateModel>, {clientId}: SetTrackerGALatest) {
+  async setTrackerGALatest(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {clientId}: SetTrackerGALatest
+  ) {
     const {selectedId} = getState();
 
     if (!selectedId) {
@@ -796,10 +842,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(SetTrackerGAInitial)
-  async setTrackerGAInitial({
-                              getState,
-                              dispatch
-                            }: StateContext<OrganizationsStateModel>, {clientId}: SetTrackerGAInitial) {
+  async setTrackerGAInitial(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {clientId}: SetTrackerGAInitial
+  ) {
     const {selectedId} = getState();
 
     if (!selectedId) {
@@ -814,10 +860,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(UpdateSQLDatabaseDetails)
-  async updateSQLDatabase({
-                            getState,
-                            dispatch
-                          }: StateContext<OrganizationsStateModel>, {dbDetails}: UpdateSQLDatabaseDetails) {
+  async updateSQLDatabase(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {dbDetails}: UpdateSQLDatabaseDetails
+  ) {
     const {selectedId} = getState();
 
     dispatch(StartLoading);
@@ -874,11 +920,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(SetIntegrationStatus)
-  async setIntegrationStatus({getState, dispatch}: StateContext<OrganizationsStateModel>, {
-    type,
-    status,
-    isStartIntegration
-  }) {
+  async setIntegrationStatus(
+    {getState, dispatch}: StateContext<OrganizationsStateModel>,
+    {type, status, isStartIntegration}
+  ) {
     const {selectedId} = getState();
 
     try {
@@ -910,10 +955,10 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   @Action(GetUsageHistoric)
-  async getHistoricUsage({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {
-    organizationId,
-    date
-  }: GetUsageHistoric) {
+  async getHistoricUsage(
+    {getState, patchState, dispatch}: StateContext<OrganizationsStateModel>,
+    {organizationId, date}: GetUsageHistoric
+  ) {
     patchState({usageHistoric: undefined});
 
     try {

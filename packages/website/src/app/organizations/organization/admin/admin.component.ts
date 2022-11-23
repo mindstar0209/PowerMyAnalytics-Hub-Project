@@ -4,7 +4,12 @@ import {Observable} from 'rxjs';
 import {filter, takeUntil, tap, distinctUntilChanged} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel, UserRole} from '@pma/shared/types/user';
-import {AddOrganizationMember, RemoveOrganizationMember, FetchOrganizationsLookup, SelectOrganization} from '@core/store/organizations/organizations.actions';
+import {
+  AddOrganizationMember,
+  RemoveOrganizationMember,
+  FetchOrganizationsLookup,
+  SelectOrganization,
+} from '@core/store/organizations/organizations.actions';
 import {OrganizationLookup} from '@pma/shared/types/organization';
 import {Router} from '@angular/router';
 import {OrganizationsState, OrganizationsStateModel} from '@core/store/organizations/organizations.state';
@@ -12,7 +17,7 @@ import {OrganizationsState, OrganizationsStateModel} from '@core/store/organizat
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.component.html',
-  styleUrls: ['./admin.component.scss']
+  styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
@@ -26,7 +31,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
   lookupGroupSelected = 'standard';
   lookupGroups: any[] = [
     {value: 'standard', name: 'Trial, Live, Paused, Unpaid, and Dunning'},
-    {value: 'extended', name: 'Cancelled and Expired Trials'}
+    {value: 'extended', name: 'Cancelled and Expired Trials'},
   ];
 
   isEntitiesLoading = false;
@@ -43,33 +48,39 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     // Get list of organizations for lookup
-    this.entityLookup$.pipe(
-      filter(Boolean),
-      tap((entities: OrganizationLookup[]) => {
-        this.entities = entities;
-        this.isEntitiesLoading = false;
-        this.isEntitiesLoaded = true;
-        // console.log('Organizations for lookup:', this.entities.length, this.entities.slice(0,20));
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.entityLookup$
+      .pipe(
+        filter(Boolean),
+        tap((entities: OrganizationLookup[]) => {
+          this.entities = entities;
+          this.isEntitiesLoading = false;
+          this.isEntitiesLoaded = true;
+          // console.log('Organizations for lookup:', this.entities.length, this.entities.slice(0,20));
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    this.user$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((user: UserModel) => {
-        this.user = user;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.user$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((user: UserModel) => {
+          this.user = user;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    this.organizationsState$.pipe(
-      filter(state => state && state.isInitialized),
-      tap(state => {
-        this.userOrganizations = Object.keys(state.entities);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organizationsState$
+      .pipe(
+        filter(state => state && state.isInitialized),
+        tap(state => {
+          this.userOrganizations = Object.keys(state.entities);
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   fetchOrganizationsLookup() {
@@ -91,7 +102,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
     if (this.entities && this.search !== '') {
       const searchCleaned = this.search.toLowerCase();
-      const searchTarget = (e) => [e.id, e.name ? e.name.toLowerCase() : 'unnamed', e.subscriptionId].concat(e.emails).join('|').toLowerCase();
+      const searchTarget = e =>
+        [e.id, e.name ? e.name.toLowerCase() : 'unnamed', e.subscriptionId].concat(e.emails).join('|').toLowerCase();
       this.searchResults = this.entities.filter(e => searchTarget(e).includes(searchCleaned));
 
       // Show top results

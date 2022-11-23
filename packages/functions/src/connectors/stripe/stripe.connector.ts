@@ -14,7 +14,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   // TODO make firstCronDays per table so we can backfill only customers - issue #1225
 
   lifetimeReporting: any = {
-    balance: ['date', [this.mainKey, 'balance_type', 'currency']]
+    balance: ['date', [this.mainKey, 'balance_type', 'currency']],
   };
 
   dateRangeExclusive = new Set<StripeType>(['transactions', 'charges', 'customers']);
@@ -23,19 +23,19 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     charges: {
       transactions: {
         isUnique: true,
-        keys: ['charge_id']
+        keys: ['charge_id'],
       },
       customers: {
         isUnique: true,
-        keys: ['customer_id']
-      }
-    }
+        keys: ['customer_id'],
+      },
+    },
   };
 
   dataStudioConfig = {
     appsScriptId: '1Xuf6eQA8Un0qOPcyUe01O-55Okyy7SaKwv9WmuEKvkd9WOX1za_b_l7t',
     deploymentId: 'AKfycbxX8s8cVwirRM58LPjPfZV8GFeuqwYyWb1PPkjs_1uIoJovOayiH21w48U-P-IPz4JU',
-    templateId: '5187ff4a-8358-49d1-8181-dac5c15a7147'
+    templateId: '5187ff4a-8358-49d1-8181-dac5c15a7147',
   };
 
   reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers'];
@@ -46,7 +46,11 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     this.init();
   }
 
-  async reportData(account: StripeAccount, dateRange: DateRange, config: StripeReportDataConfig): Promise<DataResponse> {
+  async reportData(
+    account: StripeAccount,
+    dateRange: DateRange,
+    config: StripeReportDataConfig
+  ): Promise<DataResponse> {
     const {start, end} = dateRange;
 
     const today = new Date();
@@ -69,8 +73,9 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             res[key].forEach((datum: any) => {
               datum.amount = datum.amount / 100; // amount is in cent
 
-              if (datum.source_types) { // amount is in cent
-                Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100);
+              if (datum.source_types) {
+                // amount is in cent
+                Object.keys(datum.source_types).forEach(k => (datum.source_types[k] = datum.source_types[k] / 100));
               }
 
               const currency = datum.currency.toUpperCase();
@@ -80,7 +85,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
                 date: today,
                 balance_type: key, // available/pending/connect_reserved - add filter in the template (as currency filter)
                 balance: datum,
-                currency // make currency common field for all reports - use it on template currency filter
+                currency, // make currency common field for all reports - use it on template currency filter
               });
             });
           }
@@ -93,32 +98,34 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           limit: 100,
           created: {
             gte: Math.floor(start.getTime() / 1000),
-            lte: Math.floor(end.getTime() / 1000)
+            lte: Math.floor(end.getTime() / 1000),
           },
-          ...config.page
+          ...config.page,
         });
         res = req.data;
 
         report = [];
-        res.data.forEach((datum: any) => report.push({
-          date: new Date(datum.created * 1000), // Unix epoch
-          transaction: {
-            id: datum.id,
+        res.data.forEach((datum: any) =>
+          report.push({
+            date: new Date(datum.created * 1000), // Unix epoch
+            transaction: {
+              id: datum.id,
 
-            available_on_date: new Date(datum.available_on * 1000), // Unix epoch
+              available_on_date: new Date(datum.available_on * 1000), // Unix epoch
 
-            description: datum.description,
-            status: datum.status,
-            type: datum.reporting_category, // add filter to the template
+              description: datum.description,
+              status: datum.status,
+              type: datum.reporting_category, // add filter to the template
 
-            amount: datum.amount / 100,
-            fee: datum.fee / 100,
-            net: datum.net / 100,
-          },
+              amount: datum.amount / 100,
+              fee: datum.fee / 100,
+              net: datum.net / 100,
+            },
 
-          currency: datum.currency.toUpperCase(), // make currency common field for all reports - use it on template currency filter
-          [`${datum.reporting_category}_id`]: datum.source, // for future join
-        }));
+            currency: datum.currency.toUpperCase(), // make currency common field for all reports - use it on template currency filter
+            [`${datum.reporting_category}_id`]: datum.source, // for future join
+          })
+        );
 
         return new DataResponse(report, req.extras, account.timezone);
       case 'charges':
@@ -127,32 +134,34 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           limit: 100,
           created: {
             gte: Math.floor(start.getTime() / 1000),
-            lte: Math.floor(end.getTime() / 1000)
+            lte: Math.floor(end.getTime() / 1000),
           },
-          ...config.page
+          ...config.page,
         });
         res = req.data;
 
         report = [];
-        res.data.forEach((datum: any) => report.push({
-          date: new Date(datum.created * 1000), // Unix epoch
-          charge: {
-            id: datum.id,
+        res.data.forEach((datum: any) =>
+          report.push({
+            date: new Date(datum.created * 1000), // Unix epoch
+            charge: {
+              id: datum.id,
 
-            status: datum.status,
-            billing: datum.billing_details,
+              status: datum.status,
+              billing: datum.billing_details,
 
-            // booleans for filtering
-            is_paid: datum.paid,
-            is_disputed: datum.disputed,
-            is_refunded: datum.refunded,
-            is_fraud: Boolean(datum.fraud_details.stripe_report), // TODO use for "High risk payments", maybe this is a wrong way to use it
+              // booleans for filtering
+              is_paid: datum.paid,
+              is_disputed: datum.disputed,
+              is_refunded: datum.refunded,
+              is_fraud: Boolean(datum.fraud_details.stripe_report), // TODO use for "High risk payments", maybe this is a wrong way to use it
 
-            statement_descriptor: datum.statement_descriptor, // #2683
-          },
-          customer_id: datum.customer, // for join, use for "Spend per customer"
-          balance_transaction: datum.balance_transaction
-        }));
+              statement_descriptor: datum.statement_descriptor, // #2683
+            },
+            customer_id: datum.customer, // for join, use for "Spend per customer"
+            balance_transaction: datum.balance_transaction,
+          })
+        );
 
         return new DataResponse(report, req.extras, account.timezone);
       case 'customers':
@@ -161,24 +170,26 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           limit: 100,
           created: {
             gte: Math.floor(start.getTime() / 1000),
-            lte: Math.floor(end.getTime() / 1000)
+            lte: Math.floor(end.getTime() / 1000),
           },
-          ...config.page
+          ...config.page,
         });
         res = req.data;
 
         report = [];
-        res.data.forEach((datum: any) => report.push({
-          date: new Date(datum.created * 1000), // Unix epoch
-          customer: {
-            id: datum.id,
+        res.data.forEach((datum: any) =>
+          report.push({
+            date: new Date(datum.created * 1000), // Unix epoch
+            customer: {
+              id: datum.id,
 
-            name: datum.name,
-            email: datum.email,
-            invoice_prefix: datum.invoice_prefix,
-            description: datum.description
-          },
-        }));
+              name: datum.name,
+              email: datum.email,
+              invoice_prefix: datum.invoice_prefix,
+              description: datum.description,
+            },
+          })
+        );
 
         return new DataResponse(report, req.extras, account.timezone);
       default:

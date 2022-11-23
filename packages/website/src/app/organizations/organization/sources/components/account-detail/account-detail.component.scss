@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 /* Account usage header */
 
@@ -18,7 +18,7 @@
   margin-right: 40px;
 
   &:hover {
-    background-color: mat-color($app-accent-pma, 500);
+    background-color: mat.get-color-from-palette($app-accent-pma, 500);
   }
 }
 
@@ -66,7 +66,7 @@
   position: absolute;
   top: 24px;
   left: 42px;
-  background-color: mat-color($app-warn, 600) !important;
+  background-color: mat.get-color-from-palette($app-warn, 600) !important;
   color: white;
   font-size: 22px;
   border-radius: 16px;

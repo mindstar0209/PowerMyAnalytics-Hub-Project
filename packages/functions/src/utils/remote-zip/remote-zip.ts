@@ -21,7 +21,7 @@ export class RemoteUnZipper {
   async readFile() {
     const file = fs.createWriteStream(this.path);
     const fileStream = await fetch(this.url, {headers: this.headers});
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       fileStream.body.pipe(file);
       fileStream.body.on('end', resolve);
     });
@@ -46,7 +46,7 @@ export class RemoteUnZipper {
     let zipFile: any;
 
     try {
-      zipFile = await promisify(yauzl.open as any)(this.path, {lazyEntries: true}) as yauzl.ZipFile;
+      zipFile = (await promisify(yauzl.open as any)(this.path, {lazyEntries: true})) as yauzl.ZipFile;
     } catch (e) {
       if (e.message === 'end of central directory record signature not found') {
         console.warn('Retrying opening zip file', e.message);
@@ -60,12 +60,13 @@ export class RemoteUnZipper {
 
     const openReadStream = promisify<any, any, Readable>(zipFile.openReadStream.bind(zipFile));
 
-    zipFile.on('entry', async (entry: yauzl.Entry) => { // "on" is listener
+    zipFile.on('entry', async (entry: yauzl.Entry) => {
+      // "on" is listener
       console.log('Found entry:', entry.fileName);
       const stream = await openReadStream(entry, {});
       let content = '';
 
-      stream.on('data', (buffer: Buffer) => content += buffer.toString());
+      stream.on('data', (buffer: Buffer) => (content += buffer.toString()));
       stream.on('end', () => {
         files[entry.fileName] = content;
       });
@@ -74,11 +75,13 @@ export class RemoteUnZipper {
       });
     });
 
-    for (let i = 0; i < zipFile.entryCount; i++) { // read all entries
+    for (let i = 0; i < zipFile.entryCount; i++) {
+      // read all entries
       // Note! Don't use then, this is NOT a promise
       zipFile.readEntry();
 
-      while (Object.keys(files).length <= i) { // check when end to read entry
+      while (Object.keys(files).length <= i) {
+        // check when end to read entry
         await wait(1);
       }
     }
@@ -99,9 +102,9 @@ export class RemoteUnZipper {
     return new Promise((resolve, reject) => {
       const buffer: string[] = [];
       gunzip
-        .on('data', (data) => buffer.push(data.toString()))
+        .on('data', data => buffer.push(data.toString()))
         .on('end', () => resolve(buffer.join('')))
-        .on('error', (e) => reject(e));
+        .on('error', e => reject(e));
     });
   }
 }

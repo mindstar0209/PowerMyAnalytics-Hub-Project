@@ -3,7 +3,6 @@ import {GoogleAnalyticsImportDocument} from '../../../shared/types/import';
 import {LogsService} from './logs/logs.service';
 
 export class GaImportsService {
-
   private static collection = admin.firestore().collection('gaImports');
 
   /**

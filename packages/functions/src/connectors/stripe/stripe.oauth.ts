@@ -58,7 +58,7 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
 
     console.info('Requesting Stripe', reqUrl, token, type, otherParams);
 
-    const res = await fetch(reqUrl, {headers: {'authorization': 'Bearer ' + token.access_token}});
+    const res = await fetch(reqUrl, {headers: {authorization: 'Bearer ' + token.access_token}});
 
     const json = await res.json();
 
@@ -86,7 +86,7 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
       email: account.email,
       photoURL: null, // TODO use account.settings.branding.logo - id that we generate link to
       currency: account.default_currency.toUpperCase(),
-      timezone: account.settings.dashboard.timezone
+      timezone: account.settings.dashboard.timezone,
     };
   }
 }

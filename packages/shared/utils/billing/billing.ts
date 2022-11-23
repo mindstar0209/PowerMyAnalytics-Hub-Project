@@ -27,7 +27,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     businessLocations: plan.businessLocations || 0,
     members: plan.members || -1,
     dataSources: plan.dataSources || -1,
-    spreadsheets: plan.spreadsheets || 0
+    spreadsheets: plan.spreadsheets || 0,
   };
 
   // Calculate addons used
@@ -36,13 +36,18 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     businessLocations: 0,
     members: 0,
     dataSources: 0, // Even though dataSource is not an addon, include for consistency with the plan limits
-    spreadsheets: 0
+    spreadsheets: 0,
   };
 
   // Spreadsheet addon is billable when the lastUsed date is within the current billing period and when the integration status is 'live'
   const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
 
-  if (!planIncludesSpreadsheet && organization.integrations && organization.integrations.sheets && organization.integrations.sheets.usedLast) {
+  if (
+    !planIncludesSpreadsheet &&
+    organization.integrations &&
+    organization.integrations.sheets &&
+    organization.integrations.sheets.usedLast
+  ) {
     const integrationStatus = organization.integrations.sheets.status;
     let integrationUsedLast = organization.integrations.sheets.usedLast;
 
@@ -67,8 +72,10 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   }
 
   // Member addons (exclude powermyanalytics)
-  const usersCount = organization.usersData ? organization.usersData.filter(u => u.email && !u.email.endsWith('@powermyanalytics.com')).length : 0;
-  planAddons.members = (planLimits.members === -1) ? 0 : Math.max(0, usersCount - planLimits.members);
+  const usersCount = organization.usersData
+    ? organization.usersData.filter(u => u.email && !u.email.endsWith('@powermyanalytics.com')).length
+    : 0;
+  planAddons.members = planLimits.members === -1 ? 0 : Math.max(0, usersCount - planLimits.members);
 
   // Business location addons
   const {dataSources, dataSourceBreadkdownData} = calculateUsageBreakdown(organization, useOldUsage);
@@ -77,7 +84,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   });
 
   // Account addons:  Reduce each connector accounts usage by the allowed accounts, but only for the most-used datasources up to the datasource limit of the plan
-  dataSourceBreadkdownData.sort((a, b) => a.accounts > b.accounts ? -1 : 1);
+  dataSourceBreadkdownData.sort((a, b) => (a.accounts > b.accounts ? -1 : 1));
 
   dataSourceBreadkdownData.forEach((connectorUsage, i) => {
     if (planLimits.dataSources === -1 || i < planLimits.dataSources) {
@@ -116,8 +123,8 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     costBreakDown: costBreakDown,
     totalCost: totalCost,
     addons: planAddons,
-    limits: planLimits
-  }
+    limits: planLimits,
+  };
 }
 
 export function calculateBillingEstimate(estimateInput: any, pricing: PricingInterface) {
@@ -134,22 +141,22 @@ export function calculateBillingEstimate(estimateInput: any, pricing: PricingInt
       businessLocations: plan.businessLocations || 0,
       members: plan.members || -1,
       dataSources: plan.dataSources || -1,
-      spreadsheets: plan.spreadsheets || 0
+      spreadsheets: plan.spreadsheets || 0,
     };
 
     // Set plan addons used
     const planAddons = {
       accounts: Math.max(0, estimateInput.accounts - planLimits.accounts),
       businessLocations: Math.max(0, estimateInput.locations - planLimits.businessLocations),
-      members: (planLimits.members === -1) ? 0 : Math.max(0, estimateInput.users - planLimits.members),
+      members: planLimits.members === -1 ? 0 : Math.max(0, estimateInput.users - planLimits.members),
       dataSources: 0, // Even though dataSource is not an addon, include for consistency with the plan limits
-      spreadsheets: Math.max(0, (estimateInput.spreadsheet ? 1 : 0) - planLimits.spreadsheets)
+      spreadsheets: Math.max(0, (estimateInput.spreadsheet ? 1 : 0) - planLimits.spreadsheets),
     };
 
     const costBreakDown = calculateCostBreakdown(planCode, planIsYearly, plan, planAddons, pricing);
     const costBreakDownPlus = {
       planCode: planCode,
-      ...costBreakDown
+      ...costBreakDown,
     };
 
     estimates.push(costBreakDownPlus);
@@ -174,7 +181,7 @@ function calculateUsageBreakdown(org: Organization, useOldUsage: boolean = false
     if (!(u.connector in data)) {
       data[u.connector] = {
         accounts: 0,
-        businessLocations: 0
+        businessLocations: 0,
       };
     }
 
@@ -197,20 +204,26 @@ function calculateUsageBreakdown(org: Organization, useOldUsage: boolean = false
       accounts: data[connector].accounts,
       accountsAddon: 0, // The number of account addons that will be counted towards the bill
       accountsAllowed: 0, // The number of accounts allowed by the plan
-      accountsCost: 0
+      accountsCost: 0,
     });
   });
 
   return {
     dataSources: data,
-    dataSourceBreadkdownData: dataSourceBreadkdownData
+    dataSourceBreadkdownData: dataSourceBreadkdownData,
   };
 }
 
-function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: SubscriptionPlan, planAddons: any, pricing: any): any {
+function calculateCostBreakdown(
+  planCode: string,
+  planIsYearly: boolean,
+  plan: SubscriptionPlan,
+  planAddons: any,
+  pricing: any
+): any {
   // Plan
   const planCurrentCodeBase = planCode.split('-')[0];
-  const planPrice = planCurrentCodeBase === 'CART' ? 0 : (planIsYearly ? plan.yearlyPrice : plan.monthlyPrice); // Plan price, 0 for alacarte
+  const planPrice = planCurrentCodeBase === 'CART' ? 0 : planIsYearly ? plan.yearlyPrice : plan.monthlyPrice; // Plan price, 0 for alacarte
 
   // Addons
   const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
@@ -227,13 +240,14 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
   const totalAddonAccounts = planAddons.accounts * addonAccountPrice;
   const totalAddonLocations = planAddons.businessLocations * addonLocationPrice;
   const totalAddonMembers = planAddons.members * (planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice);
-  const totalAddonSpreadsheets = planAddons.spreadsheets * (planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice);
+  const totalAddonSpreadsheets =
+    planAddons.spreadsheets * (planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice);
   const totalAddons = totalAddonAccounts + totalAddonLocations + totalAddonMembers + totalAddonSpreadsheets;
 
   const totals = {
     totalPlan: totalPlan,
     totalAddons: totalAddons,
-    totalGrand: totalPlan + totalAddons
+    totalGrand: totalPlan + totalAddons,
   };
 
   // Build cost breakdown
@@ -247,7 +261,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
     accounts: 'columnCostAccounts',
     locations: 'columnCostLocations',
     users: 'columnCostUsers',
-    spreadsheets: 'columnCostSpreadsheets'
+    spreadsheets: 'columnCostSpreadsheets',
   });
 
   // Price
@@ -258,7 +272,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
     accounts: addonAccountPrice,
     locations: addonLocationPrice,
     users: planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice,
-    spreadsheets: planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice
+    spreadsheets: planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice,
   });
 
   // Quantity
@@ -269,7 +283,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
     accounts: planAddons.accounts,
     locations: planAddons.businessLocations,
     users: planAddons.members,
-    spreadsheets: planAddons.spreadsheets
+    spreadsheets: planAddons.spreadsheets,
   });
 
   // Totals
@@ -288,7 +302,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
     totals: totals,
     costBreakdownData: costBreakdownData,
     addonAccountPrice: addonAccountPrice,
-    addonLocationPrice: addonLocationPrice
+    addonLocationPrice: addonLocationPrice,
   };
 }
 
@@ -305,7 +319,9 @@ function calculateAddonPrice(addonQuantity: number, planAddon: any, planIsYearly
   }
 
   if (volumePricing) {
-    const volumeMinimums = Object.keys(volumePricing).map(volume => parseInt(volume, 10)).sort((a, b) => b - a);
+    const volumeMinimums = Object.keys(volumePricing)
+      .map(volume => parseInt(volume, 10))
+      .sort((a, b) => b - a);
     for (const volumeMininum of volumeMinimums) {
       if (addonQuantity >= volumeMininum) {
         addonPrice = volumePricing[volumeMininum.toString()];

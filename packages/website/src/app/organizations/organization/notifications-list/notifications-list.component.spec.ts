@@ -8,9 +8,8 @@ describe('NotificationsListComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [NotificationsListComponent]
-    })
-      .compileComponents();
+      declarations: [NotificationsListComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

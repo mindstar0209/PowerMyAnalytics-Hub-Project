@@ -12,12 +12,12 @@ import {InviteMemberDialogComponent} from './invite-member-dialog/invite-member-
 import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
-import { BillingService } from '@core/services/billing/billing.service';
+import {BillingService} from '@core/services/billing/billing.service';
 
 @Component({
   selector: 'app-members',
   templateUrl: './members.component.html',
-  styleUrls: ['./members.component.scss']
+  styleUrls: ['./members.component.scss'],
 })
 export class MembersComponent extends BaseComponent implements AfterViewInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
@@ -37,10 +37,12 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  constructor(private store: Store,
-              private dialog: MatDialog,
-              private organizationService: OrganizationsService,
-              public billingService: BillingService) {
+  constructor(
+    private store: Store,
+    private dialog: MatDialog,
+    private organizationService: OrganizationsService,
+    public billingService: BillingService
+  ) {
     super();
   }
 
@@ -51,7 +53,7 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   addMemberDialog() {
     this.dialog.open(InviteMemberDialogComponent, {
       panelClass: ['member-dialog'],
-      data: { organizationId: this.organization.id }
+      data: {organizationId: this.organization.id},
     });
   }
 
@@ -77,53 +79,56 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   }
 
   private updateDataOnChange() {
-    this.user$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((user: UserModel) => {
-        this.userCurrent = user;
-        this.isAdmin = Boolean(user.isAdmin);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.user$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((user: UserModel) => {
+          this.userCurrent = user;
+          this.isAdmin = Boolean(user.isAdmin);
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        this.dataSource = new MatTableDataSource(organization.usersData);
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.sort;
-        this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(organization);
-        this.dataSource.filterPredicate =
-          (user: PublicUserData, filterValue: string) =>
-            this.strContains(user.displayName, filterValue) || this.strContains(user.email, filterValue) || this.strContains(organization.users[user.uid], filterValue);
-        this.dataSource.filter = this.filterSearch;
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((organization: OrganizationModel) => {
+          this.dataSource = new MatTableDataSource(organization.usersData);
+          this.dataSource.paginator = this.paginator;
+          this.dataSource.sort = this.sort;
+          this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(organization);
+          this.dataSource.filterPredicate = (user: PublicUserData, filterValue: string) =>
+            this.strContains(user.displayName, filterValue) ||
+            this.strContains(user.email, filterValue) ||
+            this.strContains(organization.users[user.uid], filterValue);
+          this.dataSource.filter = this.filterSearch;
 
-        this.organization = organization;
-        this.usersBilling = {};
+          this.organization = organization;
+          this.usersBilling = {};
 
-        if (this.organization.billing.users) {
-          organization.usersData.forEach(user => {
-            this.usersBilling[user.uid] = this.organization.billing.users.indexOf(user.uid) > -1;
-          });
-        }
+          if (this.organization.billing.users) {
+            organization.usersData.forEach(user => {
+              this.usersBilling[user.uid] = this.organization.billing.users.indexOf(user.uid) > -1;
+            });
+          }
 
-        // Show actions column for owners and admins
-        this.displayedColumns = this.displayedColumnsEditor;
-        if (this.userCurrent && (this.isAdmin || this.billingService.isOwner(organization, this.userCurrent))) {
-          this.displayedColumns = this.displayedColumnsOwner;
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          // Show actions column for owners and admins
+          this.displayedColumns = this.displayedColumnsEditor;
+          if (this.userCurrent && (this.isAdmin || this.billingService.isOwner(organization, this.userCurrent))) {
+            this.displayedColumns = this.displayedColumnsOwner;
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   private getSortingDataAccessor(organization: OrganizationModel) {
     return (data: PublicUserData, sortHeaderId: string) => {
-      return sortHeaderId === 'role'
-        ? organization.users[data.uid]
-        : data[sortHeaderId];
+      return sortHeaderId === 'role' ? organization.users[data.uid] : data[sortHeaderId];
     };
   }
 }

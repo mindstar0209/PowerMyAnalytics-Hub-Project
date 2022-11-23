@@ -8,9 +8,8 @@ describe('NavSideComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [NavSideComponent]
-    })
-      .compileComponents();
+      declarations: [NavSideComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {

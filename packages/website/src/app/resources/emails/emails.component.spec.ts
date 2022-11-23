@@ -8,9 +8,8 @@ describe('EmailsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [EmailsComponent]
-    })
-      .compileComponents();
+      declarations: [EmailsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

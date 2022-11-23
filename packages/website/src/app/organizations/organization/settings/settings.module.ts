@@ -18,9 +18,7 @@ import {SettingsRoutingModule} from './settings-routing.module';
 import {SettingsComponent} from './settings.component';
 
 @NgModule({
-  declarations: [
-    SettingsComponent,
-  ],
+  declarations: [SettingsComponent],
   imports: [
     CommonModule,
     SettingsRoutingModule,
@@ -38,8 +36,7 @@ import {SettingsComponent} from './settings.component';
     MatChipsModule,
     MatRadioModule,
     MatSlideToggleModule,
-    MatSelectModule
-  ]
+    MatSelectModule,
+  ],
 })
-export class SettingsModule {
-}
+export class SettingsModule {}

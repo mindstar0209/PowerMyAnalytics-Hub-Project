@@ -20,23 +20,26 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
   }
 
   async request(path: string, token: Token, type: string, method?: string, body?: any, other_params: any = {}) {
-    const url = type === 'profile' ? path + '?' + new URLSearchParams(other_params) : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+    const url =
+      type === 'profile'
+        ? path + '?' + new URLSearchParams(other_params)
+        : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('Requesting Yahoo', url, token, type, method, JSON.stringify(body), other_params);
 
     let res;
     switch (method) {
       case 'GET':
-        res = await fetch(url + '&format=json', {headers: {'authorization': 'Bearer ' + token.access_token}});
+        res = await fetch(url + '&format=json', {headers: {authorization: 'Bearer ' + token.access_token}});
         break;
       case 'POST':
         res = await fetch(url, {
           headers: {
-            'authorization': 'Bearer ' + token.access_token,
-            'content-type': 'application/json'
+            authorization: 'Bearer ' + token.access_token,
+            'content-type': 'application/json',
           },
           body: JSON.stringify(body),
-          method
+          method,
         });
         break;
       default:
@@ -51,7 +54,11 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
     }
     if ('error' in json) {
       console.error(JSON.stringify(json));
-      const e = json.error.detail ? json.error.detail.content[0] : json.error.description ? json.error.description : JSON.stringify(json);
+      const e = json.error.detail
+        ? json.error.detail.content[0]
+        : json.error.description
+        ? json.error.description
+        : JSON.stringify(json);
       throw new Error(e);
     }
 
@@ -66,7 +73,7 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
       id: account.sub,
       name: account.name,
       email: account.email,
-      photoURL: account.profile_images.image32
+      photoURL: account.profile_images.image32,
     };
   }
 }

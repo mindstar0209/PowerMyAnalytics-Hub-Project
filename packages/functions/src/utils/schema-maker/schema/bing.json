@@ -239,11 +239,7 @@
   },
   {
     "name": "ImpressionSharePercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "ImpressionSharePercent",
     "column": "`ImpressionSharePercent`",
     "label": "Impression Share Percent",
@@ -258,11 +254,7 @@
   },
   {
     "name": "ClickSharePercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "ClickSharePercent",
     "column": "`ClickSharePercent`",
     "label": "Click Share Percent",
@@ -277,11 +269,7 @@
   },
   {
     "name": "ImpressionLostToBudgetPercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "ImpressionLostToBudgetPercent",
     "column": "`ImpressionLostToBudgetPercent`",
     "label": "Impression Lost To Budget Percent",
@@ -296,11 +284,7 @@
   },
   {
     "name": "ImpressionLostToRankAggPercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "ImpressionLostToRankAggPercent",
     "column": "`ImpressionLostToRankAggPercent`",
     "label": "Impression Lost To Rank Percent",
@@ -315,11 +299,7 @@
   },
   {
     "name": "ExactMatchImpressionSharePercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "ExactMatchImpressionSharePercent",
     "column": "`ExactMatchImpressionSharePercent`",
     "label": "Exact Match Impression Share Percent",
@@ -334,11 +314,7 @@
   },
   {
     "name": "AbsoluteTopImpressionSharePercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "AbsoluteTopImpressionSharePercent",
     "column": "`AbsoluteTopImpressionSharePercent`",
     "label": "Absolute Top Impression Share Percent",
@@ -353,11 +329,7 @@
   },
   {
     "name": "TopImpressionShareLostToRankPercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "TopImpressionShareLostToRankPercent",
     "column": "`TopImpressionShareLostToRankPercent`",
     "label": "Top Impression Share Lost To Rank Percent",
@@ -372,11 +344,7 @@
   },
   {
     "name": "TopImpressionShareLostToBudgetPercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "TopImpressionShareLostToBudgetPercent",
     "column": "`TopImpressionShareLostToBudgetPercent`",
     "label": "Top Impression Share Lost To Budget Percent",
@@ -391,11 +359,7 @@
   },
   {
     "name": "AbsoluteTopImpressionShareLostToRankPercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "AbsoluteTopImpressionShareLostToRankPercent",
     "column": "`AbsoluteTopImpressionShareLostToRankPercent`",
     "label": "Absolute Top Impression Share Lost To Rank Percent",
@@ -410,11 +374,7 @@
   },
   {
     "name": "AbsoluteTopImpressionShareLostToBudgetPercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "AbsoluteTopImpressionShareLostToBudgetPercent",
     "column": "`AbsoluteTopImpressionShareLostToBudgetPercent`",
     "label": "Absolute Top Impression Share Lost To Budget Percent",
@@ -429,11 +389,7 @@
   },
   {
     "name": "TopImpressionSharePercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "TopImpressionSharePercent",
     "column": "`TopImpressionSharePercent`",
     "label": "Top Impression Share Percent",
@@ -448,11 +404,7 @@
   },
   {
     "name": "AbsoluteTopImpressionRatePercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "AbsoluteTopImpressionRatePercent",
     "column": "`AbsoluteTopImpressionRatePercent`",
     "label": "Absolute Top Impression Rate Percent",
@@ -467,11 +419,7 @@
   },
   {
     "name": "TopImpressionRatePercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "TopImpressionRatePercent",
     "column": "`TopImpressionRatePercent`",
     "label": "Top Impression Rate Percent",
@@ -486,11 +434,7 @@
   },
   {
     "name": "AudienceImpressionSharePercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "AudienceImpressionSharePercent",
     "column": "`AudienceImpressionSharePercent`",
     "label": "Audience Impression Share Percent",
@@ -505,11 +449,7 @@
   },
   {
     "name": "AudienceImpressionLostToRankPercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "AudienceImpressionLostToRankPercent",
     "column": "`AudienceImpressionLostToRankPercent`",
     "label": "Audience Impression Lost To Rank Percent",
@@ -524,11 +464,7 @@
   },
   {
     "name": "AudienceImpressionLostToBudgetPercent",
-    "tables": [
-      "account",
-      "adgroups",
-      "campaigns"
-    ],
+    "tables": ["account", "adgroups", "campaigns"],
     "requestColumn": "AudienceImpressionLostToBudgetPercent",
     "column": "`AudienceImpressionLostToBudgetPercent`",
     "label": "Audience Impression Lost To Budget Percent",
@@ -543,13 +479,7 @@
   },
   {
     "name": "AveragePosition",
-    "tables": [
-      "adgroups",
-      "ads",
-      "dsa",
-      "keywords",
-      "search"
-    ],
+    "tables": ["adgroups", "ads", "dsa", "keywords", "search"],
     "label": "AveragePosition",
     "description": "The average position on the web page",
     "dataType": "NUMBER",

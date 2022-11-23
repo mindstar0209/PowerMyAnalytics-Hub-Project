@@ -23,21 +23,28 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
     sourceNames: ['FACEBOOK_ADS'],
     appsScriptId: '1r5ok5vl4ETNLgiUNycxwHQkCA9DiwtgxlgKv0i3NYd6ITdbyqFWIr7Rs',
     deploymentId: 'AKfycbzJaJmuL8bo6Zzzcd-dkejJbRE5Tfoz9bk7k4sYlz5ZIaQPeSaktSSn36fT4-io2oU',
-    templateId: '742e7a47-3914-45d5-953d-5004d397a3e0'
+    templateId: '742e7a47-3914-45d5-953d-5004d397a3e0',
   };
 
   googleAnalyticsConfig = undefined;
 
-
   getSingleTask(account: FacebookAccount, dateRange: DateRange<string>, subType: string, query: any): any {
-    throw new ServerError('Really shouldn\'t get here, instagram ads shouldn\'t have tasks');
+    throw new ServerError("Really shouldn't get here, instagram ads shouldn't have tasks");
   }
 
   queries(account: FacebookAccount): Dictionary<any[]> {
     return {};
   }
 
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(
+    timeOffset: number | null,
+    organizations: Set<string>,
+    days?: number,
+    from?: string,
+    subType?: string,
+    refId?: string,
+    isUsage?: boolean
+  ): Promise<InitialTask[]> {
     return [];
   }
 
@@ -58,7 +65,7 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
       config: this.redirectExpress('config'),
       schema: this.redirectExpress('schema'),
       report: this.redirectExpress('report'),
-      template: this.templateTester.exports(runTimeOpts)
+      template: this.templateTester.exports(runTimeOpts),
     };
   }
 }

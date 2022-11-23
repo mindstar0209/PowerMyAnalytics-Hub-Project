@@ -22,11 +22,7 @@ import {MatCardModule} from '@angular/material/card';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 
 @NgModule({
-  declarations: [
-    TemplatesComponent,
-    TemplateCardComponent,
-    TemplateDialogComponent
-  ],
+  declarations: [TemplatesComponent, TemplateCardComponent, TemplateDialogComponent],
   imports: [
     CommonModule,
     TemplatesRoutingModule,
@@ -44,9 +40,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
     MatDialogModule,
     MatMenuModule,
     MatCardModule,
-    MatProgressSpinnerModule
-  ]
+    MatProgressSpinnerModule,
+  ],
 })
-export class TemplatesModule {
-}
-
+export class TemplatesModule {}

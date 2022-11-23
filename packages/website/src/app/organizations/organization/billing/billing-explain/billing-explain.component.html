@@ -1,9 +1,7 @@
 <div class="container-vertical">
-
   <ng-container *transloco="let t; read: 'organizations.organization.billing.explain'">
     <ng-container *ngIf="organization$ | async as organization">
       <ng-container *ngIf="organization?.billing as billing">
-
         <!-- Usage breakdown -->
         <mat-card class="billing-card">
           <mat-card-content>
@@ -13,74 +11,92 @@
             </h2>
 
             <!-- Addons warning -->
-            <div *ngIf="hasAddons()" class="flex-row-start flex-row-align-center addons-message color-background-primary-light">
+            <div
+              *ngIf="hasAddons()"
+              class="flex-row-start flex-row-align-center addons-message color-background-primary-light">
               <span class="addons-message-margin"></span>
               <mat-icon fontSet="material-icons-outlined">info</mat-icon>
               <span class="text-secondary">{{ t('addonMessage') }}</span>
             </div>
 
             <!-- Users -->
-            <br/>
+            <br />
             <ng-container *ngIf="organization.usersData">
               <div class="flex-row-start flex-row-align-center">
                 <h3 id="users-title" class="text-secondary">{{ t('titleUsers') }}</h3>
                 <span *ngIf="planLimits.members === -1">
                   {{ t('amountOf', {num: organization.usersData.length, limit: t('unlimited')}) }}
                 </span>
-                <span *ngIf="planLimits.members > -1"
-                      [class.limit-exceeded]="organization.usersData.length > planLimits.members">
+                <span
+                  *ngIf="planLimits.members > -1"
+                  [class.limit-exceeded]="organization.usersData.length > planLimits.members">
                   {{ t('amountOf', {num: organization.usersData.length, limit: planLimits.members}) }}
                 </span>
-                <span *ngIf="planLimits.members > -1 && organization.usersData.length > planLimits.members && costBreakdownData && costBreakdownData.length > 0"
+                <span
+                  *ngIf="
+                    planLimits.members > -1 &&
+                    organization.usersData.length > planLimits.members &&
+                    costBreakdownData &&
+                    costBreakdownData.length > 0
+                  "
                   class="limit-exceeded-note">
-                  &nbsp;&nbsp;&nbsp;({{ t('costPerUser', {
-                  cost: costBreakdownData[1].users.toFixed(2),
-                  costTotal: costBreakdownData[3].users.toFixed(2)
-                }) }})
+                  &nbsp;&nbsp;&nbsp;({{
+                    t('costPerUser', {
+                      cost: costBreakdownData[1].users.toFixed(2),
+                      costTotal: costBreakdownData[3].users.toFixed(2)
+                    })
+                  }})
                 </span>
               </div>
-              <br/>
+              <br />
               <div class="logos-container">
-                <img *ngFor="let user of organization.usersData" class="auth-avatar user-logo"
-                     [src]="user.photoURL" [alt]="user.displayName"
-                     [matTooltip]="user.displayName"
-                     [matTooltipClass]="'explanation-tooltip'"/>
+                <img
+                  *ngFor="let user of organization.usersData"
+                  class="auth-avatar user-logo"
+                  [src]="user.photoURL"
+                  [alt]="user.displayName"
+                  [matTooltip]="user.displayName"
+                  [matTooltipClass]="'explanation-tooltip'" />
               </div>
             </ng-container>
 
             <!-- Data sources -->
-            <br/><br/>
+            <br /><br />
             <ng-container *ngIf="connectors$ | async as connectors">
               <div class="flex-row-start flex-row-align-center">
                 <h3 id="datasources-title" class="text-secondary">{{ t('titleDataSources') }}</h3>
                 <span *ngIf="planLimits.dataSources === -1">
                   {{ t('amountOf', {num: dataSources.length, limit: t('unlimited')}) }}
                 </span>
-                <span *ngIf="planLimits.dataSources > -1"
-                      [class.limit-exceeded]="dataSources.length > planLimits.dataSources">
+                <span
+                  *ngIf="planLimits.dataSources > -1"
+                  [class.limit-exceeded]="dataSources.length > planLimits.dataSources">
                   {{ t('amountOf', {num: dataSources.length, limit: planLimits.dataSources}) }}
                 </span>
               </div>
-              <br/>
+              <br />
               <div class="logos-container">
-                <app-picture *ngFor="let connector of dataSources" class="connector-logo"
-                             [alt]="connectors.entities[connector]?.title"
-                             [formats]="['svg', 'png']"
-                             [matTooltip]="connectors.entities[connector]?.title"
-                             [matTooltipClass]="'explanation-tooltip'"
-                             [srcset]="connectors.entities[connector]?.logoPath"
-                             [encapsulate]="'height'"></app-picture>
+                <app-picture
+                  *ngFor="let connector of dataSources"
+                  class="connector-logo"
+                  [alt]="connectors.entities[connector]?.title"
+                  [formats]="['svg', 'png']"
+                  [matTooltip]="connectors.entities[connector]?.title"
+                  [matTooltipClass]="'explanation-tooltip'"
+                  [srcset]="connectors.entities[connector]?.logoPath"
+                  [encapsulate]="'height'"></app-picture>
               </div>
             </ng-container>
 
             <!-- Data source breakdown (when there are some datasources) -->
-            <br/><br/>
+            <br /><br />
             <div *ngIf="dataSourceBreadkdownData.length > 0">
               <h3 class="text-secondary">{{ t('titleDataSourcesBreakdown') }}</h3>
             </div>
-            <table *ngIf="dataSourceBreadkdownData.length > 0 && connectors$ | async as connectors"
-                   [dataSource]="dataSourceBreakdown"
-                   mat-table>
+            <table
+              *ngIf="dataSourceBreadkdownData.length > 0 && connectors$ | async as connectors"
+              [dataSource]="dataSourceBreakdown"
+              mat-table>
               <ng-container matColumnDef="connector">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnDatasource') }}</th>
                 <td *matFooterCellDef class="td-totals" mat-footer-cell>
@@ -97,7 +113,7 @@
                         [srcset]="connectors.entities[data.connector]?.logoPath"
                         [encapsulate]="'height'"></app-picture>
                     </div>
-                    <span class="text-secondaryy">{{connectors.entities[data.connector]?.title}}</span>
+                    <span class="text-secondaryy">{{ connectors.entities[data.connector]?.title }}</span>
                   </div>
                 </td>
               </ng-container>
@@ -105,20 +121,23 @@
               <ng-container matColumnDef="accounts">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnAccounts') }}</th>
                 <td *matFooterCellDef class="td-totals" mat-footer-cell>
-                  <span class="limit-exceeded">{{planAddons.accounts}}</span>
-                  <span
-                    class="limit-exceeded-note">&nbsp;&nbsp;&nbsp;({{ t('addonCost', {cost: costBreakdownData[3].accounts.toFixed(2)}) }})</span>
+                  <span class="limit-exceeded">{{ planAddons.accounts }}</span>
+                  <span class="limit-exceeded-note"
+                    >&nbsp;&nbsp;&nbsp;({{ t('addonCost', {cost: costBreakdownData[3].accounts.toFixed(2)}) }})</span
+                  >
                 </td>
                 <td *matCellDef="let data" class="th-left" mat-cell>
                   <span *ngIf="data.accountsAllowed === -1">
                     {{ t('amountOf', {num: data.accounts, limit: t('unlimited')}) }}
                   </span>
-                  <span *ngIf="data.accountsAllowed !== -1"
-                        [class.limit-exceeded]="data.accounts > data.accountsAllowed">
+                  <span
+                    *ngIf="data.accountsAllowed !== -1"
+                    [class.limit-exceeded]="data.accounts > data.accountsAllowed">
                     {{ t('amountOf', {num: data.accounts, limit: data.accountsAllowed}) }}
                   </span>
-                  <span *ngIf="data.accountsAllowed !== -1 && data.accounts > data.accountsAllowed"
-                        class="limit-exceeded-note">
+                  <span
+                    *ngIf="data.accountsAllowed !== -1 && data.accounts > data.accountsAllowed"
+                    class="limit-exceeded-note">
                     &nbsp;&nbsp;&nbsp;({{ t('costPerAccount', {cost: data.accountsCost.toFixed(2)}) }})
                   </span>
                 </td>
@@ -127,16 +146,18 @@
               <ng-container matColumnDef="businessLocations">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnLocations') }}</th>
                 <td *matFooterCellDef class="td-totals" mat-footer-cell>
-                  <span class="limit-exceeded">{{planAddons.businessLocations}}</span>
-                  <span *ngIf="planAddons.businessLocations > 0"
-                        class="limit-exceeded-note">&nbsp;&nbsp;&nbsp;({{ t('addonCost', {cost: costBreakdownData[3].locations.toFixed(2)}) }})</span>
+                  <span class="limit-exceeded">{{ planAddons.businessLocations }}</span>
+                  <span *ngIf="planAddons.businessLocations > 0" class="limit-exceeded-note"
+                    >&nbsp;&nbsp;&nbsp;({{ t('addonCost', {cost: costBreakdownData[3].locations.toFixed(2)}) }})</span
+                  >
                 </td>
                 <td *matCellDef="let data" class="th-left" mat-cell>
                   <span [class.limit-exceeded]="data.businessLocations > planLimits.businessLocations">
                     {{ t('amountOf', {num: data.businessLocations, limit: planLimits.businessLocations}) }}
                   </span>
-                  <span *ngIf="data.businessLocations !== -1 && data.businessLocations > planLimits.businessLocations"
-                        class="limit-exceeded-note">
+                  <span
+                    *ngIf="data.businessLocations !== -1 && data.businessLocations > planLimits.businessLocations"
+                    class="limit-exceeded-note">
                     &nbsp;&nbsp;&nbsp;({{ t('costPerLocation', {cost: data.businessLocationsCost.toFixed(2)}) }})
                   </span>
                 </td>
@@ -146,14 +167,13 @@
               <ng-container *ngIf="planAddons.accounts > 0 || planAddons.businessLocations > 0">
                 <tr *matFooterRowDef="dataSourceBreakdownColumns" mat-footer-row></tr>
               </ng-container>
-              <tr *matRowDef="let datum; columns: dataSourceBreakdownColumns;" mat-row></tr>
+              <tr *matRowDef="let datum; columns: dataSourceBreakdownColumns" mat-row></tr>
             </table>
-
           </mat-card-content>
         </mat-card>
 
         <!-- Cost breakdown -->
-        <br/>
+        <br />
         <mat-card class="billing-card">
           <mat-card-content>
             <h2 class="font-primary">{{ t('titleCostBreakdown') }}</h2>
@@ -161,89 +181,100 @@
             <p id="plan-name">
               <span class="font-primary">{{ t('titlePlanName') }}:</span>
               <span class="plan-title">&nbsp;&nbsp;{{ planInfo.title }}</span>
-              <span *ngIf="planInfo.isYearly" class="plan-title">&nbsp;&nbsp;({{t('yearly')}})</span>
-              <span *ngIf="!planInfo.isYearly" class="plan-title">&nbsp;&nbsp;({{t('monthly')}})</span>
+              <span *ngIf="planInfo.isYearly" class="plan-title">&nbsp;&nbsp;({{ t('yearly') }})</span>
+              <span *ngIf="!planInfo.isYearly" class="plan-title">&nbsp;&nbsp;({{ t('monthly') }})</span>
             </p>
 
-            <table *ngIf="costBreakdownData.length > 0" [dataSource]="costBreakdown" id="table-cost-breakdown" mat-table>
+            <table
+              *ngIf="costBreakdownData.length > 0"
+              [dataSource]="costBreakdown"
+              id="table-cost-breakdown"
+              mat-table>
               <ng-container matColumnDef="rowLabel">
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" mat-cell>
-                  <strong>{{data.rowLabel}}</strong>
+                  <strong>{{ data.rowLabel }}</strong>
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="plan">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnCostPlan') }}</th>
                 <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" mat-cell>
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'"
+                    >{{ 'currency.USD' | transloco }}{{ data.plan.toFixed(2) }}</span
+                  >
                   <span
-                    *ngIf="data.rowType == 'price' || data.rowType == 'total'">{{ 'currency.USD' | transloco}}{{data.plan.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'"
-                        [class.plan-title]="data.rowType == 'header'">{{data.plan}}</span>
+                    *ngIf="data.rowType == 'header' || data.rowType == 'quantity'"
+                    [class.plan-title]="data.rowType == 'header'"
+                    >{{ data.plan }}</span
+                  >
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="accounts">
                 <th *matHeaderCellDef class="td-padding-left" mat-header-cell>{{ t('columnCostAddons') }}</th>
                 <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" class="td-border-left" mat-cell>
-                  <span
-                    *ngIf="data.rowType == 'price' || data.rowType == 'total'">{{ 'currency.USD' | transloco}}{{data.accounts.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.accounts}}</span>
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'"
+                    >{{ 'currency.USD' | transloco }}{{ data.accounts.toFixed(2) }}</span
+                  >
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{ data.accounts }}</span>
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="locations">
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" mat-cell>
-                  <span
-                    *ngIf="data.rowType == 'price' || data.rowType == 'total'">{{ 'currency.USD' | transloco}}{{data.locations.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.locations}}</span>
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'"
+                    >{{ 'currency.USD' | transloco }}{{ data.locations.toFixed(2) }}</span
+                  >
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{ data.locations }}</span>
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="users">
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" mat-cell>
-                  <span
-                    *ngIf="data.rowType == 'price' || data.rowType == 'total'">{{ 'currency.USD' | transloco}}{{data.users.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.users}}</span>
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'"
+                    >{{ 'currency.USD' | transloco }}{{ data.users.toFixed(2) }}</span
+                  >
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{ data.users }}</span>
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="spreadsheets">
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" mat-cell>
-                  <span
-                    *ngIf="data.rowType == 'price' || data.rowType == 'total'">{{ 'currency.USD' | transloco}}{{data.spreadsheets.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.spreadsheets}}</span>
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'"
+                    >{{ 'currency.USD' | transloco }}{{ data.spreadsheets.toFixed(2) }}</span
+                  >
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{ data.spreadsheets }}</span>
                 </td>
               </ng-container>
 
               <tr *matHeaderRowDef="costBreakdownColumns" id="table-columns" mat-header-row></tr>
-              <tr *matRowDef="let datum; columns: costBreakdownColumns;" mat-row></tr>
+              <tr *matRowDef="let datum; columns: costBreakdownColumns" mat-row></tr>
             </table>
 
             <!-- Totals -->
-            <br/><br/>
+            <br /><br />
             <div class="flex-row-end">
               <div id="totals-section">
                 <div class="flex-row-between total-line-item">
                   <div>{{ t('columnCostPlan') }}:</div>
-                  <div>{{ 'currency.USD' | transloco}}{{totalPlan.toFixed(2)}}</div>
+                  <div>{{ 'currency.USD' | transloco }}{{ totalPlan.toFixed(2) }}</div>
                 </div>
                 <div class="flex-row-between total-line-item">
                   <div>{{ t('columnCostAddons') }}:</div>
-                  <div>{{ 'currency.USD' | transloco}}{{totalAddons.toFixed(2)}}</div>
+                  <div>{{ 'currency.USD' | transloco }}{{ totalAddons.toFixed(2) }}</div>
                 </div>
                 <div class="flex-row-between-nowrap total-line-item" id="totals-grand">
                   <strong>{{ t('titleGrandTotal') }}:</strong>
-                  <strong>{{ 'currency.USD' | transloco}}{{totalGrand.toFixed(2)}}</strong>
+                  <strong>{{ 'currency.USD' | transloco }}{{ totalGrand.toFixed(2) }}</strong>
                 </div>
               </div>
             </div>
           </mat-card-content>
         </mat-card>
-
       </ng-container>
     </ng-container>
   </ng-container>

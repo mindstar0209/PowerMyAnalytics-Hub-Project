@@ -6,10 +6,9 @@ import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EmailsAdminService extends BaseService {
-
   readonly endpoint = environment.apiEndpoint + '/http-emails';
   dbPath = 'emails';
 
@@ -39,9 +38,12 @@ export class EmailsAdminService extends BaseService {
       templateName: name,
       language: lang,
       email,
-      isEndToEnd: isEndToEnd ? 'true' : 'false'
+      isEndToEnd: isEndToEnd ? 'true' : 'false',
     };
 
-    return this.http.post(this.endpoint + '/test', body).pipe(first()).toPromise() as Promise<unknown>;
+    return this.http
+      .post(this.endpoint + '/test', body)
+      .pipe(first())
+      .toPromise() as Promise<unknown>;
   }
 }

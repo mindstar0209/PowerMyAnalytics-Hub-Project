@@ -3,39 +3,57 @@
 <div *ngIf="connectors$ | async" id="connectors">
   <!-- With a multi-connector template, multiple connectors can be selected -->
   <div *ngIf="isMultiConnector()" class="expansion-panel-margin">
-    <br/>
+    <br />
     <span class="font-16 font-bold margin-choose">Choose the connectors:</span>
-    <br/><br/>
+    <br /><br />
     <div class="connector-multiselect">
       <mat-selection-list [(ngModel)]="templateConnectorsSelected" (ngModelChange)="onNgModelChange($event)">
-        <mat-list-option *ngFor="let connector of connectorsTemplate" [value]="connector.type" [disabled]="template.isCompletedConnectors">
-
+        <mat-list-option
+          *ngFor="let connector of connectorsTemplate"
+          [value]="connector.type"
+          [disabled]="template.isCompletedConnectors">
           <div class="layout_flex_row_start layout_flex_align_items_center">
-            <img [src]="connectorImage(connector.logoName)" [alt]="connector.title" width="30"/>
+            <img [src]="connectorImage(connector.logoName)" [alt]="connector.title" width="30" />
             <div class="layout_spacer"></div>
-            {{connector.title}}
+            {{ connector.title }}
           </div>
         </mat-list-option>
       </mat-selection-list>
     </div>
 
-    <br/>
-    <button mat-raised-button (click)="setConnectors()" [disabled]="!isValidConnectorSelection() || template.isCompletedConnectors" class="width-120">
+    <br />
+    <button
+      mat-raised-button
+      (click)="setConnectors()"
+      [disabled]="!isValidConnectorSelection() || template.isCompletedConnectors"
+      class="width-120">
       Set Connectors
     </button>
-    <br/><br/>
+    <br /><br />
   </div>
 
   <!-- With a single-connector template or without a template, a single connector can be selected -->
   <ng-container *ngIf="isSingleConnector()">
     <!-- Connector search -->
     <mat-form-field class="connector-search">
-      <input #search autocomplete="off" placeholder="Search" aria-label="Search" matInput [formControl]="connectorsSearch">
+      <input
+        #search
+        autocomplete="off"
+        placeholder="Search"
+        aria-label="Search"
+        matInput
+        [formControl]="connectorsSearch" />
 
       <button *ngIf="!search.value" matSuffix mat-icon-button aria-label="Search" [disableRipple]="true">
         <mat-icon>search</mat-icon>
       </button>
-      <button *ngIf="search.value" matSuffix mat-icon-button aria-label="Clear" [disableRipple]="true" (click)="clearSearch($event)">
+      <button
+        *ngIf="search.value"
+        matSuffix
+        mat-icon-button
+        aria-label="Clear"
+        [disableRipple]="true"
+        (click)="clearSearch($event)">
         <mat-icon>close</mat-icon>
       </button>
     </mat-form-field>
@@ -43,13 +61,14 @@
 
     <!-- Connector list -->
     <mat-action-list>
-      <button mat-list-item *ngFor="let connector of connectorsFiltered | async"
-              (click)="selectConnector(connector)"
-              [disabled]="template && template.isSingleConnector"
-              [style.borderColor]="connector.color.base">
-
-        <img [src]="connectorImage(connector.logoName)" [alt]="connector.title"/>
-        {{connector.title}}
+      <button
+        mat-list-item
+        *ngFor="let connector of connectorsFiltered | async"
+        (click)="selectConnector(connector)"
+        [disabled]="template && template.isSingleConnector"
+        [style.borderColor]="connector.color.base">
+        <img [src]="connectorImage(connector.logoName)" [alt]="connector.title" />
+        {{ connector.title }}
       </button>
     </mat-action-list>
   </ng-container>

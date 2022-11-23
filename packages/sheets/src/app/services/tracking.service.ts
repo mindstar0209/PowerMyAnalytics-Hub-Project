@@ -4,13 +4,12 @@ import {environment} from '../../environments/environment';
 declare var dataLayer;
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TrackingService {
   trackers: any = null;
 
-  constructor() {
-  }
+  constructor() {}
 
   setTrackers(organizationId: string, tracking: any) {
     // Push trackers into GA dataLayer one time for the organization
@@ -20,8 +19,8 @@ export class TrackingService {
       hub_subscription_id: tracking.subscriptionId,
       hub_trackers: {
         latestClientId: tracking.latestClientId,
-        initialClientId: tracking.initialClientId
-      }
+        initialClientId: tracking.initialClientId,
+      },
     };
   }
 
@@ -43,12 +42,12 @@ export class TrackingService {
         dataLayer.push({
           ...this.trackers,
           event: eventGa,
-          provider_type: connector
+          provider_type: connector,
         });
       } else {
         dataLayer.push({
           event: eventGa,
-          provider_type: connector
+          provider_type: connector,
         });
       }
     }

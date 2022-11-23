@@ -23,7 +23,7 @@ interface BackfillJobGroup extends BackfillJobItem {
 @Component({
   selector: 'app-usage-history-table',
   templateUrl: './usage-history-table.component.html',
-  styleUrls: ['./usage-history-table.component.scss']
+  styleUrls: ['./usage-history-table.component.scss'],
 })
 export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['date', 'start', 'end', 'finishDate', 'status', 'progress'];
@@ -48,26 +48,34 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
     const now = new Date();
     this.dataGroupedByDate = [];
     Object.entries(groupByDate).forEach(([date, jobs]: [string, BackfillJobItem[]]) => {
-      const jobsFinished = jobs.filter(j =>
-        j.finishDate !== null ||
-        (j.finishDate == null && (now.getTime() - new Date(date).getTime()) > dayTime));
+      const jobsFinished = jobs.filter(
+        j => j.finishDate !== null || (j.finishDate == null && now.getTime() - new Date(date).getTime() > dayTime)
+      );
 
-      const jobsFinishedWithError = jobs.filter(j =>
-        (j.finishDate !== null && j.status === 'failed') ||
-        (j.finishDate == null && (now.getTime() - new Date(date).getTime()) > dayTime));
+      const jobsFinishedWithError = jobs.filter(
+        j =>
+          (j.finishDate !== null && j.status === 'failed') ||
+          (j.finishDate == null && now.getTime() - new Date(date).getTime() > dayTime)
+      );
 
-      const jobsNotFinished = jobs.filter(j =>
-        j.finishDate === null && (now.getTime() - new Date(date).getTime()) <= dayTime);
+      const jobsNotFinished = jobs.filter(
+        j => j.finishDate === null && now.getTime() - new Date(date).getTime() <= dayTime
+      );
 
       const jobLastFinished = jobs.find(j => j.finishDate !== null);
 
       // Set earliest start-date and latest end-date of jobs in the group
       // For the end date of the group exclude jobs for date-invariant tables.  Jobs for date-invariant tables will have start === end && start-day === job-create-day
-      const startMin = jobs.reduce((min, j) => j.start < min ? j.start : min, jobs[0].start);
+      const startMin = jobs.reduce((min, j) => (j.start < min ? j.start : min), jobs[0].start);
       let endMax = jobs[0].end;
-      const jobsExcludingDateInvariant = jobs.filter(j => j.start !== j.end || j.end.substr(0, 10) !== j.date.substr(0, 10));
+      const jobsExcludingDateInvariant = jobs.filter(
+        j => j.start !== j.end || j.end.substr(0, 10) !== j.date.substr(0, 10)
+      );
       if (jobsExcludingDateInvariant.length > 0) {
-        endMax = jobsExcludingDateInvariant.reduce((max, j) => j.end > max ? j.end : max, jobsExcludingDateInvariant[0].end);
+        endMax = jobsExcludingDateInvariant.reduce(
+          (max, j) => (j.end > max ? j.end : max),
+          jobsExcludingDateInvariant[0].end
+        );
       }
 
       let status = 'notFinished';
@@ -92,8 +100,15 @@ export class UsageHistoryTableComponent implements OnInit, AfterViewInit {
         jobsCountFinished: jobsFinished.length,
         jobsCountFinishedWithError: jobsFinishedWithError.length,
         jobTypesFinished: 'Finished: ' + jobsFinished.map(j => readableName(j.subType)).join(', '),
-        jobTypesNotFinished: jobsNotFinished.length === 0 ? '' : 'Not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', '),
-        jobTypesFailed: 'Failed (' + jobsFinishedWithError.length.toString() + '): ' + jobsFinishedWithError.map(j => readableName(j.subType)).join(', '),
+        jobTypesNotFinished:
+          jobsNotFinished.length === 0
+            ? ''
+            : 'Not finished: ' + jobsNotFinished.map(j => readableName(j.subType)).join(', '),
+        jobTypesFailed:
+          'Failed (' +
+          jobsFinishedWithError.length.toString() +
+          '): ' +
+          jobsFinishedWithError.map(j => readableName(j.subType)).join(', '),
       } as BackfillJobGroup);
 
       this.dataSource = new MatTableDataSource(this.dataGroupedByDate);

@@ -4,7 +4,7 @@ import {calcFormula, sumObjects, sumObjectsMetrics} from './sum-objects';
 describe('Sum objects', () => {
   it(`Sum object with empty first object`, () => {
     const firstObject = {};
-    const secondObject = {'a': 5, 'b': 0};
+    const secondObject = {a: 5, b: 0};
 
     const sum = sumObjects([firstObject, secondObject]);
 
@@ -13,7 +13,7 @@ describe('Sum objects', () => {
   });
 
   it(`Sum object with empty second object`, () => {
-    const firstObject = {'a': 5, 'b': 0};
+    const firstObject = {a: 5, b: 0};
     const secondObject = {};
 
     const sum = sumObjects([firstObject, secondObject]);
@@ -23,8 +23,8 @@ describe('Sum objects', () => {
   });
 
   it(`Sum two objects`, () => {
-    const firstObject = {'a': 5, 'b': 0};
-    const secondObject = {'a': 1, 'b': 3};
+    const firstObject = {a: 5, b: 0};
+    const secondObject = {a: 1, b: 3};
 
     const sum = sumObjects([firstObject, secondObject]);
 
@@ -55,10 +55,10 @@ describe('Sum objects by Metrics', () => {
   it(`Sum object by metrics, ignoring aux should equal sum`, () => {
     const objs = [
       {date: '2020-11-13T00:38:32.000Z', m1: 1},
-      {date: '2020-11-13T14:52:55.000Z', m1: 2}
+      {date: '2020-11-13T14:52:55.000Z', m1: 2},
     ];
 
-    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d\')'};
+    const formulas = {date_actual: "TODATE(date, '%Y%m%d')"};
     const sums = sumObjectsMetrics(objs, ['m1'], new Set(['date']), formulas);
     expect(sums.length).toBe(1);
 
@@ -67,20 +67,19 @@ describe('Sum objects by Metrics', () => {
   });
 });
 
-
 describe('Calculated Formulas', () => {
   const dimensions = {
     date: '2020040113',
     age_gender: 'age.gender',
     fName: 'A',
     lName: 'B',
-    nully: null
+    nully: null,
   };
 
   const data = [
     {cost: 1, clicks: 1, costLong: 2, a: null},
     {cost: 0, clicks: 2, costLong: 1, a: null},
-    {cost: 2, clicks: 1, costLong: 3, a: null}
+    {cost: 2, clicks: 1, costLong: 3, a: null},
   ];
   const sums = {cost: 3, clicks: 4, costLong: 6};
 
@@ -122,19 +121,19 @@ describe('Calculated Formulas', () => {
   it('Should change date format', () => {
     let date = calcFormula(dimensions, data, sums, 'TODATE(date, "%Y%m%d")');
     expect(date).toEqual('20200401');
-    date = calcFormula(dimensions, data, sums, 'TODATE(date, \'%Y%m%d\')');
+    date = calcFormula(dimensions, data, sums, "TODATE(date, '%Y%m%d')");
     expect(date).toEqual('20200401');
   });
 
   it('Should get regex value', () => {
-    const max = calcFormula(dimensions, data, sums, 'REGEXP_EXTRACT(age_gender, \'\\\\.(.*)\')');
+    const max = calcFormula(dimensions, data, sums, "REGEXP_EXTRACT(age_gender, '\\\\.(.*)')");
     expect(max).toEqual('gender');
   });
 
   it('Should concatenate dimensions', () => {
-    const name1 = calcFormula(dimensions, data, sums, 'CONCAT(fName, CONCAT(\' \', lName))');
+    const name1 = calcFormula(dimensions, data, sums, "CONCAT(fName, CONCAT(' ', lName))");
     expect(name1).toEqual('A B');
-    const name2 = calcFormula(dimensions, data, sums, 'CONCAT(CONCAT(fName, \' \'), lName)');
+    const name2 = calcFormula(dimensions, data, sums, "CONCAT(CONCAT(fName, ' '), lName)");
     expect(name2).toEqual('A B');
   });
 
@@ -205,7 +204,10 @@ describe('Calculated Formulas', () => {
   it('Should calculate case formula - regression 1374', () => {
     const formula = 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END';
     const dimensions = {category: 'ItemFees'};
-    const data = [{fees: 0, amount: 2.21}, {fees: 0, amount: 4.58}];
+    const data = [
+      {fees: 0, amount: 2.21},
+      {fees: 0, amount: 4.58},
+    ];
     const sums = {fees: 0, amount: 6.79};
 
     const calc = calcFormula(dimensions, data, sums, formula);
@@ -233,7 +235,8 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate case formula with "and" operator', () => {
-    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const formula =
+      'CASE WHEN profileType = "seller" AND campaignType = "sp" THEN attributedSales7d ELSE attributedSales14d END';
     const dimensions: any = {profileType: 'seller', campaignType: 'sp', attributedSales7d: 5, attributedSales14d: 10};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -241,7 +244,8 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate case formula with falsy "and" operator - first condition falsy', () => {
-    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const formula =
+      'CASE WHEN profileType = "seller" AND campaignType = "sp" THEN attributedSales7d ELSE attributedSales14d END';
     const dimensions: any = {profileType: 'vendor', campaignType: 'sp', attributedSales7d: 5, attributedSales14d: 10};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -249,7 +253,8 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate case formula with falsy "and" operator - second condition falsy', () => {
-    const formula = 'CASE WHEN profileType = \"seller\" AND campaignType = \"sp\" THEN attributedSales7d ELSE attributedSales14d END';
+    const formula =
+      'CASE WHEN profileType = "seller" AND campaignType = "sp" THEN attributedSales7d ELSE attributedSales14d END';
     const dimensions: any = {profileType: 'seller', campaignType: 'sd', attributedSales7d: 5, attributedSales14d: 10};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -257,13 +262,12 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should calculate case formula with "AND" that is not an AND operator', () => {
-    const formula = 'CASE WHEN objective = \"BRAND_AWARENESS\" THEN impressions ELSE 0 END';
+    const formula = 'CASE WHEN objective = "BRAND_AWARENESS" THEN impressions ELSE 0 END';
     const dimensions: any = {objective: 'BRAND_AWARENESS', impressions: 5};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual('5');
   });
-
 
   it('Should calculate aggregated sum formula - regression 1493', () => {
     const formulas = {cpc: 'SUM(cost)/SUM(clicks)'};
@@ -294,8 +298,8 @@ describe('Calculated Formulas', () => {
 
   it('Should handle count distinct of dimensions - regression 1791, 1847', () => {
     const formulas = {
-      date_actual: 'TODATE(date, \'%Y%m%d\')',
-      num_of_orders: 'COUNT_DISTINCT(order_id)'
+      date_actual: "TODATE(date, '%Y%m%d')",
+      num_of_orders: 'COUNT_DISTINCT(order_id)',
     };
     const data = [
       {date: '2021-01-01 09:31:25', order_id: 3077, amount: 54.52},
@@ -317,7 +321,7 @@ describe('Calculated Formulas', () => {
     const data = [
       {a: '1', e: 1},
       {a: '1', e: 2},
-      {a: '1', e: 3}
+      {a: '1', e: 3},
     ];
 
     const aggregated = sumObjectsMetrics(data, ['b', 'c', 'd', 'e'], new Set(), formulas);
@@ -329,7 +333,7 @@ describe('Calculated Formulas', () => {
   it('Should calculate dependent formulas in order - regression 1847', () => {
     const formulas = {
       a: 'b + c',
-      b: 'd + e'
+      b: 'd + e',
     };
     const data = [{c: 1, d: 2, e: 3}];
 
@@ -343,7 +347,7 @@ describe('Calculated Formulas', () => {
 
     const dimensions: any = {
       custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}',
-      actions_1354407858241955: 0
+      actions_1354407858241955: 0,
     };
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -355,7 +359,7 @@ describe('Calculated Formulas', () => {
 
     const dimensions: any = {
       custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}',
-      actions_1382695908729493: 0
+      actions_1382695908729493: 0,
     };
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -376,7 +380,10 @@ describe('Calculated Formulas', () => {
   it('Should calculate full facebook custom field - regression 1815', () => {
     const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(custom, 'action_values_offsite_conversion.custom.1821559674522891":"(.*?)"') AS NUMBER), 0)`;
 
-    const dimensions: any = {custom: '{"actions_offsite_conversion.custom.196031668414462":"12","actions_offsite_conversion.custom.358777394687170":"21","actions_offsite_conversion.custom.359382631462871":"6","actions_offsite_conversion.custom.741835756175673":"6"}'};
+    const dimensions: any = {
+      custom:
+        '{"actions_offsite_conversion.custom.196031668414462":"12","actions_offsite_conversion.custom.358777394687170":"21","actions_offsite_conversion.custom.359382631462871":"6","actions_offsite_conversion.custom.741835756175673":"6"}',
+    };
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual(0);
@@ -387,7 +394,7 @@ describe('Calculated Formulas', () => {
     const dimensions: any = {
       action_values_raw: '{"onsite_conversion.lead":{"1d_click":"1","7d_click":"2","1d_view":"3","7d_view":"4"}}',
       click_attribution: 1,
-      view_attribution: 7
+      view_attribution: 7,
     };
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -399,7 +406,7 @@ describe('Calculated Formulas', () => {
     const dimensions: any = {
       action_values_raw: '{"onsite_conversion.lead":{"1d_click":"1","7d_click":"2","1d_view":"3","7d_view":"4"}}',
       click_attribution: 1,
-      view_attribution: 7
+      view_attribution: 7,
     };
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
@@ -481,7 +488,8 @@ describe('Calculated Formulas', () => {
   it('Should calculate date types from a date - regression 1818', () => {
     const formulas = {
       year: 'TODATE(date, "%Y")',
-      year_week: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+      year_week:
+        'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
       week: 'WEEK(date)',
     };
     const data = [

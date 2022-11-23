@@ -1,5 +1,8 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.google-data-studio'">
-  <app-page-title [title]="t('title')" [info]="t('description')" [iconImage]="'google-data-studio.png'"></app-page-title>
+  <app-page-title
+    [title]="t('title')"
+    [info]="t('description')"
+    [iconImage]="'google-data-studio.png'"></app-page-title>
   <app-page-header [page]="'reportsDataStudio'"></app-page-header>
 
   <div class="container-vertical">
@@ -11,17 +14,26 @@
         </div>
         <div class="flex-row-start flex-row-align-center filter-input-font">
           <!-- Filter on organization connections -->
-          <mat-checkbox labelPosition="after" class="filter-checkbox"
-                        [(ngModel)]="filterForConnections" 
-                        (change)="filterConnectors()">{{ t('onlyOrganizationConnections') }}</mat-checkbox>
+          <mat-checkbox
+            labelPosition="after"
+            class="filter-checkbox"
+            [(ngModel)]="filterForConnections"
+            (change)="filterConnectors()"
+            >{{ t('onlyOrganizationConnections') }}</mat-checkbox
+          >
 
           <!-- Filter on search string -->
           <mat-form-field appearance="outline" class="filter-input">
             <mat-label>{{ t('filterSearch') }}</mat-label>
-            <input [(ngModel)]="filterSearch" matInput (keyup)="filterConnectors()"/>
+            <input [(ngModel)]="filterSearch" matInput (keyup)="filterConnectors()" />
 
-            <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
-                    (click)="filterSearch = ''; filterConnectors()">
+            <button
+              mat-button
+              *ngIf="filterSearch"
+              matSuffix
+              mat-icon-button
+              aria-label="Clear"
+              (click)="filterSearch = ''; filterConnectors()">
               <mat-icon fontSet="material-icons-outlined">close</mat-icon>
             </button>
             <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -45,4 +57,3 @@
     </div>
   </div>
 </ng-container>
-

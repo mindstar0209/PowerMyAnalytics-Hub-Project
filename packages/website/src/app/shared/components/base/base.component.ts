@@ -3,12 +3,8 @@ import {Subject} from 'rxjs';
 
 @Component({
   selector: 'app-base',
-  template: `
-    <p>
-      base works!
-    </p>
-  `,
-  styles: []
+  template: ` <p>base works!</p> `,
+  styles: [],
 })
 export class BaseComponent implements OnDestroy {
   ngUnsubscribe: Subject<void> = new Subject<void>();

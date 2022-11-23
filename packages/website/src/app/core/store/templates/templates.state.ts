@@ -20,12 +20,10 @@ const initialState: TemplatesStateModel = {
 @Injectable()
 @State<TemplatesStateModel>({
   name: 'templates',
-  defaults: initialState
+  defaults: initialState,
 })
 export class TemplatesState {
-
-  constructor(private service: TemplatesService, private httpErrorsService: HttpErrorsService) {
-  }
+  constructor(private service: TemplatesService, private httpErrorsService: HttpErrorsService) {}
 
   ngxsOnInit({dispatch}: StateContext<TemplatesStateModel>): void {
     dispatch(StreamTemplates);
@@ -37,7 +35,7 @@ export class TemplatesState {
       tap((templates: TemplateModel[]) => {
         patchState({
           isInitialized: true,
-          templates
+          templates,
         });
       }),
       catchError(e => dispatch(new DisplayError(e)))

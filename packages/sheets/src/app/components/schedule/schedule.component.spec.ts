@@ -8,9 +8,8 @@ describe('ScheduleComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ScheduleComponent]
-    })
-      .compileComponents();
+      declarations: [ScheduleComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -23,4 +22,3 @@ describe('ScheduleComponent', () => {
     expect(component).toBeTruthy();
   });
 });
-

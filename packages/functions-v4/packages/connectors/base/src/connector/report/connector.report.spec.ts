@@ -32,16 +32,16 @@ describe('Connector Report', () => {
 
       const config = new MockConnectorReport().datesConfig();
       expect(config).toEqual({
-        'type': 'SELECT_SINGLE',
-        'displayName': 'Test Date',
-        'helpText': 'What date to go by when reporting Test',
-        'integrations': {'ga': false,},
-        'name': 'date_test',
-        'options': [
-          {'label': 'a', 'value': '',},
-          {'label': 'b', 'value': 'b',},
+        type: 'SELECT_SINGLE',
+        displayName: 'Test Date',
+        helpText: 'What date to go by when reporting Test',
+        integrations: {ga: false},
+        name: 'date_test',
+        options: [
+          {label: 'a', value: ''},
+          {label: 'b', value: 'b'},
         ],
-        'parameterControl': {'allowOverride': true},
+        parameterControl: {allowOverride: true},
       });
     });
   });
@@ -72,5 +72,3 @@ describe('Connector Report', () => {
     });
   });
 });
-
-

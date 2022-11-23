@@ -19,34 +19,32 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
       type: 'INFO_LIST',
       name: 'ftpInstructions',
       displayName: 'Connect your FTP Server',
-      options: [
-        {label: 'PMA interacts with your FTP Server from the IP: 35.188.118.242', value: ''}
-      ]
+      options: [{label: 'PMA interacts with your FTP Server from the IP: 35.188.118.242', value: ''}],
     },
     {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Server Name',
-      helpText: 'Name Your Server'
+      helpText: 'Name Your Server',
     },
     {
       type: 'TEXTINPUT',
       name: 'host',
       displayName: 'Host',
-      helpText: 'IP address or URL'
+      helpText: 'IP address or URL',
     },
     {
       type: 'TEXTINPUT',
       name: 'user',
       displayName: 'Username',
-      helpText: 'Your FTP Login username'
+      helpText: 'Your FTP Login username',
     },
     {
       type: 'TEXTINPUT',
       name: 'password',
       displayName: 'Password',
-      helpText: 'Your FTP Login password'
-    }
+      helpText: 'Your FTP Login password',
+    },
   ]);
 
   constructor() {
@@ -69,7 +67,7 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
       password: decrypt(token.password),
 
       secure: true,
-      secureOptions: {rejectUnauthorized: false}
+      secureOptions: {rejectUnauthorized: false},
     });
 
     return client;
@@ -85,7 +83,7 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
       id,
       name: `${token.name} (${token.host})`,
       email: null,
-      photoURL: null
+      photoURL: null,
     };
   }
 }

@@ -7,5 +7,5 @@ export interface PerfectAudienceAuthenticationConfig extends CredentialsAuthenti
 export const perfectAudienceAuthenticationConfig: PerfectAudienceAuthenticationConfig = {
   tokenHost: 'https://api.perfectaudience.com',
   tokenPath: '/auth',
-  apiUrl: 'https://api.perfectaudience.com/'
+  apiUrl: 'https://api.perfectaudience.com/',
 };

@@ -8,9 +8,8 @@ describe('PlansComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PlansComponent]
-    })
-      .compileComponents();
+      declarations: [PlansComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

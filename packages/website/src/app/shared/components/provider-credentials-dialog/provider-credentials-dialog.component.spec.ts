@@ -8,9 +8,8 @@ describe('ProviderCredentialsDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ProviderCredentialsDialogComponent]
-    })
-      .compileComponents();
+      declarations: [ProviderCredentialsDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -8,9 +8,8 @@ describe('UsageTableComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [UsageTableComponent]
-    })
-      .compileComponents();
+      declarations: [UsageTableComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

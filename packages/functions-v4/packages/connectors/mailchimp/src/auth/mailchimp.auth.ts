@@ -7,16 +7,16 @@ export class MailchimpAuth extends UserGrantAuth<MailchimpAccount> {
   /***
    * Authentication App: https://us9.admin.mailchimp.com/account/oauth2/client?id=172196012118
    * Admin Users: AmitMY (amitmoryossef@gmail.com)
-   * Can emulate redirect: No, app can only setup 1 redirect
+   * Can emulate redirect: No, app can only set up 1 redirect
    */
 
   constructor() {
     super('mailchimp', {
       clientId: '172196012118',
-      clientSecret: '60404ace2ebe272a0258ecfb55643c6a2b2fff079ac20b242c',
+      clientSecret: process.env.MAILCHIMP_CLIENT_SECRET!,
       tokenHost: 'https://login.mailchimp.com/oauth2/',
       tokenPath: 'token',
-      authorizationPath: 'authorize'
+      authorizationPath: 'authorize',
     });
   }
 

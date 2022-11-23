@@ -18,7 +18,10 @@ export interface TwitterAdsAccount extends ProviderAccountDocument {
   accounts?: TwitterAdsSubAccount[];
 }
 
-export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAdsAccount, TwitterAdsAuthenticationConfig> {
+export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<
+  TwitterAdsAccount,
+  TwitterAdsAuthenticationConfig
+> {
   title = 'Twitter Ads';
   color = {base: '#00aced', contrast: 'white'};
   logoName = 'twittera_ds/twittera_ds'; // Because of adblockers...
@@ -28,8 +31,14 @@ export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<Twitter
   constructor() {
     super('twitterads', twitteradsAuthenticationConfig);
     this.client = new OAuth(
-      this.config.tokenHost + this.config.reqPath, this.config.tokenHost + this.config.tokenPath,
-      this.config.clientId, this.config.clientSecret, '1.0A', this.redirectUri, 'HMAC-SHA1');
+      this.config.tokenHost + this.config.reqPath,
+      this.config.tokenHost + this.config.tokenPath,
+      this.config.clientId,
+      this.config.clientSecret,
+      '1.0A',
+      this.redirectUri,
+      'HMAC-SHA1'
+    );
   }
 
   getOAuthRequestToken(): Promise<string> {
@@ -64,22 +73,31 @@ export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<Twitter
     return false;
   }
 
-  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
+  async getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'client_credentials',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
     console.log(extra.cookies.state);
     console.log(extra.query.oauth_token, extra.cookies.state, extra.query.oauth_verifier);
 
-    const token: oauth2.Token = await new Promise((resolve) => {
-      this.client.getOAuthAccessToken(extra.query.oauth_token, extra.cookies.state, extra.query.oauth_verifier, (error, oauthAccessToken, oauthAccessTokenSecret, results) => {
-        if (error) {
-          throw new Error('Error getting access token');
-        } else {
-          console.log('getOAuthAccessToken', {oauthAccessToken, oauthAccessTokenSecret, results});
-          resolve({
-            access_token: oauthAccessToken,
-            access_token_secret: oauthAccessTokenSecret
-          });
+    const token: oauth2.Token = await new Promise(resolve => {
+      this.client.getOAuthAccessToken(
+        extra.query.oauth_token,
+        extra.cookies.state,
+        extra.query.oauth_verifier,
+        (error, oauthAccessToken, oauthAccessTokenSecret, results) => {
+          if (error) {
+            throw new Error('Error getting access token');
+          } else {
+            console.log('getOAuthAccessToken', {oauthAccessToken, oauthAccessTokenSecret, results});
+            resolve({
+              access_token: oauthAccessToken,
+              access_token_secret: oauthAccessTokenSecret,
+            });
+          }
         }
-      });
+      );
     });
 
     return this.simpleOAuth2Client.accessToken.create(token);
@@ -92,7 +110,7 @@ export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<Twitter
       const response: DataResponse = await this.request(path, token, type, {...otherParams, ...pagination.page});
       data = data.concat(response.data);
 
-      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
     }
 
     return data;
@@ -107,32 +125,36 @@ export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<Twitter
       access_token: token.access_token,
       access_token_secret: token.access_token_secret,
       sandbox: false, // defaults to true
-      api_version: '11'
+      api_version: '11',
     });
 
     if (!(type === 'regularAPI')) {
       return new Promise((resolve, reject) => {
-        twitterAdsRequest[type](path, Object.keys(otherParams).length > 0 ? otherParams : undefined, async (error: any, resp: any, res: any) => {
-          if (error) {
-            console.error(error);
+        twitterAdsRequest[type](
+          path,
+          Object.keys(otherParams).length > 0 ? otherParams : undefined,
+          async (error: any, resp: any, res: any) => {
+            if (error) {
+              console.error(error);
 
-            const message = error.allErrors[0].message;
-            if (message === 'Too many requests') {
-              reject(new TooManyRequestsError('Too many requests. Please wait 15 minutes and try again'));
+              const message = error.allErrors[0].message;
+              if (message === 'Too many requests') {
+                reject(new TooManyRequestsError('Too many requests. Please wait 15 minutes and try again'));
+              }
+              reject(message);
             }
-            reject(message);
+
+            const json = res.data;
+
+            // pagination
+            const extras = [];
+            if (res.next_cursor) {
+              extras.push(new PaginationComplexResponse({cursor: res.next_cursor}));
+            }
+
+            resolve(new DataResponse(json, extras));
           }
-
-          const json = res.data;
-
-          // pagination
-          const extras = [];
-          if (res.next_cursor) {
-            extras.push(new PaginationComplexResponse({cursor: res.next_cursor}));
-          }
-
-          resolve(new DataResponse(json, extras));
-        });
+        );
       });
     }
 
@@ -142,7 +164,7 @@ export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<Twitter
       consumer_key: this.config.clientId,
       consumer_secret: this.config.clientSecret,
       access_token_key: token.access_token,
-      access_token_secret: token.access_token_secret
+      access_token_secret: token.access_token_secret,
     });
 
     try {

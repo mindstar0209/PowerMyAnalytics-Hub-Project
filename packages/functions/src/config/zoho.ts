@@ -23,10 +23,11 @@ export const SubscriptionsServiceConfig: SubscriptionsServiceConfig = {
     tokenPath: 'token',
     authorizationPath: '',
     // authScope: 'ZohoSubscriptions.fullaccess.all' // Prefered, but seems to not work anymore
-    authScope: 'ZohoSubscriptions.customers.CREATE,ZohoSubscriptions.customers.UPDATE,ZohoSubscriptions.customers.READ,ZohoSubscriptions.subscriptions.CREATE,ZohoSubscriptions.subscriptions.UPDATE,ZohoSubscriptions.subscriptions.READ,ZohoSubscriptions.invoices.CREATE,ZohoSubscriptions.invoices.UPDATE,ZohoSubscriptions.invoices.READ,ZohoSubscriptions.invoices.DELETE,ZohoSubscriptions.hostedpages.CREATE,ZohoSubscriptions.hostedpages.READ,ZohoSubscriptions.payments.CREATE,ZohoSubscriptions.payments.UPDATE,ZohoSubscriptions.payments.READ,ZohoSubscriptions.payments.DELETE'
+    authScope:
+      'ZohoSubscriptions.customers.CREATE,ZohoSubscriptions.customers.UPDATE,ZohoSubscriptions.customers.READ,ZohoSubscriptions.subscriptions.CREATE,ZohoSubscriptions.subscriptions.UPDATE,ZohoSubscriptions.subscriptions.READ,ZohoSubscriptions.invoices.CREATE,ZohoSubscriptions.invoices.UPDATE,ZohoSubscriptions.invoices.READ,ZohoSubscriptions.invoices.DELETE,ZohoSubscriptions.hostedpages.CREATE,ZohoSubscriptions.hostedpages.READ,ZohoSubscriptions.payments.CREATE,ZohoSubscriptions.payments.UPDATE,ZohoSubscriptions.payments.READ,ZohoSubscriptions.payments.DELETE',
   },
   refreshToken: '1000.d1bcfaa68089f0c9c8b88a629a64174e.48df122936db5105f5fe3b0f0b070613',
-  redirectUri: 'https://pma-auth.firebaseapp.com'
+  redirectUri: 'https://pma-auth.firebaseapp.com',
 };
 
 // export const ZohoAuthUrl = `https://accounts.zoho.com/oauth/v2/auth?scope=${SubscriptionsServiceConfig.oAuthConfig.authScope}&client_id=${SubscriptionsServiceConfig.oAuthConfig.clientId}&state=testing&response_type=code&redirect_uri=https://pma-auth.firebaseapp.com&access_type=offline`
@@ -59,5 +60,5 @@ export const zohoDeskConfig: ZohoDeskConfig = {
   organizationId: '685971516',
   clientID: '1000.G17NCB5S6V7LJGNROC5M20PGAY9HFB',
   clientSecret: '9852931ba25961d999b3160fae8a26d93ea07c34d4',
-  refreshToken: '1000.0154e17fdbf05ca2df0cbbfb2f6f996b.9e27c742cfe6b7c66f17de822229e9a1'
+  refreshToken: '1000.0154e17fdbf05ca2df0cbbfb2f6f996b.9e27c742cfe6b7c66f17de822229e9a1',
 };

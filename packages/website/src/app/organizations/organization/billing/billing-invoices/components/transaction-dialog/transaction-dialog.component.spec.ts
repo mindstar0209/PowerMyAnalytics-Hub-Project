@@ -8,9 +8,8 @@ describe('TransactionDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [TransactionDialogComponent]
-    })
-      .compileComponents();
+      declarations: [TransactionDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

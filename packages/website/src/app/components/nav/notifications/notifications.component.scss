@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 button.notifications-icon {
   box-sizing: border-box;
@@ -25,15 +25,15 @@ button.notifications-icon {
 
 #wrapper {
   .title {
-    background-color: mat-color($app-accent-pma, 500, 0.12);
-    border-bottom: 1px solid mat-color($app-accent-pma, 500, 0.24);
-    color: mat-color($app-accent-pma, 800);
+    background-color: mat.get-color-from-palette($app-accent-pma, 500, 0.12);
+    border-bottom: 1px solid mat.get-color-from-palette($app-accent-pma, 500, 0.24);
+    color: mat.get-color-from-palette($app-accent-pma, 800);
     font-weight: 500;
     padding: 16px;
 
     &.new {
-      background-color: mat-color($app-primary-pma, 500, 0.12);
-      border-color: mat-color($app-primary-pma, 500, 0.24);
+      background-color: mat.get-color-from-palette($app-primary-pma, 500, 0.12);
+      border-color: mat.get-color-from-palette($app-primary-pma, 500, 0.24);
       color: $color-primary;
     }
   }
@@ -49,17 +49,17 @@ button.notifications-icon {
 
   /* Track */
   &::-webkit-scrollbar-track {
-    background: mat-color($app-accent-pma, 50);
+    background: mat.get-color-from-palette($app-accent-pma, 50);
   }
 
   /* Handle */
   &::-webkit-scrollbar-thumb {
-    background: mat-color($app-accent-pma, 600);
+    background: mat.get-color-from-palette($app-accent-pma, 600);
   }
 
   /* Handle on hover */
   &::-webkit-scrollbar-thumb:hover {
-    background: mat-color($app-accent-pma, 700);
+    background: mat.get-color-from-palette($app-accent-pma, 700);
   }
 }
 
@@ -71,10 +71,12 @@ button.notifications-icon {
   grid-template-areas: 'type . timestamp' 'content content content' 'actions actions actions';
 
   &.new {
-    background-color: mat-color($app-primary-pma, 500, 0.04);
+    background-color: mat.get-color-from-palette($app-primary-pma, 500, 0.04);
   }
 
-  .type, .timestamp, .final-state {
+  .type,
+  .timestamp,
+  .final-state {
     font-weight: 500;
     font-size: 14px;
   }
@@ -109,9 +111,9 @@ button.notifications-icon {
   .final-state {
     width: 100%;
     text-align: center;
-    color: mat-color($app-accent-pma, 900, 0.87);
+    color: mat.get-color-from-palette($app-accent-pma, 900, 0.87);
     padding: 12px;
-    background-color: mat-color($app-accent-pma, 500, 0.12);
+    background-color: mat.get-color-from-palette($app-accent-pma, 500, 0.12);
     border-radius: 8px;
   }
 }

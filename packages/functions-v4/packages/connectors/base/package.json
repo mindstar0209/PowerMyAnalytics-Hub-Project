@@ -1,32 +1,39 @@
 {
   "name": "@pma-functions/connectors-base",
   "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests"
+  },
   "dependencies": {
-    "@pma-functions/core": "workspace:*",
-    "@pma/functions": "workspace:*",
-    "@pma/shared": "workspace:*",
+    "@pma-functions/core": "file:../../core",
+    "@pma-functions/shared": "file:../../shared",
+    "@pma-functions/database": "file:../../database",
+    "@pma-functions/encryption": "file:../../encryption",
+    "@pma-functions/http": "file:../../http",
+    "@pma-functions/logs": "file:../../logs",
+    "@pma/shared": "file:../../../../shared",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
-    "express": "^4.18.1",
-    "express-validator": "^6.14.1",
+    "express": "^4.18.2",
+    "express-validator": "^6.14.2",
     "js-md5": "^0.7.3",
     "lodash": "^4.17.21",
-    "moment-timezone": "^0.5.34",
-    "oauth": "^0.9.15",
-    "simple-oauth2": "^4.3.0",
-    "uuid": "^8.3.2"
+    "moment-timezone": "^0.5.39",
+    "oauth": "^0.10.0",
+    "simple-oauth2": "^3.4.0",
+    "uuid": "^9.0.0"
   },
   "devDependencies": {
     "@types/compression": "^1.7.2",
     "@types/cookie-parser": "^1.4.3",
     "@types/cors": "^2.8.12",
-    "@types/express": "^4.17.13",
+    "@types/express": "^4.17.14",
     "@types/js-md5": "^0.4.3",
-    "@types/lodash": "^4.14.182",
+    "@types/lodash": "^4.14.189",
     "@types/moment-timezone": "^0.5.30",
     "@types/oauth": "^0.9.1",
-    "@types/simple-oauth2": "^4.1.1",
+    "@types/simple-oauth2": "2.5.4",
     "@types/uuid": "^8.3.4"
   }
 }

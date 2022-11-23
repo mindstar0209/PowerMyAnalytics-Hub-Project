@@ -41,8 +41,7 @@ import {ConnectorState} from '@store/connector/connector.state';
     MatCheckboxModule,
     MatInputModule,
     MatCardModule,
-    MatSlideToggleModule
-  ]
+    MatSlideToggleModule,
+  ],
 })
-export class SchemaModule {
-}
+export class SchemaModule {}

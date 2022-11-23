@@ -75,7 +75,7 @@ export interface ZohoPayment {
   payment_mode: string;
   amount: number;
   reference_number: string;
-  payment_id: string
+  payment_id: string;
   customer_id: string;
   customer_name: string;
   autotransaction: ZohoPaymentTransaction;
@@ -169,7 +169,7 @@ export interface ZohoInvoicesResponse extends ZohoResponse {
 export interface ZohoInvoiceResponse extends ZohoResponse {
   invoice: {
     invoice_url: string;
-    subscriptions: { subscription_id: string }[];
+    subscriptions: {subscription_id: string}[];
   };
 }
 

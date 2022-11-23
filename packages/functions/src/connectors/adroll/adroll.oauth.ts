@@ -26,7 +26,7 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
 
     console.info('Requesting AdRoll', reqUrl, token.access_token);
 
-    const res = await fetch(reqUrl, {headers: {'authorization': 'Bearer ' + token.access_token}});
+    const res = await fetch(reqUrl, {headers: {authorization: 'Bearer ' + token.access_token}});
 
     const json = await res.json();
 
@@ -59,7 +59,10 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
       let message;
       if (e.response.errors) {
         message = e.response.errors[0].message;
-        if (message === 'Login credentials denied for user None (512)' || 'Invalid user eid in external auth header (512)') {
+        if (
+          message === 'Login credentials denied for user None (512)' ||
+          'Invalid user eid in external auth header (512)'
+        ) {
           throw new AuthorizationError(message);
         }
         throw new Error(message);
@@ -77,7 +80,7 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
       id: res.eid,
       name: res.name,
       email: null, // Couldn't find a way to get email
-      photoURL: null
+      photoURL: null,
     };
   }
 }

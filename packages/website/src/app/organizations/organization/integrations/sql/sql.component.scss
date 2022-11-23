@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 h3 {
   font-weight: 400;
@@ -37,7 +37,7 @@ mat-error {
 
 .sql-error {
   font-weight: 500;
-  color: mat-color($app-warn, 600) !important;
+  color: mat.get-color-from-palette($app-warn, 600) !important;
 }
 
 .message {

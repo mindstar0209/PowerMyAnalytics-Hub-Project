@@ -14,7 +14,5 @@ export class NavComponent {
   @Output() toggleSidenav = new EventEmitter<void>();
   @Output() toggleTheme = new EventEmitter<void>();
 
-  constructor() {
-  }
-
+  constructor() {}
 }

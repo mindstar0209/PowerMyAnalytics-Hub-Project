@@ -21,7 +21,6 @@ import {AppState} from '@store/app/app.state';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {ConnectorsProvidersState} from '@store/providers/providers.state';
 
-
 import {AngularFireModule} from '@angular/fire/compat';
 import {AngularFireAnalyticsModule} from '@angular/fire/compat/analytics';
 import {AngularFireDatabaseModule} from '@angular/fire/compat/database';
@@ -37,14 +36,16 @@ import {getStorage, provideStorage} from '@angular/fire/storage';
 import {getAnalytics, provideAnalytics} from '@angular/fire/analytics';
 import {AngularFireAuthModule} from '@angular/fire/compat/auth';
 
-
 @NgModule({
   declarations: [],
   imports: [
     CommonModule,
     BrowserAnimationsModule,
     HttpClientModule,
-    NgxsModule.forRoot([AppState, AuthState, NotificationsState, LogsState, OrganizationsState, ConnectorsProvidersState], ngxsConfig),
+    NgxsModule.forRoot(
+      [AppState, AuthState, NotificationsState, LogsState, OrganizationsState, ConnectorsProvidersState],
+      ngxsConfig
+    ),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),
     NgxsFormPluginModule.forRoot(),
@@ -63,17 +64,14 @@ import {AngularFireAuthModule} from '@angular/fire/compat/auth';
     provideAnalytics(() => getAnalytics()),
     provideFirestore(() => getFirestore()),
     provideAuth(() => getAuth()),
-    provideStorage(() => getStorage())
+    provideStorage(() => getStorage()),
   ],
-  exports: [
-    BrowserModule,
-    TranslocoModule,
-  ],
+  exports: [BrowserModule, TranslocoModule],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
       useClass: TokenInterceptor,
-      multi: true
+      multi: true,
     },
     {
       provide: TRANSLOCO_CONFIG,
@@ -81,13 +79,12 @@ import {AngularFireAuthModule} from '@angular/fire/compat/auth';
         availableLangs: ['en', 'es'],
         defaultLang: 'en',
         prodMode: environment.production,
-      } as TranslocoConfig
+      } as TranslocoConfig,
     },
     customTranslocoMissingHandler,
     translocoLoader,
     LogsService,
-    {provide: BUCKET, useValue: environment.firebase.storageBucket}
+    {provide: BUCKET, useValue: environment.firebase.storageBucket},
   ],
 })
-export class CoreModule {
-}
+export class CoreModule {}

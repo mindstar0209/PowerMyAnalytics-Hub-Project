@@ -11,7 +11,7 @@ import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
 @Component({
   selector: 'app-navigation',
   templateUrl: './navigation.component.html',
-  styleUrls: ['./navigation.component.scss']
+  styleUrls: ['./navigation.component.scss'],
 })
 export class NavigationComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -20,8 +20,7 @@ export class NavigationComponent extends BaseComponent implements OnInit {
   navGroupKey: string;
   navGroup: NavItemGroup;
 
-  constructor(private router: Router,
-              private activatedRoute: ActivatedRoute) {
+  constructor(private router: Router, private activatedRoute: ActivatedRoute) {
     super();
   }
 
@@ -29,15 +28,17 @@ export class NavigationComponent extends BaseComponent implements OnInit {
     this.navGroupKey = this.activatedRoute.snapshot.paramMap.get('id');
     this.setNavGroup();
 
-    this.organization$.pipe(
-      filter<OrganizationModel>(Boolean),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter<OrganizationModel>(Boolean),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    this.router.events.subscribe((e) => {
+    this.router.events.subscribe(e => {
       if (e instanceof NavigationEnd) {
         const urlPieces = e.url.split('/');
         this.navGroupKey = urlPieces[urlPieces.length - 1];

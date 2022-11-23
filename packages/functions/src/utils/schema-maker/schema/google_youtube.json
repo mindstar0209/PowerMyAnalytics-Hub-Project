@@ -1,9 +1,7 @@
 [
   {
     "name": "totalWatchTime",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Total Watch Time",
     "description": "The total watch time (in seconds).",
     "formula": "SUM(estimatedMinutesWatched)*60",
@@ -16,9 +14,7 @@
   },
   {
     "name": "playbackBasedCpm",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Playback Based Cpm",
     "description": "The estimated gross revenue per thousand playbacks.",
     "formula": "SUM(grossRevenue)/SUM(monetizedPlaybacks) * 1000",
@@ -31,9 +27,7 @@
   },
   {
     "name": "cpm",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "CPM",
     "description": "The estimated gross revenue per thousand ad impressions.",
     "formula": "SUM(grossRevenue)/SUM(adImpressions) * 1000",

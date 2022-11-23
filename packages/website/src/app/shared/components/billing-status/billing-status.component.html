@@ -29,7 +29,13 @@
   <!-- Status: Live, Paused, Expired, Unpaid, Dunning -->
 
   <ng-container
-    *ngIf="(billing.status == 'live' || billing.status == 'paused' || billingService.isBillingExpired(billing) || billingService.isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
+    *ngIf="
+      (billing.status == 'live' ||
+        billing.status == 'paused' ||
+        billingService.isBillingExpired(billing) ||
+        billingService.isBillingUnpaid(billing)) &&
+      billing['nextBilling'] as billingPeriod
+    ">
     <div class="flex-row-between">
       <!-- Left side -->
       <div>
@@ -70,9 +76,14 @@
       <div>
         <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
           <!--<img alt="Explain billing" src="assets/images/super-girl.png" width="100">-->
-          <br/>
-          <button mat-flat-button *ngIf="isBillingRoute" class="billing-explain"
-                  [routerLink]="['/organizations', organizationId, 'billing', 'explain']">{{ t('explain') }}</button>
+          <br />
+          <button
+            mat-flat-button
+            *ngIf="isBillingRoute"
+            class="billing-explain"
+            [routerLink]="['/organizations', organizationId, 'billing', 'explain']">
+            {{ t('explain') }}
+          </button>
         </ng-container>
       </div>
     </div>

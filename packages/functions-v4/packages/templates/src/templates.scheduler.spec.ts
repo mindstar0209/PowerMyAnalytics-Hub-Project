@@ -1,27 +1,21 @@
-import firebase from 'firebase/compat';
 import {TemplatesScheduler} from './templates.scheduler';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-
+import {CollectionReference} from '@firebase/firestore-types';
+import {Reference} from '@firebase/database-types';
 
 describe('TemplatesScheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
-  let collection: firebase.firestore.CollectionReference;
-  let ref: firebase.database.Reference;
+  let collection: CollectionReference;
+  let ref: Reference;
 
   beforeAll(async () => {
     collection = testEnvironment.firestore.collection('templates');
     ref = testEnvironment.database.ref().child('scheduler').child('templates');
   });
 
-  class MockTemplateScheduler extends TemplatesScheduler {
-    dbRef(): any {
-      return ref;
-    }
-  }
-
   let scheduler: TemplatesScheduler;
   beforeEach(async () => {
-    scheduler = new MockTemplateScheduler();
+    scheduler = new TemplatesScheduler(testEnvironment.database, testEnvironment.firestore, testEnvironment.storage);
 
     // Override remote database with local test database
     jest.spyOn(scheduler, 'getTemplatesCollection').mockReturnValue(collection as any);
@@ -71,6 +65,4 @@ describe('TemplatesScheduler', () => {
       expect(tasks[0].type).toEqual(platform);
     });
   }
-
-
 });

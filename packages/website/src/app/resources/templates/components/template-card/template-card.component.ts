@@ -7,7 +7,7 @@ import {Select} from '@ngxs/store';
 @Component({
   selector: 'app-template-card',
   templateUrl: './template-card.component.html',
-  styleUrls: ['./template-card.component.scss']
+  styleUrls: ['./template-card.component.scss'],
 })
 export class TemplateCardComponent {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;

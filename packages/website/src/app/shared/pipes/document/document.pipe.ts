@@ -1,8 +1,8 @@
 import {Pipe, PipeTransform} from '@angular/core';
-import {Timestamp} from '@angular/fire/firestore'
+import {Timestamp} from '@angular/fire/firestore';
 
 @Pipe({
-  name: 'document'
+  name: 'document',
 })
 export class DocumentPipe<T = any, R = any> implements PipeTransform {
   static deepTransform(doc: any, cache: Set<unknown>): any {
@@ -19,7 +19,7 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
     }
 
     if (doc instanceof Map) {
-      return new Map(Array.from(doc).map(([k, v]) => ([k, DocumentPipe.deepTransform(v, cache)])));
+      return new Map(Array.from(doc).map(([k, v]) => [k, DocumentPipe.deepTransform(v, cache)]));
     }
 
     if (typeof doc === 'object' && !doc.firestore && !cache.has(doc) && !(doc instanceof Date)) {

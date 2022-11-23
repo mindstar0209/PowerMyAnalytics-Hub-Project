@@ -1,4 +1,8 @@
-export function subsetFields(allowedFields: string[], requestedFields?: string[], requiredFields: string[] = []): string[] {
+export function subsetFields(
+  allowedFields: string[],
+  requestedFields?: string[],
+  requiredFields: string[] = []
+): string[] {
   if (!requestedFields || (Array.isArray(requestedFields) && requestedFields.length === 0)) {
     return [...allowedFields];
   }

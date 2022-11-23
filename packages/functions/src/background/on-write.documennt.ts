@@ -13,7 +13,6 @@ interface UpdateTrigger {
 }
 
 export abstract class OnWriteDocument {
-
   snapshot!: Change<DocumentSnapshot>;
   context!: EventContext;
   entity = 'Document';

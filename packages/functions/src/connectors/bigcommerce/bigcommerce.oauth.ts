@@ -12,7 +12,10 @@ export interface BigCommerceAccount extends ProviderAccountDocument {
   currency: string;
 }
 
-export class BigCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<BigCommerceAccount, BigCommerceAuthenticationConfig> {
+export class BigCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
+  BigCommerceAccount,
+  BigCommerceAuthenticationConfig
+> {
   title = 'BigCommerce';
   color = {base: '#273a8a', contrast: 'white'};
 
@@ -24,22 +27,22 @@ export class BigCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       options: [
         {
           label: 'Follow the instructions in this article to connect.',
-          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-bigcommerce'
-        }
-      ]
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-bigcommerce',
+        },
+      ],
     },
     {
       type: 'TEXTINPUT',
       name: 'storeId',
       displayName: 'API Path',
-      helpText: 'https://api.bigcommerce.com/stores/my_store_hash/v3/'
+      helpText: 'https://api.bigcommerce.com/stores/my_store_hash/v3/',
     },
     {
       type: 'TEXTINPUT',
       name: 'accessToken',
       displayName: 'Access Token',
-      helpText: 'Your access token'
-    }
+      helpText: 'Your access token',
+    },
   ]);
 
   constructor() {
@@ -60,7 +63,7 @@ export class BigCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
 
     const token = {
       storeId: url.pathname.split('/')[2],
-      access_token: code.accessToken
+      access_token: code.accessToken,
     };
 
     return this.simpleOAuth2Client.accessToken.create(token);
@@ -80,11 +83,12 @@ export class BigCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       headers: {
         'X-Auth-Token': token.access_token,
         'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      }
+        Accept: 'application/json',
+      },
     });
 
-    if (type === 'orders' && res.status === 204) { // handling with orders pagination - no more data
+    if (type === 'orders' && res.status === 204) {
+      // handling with orders pagination - no more data
       return new DataResponse([]);
     }
     const json = await res.json();
@@ -127,9 +131,7 @@ export class BigCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       email: store.admin_email,
       photoURL: null,
       timezone: store.timezone.name,
-      currency: store.currency
+      currency: store.currency,
     };
   }
 }
-
-

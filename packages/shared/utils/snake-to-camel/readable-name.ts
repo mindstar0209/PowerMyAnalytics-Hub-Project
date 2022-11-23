@@ -17,6 +17,5 @@ export function validDBName(s: string): string {
   if (s.length === 0) {
     return s;
   }
-  return s
-    .replace(/[^a-zA-Z0-9-_]/g, '_') // only A-Z a-z 0-9 and underscore are allowed
+  return s.replace(/[^a-zA-Z0-9-_]/g, '_'); // only A-Z a-z 0-9 and underscore are allowed
 }

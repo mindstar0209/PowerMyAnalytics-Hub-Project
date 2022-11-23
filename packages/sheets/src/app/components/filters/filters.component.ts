@@ -10,14 +10,19 @@ import {SetTemplateCompletedFilters} from '../../store/template/template.actions
 import {FieldsService} from '../../services/fields.service';
 import {cloneDeep, uniq} from 'lodash';
 import {DeleteFilter, UpdateFilter} from '../../store/api-data/api-data.actions';
-import {ReportFilterConditionEdit, ReportFilterConditionGroup, FilterField, ReportFilter} from '@pma/shared/types/filter/filter';
+import {
+  ReportFilterConditionEdit,
+  ReportFilterConditionGroup,
+  FilterField,
+  ReportFilter,
+} from '@pma/shared/types/filter/filter';
 import {ReportFilterDocument} from '../../types/report.types';
 import {FilterUtils} from '@pma/shared/utils/filter/filter';
 
 @Component({
   selector: 'app-filters',
   templateUrl: './filters.component.html',
-  styleUrls: ['./filters.component.scss']
+  styleUrls: ['./filters.component.scss'],
 })
 export class FiltersComponent {
   @Select(state => state.data.schema) schema$: Observable<any[]>;
@@ -25,7 +30,7 @@ export class FiltersComponent {
   @Select(state => state.report.fields) fields$: Observable<any>;
   @Select(state => state.report.filters) filters$: Observable<any>;
   @Select(state => state.template) template$: Observable<any>;
-  
+
   @ViewChild('input', {static: false}) input: ElementRef;
 
   // Schema
@@ -42,7 +47,7 @@ export class FiltersComponent {
 
   filtersInclude: any[] = [
     {name: 'Include data', value: 'include'},
-    {name: 'Exclude data', value: 'exclude'}
+    {name: 'Exclude data', value: 'exclude'},
   ];
 
   filtersField: FilterField[] = []; // All available fields
@@ -57,7 +62,7 @@ export class FiltersComponent {
     {name: 'Is whitespace (blank)', nameShort: 'Is blank', value: 'isWhiteSpace'},
     {name: 'Regex (case-insensitive)', nameShort: 'Regex', value: 'regexMatch'},
     {name: 'Regex (case-sensitive)', nameShort: 'Regex', value: 'regexMatchSensitive'},
-    {name: 'In comma-separated list', nameShort: 'In List', value: 'in'}
+    {name: 'In comma-separated list', nameShort: 'In List', value: 'in'},
   ];
 
   filtersOperatorNumber: any[] = [
@@ -65,7 +70,7 @@ export class FiltersComponent {
     {name: 'Greater than (>)', nameShort: '>', value: '>'},
     {name: 'Greater than or equal to (>=)', nameShort: '>=', value: '>='},
     {name: 'Less than (<)', nameShort: '<', value: '<'},
-    {name: 'Less than or equal to (<=)', nameShort: '<=', value: '<='}
+    {name: 'Less than or equal to (<=)', nameShort: '<=', value: '<='},
   ];
 
   template: TemplateStateModel;
@@ -81,22 +86,24 @@ export class FiltersComponent {
     // Empty filter
     this.filterEmpty = {conditionGroups: []};
     this.filter = this.filterEmpty;
-        
+
     // Filter condition editing form
-    this.form = new FormGroup({
+    this.form = new FormGroup(
+      {
         fieldInput: new FormControl(null),
         filterComparisonOperator: new FormControl(null, {validators: [Validators.required]}),
         filterComparisonValue: new FormControl(null, {validators: [Validators.required]}),
-        filterComparisonValueDate: new FormControl(null, {validators: [Validators.required]})
+        filterComparisonValueDate: new FormControl(null, {validators: [Validators.required]}),
       },
       {validators: this.filterValidator.bind(this)}
     );
-  
+
     // Schema
     this.schema$.subscribe(schema => {
-      this.schema = null; 
+      this.schema = null;
 
-      if (schema && Array.isArray(schema)) { // When there is an error retrieving the schema it is not an array
+      if (schema && Array.isArray(schema)) {
+        // When there is an error retrieving the schema it is not an array
         this.schema = schema;
       }
     });
@@ -152,7 +159,7 @@ export class FiltersComponent {
 
       this.reportFilters = reportFilters
         .filter(f => f.organizationId === organizationId && f.connector === connector)
-        .sort((a, b) => a.name > b.name ? 1 : -1);
+        .sort((a, b) => (a.name > b.name ? 1 : -1));
       // console.log('Filters for current report:', organizationId, connector, this.reportFilters);
     });
   }
@@ -191,7 +198,8 @@ export class FiltersComponent {
           type = field.semantics.semanticType;
         }
 
-        if (type.match(/^CURRENCY/)) { // CURRENCY_USD
+        if (type.match(/^CURRENCY/)) {
+          // CURRENCY_USD
           type = 'CURRENCY';
         }
       }
@@ -201,7 +209,7 @@ export class FiltersComponent {
         type,
         label: this.cleanFieldName(field, false),
         name: field.name,
-        description: field.description
+        description: field.description,
       });
     });
   }
@@ -240,13 +248,14 @@ export class FiltersComponent {
     }
 
     return null;
-  }
+  };
 
   cleanFieldName(field: any, isShortened: boolean) {
     const fieldLengthMax = 40;
 
-    let fieldNew = (field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label)
-      .replace(' [collection]', '');
+    let fieldNew = (
+      field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label
+    ).replace(' [collection]', '');
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
 
@@ -300,10 +309,12 @@ export class FiltersComponent {
     }
 
     // Set appropriate operators
-    if (this.conditionEditing.field.type === 'TEXT') { // TEXT
+    if (this.conditionEditing.field.type === 'TEXT') {
+      // TEXT
       this.filtersOperator = this.filtersOperatorText;
       this.conditionEditing.operator = 'equal';
-    } else { // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
+    } else {
+      // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
       this.filtersOperator = this.filtersOperatorNumber;
       this.conditionEditing.operator = '>';
     }
@@ -391,7 +402,7 @@ export class FiltersComponent {
   }
 
   // Condition group editing
-  
+
   conditionGroupAdd() {
     // Add a condition group with a single new condition and begin editing it
     const conditionGroupId = this.pmaService.getGuid();
@@ -399,7 +410,7 @@ export class FiltersComponent {
     this.filter.conditionGroups.unshift({
       groupId: conditionGroupId,
       includeExclude: 'include',
-      conditionsEditing: []
+      conditionsEditing: [],
     } as ReportFilterConditionGroup);
 
     this.conditionAdd(conditionGroupId);
@@ -421,7 +432,7 @@ export class FiltersComponent {
   }
 
   conditionGroupsSort() {
-    this.filter.conditionGroups.sort((a, b) => a.includeExclude === 'include' ? -1 : 1); // Include groups come first
+    this.filter.conditionGroups.sort((a, b) => (a.includeExclude === 'include' ? -1 : 1)); // Include groups come first
   }
 
   conditionGroupSetIncludExclude() {
@@ -454,7 +465,7 @@ export class FiltersComponent {
       conditionId,
       field: {name: '', type: '', label: '', description: ''},
       operator: undefined,
-      value: undefined
+      value: undefined,
     } as ReportFilterConditionEdit);
 
     this.conditionEdit(groupId, conditionId);
@@ -463,12 +474,15 @@ export class FiltersComponent {
   conditionEdit(groupId: string, conditionId: string) {
     // Clone the condition and start editing it
     const group = this.filter.conditionGroups.find(g => g.groupId === groupId);
-    this.conditionEditing = cloneDeep(group.conditionsEditing.find((c: ReportFilterConditionEdit) => c.conditionId === conditionId));
+    this.conditionEditing = cloneDeep(
+      group.conditionsEditing.find((c: ReportFilterConditionEdit) => c.conditionId === conditionId)
+    );
     // console.log('Condition edit:', groupId, conditionId, group, this.conditionEditing);
 
     if (this.conditionEditing.field.type === 'TEXT') {
       this.filtersOperator = this.filtersOperatorText;
-    } else { // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
+    } else {
+      // 'NUMBER', 'CURRENCY', 'PERCENT', 'YEAR_MONTH_DAY'
       this.filtersOperator = this.filtersOperatorNumber;
     }
 
@@ -478,7 +492,7 @@ export class FiltersComponent {
     if (this.conditionEditing.field.type === 'YEAR_MONTH_DAY') {
       if (this.conditionEditing.value instanceof Date) {
         conditionValue = this.conditionEditing.value;
-      } else if (typeof (this.conditionEditing.value) === 'string') {
+      } else if (typeof this.conditionEditing.value === 'string') {
         conditionValue = this.pmaService.getDateFromString(this.conditionEditing.value);
       }
     }
@@ -489,7 +503,7 @@ export class FiltersComponent {
       fieldInput: {value: '', disabled: false},
       filterComparisonOperator: {value: this.conditionEditing.operator, disabled: false},
       filterComparisonValue: {value: conditionValue, disabled: false},
-      filterComparisonValueDate: {value: conditionValue, disabled: false}
+      filterComparisonValueDate: {value: conditionValue, disabled: false},
     });
 
     // Enable appropriate comparison value control
@@ -570,7 +584,9 @@ export class FiltersComponent {
 
     // Assign the updated condition
     const group = this.filter.conditionGroups.find(g => g.groupId === this.editingGroupId);
-    const conditionIndex = group.conditionsEditing.findIndex((c: ReportFilterConditionEdit) => c.conditionId === this.editingConditionId);
+    const conditionIndex = group.conditionsEditing.findIndex(
+      (c: ReportFilterConditionEdit) => c.conditionId === this.editingConditionId
+    );
     group.conditionsEditing[conditionIndex] = this.conditionEditing;
 
     this.conditionEditFinish();
@@ -634,7 +650,7 @@ export class FiltersComponent {
     this.isTemplateCopy = true;
     this.reportFilterId = '';
   }
-  
+
   filterTemplateManageSave() {
     this.isTemplateSave = true;
     this.reportFilterName = '';
@@ -644,7 +660,7 @@ export class FiltersComponent {
     this.isTemplateCopy = false;
     this.isTemplateSave = false;
   }
-  
+
   filterTemplateCopy() {
     const reportFilter = this.reportFilters.find(t => t.id === this.reportFilterId);
     if (reportFilter) {
@@ -669,7 +685,7 @@ export class FiltersComponent {
     this.reportFilterId = '';
     this.isTemplateCopy = false;
   }
-  
+
   // Filters set
 
   isValid(): boolean {

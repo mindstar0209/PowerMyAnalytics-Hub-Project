@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 div.container {
   width: 100%;
@@ -12,7 +12,8 @@ div.container {
   padding-left: 0px;
 }
 
-.mat-tab-nav-bar, .mat-tab-header {
+.mat-tab-nav-bar,
+.mat-tab-header {
   border-bottom: 0px;
 }
 
@@ -79,7 +80,7 @@ td {
   border-right: 2px solid !important;
   border-left-color: $color-primary !important;
   border-right-color: $color-primary !important;
-  background: rgb(255, 199, 121, .2) !important;
+  background: rgb(255, 199, 121, 0.2) !important;
 }
 
 .plan-selected-top {
@@ -92,8 +93,9 @@ td {
   border-bottom-color: $color-primary !important;
 }
 
-#action-pause, #action-resume {
-  color: mat-color($app-warn, 800);
+#action-pause,
+#action-resume {
+  color: mat.get-color-from-palette($app-warn, 800);
   margin-bottom: 0;
 }
 
@@ -162,7 +164,7 @@ h3 {
   border-bottom: 2px solid !important;
   border-top-color: $color-primary !important;
   border-bottom-color: $color-primary !important;
-  background: rgb(255, 199, 121, .2) !important;
+  background: rgb(255, 199, 121, 0.2) !important;
 
   &:first-of-type {
     border-left: 2px solid !important;
@@ -178,7 +180,7 @@ h3 {
 .estimate-best {
   margin-left: 20px;
   font-size: 18px;
-  color: mat-color($mat-green, 600);
+  color: mat.get-color-from-palette($mat-green, 600);
 }
 
 .estimate-header {

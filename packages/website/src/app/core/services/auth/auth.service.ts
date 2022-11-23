@@ -9,15 +9,15 @@ import {GoogleAuthProvider} from 'firebase/auth';
 import {Auth, authState, signInWithPopup, signInWithRedirect, User} from '@angular/fire/auth';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-
-  constructor(private auth: Auth,
-              private userPipe: UserPipe,
-              private afs: AngularFirestore,
-              private analytics: AngularFireAnalytics) {
-  }
+  constructor(
+    private auth: Auth,
+    private userPipe: UserPipe,
+    private afs: AngularFirestore,
+    private analytics: AngularFireAnalytics
+  ) {}
 
   // get uid(): string | undefined {
   //   return this.afAuth.currentUser;//getAuth().currentUser?.uid;
@@ -32,18 +32,16 @@ export class AuthService {
         return !firebaseUser
           ? of(null)
           : this.getDoc$(firebaseUser).pipe(
-            filter((doc: any) => Boolean(doc)),
-            map<UserDocument, UserModel>((doc: UserDocument) => this.mapToModel(doc, firebaseUser)),
-            tap(user => this.trackUserAnalytics(user))
-          );
+              filter((doc: any) => Boolean(doc)),
+              map<UserDocument, UserModel>((doc: UserDocument) => this.mapToModel(doc, firebaseUser)),
+              tap(user => this.trackUserAnalytics(user))
+            );
       })
     );
   }
 
   isAuthenticated(): Observable<boolean> {
-    return authState(this.auth).pipe(
-      map(firebaseUser => Boolean(firebaseUser))
-    );
+    return authState(this.auth).pipe(map(firebaseUser => Boolean(firebaseUser)));
   }
 
   /**

@@ -12,15 +12,15 @@ export const mailChimpAuthenticationConfig: MailChimpAuthenticationConfig = {
   tokenHost: 'https://login.mailchimp.com/oauth2/',
   tokenPath: 'token',
   authorizationPath: 'authorize',
-  metadataPath: 'metadata'
+  metadataPath: 'metadata',
 };
 
 export const mailchimpEmailCredentials = {
   token: 'e1l1Z3QUtHZKPly9rwAoHg',
   from: {
     email: 'contactus@powermyanalytics.com',
-    name: 'Power My Analytics'
-  }
+    name: 'Power My Analytics',
+  },
 };
 
 export const mailchimpListRates = ['avg_sub_rate', 'avg_unsub_rate', 'target_sub_rate', 'open_rate', 'click_rate'];

@@ -1,9 +1,7 @@
 [
   {
     "name": "cpc",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "CPC (All)",
     "description": "CPC=Cost/Clicks",
     "dataType": "NUMBER",
@@ -16,9 +14,7 @@
   },
   {
     "name": "cpm",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "CPM",
     "description": "CPM=1000*Cost/Impressions",
     "dataType": "NUMBER",
@@ -31,9 +27,7 @@
   },
   {
     "name": "ctr",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "CTR (All)",
     "description": "CTR=Clicks/Impressions",
     "dataType": "NUMBER",
@@ -46,9 +40,7 @@
   },
   {
     "name": "website_ctr_link_click",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "CTR (Link Click-Through Rate)",
     "description": "CTR=Clicks/Impressions",
     "dataType": "NUMBER",
@@ -61,9 +53,7 @@
   },
   {
     "name": "frequency",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Frequency",
     "description": "Frequency=Impressions/Reach",
     "dataType": "NUMBER",
@@ -75,9 +65,7 @@
   },
   {
     "name": "conversions",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Conversions",
     "description": "Conversions = Online Conversions + Offline Conversions",
     "dataType": "NUMBER",
@@ -89,9 +77,7 @@
   },
   {
     "name": "results",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Results",
     "description": "Results is calculated depending on the objective",
     "dataType": "NUMBER",
@@ -103,9 +89,7 @@
   },
   {
     "name": "cost_per_result",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Cost per Result",
     "description": "Amount Spent / Results",
     "dataType": "NUMBER",
@@ -118,9 +102,7 @@
   },
   {
     "name": "website_purchase_roas_offsite_conversion__fb_pixel_purchase",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "ROAS",
     "description": "The total return on ad spend from website purchases. This is based on the value of all conversions recorded by the Facebook pixel on your website and attributed to your ads.",
     "dataType": "NUMBER",
@@ -133,9 +115,7 @@
   },
   {
     "name": "purchase_roas",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Purchase ROAS (Return on Ad Spend)",
     "description": "The total return on ad spend from purchases. This is based on the value of all conversions recorded by the Facebook pixel and attributed to your ads.",
     "dataType": "NUMBER",
@@ -148,9 +128,7 @@
   },
   {
     "name": "outbound_clicks_ctr_outbound_click",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Outbound Clicks CTR",
     "description": "The percentage of times people saw your ad and performed an outbound click.",
     "dataType": "NUMBER",
@@ -163,9 +141,7 @@
   },
   {
     "name": "unique_outbound_clicks_ctr_outbound_click",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Unique Outbound Clicks CTR",
     "description": "The percentage of times people click on outbound links. Unique means that a person clicking multiple times is only counted once.",
     "dataType": "NUMBER",
@@ -178,9 +154,7 @@
   },
   {
     "name": "cpp",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Cost per 1,000 People Reached",
     "description": "The average cost to reach 1,000 people.",
     "dataType": "NUMBER",
@@ -193,12 +167,7 @@
   },
   {
     "name": "edit_link_account",
-    "tables": [
-      "account_insights",
-      "adsets",
-      "campaign_insights",
-      "insights"
-    ],
+    "tables": ["account_insights", "adsets", "campaign_insights", "insights"],
     "label": "Account Edit Link",
     "description": "Ads Manager account edit link",
     "dataType": "STRING",
@@ -210,11 +179,7 @@
   },
   {
     "name": "edit_link_campaign",
-    "tables": [
-      "adsets",
-      "campaign_insights",
-      "insights"
-    ],
+    "tables": ["adsets", "campaign_insights", "insights"],
     "label": "Campaign Edit Link",
     "description": "Ads Manager campaign edit link",
     "dataType": "STRING",
@@ -226,10 +191,7 @@
   },
   {
     "name": "edit_link_adset",
-    "tables": [
-      "adsets",
-      "insights"
-    ],
+    "tables": ["adsets", "insights"],
     "label": "Adset Edit Link",
     "description": "Ads Manager adset edit link",
     "dataType": "STRING",

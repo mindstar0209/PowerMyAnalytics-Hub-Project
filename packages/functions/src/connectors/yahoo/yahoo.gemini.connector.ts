@@ -14,7 +14,7 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {accountsService} from '../../services';
 
 type YahooType =
-  'performance'
+  | 'performance'
   | 'carousel_ad_engagement'
   | 'site_performance'
   | 'audience_segment'
@@ -51,7 +51,16 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   isCurrencySupported = true;
 
   tablesPriority = ['performance'];
-  reportTypes: YahooType[] = ['performance', 'carousel_ad_engagement', 'site_performance', 'audience_segment', 'keyword_performance', 'search_performance', 'conversions', 'domain_performance'];
+  reportTypes: YahooType[] = [
+    'performance',
+    'carousel_ad_engagement',
+    'site_performance',
+    'audience_segment',
+    'keyword_performance',
+    'search_performance',
+    'conversions',
+    'domain_performance',
+  ];
 
   googleAnalyticsConfig = {
     date: [this.dateColumn],
@@ -64,14 +73,14 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     // adDestinationUrl: ['Destination_URL'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
-    impressions: ['Impressions']
+    impressions: ['Impressions'],
   };
 
   dataStudioConfig = {
     sourceNames: ['VERIZON_MEDIA_NATIVE'],
     appsScriptId: '1mb6p3lggFQJObrhEYlomdvH57_G-azdRgoA3asDhd6yVZ_juDKqtF3xw',
     deploymentId: 'AKfycbw_vzbI97mAIeV8IRFgndJu1nZzl3eka9fAKXM76IITX9sm5ma8VJs',
-    templateId: '0547a801-0a06-433d-aaff-c55f15150413'
+    templateId: '0547a801-0a06-433d-aaff-c55f15150413',
   };
 
   constructor() {
@@ -100,13 +109,15 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
 
     await accountsService.update(this.provider.id(account), {advertisers: activeAccounts});
 
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: 'account_id',
-      displayName: 'Advertisers',
-      helpText: 'Select the advertisers you want to report on',
-      options: activeAccounts.map(a => ({label: this.adAccountName(a), value: String(a.id)}))
-    }];
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'account_id',
+        displayName: 'Advertisers',
+        helpText: 'Select the advertisers you want to report on',
+        options: activeAccounts.map(a => ({label: this.adAccountName(a), value: String(a.id)})),
+      },
+    ];
   }
 
   buildData(content: any, dateRange: DateRange) {
@@ -114,12 +125,14 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
 
     const report = content.rows.map((row: any) => {
       const data: any = {};
-      row.forEach((datum: any, index: string | number) => data[fields[index]] = datum);
+      row.forEach((datum: any, index: string | number) => (data[fields[index]] = datum));
       return data;
     });
 
     // if need to calculate utm
-    const dUrlPath = fields.find((e: string) => e === 'Destination_URL' || e === 'Ad_Landing_URL' || e === 'Landing_URL');
+    const dUrlPath = fields.find(
+      (e: string) => e === 'Destination_URL' || e === 'Ad_Landing_URL' || e === 'Landing_URL'
+    );
     if (dUrlPath) {
       report.forEach((datum: any) => {
         const destination_url = datum[dUrlPath];
@@ -151,10 +164,22 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     return report;
   }
 
-  async asyncReportStatus(account: YahooAccount, dateRange: DateRange, config: any, reportInfo: { jobId: string, advertiserId: string }) {
-    const res = await this.provider.request(`/v2/rest/reports/custom/${reportInfo.jobId}`, account.token, 'reportStatus', 'GET', null, {
-      advertiserId: reportInfo.advertiserId
-    });
+  async asyncReportStatus(
+    account: YahooAccount,
+    dateRange: DateRange,
+    config: any,
+    reportInfo: {jobId: string; advertiserId: string}
+  ) {
+    const res = await this.provider.request(
+      `/v2/rest/reports/custom/${reportInfo.jobId}`,
+      account.token,
+      'reportStatus',
+      'GET',
+      null,
+      {
+        advertiserId: reportInfo.advertiserId,
+      }
+    );
     const reportStatus = res.response;
 
     if (reportStatus.status === 'completed') {
@@ -180,7 +205,11 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     return new DataResponse(this.buildData(report, dateRange));
   }
 
-  async reportData(account: YahooAccount, dateRange: DateRange, config: YahooGeminiReportDataConfig): Promise<AsyncDataResponse> {
+  async reportData(
+    account: YahooAccount,
+    dateRange: DateRange,
+    config: YahooGeminiReportDataConfig
+  ): Promise<AsyncDataResponse> {
     if (!(config.type in yahooReportTypeName)) {
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
@@ -204,33 +233,39 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     const end = toShortISO(dateRange.end);
 
     const body = {
-      'cube': yahooReportTypeName[config.type],
-      'fields': subsetFields(yahooReportTypes[yahooReportTypeName[config.type]], fields, yahooReportTypesRequiredFields[yahooReportTypeName[config.type]]).map(f => {
+      cube: yahooReportTypeName[config.type],
+      fields: subsetFields(
+        yahooReportTypes[yahooReportTypeName[config.type]],
+        fields,
+        yahooReportTypesRequiredFields[yahooReportTypeName[config.type]]
+      ).map(f => {
         if (f.indexOf(' ') !== -1) {
           return {
             field: f,
-            alias: f.replace(/ /g, '_')
+            alias: f.replace(/ /g, '_'),
           };
         } else {
           return {field: f};
         }
       }),
-      'filters': [
+      filters: [
         {
-          'field': 'Advertiser ID',
-          'operator': '=',
-          'value': config.account_id
+          field: 'Advertiser ID',
+          operator: '=',
+          value: config.account_id,
         },
         {
-          'field': 'Day',
-          'operator': 'between',
-          'from': start,
-          'to': end
-        }
-      ]
+          field: 'Day',
+          operator: 'between',
+          from: start,
+          to: end,
+        },
+      ],
     };
 
-    const req = await this.provider.request('/v2/rest/reports/custom', account.token, 'report', 'POST', body, {reportFormat: 'json'});
+    const req = await this.provider.request('/v2/rest/reports/custom', account.token, 'report', 'POST', body, {
+      reportFormat: 'json',
+    });
     const job = req.response;
 
     return new AsyncDataResponse({jobId: job.jobId, advertiserId: config.account_id});
@@ -242,7 +277,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     const configs: any[] = advertisers.map(a => ({account_id: a.id}));
 
     const tasks: Dictionary<Omit<YahooGeminiReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(k => tasks[k] = configs);
+    this.reportTypes.forEach(k => (tasks[k] = configs));
 
     return tasks;
   }

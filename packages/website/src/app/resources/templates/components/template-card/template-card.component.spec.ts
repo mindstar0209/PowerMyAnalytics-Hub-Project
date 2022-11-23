@@ -7,9 +7,8 @@ describe('TemplateCardComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [TemplateCardComponent]
-    })
-      .compileComponents();
+      declarations: [TemplateCardComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

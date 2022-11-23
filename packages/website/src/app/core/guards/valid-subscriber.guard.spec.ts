@@ -5,7 +5,7 @@ import {ValidSubscriberGuard} from './valid-subscriber.guard';
 describe('ValidSubscriberGuard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ValidSubscriberGuard]
+      providers: [ValidSubscriberGuard],
     });
   });
 

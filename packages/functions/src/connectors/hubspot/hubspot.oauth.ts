@@ -15,6 +15,8 @@ import {
   equallySplitTime,
 } from '../../utils/split-date-range/split-date-range';
 import {hubspotOauthScopes} from './hubspot.oauth_scopes';
+import {admin} from '../../firebase';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
@@ -37,8 +39,30 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     optional_scope: 'social tickets e-commerce crm.objects.custom.read',
   };
 
+  ref: admin.database.Reference = admin.database().ref().child('requests').child('hubspot');
+
   constructor() {
     super('hubspot', hubspotAuthenticationConfig);
+  }
+
+  async APILockRetryTime(accessToken: string): Promise<number> {
+    return new Promise<number>(async (resolve, reject) => {
+      await this.ref.child(accessToken).transaction(lock => {
+        const currentSec = Math.floor(Date.now() / 1000);
+        if (lock) {
+          if (currentSec === lock.sec) {
+            if (lock.count < 4) {
+              return {sec: lock.sec, count: ++lock.count};
+            } else {
+              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
+              return; // Abort transaction
+            }
+          }
+        }
+        return {sec: currentSec, count: 1};
+      });
+      resolve(0);
+    });
   }
 
   async request(
@@ -49,6 +73,15 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     body: any = null,
     method = 'GET'
   ): Promise<DataResponse<any[]>> {
+    if (type.startsWith('custom_obj_')) {
+      // lock, 4 requests per second per authentication token.
+      let timeToWait;
+      do {
+        timeToWait = await this.APILockRetryTime(token.access_token);
+        await wait(timeToWait);
+      } while (timeToWait);
+    }
+
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
     const headers = {
       authorization: 'Bearer ' + token.access_token,

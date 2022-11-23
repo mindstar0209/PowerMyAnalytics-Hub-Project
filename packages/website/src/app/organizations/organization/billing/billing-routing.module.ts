@@ -13,11 +13,11 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'details'
+        redirectTo: 'details',
       },
       {
         path: 'details',
-        component: BillingDetailsComponent
+        component: BillingDetailsComponent,
       },
       {
         path: 'plans/:id',
@@ -25,23 +25,22 @@ const routes: Routes = [
       },
       {
         path: 'explain',
-        component: BillingExplainComponent
+        component: BillingExplainComponent,
       },
       {
         path: 'invoices',
-        component: BillingInvoicesComponent
+        component: BillingInvoicesComponent,
       },
       {
         path: 'activities',
-        component: BillingActivitiesComponent
-      }
-    ]
+        component: BillingActivitiesComponent,
+      },
+    ],
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class BillingRoutingModule {
-}
+export class BillingRoutingModule {}

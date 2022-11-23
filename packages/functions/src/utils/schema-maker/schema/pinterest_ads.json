@@ -1,9 +1,7 @@
 [
   {
     "name": "CPC",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "CPC",
     "description": "Average cost per Pin click",
     "dataType": "NUMBER",
@@ -16,9 +14,7 @@
   },
   {
     "name": "CPC_1",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Paid CPC",
     "description": "Average cost per Paid Pin click",
     "dataType": "NUMBER",
@@ -31,9 +27,7 @@
   },
   {
     "name": "CPC_2",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Earned CPC",
     "description": "Average cost per Earned Pin click",
     "dataType": "NUMBER",
@@ -46,9 +40,7 @@
   },
   {
     "name": "ECPC",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "ECPC",
     "description": "ECPC = Spend / Total Engagement",
     "dataType": "NUMBER",
@@ -61,9 +53,7 @@
   },
   {
     "name": "CPM",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "CPM",
     "description": "Average cost per 1k paid impressions",
     "dataType": "NUMBER",
@@ -76,9 +66,7 @@
   },
   {
     "name": "ECPM",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "ECPM",
     "description": "Average cost per 1k total engagements",
     "dataType": "NUMBER",
@@ -91,9 +79,7 @@
   },
   {
     "name": "CTR",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "CTR",
     "description": "Total Pin clicks divided by total impressions",
     "dataType": "NUMBER",
@@ -106,9 +92,7 @@
   },
   {
     "name": "CTR_1",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Paid CTR",
     "description": "Paid Pin clicks divided by paid impressions",
     "dataType": "NUMBER",
@@ -121,9 +105,7 @@
   },
   {
     "name": "CTR_2",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Earned CTR",
     "description": "Earned Pin clicks divided by earned impressions",
     "dataType": "NUMBER",
@@ -136,9 +118,7 @@
   },
   {
     "name": "save_rate_1",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Paid save rate",
     "description": "Paid saves divided by paid impressions",
     "dataType": "NUMBER",
@@ -151,9 +131,7 @@
   },
   {
     "name": "save_rate_2",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Earned save rate",
     "description": "Percentage of times your ad was viewed and saved after being saved to another person's board",
     "dataType": "NUMBER",
@@ -166,9 +144,7 @@
   },
   {
     "name": "save_rate",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Saves rate",
     "description": "Total saves divided by total impressions",
     "dataType": "NUMBER",
@@ -181,9 +157,7 @@
   },
   {
     "name": "engagement_rate_1",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Paid engagement rate",
     "description": "Paid engagements divided by paid impressions",
     "dataType": "NUMBER",
@@ -196,9 +170,7 @@
   },
   {
     "name": "engagement_rate_2",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Earned engagement rate",
     "description": "Earned engagements divided by Earned impressions",
     "dataType": "NUMBER",
@@ -211,9 +183,7 @@
   },
   {
     "name": "engagement_rate",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Engagement rate",
     "description": "Total engagements divided by total impressions",
     "dataType": "NUMBER",
@@ -226,9 +196,7 @@
   },
   {
     "name": "CPE",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "CPE",
     "description": "Cost per engagement",
     "dataType": "NUMBER",
@@ -241,9 +209,7 @@
   },
   {
     "name": "IMPRESSIONS",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Impressions",
     "description": "Number of times your ad was on screen (paid and earned)",
     "dataType": "NUMBER",
@@ -256,9 +222,7 @@
   },
   {
     "name": "CLICKTHROUGHS",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Pin clicks",
     "description": "Number of Pin clicks on your ad (paid and earned)",
     "dataType": "NUMBER",
@@ -271,9 +235,7 @@
   },
   {
     "name": "SAVES",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Saves",
     "description": "Total number of times your ad was saved (paid and earned)",
     "dataType": "NUMBER",
@@ -286,9 +248,7 @@
   },
   {
     "name": "OUTBOUND_CLICKS",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Outbound Clicks",
     "description": "The total number of clicks to the destination URL associated with your ad (paid and earned)",
     "dataType": "NUMBER",
@@ -301,9 +261,7 @@
   },
   {
     "name": "VIDEO_MRC_VIEWS",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Video Views",
     "description": "The number of times your video ad played continuously for 2 seconds while 50% in view (paid and earned)",
     "dataType": "NUMBER",
@@ -316,9 +274,7 @@
   },
   {
     "name": "CPV",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "CPV",
     "description": "Average cost per video view",
     "dataType": "NUMBER",
@@ -328,11 +284,10 @@
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
     }
-  },  {
+  },
+  {
     "name": "CPV_1",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Earned CPV",
     "description": "Average cost per earned video view",
     "dataType": "NUMBER",
@@ -342,11 +297,10 @@
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
     }
-  },  {
+  },
+  {
     "name": "CPV_2",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Paid CPV",
     "description": "Average cost per paid video view",
     "dataType": "NUMBER",
@@ -359,9 +313,7 @@
   },
   {
     "name": "VIDEO_P95_COMBINED",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Total video played at 95%",
     "description": "Total number of times your video ad played 95% of its length, including views that skipped ahead to this point (paid and earned)",
     "dataType": "NUMBER",
@@ -374,9 +326,7 @@
   },
   {
     "name": "CPCV_P95",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "CPCV (95%)",
     "description": "Average cost per video that was played until 95% of its length (paid and earned)",
     "dataType": "NUMBER",
@@ -386,11 +336,10 @@
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
     }
-  },  {
+  },
+  {
     "name": "CPCV_P95_1",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Earned CPCV (95%)",
     "description": "Average cost per paid video that was played until 95% of its length",
     "dataType": "NUMBER",
@@ -400,11 +349,10 @@
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
     }
-  },  {
+  },
+  {
     "name": "CPCV_P95_2",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Paid CPCV (95%)",
     "description": "Average cost per earned video that was played until 95% of its length",
     "dataType": "NUMBER",
@@ -417,9 +365,7 @@
   },
   {
     "name": "VIDEO_P100_COMPLETE",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Total video played at 100%",
     "description": "Total number of times your video ad played 100% of its length, including views that skipped ahead to this point (paid and earned)",
     "dataType": "NUMBER",
@@ -432,9 +378,7 @@
   },
   {
     "name": "CPCV",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "CPCV (100%)",
     "description": "Average cost per video view that was played to completion",
     "dataType": "NUMBER",
@@ -447,9 +391,7 @@
   },
   {
     "name": "CPCV_1",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Paid CPCV (100%)",
     "description": "Average cost per paid video view that was played to completion",
     "dataType": "NUMBER",
@@ -462,9 +404,7 @@
   },
   {
     "name": "CPCV_2",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Earned CPCV (100%)",
     "description": "Average cost per earned video view that was played to completion",
     "dataType": "NUMBER",
@@ -477,9 +417,7 @@
   },
   {
     "name": "VIDEO_P0_COMBINED",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Total video starts",
     "description": "Total number of times your video ad started playing (paid and earned)",
     "dataType": "NUMBER",
@@ -492,9 +430,7 @@
   },
   {
     "name": "VIDEO_P25_COMBINED",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Total video played at 25%",
     "description": "Total number of times your video ad played 25% of its length, including views that skipped ahead to this point (paid and earned)",
     "dataType": "NUMBER",
@@ -507,9 +443,7 @@
   },
   {
     "name": "VIDEO_P50_COMBINED",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Total video played at 50%",
     "description": "Total number of times your video ad played 50% of its length, including views that skipped ahead to this point (paid and earned)",
     "dataType": "NUMBER",
@@ -522,9 +456,7 @@
   },
   {
     "name": "VIDEO_P75_COMBINED",
-    "tables": [
-      "analytics"
-    ],
+    "tables": ["analytics"],
     "label": "Total video played at 75%",
     "description": "Total number of times your video ad played 75% of its length, including views that skipped ahead to this point (paid and earned)",
     "dataType": "NUMBER",

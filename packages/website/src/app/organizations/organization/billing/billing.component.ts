@@ -7,7 +7,7 @@ import {Select} from '@ngxs/store';
 @Component({
   selector: 'app-billing',
   templateUrl: './billing.component.html',
-  styleUrls: ['./billing.component.scss']
+  styleUrls: ['./billing.component.scss'],
 })
 export class BillingComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
@@ -15,10 +15,12 @@ export class BillingComponent implements OnInit {
   isAdmin = false;
 
   ngOnInit(): void {
-    this.user$.pipe(
-      filter(Boolean),
-      map((user: UserModel) => Boolean(user.isAdmin)),
-      tap(isAdmin => this.isAdmin = isAdmin)
-    ).subscribe();
+    this.user$
+      .pipe(
+        filter(Boolean),
+        map((user: UserModel) => Boolean(user.isAdmin)),
+        tap(isAdmin => (this.isAdmin = isAdmin))
+      )
+      .subscribe();
   }
 }

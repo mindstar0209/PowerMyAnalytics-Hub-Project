@@ -1,9 +1,7 @@
 [
   {
     "name": "charges_transaction_amount",
-    "tables": [
-      "transactions"
-    ],
+    "tables": ["transactions"],
     "label": "Gross volume",
     "description": "Payments amount filter",
     "dataType": "NUMBER",
@@ -16,9 +14,7 @@
   },
   {
     "name": "charges_and_refunds_transaction_net",
-    "tables": [
-      "transactions"
-    ],
+    "tables": ["transactions"],
     "label": "Net volume from sales",
     "description": "Estimated revenue from payments after fees, refunds, disputes, and Connect transfers have been deducted.",
     "dataType": "NUMBER",
@@ -31,10 +27,7 @@
   },
   {
     "name": "spend_per_customer",
-    "tables": [
-      "transactions",
-      "charges"
-    ],
+    "tables": ["transactions", "charges"],
     "label": "Spend per Customer",
     "description": "Estimated revenue for all payments created with a customer, divided by the total number of customers with payments",
     "formula": "SUM(transaction_amount)/COUNT_DISTINCT(customer_id)",
@@ -47,9 +40,7 @@
   },
   {
     "name": "is_successful_payment",
-    "tables": [
-      "charges"
-    ],
+    "tables": ["charges"],
     "label": "Is Successful Payment",
     "description": "",
     "dataType": "NUMBER",
@@ -62,9 +53,7 @@
   },
   {
     "name": "dispute_rate",
-    "tables": [
-      "charges"
-    ],
+    "tables": ["charges"],
     "label": "Dispute activity",
     "description": "Estimated number of disputes divided by the number of successful payments in the same time series. Inquiries and Retrievals are not included in your dispute rate.",
     "dataType": "NUMBER",
@@ -77,9 +66,7 @@
   },
   {
     "name": "new_customers",
-    "tables": [
-      "customers"
-    ],
+    "tables": ["customers"],
     "label": "New Customers",
     "description": "Number of new customers created including ones that are no longer active. Inactive customers are customers who have been deleted.",
     "formula": "COUNT_DISTINCT(customer_id)",
@@ -92,9 +79,7 @@
   },
   {
     "name": "available_balance_amount",
-    "tables": [
-      "balance"
-    ],
+    "tables": ["balance"],
     "label": "Available Balance Amount",
     "description": "Balance available amount filter",
     "dataType": "NUMBER",
@@ -107,9 +92,7 @@
   },
   {
     "name": "instant_available_balance_amount",
-    "tables": [
-      "balance"
-    ],
+    "tables": ["balance"],
     "label": "Instant Available Balance Amount",
     "description": "Balance instant available amount filter",
     "dataType": "NUMBER",
@@ -122,9 +105,7 @@
   },
   {
     "name": "pending_balance_amount",
-    "tables": [
-      "balance"
-    ],
+    "tables": ["balance"],
     "label": "Pending Balance Amount",
     "description": "Balance pending amount filter",
     "dataType": "NUMBER",

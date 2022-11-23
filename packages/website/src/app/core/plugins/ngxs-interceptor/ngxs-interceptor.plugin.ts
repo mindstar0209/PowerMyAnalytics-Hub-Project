@@ -1,8 +1,7 @@
 import {Inject, Injectable, InjectionToken, ModuleWithProviders, NgModule} from '@angular/core';
-import {AngularFireAnalytics} from '@angular/fire/analytics';
+import {AngularFireAnalytics} from '@angular/fire/compat/analytics';
 import {NGXS_PLUGINS, NgxsPlugin} from '@ngxs/store';
 import {pick} from 'lodash';
-import {AngularFireAuth} from '@angular/fire/auth';
 
 export const NGXS_INTERCEPTOR_PLUGIN_OPTIONS = new InjectionToken('NGXS_INTERCEPTOR_PLUGIN_OPTIONS');
 
@@ -18,20 +17,24 @@ export class InterceptorPlugin implements NgxsPlugin {
     // '[Router] Navigate',
     '[Router] RouterCancel',
     // '[Router] RouterNavigation',
-    '[Router] RouterDataResolved'
+    '[Router] RouterDataResolved',
   ];
 
-  constructor(@Inject(NGXS_INTERCEPTOR_PLUGIN_OPTIONS)
-              private options: any,
-              private afAuth: AngularFireAuth,
-              private analytics: AngularFireAnalytics) {
-  }
+  constructor(
+    @Inject(NGXS_INTERCEPTOR_PLUGIN_OPTIONS)
+    private options: any,
+    private analytics: AngularFireAnalytics
+  ) {}
 
   handle(before, action, next) {
     const currentUid = before.auth && before.auth.isLoggedIn && before.auth.user ? before.auth.user.uid : undefined;
 
-    const currentOrganizationId = before.organizations && before.organizations.selectedId ? before.organizations.selectedId : undefined;
-    const currentOrganization = currentOrganizationId && before.organizations.entities ? before.organizations.entities[currentOrganizationId] : null;
+    const currentOrganizationId =
+      before.organizations && before.organizations.selectedId ? before.organizations.selectedId : undefined;
+    const currentOrganization =
+      currentOrganizationId && before.organizations.entities
+        ? before.organizations.entities[currentOrganizationId]
+        : null;
     const currentSubscriptionId = currentOrganization ? currentOrganization.billing.subscriptionId : undefined;
     const trackers = currentOrganization ? currentOrganization.trackers : undefined;
 
@@ -40,15 +43,17 @@ export class InterceptorPlugin implements NgxsPlugin {
       hub_user_id: currentUid,
       hub_organization_id: currentOrganizationId,
       hub_subscription_id: currentSubscriptionId,
-      hub_trackers: trackers && trackers.ga ? trackers.ga : undefined
+      hub_trackers: trackers && trackers.ga ? trackers.ga : undefined,
     };
 
     const type = action.type || action.constructor.type;
     const params = this.getEventParams(action, type);
 
     if (this.analytics && typeof this.analytics.logEvent === 'function' && this.ignoredActions.indexOf(type) === -1) {
-      setTimeout(() => { // Log request might get higher priority than others. This forces it to happen after.
-        this.analytics.logEvent(type, {...extraParams, ...params})
+      setTimeout(() => {
+        // Log request might get higher priority than others. This forces it to happen after.
+        this.analytics
+          .logEvent(type, {...extraParams, ...params})
           // .then(() => console.debug('logEvent', {type, extraParams, params}))
           .catch(err => console.error(err));
       }, 0);
@@ -78,13 +83,13 @@ export class NgxsInterceptorPluginModule {
         {
           provide: NGXS_PLUGINS,
           useClass: InterceptorPlugin,
-          multi: true
+          multi: true,
         },
         {
           provide: NGXS_INTERCEPTOR_PLUGIN_OPTIONS,
-          useValue: config
-        }
-      ]
+          useValue: config,
+        },
+      ],
     };
   }
 }

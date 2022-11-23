@@ -1,9 +1,7 @@
 [
   {
     "name": "DEFECTIVE_TRANSACTION_RATE_value",
-    "tables": [
-      "profiles"
-    ],
+    "tables": ["profiles"],
     "label": "Defective Transaction Rate Value (profiles)",
     "description": "",
     "formula": "SUM(DEFECTIVE_TRANSACTION_RATE_numerator)/SUM(DEFECTIVE_TRANSACTION_RATE_denominator)",
@@ -16,9 +14,7 @@
   },
   {
     "name": "CLAIMS_SAF_RATE_value",
-    "tables": [
-      "profiles"
-    ],
+    "tables": ["profiles"],
     "label": "Claims Saf Rate Value (profiles)",
     "description": "",
     "formula": "SUM(CLAIMS_SAF_RATE_numerator)/SUM(CLAIMS_SAF_RATE_denominator)",
@@ -31,9 +27,7 @@
   },
   {
     "name": "SHIPPING_MISS_RATE_value",
-    "tables": [
-      "profiles"
-    ],
+    "tables": ["profiles"],
     "label": "Shipping Miss Rate Value (profiles)",
     "description": "",
     "formula": "SUM(SHIPPING_MISS_RATE_numerator)/SUM(SHIPPING_MISS_RATE_denominator)",
@@ -46,9 +40,7 @@
   },
   {
     "name": "VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_value",
-    "tables": [
-      "profiles"
-    ],
+    "tables": ["profiles"],
     "label": "Valid Tracking Uploaded Within Handling Rate Value (profiles)",
     "description": "",
     "formula": "SUM(VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_numerator)/SUM(VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_denominator)",

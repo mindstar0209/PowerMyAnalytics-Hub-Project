@@ -9,11 +9,12 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'google-data-studio'
+        redirectTo: 'google-data-studio',
       },
       {
         path: 'google-data-studio',
-        loadChildren: () => import('./google-data-studio/google-data-studio.module').then(mod => mod.GoogleDataStudioModule),
+        loadChildren: () =>
+          import('./google-data-studio/google-data-studio.module').then(mod => mod.GoogleDataStudioModule),
       },
       {
         path: 'google-analytics',
@@ -46,14 +47,13 @@ const routes: Routes = [
       {
         path: 'exports/google_bigquery',
         loadChildren: () => import('./exports/exports.module').then(mod => mod.ExportsModule),
-      }
-    ]
+      },
+    ],
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class IntegrationsRoutingModule {
-}
+export class IntegrationsRoutingModule {}

@@ -1,4 +1,3 @@
-
 mat-form-field {
   width: 100%;
 }
@@ -28,7 +27,8 @@ mat-chip {
 
 /* Allow multiple lines in tooltip */
 
-::ng-deep .cdk-overlay-container, .cdk-global-overlay-wrapper {
+::ng-deep .cdk-overlay-container,
+.cdk-global-overlay-wrapper {
   white-space: pre-line;
 }
 

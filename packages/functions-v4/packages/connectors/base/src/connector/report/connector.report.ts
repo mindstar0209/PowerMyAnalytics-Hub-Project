@@ -1,16 +1,31 @@
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ProviderAccount} from '@pma/shared/types/account';
-import {accountsService} from '@pma/functions/src/services';
+import {accountsService} from '@pma-functions/core/src/services';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '../../data-response/data-response';
+import {
+  AsyncComplexResponse,
+  DataResponse,
+  DateSplitComplexResponse,
+  PaginationComplexResponse,
+} from '../../data-response/data-response';
 import {ProviderAccountDocument} from '../../account.document';
-import {ReportDataConfig} from '@pma/functions/src/connectors/base/base.connector';
-import {NotImplementedError} from '@pma-functions/core/src/errors';
+import {
+  ReportDataConfig,
+  ReportFilters,
+} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {
+  NotImplementedError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+} from '@pma-functions/shared/src/errors';
 import {dayTime} from '@pma/shared/utils/date/date';
+import {ReportParams} from '../reporter/connector.reporter.schema';
+import * as httpErrors from 'http-errors';
+import {isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
+import {wait} from '@pma/shared/utils/wait/wait';
+
 const md5 = require('js-md5');
-import {ReportFilters} from '@pma/functions/src/connectors/base/report/base.report';
-import {ReportParams} from '../reporter/connector.reporter';
 
 export interface ConnectorReportJoin {
   keys: string[];
@@ -20,7 +35,10 @@ export interface ConnectorReportJoin {
   filters?: string[][];
 }
 
-export abstract class ConnectorReport<T extends ProviderAccountDocument = ProviderAccountDocument, S extends ReportDataConfig = ReportDataConfig> {
+export abstract class ConnectorReport<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  S extends ReportDataConfig = ReportDataConfig
+> {
   abstract readonly type: string;
   // readonly title = readableName(this.type); TODO
   readonly title!: string;
@@ -29,11 +47,13 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
 
   readonly dateColumns: string[] = ['date']; // Allowed date columns. The first is default.
 
-  readonly isCache: boolean = true;  // Save cache for this report in the database
-  readonly isLive: boolean = true;  // Allow live requests for this report if needed
+  readonly isCache: boolean = true; // Save cache for this report in the database
+  readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 
-  readonly isOverrideDb: boolean = true;  // Should override data from database by date range?
-  readonly isBackfill: boolean = true;  // Allow user to backfill this report?
+  isLive = true; // Allow live requests for this report if needed
+
+  readonly isOverrideDb: boolean = true; // Should override data from database by date range?
+  readonly isBackfill: boolean = true; // Allow user to backfill this report?
 
   readonly isDateRangeExclusive: boolean = false; // Reporting a date range doesn't include the last day
   readonly isQueriesOptional: boolean = false; // Should not error without queries matching requested config?
@@ -45,6 +65,12 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
 
   readonly joins: Dictionary<ConnectorReportJoin> = {}; // Which other reports this joins to. Must connect Acyclically.
+
+  dataAvailabilityDescription = 'Date dependent report';
+  dataAvailabilityDays: DateRange<number> = {
+    start: 0,
+    end: Infinity,
+  };
 
   datesConfig(): ConfigItem | null {
     if (this.dateColumns.length <= 1) {
@@ -58,7 +84,7 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
       helpText: `What date to go by when reporting ${this.title}`,
       integrations: {ga: false},
       options: this.dateColumns.map((field, i) => ({label: field, value: i == 0 ? '' : field})),
-      parameterControl: {allowOverride: true}
+      parameterControl: {allowOverride: true},
     };
   }
 
@@ -66,11 +92,84 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
     return new DataResponse([]);
   }
 
+  // In the case where data is asynchronous
+  async syncAsyncReportData(account_: T, dateRange: DateRange, config: S, reportInfo: any): Promise<DataResponse> {
+    const account = account_;
+
+    let reportStatus: any;
+    do {
+      await wait(this.asyncPollingWait);
+      console.info('Polling report', reportInfo);
+
+      // account = await this.provider.getAccountByData(account_); // Refresh token if needed
+      try {
+        reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
+
+        if (reportStatus instanceof DataResponse) {
+          return reportStatus;
+        }
+      } catch (e) {
+        // In case of reset task, go into a recursion loop
+        if (e instanceof TryAgainSoonResetAuxiliaryError) {
+          return new DataResponse(await this.syncData(account, dateRange, config));
+        }
+        if (!(e instanceof TryAgainSoonError)) {
+          throw e;
+        }
+      }
+    } while (!reportStatus);
+
+    console.info('Getting Report Data', reportStatus);
+    // account = await this.provider.getAccountByData(account); // Refresh token if needed
+    return this.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+  }
+
+  // Synchronize the process of asynchronous report by creating the report, polling its status, and finally downloading it
+  async syncData(account: T, dateRange: DateRange, config: S, asyncData?: any): Promise<any[]> {
+    const report: DataResponse = asyncData
+      ? await this.syncAsyncReportData(account, dateRange, config, asyncData)
+      : await this.report(account, dateRange, config);
+
+    // For debugging help
+    if (Array.isArray(report)) {
+      throw new httpErrors.InternalServerError('reportData returned an array');
+    }
+
+    const data: any[] = Array.from(isIterable(report.data) ? report.data : report.data[config.type]);
+
+    if (report.extras.length === 0) {
+      return data;
+    }
+
+    const extraData: any[][] = await Promise.all(
+      report.extras.map(async extra => {
+        if (extra instanceof AsyncComplexResponse) {
+          return this.syncData(account, dateRange, config, extra.data);
+        } else if (extra instanceof PaginationComplexResponse) {
+          return this.syncData(account, dateRange, {...config, page: extra.page}, asyncData);
+        } else if (extra instanceof DateSplitComplexResponse) {
+          const newAsyncData = extra.resetAsync ? undefined : asyncData;
+          return this.syncData(account, {...dateRange, start: extra.start, end: extra.end}, config, newAsyncData);
+        } else {
+          throw new httpErrors.InternalServerError('Unhandled async response type');
+        }
+      })
+    );
+
+    return data.concat(...extraData);
+  }
+
   async asyncReportStatus(account: T, dateRange: DateRange, config: S, reportInfo: any): Promise<any> {
     throw new NotImplementedError();
   }
 
-  async asyncReportData(account: T, dateRange: DateRange, config: S, reportInfo: any, reportStatus: any): Promise<DataResponse> {
+  async asyncReportData(
+    account: T,
+    dateRange: DateRange,
+    config: S,
+    reportInfo: any,
+    reportStatus: any
+  ): Promise<DataResponse> {
     throw new NotImplementedError();
   }
 
@@ -100,10 +199,11 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
   /** For data requests **/
 
   requestSetup(params: ReportParams) {
+    return;
   }
 
-  filters(config: S): ReportFilters | null {
-    return null;
+  filters(config: S): ReportFilters | undefined {
+    return undefined;
   }
 
   groupQueries(queries: Dictionary[]): Dictionary[] {
@@ -142,13 +242,20 @@ export abstract class ConnectorReport<T extends ProviderAccountDocument = Provid
   }
 }
 
-
-export abstract class LifetimeConnectorReport<T extends ProviderAccountDocument = ProviderAccountDocument, S extends ReportDataConfig = ReportDataConfig> extends ConnectorReport<T, S> {
+export abstract class LifetimeConnectorReport<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  S extends ReportDataConfig = ReportDataConfig
+> extends ConnectorReport<T, S> {
   readonly snapshotDateColumn: string = 'date'; // The date the data snapshot was captured on
   abstract readonly groupKeys: string[];
+  readonly isOnlyLastDay: boolean = false;
+  readonly interpolate: boolean = true;
 
   readonly maxReportDays = Infinity;
   readonly isInterpolateMissingData: boolean = true;
+
+  dataAvailabilityDescription = 'Lifetime report - data is a snapshot of the current state';
+  dataAvailabilityDays = {start: 0, end: 0};
 
   chunkId(chunk: Dictionary[]): string {
     const keysValue = this.groupKeys.map(k => chunk.map(c => c[k]));
@@ -156,14 +263,19 @@ export abstract class LifetimeConnectorReport<T extends ProviderAccountDocument 
   }
 }
 
-export abstract class DateInvariantConnectorReport<T extends ProviderAccountDocument = ProviderAccountDocument, S extends ReportDataConfig = ReportDataConfig> extends ConnectorReport<T, S> {
+export abstract class DateInvariantConnectorReport<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  S extends ReportDataConfig = ReportDataConfig
+> extends ConnectorReport<T, S> {
   readonly maxReportDays = Infinity;
+
+  dataAvailabilityDescription = 'Report is invariant to date';
+  dataAvailabilityDays = {start: 0, end: Infinity};
 
   chunkDateRange(chunk: Dictionary[]): DateRange {
     return {
       start: new Date(0),
-      end: new Date(Date.now() + dayTime)
+      end: new Date(Date.now() + dayTime),
     };
   }
 }
-

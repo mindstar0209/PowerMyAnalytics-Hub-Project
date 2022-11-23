@@ -3,10 +3,9 @@ import {Injectable} from '@angular/core';
 import {TranslocoService} from '@ngneat/transloco';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HttpErrorsService {
-
   constructor(private transloco: TranslocoService) {
     //
   }

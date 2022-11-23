@@ -20,10 +20,7 @@
     ]
   },
   "exceptionLogging": "STACKDRIVER",
-  "urlFetchWhitelist": [
-    "https://us-central1-power-my-analytics.cloudfunctions.net/",
-    "https://docs.google.com/"
-  ],
+  "urlFetchWhitelist": ["https://us-central1-power-my-analytics.cloudfunctions.net/", "https://docs.google.com/"],
   "runtimeVersion": "V8",
   "oauthScopes": [
     "https://www.googleapis.com/auth/script.scriptapp",

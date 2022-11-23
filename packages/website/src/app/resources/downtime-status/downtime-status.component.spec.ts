@@ -8,9 +8,8 @@ describe('DowntimeStatusComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [DowntimeStatusComponent]
-    })
-      .compileComponents();
+      declarations: [DowntimeStatusComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -13,5 +13,5 @@ export const twitterAuthenticationConfig: TwitterAuthenticationConfig = {
   tokenPath: 'access_token',
   authorizationPath: 'authorize',
   apiUrl: 'https://twitter.com/',
-  reqPath: 'request_token'
+  reqPath: 'request_token',
 };

@@ -8,9 +8,8 @@ describe('SheetsTableComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [SheetsTableComponent]
-    })
-      .compileComponents();
+      declarations: [SheetsTableComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

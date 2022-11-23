@@ -7,12 +7,6 @@ import {SharedModule} from '@shared/shared.module';
 
 @NgModule({
   declarations: [HomeComponent],
-  imports: [
-    CommonModule,
-    HomeRoutingModule,
-    SharedModule,
-    TranslocoModule
-  ]
+  imports: [CommonModule, HomeRoutingModule, SharedModule, TranslocoModule],
 })
-export class HomeModule {
-}
+export class HomeModule {}

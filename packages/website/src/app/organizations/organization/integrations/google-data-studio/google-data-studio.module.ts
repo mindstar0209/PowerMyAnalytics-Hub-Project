@@ -25,14 +25,15 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
     MatButtonModule,
     MatSelectModule,
     MatProgressBarModule,
-    RouterModule.forChild([{
-      path: '',
-      component: GoogleDataStudioComponent
-    }]),
+    RouterModule.forChild([
+      {
+        path: '',
+        component: GoogleDataStudioComponent,
+      },
+    ]),
     TranslocoModule,
     MatTooltipModule,
-    MatCheckboxModule
-  ]
+    MatCheckboxModule,
+  ],
 })
-export class GoogleDataStudioModule {
-}
+export class GoogleDataStudioModule {}

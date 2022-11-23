@@ -1,13 +1,17 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.google-analytics'">
-  <app-page-title [title]="t('title')" [info]="t('descriptionPostLogin')" [iconImage]="'google-analytics.png'"></app-page-title>
+  <app-page-title
+    [title]="t('title')"
+    [info]="t('descriptionPostLogin')"
+    [iconImage]="'google-analytics.png'"></app-page-title>
   <app-page-header [page]="'googleAnalytics'"></app-page-header>
 
   <div *ngIf="googleAnalytics$ | async as analytics" class="container-vertical">
     <ng-container *ngIf="analytics.isAccountsInitialized">
       <!-- Require login initially -->
       <div *ngIf="analytics.accounts.length === 0">
-        <p
-          class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPreLogin' | transloco }}</p>
+        <p class="page-description">
+          {{ 'organizations.organization.integrations.google-analytics.descriptionPreLogin' | transloco }}
+        </p>
         <app-sign-in-with-google (click)="addGoogleAccount()"></app-sign-in-with-google>
       </div>
 
@@ -20,10 +24,15 @@
           <!-- Filter import -->
           <mat-form-field appearance="outline" class="filter-input list-header-element">
             <mat-label>{{ t('filterSearch') }}</mat-label>
-            <input [(ngModel)]="filterSearch" matInput (keyup)="filterImports()"/>
+            <input [(ngModel)]="filterSearch" matInput (keyup)="filterImports()" />
 
-            <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear"
-                    (click)="filterSearch = ''; filterImports()">
+            <button
+              mat-button
+              *ngIf="filterSearch"
+              matSuffix
+              mat-icon-button
+              aria-label="Clear"
+              (click)="filterSearch = ''; filterImports()">
               <mat-icon fontSet="material-icons-outlined">close</mat-icon>
             </button>
             <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
@@ -34,7 +43,8 @@
           <!-- Add import -->
           <button mat-flat-button class="button-standard button-large" (click)="addImportDialog()">
             <mat-icon class="button-icon">add</mat-icon>
-            {{ t('addImport') }}</button>
+            {{ t('addImport') }}
+          </button>
         </div>
       </div>
     </ng-container>

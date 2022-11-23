@@ -8,11 +8,15 @@
 
     <div class="center">
       <!-- PMA logo -->
-      <img id="logo-pma" src="assets/images/logo-horizontal-cb.svg"/>
+      <img id="logo-pma" src="assets/images/logo-horizontal-cb.svg" />
 
       <!-- Connector logo and title -->
       <div id="connector">
-        <app-picture id="logo" [encapsulate]="'height'" [formats]="['svg', 'png']" [srcset]="provider.logoPath"></app-picture>
+        <app-picture
+          id="logo"
+          [encapsulate]="'height'"
+          [formats]="['svg', 'png']"
+          [srcset]="provider.logoPath"></app-picture>
       </div>
       <div id="title">
         <strong>{{ provider.title }}</strong>

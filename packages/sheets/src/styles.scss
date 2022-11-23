@@ -1,8 +1,10 @@
-@import "variables";
+@use '@angular/material' as mat;
+@import 'variables';
 
 /* Body */
 
-html, body {
+html,
+body {
   height: 100%;
 }
 
@@ -145,10 +147,10 @@ body {
 
 .button-warn:not(.mat-button-disabled) {
   color: white;
-  background-color: mat-color($app-warn, 500);
+  background-color: mat.get-color-from-palette($app-warn, 500);
 
   &:hover {
-    background-color: mat-color($app-warn, 300);
+    background-color: mat.get-color-from-palette($app-warn, 300);
   }
 }
 
@@ -183,11 +185,11 @@ body {
 }
 
 .color-warn {
-  color: mat-color($app-warn, 800);
+  color: mat.get-color-from-palette($app-warn, 800);
 }
 
 .color-background-warn {
-  background-color: mat-color($app-warn, 800);
+  background-color: mat.get-color-from-palette($app-warn, 800);
 }
 
 .color-background-primary {

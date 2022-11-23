@@ -1,21 +1,21 @@
 import * as expect from 'expect';
-import { indexOf } from 'lodash';
+import {indexOf} from 'lodash';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {FilterUtils} from '../../../../shared/utils/filter/filter';
 import {applyFilters} from '../../utils/filter/filter';
 
 describe('Filters', () => {
-  const reportData =  [
-    { clicks: 78, date: '2021-07-01T00:00:00.000Z', impressions: 3004, campaign: 'Campaign 1', status: 'completed' },
-    { clicks: 63, date: '2021-07-02T00:00:00.000Z', impressions: 2686, campaign: 'Campaign 1', status: 'active' },
-    { clicks: 24, date: '2021-07-03T00:00:00.000Z', impressions: 1335, campaign: 'Campaign 1', status: 'paused' },
-    { clicks: 26, date: '2021-07-04T00:00:00.000Z', impressions: 1360, campaign: 'Not Campaign 1', status: 'completed' },
-    { clicks: 84, date: '2021-07-05T00:00:00.000Z', impressions: 3262, campaign: 'Not Campaign 1', status: 'paused' },
-    { clicks: 78, date: '2021-07-06T00:00:00.000Z', impressions: 3265, campaign: 'Campaign 2', status: 'completed' },
-    { clicks: 104, date: '2021-07-07T00:00:00.000Z', impressions: 3324, campaign: 'Campaign 2', status: 'completed' },
-    { clicks: 111, date: '2021-07-08T00:00:00.000Z', impressions: 3183, campaign: 'Campaign 2', status: 'paused' },
-    { clicks: 68, date: '2021-07-09T00:00:00.000Z', impressions: 2835, campaign: 'Campaign 2', status: 'paused' },
-    { clicks: 15, date: '2021-07-10T00:00:00.000Z', impressions: 1296, campaign: 'Campaign 2', status: 'paused' }
+  const reportData = [
+    {clicks: 78, date: '2021-07-01T00:00:00.000Z', impressions: 3004, campaign: 'Campaign 1', status: 'completed'},
+    {clicks: 63, date: '2021-07-02T00:00:00.000Z', impressions: 2686, campaign: 'Campaign 1', status: 'active'},
+    {clicks: 24, date: '2021-07-03T00:00:00.000Z', impressions: 1335, campaign: 'Campaign 1', status: 'paused'},
+    {clicks: 26, date: '2021-07-04T00:00:00.000Z', impressions: 1360, campaign: 'Not Campaign 1', status: 'completed'},
+    {clicks: 84, date: '2021-07-05T00:00:00.000Z', impressions: 3262, campaign: 'Not Campaign 1', status: 'paused'},
+    {clicks: 78, date: '2021-07-06T00:00:00.000Z', impressions: 3265, campaign: 'Campaign 2', status: 'completed'},
+    {clicks: 104, date: '2021-07-07T00:00:00.000Z', impressions: 3324, campaign: 'Campaign 2', status: 'completed'},
+    {clicks: 111, date: '2021-07-08T00:00:00.000Z', impressions: 3183, campaign: 'Campaign 2', status: 'paused'},
+    {clicks: 68, date: '2021-07-09T00:00:00.000Z', impressions: 2835, campaign: 'Campaign 2', status: 'paused'},
+    {clicks: 15, date: '2021-07-10T00:00:00.000Z', impressions: 1296, campaign: 'Campaign 2', status: 'paused'},
   ];
 
   const clicksCountMax = 30;
@@ -34,10 +34,10 @@ describe('Filters', () => {
               type: 'TEXT',
               name: 'campaign',
               label: 'Campaign',
-              description: 'Campaign field description'
+              description: 'Campaign field description',
             },
             operator: 'contains',
-            value: '1'
+            value: '1',
           },
           {
             conditionId: 'condition2',
@@ -45,14 +45,14 @@ describe('Filters', () => {
               type: 'TEXT',
               name: 'campaign',
               label: 'Campaign',
-              description: 'Campaign field description'
+              description: 'Campaign field description',
             },
             operator: 'startsWith',
-            value: 'Campaign'
+            value: 'Campaign',
           },
-        ]
-      }
-    ]
+        ],
+      },
+    ],
   };
 
   const reportFilterEditing2: ReportFilter = {
@@ -68,10 +68,10 @@ describe('Filters', () => {
               type: 'TEXT',
               name: 'campaign',
               label: 'Campaign',
-              description: 'Campaign field description'
+              description: 'Campaign field description',
             },
             operator: 'contains',
-            value: '1'
+            value: '1',
           },
           {
             conditionId: 'condition2',
@@ -79,12 +79,12 @@ describe('Filters', () => {
               type: 'TEXT',
               name: 'campaign',
               label: 'Campaign',
-              description: 'Campaign field description'
+              description: 'Campaign field description',
             },
             operator: 'startsWith',
-            value: 'Campaign'
+            value: 'Campaign',
           },
-        ]
+        ],
       },
       {
         groupId: 'group2',
@@ -97,27 +97,31 @@ describe('Filters', () => {
               type: 'NUMBER',
               name: 'clicks',
               label: 'Clicks (All)',
-              description: 'Clicks field description'
+              description: 'Clicks field description',
             },
             operator: '<',
-            value: clicksCountMax
-          }
-        ]
-      }
-    ]
+            value: clicksCountMax,
+          },
+        ],
+      },
+    ],
   };
 
-  const reportFilterSimple1: ReportFilter = { // Already-simplified filter that is missing the 'type' property in the condition
-    conditionGroups: [{
-      includeExclude: 'include',
-      conditions: [{
-        field: 'status',
-        operator: 'in',
-        value: [...statuses]
-      }]
-    }]
+  const reportFilterSimple1: ReportFilter = {
+    // Already-simplified filter that is missing the 'type' property in the condition
+    conditionGroups: [
+      {
+        includeExclude: 'include',
+        conditions: [
+          {
+            field: 'status',
+            operator: 'in',
+            value: [...statuses],
+          },
+        ],
+      },
+    ],
   };
-
 
   it(`Should simplify filter for application`, () => {
     const filterSimplified = FilterUtils.getFiltersSimplified(reportFilterEditing1);
@@ -137,7 +141,7 @@ describe('Filters', () => {
 
   it(`Should include only campaign 'Campaign 1' and exclude rows with clicks < X`, () => {
     const filterSimplified = FilterUtils.getFiltersSimplified(reportFilterEditing2);
-    
+
     let dataFiltered = applyFilters(reportData, filterSimplified, true); // Apply dimension filters
     dataFiltered = applyFilters(dataFiltered, filterSimplified, false); // Apply metric filters
 

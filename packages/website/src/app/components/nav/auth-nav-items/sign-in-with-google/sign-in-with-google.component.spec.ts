@@ -8,9 +8,8 @@ describe('SignInWithGoogleComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [SignInWithGoogleComponent]
-    })
-      .compileComponents();
+      declarations: [SignInWithGoogleComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

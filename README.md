@@ -1,8 +1,7 @@
 # Power My Analytics
 
-This project contains all the code related to the firebase project, which includes the `hub` client side code, 
+This project contains all the code related to the firebase project, which includes the `hub` client side code,
 and all firebase `cloud functions`.
-
 
 ### Other Repositories:
 

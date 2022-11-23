@@ -7,11 +7,11 @@ export interface GoogleAnalyticsImport {
     profileId: string;
   };
   gaData?: {
-    accountName: string | null,
-    webPropertyName: string | null,
-    internalWebPropertyId: string | null,
-    dataSourceName: string | null,
-    profileName: string | null
+    accountName: string | null;
+    webPropertyName: string | null;
+    internalWebPropertyId: string | null;
+    dataSourceName: string | null;
+    profileName: string | null;
   };
   connector: {
     type: string;

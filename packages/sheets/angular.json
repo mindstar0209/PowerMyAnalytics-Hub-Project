@@ -23,19 +23,10 @@
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.app.json",
             "aot": false,
-            "assets": [
-              "src/favicon.ico",
-              "src/assets"
-            ],
-            "styles": [
-              "./node_modules/@angular/material/prebuilt-themes/deeppurple-amber.css",
-              "src/styles.scss",
-              "src/styles-theme.scss"
-            ],
+            "assets": ["src/favicon.ico", "src/assets"],
+            "styles": ["src/styles.scss", "src/styles-theme.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "src/theme"
-              ]
+              "includePaths": ["src/theme"]
             },
             "scripts": []
           },
@@ -51,7 +42,11 @@
               "index": {
                 "input": "src/index.excel.html",
                 "output": "index.html"
-              }
+              },
+              "buildOptimizer": false,
+              "optimization": false,
+              "sourceMap": true,
+              "aot": false
             },
             "devSheets": {
               "outputPath": "dist/sheets",
@@ -64,7 +59,8 @@
               "index": {
                 "input": "src/index.sheets.html",
                 "output": "index.html"
-              }
+              },
+              "buildOptimizer": false
             },
             "prodExcel": {
               "outputPath": "../../../pma-excel-deploy",
@@ -81,7 +77,6 @@
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
@@ -115,7 +110,6 @@
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
@@ -144,7 +138,6 @@
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
@@ -202,27 +195,20 @@
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets"
-            ],
-            "styles": [
-              "./node_modules/@angular/material/prebuilt-themes/deeppurple-amber.css",
-              "src/styles.scss"
-            ],
+            "assets": ["src/favicon.ico", "src/assets"],
+
+            "styles": ["src/styles.scss", "src/styles-theme.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["src/theme"]
+            },
             "scripts": []
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "tsconfig.app.json",
-              "tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["tsconfig.app.json", "tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -231,7 +217,7 @@
   "defaultProject": "sheets",
   "cli": {
     "defaultCollection": "@ngxs/schematics",
-    "packageManager": "yarn",
+    "packageManager": "npm",
     "analytics": "a63541f8-28f4-42b4-9c27-b711590bc926"
   }
 }

@@ -8,9 +8,8 @@ describe('AuthNavItemsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [AuthNavItemsComponent]
-    })
-      .compileComponents();
+      declarations: [AuthNavItemsComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

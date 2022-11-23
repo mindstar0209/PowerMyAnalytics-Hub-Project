@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  platform: 'none'
+  platform: 'none',
 };

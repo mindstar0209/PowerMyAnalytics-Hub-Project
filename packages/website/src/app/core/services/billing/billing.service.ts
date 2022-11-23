@@ -5,10 +5,9 @@ import {UserModel} from '@pma/shared/types/user';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class BillingService extends BaseService {
-
   constructor() {
     super();
   }
@@ -76,8 +75,12 @@ export class BillingService extends BaseService {
   }
 
   canRemovePayment(organization: OrganizationModel, user: UserModel): boolean {
-    if (organization.billing.paymentMethod &&
-        (this.isBillingActive(organization.billing) || this.isBillingExpired(organization.billing) || this.isBillingUnpaid(organization.billing))) {
+    if (
+      organization.billing.paymentMethod &&
+      (this.isBillingActive(organization.billing) ||
+        this.isBillingExpired(organization.billing) ||
+        this.isBillingUnpaid(organization.billing))
+    ) {
       return true;
     }
 
@@ -86,8 +89,7 @@ export class BillingService extends BaseService {
 
   canPayNow(organization: OrganizationModel, user: UserModel): boolean {
     // Allow immediate payment when a payment method exists and subscription is in an upaid status
-    if (organization.billing.paymentMethod &&
-        this.isBillingUnpaid(organization.billing)) {
+    if (organization.billing.paymentMethod && this.isBillingUnpaid(organization.billing)) {
       return true;
     }
 
@@ -96,9 +98,11 @@ export class BillingService extends BaseService {
 
   canCancel(organization: OrganizationModel, user: UserModel): boolean {
     // A subscription cannot be cancelled from statuses: 'cancelled', 'cancelled_from_dunning', 'trial_expired'
-    if (organization.billing.status !== 'cancelled' &&
-        organization.billing.status !== 'cancelled_from_dunning' &&
-        organization.billing.status !== 'trial_expired') {
+    if (
+      organization.billing.status !== 'cancelled' &&
+      organization.billing.status !== 'cancelled_from_dunning' &&
+      organization.billing.status !== 'trial_expired'
+    ) {
       return true;
     }
 
@@ -116,7 +120,10 @@ export class BillingService extends BaseService {
     }
 
     // A cancelled subscription can be reactivated when it was cancelled during 'trial'
-    if (organization.billing.lastBilling.date && toShortISO(organization.billing.lastBilling.date) === toShortISO(organization.createdAt)) {
+    if (
+      organization.billing.lastBilling.date &&
+      toShortISO(organization.billing.lastBilling.date) === toShortISO(organization.createdAt)
+    ) {
       return true;
     }
 
@@ -139,5 +146,4 @@ export class BillingService extends BaseService {
 
     return false;
   }
-
 }

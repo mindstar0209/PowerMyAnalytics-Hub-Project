@@ -30,7 +30,7 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
 
   additionalRedirectAuthFields = {
     prompt: 'consent',
-    access_type: 'offline'
+    access_type: 'offline',
   };
 
   client = new GoogleAPIClient(this.config.api.authentication);
@@ -42,7 +42,12 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
   verifyScopes(account: GoogleAccount, type: string, wwwConnectorId: string, title: string) {
     const scopes = CONNECTOR_AUTH_SCOPES[type];
     if (scopes.some(scope => !account.token.scope.includes(scope))) {
-      throw new BadRequestError(`Missing ${title} Scopes | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-missing-${wwwConnectorId.replace(/_/g, '-')}-scopes`);
+      throw new BadRequestError(
+        `Missing ${title} Scopes | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-missing-${wwwConnectorId.replace(
+          /_/g,
+          '-'
+        )}-scopes`
+      );
     }
   }
 
@@ -56,18 +61,26 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
       email: account.email,
       photoURL: account.picture,
       metadata: account,
-      dontOverrideTZ: false
+      dontOverrideTZ: false,
     };
   }
 
-  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
-    let accountScopes: string[] = accountSnapshot.get('token.scope') ? accountSnapshot.get('token.scope').split(' ') : []; // Property 'token.scope' is a string
+  async getScopes(
+    accountSnapshot: FirebaseFirestore.DocumentSnapshot
+  ): Promise<Dictionary<{label: string; isAuthorized: boolean}>> {
+    let accountScopes: string[] = accountSnapshot.get('token.scope')
+      ? accountSnapshot.get('token.scope').split(' ')
+      : []; // Property 'token.scope' is a string
     accountScopes = accountScopes.concat(['email', 'openid', 'profile']);
-    accountScopes = accountScopes.map(s => s.replace('https://www.googleapis.com/auth/', '').replace('https://www.google.com/', ''));
+    accountScopes = accountScopes.map(s =>
+      s.replace('https://www.googleapis.com/auth/', '').replace('https://www.google.com/', '')
+    );
     return this.getAuthorizedScopes(accountScopes, googleOauthScopes);
   }
 
   getAllScopes(): string[] {
-    return super.getAllScopes().map(s => s.replace('https://www.googleapis.com/auth/', '').replace('https://www.google.com/', ''));
+    return super
+      .getAllScopes()
+      .map(s => s.replace('https://www.googleapis.com/auth/', '').replace('https://www.google.com/', ''));
   }
 }

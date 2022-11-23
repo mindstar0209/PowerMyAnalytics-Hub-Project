@@ -8,7 +8,12 @@ import {HubSpotCustomObject, HubSpotCustomProperty} from './hubspot.connector';
 import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {canSplitDateRange, canSplitTime, equallySplitDateRange, equallySplitTime} from '../../utils/split-date-range/split-date-range';
+import {
+  canSplitDateRange,
+  canSplitTime,
+  equallySplitDateRange,
+  equallySplitTime,
+} from '../../utils/split-date-range/split-date-range';
 import {hubspotOauthScopes} from './hubspot.oauth_scopes';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
@@ -29,17 +34,24 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
   additionalRedirectAuthFields = {
     // Warning Optional scopes should not be update it the UI app settings
-    optional_scope: 'social tickets e-commerce crm.objects.custom.read'
+    optional_scope: 'social tickets e-commerce crm.objects.custom.read',
   };
 
   constructor() {
     super('hubspot', hubspotAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, body: any = null, method = 'GET'): Promise<DataResponse<any[]>> {
+  async request(
+    path: string,
+    token: Token,
+    type: string,
+    otherParams: any = {},
+    body: any = null,
+    method = 'GET'
+  ): Promise<DataResponse<any[]>> {
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
     const headers = {
-      'authorization': 'Bearer ' + token.access_token,
+      authorization: 'Bearer ' + token.access_token,
       'content-type': 'application/json',
     };
 
@@ -69,9 +81,11 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
     if ('status' in json && json.status === 'error') {
       console.error(json);
-      if (json.message.indexOf('does not have proper permissions!') > -1 ||
-        json.message.indexOf('Insufficient scopes') > -1) {
-        throw new AuthorizationError('Your account\'s hubspot plan doesn\'t have access to this report');
+      if (
+        json.message.indexOf('does not have proper permissions!') > -1 ||
+        json.message.indexOf('Insufficient scopes') > -1
+      ) {
+        throw new AuthorizationError("Your account's hubspot plan doesn't have access to this report");
       }
 
       if (json.message.indexOf('You have reached your secondly limit.') > -1) {
@@ -87,7 +101,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       const dateRange: DateRange = {
         start: new Date((body as any).filterGroups[0].filters[0].value),
         end: new Date((body as any).filterGroups[0].filters[1].value),
-        exclusive: true
+        exclusive: true,
       };
 
       if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
@@ -95,14 +109,20 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
         console.info('Data limit reached. Splitting request by date', dateRanges);
 
-        return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
+        return new DataResponse(
+          [],
+          dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
+        );
       } else {
         if (canSplitTime(dateRange)) {
           const dateRanges = equallySplitTime(dateRange);
 
           console.info('Data limit reached. Splitting request by time', dateRanges);
 
-          return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
+          return new DataResponse(
+            [],
+            dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
+          );
         }
         throw new Error('Investigate. Split by days or time is not enough...');
       }
@@ -125,7 +145,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     }
 
     // pagination CRM
-    if ((['contacts', 'companies', 'deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) && json.paging) {
+    if (
+      (['contacts', 'companies', 'deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) &&
+      json.paging
+    ) {
       extras.push(new PaginationComplexResponse(json.paging.next.after));
     }
 
@@ -155,11 +178,13 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       scopes: access.scopes,
       timezone: me.timeZone,
       currency: me.currency,
-      ...owner
+      ...owner,
     };
   }
 
-  async getScopes(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<Dictionary<{label: string, isAuthorized: boolean}>> {
+  async getScopes(
+    accountSnapshot: FirebaseFirestore.DocumentSnapshot
+  ): Promise<Dictionary<{label: string; isAuthorized: boolean}>> {
     const accountScopes: string[] = accountSnapshot.get('scopes') || []; // Property 'scopes' is an array
     return this.getAuthorizedScopes(accountScopes, hubspotOauthScopes);
   }

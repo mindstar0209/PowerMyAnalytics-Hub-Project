@@ -5,7 +5,7 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {SharedModule} from '@shared/shared.module';
 import {EmailsRoutingModule} from './emails-routing.module';
 import {TranslocoModule} from '@ngneat/transloco';
-import {AngularFireStorageModule} from '@angular/fire/storage';
+import {AngularFireStorageModule} from '@angular/fire/compat/storage';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatButtonModule} from '@angular/material/button';
 import {MatMenuModule} from '@angular/material/menu';
@@ -38,8 +38,7 @@ import {FormsModule} from '@angular/forms';
     MatSelectModule,
     MatCheckboxModule,
     MatInputModule,
-    FormsModule
-  ]
+    FormsModule,
+  ],
 })
-export class EmailsModule {
-}
+export class EmailsModule {}

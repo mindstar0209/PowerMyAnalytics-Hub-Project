@@ -16,7 +16,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 @Component({
   selector: 'app-billing-invoices',
   templateUrl: './billing-invoices.component.html',
-  styleUrls: ['./billing-invoices.component.scss']
+  styleUrls: ['./billing-invoices.component.scss'],
 })
 export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   // @Select(state => state.organizations.invoices) invoices$: Observable<OrganizationsInvoicesStateModel>;
@@ -35,7 +35,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
     {name: 'Invoice', value: 'invoice'},
     {name: 'Payment', value: 'payment'},
     {name: 'Credit', value: 'credit'},
-    {name: 'Refund', value: 'refund'}
+    {name: 'Refund', value: 'refund'},
   ];
   filterValue = 'all';
   filterName = 'All types';
@@ -44,11 +44,13 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   dataSource: MatTableDataSource<ZohoCustomerTransaction>;
   displayedColumns: string[] = ['date', 'type', 'reference_id', 'status', 'amount', 'actions'];
 
-  constructor(private store: Store,
-              private router: Router,
-              private route: ActivatedRoute,
-              private dialog: MatDialog,
-              private sanitizer: DomSanitizer) {
+  constructor(
+    private store: Store,
+    private router: Router,
+    private route: ActivatedRoute,
+    private dialog: MatDialog,
+    private sanitizer: DomSanitizer
+  ) {
     super();
   }
 
@@ -82,46 +84,53 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
     */
 
     // Transactions list
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        this.organizationId = organization.id;
-        this.store.dispatch(new ListCustomerTransactions(this.organizationId));
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((organization: OrganizationModel) => {
+          this.organizationId = organization.id;
+          this.store.dispatch(new ListCustomerTransactions(this.organizationId));
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    this.transactions$.pipe(
-      distinctUntilChanged(),
-      filter(Boolean),
-      tap((transactions: OrganizationTransactionsStateModel) => {
-        if (transactions.list) {
-          this.transactions = transactions.list;
-          this.filterTransactions(this.filterValue);
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.transactions$
+      .pipe(
+        distinctUntilChanged(),
+        filter(Boolean),
+        tap((transactions: OrganizationTransactionsStateModel) => {
+          if (transactions.list) {
+            this.transactions = transactions.list;
+            this.filterTransactions(this.filterValue);
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Transaction detail URL
-    this.transactions$.pipe(
-      map(transactions => transactions.currentInvoiceUrl),
-      distinctUntilChanged(),
-      filter(Boolean),
-      map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + '&embedded=true')),
-      tap((urlSanitized: string) => {
-        this.openTransactionDialog(urlSanitized);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.transactions$
+      .pipe(
+        map(transactions => transactions.currentInvoiceUrl),
+        distinctUntilChanged(),
+        filter(Boolean),
+        map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + '&embedded=true')),
+        tap((urlSanitized: string) => {
+          this.openTransactionDialog(urlSanitized);
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     this.onQueryParams();
   }
 
   filterTransactions(transactionType: string) {
     this.setFilter(transactionType);
-    const transactionsData = (transactionType !== 'all') ? this.transactions.filter(t => t.type === transactionType) : this.transactions;
+    const transactionsData =
+      transactionType !== 'all' ? this.transactions.filter(t => t.type === transactionType) : this.transactions;
     this.dataSource = new MatTableDataSource(transactionsData);
   }
 
@@ -136,27 +145,32 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   }
 
   private onQueryParams() {
-    this.route.queryParams.pipe(
-      distinctUntilChanged(),
-      filter(Boolean),
-      filter((params: any) => params.transactionId && params.transactionType),
-      tap((params) => {
-        this.getTransaction(params.transactionId, params.transactionType);
-      }),
-      takeUntil((this.ngUnsubscribe))
-    ).subscribe();
+    this.route.queryParams
+      .pipe(
+        distinctUntilChanged(),
+        filter(Boolean),
+        filter((params: any) => params.transactionId && params.transactionType),
+        tap(params => {
+          this.getTransaction(params.transactionId, params.transactionType);
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   private openTransactionDialog(urlSanitized: string) {
     const dialogRef = this.dialog.open(TransactionDialogComponent, {
       data: {urlSanitized},
-      panelClass: ['main-dialog']
+      panelClass: ['main-dialog'],
     });
 
-    dialogRef.afterClosed().pipe(
-      tap(() => this.router.navigate([])),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    dialogRef
+      .afterClosed()
+      .pipe(
+        tap(() => this.router.navigate([])),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   canViewTransaction(transaction: ZohoCustomerTransaction) {

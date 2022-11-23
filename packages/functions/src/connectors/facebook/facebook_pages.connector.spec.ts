@@ -25,7 +25,7 @@ describe('flattenArrays', () => {
 
   it(`Should correctly flatt object contain empty array`, () => {
     const data = {
-      a: []
+      a: [],
     };
 
     flattenArrays(data);
@@ -44,7 +44,7 @@ describe('flattenArrays', () => {
 
   it(`Should correctly flatt object contain array of strings`, () => {
     const data = {
-      a: ['a','b','c']
+      a: ['a', 'b', 'c'],
     };
 
     flattenArrays(data);
@@ -55,7 +55,7 @@ describe('flattenArrays', () => {
     const data = {
       a: 18,
       b: 65,
-      c: {d: [{key: '3608'}]}
+      c: {d: [{key: '3608'}]},
     };
 
     flattenArrays(data);

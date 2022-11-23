@@ -1,27 +1,28 @@
-import {Organization, OrganizationBilling, OrganizationBillingEvent, OrganizationConnection, OrganizationIntegration, OrganizationSQLDatabase, OrganizationToken} from './organization.interface';
+import {
+  Organization,
+  OrganizationBilling,
+  OrganizationBillingEvent,
+  OrganizationConnection,
+  OrganizationIntegration,
+  OrganizationSQLDatabase,
+  OrganizationToken,
+} from './organization.interface';
 import {BaseDocument} from '../base';
 import {AdminDocumentReference} from '../document-reference';
-import firebase from 'firebase';
+import {Timestamp} from 'firebase/firestore';
 
+export interface OrganizationDocumentBillingEvent extends OrganizationBillingEvent<Timestamp> {}
 
-export interface OrganizationDocumentBillingEvent extends OrganizationBillingEvent<firebase.firestore.Timestamp> {
-}
+export interface OrganizationDocumentBilling extends OrganizationBilling<Timestamp> {}
 
-export interface OrganizationDocumentBilling extends OrganizationBilling<firebase.firestore.Timestamp> {
-}
+export interface OrganizationDocumentSQLDatabase extends OrganizationSQLDatabase<Timestamp> {}
 
-export interface OrganizationDocumentSQLDatabase extends OrganizationSQLDatabase<firebase.firestore.Timestamp> {
-}
-
-export interface OrganizationDocumentConnection extends OrganizationConnection<firebase.firestore.Timestamp> {
+export interface OrganizationDocumentConnection extends OrganizationConnection<Timestamp> {
   ref: AdminDocumentReference;
 }
 
-export interface OrganizationDocumentIntegrationUsage extends OrganizationIntegration<firebase.firestore.Timestamp> {
-}
+export interface OrganizationDocumentIntegrationUsage extends OrganizationIntegration<Timestamp> {}
 
-export interface OrganizationDocument extends BaseDocument, Organization<firebase.firestore.Timestamp> {
-}
+export interface OrganizationDocument extends BaseDocument, Organization<Timestamp> {}
 
-export interface OrganizationTokenDocument extends BaseDocument, OrganizationToken {
-}
+export interface OrganizationTokenDocument extends BaseDocument, OrganizationToken {}

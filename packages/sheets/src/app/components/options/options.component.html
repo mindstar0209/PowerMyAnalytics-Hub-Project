@@ -1,8 +1,8 @@
-<br/>
+<br />
 <mat-form-field>
   <mat-label>Order By</mat-label>
   <mat-select [(ngModel)]="orderBy" (selectionChange)="setOptions()">
-    <mat-option *ngFor="let field of fields$ | async" [value]="field">{{labels[field]}}</mat-option>
+    <mat-option *ngFor="let field of fields$ | async" [value]="field">{{ labels[field] }}</mat-option>
   </mat-select>
 </mat-form-field>
 
@@ -12,61 +12,66 @@
   Descending
 </div>
 
-<br/>
+<br />
 <mat-form-field>
   <mat-label>Limit</mat-label>
   <mat-select [(ngModel)]="limit" (selectionChange)="setOptions()">
-    <mat-option *ngFor="let num of [1,5,10,50,100,500,1000,10000,100000,1000000]" [value]="num">{{num}}</mat-option>
+    <mat-option *ngFor="let num of [1, 5, 10, 50, 100, 500, 1000, 10000, 100000, 1000000]" [value]="num">{{
+      num
+    }}</mat-option>
   </mat-select>
 </mat-form-field>
 
-<br/>
+<br />
 <div class="layout_flex_row_start layout_flex_align_items_center">
-  <mat-checkbox
-    [checked]="showHeader"
-    (change)="setOptionShowHeader($event.checked)">
+  <mat-checkbox [checked]="showHeader" (change)="setOptionShowHeader($event.checked)">
     Show report header
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray help-icon" matTooltip="Add a header row showing the report date range" matTooltipPosition="left">help</mat-icon>
+  <mat-icon
+    class="color-gray help-icon"
+    matTooltip="Add a header row showing the report date range"
+    matTooltipPosition="left"
+    >help</mat-icon
+  >
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
-  <mat-checkbox
-    [checked]="showHeaderColumns"
-    (change)="setOptionShowHeaderColumns($event.checked)">
+  <mat-checkbox [checked]="showHeaderColumns" (change)="setOptionShowHeaderColumns($event.checked)">
     Show column headers
   </mat-checkbox>
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
-  <mat-checkbox
-    [checked]="showAllTimeValues"
-    (change)="setOptionShowallTimeValues($event.checked)">
+  <mat-checkbox [checked]="showAllTimeValues" (change)="setOptionShowallTimeValues($event.checked)">
     Show all time values
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray help-icon" matTooltip="Fill in data for missing dates. This option only applies to reports that contain a Date field and no other dimensions" matTooltipPosition="left">help</mat-icon>
+  <mat-icon
+    class="color-gray help-icon"
+    matTooltip="Fill in data for missing dates. This option only applies to reports that contain a Date field and no other dimensions"
+    matTooltipPosition="left"
+    >help</mat-icon
+  >
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
-  <mat-checkbox
-    [checked]="showNoData"
-    (change)="setOptionShowNoData($event.checked)">
-      Show 'No data'
-  </mat-checkbox>
+  <mat-checkbox [checked]="showNoData" (change)="setOptionShowNoData($event.checked)"> Show 'No data' </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray help-icon" matTooltip="Display 'No data' when no data is available" matTooltipPosition="left">help</mat-icon>
+  <mat-icon
+    class="color-gray help-icon"
+    matTooltip="Display 'No data' when no data is available"
+    matTooltipPosition="left"
+    >help</mat-icon
+  >
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
-  <mat-checkbox
-    [checked]="showGridLines"
-    (change)="setOptionShowGridLines($event.checked)">
-      Show report grid lines
+  <mat-checkbox [checked]="showGridLines" (change)="setOptionShowGridLines($event.checked)">
+    Show report grid lines
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
@@ -74,13 +79,15 @@
 </div>
 
 <div class="layout_flex_row_start layout_flex_align_items_center">
-  <mat-checkbox
-    [checked]="showReadableDates"
-    (change)="setOptionShowReadableDates($event.checked)">
-      Use readable dates
+  <mat-checkbox [checked]="showReadableDates" (change)="setOptionShowReadableDates($event.checked)">
+    Use readable dates
   </mat-checkbox>
 
   <div class="layout_spacer_small"></div>
-  <mat-icon class="color-gray help-icon"
-    matTooltip="Use readable dates for months, weeks, weekdays. For example, display '2021 Week 28' instead of '202128'" matTooltipPosition="left">help</mat-icon>
+  <mat-icon
+    class="color-gray help-icon"
+    matTooltip="Use readable dates for months, weeks, weekdays. For example, display '2021 Week 28' instead of '202128'"
+    matTooltipPosition="left"
+    >help</mat-icon
+  >
 </div>

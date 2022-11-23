@@ -13,7 +13,10 @@ export interface PinterestV5Account extends ProviderAccountDocument {
   adAccounts?: PinterestV5SubAccount[];
 }
 
-export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<PinterestV5Account, PinterestV5AuthenticationConfig> {
+export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<
+  PinterestV5Account,
+  PinterestV5AuthenticationConfig
+> {
   title = 'Pinterest Analytics';
   color = {base: '#C92228', contrast: 'white'};
 
@@ -27,13 +30,13 @@ export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<Pinter
     const authorization = base64encode(this.config.clientId + ':' + this.config.clientSecret);
 
     const headers = {
-      'authorization': 'Basic ' + authorization,
-      'content-type': 'application/x-www-form-urlencoded'
+      authorization: 'Basic ' + authorization,
+      'content-type': 'application/x-www-form-urlencoded',
     };
 
     // body encoding
     const details: any = {
-      grant_type: grantType
+      grant_type: grantType,
     };
 
     switch (grantType) {
@@ -59,7 +62,7 @@ export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<Pinter
     const res = await fetch(url, {
       headers,
       body: formBody.join('&').toString(),
-      method: 'POST'
+      method: 'POST',
     });
 
     const token = await res.json();
@@ -80,7 +83,7 @@ export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<Pinter
       const response: DataResponse = await this.request(path, token, {...otherParams, ...pagination.page});
       data = data.concat(response.data.items);
 
-      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
     }
 
     return data;
@@ -91,7 +94,7 @@ export class PinterestV5OAuthProvider extends ConnectorGrantOAuthProvider<Pinter
 
     console.info('requesting Pinterest Analytics', url, token, other_params);
 
-    const res = await fetch(url, {headers: {'authorization': 'Bearer ' + token.access_token}});
+    const res = await fetch(url, {headers: {authorization: 'Bearer ' + token.access_token}});
     const json = await res.json();
 
     if (!res.ok) {

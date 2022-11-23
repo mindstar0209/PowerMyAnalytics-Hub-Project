@@ -11,7 +11,6 @@ export interface BingAccount extends ProviderAccountDocument {
   CustomerId?: string;
 }
 
-
 export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAccount, BingAuthenticationConfig> {
   title = 'Microsoft Advertising';
   color = {base: '#00ADEF', contrast: 'white', iconColors: ['#F25022', '#7FBA00', '#00A4EF', '#FFB900']};
@@ -25,19 +24,24 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
     client.addSoapHeader({
       'tns:AuthenticationToken': token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
+      'tns:DeveloperToken': bingAuthenticationConfig.devToken,
     });
 
-    const res = await client.SearchCustomersAsync({
-      Predicates: [{
-        Predicate: {
-          Field: 'CustomerId',
-          Operator: 'Equals',
-          Value: customerId
-        }
-      }],
-      PageInfo: {Index: 0, Size: 1000}
-    }, bingRequestOptions);
+    const res = await client.SearchCustomersAsync(
+      {
+        Predicates: [
+          {
+            Predicate: {
+              Field: 'CustomerId',
+              Operator: 'Equals',
+              Value: customerId,
+            },
+          },
+        ],
+        PageInfo: {Index: 0, Size: 1000},
+      },
+      bingRequestOptions
+    );
 
     return res[0].Customers.Customer[0].Name;
   }
@@ -47,7 +51,7 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
     client.addSoapHeader({
       'tns:AuthenticationToken': token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
+      'tns:DeveloperToken': bingAuthenticationConfig.devToken,
     });
 
     const res = await client.GetUserAsync({}, bingRequestOptions);
@@ -59,8 +63,9 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
     console.info('Bing account', account);
 
     const additionalInfo: Dictionary = {};
-    let name = account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName;
-    if (account.CustomerId) { // try get company name as account name
+    let name = account.Name ? account.Name.FirstName + ' ' + account.Name.LastName : account.UserName;
+    if (account.CustomerId) {
+      // try get company name as account name
       name = `${await this.companyNameRequest(token.access_token, account.CustomerId)} - ${name}`;
       additionalInfo.CustomerId = account.CustomerId;
     }
@@ -70,7 +75,7 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
       name,
       email: account.ContactInfo && account.ContactInfo.Email ? account.ContactInfo.Email : account.UserName,
       photoURL: null,
-      ...additionalInfo
+      ...additionalInfo,
     };
   }
 }

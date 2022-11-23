@@ -10,7 +10,7 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'overview'
+        redirectTo: 'overview',
       },
       {
         path: 'overview',
@@ -42,21 +42,21 @@ const routes: Routes = [
       },
       {
         path: 'notifications',
-        loadChildren: () => import('./notifications-list/notifications-list.module').then(mod => mod.NotificationsListModule),
+        loadChildren: () =>
+          import('./notifications-list/notifications-list.module').then(mod => mod.NotificationsListModule),
       },
       {
         path: 'admin',
         loadChildren: () => import('./admin/admin.module').then(mod => mod.AdminModule),
-        canActivate: [AdminGuard]
-      }
-    ]
+        canActivate: [AdminGuard],
+      },
+    ],
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [AdminGuard]
+  providers: [AdminGuard],
 })
-export class OrganizationRoutingModule {
-}
+export class OrganizationRoutingModule {}

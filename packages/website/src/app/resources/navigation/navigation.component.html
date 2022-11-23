@@ -1,30 +1,37 @@
 <ng-container *transloco="let t; read: 'app.nav.side'">
-  <app-page-title *ngIf="navGroup" [title]="t(navGroup.groupTitleKey)" [icon]="navGroup.groupIcon" [iconImage]="navGroup.groupIconImage"></app-page-title>
+  <app-page-title
+    *ngIf="navGroup"
+    [title]="t(navGroup.groupTitleKey)"
+    [icon]="navGroup.groupIcon"
+    [iconImage]="navGroup.groupIconImage"></app-page-title>
 
   <div class="container-vertical">
     <div id="navigation-grid" *ngIf="navGroup">
-
       <ng-container *ngFor="let groupItem of navGroup.groupItems">
-
-        <mat-card *ngIf="groupItem.route !== 'plans' && groupItem.route !== 'emails'" class="navigation-grid-item hover-background"
-                  [routerLink]="getRoute(navGroup, groupItem)">
-
+        <mat-card
+          *ngIf="groupItem.route !== 'plans' && groupItem.route !== 'emails'"
+          class="navigation-grid-item hover-background"
+          [routerLink]="getRoute(navGroup, groupItem)">
           <mat-card-content>
             <!-- Page -->
             <div class="nav-page flex-row-start-nowrap flex-row-align-center">
-              <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage"/>
-              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon">{{groupItem.icon}}</mat-icon>
-              <span *ngIf="groupItem.symbol" class="nav-icon material-symbols-outlined">{{groupItem.symbol}}</span>
+              <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage" />
+              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon">{{
+                groupItem.icon
+              }}</mat-icon>
+              <span *ngIf="groupItem.symbol" class="nav-icon material-symbols-outlined">{{ groupItem.symbol }}</span>
               <span class="font-primary">{{ t(groupItem.titleKey) }}</span>
             </div>
 
             <!-- Text 
             <div class="nav-title">{{ 'app.page.header.' + groupItem.textKey + '.title' | transloco}}</div>-->
-            <div class="nav-description text-secondary">{{ 'app.page.header.' + groupItem.textKey + '.description' | transloco}}</div>
+            <div class="nav-description text-secondary">
+              {{ 'app.page.header.' + groupItem.textKey + '.description' | transloco }}
+            </div>
 
             <!-- Image -->
             <div class="align-center image-container">
-              <img class="nav-image" [src]="'assets/images/' + groupItem.image"/>
+              <img class="nav-image" [src]="'assets/images/' + groupItem.image" />
             </div>
           </mat-card-content>
         </mat-card>

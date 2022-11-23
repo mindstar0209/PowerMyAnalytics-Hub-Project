@@ -5,10 +5,9 @@ import {EmailConfig} from '../../types/email-config.types';
 @Component({
   selector: 'app-schedule',
   templateUrl: './schedule.component.html',
-  styleUrls: ['./schedule.component.scss']
+  styleUrls: ['./schedule.component.scss'],
 })
 export class ScheduleComponent implements OnInit {
-
   @Input() scheduleFormatted: string; // E.G. 'month=1:5' means every month on the 1st day of the month at 5am
   @Input() spreadsheetTimezoneName: string;
   @Input() emailConfig: EmailConfig;
@@ -33,7 +32,7 @@ export class ScheduleComponent implements OnInit {
     {name: 'Monthly', id: 'month', disabled: false},
     {name: 'Weekly', id: 'week', disabled: false},
     {name: 'Daily', id: 'day', disabled: false},
-    {name: 'Hourly  (Agency/Enterprise plans)', id: 'hour', disabled: true}
+    {name: 'Hourly  (Agency/Enterprise plans)', id: 'hour', disabled: true},
   ];
 
   refreshWeekDays = [
@@ -43,7 +42,7 @@ export class ScheduleComponent implements OnInit {
     {name: 'Wednesday', id: '3'},
     {name: 'Thursday', id: '4'},
     {name: 'Friday', id: '5'},
-    {name: 'Saturday', id: '6'}
+    {name: 'Saturday', id: '6'},
   ];
 
   refreshMonthDays = [
@@ -77,7 +76,7 @@ export class ScheduleComponent implements OnInit {
     {name: '28th', id: '28'},
     {name: '29th', id: '29'},
     {name: '30th', id: '30'},
-    {name: '31st', id: '31'}
+    {name: '31st', id: '31'},
   ];
 
   refreshHours = [
@@ -104,11 +103,12 @@ export class ScheduleComponent implements OnInit {
     {name: '20:00 (8 PM)', id: '20'},
     {name: '21:00 (9 PM)', id: '21'},
     {name: '22:00 (10 PM)', id: '22'},
-    {name: '23:00 (11 PM)', id: '23'}
+    {name: '23:00 (11 PM)', id: '23'},
   ];
 
   constructor() {
-    this.form = new FormGroup({
+    this.form = new FormGroup(
+      {
         isEmailOnError: new FormControl(null),
         isEmail: new FormControl(null),
         toEmailErrorCsv: new FormControl(null, [Validators.maxLength(200)]),
@@ -126,9 +126,10 @@ export class ScheduleComponent implements OnInit {
         attachmentOptionSheetLink: new FormControl(null),
         attachmentOptionPortrait: new FormControl(null),
         attachmentOptionFitWidth: new FormControl(null),
-        attachmentOptionGridLines: new FormControl(null)
+        attachmentOptionGridLines: new FormControl(null),
       },
-      {validators: this.emailValidator.bind(this)});
+      {validators: this.emailValidator.bind(this)}
+    );
   }
 
   ngOnInit(): void {
@@ -195,7 +196,7 @@ export class ScheduleComponent implements OnInit {
     }
 
     return null;
-  }
+  };
 
   save() {
     // Schedule
@@ -216,7 +217,7 @@ export class ScheduleComponent implements OnInit {
     const settings = {
       scheduleFormatted: scheduleFormattedNew,
       emailConfig: emailConfigNew,
-      isEmailTest: this.isEmailTest
+      isEmailTest: this.isEmailTest,
     };
 
     this.schedule.emit(settings);

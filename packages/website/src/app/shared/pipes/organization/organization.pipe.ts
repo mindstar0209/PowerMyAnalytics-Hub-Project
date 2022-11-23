@@ -4,7 +4,7 @@ import {WithId} from '@pma/shared/interfaces/with-id';
 import {OrganizationDocument, OrganizationModel} from '@pma/shared/types/organization';
 
 @Pipe({
-  name: 'organization'
+  name: 'organization',
 })
 export class OrganizationPipe extends DocumentPipe<OrganizationDocument, OrganizationModel> implements PipeTransform {
   transform(doc: WithId<OrganizationDocument>, ...args: any[]): OrganizationModel {

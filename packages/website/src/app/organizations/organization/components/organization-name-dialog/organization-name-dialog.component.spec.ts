@@ -8,9 +8,8 @@ describe('OrganizationNameDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [OrganizationNameDialogComponent]
-    })
-      .compileComponents();
+      declarations: [OrganizationNameDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

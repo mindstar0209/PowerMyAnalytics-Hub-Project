@@ -12,7 +12,7 @@ import {UserModel} from '@pma/shared/types/user';
 @Component({
   selector: 'app-excel',
   templateUrl: './excel.component.html',
-  styleUrls: ['./excel.component.scss']
+  styleUrls: ['./excel.component.scss'],
 })
 export class ExcelComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -45,39 +45,45 @@ export class ExcelComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     // Get current user
-    this.user$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((user: UserModel) => {
-        this.user = user;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.user$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((user: UserModel) => {
+          this.user = user;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Check for connections for organization user
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        this.connectionsCount = organization.connections.size;
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((organization: OrganizationModel) => {
+          this.connectionsCount = organization.connections.size;
 
-        if (this.user && this.user.uid in organization.users) {
-          if (organization.users[this.user.uid] === 'owner') {
-            this.userIsOwner = true;
+          if (this.user && this.user.uid in organization.users) {
+            if (organization.users[this.user.uid] === 'owner') {
+              this.userIsOwner = true;
+            }
           }
-        }
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
-    this.sheetsData$.pipe(
-      filter((state: SheetsStateModel) => state && state.isInitialized),
-      tap((state: SheetsStateModel) => {
-        this.sheets = state.excel;
-        this.filterSheets();
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.sheetsData$
+      .pipe(
+        filter((state: SheetsStateModel) => state && state.isInitialized),
+        tap((state: SheetsStateModel) => {
+          this.sheets = state.excel;
+          this.filterSheets();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
   }
 
   filterSheets() {
@@ -86,7 +92,9 @@ export class ExcelComponent extends BaseComponent implements OnInit {
       this.sheetsFiltered = this.sheets;
     } else {
       const filterSearchClean = this.filterSearch.toLowerCase();
-      this.sheetsFiltered = this.sheets.filter(p => !p.spreadsheetName || p.spreadsheetName.toLowerCase().indexOf(filterSearchClean) > -1);
+      this.sheetsFiltered = this.sheets.filter(
+        p => !p.spreadsheetName || p.spreadsheetName.toLowerCase().indexOf(filterSearchClean) > -1
+      );
     }
 
     // Filter on user

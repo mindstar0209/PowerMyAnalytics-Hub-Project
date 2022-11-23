@@ -4,19 +4,25 @@
   <!-- Field type filter -->
 
   <mat-radio-group [(ngModel)]="fieldsType" (change)="onChangeFieldsType($event.value)">
-    <mat-radio-button value="all"><span class="radio-metric-dimension">All</span></mat-radio-button>&nbsp;&nbsp;
-    <mat-radio-button value="metrics"><span class="radio-metric-dimension">Metric</span></mat-radio-button>&nbsp;&nbsp;
-    <mat-radio-button value="dimensions"><span class="radio-metric-dimension">Dimension</span></mat-radio-button>&nbsp;&nbsp;
+    <mat-radio-button value="all"><span class="radio-metric-dimension">All</span></mat-radio-button
+    >&nbsp;&nbsp; <mat-radio-button value="metrics"><span class="radio-metric-dimension">Metric</span></mat-radio-button
+    >&nbsp;&nbsp;
+    <mat-radio-button value="dimensions"><span class="radio-metric-dimension">Dimension</span></mat-radio-button
+    >&nbsp;&nbsp;
   </mat-radio-group>
-  <br/><br/>
+  <br /><br />
 
   <!-- Field selection with autocomplete -->
   <mat-form-field>
     <div class="layout_flex_row">
-      <input matInput #input placeholder="Select fields..." style="width:250px;"
-             [formControl]="fieldCtrl"
-             [matAutocomplete]="auto"
-             [matChipInputFor]="chipList"/>
+      <input
+        matInput
+        #input
+        placeholder="Select fields..."
+        style="width: 250px"
+        [formControl]="fieldCtrl"
+        [matAutocomplete]="auto"
+        [matChipInputFor]="chipList" />
 
       <mat-icon class="color-accent" (click)="focusFieldCtrl()">add</mat-icon>
     </div>
@@ -25,64 +31,80 @@
       <!-- Calling disableTooltip is very expensive !
         matTooltip="{{field.labelNoTables}}" [matTooltipDisabled]="disableTooltip(optionElement)" -->
 
-      <mat-option #optionElement class="select-font-sm"
-                  *ngFor="let field of filteredAvailableSchema()"
-                  matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}"
-                  [value]="field.name">{{field.labelNoTables}}</mat-option>
+      <mat-option
+        #optionElement
+        class="select-font-sm"
+        *ngFor="let field of filteredAvailableSchema()"
+        matTooltip="{{ field.labelNoTables }} &#13;&#13; {{ field.description }}"
+        [value]="field.name"
+        >{{ field.labelNoTables }}</mat-option
+      >
     </mat-autocomplete>
   </mat-form-field>
 
   <!-- Selected fields (dimensions) -->
-  <mat-chip-list #chipList aria-label="Select dimensions" class="field-chips field-chips-dimensions"
-                 cdkDropList
-                 cdkDropListOrientation="vertical"
-                 (cdkDropListDropped)="drop('dimension', $event)">
-
+  <mat-chip-list
+    #chipList
+    aria-label="Select dimensions"
+    class="field-chips field-chips-dimensions"
+    cdkDropList
+    cdkDropListOrientation="vertical"
+    (cdkDropListDropped)="drop('dimension', $event)">
     <span *ngIf="fieldsSelectedDimension.length === 0">&nbsp;&bull;&nbsp;No dimensions selected</span>
-    <mat-chip cdkDrag class="select-font-xs"
-              *ngFor="let field of selectedFieldObjects('dimension')"
-              [removable]="isRemovableDimension()"
-              (removed)="removeField('dimension', field)" selected
-              [style.color]="'white'"
-              [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#fc8558' : '#4d94ff'"
-              matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}">
-
-      {{field.labelNoTablesShort}}
+    <mat-chip
+      cdkDrag
+      class="select-font-xs"
+      *ngFor="let field of selectedFieldObjects('dimension')"
+      [removable]="isRemovableDimension()"
+      (removed)="removeField('dimension', field)"
+      selected
+      [style.color]="'white'"
+      [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#fc8558' : '#4d94ff'"
+      matTooltip="{{ field.labelNoTables }} &#13;&#13; {{ field.description }}">
+      {{ field.labelNoTablesShort }}
       <mat-icon matChipRemove>cancel</mat-icon>
     </mat-chip>
   </mat-chip-list>
 
   <!-- Selected fields (metrics) -->
-  <mat-chip-list #chipList aria-label="Select metrics" class="field-chips field-chips-metrics"
-                 cdkDropList
-                 cdkDropListOrientation="vertical"
-                 (cdkDropListDropped)="drop('metric', $event)">
-
+  <mat-chip-list
+    #chipList
+    aria-label="Select metrics"
+    class="field-chips field-chips-metrics"
+    cdkDropList
+    cdkDropListOrientation="vertical"
+    (cdkDropListDropped)="drop('metric', $event)">
     <span *ngIf="fieldsSelectedMetric.length === 0">&nbsp;&bull;&nbsp;No metrics selected</span>
-    <mat-chip cdkDrag class="select-font-xs"
-              *ngFor="let field of selectedFieldObjects('metric')"
-              [removable]="true"
-              (removed)="removeField('metric', field)" selected
-              [style.color]="'white'"
-              [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#fc8558' : '#4d94ff'"
-              matTooltip="{{field.labelNoTables}} &#13;&#13; {{field.description}}">
-
-      {{field.labelNoTablesShort}}
+    <mat-chip
+      cdkDrag
+      class="select-font-xs"
+      *ngFor="let field of selectedFieldObjects('metric')"
+      [removable]="true"
+      (removed)="removeField('metric', field)"
+      selected
+      [style.color]="'white'"
+      [style.background-color]="field.semantics && field.semantics.conceptType === 'METRIC' ? '#fc8558' : '#4d94ff'"
+      matTooltip="{{ field.labelNoTables }} &#13;&#13; {{ field.description }}">
+      {{ field.labelNoTablesShort }}
       <mat-icon matChipRemove>cancel</mat-icon>
     </mat-chip>
   </mat-chip-list>
 
-  <br/>
+  <br />
   <div class="layout_flex_row_start layout_flex_align_items_center">
-    <button mat-raised-button class="width-90 button-standard-outline"
-            [disabled]="fieldsSelectedDimension.length === 0 && fieldsSelectedMetric.length === 0"
-            (click)="setSchema()">
+    <button
+      mat-raised-button
+      class="width-90 button-standard-outline"
+      [disabled]="fieldsSelectedDimension.length === 0 && fieldsSelectedMetric.length === 0"
+      (click)="setSchema()">
       Set Fields
     </button>
 
     <div class="layout_spacer"></div>
-    <a *ngIf="urlFieldsHelp != ''" target="_blank" href="{{urlFieldsHelp}}">
-      <mat-icon class="color-gray help-icon" matTooltip="Click to Explore Schema" matTooltipPosition="right">help</mat-icon>
+    <a *ngIf="urlFieldsHelp != ''" target="_blank" href="{{ urlFieldsHelp }}">
+      <mat-icon class="color-gray help-icon" matTooltip="Click to Explore Schema" matTooltipPosition="right"
+        >help</mat-icon
+      >
     </a>
   </div>
 </div>

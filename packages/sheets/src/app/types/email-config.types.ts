@@ -1,4 +1,3 @@
-
 export interface EmailConfig {
   isEmail: boolean;
   isEmailOnError: boolean;

@@ -1,6 +1,6 @@
 @use '../../../../theme/mixins/constants';
-@import "variables";
-@import "shared/nav";
+@import 'variables';
+@import 'shared/nav';
 
 :host {
   display: flex;
@@ -16,7 +16,7 @@
 }
 
 .auth-button {
-  box-shadow: 0 0 0 3px mat-color($app-primary-pma, 500, 0.24);
+  box-shadow: 0 0 0 3px mat.get-color-from-palette($app-primary-pma, 500, 0.24);
 }
 
 /* Hub nav button, includes hub name on larger screens */

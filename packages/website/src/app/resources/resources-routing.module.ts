@@ -4,43 +4,40 @@ import {RouterModule, Routes} from '@angular/router';
 const routes: Routes = [
   {
     path: 'plans',
-    redirectTo: 'plans/all'
+    redirectTo: 'plans/all',
   },
   {
     path: 'emails',
-    loadChildren: () => import('./emails/emails.module').then(mod => mod.EmailsModule)
+    loadChildren: () => import('./emails/emails.module').then(mod => mod.EmailsModule),
   },
   {
     path: 'schema/:id',
-    loadChildren: () => import('./schema/schema.module').then(mod => mod.SchemaModule)
+    loadChildren: () => import('./schema/schema.module').then(mod => mod.SchemaModule),
   },
   {
     path: 'schema',
-    redirectTo: 'schema/facebook_ads'
+    redirectTo: 'schema/facebook_ads',
   },
   {
     path: 'templates',
-    loadChildren: () => import('./templates/templates.module').then(mod => mod.TemplatesModule)
+    loadChildren: () => import('./templates/templates.module').then(mod => mod.TemplatesModule),
   },
   {
     path: 'status',
-    loadChildren: () => import('./downtime-status/downtime-status.module').then(mod => mod.DowntimeStatusModule)
+    loadChildren: () => import('./downtime-status/downtime-status.module').then(mod => mod.DowntimeStatusModule),
   },
   {
     path: 'plans/:id',
-    loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule)
+    loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule),
   },
   {
     path: 'navigation/:id',
-    loadChildren: () => import('./navigation/navigation.module').then(mod => mod.NavigationModule)
-  }
+    loadChildren: () => import('./navigation/navigation.module').then(mod => mod.NavigationModule),
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class ResourcesRoutingModule {
-}
-
-
+export class ResourcesRoutingModule {}

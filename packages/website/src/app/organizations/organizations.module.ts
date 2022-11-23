@@ -7,12 +7,6 @@ import {TranslocoModule} from '@ngneat/transloco';
 
 @NgModule({
   declarations: [OrganizationsComponent],
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    MatSnackBarModule,
-    OrganizationsRoutingModule
-  ]
+  imports: [CommonModule, TranslocoModule, MatSnackBarModule, OrganizationsRoutingModule],
 })
-export class OrganizationsModule {
-}
+export class OrganizationsModule {}

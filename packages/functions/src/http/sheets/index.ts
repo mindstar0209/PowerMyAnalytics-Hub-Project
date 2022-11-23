@@ -10,9 +10,9 @@ import {applicationMiddleware} from '../middlewares/application.middleware';
 
 const app = express();
 app.use(cors({origin: true}));
-app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
-app.use(optionalMiddleware(organizationMiddleware));  // Add organization if exists
-app.use(optionalMiddleware(applicationMiddleware));  // Add application if exists
+app.use(optionalMiddleware(anyAuthMiddleware)); // Add authorization if exists
+app.use(optionalMiddleware(organizationMiddleware)); // Add organization if exists
+app.use(optionalMiddleware(applicationMiddleware)); // Add application if exists
 
 app.get('/', SheetsController.list);
 app.get('/tracking', SheetsController.organizationTracking);

@@ -4,13 +4,12 @@ import {ScheduleComponent} from './schedule.component';
 
 describe('ScheduleComponent', () => {
   let component: ScheduleComponent;
-  const fixture: ComponentFixture<ScheduleComponent>;
+  let fixture: ComponentFixture<ScheduleComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ScheduleComponent]
-    })
-      .compileComponents();
+      declarations: [ScheduleComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -23,4 +22,3 @@ describe('ScheduleComponent', () => {
     expect(component).toBeTruthy();
   });
 });
-

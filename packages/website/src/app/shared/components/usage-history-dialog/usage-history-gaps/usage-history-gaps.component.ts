@@ -9,7 +9,7 @@ import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 @Component({
   selector: 'app-usage-history-gaps',
   templateUrl: './usage-history-gaps.component.html',
-  styleUrls: ['./usage-history-gaps.component.scss']
+  styleUrls: ['./usage-history-gaps.component.scss'],
 })
 export class UsageHistoryGapsComponent extends BaseComponent implements OnInit {
   @Input() data: BackfillJobItem[];
@@ -39,13 +39,15 @@ export class UsageHistoryGapsComponent extends BaseComponent implements OnInit {
 
     // Form with horizontal scaling slider
     this.form = this.formBuilder.group({
-      xScale: this.xScaleInitial
+      xScale: this.xScaleInitial,
     });
 
-    this.form.valueChanges.pipe(
-      tap((settings) => this.updateData(settings)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.form.valueChanges
+      .pipe(
+        tap(settings => this.updateData(settings)),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Initial form update
     this.form.patchValue({xScale: this.xScaleInitial});
@@ -81,18 +83,17 @@ export class UsageHistoryGapsComponent extends BaseComponent implements OnInit {
             height: `${h}px`,
             top: `${typeIndex * (h + hMargin)}px`,
             width: `${width}px`,
-            right: `${right}px`
+            right: `${right}px`,
           },
-          tooltip: tooltipString
+          tooltip: tooltipString,
         };
       });
 
     this.chartSize = {
       height: `${h}px`,
-      width: `${chartWidth}px`
+      width: `${chartWidth}px`,
     };
 
     // console.log('Chart data:', this.chartSize, this.displayData.slice(0, 10));
   }
-
 }

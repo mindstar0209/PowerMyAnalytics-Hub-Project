@@ -7,19 +7,12 @@
     "indexes": "firestore.indexes.json"
   },
   "functions": {
-    "predeploy": [
-      "cd packages/functions && yarn run lint!",
-      "cd packages/functions && yarn run build"
-    ],
+    "predeploy": ["cd packages/functions && npm run lint!", "cd packages/functions && npm run build"],
     "source": "packages/functions"
   },
   "hosting": {
     "public": "packages/website/dist",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
         "source": "**",

@@ -1,11 +1,7 @@
 [
   {
     "name": "cpc",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "CPC",
     "description": "CPC=Cost/Clicks",
     "dataType": "NUMBER",
@@ -18,11 +14,7 @@
   },
   {
     "name": "cpa",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "CPA",
     "description": "CPA=Cost/Conversions",
     "dataType": "NUMBER",
@@ -35,11 +27,7 @@
   },
   {
     "name": "cpm",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "CPM",
     "description": "CPM=1000*Cost/Impressions",
     "dataType": "NUMBER",
@@ -64,11 +52,7 @@
   },
   {
     "name": "total_conversions_rate",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "Total Conversion Rate",
     "dataType": "NUMBER",
     "formula": "SUM(conversions)/SUM(clicks)",
@@ -80,11 +64,7 @@
   },
   {
     "name": "clickCPA",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "Click CPA",
     "dataType": "NUMBER",
     "formula": "SUM(cost)/SUM(clickThroughs)",
@@ -96,11 +76,7 @@
   },
   {
     "name": "vtcRate",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "View-through Conversion Rate",
     "dataType": "NUMBER",
     "formula": "SUM(viewThroughs)/SUM(clicks)",
@@ -112,11 +88,7 @@
   },
   {
     "name": "ctcRate",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "Click-through Conversion Rate",
     "dataType": "NUMBER",
     "formula": "SUM(clickThroughs)/SUM(clicks)",
@@ -128,11 +100,7 @@
   },
   {
     "name": "bounceRate",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "Bounce Rate",
     "dataType": "NUMBER",
     "formula": "SUM(bouncedVisitors)/SUM(newVisitors)",
@@ -144,11 +112,7 @@
   },
   {
     "name": "videoCompletionRate",
-    "tables": [
-      "ads",
-      "advertisables",
-      "campaigns"
-    ],
+    "tables": ["ads", "advertisables", "campaigns"],
     "label": "video Completion Rate",
     "dataType": "NUMBER",
     "formula": "SUM(videoHundredPercent)/SUM(videoImpressions)",
@@ -160,9 +124,7 @@
   },
   {
     "name": "domain_cpm",
-    "tables": [
-      "domain"
-    ],
+    "tables": ["domain"],
     "label": "CPM",
     "description": "CPM=1000*Spend/Impressions",
     "dataType": "NUMBER",

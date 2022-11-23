@@ -1,9 +1,14 @@
 import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {RulesTestContext, RulesTestEnvironment} from '@firebase/rules-unit-testing/dist/src/public_types';
-import firebase from 'firebase/compat';
-import {SystemLogEntry, SystemLogsService} from '@pma/functions/src/services/system-logs/system-logs.service';
+import {SystemLogEntry, SystemLogsService} from './services/system-logs/system-logs.service';
+import {servicesInitFirebase} from './services';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {Bucket, Storage} from '@google-cloud/storage';
+import fetch from 'node-fetch';
+import {FirebaseAuth} from '@firebase/auth-types';
+import {FirebaseDatabase} from '@firebase/database-types';
 
-const rules = `
+const firestoreRules = `
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{document=**} {
@@ -12,12 +17,24 @@ service cloud.firestore {
   }
 }`;
 
-interface TestEnvironmentContext {
+const storageRules = `
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}`;
+
+export interface TestEnvironmentContext {
   env: RulesTestEnvironment;
   context: RulesTestContext;
-  database: firebase.database.Database;
-  firestore: firebase.firestore.Firestore;
-
+  auth: FirebaseAuth;
+  database: FirebaseDatabase;
+  firestore: FirebaseFirestore;
+  storage: Storage;
+  bucket: Bucket;
 }
 
 export function setupFirebaseTestEnvironment() {
@@ -26,12 +43,42 @@ export function setupFirebaseTestEnvironment() {
   beforeAll(async () => {
     testEnvironmentContext.env = await initializeTestEnvironment({
       projectId: 'test',
-      firestore: {host: 'localhost', port: 8080, rules},
-      database: {host: 'localhost', port: 9000},
+      firestore: {host: 'localhost', port: 5010, rules: firestoreRules},
+      database: {host: 'localhost', port: 5011},
+      storage: {host: 'localhost', port: 5012, rules: storageRules},
     });
     const context = testEnvironmentContext.env.unauthenticatedContext();
+    testEnvironmentContext.auth = null as any;
     testEnvironmentContext.database = context.database();
     testEnvironmentContext.firestore = context.firestore();
+    const storage = context.storage(); // Need to mock firebase storage object
+    testEnvironmentContext.bucket = {
+      file: (p: string) => {
+        const ref = storage.ref(p);
+        return {
+          save: (data: any) => {
+            if (typeof data === 'string') {
+              return ref.putString(data);
+            }
+            return ref.put(data);
+          },
+          publicUrl: () => ref.getDownloadURL(),
+          download: async () => {
+            const url = await ref.getDownloadURL();
+            const req = await fetch(url);
+            const buffer = await req.buffer();
+            return [buffer];
+          },
+          delete: () => ref.delete(),
+        };
+      },
+    } as any as Bucket;
+
+    testEnvironmentContext.storage = {
+      bucket: () => testEnvironmentContext.bucket,
+    } as any as Storage;
+
+    servicesInitFirebase(testEnvironmentContext.firestore);
 
     // Disable logs during testing
     const logEntry = {insert: () => null, update: () => null} as unknown as SystemLogEntry;
@@ -41,6 +88,7 @@ export function setupFirebaseTestEnvironment() {
   beforeEach(async () => {
     await testEnvironmentContext.env.clearDatabase();
     await testEnvironmentContext.env.clearFirestore();
+    await testEnvironmentContext.env.clearStorage();
   });
 
   afterAll(async () => {

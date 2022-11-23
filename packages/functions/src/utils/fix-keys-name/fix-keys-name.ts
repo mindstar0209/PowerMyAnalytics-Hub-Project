@@ -1,4 +1,5 @@
-export function fixKeysName(data: { [key: string]: any }, lowerCase = false) { // fix key name to valid one - allowed . or _
+export function fixKeysName(data: {[key: string]: any}, lowerCase = false) {
+  // fix key name to valid one - allowed . or _
   const fixed: any = {};
 
   Object.keys(data).forEach(key => {
@@ -34,5 +35,3 @@ export function fixKeysName(data: { [key: string]: any }, lowerCase = false) { /
 
   return fixed;
 }
-
-

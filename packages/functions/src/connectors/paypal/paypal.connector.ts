@@ -14,7 +14,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
   isCurrencySupported = true;
 
   lifetimeReporting: any = {
-    balance: ['date', [this.mainKey]]
+    balance: ['date', [this.mainKey]],
   };
 
   dateRangeExclusive = new Set<PayPalType>(['transactions']);
@@ -22,7 +22,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
   dataStudioConfig = {
     appsScriptId: '1ATvO4J7LpoNZS5qkMj3RW53lrOQ9l3IZNHzCXGAmNxaFyt2ORomkrv6-',
     deploymentId: 'AKfycbybDBmmNrMq255ykeU8GNuuoczvNA5RnnWvtbSMFdTPpYBb7yrusoEs',
-    templateId: 'ec9b0265-8773-4c41-9b3e-2a51f697fd0a'
+    templateId: 'ec9b0265-8773-4c41-9b3e-2a51f697fd0a',
   };
 
   reportTypes: PayPalType[] = ['balance', 'transactions'];
@@ -45,10 +45,11 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
       receipt_ID: details.RECEIPTID,
       invoice_number: details.INVNUM ? details.INVNUM : null,
       subject: details.SUBJECT ? details.SUBJECT : null,
-      note: details.NOTE ? details.NOTE : null
+      note: details.NOTE ? details.NOTE : null,
     };
 
-    if (details.SHIPTONAME) { // if have shipping address
+    if (details.SHIPTONAME) {
+      // if have shipping address
       dimensions.shipToName = details.SHIPTONAME;
       dimensions.shipToStreet = details.SHIPTOSTREET;
       dimensions.shipToCity = details.SHIPTOCITY;
@@ -60,7 +61,8 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
 
     const items = [];
 
-    let counter = 0, sum = 0;
+    let counter = 0,
+      sum = 0;
     // sum of items amount for ratio calc
     while (details['L_AMT' + counter]) {
       sum += Number(details['L_AMT' + counter]);
@@ -95,7 +97,11 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
     return items;
   }
 
-  async reportData(account: PayPalAccount, dateRange: DateRange, config: PayPalReportDataConfig): Promise<DataResponse> {
+  async reportData(
+    account: PayPalAccount,
+    dateRange: DateRange,
+    config: PayPalReportDataConfig
+  ): Promise<DataResponse> {
     const today = toShortISO(new Date());
 
     const start = toShortISO(dateRange.start) + 'T00:00:00Z';
@@ -106,29 +112,41 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
       case 'balance': // lifetime
         req = await this.provider.request('GetBalance', account.token, 'balance');
         res = req.data;
-        report = [{
-          date: today,
-          balance: res.L_AMT0
-        }];
+        report = [
+          {
+            date: today,
+            balance: res.L_AMT0,
+          },
+        ];
 
         return new DataResponse(report);
       case 'transactions':
         req = await this.provider.request('TransactionSearch', account.token, 'transactions', {
           StartDate: start,
-          EndDate: end
+          EndDate: end,
         });
         res = req.data;
 
-        report = await Promise.all(res.map(async (t: any) => {
-          if (t.fromEmailAddress && ((t.type === 'Payment' && t.status !== 'Unclaimed' && t.status !== 'Denied') || t.type === 'Refund')) {
-            const details = await this.provider.request('GetTransactionDetails', account.token, 'transactionDetails', {
-              TransactionID: t.transaction_ID
-            });
-            return this.buildDataTransactionDetails(t, details.data);
-          } else {
-            return [t];
-          }
-        }));
+        report = await Promise.all(
+          res.map(async (t: any) => {
+            if (
+              t.fromEmailAddress &&
+              ((t.type === 'Payment' && t.status !== 'Unclaimed' && t.status !== 'Denied') || t.type === 'Refund')
+            ) {
+              const details = await this.provider.request(
+                'GetTransactionDetails',
+                account.token,
+                'transactionDetails',
+                {
+                  TransactionID: t.transaction_ID,
+                }
+              );
+              return this.buildDataTransactionDetails(t, details.data);
+            } else {
+              return [t];
+            }
+          })
+        );
 
         return new DataResponse(report.reduce((a: any[], b: any[]) => a.concat(b), []));
       default:

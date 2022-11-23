@@ -5,7 +5,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ActivatedRoute} from '@angular/router';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {map, takeUntil, tap} from 'rxjs/operators';
-import { FetchPricingInfo } from '@core/store/app/app.actions';
+import {FetchPricingInfo} from '@core/store/app/app.actions';
 
 const textOptions = {
   '': {
@@ -14,17 +14,16 @@ const textOptions = {
   },
   trial: {
     message: 'Start a 14-day free trial',
-    messageAdditional: 'No credit card required'
-  }
+    messageAdditional: 'No credit card required',
+  },
 };
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss']
+  styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent extends BaseComponent implements OnInit {
-
   texts: Dictionary<string> = textOptions[''];
   isTrial = false;
 
@@ -48,11 +47,13 @@ export class HomeComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.route.params.pipe(
-      map(params => params.type in textOptions ? params.type : ''),
-      tap(type => this.texts = textOptions[type]),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    this.route.params
+      .pipe(
+        map(params => (params.type in textOptions ? params.type : '')),
+        tap(type => (this.texts = textOptions[type])),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
 
     // Handle new user signup with a specfic plan
     if (this.isTrial && textOptions.trial) {

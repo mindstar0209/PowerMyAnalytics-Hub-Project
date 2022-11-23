@@ -1,7 +1,11 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
+import {
+  ConnectorCredentialsOAuthProvider,
+  defaultCredentialsFields,
+  OAuthDetailsProvider,
+} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TaboolaAuthenticationConfig, taboolaAuthenticationConfig} from './taboola.config';
 import {UnrecoverableError} from '../../utils/errors/errors';
@@ -12,7 +16,10 @@ export interface TaboolaAccount extends ProviderAccountDocument {
   accounts?: Dictionary<string>;
 }
 
-export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<TaboolaAccount, TaboolaAuthenticationConfig> {
+export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<
+  TaboolaAccount,
+  TaboolaAuthenticationConfig
+> {
   title = 'Taboola';
   color = {base: '#004d99', contrast: 'white'};
 
@@ -21,7 +28,7 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
       type: 'INFO_LIST',
       name: 'taboolaInstructions',
       displayName: 'Ask your Taboola Account Manager for your Client ID and Client Secret.',
-    }
+    },
   ];
 
   providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields));
@@ -38,10 +45,10 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
     const res = await fetch(url, {
       headers: {
         'content-type': 'application/x-www-form-urlencoded',
-        'accept': 'application/json'
+        accept: 'application/json',
       },
       body: 'grant_type=client_credentials',
-      method: 'POST'
+      method: 'POST',
     });
 
     const token = await res.json();
@@ -63,9 +70,9 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
 
     const res = await fetch(url, {
       headers: {
-        'Authorization': 'Bearer ' + token.access_token,
-        'accept': 'application/json'
-      }
+        Authorization: 'Bearer ' + token.access_token,
+        accept: 'application/json',
+      },
     });
 
     let json;
@@ -100,7 +107,7 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
       id: account.account_id,
       name: account.full_name,
       email: account.username,
-      photoURL: null
+      photoURL: null,
     };
   }
 }

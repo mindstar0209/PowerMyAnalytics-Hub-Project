@@ -7,9 +7,8 @@ describe('ScopesDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ScopesDialogComponent]
-    })
-      .compileComponents();
+      declarations: [ScopesDialogComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

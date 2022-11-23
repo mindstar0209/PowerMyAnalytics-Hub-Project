@@ -16,7 +16,7 @@ export const pinterestV5AuthenticationConfig: PinterestV5AuthenticationConfig = 
   authorizationHost: 'https://www.pinterest.com/',
   authorizationPath: 'oauth',
   authScope: 'boards:read,pins:read,user_accounts:read,ads:read',
-  apiUrl: 'https://api.pinterest.com/v5/'
+  apiUrl: 'https://api.pinterest.com/v5/',
 };
 
 // Pinterest Analytics
@@ -24,51 +24,66 @@ export const pinterestV5AnalyticsBreakdowns: string[] = ['APP_TYPE', 'OWNED_CONT
 export const pinterestV5AnalyticsMetrics: TypedDictionary<PinterestV5AnalyticsType, string[]> = {
   analytics: ['ENGAGEMENT', 'IMPRESSION', 'OUTBOUND_CLICK', 'PIN_CLICK', 'SAVE'],
   analytics_top_pins: ['ENGAGEMENT', 'IMPRESSION', 'OUTBOUND_CLICK', 'PIN_CLICK', 'SAVE'],
-  analytics_top_video_pins: ['IMPRESSION', 'OUTBOUND_CLICK', 'SAVE', 'VIDEO_MRC_VIEW', 'VIDEO_AVG_WATCH_TIME', 'VIDEO_V50_WATCH_TIME', 'QUARTILE_95_PERCENT_VIEW', 'VIDEO_10S_VIEW', 'VIDEO_START'],
+  analytics_top_video_pins: [
+    'IMPRESSION',
+    'OUTBOUND_CLICK',
+    'SAVE',
+    'VIDEO_MRC_VIEW',
+    'VIDEO_AVG_WATCH_TIME',
+    'VIDEO_V50_WATCH_TIME',
+    'QUARTILE_95_PERCENT_VIEW',
+    'VIDEO_10S_VIEW',
+    'VIDEO_START',
+  ],
 };
 
-export const pinterestV5AnalyticsClaimedContent: Dictionary<string> = { // from_claimed_content
+export const pinterestV5AnalyticsClaimedContent: Dictionary<string> = {
+  // from_claimed_content
   '': 'All (Default)', // BOTH
-  'CLAIMED': 'Your Pins',
-  'OTHER': 'Other Pins',
+  CLAIMED: 'Your Pins',
+  OTHER: 'Other Pins',
 };
 
-export const pinterestV5AnalyticsPinFormat: Dictionary<string> = { // pin_format
+export const pinterestV5AnalyticsPinFormat: Dictionary<string> = {
+  // pin_format
   '': 'All Pins (Default)', // ALL
-  'REGULAR': 'Standard Pins',
-  'PRODUCT': 'Product Pins',
-  'VIDEO': 'Video Pins',
+  REGULAR: 'Standard Pins',
+  PRODUCT: 'Product Pins',
+  VIDEO: 'Video Pins',
 };
 
-export const pinterestV5AnalyticsDevice: Dictionary<string> = { // app_types
+export const pinterestV5AnalyticsDevice: Dictionary<string> = {
+  // app_types
   '': 'All (Default)', // ALL
-  'MOBILE': 'Mobile',
-  'TABLET': 'Tablet',
-  'WEB': 'Desktop',
+  MOBILE: 'Mobile',
+  TABLET: 'Tablet',
+  WEB: 'Desktop',
 };
 
-export const pinterestV5AnalyticsPinsSortBy: Dictionary<string> = { // pins_sort_by
+export const pinterestV5AnalyticsPinsSortBy: Dictionary<string> = {
+  // pins_sort_by
   '': 'Engagements (Default)', // ENGAGEMENT
-  'IMPRESSION': 'Impressions',
-  'OUTBOUND_CLICK': 'Outbound Clicks',
-  'PIN_CLICK': 'Pin Clicks',
-  'SAVE': 'Saves',
+  IMPRESSION: 'Impressions',
+  OUTBOUND_CLICK: 'Outbound Clicks',
+  PIN_CLICK: 'Pin Clicks',
+  SAVE: 'Saves',
 };
 
-export const pinterestV5AnalyticsVideoPinsSortBy: Dictionary<string> = { // video_pins_sort_by
+export const pinterestV5AnalyticsVideoPinsSortBy: Dictionary<string> = {
+  // video_pins_sort_by
   '': 'Video Start (Default)', // VIDEO_START
-  'IMPRESSION': 'Impressions',
-  'OUTBOUND_CLICK': 'Outbound Clicks',
-  'SAVE': 'Saves',
-  'QUARTILE_95_PERCENT_VIEW': 'Quartile 95% Views',
-  'VIDEO_10S_VIEW': 'Video 10sec Views',
-  'VIDEO_AVG_WATCH_TIME': 'Video AVG Watch Time',
-  'VIDEO_MRC_VIEW': 'Video MRC Views',
-  'VIDEO_START': 'Video Start',
-  'VIDEO_V50_WATCH_TIME': 'Video V50 Watch Time',
+  IMPRESSION: 'Impressions',
+  OUTBOUND_CLICK: 'Outbound Clicks',
+  SAVE: 'Saves',
+  QUARTILE_95_PERCENT_VIEW: 'Quartile 95% Views',
+  VIDEO_10S_VIEW: 'Video 10sec Views',
+  VIDEO_AVG_WATCH_TIME: 'Video AVG Watch Time',
+  VIDEO_MRC_VIEW: 'Video MRC Views',
+  VIDEO_START: 'Video Start',
+  VIDEO_V50_WATCH_TIME: 'Video V50 Watch Time',
 };
 
 export const pinterestV5AnalyticDefaultSortBy: TypedDictionary<PinterestV5AnalyticsType, string> = {
   analytics_top_pins: 'ENGAGEMENT',
-  analytics_top_video_pins: 'VIDEO_START'
+  analytics_top_video_pins: 'VIDEO_START',
 };

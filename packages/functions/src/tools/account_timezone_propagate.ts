@@ -11,21 +11,24 @@ async function main() {
     const accounts = await accountsService.listActiveByProvider(provider.type, organizations);
     const accountsTimezone = accounts.filter(a => a.timezone);
     console.log('Accounts with timezone:', accountsTimezone.length, 'of', accounts.length);
-    
+
     for (const account of accountsTimezone) {
       // console.log('Account:', provider.type, account.id, account.name);
 
-      await Promise.all((account.organizations || [])
-        .map(organizationRef => {
-          return organizationRef.update({[`connections.${provider.type}-${account.id}.data.timezone`]: account.timezone});
-        }));
+      await Promise.all(
+        (account.organizations || []).map(organizationRef => {
+          return organizationRef.update({
+            [`connections.${provider.type}-${account.id}.data.timezone`]: account.timezone,
+          });
+        })
+      );
     }
   }
 }
 
 main()
   .then(() => process.exit(0))
-  .catch((e) => {
+  .catch(e => {
     console.error(e);
     process.exit(1);
   });

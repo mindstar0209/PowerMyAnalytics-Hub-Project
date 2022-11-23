@@ -4,10 +4,12 @@ import {WithId} from '@pma/shared/interfaces/with-id';
 import {ConnectorProviderDocument, ConnectorProviderModel} from '@pma/shared/types/connector-provider';
 
 @Pipe({
-  name: 'connectorsProvider'
+  name: 'connectorsProvider',
 })
-export class ConnectorsProviderPipe extends DocumentPipe<ConnectorProviderDocument, ConnectorProviderModel> implements PipeTransform {
-
+export class ConnectorsProviderPipe
+  extends DocumentPipe<ConnectorProviderDocument, ConnectorProviderModel>
+  implements PipeTransform
+{
   transform(doc: WithId<ConnectorProviderDocument>, ...args: any[]): ConnectorProviderModel {
     const transformed = super.transform(doc);
 
@@ -15,5 +17,4 @@ export class ConnectorsProviderPipe extends DocumentPipe<ConnectorProviderDocume
 
     return transformed;
   }
-
 }

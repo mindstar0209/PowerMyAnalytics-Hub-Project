@@ -10,18 +10,10 @@
     "module": "es2020",
     "moduleResolution": "node",
     "importHelpers": true,
-    "target": "es5",
-    "types": [
-      "office-js",
-      "@microsoft/office-js-helpers/dist/office.helpers"
-    ],
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2018",
-      "dom"
-    ]
+    "target": "es2017",
+    "types": ["office-js", "@microsoft/office-js-helpers/dist/office.helpers"],
+    "typeRoots": ["node_modules/@types"],
+    "lib": ["es2018", "dom"]
   },
   "angularCompilerOptions": {
     "fullTemplateTypeCheck": true,

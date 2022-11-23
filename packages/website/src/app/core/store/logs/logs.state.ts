@@ -20,23 +20,24 @@ const initialState: LogsStateModel = {
 @Injectable()
 @State<LogsStateModel>({
   name: 'logs',
-  defaults: initialState
+  defaults: initialState,
 })
 export class LogsState {
   subscriber: Subject<void>;
 
-  constructor(private service: LogsService) {
-  }
+  constructor(private service: LogsService) {}
 
   @Action(StreamLogs)
   stream({patchState, dispatch}: StateContext<LogsStateModel>, {entityPath}: StreamLogs) {
     this.subscriber = new Subject<void>();
 
     return this.service.list([entityPath]).pipe(
-      tap(logs => patchState({
-        isInitialized: true,
-        collection: logs,
-      })),
+      tap(logs =>
+        patchState({
+          isInitialized: true,
+          collection: logs,
+        })
+      ),
       catchError(e => dispatch(new DisplayError(e))),
       takeUntil(this.subscriber)
     );

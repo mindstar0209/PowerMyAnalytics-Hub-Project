@@ -1,6 +1,5 @@
 <div class="container-vertical">
   <ng-container *transloco="let t; read: 'organizations.organization.billing.invoices'">
-
     <mat-card class="billing-card">
       <mat-card-content>
         <h2 class="font-primary">{{ t('title') }}</h2>
@@ -55,37 +54,37 @@
 
         <ng-container *ngIf="transactions$ | async as transactions; else loadingInvoices">
           <ng-container *ngIf="transactions.list; else loadingInvoices">
-
             <div *ngIf="transactions.isLoadingInvoice">
               <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
-              <br/>
+              <br />
             </div>
 
             <div *ngIf="transactions.list.length === 0">
-              {{t('noInvoices')}}
+              {{ t('noInvoices') }}
             </div>
 
-            <br/>
+            <br />
             <div *ngIf="transactions.list.length > 0" class="filter-menu">
               <button [matMenuTriggerFor]="menuFilter" class="filter-button">
-                <span class="filter-name">{{filterName}}&nbsp;&nbsp;</span>
+                <span class="filter-name">{{ filterName }}&nbsp;&nbsp;</span>
                 <mat-icon fontSet="material-icons-outlined" class="filter-icon">expand_more</mat-icon>
               </button>
               <mat-menu #menuFilter="matMenu">
-                <button mat-menu-item *ngFor="let filter of filters"
-                        (click)="filterTransactions(filter.value)">{{filter.name}}</button>
+                <button mat-menu-item *ngFor="let filter of filters" (click)="filterTransactions(filter.value)">
+                  {{ filter.name }}
+                </button>
               </mat-menu>
             </div>
 
             <table *ngIf="transactions.list.length > 0" [dataSource]="dataSource" mat-table>
               <ng-container matColumnDef="date">
                 <th *matHeaderCellDef mat-header-cell id="table-column-date">{{ t('columnTransactionDate') }}</th>
-                <td *matCellDef="let transaction" mat-cell>{{ transaction.date  | date}}</td>
+                <td *matCellDef="let transaction" mat-cell>{{ transaction.date | date }}</td>
               </ng-container>
 
               <ng-container matColumnDef="type">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionType') }}</th>
-                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ transaction.type }} </td>
+                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ transaction.type }}</td>
               </ng-container>
 
               <ng-container matColumnDef="reference_id">
@@ -95,13 +94,13 @@
 
               <ng-container matColumnDef="status">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionStatus') }}</th>
-                <td *matCellDef="let transaction" class="th-left" mat-cell>{{t('status.' + transaction.status)}}</td>
+                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ t('status.' + transaction.status) }}</td>
               </ng-container>
 
               <ng-container matColumnDef="amount">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionTotal') }}</th>
                 <td *matCellDef="let transaction" mat-cell>
-                  {{ 'currency.USD' | transloco}}{{ transaction.amount.toFixed(2) }}
+                  {{ 'currency.USD' | transloco }}{{ transaction.amount.toFixed(2) }}
                 </td>
               </ng-container>
 
@@ -109,24 +108,29 @@
               <ng-container matColumnDef="actions">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionActions') }}</th>
                 <td *matCellDef="let transaction" mat-cell>
-                  <mat-icon fontSet="material-icons-outlined" color="accent" class="transaction-action"
-                            *ngIf="canViewTransaction(transaction)"
-                            [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
-                            [routerLink]="">
+                  <mat-icon
+                    fontSet="material-icons-outlined"
+                    color="accent"
+                    class="transaction-action"
+                    *ngIf="canViewTransaction(transaction)"
+                    [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
+                    [routerLink]="[]">
                     visibility
                   </mat-icon>
 
-                  <mat-icon fontSet="material-icons-outlined" color="warn" class="payment-error"
-                            *ngIf="transaction.type === 'payment' && transaction.status === 'failure'"
-                            [matTooltip]="t('paymentFailureMessage')">
+                  <mat-icon
+                    fontSet="material-icons-outlined"
+                    color="warn"
+                    class="payment-error"
+                    *ngIf="transaction.type === 'payment' && transaction.status === 'failure'"
+                    [matTooltip]="t('paymentFailureMessage')">
                     error
                   </mat-icon>
-
                 </td>
               </ng-container>
 
               <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-              <tr *matRowDef="let datum; columns: displayedColumns;" mat-row></tr>
+              <tr *matRowDef="let datum; columns: displayedColumns" mat-row></tr>
             </table>
           </ng-container>
         </ng-container>

@@ -15,14 +15,14 @@ function testRead() {
 
   // Columns
   var numCols = metaData.getColumnCount();
-  var arr=[];
+  var arr = [];
   for (var col = 0; col < numCols; col++) {
     arr.push(metaData.getColumnName(col + 1));
   }
 
   // Data
   while (results.next()) {
-    arr=[];
+    arr = [];
     for (var col = 0; col < numCols; col++) {
       arr.push(results.getString(col + 1));
     }
@@ -32,19 +32,21 @@ function testRead() {
   results.close();
   stmt.close();
   conn.close();
-} 
+}
 
 function testWrite() {
   try {
     throw new Error('Some error');
-  } catch(e) {
+  } catch (e) {
     dbLog('Some organization', 'testWrite', e.name, e.message);
   }
 }
 
 function dbLog(organizationId: string, location: string, errorName: string, errorMessage: string) {
   var conn = Jdbc.getConnection(jdbcUrl, username, password);
-  var stmt = conn.prepareStatement('INSERT INTO sheets (date, organizationId, location, errorName, errorMessage) values (NOW(), ?, ?, ?, ?)');
+  var stmt = conn.prepareStatement(
+    'INSERT INTO sheets (date, organizationId, location, errorName, errorMessage) values (NOW(), ?, ?, ?, ?)'
+  );
   stmt.setString(1, organizationId);
   stmt.setString(2, location);
   stmt.setString(3, errorName);

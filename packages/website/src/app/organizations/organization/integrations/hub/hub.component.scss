@@ -1,7 +1,7 @@
-@import "variables";
+@import 'variables';
 
 ::ng-deep app-hub-sheets {
-  @import "../../../../../../sheets/src/styles.scss";
+  @import '../../../../../../sheets/src/styles.scss';
 }
 
 /* Use larger fonts in hub */
@@ -77,7 +77,7 @@
 /* Report list */
 
 ::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
-  padding-bottom: 0px
+  padding-bottom: 0px;
 }
 
 .connector-logo {
@@ -178,7 +178,7 @@ td.mat-column-actions {
 
 .report-error {
   font-size: 18px;
-  color: mat-color($app-warn, 600) !important;
+  color: mat.get-color-from-palette($app-warn, 600) !important;
 }
 
 .report-error-margin {

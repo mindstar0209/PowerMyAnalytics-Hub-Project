@@ -1,6 +1,18 @@
 import {Action, Select, State, StateContext} from '@ngxs/store';
 import {PMAService} from '../../services/pma.service.interface';
-import {ClearDataAction, GetConfigAction, GetConnectorsAction, GetOrganizationAccountsAction, GetOrganizationsAction, GetSchemaAction, Login, Logout, GetFilters, UpdateFilter, DeleteFilter} from './api-data.actions';
+import {
+  ClearDataAction,
+  GetConfigAction,
+  GetConnectorsAction,
+  GetOrganizationAccountsAction,
+  GetOrganizationsAction,
+  GetSchemaAction,
+  Login,
+  Logout,
+  GetFilters,
+  UpdateFilter,
+  DeleteFilter,
+} from './api-data.actions';
 import {Injectable, NgZone} from '@angular/core';
 import {Observable} from 'rxjs';
 import {ReportModel} from '../report/report.state';
@@ -61,7 +73,7 @@ const connectorSort = [
   'quora',
   'perfectaudience',
   'cartstack',
-  'sql'
+  'sql',
 ];
 
 @Injectable()
@@ -74,14 +86,18 @@ const connectorSort = [
     config: null,
     schema: null,
     loginToken: '',
-    reportFilters: []
-  }
+    reportFilters: [],
+  },
 })
 export class APIDataState {
   @Select(state => state.report) report$: Observable<ReportModel>;
 
-  constructor(private pmaService: PMAService, private dialog: MatDialog, private snackbar: MatSnackBar, private ngZone: NgZone) {
-  }
+  constructor(
+    private pmaService: PMAService,
+    private dialog: MatDialog,
+    private snackbar: MatSnackBar,
+    private ngZone: NgZone
+  ) {}
 
   @Action(GetConnectorsAction)
   async getConnectors({patchState}: StateContext<APIDataModel>) {
@@ -91,11 +107,18 @@ export class APIDataState {
     }
 
     // Omit unsupported Google connectors and sort connectors by popularity
-    const connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_analytics4', 'google_searchconsole', 'google_youtube'];
+    const connectorsGoogle = [
+      'google_ads',
+      'google_mybusiness',
+      'google_analytics',
+      'google_analytics4',
+      'google_searchconsole',
+      'google_youtube',
+    ];
     const connectors = connectorsAll
       .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
-      .sort((a, b) => a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1);
-      // .sort((a, b) => connectorSort.indexOf(a.type) < connectorSort.indexOf(b.type) ? -1 : 1); // Explicit sort order
+      .sort((a, b) => (a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1));
+    // .sort((a, b) => connectorSort.indexOf(a.type) < connectorSort.indexOf(b.type) ? -1 : 1); // Explicit sort order
 
     // console.log('Connectors all:', connectors);
     // console.log('Connectors filtered:', connectors.map(c => { return {provider: c.provider, type: c.type}} ));
@@ -110,7 +133,10 @@ export class APIDataState {
   }
 
   @Action(GetOrganizationAccountsAction)
-  async getOrganizationsAccounts({patchState}: StateContext<APIDataModel>, {organizationId, connector}: GetOrganizationAccountsAction) {
+  async getOrganizationsAccounts(
+    {patchState}: StateContext<APIDataModel>,
+    {organizationId, connector}: GetOrganizationAccountsAction
+  ) {
     patchState({accounts: null});
     const accounts = await this.pmaService.getOrganizationAccounts(organizationId, connector.split('_')[0]);
     // console.log('Accounts:', JSON.stringify(accounts));
@@ -118,7 +144,10 @@ export class APIDataState {
   }
 
   @Action(GetConfigAction)
-  async getConfig({getState, patchState}: StateContext<APIDataModel>, {connector, connectorApiType, organizationId, accountId}: GetConfigAction) {
+  async getConfig(
+    {getState, patchState}: StateContext<APIDataModel>,
+    {connector, connectorApiType, organizationId, accountId}: GetConfigAction
+  ) {
     patchState({config: null, schema: null});
     const config = await this.pmaService.getConfig(connector, connectorApiType, organizationId, accountId);
     // console.log('Config:', JSON.stringify(config));
@@ -126,7 +155,10 @@ export class APIDataState {
   }
 
   @Action(GetSchemaAction)
-  async getSchema({getState, patchState}: StateContext<APIDataModel>, {connector, connectorApiType, organizationId, accountId, config}: GetSchemaAction) {
+  async getSchema(
+    {getState, patchState}: StateContext<APIDataModel>,
+    {connector, connectorApiType, organizationId, accountId, config}: GetSchemaAction
+  ) {
     patchState({schema: null});
     const schema = await this.pmaService.getSchema(connector, connectorApiType, organizationId, accountId, config);
     // console.log('Schema:', JSON.stringify(schema));
@@ -140,7 +172,7 @@ export class APIDataState {
     patchState({
       accounts: null,
       config: null,
-      schema: null
+      schema: null,
     });
   }
 
@@ -164,8 +196,12 @@ export class APIDataState {
   }
 
   @Action(UpdateFilter)
-  async updateFilter({dispatch}: StateContext<APIDataModel>, {filterName, filterJson, organizationId, connector}: UpdateFilter) {
-    this.ngZone.run(async () => { // The dialog won't close when created outside of the Angular zone
+  async updateFilter(
+    {dispatch}: StateContext<APIDataModel>,
+    {filterName, filterJson, organizationId, connector}: UpdateFilter
+  ) {
+    this.ngZone.run(async () => {
+      // The dialog won't close when created outside of the Angular zone
       let message = '';
       const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
@@ -175,7 +211,7 @@ export class APIDataState {
         dispatch(GetFilters);
         message = 'Filter template saved';
       } catch (e) {
-        console.log(e); 
+        console.log(e);
         message = 'Failed to save filter template';
       } finally {
         dialogRef.close();
@@ -183,11 +219,12 @@ export class APIDataState {
 
       this.snackbar.open(message, null, {duration: 2000, verticalPosition: 'top'});
     });
-  };
+  }
 
   @Action(DeleteFilter)
   async deleteFilter({dispatch}: StateContext<APIDataModel>, {filterId, organizationId}: DeleteFilter) {
-    this.ngZone.run(async () => { // The dialog won't close when created outside of the Angular zone
+    this.ngZone.run(async () => {
+      // The dialog won't close when created outside of the Angular zone
       let message = '';
       const dialogRef = this.dialog.open(MatSpinner, {disableClose: true});
 
@@ -197,7 +234,7 @@ export class APIDataState {
         dispatch(GetFilters);
         message = 'Filter template deleted';
       } catch (e) {
-        console.log(e); 
+        console.log(e);
         message = 'Failed to delete filter template';
       } finally {
         dialogRef.close();
@@ -205,7 +242,5 @@ export class APIDataState {
 
       this.snackbar.open(message, null, {duration: 2000, verticalPosition: 'top'});
     });
-  };
-  
-
+  }
 }

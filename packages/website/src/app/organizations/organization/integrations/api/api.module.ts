@@ -14,16 +14,17 @@ import {MatTooltipModule} from '@angular/material/tooltip';
   imports: [
     CommonModule,
     SharedModule,
-    RouterModule.forChild([{
-      path: '',
-      component: ApiComponent
-    }]),
+    RouterModule.forChild([
+      {
+        path: '',
+        component: ApiComponent,
+      },
+    ]),
     TranslocoModule,
     MatButtonModule,
     MatSortModule,
     MatTableModule,
-    MatTooltipModule
-  ]
+    MatTooltipModule,
+  ],
 })
-export class ApiModule {
-}
+export class ApiModule {}

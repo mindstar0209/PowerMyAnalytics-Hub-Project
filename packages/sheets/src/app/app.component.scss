@@ -1,4 +1,3 @@
-
 /* Toolbar */
 
 .toolbar {
@@ -11,7 +10,7 @@
 }
 
 .toolbar-background {
-  background-color: rgba(0, 0, 0, .87);
+  background-color: rgba(0, 0, 0, 0.87);
 }
 
 .toolbar-hidden {
@@ -44,7 +43,7 @@
 }
 
 .report-list-header {
-  margin-top: 16px
+  margin-top: 16px;
 }
 
 .report-list {
@@ -171,8 +170,8 @@ $color-green: #10bb66;
 $color-green-background: #10bb661a;
 $color-pink: #ff005c;
 $color-pink-background: #ff005c1a;
-$color-violet: #9A00FF;
-$color-violet-background: #9A00FF1a;
+$color-violet: #9a00ff;
+$color-violet-background: #9a00ff1a;
 $color-turquoise: #00c2ff;
 $color-iron: #dee1e2;
 $color-iron-background: #dee1e21a;
@@ -201,7 +200,6 @@ $color-iron-background: #dee1e21a;
   caret-color: $color-accent !important;
 }
 
-
 ::ng-deep .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
   color: $color-accent;
 }
@@ -219,7 +217,6 @@ $color-iron-background: #dee1e21a;
 ::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
   background-color: lightgray !important;
 }
-
 
 /* Radio button */
 
@@ -253,6 +250,7 @@ $color-iron-background: #dee1e21a;
 
 /* Progress spinner */
 
-::ng-deep .mat-progress-spinner circle, .mat-spinner circle {
+::ng-deep .mat-progress-spinner circle,
+.mat-spinner circle {
   stroke: $color-accent;
 }

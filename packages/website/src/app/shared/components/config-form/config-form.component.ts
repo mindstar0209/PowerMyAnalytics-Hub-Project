@@ -7,10 +7,9 @@ import {ActivatedRoute} from '@angular/router';
 @Component({
   selector: 'app-config-form',
   templateUrl: './config-form.component.html',
-  styleUrls: ['./config-form.component.scss']
+  styleUrls: ['./config-form.component.scss'],
 })
 export class ConfigFormComponent implements OnInit {
-
   @Input() fields: ConfigItem[];
   @Input() form: FormGroup;
   @Input() integration: string = null;
@@ -19,8 +18,7 @@ export class ConfigFormComponent implements OnInit {
 
   accounts: string[] = []; // Selected accounts
 
-  constructor(private route: ActivatedRoute) {
-  }
+  constructor(private route: ActivatedRoute) {}
 
   ngOnInit() {
     // Remove existing form controls
@@ -31,8 +29,11 @@ export class ConfigFormComponent implements OnInit {
     // Add appropriate form controls
     let allFieldsPopulated = true;
     this.fields.filter(this.isField.bind(this)).forEach(field => {
-      const defaultValue = field.type === 'CHECKBOX' ? field.default || false : (field.type === 'TEXTINPUT' ? '' : null);
-      const validators = field.type !== 'INFO_LIST' && field.optional ? [this.noWhitespaceValidator] : [Validators.required, this.noWhitespaceValidator];
+      const defaultValue = field.type === 'CHECKBOX' ? field.default || false : field.type === 'TEXTINPUT' ? '' : null;
+      const validators =
+        field.type !== 'INFO_LIST' && field.optional
+          ? [this.noWhitespaceValidator]
+          : [Validators.required, this.noWhitespaceValidator];
       const formField = new FormControl(defaultValue, validators);
       this.form.registerControl(field.name, formField);
 
@@ -59,7 +60,7 @@ export class ConfigFormComponent implements OnInit {
 
     // Handle selection of subaccounts for SQL integration, using only the first non-info/non-currency field
     if (this.integration && this.integration === 'sql') {
-      const fieldsExcludingInfo = this.fields.filter(f => !(['INFO', 'INFO_LIST'].includes(f.type)));
+      const fieldsExcludingInfo = this.fields.filter(f => !['INFO', 'INFO_LIST'].includes(f.type));
       if (field.name === fieldsExcludingInfo[0].name && field.name !== 'currency') {
         return true;
       } else {
@@ -67,7 +68,12 @@ export class ConfigFormComponent implements OnInit {
       }
     }
 
-    return !this.integration || !field.integrations || !(this.integration in field.integrations) || field.integrations[this.integration];
+    return (
+      !this.integration ||
+      !field.integrations ||
+      !(this.integration in field.integrations) ||
+      field.integrations[this.integration]
+    );
   }
 
   public noWhitespaceValidator(control: FormControl) {
@@ -89,13 +95,15 @@ export class ConfigFormComponent implements OnInit {
     // Track selected accounts for SQL integration to allow toggling selection of all accounts
     const formControlAccount = this.getFirstFormControl();
     if (formControlAccount) {
-      formControlAccount.valueChanges.pipe(
-        filter(Boolean),
-        distinctUntilChanged(),
-        tap((accounts: string[]) => {
-          this.accounts = accounts;
-        })
-      ).subscribe();
+      formControlAccount.valueChanges
+        .pipe(
+          filter(Boolean),
+          distinctUntilChanged(),
+          tap((accounts: string[]) => {
+            this.accounts = accounts;
+          })
+        )
+        .subscribe();
     }
   }
 

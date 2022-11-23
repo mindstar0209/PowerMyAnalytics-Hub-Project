@@ -4,10 +4,9 @@ import {PublicUserData} from '@pma/shared/types/user';
 @Component({
   selector: 'app-table-user-cell',
   templateUrl: './table-user-cell.component.html',
-  styleUrls: ['./table-user-cell.component.scss']
+  styleUrls: ['./table-user-cell.component.scss'],
 })
 export class TableUserCellComponent {
-
   @Input() userData: PublicUserData;
 
   get img(): string {

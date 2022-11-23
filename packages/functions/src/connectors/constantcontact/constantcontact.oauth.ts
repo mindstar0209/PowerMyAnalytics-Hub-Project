@@ -14,14 +14,16 @@ export interface ConstantContactAccount extends ProviderAccountDocument {
   campaigns?: any[];
 }
 
-
-export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<ConstantContactAccount, ConstantContactAuthenticationConfig> {
+export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<
+  ConstantContactAccount,
+  ConstantContactAuthenticationConfig
+> {
   title = 'Constant Contact';
   color = {base: '#1856ed', contrast: 'white'};
 
   additionalRedirectAuthFields = {
     approval_prompt: 'force',
-    auth_type: 'reauthenticate'
+    auth_type: 'reauthenticate',
   };
 
   constructor() {
@@ -33,7 +35,11 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
     return redirectUri.replace(new RegExp(encodeURIComponent('+'), 'g'), '+'); // scope shouldn't be encoded
   }
 
-  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
+  async getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'client_credentials',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
     const token = (await super.getAccessToken(code, grantType, extra)).token;
 
     // add token parameters
@@ -50,8 +56,8 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
 
     const res = await fetch(url, {
       headers: {
-        'Authorization': 'Bearer ' + token.access_token
-      }
+        Authorization: 'Bearer ' + token.access_token,
+      },
     });
 
     const json = await res.json();
@@ -75,7 +81,9 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
 
   async getAccountByData(account: ConstantContactAccount): Promise<ConstantContactAccount> {
     if (!account.migrated) {
-      throw new AuthorizationError('Access Token is invalid. Please re-authenticate via hub. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/new-constant-contact-api-changes');
+      throw new AuthorizationError(
+        'Access Token is invalid. Please re-authenticate via hub. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/new-constant-contact-api-changes'
+      );
     }
 
     return await super.getAccountByData(account);
@@ -91,7 +99,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
       email: account.contact_email,
       photoURL: null,
       timezone: account.time_zone_id,
-      migrated: true
+      migrated: true,
     };
   }
 }

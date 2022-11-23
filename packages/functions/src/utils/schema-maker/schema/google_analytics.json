@@ -1,9 +1,7 @@
 [
   {
     "name": "pageviewsPerSession",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Page Views Per Session",
     "description": "The average number of pages viewed during a session, including repeated views of a single page.",
     "formula": "SUM(pageviews)/SUM(sessions)",
@@ -16,9 +14,7 @@
   },
   {
     "name": "avgSessionDuration",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Avg. Session Duration",
     "description": "The average duration (in seconds) of users' sessions.",
     "formula": "SUM(sessionDuration)/SUM(sessions)",
@@ -31,9 +27,7 @@
   },
   {
     "name": "transactionsPerSession",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Ecommerce Conversion Rate",
     "description": "The average number of transactions in a session.",
     "formula": "SUM(transactions)/SUM(sessions)",
@@ -46,12 +40,10 @@
   },
   {
     "name": "avgTimeOnPage",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Avg. Time on Page",
     "description": "The average time users spent viewing this page or a set of pages.",
-    "formula": "SUM(sessionDuration)/SUM(pageviews)",
+    "formula": "SUM(timeOnPage)/SUM(pageviews - exits)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -61,9 +53,7 @@
   },
   {
     "name": "exitRate",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "% Exit",
     "description": "The percentage of exits from the property that occurred out of the total pageviews.",
     "formula": "SUM(exits)/SUM(pageviews)",
@@ -76,9 +66,7 @@
   },
   {
     "name": "num_of_transactions",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Number of Transactions",
     "description": "Unique transactions",
     "formula": "COUNT_DISTINCT(transactionId)",
@@ -91,9 +79,7 @@
   },
   {
     "name": "revenuePerTransaction",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Avg. Order Value",
     "description": "The average revenue of an ecommerce transaction.",
     "formula": "SUM(transactionRevenue)/SUM(num_of_transactions)",
@@ -106,9 +92,7 @@
   },
   {
     "name": "productRevenuePerPurchase",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Product Revenue per Purchase",
     "description": "Average product revenue per purchase.",
     "formula": "SUM(itemRevenue)/SUM(uniquePurchases)",
@@ -121,9 +105,7 @@
   },
   {
     "name": "revenuePerUser",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Revenue per User",
     "description": "The total sale revenue (excluding shipping and tax) of the transaction divided by the total number of users.",
     "formula": "SUM(transactionRevenue)/SUM(users)",
@@ -136,9 +118,7 @@
   },
   {
     "name": "num_of_items",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Number of Items",
     "description": "Unique items.",
     "formula": "COUNT_DISTINCT(productSku)",
@@ -151,9 +131,7 @@
   },
   {
     "name": "revenuePerItem",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Avg. Price",
     "description": "The average revenue per item.",
     "formula": "SUM(transactionRevenue)/SUM(num_of_items)",
@@ -166,9 +144,7 @@
   },
   {
     "name": "avgEventValue",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Avg. Value (Events)",
     "description": "The average value of an event.",
     "formula": "SUM(eventValue)/SUM(totalEvents)",
@@ -181,9 +157,7 @@
   },
   {
     "name": "eventsPerSessionWithEvent",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Events / Session with Event",
     "description": "The average number of events per session with event.",
     "formula": "SUM(totalEvents)/SUM(sessionsWithEvent)",
@@ -196,9 +170,7 @@
   },
   {
     "name": "assistedPerLastInteractionConversions",
-    "tables": [
-      "mcf"
-    ],
+    "tables": ["mcf"],
     "label": "Assisted / Last Click or Direct Conversions",
     "description": "",
     "formula": "SUM(assistedConversions)/SUM(lastInteractionConversions)",
@@ -211,9 +183,7 @@
   },
   {
     "name": "avgSearchResultViews",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Results Pageviews / Search",
     "description": "The average number of times people viewed a page as a result of a search.",
     "formula": "SUM(searchResultViews)/SUM(searchUniques)",
@@ -226,9 +196,7 @@
   },
   {
     "name": "searchGoalConversionRateAll",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Site Search Goal Conversion Rate",
     "description": "The percentage of search sessions which resulted in a conversion to at least one of the goals.",
     "formula": "SUM(avgSearchDuration)/SUM(searchDuration)",
@@ -241,9 +209,7 @@
   },
   {
     "name": "percentSessionsWithSearch",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "% Sessions with Search",
     "description": "The percentage of sessions with search.",
     "formula": "SUM(searchSessions)/SUM(sessions)",
@@ -256,9 +222,7 @@
   },
   {
     "name": "sessionsPerUser",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Number of Sessions per User",
     "description": "The total number of sessions divided by the total number of users.",
     "formula": "SUM(sessions)/SUM(users)",
@@ -267,6 +231,19 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "bounceRate",
+    "tables": ["insights"],
+    "label": "Bounce Rate",
+    "description": "The percentage of single-page session",
+    "formula": "SUM(bounces)/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
     }
   }
 ]

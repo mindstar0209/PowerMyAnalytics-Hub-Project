@@ -20,8 +20,10 @@ export interface MailChimpAccount extends ProviderAccountDocument {
   automations?: any[];
 }
 
-
-export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChimpAccount, MailChimpAuthenticationConfig> {
+export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<
+  MailChimpAccount,
+  MailChimpAuthenticationConfig
+> {
   title = 'Mailchimp';
   color = {base: '#111111', contrast: 'white'};
 
@@ -34,7 +36,13 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
     return new Mailchimp(account.token.access_token + '-' + account.metadata.dc);
   }
 
-  async request(client: any, path: string, count: number | null = null, objectName?: string, offset = 0): Promise<DataResponse> {
+  async request(
+    client: any,
+    path: string,
+    count: number | null = null,
+    objectName?: string,
+    offset = 0
+  ): Promise<DataResponse> {
     let newPath = path;
     if (count) {
       newPath += newPath.includes('?') ? '&' : '?';
@@ -57,7 +65,8 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
     } catch (e) {
       console.error(e);
       // User Disabled, Permissions
-      if (e.status === 401) { // TODO commented at 2020-09-06 , check tasker behavior || (e.status === 403 && e.title === 'User Disabled')) {
+      if (e.status === 401) {
+        // TODO commented at 2020-09-06 , check tasker behavior || (e.status === 403 && e.title === 'User Disabled')) {
         throw new AuthorizationError(`${e.title} - ${e.detail}`);
       }
       if (e.status === 403) {
@@ -69,7 +78,7 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
 
   async account(token: Token) {
     const res = await fetch(this.config.tokenHost + this.config.metadataPath, {
-      headers: {'Authorization': 'OAuth ' + token.access_token}
+      headers: {Authorization: 'OAuth ' + token.access_token},
     });
     const metadata = await res.json();
 
@@ -86,11 +95,11 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
       name: metadata.accountname,
       email: metadata.login && metadata.login.email ? metadata.login.email : null,
       photoURL: metadata.login && metadata.login.avatar ? metadata.login.avatar : null,
-      metadata
+      metadata,
     };
 
     // ask for timezone
-    const client = MailChimpOAuthProvider.getClient({...account as MailChimpAccount, token});
+    const client = MailChimpOAuthProvider.getClient({...(account as MailChimpAccount), token});
     const root = await this.request(client, '/');
     account.timezone = root.data.account_timezone;
 

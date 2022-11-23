@@ -4,8 +4,9 @@
 
 <mat-menu #menu>
   <ng-container *transloco="let t; read: 'organizations.organization.members.settings'">
-    <button mat-menu-item (click)="changeRole()"
-            *ngIf="user && (organization.users[user.uid] === 'owner' || isAdmin)">{{ t('changeRole') }}</button>
+    <button mat-menu-item (click)="changeRole()" *ngIf="user && (organization.users[user.uid] === 'owner' || isAdmin)">
+      {{ t('changeRole') }}
+    </button>
 
     <button mat-menu-item (click)="remove()">{{ t('remove') }}</button>
   </ng-container>

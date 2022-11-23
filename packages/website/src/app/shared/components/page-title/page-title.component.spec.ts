@@ -8,9 +8,8 @@ describe('PageTitleComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [PageTitleComponent]
-    })
-      .compileComponents();
+      declarations: [PageTitleComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

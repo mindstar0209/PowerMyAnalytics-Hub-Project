@@ -40,7 +40,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
     ImportDialogComponent,
     GAImportPipe,
     ImportsTableComponent,
-    FiltersComponent
+    FiltersComponent,
   ],
   imports: [
     CommonModule,
@@ -68,7 +68,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
     MatAutocompleteModule,
     MatListModule,
     MatDatepickerModule,
-    MatCheckboxModule
+    MatCheckboxModule,
   ],
   providers: [
     GoogleAnalyticsService,
@@ -77,10 +77,9 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
       provide: STEPPER_GLOBAL_OPTIONS,
       useValue: {
         displayDefaultIndicatorType: false,
-        showError: true
-      }
-    }
-  ]
+        showError: true,
+      },
+    },
+  ],
 })
-export class GoogleAnalyticsModule {
-}
+export class GoogleAnalyticsModule {}

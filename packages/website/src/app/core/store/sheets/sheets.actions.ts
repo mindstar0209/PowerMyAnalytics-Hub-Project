@@ -5,6 +5,5 @@ export class StreamSheetsData {
 export class DeleteScheduledRefresh {
   static readonly type = '[Sheets] Delete Scheduled Refresh';
 
-  constructor(public organizationId: string, public spreadsheetId: string) {
-  }
+  constructor(public organizationId: string, public spreadsheetId: string) {}
 }

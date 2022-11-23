@@ -1,9 +1,8 @@
 <ng-container *ngIf="logs$ | async as logs; else loadingLogs">
-  <ng-container *ngIf="logs.isInitialized else loadingLogs">
+  <ng-container *ngIf="logs.isInitialized; else loadingLogs">
     <app-logs-table [logs]="logs.collection"></app-logs-table>
   </ng-container>
 </ng-container>
-
 
 <ng-template #loadingLogs>
   <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>

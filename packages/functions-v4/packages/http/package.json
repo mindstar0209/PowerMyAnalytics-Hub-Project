@@ -1,0 +1,23 @@
+{
+  "name": "@pma-functions/http",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "@pma-functions/core": "file:../core",
+    "@pma-functions/shared": "file:../shared",
+    "@pma/shared": "file:../../../shared",
+    "express-async-errors": "^3.1.1",
+    "@firebase/firestore-types": "^2.5.1",
+    "@firebase/auth-types": "^0.11.1",
+    "http-errors": "^2.0.0",
+    "firebase-admin": "^11.3.0"
+  },
+  "devDependencies": {
+    "typescript": "4.8.4",
+    "@types/http-errors": "^2.0.1"
+  }
+}

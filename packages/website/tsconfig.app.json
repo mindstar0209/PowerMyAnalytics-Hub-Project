@@ -5,19 +5,9 @@
     "outDir": "./out-tsc/app",
     "strictPropertyInitialization": false,
     "noImplicitAny": false,
-    "types": [
-      "office-js"
-    ]
+    "types": ["office-js"]
   },
-  "files": [
-    "src/main.ts",
-    "src/polyfills.ts"
-  ],
-  "include": [
-    "src/**/*.d.ts",
-    "../shared/**/*.ts"
-  ],
-  "exclude": [
-    "../shared/**/*.spec.ts"
-  ]
+  "files": ["src/main.ts", "src/polyfills.ts"],
+  "include": ["src/**/*.d.ts", "../shared/**/*.ts"],
+  "exclude": ["../shared/**/*.spec.ts"]
 }

@@ -3,9 +3,12 @@ import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 import {GoogleAnalyticsImportDocument, GoogleAnalyticsImportModel} from '@pma/shared/types/import';
 
 @Pipe({
-  name: 'ga-import'
+  name: 'ga-import',
 })
-export class GAImportPipe extends DocumentPipe<GoogleAnalyticsImportDocument, GoogleAnalyticsImportModel> implements PipeTransform {
+export class GAImportPipe
+  extends DocumentPipe<GoogleAnalyticsImportDocument, GoogleAnalyticsImportModel>
+  implements PipeTransform
+{
   transform(doc: GoogleAnalyticsImportDocument, docId: string): GoogleAnalyticsImportModel {
     const newDoc = super.transform(doc);
     newDoc.id = docId;

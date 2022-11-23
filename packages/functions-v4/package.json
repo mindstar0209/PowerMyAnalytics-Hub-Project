@@ -11,7 +11,7 @@
     "playground": "node -r source-map-support/register --max-old-space-size=300 --expose-gc lib/playground.js",
     "test": "npm test -ws --if-present",
     "test:ci": "firebase emulators:exec --only database,firestore,storage \"npm run test --exit\"",
-    "firebase:emulator": "firebase emulators:start --only database,firestore,storage",
+    "firebase:emulator": "firebase emulators:start --project=power-my-analytics --only database,firestore,storage",
     "firebase:emulator-kill": "kill-port 5010 5011 5012 5013 5014 5015",
     "serve:functions": "firebase serve --only=functions",
     "deploy": "firebase deploy"

@@ -3,7 +3,7 @@ import {RequestHandler} from 'express';
 import {organizationsService} from '@pma-functions/core/src/services';
 import {MissingParamError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
-import {UserRole} from '@pma/shared/lib/types/user';
+import {UserRole} from '@pma/shared/types/user';
 
 /**
  * Organization middleware when passing organization ID

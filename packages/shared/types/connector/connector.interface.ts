@@ -52,6 +52,8 @@ export interface InfoListConfigItem {
 
 export type ConfigItem = ActionableConfigItem | InfoListConfigItem;
 
+export type Schema = SchemaItem[];
+
 export interface SchemaItem {
   name: string;
   tables: string[];

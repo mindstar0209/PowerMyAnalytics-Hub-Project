@@ -9,7 +9,7 @@ export class __CONNECTOR_NAME__ConnectorSchema extends ConnectorSchema {
     return config?.currency ?? account?.currency ?? null;
   }
 
-  async customize(schema: Schema, account?: __PROVIDER_NAME__Account) {
+  async customize(schema: Schema, config?: Dictionary<string>, account?: __PROVIDER_NAME__Account): Promise<Schema> {
     // TODO fix schema if needed
     __SCHEMA_CUSTOMIZE_FUNCTION__
   }

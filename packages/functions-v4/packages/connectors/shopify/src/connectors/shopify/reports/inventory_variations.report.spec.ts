@@ -1,61 +1,80 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {ShopifyAccount} from '../../../shopify.account';
-import {ShopifyConnector} from '../shopify.connector';
-import {ShopifyInventoryVariationsReport, ShopifyInventoryVariationsReportConfig} from './inventory_variations.report';
+import {ShopifyInventoryReportConfig} from './inventory.report';
+import {ShopifyAPIClient} from '../../../api/shopify.api';
+import {ShopifyAuth} from '../../../auth/shopify.auth';
+import {ShopifyInventoryVariationsReport} from './inventory_variations.report';
+import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 
 describe('ShopifyInventoryVariationsReport', () => {
   let report: ShopifyInventoryVariationsReport;
   let account: ShopifyAccount;
   let dateRange: DateRange;
-  let config: ShopifyInventoryVariationsReportConfig;
-  let data: any[];
+  let config: ShopifyInventoryReportConfig;
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new ShopifyInventoryVariationsReport();
     account = {id: '123456'} as unknown as ShopifyAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory_variations'};
-    data = []; // TODO automate
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{shop_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockShopifyAPIClient {
+      async createInventoryVariationsBulkOperation(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockShopifyAPIClient() as unknown as ShopifyAPIClient;
+    jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
+
+    reportSpy = jest.spyOn(api, 'createInventoryVariationsBulkOperation');
+    return reportSpy;
   }
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new ShopifyInventoryVariationsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+  it('report should get async report reference', async () => {
+    setupMockReport(() => new AsyncDataResponse('some-token'));
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(res).toEqual(new AsyncDataResponse('some-token'));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  describe('build data', () => {
+    it('should have product id field', async () => {
+      const generator = mapGenerator([{__parentId: 'gid://shopify/Product/108828309'}], (row: any) => row);
+      const req = await report.buildData(generator);
+      const res: any[] = Array.from(req);
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+      expect(res[0].product_id).toBeDefined();
+      expect(res[0].product_id).toEqual('108828309');
+      expect(res[0].__parentId).not.toBeDefined();
+    });
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    it('should have variant title field', async () => {
+      const generator = mapGenerator(
+        [
+          {
+            __parentId: 'gid://shopify/Product/108828309',
+            title: 'some-title',
+          },
+        ],
+        (row: any) => row
+      );
+      const req = await report.buildData(generator);
+      const res: any[] = Array.from(req);
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+      expect(res[0].variantTitle).toEqual('some-title');
+      expect(res[0].title).not.toBeDefined();
+    });
   });
 });

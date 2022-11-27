@@ -29,11 +29,11 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
 
   reports = [
     new ShopifyOrdersAndDimensionsReport(),
-    new ShopifyOrdersDimensionsReport(),
     new ShopifyOrdersReport(),
-    new ShopifyLineItemsReport(),
+    new ShopifyOrdersDimensionsReport(),
     new ShopifyInventoryReport(),
     new ShopifyInventoryVariationsReport(),
+    new ShopifyLineItemsReport(),
   ];
 
   dataStudioConfig = {
@@ -46,4 +46,6 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
     super(database, firestore, auth);
     this.init();
   }
+
+  // TODO add GDPR webhooks from v3
 }

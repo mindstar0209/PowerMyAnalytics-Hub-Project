@@ -12,8 +12,8 @@
     "playground": "node -r source-map-support/register --max-old-space-size=300 --expose-gc lib/playground.js",
     "test": "npm test -ws --if-present",
     "test:ci": "firebase emulators:exec --only database,firestore,storage \"npm run test --exit\"",
-    "firebase:emulator": "firebase emulators:start --only database,firestore,storage",
-    "firebase:emulator-kill": "lsof -t -i:5010 -i:5011 -i:5012 -i:5013 -i:5014 -i:5015 | xargs kill -9",
+    "firebase:emulator": "firebase emulators:start --project=power-my-analytics --only database,firestore,storage",
+    "firebase:emulator-kill": "kill-port 5010 5011 5012 5013 5014 5015",
     "serve:functions": "firebase serve --only=functions",
     "deploy": "firebase deploy"
   },
@@ -40,7 +40,7 @@
     "uuid": "^8.3.2"
   },
   "devDependencies": {
-    "firebase-tools": "^11.6.0",
+    "firebase-tools": "^11.16.1",
     "@types/jest": "^28.1.6",
     "@types/node": "^18.7.2",
     "@typescript-eslint/eslint-plugin": "^5.33.0",

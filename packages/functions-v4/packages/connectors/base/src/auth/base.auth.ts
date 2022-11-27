@@ -63,7 +63,7 @@ export abstract class Auth<
     }
   }
 
-  private static isTokenExpired(token: oauth2.Token) {
+  isTokenExpired(token: oauth2.Token) {
     // Expired and not a long-lived token
     return (
       token.token.expires_at && token.token.expires_at.getTime() - 10 * 1000 < Date.now() && token.token.expires_in > 0
@@ -224,7 +224,7 @@ export abstract class Auth<
     Auth.formatExpiresAt(account.token);
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
-    if (Auth.isTokenExpired(token)) {
+    if (this.isTokenExpired(token)) {
       if (!token.token.refresh_token && !token.token.credentials) {
         throw new httpErrors.Unauthorized('Could not refresh access token without refresh_token or credentials');
       }
@@ -254,7 +254,7 @@ export abstract class Auth<
 
         token = this.simpleOAuth2Client.accessToken.create(newAccount.token);
 
-        if (Auth.isTokenExpired(token)) {
+        if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountSnapshot.ref, 'tokenRefreshFailed');
           await notificationsService.notifyAccountTokenExpired(
             newAccountSnapshot.ref,

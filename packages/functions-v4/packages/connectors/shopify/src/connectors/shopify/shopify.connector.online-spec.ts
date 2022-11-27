@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('Shopify Connector', () => {
   const context: any = {
     connector: new ShopifyConnector(database(), firestore(), auth()),
-    accountId: 'shopify-', // TODO: Add testing account
+    accountId: 'shopify-27000635501',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

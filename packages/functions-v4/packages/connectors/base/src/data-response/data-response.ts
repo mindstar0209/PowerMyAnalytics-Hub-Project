@@ -41,8 +41,6 @@ export class DataResponse<T = any> {
             this.tz(timezone, datum);
             return datum;
           }) as any;
-          // @ts-ignore
-          return;
         }
       } else {
         Object.keys(data).forEach(key => {

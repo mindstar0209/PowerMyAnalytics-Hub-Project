@@ -1,17 +1,19 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {filterGenerator, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ShopifyBaseReport, ShopifyDeliveryMetricsReportConfig} from './_base.report';
 import {ShopifyAccount} from '../../../shopify.account';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 
 export type ShopifyLineItemsReportConfig = ReportDataConfig;
 
-export class ShopifyLineItemsReport extends ConnectorReport<ShopifyAccount, ShopifyLineItemsReportConfig> {
+export class ShopifyLineItemsReport extends ShopifyBaseReport {
   type = 'line_items';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  isOverrideDb = false;
+  isDateRangeExclusive = true;
+  maxReportDays = Infinity;
 
   joins = {
     orders_dimensions: {isUnique: true, keys: ['order_id']},
@@ -19,109 +21,100 @@ export class ShopifyLineItemsReport extends ConnectorReport<ShopifyAccount, Shop
     inventory_variations: {isUnique: true, keys: ['product_id', 'sku']},
   };
 
-  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyLineItemsReportConfig) {
+  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyDeliveryMetricsReportConfig) {
     const client = ShopifyAuth.getClient(account);
 
-    // TODO
-    /*
-            const timezone = account.timezone;
-        const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
-        const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
-        // no live report live requests because of the bulk operations limit (only 1 at time)
-        if (config.fields) {
-            return new DataResponse([]);
-        }
-        let query;
-        switch (config.type) {
-            case 'orders_and_dimensions':
-            case 'orders':
-            case 'orders_dimensions':
-            case 'line_items':
-                query = `
-     orders(query:"(processed_at:>'${start}' processed_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}')")
-      {
-        edges
-        {
-          node
-          {
-            id
-            processedAt
-            ${shopify_config_1.innerQuery[config.type]}
-          }
-        }
-      }
-    `;
-                break;
-            case 'inventory':
-            case 'inventory_variations':
-                query = `
-     products
-      {
-        edges
-        {
-          node
-          {
-            id
-            ${shopify_config_1.innerQuery[config.type]}
-          }
-        }
-      }
-    `;
-                break;
-            default:
-                throw new Error('Must supply type');
-        }
-        const createAsyncQuery = `mutation {
-      bulkOperationRunQuery(
-       query: """
-       {
-        ${query}
-       }
-       """
-       ) {
-        bulkOperation {
-          id
-          status
-        }
-        userErrors {
-          field
-          message
-        }
-      }
-    }`;
-        const res = await this.provider.requestReport(account.token, createAsyncQuery);
-        if (res.bulkOperationRunQuery.bulkOperation) {
-            return new AsyncDataResponse(res.bulkOperationRunQuery.bulkOperation.id);
-        }
-        else {
-            const message = res.bulkOperationRunQuery.userErrors[0].message;
-            if (message) {
-                if (message.indexOf('is already in progress') > -1) { // A bulk operation for this app and shop is already in progress
-                    throw new TryAgainSoonError(message);
-                }
-                else {
-                    throw new Error('Investigate report creation failed: ' + message);
-                }
-            }
-            else {
-                throw new Error(JSON.stringify(res.bulkOperationRunQuery));
-            }
-        }
-    */
-    return new DataResponse([], []).tz(account.timezone);
+    return client.createLineItemsBulkOperation(dateRange);
   }
 
-  queries(account: ShopifyAccount) {
-    // TODO
-    /*
-            if (this.configMainKey) {
-            throw new Error('Queries must be overwritten when configMainKey is set');
-        }
-        const configs = [{ [this.mainKey]: account.id }];
-        const tasks = {};
-        this.reportTypes.forEach(t => tasks[t] = configs);
-        return tasks;
-    */
-    return [];
+  private buildLineItem(datum: any) {
+    if (datum.product) {
+      datum.product.id = this.extractId(datum.product.id);
+      if (datum.product.tags) {
+        datum.product.tags = datum.product.tags.join(',');
+      }
+    } else {
+      // fallback for deleted products - get only title and vendor #1426
+      datum.product = {title: datum.title, vendor: datum.vendor};
+    }
+    delete datum.title;
+    delete datum.vendor;
+
+    datum.line_item_amount = Number(datum.originalUnitPriceSet?.shopMoney.amount);
+    datum.line_item_gross_amount = Number(datum.originalTotalSet?.shopMoney.amount);
+    delete datum.originalUnitPriceSet;
+    delete datum.originalTotalSet;
+
+    datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
+    datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_taxes;
+  }
+
+  private buildShippingItem(datum: any) {
+    datum.line_item_shipping = Number(datum.originalPriceSet?.shopMoney.amount) + datum.line_item_discount;
+    delete datum.originalPriceSet;
+
+    datum.line_item_gross_amount = 0;
+    datum.line_item_net_amount = 0;
+
+    if (datum.line_item_shipping === 0) {
+      // free shipping
+      datum.line_item_total_amount = 0;
+      datum.line_item_discount = 0;
+    } else {
+      datum.line_item_total_amount = datum.line_item_shipping + datum.line_item_taxes;
+    }
+  }
+
+  private buildItemByType(type: 'shipping' | 'items', datum: any) {
+    switch (type) {
+      case 'shipping':
+        this.buildShippingItem(datum);
+        break;
+      case 'items':
+        this.buildLineItem(datum);
+        break;
+    }
+  }
+
+  buildData(res: Generator) {
+    // JSONL contains lines of Orders and separate lines for the LineItems (line item contains __parentId)
+    const orders: Dictionary = {}; // map of order and is processedAt date & isOrder flag
+    const data = Array.from(res);
+
+    data
+      .filter((line: any) => !line.__parentId)
+      .forEach((o: any) => {
+        orders[this.extractId(o.id)] = {date: o.processedAt, isOrder: 1};
+      });
+
+    // filter only LineItems from JSONL
+    return mapGenerator(
+      filterGenerator(data, (line: any) => line.__parentId),
+      (datum: any) => {
+        datum.line_item_id = this.extractId(datum.id);
+        delete datum.id;
+        datum.order_id = this.extractId(datum.__parentId);
+        delete datum.__parentId;
+        datum.date = orders[datum.order_id].date;
+
+        datum.orders = orders[datum.order_id].isOrder;
+        delete orders[datum.order_id].isOrder; // for proper order counting, only one item from the order should be counted as one.
+
+        datum.line_item_taxes = (datum.taxLines ?? [])
+          .map((t: any) => Number(t.priceSet.shopMoney.amount))
+          .reduce((a: number, b: number) => a + b, 0);
+        delete datum.taxLines;
+
+        const discounts = datum.totalDiscountSet ? Number(datum.totalDiscountSet?.shopMoney.amount) : 0;
+        datum.line_item_discount = -discounts; // in the UI the discounts data displayed with a negative sign
+        delete datum.totalDiscountSet;
+
+        const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
+        delete datum.deliveryCategory;
+        this.buildItemByType(lineType, datum);
+
+        return datum;
+      }
+    );
   }
 }

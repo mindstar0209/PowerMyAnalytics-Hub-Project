@@ -95,7 +95,7 @@ export class PinterestAPIClient {
   }
 
   async me() {
-    const res = await this.request('v3/users/me/', this.account.token);
+    const res = await this.request('v3/users/me');
     return res.data;
   }
 

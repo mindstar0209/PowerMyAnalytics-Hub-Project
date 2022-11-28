@@ -569,6 +569,7 @@ export const GoogleAnalyticsFields: Dictionary = {
     'adCost',
     'users',
     'sessions',
+    'timeOnPage',
     'sessionDuration',
     'newUsers',
     'pageviews',

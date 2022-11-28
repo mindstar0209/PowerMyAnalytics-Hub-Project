@@ -4,7 +4,7 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {hubspotAuthenticationConfig, HubSpotAuthenticationConfig} from './hubspot.config';
 import fetch from 'node-fetch';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {HubSpotCustomProperty} from './hubspot.connector';
+import {HubSpotCustomObject, HubSpotCustomProperty} from './hubspot.connector';
 import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -15,9 +15,12 @@ import {
   equallySplitTime,
 } from '../../utils/split-date-range/split-date-range';
 import {hubspotOauthScopes} from './hubspot.oauth_scopes';
+import {admin} from '../../firebase';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
+  customObjects?: Dictionary<HubSpotCustomObject>;
   contactPersona?: Dictionary;
   dealOwners?: Dictionary;
   dealStages?: Dictionary;
@@ -36,8 +39,30 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     optional_scope: 'social tickets e-commerce crm.objects.custom.read',
   };
 
+  ref: admin.database.Reference = admin.database().ref().child('requests').child('hubspot');
+
   constructor() {
     super('hubspot', hubspotAuthenticationConfig);
+  }
+
+  async APILockRetryTime(accessToken: string): Promise<number> {
+    return new Promise<number>(async (resolve, reject) => {
+      await this.ref.child(accessToken).transaction(lock => {
+        const currentSec = Math.floor(Date.now() / 1000);
+        if (lock) {
+          if (currentSec === lock.sec) {
+            if (lock.count < 4) {
+              return {sec: lock.sec, count: ++lock.count};
+            } else {
+              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
+              return; // Abort transaction
+            }
+          }
+        }
+        return {sec: currentSec, count: 1};
+      });
+      resolve(0);
+    });
   }
 
   async request(
@@ -48,6 +73,15 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     body: any = null,
     method = 'GET'
   ): Promise<DataResponse<any[]>> {
+    if (type.startsWith('custom_obj_')) {
+      // lock, 4 requests per second per authentication token.
+      let timeToWait;
+      do {
+        timeToWait = await this.APILockRetryTime(token.access_token);
+        await wait(timeToWait);
+      } while (timeToWait);
+    }
+
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
     const headers = {
       authorization: 'Bearer ' + token.access_token,
@@ -95,7 +129,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     }
 
     // split date range - search CRM 10,000 entities limit per request
-    if ((type === 'deals' || type === 'tickets' || type === 'line_items') && json.total > 10000) {
+    if ((['deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) && json.total > 10000) {
       console.log('total entities before split', json.total);
       const dateRange: DateRange = {
         start: new Date((body as any).filterGroups[0].filters[0].value),
@@ -141,15 +175,14 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
           extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
         }
         break;
-      case 'contacts':
-      case 'companies':
-      case 'deals':
-      case 'tickets':
-      case 'line_items':
-        if (json.paging) {
-          extras.push(new PaginationComplexResponse(json.paging.next.after));
-        }
-        break;
+    }
+
+    // pagination CRM
+    if (
+      (['contacts', 'companies', 'deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) &&
+      json.paging
+    ) {
+      extras.push(new PaginationComplexResponse(json.paging.next.after));
     }
 
     return new DataResponse(json, extras);

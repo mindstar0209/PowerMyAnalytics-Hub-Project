@@ -6,7 +6,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {
   HubSpotDefaultProperties,
   HubSpotForecastCategory,
@@ -18,6 +18,7 @@ import {
 } from './hubspot.config';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 export type HubSpotType =
   | 'lists'
@@ -52,6 +53,13 @@ export interface HubSpotCustomProperty {
   label: string;
   name: string;
   type: string;
+}
+
+export interface HubSpotCustomObject {
+  id: string;
+  name: string;
+  searchableProperties: string[];
+  properties: HubSpotCustomProperty[];
 }
 
 export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuthProvider> {
@@ -186,6 +194,38 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     this.init();
   }
 
+  semantics(type: string) {
+    switch (type) {
+      case 'date':
+      case 'datetime':
+        return {
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticGroup: 'DATETIME',
+            semanticType: 'YEAR_MONTH_DAY',
+          },
+        };
+      case 'number':
+        return {
+          dataType: 'NUMBER',
+          semantics: {
+            conceptType: 'METRIC',
+            semanticGroup: 'NUMERIC',
+            semanticType: 'NUMBER',
+          },
+        };
+      default:
+        return {
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'TEXT',
+          },
+        };
+    }
+  }
+
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 
@@ -194,50 +234,82 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         (req as any).accountSnapshot.get('customproperties') || [];
 
       Object.keys(HubspotPropertiesTypes).forEach(type => {
-        const customTables = [type];
+        // Custom properties
         (customProperties[type] || []).forEach(property => {
           const colNameType = type === 'contacts' ? '' : type; // preserve "contacts" custom fields names
           const colName = 'custom_property_' + colNameType + '_' + property.name;
 
-          let dataType, semantics;
-          switch (property.type) {
-            case 'date':
-            case 'datetime':
-              dataType = 'STRING';
-              semantics = {
-                conceptType: 'DIMENSION',
-                semanticType: 'YEAR_MONTH_DAY',
-                semanticGroup: 'DATETIME',
-              };
-              break;
-            case 'number':
-              dataType = 'NUMBER';
-              semantics = {
-                conceptType: 'METRIC',
-                semanticGroup: 'NUMERIC',
-                semanticType: 'NUMBER',
-              };
-              break;
-            default:
-              dataType = 'STRING';
-              semantics = {
-                conceptType: 'DIMENSION',
-                semanticType: 'TEXT',
-              };
-          }
+          const semantics = this.semantics(property.type);
 
           schema.push({
             name: colName,
-            tables: customTables,
-            label: `${property.label} (${customTables.join(',')})`,
+            tables: [type],
+            label: `${property.label} (${readableName(type)})`,
             description: property.description,
-            dataType,
             requestColumn: colName,
             customSql: `TRIM('"' FROM JSON_EXTRACT(\`${this.type}_${type}\`.\`custom\`, '$.${property.name}')) AS ${colName}`,
-            semantics: semantics as any,
+            dataType: semantics.dataType,
+            semantics: semantics.semantics as any,
           });
         });
       });
+
+      // custom objects
+      const customObjects: Dictionary<HubSpotCustomObject> = (req as any).accountSnapshot.get('customObjects') || {};
+      const customObjectsTables = Object.keys(customObjects);
+
+      if (customObjectsTables.length) {
+        customObjectsTables.forEach(t => {
+          const customObject = customObjects[t];
+
+          const table = customObject.name;
+          customObject.properties.forEach(property => {
+            const colName = `${t}_${property.name}`;
+
+            const semantics = this.semantics(property.type);
+
+            schema.push({
+              name: colName,
+              tables: [t],
+              label: `${property.label} (${table})`,
+              description: property.description,
+              requestColumn: colName,
+              dataType: semantics.dataType,
+              semantics: semantics.semantics as any,
+              live: true,
+            });
+          });
+        });
+
+        // add custom objects tables to the "date" field and other common fields
+        const commonFields = [
+          'date',
+          'dataFreshness',
+          'hubspot_owner',
+
+          // TODO v4 - do this differently - override db columns, add custom tables to date
+          'year',
+          'year_quarter',
+          'month',
+          'year_week',
+          'quarter',
+          'month_only',
+          'week',
+          'month_day',
+          'day_of_week',
+          'day_of_month',
+          'date_actual',
+          'hour',
+        ];
+
+        commonFields.forEach(f => {
+          const ref = schema.find(s => s.name === f);
+
+          if (ref) {
+            ref.tables = ref.tables.concat(customObjectsTables);
+          }
+        });
+      }
 
       const currency = (req as any).accountSnapshot.get('currency');
       this.accountSchemaCurrency(schema, [currency]);
@@ -313,6 +385,33 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return dealOwners;
   }
 
+  getPropertyRequiredFields(p: any): HubSpotCustomProperty {
+    return {
+      name: p.name,
+      label: p.label,
+      description: p.description,
+      type: p.type,
+    };
+  }
+
+  async customObjects(token: Token): Promise<Dictionary<HubSpotCustomObject>> {
+    const req = await this.provider.request('crm/v3/schemas', token, 'custom');
+    const res = (req.data as any).results;
+
+    const customObjects: Dictionary = {};
+    res.map((t: any) => {
+      const tableId = `custom_obj_${t.name}`;
+      customObjects[tableId] = {};
+
+      customObjects[tableId].id = t.fullyQualifiedName;
+      customObjects[tableId].name = t.labels.plural;
+      customObjects[tableId].searchableProperties = t.searchableProperties;
+      customObjects[tableId].properties = t.properties.map((p: any) => this.getPropertyRequiredFields(p));
+    });
+
+    return customObjects;
+  }
+
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
     const contactPersona = await this.contactPersona(account.token);
     const dealOwners = await this.dealOwners(account.token);
@@ -334,12 +433,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       })
     );
 
+    const customObjects = await this.customObjects(account.token);
+
     await accountsService.update(this.provider.id(account), {
       contactPersona,
       dealOwners,
       dealStages,
       ticketStages,
       customproperties,
+      customObjects,
     });
 
     return super.accountConfig(account);
@@ -385,15 +487,17 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     let filter = {};
     switch (config.filter) {
       case 'created':
+        const createdDate = config.type.startsWith('custom_obj_') ? 'hs_createdate' : 'createdate';
+
         filter = {
           filters: [
             {
-              propertyName: 'createdate',
+              propertyName: createdDate,
               operator: 'GTE',
               value: dateRange.start.getTime(),
             },
             {
-              propertyName: 'createdate',
+              propertyName: createdDate,
               operator: 'LT',
               value: dateRange.end.getTime(),
             },
@@ -444,6 +548,59 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     let customProperties: string[], customPropertiesSet: Set<string>, properties: string[];
 
     let req: DataResponse, res: any, report: any[], body: any;
+
+    // Custom Objects reports
+    if (account.customObjects && config.type in account.customObjects) {
+      if (config.fields) {
+        // Custom objects should behave as dateRangeExclusive tables
+        dateRange.exclusive = true;
+        dateRange.end.setDate(dateRange.end.getDate() + 1);
+
+        properties = config.fields.map(f => f.slice(config.type.length + 1)).filter(Boolean);
+        body = this.creatBody(config, dateRange, properties);
+
+        // https://developers.hubspot.com/docs/api/crm/search
+        req = await this.provider.request(
+          `crm/v3/objects/${account.customObjects[config.type].id}/search`,
+          account.token,
+          config.type,
+          {},
+          body,
+          'POST'
+        );
+        if (Array.isArray(req.data)) {
+          // case of split date range
+          return req;
+        }
+        res = req.data.results;
+
+        const dealOwners = account.dealOwners || {};
+
+        report = res
+          .map((entity: any) => entity.properties)
+          .map((datum: any) => {
+            const date = datum.hs_createdate;
+
+            // resolve ids
+            if (datum.hubspot_owner_id) {
+              datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
+            }
+
+            // add custom object table name as fields prefix
+            datum = {[config.type]: datum};
+
+            datum.date = date;
+
+            return datum;
+          });
+
+        return new DataResponse(report, req.extras, account.timezone);
+      }
+
+      return new DataResponse([]);
+    }
+
+    // Other reports
     switch (config.type) {
       case 'lists': // lifetime
         req = await this.provider.request('contacts/v1/lists', account.token, 'lists', {
@@ -961,6 +1118,20 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         {[this.mainKey]: account.id, filter: 'created'},
         {[this.mainKey]: account.id, filter: 'modified'},
       ];
+    });
+
+    return tasks;
+  }
+
+  async reportQueries(
+    account: HubSpotAccount,
+    dateRange?: DateRange<Date>
+  ): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
+    const tasks: any = await super.reportQueries(account, dateRange);
+
+    // Custom objects tasks TODO must not be in regular queries, add test in v4
+    Object.keys(account.customObjects || {}).forEach(type => {
+      tasks[type] = [{[this.mainKey]: account.id, filter: 'created'}];
     });
 
     return tasks;

@@ -43,7 +43,7 @@
     "tables": ["insights"],
     "label": "Avg. Time on Page",
     "description": "The average time users spent viewing this page or a set of pages.",
-    "formula": "SUM(sessionDuration)/SUM(pageviews)",
+    "formula": "SUM(timeOnPage)/SUM(pageviews - exits)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -235,9 +235,7 @@
   },
   {
     "name": "bounceRate",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Bounce Rate",
     "description": "The percentage of single-page session",
     "formula": "SUM(bounces)/SUM(sessions)",

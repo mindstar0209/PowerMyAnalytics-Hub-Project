@@ -1,17 +1,17 @@
 import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {ShopifyAccount} from '../../../shopify.account';
-import {ShopifyInventoryReportConfig} from './inventory.report';
 import {ShopifyAPIClient} from '../../../api/shopify.api';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
 import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {ShopifyBaseReportConfig} from './_base.report';
 
 describe('ShopifyOrdersAndDimensionsReport', () => {
   let report: ShopifyOrdersAndDimensionsReport;
   let account: ShopifyAccount;
   let dateRange: DateRange;
-  let config: ShopifyInventoryReportConfig;
+  let config: ShopifyBaseReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {

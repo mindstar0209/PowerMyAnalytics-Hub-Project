@@ -1,12 +1,9 @@
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {filterGenerator, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ShopifyBaseReport, ShopifyDeliveryMetricsReportConfig} from './_base.report';
+import {ShopifyBaseReport, ShopifyBaseReportConfig} from './_base.report';
 import {ShopifyAccount} from '../../../shopify.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
-
-export type ShopifyLineItemsReportConfig = ReportDataConfig;
 
 export class ShopifyLineItemsReport extends ShopifyBaseReport {
   type = 'line_items';
@@ -21,7 +18,7 @@ export class ShopifyLineItemsReport extends ShopifyBaseReport {
     inventory_variations: {isUnique: true, keys: ['product_id', 'sku']},
   };
 
-  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyDeliveryMetricsReportConfig) {
+  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig) {
     const client = ShopifyAuth.getClient(account);
 
     return client.createLineItemsBulkOperation(dateRange);

@@ -6,20 +6,27 @@ import {GraphQLClient} from 'graphql-request';
 import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import moment = require('moment-timezone');
+import moment from 'moment-timezone';
 
 export class ShopifyAPIClient {
   constructor(private account: ShopifyAccount) {}
 
-  async asyncRequest(query: string): Promise<any> {
+  private headers() {
+    const token = this.account.token;
+
+    return {
+      // new users use our public app with access_token, old users use their private app with admin_api_password
+      'x-shopify-access-token': token.access_token || token.admin_api_password,
+    };
+  }
+
+  private async asyncRequest(query: string): Promise<DataResponse> {
     const token = this.account.token;
 
     console.info('Requesting Shopify async', query);
 
     const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2022-01/graphql.json`, {
-      headers: {
-        'x-shopify-access-token': token.access_token || token.admin_api_password,
-      },
+      headers: this.headers(),
     });
 
     try {
@@ -37,18 +44,15 @@ export class ShopifyAPIClient {
     }
   }
 
-  async request(path: string, params = {}) {
+  private async request(path: string, params = {}) {
     const token = this.account.token;
 
-    const url = 'https://' + token.shop_id + path + '?' + new URLSearchParams(params);
+    const url = `https://${token.shop_id}${path}?${new URLSearchParams(params)}`;
 
     console.info('Requesting Shopify', url, this.account.token, params);
 
     const res = await fetch(url, {
-      headers: {
-        // new users use our public app with access_token, old users use their private app with admin_api_password
-        'x-shopify-access-token': token.access_token || token.admin_api_password,
-      },
+      headers: this.headers(),
     });
     const json = await res.json();
 
@@ -532,7 +536,7 @@ export class ShopifyAPIClient {
     console.log('requestStatus', requestStatus);
 
     if (requestStatus.errorCode === 'ACCESS_DENIED') {
-      throw new UnrecoverableError(requestStatus.status + ' - ' + requestStatus.errorCode);
+      throw new UnrecoverableError(`${requestStatus.status} - ${requestStatus.errorCode}`);
     }
 
     return new DataResponse(requestStatus);

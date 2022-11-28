@@ -1,12 +1,9 @@
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ShopifyAccount} from '../../../shopify.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArray, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
-import {ShopifyBaseReport, ShopifyDeliveryMetricsReportConfig} from './_base.report';
+import {ShopifyBaseReport, ShopifyBaseReportConfig} from './_base.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
-
-export type ShopifyOrdersAndDimensionsReportConfig = ReportDataConfig;
 
 export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
   type = 'orders_and_dimensions';
@@ -15,7 +12,7 @@ export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
   isDateRangeExclusive = true;
   maxReportDays = Infinity;
 
-  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyDeliveryMetricsReportConfig) {
+  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig) {
     const client = ShopifyAuth.getClient(account);
 
     return client.createOrdersAndDimensionsBulkOperation(dateRange);

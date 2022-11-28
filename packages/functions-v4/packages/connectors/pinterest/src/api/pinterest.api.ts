@@ -46,7 +46,7 @@ export class PinterestAPIClient {
     }
   }
 
-  async asyncRequest(path: string, body: any = {}) {
+  private async asyncRequest(path: string, body: any = {}) {
     const url = this.apiUrl + path;
 
     console.info('Requesting Pinterest Ads Async', url, this.account.token.access_token, body);

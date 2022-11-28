@@ -1,14 +1,15 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {ShopifyAccount} from '../../../shopify.account';
-import {ShopifyOrdersAndDimensionsReport, ShopifyOrdersAndDimensionsReportConfig} from './orders_and_dimensions.report';
+import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
 import {ShopifyOrdersDimensionsReport} from './orders_dimensions.report';
+import {ShopifyBaseReportConfig} from './_base.report';
 
 describe('ShopifyOrdersDimensionsReport', () => {
   let report: ShopifyOrdersDimensionsReport;
   let account: ShopifyAccount;
   let dateRange: DateRange;
-  let config: ShopifyOrdersAndDimensionsReportConfig;
+  let config: ShopifyBaseReportConfig;
   let data: any[];
 
   beforeEach(() => {

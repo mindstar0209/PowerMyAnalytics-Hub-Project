@@ -8,16 +8,16 @@ import {DataResponse, DateSplitComplexResponse} from '@pma-functions/connectors-
 import * as httpErrors from 'http-errors';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import fetch from 'node-fetch';
-import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {filterGenerator, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyAccount} from '../../../shopify.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {canSplitDateRange, equallySplitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {ProviderAccount} from '@pma/shared/types/account';
 
-export type ShopifyDeliveryMetricsReportConfig = ReportDataConfig;
+export type ShopifyBaseReportConfig = ReportDataConfig;
 
-export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, ShopifyDeliveryMetricsReportConfig> {
+export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, ShopifyBaseReportConfig> {
   isLive = false; // no live reports because of the bulk operations limit (only 1 at time)
   isDateRangeExclusive = false;
 
@@ -27,7 +27,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
   async asyncReportStatus(
     account: ShopifyAccount,
     dateRange: DateRange,
-    config: ShopifyDeliveryMetricsReportConfig,
+    config: ShopifyBaseReportConfig,
     reportInfo: any
   ): Promise<any> {
     const client = ShopifyAuth.getClient(account);
@@ -41,11 +41,12 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     switch (status) {
       case 'COMPLETED':
         return reportStatus;
-      case 'CANCELLED': // shopify typo
+      // US Vs. UK English
+      case 'CANCELLED':
       case 'CANCELED':
         throw new httpErrors.InternalServerError('Report Cancelled');
       case 'FAILED':
-        console.error(status + ' - ' + reportStatus.errorCode);
+        console.error(`${status} - ${reportStatus.errorCode}`);
 
         const dRange = {...dateRange, exclusive: this.isDateRangeExclusive};
 
@@ -71,7 +72,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     const r = await fetch(url);
     const t = await r.text();
     return mapGenerator(
-      t.split('\n').filter(rows => Boolean(rows)),
+      filterGenerator(t.split('\n'), (row: any) => Boolean(row)),
       (row: any) => JSON.parse(row)
     );
   }
@@ -79,12 +80,12 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
   async asyncReportData(
     account: ShopifyAccount,
     dateRange: DateRange,
-    config: ShopifyDeliveryMetricsReportConfig,
+    config: ShopifyBaseReportConfig,
     reportInfo: any,
     reportStatus: any
   ): Promise<DataResponse> {
-    const doneWithNoData = reportStatus.status === 'COMPLETED' && !reportStatus.url;
-    if (doneWithNoData) {
+    if (!reportStatus.url) {
+      // done with no data
       return new DataResponse([]);
     }
 

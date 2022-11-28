@@ -1,8 +1,7 @@
-import {ShopifyBaseReport} from './_base.report';
+import {ShopifyBaseReport, ShopifyBaseReportConfig} from './_base.report';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {ShopifyAPIClient} from '../../../api/shopify.api';
 import {DataResponse, DateSplitComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ShopifyInventoryReportConfig} from './inventory.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAccount} from '../../../shopify.account';
 import * as httpErrors from 'http-errors';
@@ -13,10 +12,8 @@ import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {ShopifyConnector} from '../shopify.connector';
 
-// import {ShopifyBaseReport} from './_base.report';
-
 class MockShopifyBaseReport extends ShopifyBaseReport {
-  type = 'inventory';
+  type = 'mock';
 
   buildData(res: Generator): Generator {
     return mapGenerator(res, (datum: any) => {
@@ -33,7 +30,7 @@ describe('ShopifyBaseReport', () => {
   let report: ShopifyBaseReport;
   let account: ShopifyAccount;
   let dateRange: DateRange;
-  let config: ShopifyInventoryReportConfig;
+  let config: ShopifyBaseReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeAll(() => {

@@ -1,11 +1,8 @@
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ShopifyDateInvariantBaseReport, ShopifyDeliveryMetricsReportConfig} from './_base.report';
+import {ShopifyBaseReportConfig, ShopifyDateInvariantBaseReport} from './_base.report';
 import {filterGenerator, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyAccount} from '../../../shopify.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
-
-export type ShopifyInventoryVariationsReportConfig = ReportDataConfig;
 
 export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseReport {
   type = 'inventory_variations';
@@ -15,7 +12,7 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
 
   joins = {inventory: {isUnique: true, keys: ['product_id']}};
 
-  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyDeliveryMetricsReportConfig) {
+  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig) {
     const client = ShopifyAuth.getClient(account);
 
     return client.createInventoryVariationsBulkOperation();

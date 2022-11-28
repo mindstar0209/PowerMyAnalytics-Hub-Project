@@ -66,13 +66,11 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
   }
 
   extractShopId(shop: string) {
-    let shopId = shop.split('.')[0];
-    if (shopId.startsWith('https://')) {
-      // remove https:// from shop id #1819
-      shopId = shopId.split('https://')[1];
-    }
+    const shopId = shop.split('.')[0];
 
-    return shopId;
+    return shopId
+      .replace('https://', '') // remove https:// from shop id #1819
+      .replace('http://', '');
   }
 
   async authorizeURL(organizationId: string, req: express.Request, res: express.Response): Promise<string> {
@@ -88,11 +86,6 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
     }
 
     return url.replace('shop_id', this.extractShopId(shop));
-  }
-
-  isTokenExpired(token: oauth2.Token) {
-    // Never expires, no need to refresh
-    return false;
   }
 
   async getAccessToken(

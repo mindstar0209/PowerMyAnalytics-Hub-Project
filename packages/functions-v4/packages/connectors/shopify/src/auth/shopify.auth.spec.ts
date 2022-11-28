@@ -41,6 +41,22 @@ describe('ShopifyAuth', () => {
       expect(auth).toBeTruthy();
     });
 
+    it('should extract shop id when input is shop id only', () => {
+      expect(auth.extractShopId('the-laundress-ny')).toEqual('the-laundress-ny');
+    });
+
+    it('should extract shop id when input prefix includes https', () => {
+      expect(auth.extractShopId('https://the-laundress-ny.myshopify.com/')).toEqual('the-laundress-ny');
+    });
+
+    it('should extract shop id when input prefix includes http', () => {
+      expect(auth.extractShopId('http://the-laundress-ny.myshopify.com/')).toEqual('the-laundress-ny');
+    });
+
+    it("should extract shop id when input prefix doesn't includes http", () => {
+      expect(auth.extractShopId('the-laundress-ny.myshopify.com/')).toEqual('the-laundress-ny');
+    });
+
     it('should get the correct account object', async () => {
       const account = await auth.account({});
 

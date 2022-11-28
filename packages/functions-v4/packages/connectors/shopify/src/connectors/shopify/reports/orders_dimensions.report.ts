@@ -1,10 +1,8 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ShopifyAccount} from '../../../shopify.account';
-import {ShopifyOrdersAndDimensionsReport, ShopifyOrdersAndDimensionsReportConfig} from './orders_and_dimensions.report';
-
-export type ShopifyOrdersDimensionsReportConfig = ReportDataConfig;
+import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
+import {ShopifyBaseReportConfig} from './_base.report';
 
 export class ShopifyOrdersDimensionsReport extends ShopifyOrdersAndDimensionsReport {
   type = 'orders_dimensions';
@@ -12,7 +10,7 @@ export class ShopifyOrdersDimensionsReport extends ShopifyOrdersAndDimensionsRep
   async asyncReportData(
     account: ShopifyAccount,
     dateRange: DateRange,
-    config: ShopifyOrdersAndDimensionsReportConfig,
+    config: ShopifyBaseReportConfig,
     reportInfo: any,
     reportStatus: any
   ): Promise<DataResponse> {

@@ -6,6 +6,7 @@ import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {ShopifyLineItemsReport} from './line_items.report';
 import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyBaseReportConfig} from './_base.report';
+import {testShopifyBaseReport} from './_base.report.extend-spec';
 
 describe('ShopifyLineItemsReport', () => {
   let report: ShopifyLineItemsReport;
@@ -198,5 +199,12 @@ describe('ShopifyLineItemsReport', () => {
       expect(res[0].line_item_shipping).toEqual(0);
       expect(res[0].line_item_total_amount).toEqual(0);
     });
+  });
+
+  describe('asyncReportData', () => {
+    testShopifyBaseReport(
+      new ShopifyLineItemsReport(),
+      '{"id": "gid://shopify/Order/456", "processedAt": "2022-04-27T22:05:07"}\n{"id": "gid://shopify/LineItem/123", "__parentId": "gid://shopify/Order/456", "product": {"id": "gid://shopify/Product/789"}, "sku": "some-sku"}'
+    );
   });
 });

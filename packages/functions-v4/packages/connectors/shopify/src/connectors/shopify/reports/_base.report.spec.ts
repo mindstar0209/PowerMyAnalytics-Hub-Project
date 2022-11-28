@@ -9,8 +9,6 @@ import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors'
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {Bucket} from '@google-cloud/storage';
 import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {ShopifyConnector} from '../shopify.connector';
 
 class MockShopifyBaseReport extends ShopifyBaseReport {
   type = 'mock';
@@ -23,6 +21,24 @@ class MockShopifyBaseReport extends ShopifyBaseReport {
   }
 }
 
+export function setupMockReport(func: CallableFunction) {
+  class MockShopifyAPIClient {
+    async asyncRequestStatus(...args: any[]) {
+      return func(...args);
+    }
+  }
+
+  const api = new MockShopifyAPIClient() as unknown as ShopifyAPIClient;
+  jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
+  jest.spyOn(api, 'asyncRequestStatus');
+}
+
+export async function setupMockReportURL(bucket: Bucket, fileData: string) {
+  const file = bucket.file('shopify-test-report.json'); // TODO maybe should be dynamic file name
+  await file.save(fileData);
+  return file.publicUrl();
+}
+
 describe('ShopifyBaseReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   let bucket: Bucket;
@@ -31,7 +47,6 @@ describe('ShopifyBaseReport', () => {
   let account: ShopifyAccount;
   let dateRange: DateRange;
   let config: ShopifyBaseReportConfig;
-  let reportSpy: jest.SpyInstance;
 
   beforeAll(() => {
     bucket = testEnvironment.bucket;
@@ -43,20 +58,6 @@ describe('ShopifyBaseReport', () => {
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory'};
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockShopifyAPIClient {
-      async asyncRequestStatus(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockShopifyAPIClient() as unknown as ShopifyAPIClient;
-    jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
-
-    reportSpy = jest.spyOn(api, 'asyncRequestStatus');
-    return reportSpy;
-  }
 
   it('should extract id from gid', async () => {
     const id = report.extractId('gid://shopify/BulkOperation/338607341635');
@@ -137,15 +138,9 @@ describe('ShopifyBaseReport', () => {
     });
   });
 
-  async function setupMockReportURL(fileData: string) {
-    const file = bucket.file('shopify-test-report.json'); // TODO maybe should be dynamic file name
-    await file.save(fileData);
-    return file.publicUrl();
-  }
-
   describe('asyncReportData', () => {
     it('should download the report and apply build data changes', async () => {
-      const url = await setupMockReportURL('{"product_id": "123"}\n{"product_id": "456"}'); // JSONL file
+      const url = await setupMockReportURL(bucket, '{"product_id": "123"}\n{"product_id": "456"}'); // JSONL file
       const res = await report.asyncReportData(account, dateRange, config, 'some-token', {
         url,
         status: 'COMPLETED',
@@ -163,19 +158,5 @@ describe('ShopifyBaseReport', () => {
 
       expect(res).toEqual(new DataResponse([]));
     });
-
-    const testEnvironment = setupFirebaseTestEnvironment();
-    testConnectorReport(
-      new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-      new MockShopifyBaseReport(),
-      () =>
-        setupMockReport(async () => {
-          const url = await setupMockReportURL(
-            '{"product_id": "123", "date": "2022-04-27T22:05:07"}\n{"product_id": "456", "date": "2022-10-13T22:05:07"}'
-          );
-          return new DataResponse({url, status: 'COMPLETED'});
-        }),
-      'date'
-    );
   });
 });

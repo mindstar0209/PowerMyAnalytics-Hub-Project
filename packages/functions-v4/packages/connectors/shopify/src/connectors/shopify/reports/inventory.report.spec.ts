@@ -6,6 +6,7 @@ import {ShopifyAPIClient} from '../../../api/shopify.api';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyBaseReportConfig} from './_base.report';
+import {testShopifyBaseReport} from './_base.report.extend-spec';
 
 describe('ShopifyInventoryReport', () => {
   let report: ShopifyInventoryReport;
@@ -58,5 +59,12 @@ describe('ShopifyInventoryReport', () => {
       expect(res[0].product_id).toBeDefined();
       expect(res[0].product_id).toEqual('108828309');
     });
+  });
+
+  describe('asyncReportData', () => {
+    testShopifyBaseReport(
+      new ShopifyInventoryReport(),
+      '{"id": "gid://shopify/Product/123", "date": "2022-04-27T22:05:07"}\n{"id": "gid://shopify/Product/456", "date": "2022-10-27T22:05:07"}'
+    );
   });
 });

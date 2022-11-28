@@ -6,6 +6,7 @@ import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {ShopifyInventoryVariationsReport} from './inventory_variations.report';
 import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyBaseReportConfig} from './_base.report';
+import {testShopifyBaseReport} from './_base.report.extend-spec';
 
 describe('ShopifyInventoryVariationsReport', () => {
   let report: ShopifyInventoryVariationsReport;
@@ -76,5 +77,12 @@ describe('ShopifyInventoryVariationsReport', () => {
       expect(res[0].variantTitle).toEqual('some-title');
       expect(res[0].title).not.toBeDefined();
     });
+  });
+
+  describe('asyncReportData', () => {
+    testShopifyBaseReport(
+      new ShopifyInventoryVariationsReport(),
+      '{"__parentId": "gid://shopify/Product/123", "sku": "some-sku", "date": "2022-04-27T22:05:07"}\n{"__parentId": "gid://shopify/Product/456", "sku": "some-sku-1", "date": "2022-10-27T22:05:07"}'
+    );
   });
 });

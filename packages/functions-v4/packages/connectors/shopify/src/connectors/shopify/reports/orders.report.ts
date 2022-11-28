@@ -16,8 +16,10 @@ export class ShopifyOrdersReport extends ShopifyOrdersAndDimensionsReport {
     reportInfo: any,
     reportStatus: any
   ): Promise<DataResponse> {
-    const data = await super.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
-    return data.map(datum => datum[this.type]);
+    const dataGenerator = await super.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+    const data: any[] = Array.from(dataGenerator.data);
+
+    return new DataResponse(data.map(datum => datum[this.type]));
   }
 
   queries(account: ShopifyAccount) {

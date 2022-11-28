@@ -157,7 +157,7 @@ export class ShopifyAPIClient {
     }
   }
 
-  private createOrdersBulkOperation(dateRange: DateRange, innerQuery: string) {
+  createOrdersBulkOperation(dateRange: DateRange, innerQuery: string) {
     const start = this.formatDate(dateRange.start);
     const end = this.formatDate(dateRange.end);
 
@@ -444,7 +444,7 @@ export class ShopifyAPIClient {
     return this.createOrdersBulkOperation(dateRange, innerQuery);
   }
 
-  private createProductsBulkOperation(innerQuery: string) {
+  createProductsBulkOperation(innerQuery: string) {
     const query = `
      products
       {

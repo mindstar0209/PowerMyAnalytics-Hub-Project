@@ -1,6 +1,7 @@
 import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './connector.report';
 import {Connector} from '../connector';
 import {ProviderAccountDocument} from '../../account.document';
+import {flatten} from '@pma/shared/utils/flatten/flatten';
 
 const moment = require('moment-timezone');
 
@@ -14,7 +15,7 @@ export function testConnectorReport(
     let data: any[];
     beforeAll(async () => {
       setup();
-      data = await report.syncData({} as any, {} as any, {} as any, {} as any);
+      data = (await report.syncData({} as any, {} as any, {} as any, {} as any)).map(datum => flatten(datum));
     });
 
     it('should not have id field', async () => {
@@ -70,7 +71,9 @@ export function testConnectorReport(
           const noTimezone = data[0][dateField];
           const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any, {} as any);
 
-          expect(newRes[0][dateField]).toEqual(moment.tz(noTimezone, timezone).format().substring(0, 19));
+          expect(newRes[0][dateField].substring(0, 13)).toEqual(
+            moment.tz(noTimezone, timezone).format().substring(0, 13)
+          );
         });
       }
     }

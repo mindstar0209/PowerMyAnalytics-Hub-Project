@@ -4,6 +4,7 @@ import {ShopifyAccount} from '../../../shopify.account';
 import {ShopifyOrdersReport} from './orders.report';
 import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
 import {ShopifyBaseReportConfig} from './_base.report';
+import {testShopifyBaseReport} from './_base.report.extend-spec';
 
 describe('ShopifyOrdersReport', () => {
   let report: ShopifyOrdersReport;
@@ -44,5 +45,12 @@ describe('ShopifyOrdersReport', () => {
     const res = await report.asyncReportData(account, dateRange, config, {}, {});
 
     expect(res).toEqual(new DataResponse([{id: '123', amount: 125}]));
+  });
+
+  describe('asyncReportData', () => {
+    testShopifyBaseReport(
+      new ShopifyOrdersReport(),
+      '{"id": "gid://shopify/Order/456", "processedAt": "2022-04-27T22:05:07"}'
+    );
   });
 });

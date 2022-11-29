@@ -1,6 +1,4 @@
 import {ShopifyBaseReport, ShopifyBaseReportConfig} from './_base.report';
-import {ShopifyAuth} from '../../../auth/shopify.auth';
-import {ShopifyAPIClient} from '../../../api/shopify.api';
 import {DataResponse, DateSplitComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAccount} from '../../../shopify.account';
@@ -9,6 +7,7 @@ import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors'
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {Bucket} from '@google-cloud/storage';
 import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {setupMockReport, setupMockReportURL} from './_base.report.extend-spec';
 
 class MockShopifyBaseReport extends ShopifyBaseReport {
   type = 'mock';
@@ -19,24 +18,6 @@ class MockShopifyBaseReport extends ShopifyBaseReport {
       return datum;
     });
   }
-}
-
-export function setupMockReport(func: CallableFunction) {
-  class MockShopifyAPIClient {
-    async asyncRequestStatus(...args: any[]) {
-      return func(...args);
-    }
-  }
-
-  const api = new MockShopifyAPIClient() as unknown as ShopifyAPIClient;
-  jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
-  jest.spyOn(api, 'asyncRequestStatus');
-}
-
-export async function setupMockReportURL(bucket: Bucket, fileData: string) {
-  const file = bucket.file('shopify-test-report.json'); // TODO maybe should be dynamic file name
-  await file.save(fileData);
-  return file.publicUrl();
 }
 
 describe('ShopifyBaseReport', () => {
@@ -73,15 +54,14 @@ describe('ShopifyBaseReport', () => {
 
   describe('asyncReportStatus', () => {
     it('should return "false" if report status is "RUNNING"', async () => {
-      setupMockReport(() => new DataResponse({status: 'RUNNING'}));
+      setupMockReport(() => ({status: 'RUNNING'}));
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
       expect(status).toEqual(false);
     });
 
     it('should return the report info if its status is "COMPLETED"', async () => {
-      const info = {status: 'COMPLETED', url: '123'};
-      setupMockReport(() => new DataResponse(info));
+      setupMockReport(() => ({status: 'COMPLETED', url: '123'}));
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
       expect(status.url).toBeDefined();
@@ -89,7 +69,7 @@ describe('ShopifyBaseReport', () => {
     });
 
     it('should throw internal server error if report status is "CANCELLED"', async () => {
-      setupMockReport(() => new DataResponse({status: 'CANCELLED'}));
+      setupMockReport(() => ({status: 'CANCELLED'}));
 
       const statusPromise = report.asyncReportStatus(account, dateRange, config, 'some-token');
 
@@ -97,7 +77,7 @@ describe('ShopifyBaseReport', () => {
     });
 
     it('should throw internal server error if report status is "CANCELED"', async () => {
-      setupMockReport(() => new DataResponse({status: 'CANCELED'}));
+      setupMockReport(() => ({status: 'CANCELED'}));
 
       const statusPromise = report.asyncReportStatus(account, dateRange, config, 'some-token');
 
@@ -105,7 +85,7 @@ describe('ShopifyBaseReport', () => {
     });
 
     it('should throw try again soon error if report status is "FAILED" and can split the date range', async () => {
-      setupMockReport(() => new DataResponse({status: 'FAILED'}));
+      setupMockReport(() => ({status: 'FAILED'}));
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
 
@@ -121,7 +101,7 @@ describe('ShopifyBaseReport', () => {
     });
 
     it('should throw try again soon error if report status is "FAILED" and cannot split the date range', async () => {
-      setupMockReport(() => new DataResponse({status: 'FAILED'}));
+      setupMockReport(() => ({status: 'FAILED'}));
 
       dateRange = {start: new Date('2022-04-27'), end: new Date('2022-04-27')};
       const statusPromise = report.asyncReportStatus(account, dateRange, config, 'some-token');
@@ -130,7 +110,7 @@ describe('ShopifyBaseReport', () => {
     });
 
     it('should throw try again soon error if report status is "EXPIRED"', async () => {
-      setupMockReport(() => new DataResponse({status: 'EXPIRED'}));
+      setupMockReport(() => ({status: 'EXPIRED'}));
 
       const statusPromise = report.asyncReportStatus(account, dateRange, config, 'some-token');
 

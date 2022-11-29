@@ -40,7 +40,7 @@ describe('ShopifyOrdersDimensionsReport', () => {
       .mockResolvedValue(new DataResponse(data));
   }
 
-  it('should get an orders report', async () => {
+  it('should get an orders dimensions report', async () => {
     setupMockAsyncReportData(() => new DataResponse(data));
 
     const res = await report.asyncReportData(account, dateRange, config, {}, {});

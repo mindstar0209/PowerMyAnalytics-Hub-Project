@@ -8,6 +8,12 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import moment from 'moment-timezone';
 
+export interface ShopifyRequestStatus {
+  status: 'CREATED' | 'RUNNING' | 'COMPLETED' | 'CANCELLED' | 'CANCELED' | 'FAILED' | 'EXPIRED';
+  url: string;
+  errorCode: string;
+}
+
 export class ShopifyAPIClient {
   constructor(private account: ShopifyAccount) {}
 
@@ -118,10 +124,7 @@ export class ShopifyAPIClient {
 
   // using this method to cancel bulk operations (using manually and for testing)
   async cancelBulkOperation(reportId: string) {
-    const statusReq = await this.asyncRequestStatus(reportId);
-    const statusRes = statusReq.data;
-
-    const status = statusRes.status;
+    const status = (await this.bulkOperationStatus(reportId)).status;
 
     if (status === 'CREATED' || status === 'RUNNING') {
       // bulkId is like: "gid://shopify/BulkOperation/338607341635"
@@ -149,10 +152,7 @@ export class ShopifyAPIClient {
       let afterCancelStatus;
       do {
         // cancel request is in status "CANCELING" for a while (approx 40 sec), waiting until cancel is done
-        const afterCancelStatusReq = await this.asyncRequestStatus(reportId);
-        const afterCancelStatusRes = afterCancelStatusReq.data;
-
-        afterCancelStatus = afterCancelStatusRes.status;
+        afterCancelStatus = (await this.bulkOperationStatus(reportId)).status;
       } while (afterCancelStatus !== 'CANCELED');
     }
   }
@@ -508,7 +508,7 @@ export class ShopifyAPIClient {
     return this.createProductsBulkOperation(innerQuery);
   }
 
-  async asyncRequestStatus(reportId: string) {
+  async bulkOperationStatus(reportId: string): Promise<ShopifyRequestStatus> {
     const query = `{
       node(id: "${reportId}") {
         ... on BulkOperation {
@@ -539,6 +539,6 @@ export class ShopifyAPIClient {
       throw new UnrecoverableError(`${requestStatus.status} - ${requestStatus.errorCode}`);
     }
 
-    return new DataResponse(requestStatus);
+    return requestStatus;
   }
 }

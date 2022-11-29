@@ -32,9 +32,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
   ): Promise<any> {
     const client = ShopifyAuth.getClient(account);
 
-    const req = await client.asyncRequestStatus(reportInfo);
-    const reportStatus = req.data;
-
+    const reportStatus = await client.bulkOperationStatus(reportInfo);
     console.log('reportStatus', reportStatus);
 
     const status = reportStatus.status;

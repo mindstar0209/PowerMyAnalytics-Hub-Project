@@ -3,6 +3,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ShopifyAccount} from '../../../shopify.account';
 import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
 import {ShopifyBaseReportConfig} from './_base.report';
+import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 
 export class ShopifyOrdersDimensionsReport extends ShopifyOrdersAndDimensionsReport {
   type = 'orders_dimensions';
@@ -15,9 +16,10 @@ export class ShopifyOrdersDimensionsReport extends ShopifyOrdersAndDimensionsRep
     reportStatus: any
   ): Promise<DataResponse> {
     const dataGenerator = await super.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
-    const data: any[] = Array.from(dataGenerator.data);
+    const ordersDimensionsGenerator = mapGenerator(dataGenerator.data, (datum: any) => datum[this.type]);
 
-    return new DataResponse(data.map(datum => datum[this.type]));
+    const data: any[] = Array.from(ordersDimensionsGenerator);
+    return new DataResponse(data);
   }
 
   queries(account: ShopifyAccount) {

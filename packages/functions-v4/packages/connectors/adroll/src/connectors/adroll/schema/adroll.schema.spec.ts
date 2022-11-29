@@ -9,7 +9,7 @@ describe('AdRollConnectorSchema', () => {
 
   let schema: AdRollConnectorSchema;
   let account: AdRollAccount;
-  let config: Dictionary<any> = {};
+  const config: Dictionary<any> = {};
   beforeEach(() => {
     schema = new AdRollConnectorSchema('adroll', testEnvironment.database, []);
     account = {} as unknown as AdRollAccount;

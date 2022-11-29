@@ -34,18 +34,26 @@ describe('ShopifyOrdersDimensionsReport', () => {
     expect(queries).toEqual([{shop_id: '123456'}]);
   });
 
-  function setupMockAsyncReportData(func: CallableFunction) {
-    return jest
-      .spyOn(ShopifyOrdersAndDimensionsReport.prototype, 'asyncReportData')
-      .mockResolvedValue(new DataResponse(data));
-  }
+  describe('extended implementation of asyncReportData', () => {
+    const originalImplementation = ShopifyOrdersAndDimensionsReport.prototype.asyncReportData;
 
-  it('should get an orders dimensions report', async () => {
-    setupMockAsyncReportData(() => new DataResponse(data));
+    function mockSuperAsyncReportData(func: CallableFunction) {
+      jest.spyOn(ShopifyOrdersAndDimensionsReport.prototype, 'asyncReportData').mockImplementation(func as any);
+    }
 
-    const res = await report.asyncReportData(account, dateRange, config, {}, {});
+    beforeAll(() => {
+      mockSuperAsyncReportData(() => new DataResponse(data));
+    });
 
-    expect(res).toEqual(new DataResponse([{id: '123', sku: '456'}]));
+    afterAll(() => {
+      mockSuperAsyncReportData(originalImplementation);
+    });
+
+    it('should get an orders dimensions report', async () => {
+      const res = await report.asyncReportData(account, dateRange, config, {}, {});
+      const data = Array.from(res.data);
+      expect(data).toEqual([{id: '123', sku: '456'}]);
+    });
   });
 
   describe('asyncReportData', () => {

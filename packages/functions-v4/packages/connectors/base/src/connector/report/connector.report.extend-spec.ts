@@ -15,7 +15,7 @@ export function testConnectorReport(
     let data: any[];
     beforeAll(async () => {
       setup();
-      data = (await report.syncData({} as any, {} as any, {} as any, {} as any)).map(datum => flatten(datum));
+      data = (await report.syncData({} as any, {} as any, {} as any)).map(datum => flatten(datum));
     });
 
     it('should not have id field', async () => {
@@ -69,7 +69,7 @@ export function testConnectorReport(
       for (const timezone of ['Asia/Jerusalem', 'America/New_York', 'Europe/London']) {
         it(`should apply timezone settings (${timezone})`, async () => {
           const noTimezone = data[0][dateField];
-          const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any, {} as any);
+          const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any);
 
           expect(newRes[0][dateField].substring(0, 13)).toEqual(
             moment.tz(noTimezone, timezone).format().substring(0, 13)

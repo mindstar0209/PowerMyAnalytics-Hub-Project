@@ -18,8 +18,7 @@ export class ShopifyOrdersDimensionsReport extends ShopifyOrdersAndDimensionsRep
     const dataGenerator = await super.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
     const ordersDimensionsGenerator = mapGenerator(dataGenerator.data, (datum: any) => datum[this.type]);
 
-    const data: any[] = Array.from(ordersDimensionsGenerator);
-    return new DataResponse(data);
+    return new DataResponse(ordersDimensionsGenerator);
   }
 
   queries(account: ShopifyAccount) {

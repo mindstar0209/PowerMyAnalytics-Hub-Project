@@ -21,7 +21,6 @@ import {
 import {dayTime} from '@pma/shared/utils/date/date';
 import {ReportParams} from '../reporter/connector.reporter.schema';
 import * as httpErrors from 'http-errors';
-import {isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {wait} from '@pma/shared/utils/wait/wait';
 
 const md5 = require('js-md5');
@@ -132,7 +131,10 @@ export abstract class ConnectorReport<
       throw new httpErrors.InternalServerError('reportData returned an array');
     }
 
-    const data: any[] = Array.from(isIterable(report.data) ? report.data : report.data[config.type]);
+    // Data may be a generator
+    console.log('report', report.data);
+    const data: any[] = Array.from(report.data);
+    console.log('report', data);
 
     if (report.extras.length === 0) {
       return data;

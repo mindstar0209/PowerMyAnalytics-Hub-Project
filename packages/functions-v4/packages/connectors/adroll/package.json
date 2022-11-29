@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "test": "jest --collect-coverage --silent",
-    "test:all": "jest --collect-coverage --silent=false --detectOpenHandles --testMatch **/*.spec.ts **/*.online-spec.ts",
+    "test:all": "jest --collect-coverage --silent --detectOpenHandles --testMatch **/*.spec.ts **/*.online-spec.ts",
     "build": "tsc --build tsconfig.json"
   },
   "main": "src/index.ts",

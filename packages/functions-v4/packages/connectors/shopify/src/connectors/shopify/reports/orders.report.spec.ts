@@ -2,9 +2,9 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {ShopifyAccount} from '../../../shopify.account';
 import {ShopifyOrdersReport} from './orders.report';
-import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
 import {ShopifyBaseReportConfig} from './_base.report';
 import {testShopifyBaseReport} from './_base.report.extend-spec';
+import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
 
 describe('ShopifyOrdersReport', () => {
   let report: ShopifyOrdersReport;
@@ -33,18 +33,26 @@ describe('ShopifyOrdersReport', () => {
     expect(queries).toEqual([{shop_id: '123456'}]);
   });
 
-  function setupMockAsyncReportData(func: CallableFunction) {
-    return jest
-      .spyOn(ShopifyOrdersAndDimensionsReport.prototype, 'asyncReportData')
-      .mockResolvedValue(new DataResponse(data));
-  }
+  describe('extended implementation of asyncReportData', () => {
+    const originalImplementation = ShopifyOrdersAndDimensionsReport.prototype.asyncReportData;
+    function mockSuperAsyncReportData(func: CallableFunction) {
+      jest.spyOn(ShopifyOrdersAndDimensionsReport.prototype, 'asyncReportData').mockImplementation(func as any);
+    }
 
-  it('should get an orders report', async () => {
-    setupMockAsyncReportData(() => new DataResponse(data));
+    beforeAll(() => {
+      mockSuperAsyncReportData(() => new DataResponse(data));
+    });
 
-    const res = await report.asyncReportData(account, dateRange, config, {}, {});
+    afterAll(() => {
+      mockSuperAsyncReportData(originalImplementation);
+    });
 
-    expect(res).toEqual(new DataResponse([{id: '123', amount: 125}]));
+    it('should get an orders report', async () => {
+      const res = await report.asyncReportData(account, dateRange, config, {}, {});
+      const data = Array.from(res.data);
+
+      expect(data).toEqual([{id: '123', amount: 125}]);
+    });
   });
 
   describe('asyncReportData', () => {

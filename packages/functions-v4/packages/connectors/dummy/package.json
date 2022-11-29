@@ -2,7 +2,7 @@
   "name": "@pma-functions/connectors-dummy",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest --collect-coverage --silent=false",
+    "test": "jest --collect-coverage --silent",
     "build": "tsc --build tsconfig.json"
   },
   "main": "src/index.ts",

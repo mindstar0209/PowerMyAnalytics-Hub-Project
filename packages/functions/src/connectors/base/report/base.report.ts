@@ -12,7 +12,7 @@ import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
 import {SubscriptionsService} from '../../../services/subscriptions/zoho.service';
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
-import {SchemaItem} from '../../../../../shared/types/connector';
+import {Schema, SchemaItem} from '../../../../../shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
 import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
@@ -507,12 +507,31 @@ export class DataConnectorReport {
     return ranges.map(rs => rs.map(r => rangeCounter(r)).reduce((a, b) => a + b, 0)).reduce((a, b) => a + b, 0);
   }
 
-  async get(asString = false) {
+  private *buildStringResponse(data: any[], schema: Schema, executionId: string | null) {
+    const chunk1 = JSON.stringify({schema, executionId, data: []}).slice(0, -2);
+    yield chunk1;
+
+    let isPrev = false;
+    for (const row of data) {
+      const chunk = (isPrev ? ',' : '') + JSON.stringify(row);
+      yield chunk;
+      isPrev = true;
+    }
+    const chunk2 = ']}';
+    yield chunk2;
+  }
+
+  async *getAsString() {
     // This method wraps `getWrapped`, and logs the report request to the database
 
     try {
       const report = await this.getWrapped();
-      const response = asString ? JSON.stringify(report) : report;
+
+      let responseBytes = 0;
+      for (const chunk of this.buildStringResponse(report.data, report.schema, report.executionId)) {
+        responseBytes += chunk.length;
+        yield chunk;
+      }
 
       if (this.timeoutId) {
         clearTimeout(this.timeoutId);
@@ -520,10 +539,34 @@ export class DataConnectorReport {
 
       await this.updateLog({
         status: 200,
-        responseBytes: typeof response === 'string' ? response.length : null,
+        responseBytes,
+      });
+    } catch (e) {
+      await this.updateLog({
+        status: e.code,
+        error: e.message,
       });
 
-      return response;
+      throw e;
+    }
+  }
+
+  async get() {
+    // This method wraps `getWrapped`, and logs the report request to the database
+
+    try {
+      const report = await this.getWrapped();
+
+      if (this.timeoutId) {
+        clearTimeout(this.timeoutId);
+      }
+
+      await this.updateLog({
+        status: 200,
+        responseBytes: null,
+      });
+
+      return report;
     } catch (e) {
       await this.updateLog({
         status: e.code,

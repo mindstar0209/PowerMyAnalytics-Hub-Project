@@ -11,8 +11,8 @@ if (process.env.NODE_ENV === 'production') {
   console.error = functions.logger.error;
   console.info = functions.logger.info;
   console.debug = functions.logger.debug;
-  logConsoleMemory();
 }
+logConsoleMemory();
 
 // const projectId = process.env.GCLOUD_PROJECT;
 const projectId = 'power-my-analytics';

@@ -1,0 +1,2 @@
+/** MapCustomerIdToExternalCustomerIdResponse */
+export interface MapCustomerIdToExternalCustomerIdResponse {}

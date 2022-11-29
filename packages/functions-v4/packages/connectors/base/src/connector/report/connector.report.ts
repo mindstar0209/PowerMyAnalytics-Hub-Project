@@ -94,7 +94,6 @@ export abstract class ConnectorReport<
 
     let reportStatus: any;
     do {
-      await wait(this.asyncPollingWait);
       console.info('Polling report', reportInfo);
 
       // account = await this.provider.getAccountByData(account_); // Refresh token if needed
@@ -113,6 +112,8 @@ export abstract class ConnectorReport<
           throw e;
         }
       }
+
+      await wait(this.asyncPollingWait);
     } while (!reportStatus);
 
     console.info('Getting Report Data', reportStatus);

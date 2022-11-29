@@ -1,4 +1,8 @@
-import {AuthDetails, ClientCredentialsAuth, defaultCredentialsFields} from '@pma-functions/connectors-base/src/auth/client-credentials.auth';
+import {
+  AuthDetails,
+  ClientCredentialsAuth,
+  defaultCredentialsFields,
+} from '@pma-functions/connectors-base/src/auth/client-credentials.auth';
 import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {__PROVIDER_NAME__Account} from '../__PROVIDER_TYPE__.account';
 import {__PROVIDER_NAME__APIClient} from '../api/__PROVIDER_TYPE__.api';
@@ -25,6 +29,6 @@ export class __PROVIDER_NAME__Auth extends ClientCredentialsAuth<__PROVIDER_NAME
   async account(token: Token) {
     const client = __PROVIDER_NAME__Auth.getClient({token});
     // TODO fix account method if needed
-    __PROVIDER_AUTH_ACCOUNT_FUNCTION__
+    __PROVIDER_AUTH_ACCOUNT_FUNCTION__;
   }
 }

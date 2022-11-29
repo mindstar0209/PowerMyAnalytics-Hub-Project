@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
-    "test:watch": "jest --runInBand --watchAll --silent=false",
+    "test:watch": "jest --runInBand --watchAll --silent",
     "build": "tsc --build tsconfig.json"
   },
   "main": "src/index.ts",

@@ -2,6 +2,7 @@ export type TemplateDevice = 'mobile' | 'desktop';
 export type TemplateMode = 'light' | 'dark';
 
 export interface Template {
+  id: string;
   status: 'active' | 'hidden';
   title: string;
   description: string;

@@ -145,7 +145,7 @@ export class OnWriteAccount extends OnWriteDocument {
         .filter(org => !existingOrgs.has(org.id))
         .map(organization => {
           const connection: OrganizationDocumentConnection = {
-            ref: this.snapshot.after.ref,
+            ref: this.snapshot.after.ref as any,
             type: after.type,
             data: {
               displayName: after.name,
@@ -155,7 +155,7 @@ export class OnWriteAccount extends OnWriteDocument {
               timezone: after.timezone || null,
             },
             usage: {},
-            createdAt: admin.firestore.Timestamp.now() as any,
+            createdAt: admin.firestore.Timestamp.fromDate(new Date()) as any,
           };
 
           console.log(connection);

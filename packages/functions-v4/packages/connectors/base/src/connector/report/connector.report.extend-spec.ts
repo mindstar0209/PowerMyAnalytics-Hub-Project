@@ -1,7 +1,7 @@
 import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './connector.report';
-import {DataResponse} from '../../data-response/data-response';
 import {Connector} from '../connector';
 import {ProviderAccountDocument} from '../../account.document';
+import {flatten} from '@pma/shared/utils/flatten/flatten';
 
 const moment = require('moment-timezone');
 
@@ -12,14 +12,14 @@ export function testConnectorReport(
   dateField?: string
 ) {
   describe('Extended connector report spec', () => {
-    let res: DataResponse;
+    let data: any[];
     beforeAll(async () => {
       setup();
-      res = await report.report({} as any, {} as any, {} as any);
+      data = (await report.syncData({} as any, {} as any, {} as any)).map(datum => flatten(datum));
     });
 
     it('should not have id field', async () => {
-      expect(res.data.every((datum: any) => !('id' in datum))).toBeTruthy();
+      expect(data.every((datum: any) => !('id' in datum))).toBeTruthy();
     });
 
     if (!(report instanceof DateInvariantConnectorReport)) {
@@ -29,13 +29,9 @@ export function testConnectorReport(
         expect(dateColumnsClone.length).toBeGreaterThan(0);
 
         const defaultDateColumn = dateColumnsClone.shift() as any as string;
+        expect(data.every((datum: any) => datum[defaultDateColumn] && new Date(datum[defaultDateColumn]))).toBeTruthy();
         expect(
-          res.data.every((datum: any) => datum[defaultDateColumn] && new Date(datum[defaultDateColumn]))
-        ).toBeTruthy();
-        expect(
-          res.data.every((datum: any) =>
-            dateColumnsClone.every(dateColumn => !datum[dateColumn] || new Date(dateColumn))
-          )
+          data.every((datum: any) => dateColumnsClone.every(dateColumn => !datum[dateColumn] || new Date(dateColumn)))
         ).toBeTruthy();
       });
     }
@@ -44,7 +40,7 @@ export function testConnectorReport(
       const joinsFields = Object.values(report.joins).map(j => j.keys);
 
       for (const joinFields of joinsFields) {
-        expect(res.data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+        expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
       }
     });
 
@@ -52,7 +48,7 @@ export function testConnectorReport(
       for (const otherReport of connector.reports) {
         if (report.type in otherReport.joins) {
           const joinFields = otherReport.joins[report.type].keys;
-          expect(res.data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+          expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
         }
       }
     });
@@ -60,23 +56,24 @@ export function testConnectorReport(
     if (report instanceof LifetimeConnectorReport) {
       it('should include snapshotDateColumn', async () => {
         expect(
-          res.data.every((datum: any) => datum[report.snapshotDateColumn] && new Date(datum[report.snapshotDateColumn]))
+          data.every((datum: any) => datum[report.snapshotDateColumn] && new Date(datum[report.snapshotDateColumn]))
         ).toBeTruthy();
       });
 
       it('should include groupKeys', async () => {
-        expect(res.data.every((datum: any) => report.groupKeys.every(key => datum[key]))).toBeTruthy();
+        expect(data.every((datum: any) => report.groupKeys.every(key => datum[key]))).toBeTruthy();
       });
     }
 
     if (dateField) {
       for (const timezone of ['Asia/Jerusalem', 'America/New_York', 'Europe/London']) {
         it(`should apply timezone settings (${timezone})`, async () => {
-          const noTimezone = res.data[0][dateField];
+          const noTimezone = data[0][dateField];
+          const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any);
 
-          const newRes = await report.report({timezone} as ProviderAccountDocument, {} as any, {} as any);
-
-          expect(newRes.data[0][dateField]).toEqual(moment.tz(noTimezone, timezone).format().substr(0, 19));
+          expect(newRes[0][dateField].substring(0, 13)).toEqual(
+            moment.tz(noTimezone, timezone).format().substring(0, 13)
+          );
         });
       }
     }

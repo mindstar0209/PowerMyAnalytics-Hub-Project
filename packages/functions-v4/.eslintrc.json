@@ -12,6 +12,8 @@
   },
   "plugins": ["@typescript-eslint"],
   "ignorePatterns": ["src/playground.ts", "**/*.d.ts", "**/*.js", "**/lib/*", "packages/connectors/base/template/**/*"],
+  "plugins": ["@typescript-eslint"],
+  "ignorePatterns": ["src/playground.ts", "**/*.d.ts", "**/*.js", "**/lib/*"],
   "rules": {
     "indent": [
       "error",

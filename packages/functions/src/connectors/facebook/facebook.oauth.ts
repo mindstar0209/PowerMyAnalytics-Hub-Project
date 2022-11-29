@@ -305,8 +305,9 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       //   return new DataResponse([], [new PaginationComplexResponse(nextPage)])
       // }
 
-      if (message.includes('Wait a bit and try again')) {
+      if (message.includes('Wait a bit and try again') || message.includes('Wait a while and try again')) {
         // Application request limit reached, Too many API requests, There have been too many calls from this app. Wait a bit and try again
+        // Application request limit reached, Too many API requests, There have been too many calls from this app. Wait a while and try again // #3295
         throw new TryAgainSoonError(message);
       }
 

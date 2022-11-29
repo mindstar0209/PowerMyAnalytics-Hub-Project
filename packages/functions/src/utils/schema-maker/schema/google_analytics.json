@@ -235,9 +235,7 @@
   },
   {
     "name": "bounceRate",
-    "tables": [
-      "insights"
-    ],
+    "tables": ["insights"],
     "label": "Bounce Rate",
     "description": "The percentage of single-page session",
     "formula": "SUM(bounces)/SUM(sessions)",

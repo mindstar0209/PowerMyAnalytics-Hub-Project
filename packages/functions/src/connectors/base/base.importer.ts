@@ -157,7 +157,7 @@ export abstract class DataImporter<
 
     // Get export
     let exportStatus: ExportStatus = 'active';
-    const exportData = snapshot.data() as ExportDocument;
+    const exportData: any = snapshot.data() as ExportDocument;
     exportData.id = snapshot.id;
     console.log('Export destination:', exportData.id, exportData.destination);
 
@@ -178,7 +178,7 @@ export abstract class DataImporter<
       }
 
       // Get destination account
-      const accountSnapshot = await exportData.destinationAccount.get();
+      const accountSnapshot: any = await exportData.destinationAccount.get();
       if (!accountSnapshot.exists) {
         throw new ExportError(['Export destination account does not exist']);
       }

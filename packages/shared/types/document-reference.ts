@@ -1,6 +1,4 @@
-// import firebase from 'firebase';
-import * as admin from 'firebase-admin';
+import {DocumentReference} from '@firebase/firestore-types';
 
-// @ts-ignore
-export type AdminDocumentReference = admin.firestore.DocumentReference;
+export type AdminDocumentReference = DocumentReference;
 // export type ClientDocumentReference = firebase.firestore.DocumentReference;

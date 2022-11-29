@@ -1,4 +1,4 @@
-import * as expect from 'expect';
+import expect from 'expect';
 import {flatten} from './flatten';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 

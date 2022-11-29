@@ -45,7 +45,7 @@ export class OnWriteGAImport extends OnWriteDocument {
    */
   async onUpdateGAFields() {
     const after = this.snapshot.after.data() as GoogleAnalyticsImportDocument;
-    const account: DocumentSnapshot = await after.account.get();
+    const account: DocumentSnapshot = (await after.account.get()) as any;
     const {accountId, webPropertyId, dataSourceId, profileId} = after.ga;
     let accountName = null,
       webPropertyName = null,

@@ -1,0 +1,138 @@
+[
+  {
+    "name": "cpc",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "CPC",
+    "description": "CPC=Cost/Clicks",
+    "dataType": "NUMBER",
+    "formula": "SUM(cost)/SUM(clicks)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpa",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "CPA",
+    "description": "CPA=Cost/Conversions",
+    "dataType": "NUMBER",
+    "formula": "SUM(cost)/SUM(conversions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpm",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "CPM",
+    "description": "CPM=1000*Cost/Impressions",
+    "dataType": "NUMBER",
+    "formula": "1000 * SUM(cost)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "ctr",
+    "label": "CTR",
+    "description": "CTR=Clicks/Impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(clicks)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "total_conversions_rate",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "Total Conversion Rate",
+    "dataType": "NUMBER",
+    "formula": "SUM(conversions)/SUM(clicks)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "clickCPA",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "Click CPA",
+    "dataType": "NUMBER",
+    "formula": "SUM(cost)/SUM(clickThroughs)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "vtcRate",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "View-through Conversion Rate",
+    "dataType": "NUMBER",
+    "formula": "SUM(viewThroughs)/SUM(clicks)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ctcRate",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "Click-through Conversion Rate",
+    "dataType": "NUMBER",
+    "formula": "SUM(clickThroughs)/SUM(clicks)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "bounceRate",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "Bounce Rate",
+    "dataType": "NUMBER",
+    "formula": "SUM(bouncedVisitors)/SUM(newVisitors)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "videoCompletionRate",
+    "tables": ["ads", "advertisables", "campaigns"],
+    "label": "video Completion Rate",
+    "dataType": "NUMBER",
+    "formula": "SUM(videoHundredPercent)/SUM(videoImpressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "domain_cpm",
+    "tables": ["domain"],
+    "label": "CPM",
+    "description": "CPM=1000*Spend/Impressions",
+    "dataType": "NUMBER",
+    "formula": "1000 * SUM(spend)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  }
+]

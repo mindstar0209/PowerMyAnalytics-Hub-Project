@@ -1,0 +1,23 @@
+{
+  "name": "@pma-functions/connectors-shopify",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent",
+    "test:all": "jest --collect-coverage --silent=false --detectOpenHandles --testMatch **/*.spec.ts **/*.online-spec.ts",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "@pma-functions/connectors-base": "file:../base",
+    "@pma-functions/core": "file:../../core",
+    "@pma/shared": "file:../../shared",
+    "node-fetch": "2.6.7",
+    "graphql-request": "^5.0.0",
+    "moment-timezone": "^0.5.39"
+  },
+  "devDependencies": {
+    "@types/jest": "^28.1.1",
+    "@types/node-fetch": "^2.6.2",
+    "typescript": "^4.7.3"
+  }
+}

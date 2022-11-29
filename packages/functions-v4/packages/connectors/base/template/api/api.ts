@@ -7,5 +7,5 @@ export class __PROVIDER_NAME__APIClient {
   constructor(private account: __PROVIDER_NAME__Account) {}
 
   // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
-  __REQUEST_METHODS__;
+  __REQUEST_METHODS__
 }

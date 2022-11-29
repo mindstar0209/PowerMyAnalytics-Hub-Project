@@ -1,0 +1,90 @@
+[
+  {
+    "name": "is_returning_customer_readable",
+    "tables": ["orders_dimensions"],
+    "label": "Readable Is Returning Customer",
+    "description": "readable is returning customer",
+    "dataType": "STRING",
+    "formula": "CASE  WHEN is_returning_customer = 1 THEN \"Returning\"  ELSE \"First-time\" END",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  },
+  {
+    "name": "line_item_net_amount",
+    "tables": ["line_items"],
+    "label": "Line Item Net Amount",
+    "description": "Line Item Net Amount = Line Item Amount - Line Item Taxes - Line Item Discount",
+    "dataType": "NUMBER",
+    "formula": "line_item_amount - line_item_discount - line_item_taxes",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "num_of_orders",
+    "tables": ["line_items", "orders", "orders_dimensions"],
+    "label": "Orders",
+    "description": "The number of orders.",
+    "formula": "SUM(orders)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "AOV",
+    "tables": ["orders"],
+    "label": "Average order value",
+    "description": "The Average order value, Total value of all orders—including taxes, shipping, and discounts, without subtracting the value of returns—divided by the total number of orders.",
+    "formula": "SUM(order_total_amount)/SUM(num_of_orders)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "returning_customer_rate",
+    "tables": ["orders_dimensions"],
+    "label": "Returning customer rate",
+    "description": "The percentage of customers that have placed more than one order from your store, out of customers that placed an order within the selected date range.",
+    "formula": "SUM(is_returning_customer)/SUM(num_of_orders)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "customer_name",
+    "tables": ["orders_dimensions"],
+    "label": "Customer Name",
+    "description": "",
+    "formula": "CONCAT(customer_firstName, CONCAT(\" \", customer_lastName))",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  },
+  {
+    "name": "num_of_customers",
+    "tables": ["orders_dimensions"],
+    "label": "Number Of Customers",
+    "description": "The number of customers.",
+    "formula": "COUNT_DISTINCT(customer_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  }
+]

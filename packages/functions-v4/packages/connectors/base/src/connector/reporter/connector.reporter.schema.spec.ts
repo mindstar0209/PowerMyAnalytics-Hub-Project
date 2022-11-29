@@ -7,8 +7,8 @@ describe('ConnectorReporterSchema', () => {
   it('should return a subset of schema fields', () => {
     const crs = new ConnectorReporterSchema([{name: 'a'} as SchemaItem, {name: 'b'} as SchemaItem]);
 
-    crs.init({fields: new Set(['a'])} as ReportParams);
-    expect(crs.reportSchema).toEqual([{name: 'a'}]);
+    const requestSchema = crs.init({fields: new Set(['a'])} as ReportParams);
+    expect(requestSchema).toEqual([{name: 'a'}]);
   });
 
   it('should return a subset of schema fields indicated in filter', () => {
@@ -22,8 +22,8 @@ describe('ConnectorReporterSchema', () => {
       fields: new Set(['a']),
       filters: {conditions: [{field: 'b', operator: '=', value: 0}]},
     };
-    crs.init(params as ReportParams);
-    expect(crs.reportSchema).toEqual([{name: 'a'}, {name: 'b'}]);
+    const requestSchema = crs.init(params as ReportParams);
+    expect(requestSchema).toEqual([{name: 'a'}, {name: 'b'}]);
   });
 
   it('should return a subset of schema fields indicated in report filter', () => {
@@ -46,8 +46,8 @@ describe('ConnectorReporterSchema', () => {
     }
 
     const params = {fields: new Set(['a'])};
-    crs.init(params as ReportParams, new MockReport());
-    expect(crs.reportSchema).toEqual([{name: 'a'}, {name: 'b'}]);
+    const requestSchema = crs.init(params as ReportParams, new MockReport());
+    expect(requestSchema).toEqual([{name: 'a'}, {name: 'b'}]);
   });
 
   it('should return a subset of schema fields indicated by formula', () => {
@@ -58,8 +58,8 @@ describe('ConnectorReporterSchema', () => {
     ]);
 
     const params = {fields: new Set(['a'])};
-    crs.init(params as ReportParams);
-    expect(crs.reportSchema.map(s => s.name)).toEqual(['a', 'b']);
+    const requestSchema = crs.init(params as ReportParams);
+    expect(requestSchema.map(s => s.name)).toEqual(['a', 'b']);
   });
 
   it('should return a subset of schema fields indicated by dependncies', () => {
@@ -71,8 +71,8 @@ describe('ConnectorReporterSchema', () => {
     ]);
 
     const params = {fields: new Set(['a'])};
-    crs.init(params as ReportParams);
-    expect(crs.reportSchema.map(s => s.name)).toEqual(['a', 'b', 'c']);
+    const requestSchema = crs.init(params as ReportParams);
+    expect(requestSchema.map(s => s.name)).toEqual(['a', 'b', 'c']);
   });
 
   it('should raise exception when asking for non-existent fields', () => {

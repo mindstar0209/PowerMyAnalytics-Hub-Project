@@ -1,61 +1,174 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {ShopifyAccount} from '../../../shopify.account';
-import {ShopifyConnector} from '../shopify.connector';
-import {ShopifyOrdersAndDimensionsReport, ShopifyOrdersAndDimensionsReportConfig} from './orders_and_dimensions.report';
+import {ShopifyAPIClient} from '../../../api/shopify.api';
+import {ShopifyAuth} from '../../../auth/shopify.auth';
+import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
+import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {ShopifyBaseReportConfig} from './_base.report';
 
 describe('ShopifyOrdersAndDimensionsReport', () => {
   let report: ShopifyOrdersAndDimensionsReport;
   let account: ShopifyAccount;
   let dateRange: DateRange;
-  let config: ShopifyOrdersAndDimensionsReportConfig;
-  let data: any[];
+  let config: ShopifyBaseReportConfig;
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new ShopifyOrdersAndDimensionsReport();
     account = {id: '123456'} as unknown as ShopifyAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders_and_dimensions'};
-    data = []; // TODO automate
+  });
+
+  function setupMockReport(func: CallableFunction) {
+    class MockShopifyAPIClient {
+      async createOrdersAndDimensionsBulkOperation(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockShopifyAPIClient() as unknown as ShopifyAPIClient;
+    jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
+
+    reportSpy = jest.spyOn(api, 'createOrdersAndDimensionsBulkOperation');
+    return reportSpy;
+  }
+
+  it('report should get async report reference', async () => {
+    setupMockReport(() => new AsyncDataResponse('some-token'));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res).toEqual(new AsyncDataResponse('some-token'));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{shop_id: '123456'}]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+  it('should always get empty report queries', async () => {
+    const queries = report.reportQueries(account as any);
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new ShopifyOrdersAndDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
+    expect(queries).toEqual([]);
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  describe('build data', () => {
+    it('should have order and order dimensions entries', async () => {
+      const generator = mapGenerator(
+        [
+          {
+            id: 'gid://shopify/Order/10079785100',
+            processedAt: '2022-04-27T22:05:07',
+          },
+        ],
+        (row: any) => row
+      );
+      const req = await report.buildData(generator);
+      const res: any[] = Array.from(req);
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+      expect(res[0].orders).toBeDefined();
+      expect(res[0].orders_dimensions).toBeDefined();
+    });
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    it('should build refunds', async () => {
+      const generator = mapGenerator(
+        [
+          {
+            id: 'gid://shopify/Order/10079785100',
+            processedAt: '2022-04-27T22:05:07',
+            refunds: [
+              {
+                id: 'gid://shopify/Refund/10079785105',
+                createdAt: '2022-04-28T22:05:07',
+              },
+            ],
+          },
+        ],
+        (row: any) => row
+      );
+      const req = await report.buildData(generator);
+      const res: any[] = Array.from(req);
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+      const order = res[0];
+      const refund = res[1];
+      expect(order.orders.order_id).toEqual('10079785100');
+      expect(refund.orders.order_id).toEqual('10079785100');
+      expect(refund.orders.entity_id).toEqual('10079785100_10079785105');
+      expect(refund.orders.date).toEqual('2022-04-28T22:05:07');
+    });
 
-    expect(res).toEqual(new DataResponse([], extras));
+    it('should build reset refund', async () => {
+      const generator = mapGenerator(
+        [
+          {
+            id: 'gid://shopify/Order/10079785100',
+            processedAt: '2022-04-27T22:05:07',
+            totalShippingPriceSet: {
+              shopMoney: {
+                amount: 5,
+              },
+            },
+            totalPriceSet: {
+              shopMoney: {
+                amount: 5,
+              },
+            },
+            refunds: [
+              {
+                id: 'gid://shopify/Refund/10079785105',
+                createdAt: '2022-04-28T22:05:07',
+                totalRefundedSet: {
+                  shopMoney: {
+                    amount: 0,
+                  },
+                },
+              },
+            ],
+          },
+        ],
+        (row: any) => row
+      );
+      const req = await report.buildData(generator);
+      const res: any[] = Array.from(req);
+
+      const refund = res[1];
+      expect(refund.orders.order_shipping_amount).toEqual(-5);
+    });
+
+    it('should build reset partial refund', async () => {
+      const generator = mapGenerator(
+        [
+          {
+            id: 'gid://shopify/Order/10079785100',
+            processedAt: '2022-04-27T22:05:07',
+            totalReceivedSet: {
+              shopMoney: {
+                amount: 5,
+              },
+            },
+            refunds: [
+              {
+                id: 'gid://shopify/Refund/10079785105',
+                createdAt: '2022-04-28T22:05:07',
+                totalRefundedSet: {
+                  shopMoney: {
+                    amount: 0,
+                  },
+                },
+              },
+            ],
+          },
+        ],
+        (row: any) => row
+      );
+      const req = await report.buildData(generator);
+      const res: any[] = Array.from(req);
+
+      const refund = res[1];
+      expect(refund.orders.order_shipping_amount).toEqual(0);
+    });
   });
 });

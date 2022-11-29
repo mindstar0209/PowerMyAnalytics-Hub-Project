@@ -1,7 +1,7 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
 export interface ShopifyAccount extends ProviderAccountDocument {
+  currency: string;
+  plan_name: string;
+  timezone: string;
 }
-*/
-export type ShopifyAccount = ProviderAccountDocument;

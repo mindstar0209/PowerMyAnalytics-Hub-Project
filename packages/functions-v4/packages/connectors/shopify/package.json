@@ -11,7 +11,9 @@
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
     "@pma/shared": "file:../../shared",
-    "node-fetch": "2.6.7"
+    "node-fetch": "2.6.7",
+    "graphql-request": "^5.0.0",
+    "moment-timezone": "^0.5.39"
   },
   "devDependencies": {
     "@types/jest": "^28.1.1",

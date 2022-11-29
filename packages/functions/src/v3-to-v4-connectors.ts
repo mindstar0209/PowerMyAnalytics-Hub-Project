@@ -301,7 +301,15 @@ class ConnectorGenerator {
     const reportsDir = `${this.providerPath}connectors/${this.connectorType}/reports`;
     fs.mkdirSync(reportsDir, {recursive: true});
     const reports: {[key: string]: string} = {};
+
+    const reportTypes = this.connector.tablesPriority;
     for (const reportType of this.connector.reportTypes) {
+      if (!reportTypes.includes(reportType)) {
+        reportTypes.push(reportType);
+      }
+    }
+
+    for (const reportType of reportTypes) {
       const upperCamelCase = reportType.replace(/(?:^|[-_])(\w)/g, (_, c) => (c ? c.toUpperCase() : ''));
       const reportName = `${this.connectorName}${upperCamelCase}Report`;
       this.generateConnectorReport(reportType, reportName);

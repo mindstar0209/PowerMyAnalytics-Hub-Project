@@ -9,10 +9,11 @@ describe('ShopifyConnectorSchema', () => {
 
   let schema: ShopifyConnectorSchema;
   let account: ShopifyAccount;
-  let config: Dictionary<any> = {};
+  const config: Dictionary<any> = {};
+
   beforeEach(() => {
     schema = new ShopifyConnectorSchema('shopify', testEnvironment.database, []);
-    account = {} as unknown as ShopifyAccount;
+    account = {currency: 'ILS'} as unknown as ShopifyAccount;
   });
 
   it('should create', () => {
@@ -20,13 +21,13 @@ describe('ShopifyConnectorSchema', () => {
   });
 
   it('should customize schema', async () => {
-    const items: Schema = []; // TODO: Add items
+    const items: Schema = [];
     const result = await schema.customize(items, config, account);
-    expect(result).toEqual([]); // TODO: Add expected result
+    expect(result).toEqual([]);
   });
 
   it('should get account currency', () => {
-    expect(schema.getCurrency(config, account)).toEqual(''); // TODO add expected result
+    expect(schema.getCurrency(config, account)).toEqual('ILS');
   });
 
   it('config should override account currency', () => {

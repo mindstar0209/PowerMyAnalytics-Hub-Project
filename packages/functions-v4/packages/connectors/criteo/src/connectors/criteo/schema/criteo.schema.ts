@@ -10,7 +10,7 @@ export class CriteoConnectorSchema extends ConnectorSchema {
     return config?.currency ?? account?.currency ?? null;
   }
 
-  async customize(schema: Schema, account?: CriteoAccount) {
+  async customize(schema: Schema, config?: Dictionary<string>, account?: CriteoAccount) {
     // add Live Breakdowns to schema
     criteoLiveBreakdowns.forEach(breakdown => {
       schema.push({

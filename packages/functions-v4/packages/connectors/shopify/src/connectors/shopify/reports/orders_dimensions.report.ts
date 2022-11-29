@@ -1,124 +1,32 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {ShopifyAccount} from '../../../shopify.account';
-import {ShopifyAuth} from '../../../auth/shopify.auth';
+import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
+import {ShopifyBaseReportConfig} from './_base.report';
+import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 
-export type ShopifyOrdersDimensionsReportConfig = ReportDataConfig;
-
-export class ShopifyOrdersDimensionsReport extends ConnectorReport<
-  ShopifyAccount,
-  ShopifyOrdersDimensionsReportConfig
-> {
+export class ShopifyOrdersDimensionsReport extends ShopifyOrdersAndDimensionsReport {
   type = 'orders_dimensions';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  async asyncReportData(
+    account: ShopifyAccount,
+    dateRange: DateRange,
+    config: ShopifyBaseReportConfig,
+    reportInfo: any,
+    reportStatus: any
+  ): Promise<DataResponse> {
+    const dataGenerator = await super.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+    const ordersDimensionsGenerator = mapGenerator(dataGenerator.data, (datum: any) => datum[this.type]);
 
-  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyOrdersDimensionsReportConfig) {
-    const client = ShopifyAuth.getClient(account);
-
-    // TODO
-    /*
-            const timezone = account.timezone;
-        const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
-        const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
-        // no live report live requests because of the bulk operations limit (only 1 at time)
-        if (config.fields) {
-            return new DataResponse([]);
-        }
-        let query;
-        switch (config.type) {
-            case 'orders_and_dimensions':
-            case 'orders':
-            case 'orders_dimensions':
-            case 'line_items':
-                query = `
-     orders(query:"(processed_at:>'${start}' processed_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}')")
-      {
-        edges
-        {
-          node
-          {
-            id
-            processedAt
-            ${shopify_config_1.innerQuery[config.type]}
-          }
-        }
-      }
-    `;
-                break;
-            case 'inventory':
-            case 'inventory_variations':
-                query = `
-     products
-      {
-        edges
-        {
-          node
-          {
-            id
-            ${shopify_config_1.innerQuery[config.type]}
-          }
-        }
-      }
-    `;
-                break;
-            default:
-                throw new Error('Must supply type');
-        }
-        const createAsyncQuery = `mutation {
-      bulkOperationRunQuery(
-       query: """
-       {
-        ${query}
-       }
-       """
-       ) {
-        bulkOperation {
-          id
-          status
-        }
-        userErrors {
-          field
-          message
-        }
-      }
-    }`;
-        const res = await this.provider.requestReport(account.token, createAsyncQuery);
-        if (res.bulkOperationRunQuery.bulkOperation) {
-            return new AsyncDataResponse(res.bulkOperationRunQuery.bulkOperation.id);
-        }
-        else {
-            const message = res.bulkOperationRunQuery.userErrors[0].message;
-            if (message) {
-                if (message.indexOf('is already in progress') > -1) { // A bulk operation for this app and shop is already in progress
-                    throw new TryAgainSoonError(message);
-                }
-                else {
-                    throw new Error('Investigate report creation failed: ' + message);
-                }
-            }
-            else {
-                throw new Error(JSON.stringify(res.bulkOperationRunQuery));
-            }
-        }
-    */
-    return new DataResponse([], []).tz(account.timezone);
+    const data: any[] = Array.from(ordersDimensionsGenerator);
+    return new DataResponse(data);
   }
 
   queries(account: ShopifyAccount) {
-    // TODO
-    /*
-            if (this.configMainKey) {
-            throw new Error('Queries must be overwritten when configMainKey is set');
-        }
-        const configs = [{ [this.mainKey]: account.id }];
-        const tasks = {};
-        this.reportTypes.forEach(t => tasks[t] = configs);
-        return tasks;
-    */
     return [];
+  }
+
+  reportQueries(account: ShopifyAccount) {
+    return super.queries(account);
   }
 }

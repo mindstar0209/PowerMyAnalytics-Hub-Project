@@ -1,16 +1,17 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {ShopifyAccount} from '../../../shopify.account';
-import {ShopifyConnector} from '../shopify.connector';
-import {ShopifyOrdersDimensionsReport, ShopifyOrdersDimensionsReportConfig} from './orders_dimensions.report';
+import {ShopifyOrdersAndDimensionsReport} from './orders_and_dimensions.report';
+import {ShopifyOrdersDimensionsReport} from './orders_dimensions.report';
+import {ShopifyBaseReportConfig} from './_base.report';
+import {testShopifyBaseReport} from './_base.report.extend-spec';
+import {ShopifyOrdersReport} from './orders.report';
 
 describe('ShopifyOrdersDimensionsReport', () => {
   let report: ShopifyOrdersDimensionsReport;
   let account: ShopifyAccount;
   let dateRange: DateRange;
-  let config: ShopifyOrdersDimensionsReportConfig;
+  let config: ShopifyBaseReportConfig;
   let data: any[];
 
   beforeEach(() => {
@@ -18,44 +19,39 @@ describe('ShopifyOrdersDimensionsReport', () => {
     account = {id: '123456'} as unknown as ShopifyAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders_dimensions'};
-    data = []; // TODO automate
+    data = [{orders: {id: '123', amount: 125}, orders_dimensions: {id: '123', sku: '456'}}];
   });
 
-  it('should get the correct queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{shop_id: '123456'}]);
+  });
+
+  function setupMockAsyncReportData(func: CallableFunction) {
+    return jest
+      .spyOn(ShopifyOrdersAndDimensionsReport.prototype, 'asyncReportData')
+      .mockResolvedValue(new DataResponse(data));
   }
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new ShopifyOrdersDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
+  it('should get an orders dimensions report', async () => {
+    setupMockAsyncReportData(() => new DataResponse(data));
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    const res = await report.asyncReportData(account, dateRange, config, {}, {});
 
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
+    expect(res).toEqual(new DataResponse([{id: '123', sku: '456'}]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+  describe('asyncReportData', () => {
+    testShopifyBaseReport(
+      new ShopifyOrdersReport(),
+      '{"id": "gid://shopify/Order/456", "processedAt": "2022-04-27T22:05:07"}'
+    );
   });
 });

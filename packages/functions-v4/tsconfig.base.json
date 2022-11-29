@@ -12,7 +12,8 @@
     "resolveJsonModule": true,
     "useUnknownInCatchVariables": false,
     "esModuleInterop": true,
-    "moduleResolution": "Node"
+    "moduleResolution": "Node",
+    "experimentalDecorators": true
   },
   "compileOnSave": true,
   "include": ["src"],

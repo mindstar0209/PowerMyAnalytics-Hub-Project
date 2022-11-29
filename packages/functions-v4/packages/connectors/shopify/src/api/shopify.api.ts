@@ -1,30 +1,544 @@
 import fetch from 'node-fetch';
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {ShopifyAccount} from '../shopify.account';
+import {GraphQLClient} from 'graphql-request';
+import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import moment from 'moment-timezone';
+
+export interface ShopifyRequestStatus {
+  status: 'CREATED' | 'RUNNING' | 'COMPLETED' | 'CANCELLED' | 'CANCELED' | 'FAILED' | 'EXPIRED';
+  url: string;
+  errorCode: string;
+}
 
 export class ShopifyAPIClient {
   constructor(private account: ShopifyAccount) {}
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
+  private headers() {
+    const token = this.account.token;
 
-  async request(path, token, otherParams = {}) {
-    const url = 'https://' + token.shop_id + path + '?' + new URLSearchParams(otherParams);
-    console.info('requesting Shopify', url, token, otherParams);
+    return {
+      // new users use our public app with access_token, old users use their private app with admin_api_password
+      'x-shopify-access-token': token.access_token || token.admin_api_password,
+    };
+  }
+
+  private async asyncRequest(query: string): Promise<DataResponse> {
+    const token = this.account.token;
+
+    console.info('Requesting Shopify async', query);
+
+    const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2022-01/graphql.json`, {
+      headers: this.headers(),
+    });
+
+    try {
+      return new DataResponse(await graphQLClient.request(query));
+    } catch (e) {
+      console.error(e);
+      if (e.response.errors === 'Unavailable Shop') {
+        // 402 Payment Required
+        throw new UnrecoverableError(e.response.errors);
+      }
+      if (e.response.errors && e.response.errors.includes('Invalid API key')) {
+        throw new httpErrors.Unauthorized(e.response.errors);
+      }
+      throw new Error(JSON.stringify(e));
+    }
+  }
+
+  private async request(path: string, params = {}) {
+    const token = this.account.token;
+
+    const url = `https://${token.shop_id}${path}?${new URLSearchParams(params)}`;
+
+    console.info('Requesting Shopify', url, this.account.token, params);
+
     const res = await fetch(url, {
-      headers: {
-        // new users use our public app with access_token, old users use their private app with admin_api_password
-        'x-shopify-access-token': token.access_token || token.admin_api_password,
-      },
+      headers: this.headers(),
     });
     const json = await res.json();
+
     if ('errors' in json) {
       console.error(json);
       if (json.errors.indexOf('Invalid API key') > -1) {
-        throw new AuthorizationError(json.errors);
+        throw new httpErrors.Unauthorized(json.errors);
       }
-      throw new Error(json.errors);
+      throw new httpErrors.BadRequest(json.errors);
     }
-    return json;
+
+    return new DataResponse(json);
+  }
+
+  async shop() {
+    const res = await this.request('.myshopify.com/admin/api/2022-01/shop.json');
+    return res.data.shop;
+  }
+
+  private formatDate(date: Date) {
+    return moment.tz(toShortISO(date), this.account.timezone).utc().format(); // 2022-11-21T05:00:00Z
+  }
+
+  private async createBulkOperation(query: string) {
+    const asyncQuery = `mutation {
+      bulkOperationRunQuery(
+       query: """
+       {
+        ${query}
+       }
+       """
+       ) {
+        bulkOperation {
+          id
+          status
+        }
+        userErrors {
+          field
+          message
+        }
+      }
+    }`;
+
+    const req = await this.asyncRequest(asyncQuery);
+    const res = req.data;
+
+    if (res.bulkOperationRunQuery.bulkOperation) {
+      return new AsyncDataResponse(res.bulkOperationRunQuery.bulkOperation.id);
+    } else {
+      const message = res.bulkOperationRunQuery.userErrors[0].message;
+      if (message) {
+        if (message.indexOf('is already in progress') > -1) {
+          // A bulk operation for this app and shop is already in progress
+          throw new TryAgainSoonError(message);
+        } else {
+          throw new Error('Investigate report creation failed: ' + message);
+        }
+      } else {
+        throw new Error(JSON.stringify(res.bulkOperationRunQuery));
+      }
+    }
+  }
+
+  // using this method to cancel bulk operations (using manually and for testing)
+  async cancelBulkOperation(reportId: string) {
+    const status = (await this.bulkOperationStatus(reportId)).status;
+
+    if (status === 'CREATED' || status === 'RUNNING') {
+      // bulkId is like: "gid://shopify/BulkOperation/338607341635"
+      const bulkCancelReq = await this.asyncRequest(`mutation {
+      bulkOperationCancel(id: "${reportId}") {
+        bulkOperation {
+          id
+        }
+        userErrors {
+          field
+          message
+        }
+      }
+    }`);
+      const bulkCancel = bulkCancelReq.data;
+
+      const errors = bulkCancel.bulkOperationCancel.userErrors;
+      if (errors.length) {
+        const message = errors[0].message;
+        if (message !== 'A bulk operation cannot be canceled when it is completed') {
+          throw new httpErrors.BadRequest(message);
+        }
+      }
+
+      let afterCancelStatus;
+      do {
+        // cancel request is in status "CANCELING" for a while (approx 40 sec), waiting until cancel is done
+        afterCancelStatus = (await this.bulkOperationStatus(reportId)).status;
+      } while (afterCancelStatus !== 'CANCELED');
+    }
+  }
+
+  createOrdersBulkOperation(dateRange: DateRange, innerQuery: string) {
+    const start = this.formatDate(dateRange.start);
+    const end = this.formatDate(dateRange.end);
+
+    const query = `
+     orders(query:"(processed_at:>'${start}' processed_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}')")
+      {
+        edges
+        {
+          node
+          {
+            id
+            processedAt
+            ${innerQuery}
+          }
+        }
+      }
+    `;
+
+    return this.createBulkOperation(query);
+  }
+
+  createOrdersAndDimensionsBulkOperation(dateRange: DateRange) {
+    const innerQuery = `
+            tags
+            physicalLocation {
+              name
+            }
+            cancelledAt
+            cancelReason
+            paymentGatewayNames
+            shippingLine
+            {
+              title
+            }
+            billingAddress
+            {
+              address1
+              address2
+              city
+              zip
+              provinceCode
+              province
+              phone
+              name
+              formattedArea
+              countryCodeV2
+              countryCode
+              country
+              company
+            }
+            billingAddressMatchesShippingAddress
+            shippingAddress
+            {
+              address1
+              address2
+              city
+              zip
+              provinceCode
+              province
+              phone
+              name
+              formattedArea
+              countryCodeV2
+              countryCode
+              country
+              company
+            }
+            cartDiscountAmountSet
+            {
+              shopMoney
+              {
+                amount
+              }
+            }
+            totalDiscountsSet 
+            {
+              shopMoney 
+              {
+                amount
+              }
+            }
+            publication 
+            {
+            name
+            }
+            customer
+            {
+              id
+              lastName
+              firstName
+              email
+              tags
+            }
+            tags
+            currencyCode
+            confirmed
+            closedAt
+            createdAt
+            customerAcceptsMarketing
+            closed
+            clientIp
+            discountCode
+            customerJourneySummary
+            {
+              customerOrderIndex
+              firstVisit
+              {
+                source
+                sourceType
+                utmParameters
+                {
+                  campaign
+                  content
+                  medium
+                  source
+                  term
+                }
+                referrerUrl
+                referralCode
+                landingPage
+              }
+              lastVisit
+              {
+                source
+                sourceType
+                utmParameters
+                {
+                  campaign
+                  content
+                  medium
+                  source
+                  term
+                }
+                referrerUrl
+                referralCode
+                landingPage
+              }
+            }
+            displayFinancialStatus
+            displayFulfillmentStatus
+            fulfillable
+            hasTimelineComment
+            fullyPaid
+            name
+            note
+            riskLevel
+            restockable
+            requiresShipping
+            refundable
+            presentmentCurrencyCode
+            unpaid
+            updatedAt
+            subtotalLineItemsQuantity
+            totalReceivedSet {
+              shopMoney {
+                amount
+              }
+            }
+            totalPriceSet
+            {
+              shopMoney
+              {
+                amount
+              }
+            }
+            totalShippingPriceSet
+            {
+              shopMoney
+              {
+                amount
+              }
+            }
+            totalTaxSet 
+            {
+              shopMoney 
+              {
+               amount
+              }
+            }
+            refunds
+            {
+              id
+              createdAt
+              totalRefundedSet
+              {
+                shopMoney
+                {
+                  amount
+                }
+              }
+            }
+            `;
+
+    return this.createOrdersBulkOperation(dateRange, innerQuery);
+  }
+
+  createLineItemsBulkOperation(dateRange: DateRange) {
+    const innerQuery = `
+            shippingLines 
+            {
+              edges {
+                node {
+                  id
+                  originalPriceSet {
+                    shopMoney {
+                      amount
+                    }
+                  }
+                  deliveryCategory
+                  discountAllocations {
+                    allocatedAmountSet {
+                      shopMoney {
+                        amount
+                      }
+                    }
+                  }  
+                  taxLines {
+                    priceSet {
+                      shopMoney {
+                        amount
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            lineItems
+            {
+              edges
+              {
+                node
+                {
+                  title
+                  vendor
+                  fulfillmentStatus
+                  requiresShipping
+                  taxable
+                  quantity
+                  refundableQuantity
+                  product
+                  {
+                    id
+                    title
+                    vendor
+                    productType
+                    tags
+                  }
+                  unfulfilledQuantity
+                  sku
+                  id
+                  originalTotalSet
+                  {
+                    shopMoney
+                    {
+                      amount
+                    }
+                  }
+                  originalUnitPriceSet {
+                    shopMoney {
+                      amount
+                    }
+                  }
+                  totalDiscountSet {
+                    shopMoney {
+                      amount
+                    }
+                  }
+                  taxLines
+                  {
+                    title
+                    priceSet
+                    {
+                      shopMoney
+                      {
+                        amount
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            `;
+
+    return this.createOrdersBulkOperation(dateRange, innerQuery);
+  }
+
+  createProductsBulkOperation(innerQuery: string) {
+    const query = `
+     products
+      {
+        edges
+        {
+          node
+          {
+            id
+            ${innerQuery}
+          }
+        }
+      }
+    `;
+
+    return this.createBulkOperation(query);
+  }
+
+  createInventoryBulkOperation() {
+    const innerQuery = `createdAt
+            description
+            featuredImage
+            {
+              originalSrc
+            }
+            handle
+            vendor
+            onlineStoreUrl
+            productType
+            publishedAt
+            title
+            status
+            totalVariants
+            totalInventory
+            updatedAt`;
+
+    return this.createProductsBulkOperation(innerQuery);
+  }
+
+  createInventoryVariationsBulkOperation() {
+    const innerQuery = `variants {
+              edges {
+                node {
+                  sku
+                  price
+                  title
+                  inventoryQuantity
+                  image {
+                    originalSrc
+                  }
+                  inventoryItem {
+                    unitCost {
+                      amount
+                    }
+                    harmonizedSystemCode
+                    countryCodeOfOrigin
+                  }
+                }
+              }
+            }`;
+
+    return this.createProductsBulkOperation(innerQuery);
+  }
+
+  async bulkOperationStatus(reportId: string): Promise<ShopifyRequestStatus> {
+    const query = `{
+      node(id: "${reportId}") {
+        ... on BulkOperation {
+        id
+        status
+        errorCode
+        createdAt
+        completedAt
+        objectCount
+        fileSize
+        url
+        partialDataUrl
+        }
+      }
+    }`;
+
+    const req = await this.asyncRequest(query);
+    const res = req.data;
+
+    if (!res.node) {
+      throw new httpErrors.InternalServerError('report status return as null');
+    }
+
+    const requestStatus = res.node;
+    console.log('requestStatus', requestStatus);
+
+    if (requestStatus.errorCode === 'ACCESS_DENIED') {
+      throw new UnrecoverableError(`${requestStatus.status} - ${requestStatus.errorCode}`);
+    }
+
+    return requestStatus;
   }
 }

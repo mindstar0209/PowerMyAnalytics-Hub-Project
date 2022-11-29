@@ -68,7 +68,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       accounts: 'https://mybusinessaccountmanagement.googleapis.com/v1/',
       locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
     },
-    ads: 'https://googleads.googleapis.com/v10/',
+    ads: 'https://googleads.googleapis.com/v12/',
     analytics: {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',

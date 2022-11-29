@@ -52,8 +52,6 @@ export interface DummyValue {
   round: boolean;
 }
 
-export type Schema = SchemaItem[];
-
 export interface SchemaItem {
   name: string;
   tables: string[];
@@ -114,7 +112,6 @@ export interface SchemaItem {
     semanticGroup?: 'NUMERIC' | 'DATETIME' | 'GEO' | 'CURRENCY' | 'TEXT';
   };
   isPII?: boolean;
-  faker?: FakerType;
   dummy?: DummyValue;
   faker?: FakerType;
 }

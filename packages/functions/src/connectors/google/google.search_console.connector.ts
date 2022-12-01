@@ -250,13 +250,11 @@ export class GoogleSearchConsoleConnector extends DataConnector<
         report = res.map((datum: any) => {
           datum.date = new Date();
 
-          datum.submitted = datum.indexed = 0;
+          datum.submitted = 0;
           datum.contents.forEach((c: any) => {
             // build metrics for each content type
-            ['submitted', 'indexed'].forEach(metric => {
-              datum[`${metric}_${c.type}`] = c[metric];
-              datum[metric] += Number(c[metric]);
-            });
+            datum[`submitted_${c.type}`] = Number(c.submitted);
+            datum.submitted += Number(c.submitted);
           });
           delete datum.contents;
 

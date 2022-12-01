@@ -120,7 +120,9 @@ class ConnectorGenerator {
       if (key.startsWith('_') || key.endsWith('_')) {
         throw new Error(`Variable ${key} is not allowed to start or end with an underscore`);
       }
-      template = template.replace(new RegExp(`__${key}__`, 'g'), value);
+
+      const escapedValue = value.replace(/\$/g, '$$$$'); // https://stackoverflow.com/questions/38866071/javascript-replace-method-dollar-signs
+      template = template.replace(new RegExp(`__${key}__`, 'g'), escapedValue);
     }
     if (template.includes('__')) {
       console.log(template);
@@ -379,7 +381,7 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'bing', connectorName = 'Bing', providerName = 'Microsoft') {
+async function main(connectorType = 'shareasale', connectorName = 'Shareasale', providerName = 'Shareasale') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

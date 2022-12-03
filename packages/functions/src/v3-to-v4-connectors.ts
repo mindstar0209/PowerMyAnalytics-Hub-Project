@@ -217,7 +217,7 @@ class ConnectorGenerator {
   }
 
   copyCustomSchema(schemaDir: string) {
-    let schema = '{}';
+    let schema = '[]';
     const currentSchemaFile = `src/utils/schema-maker/schema/${this.connectorType}.json`;
     if (fs.existsSync(currentSchemaFile)) {
       schema = String(fs.readFileSync(currentSchemaFile));

@@ -9,15 +9,15 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {MailchimpLandingPagesReport, MailchimpLandingPagesReportConfig} from './landing_pages.report';
 
 describe('Mailchimp Landing pages report', () => {
+  const account = {id: '33369841'} as unknown as MailchimpAccount;
+
   let report: MailchimpLandingPagesReport;
-  let account: MailchimpAccount;
   let dateRange: DateRange;
   let config: MailchimpLandingPagesReportConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new MailchimpLandingPagesReport();
-    account = {id: '33369841'} as unknown as MailchimpAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'landing_pages'};
     data = [
@@ -74,6 +74,7 @@ describe('Mailchimp Landing pages report', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
+    account,
     new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MailchimpLandingPagesReport(),
     () => setupMockReport(() => new DataResponse(data)),

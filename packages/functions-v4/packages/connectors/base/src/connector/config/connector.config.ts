@@ -28,12 +28,12 @@ export abstract class ConnectorConfig<T extends ProviderAccountDocument = Provid
   readonly mainKeys: string[] = []; // What are the main fields in the config. Will match queries by these keys.
   readonly isCurrencySupported: boolean = false; // Can edit the currency symbol during config?
 
-  async config(account: T): Promise<ConfigItem[]> {
+  async config(account: T, live = false): Promise<ConfigItem[]> {
     return []; // By default, there is no config per account
   }
 
-  async get(account: T, isTasker = false): Promise<ConfigItem[]> {
-    const config: ConfigItem[] = await this.config(account);
+  async get(account: T, live = false): Promise<ConfigItem[]> {
+    const config: ConfigItem[] = await this.config(account, live);
 
     // Sort config items lexicographically
     for (const item of config) {

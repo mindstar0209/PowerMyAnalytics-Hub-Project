@@ -18,8 +18,12 @@ class MockBingPerformanceReport extends BingPerformanceReport {
 }
 
 describe('BingPerformanceReport', () => {
+  const account = {
+    id: '123456',
+    activeAccounts: [{Id: '123456', Name: 'Test Advertiser', currency: 'ILS'}],
+  } as unknown as MicrosoftAccount;
+
   let report: BingPerformanceReport;
-  let account: MicrosoftAccount;
   let dateRange: DateRange;
   let config: BingPerformanceReportConfig;
   let data: any[];
@@ -27,10 +31,6 @@ describe('BingPerformanceReport', () => {
 
   beforeEach(() => {
     report = new MockBingPerformanceReport();
-    account = {
-      id: '123456',
-      activeAccounts: [{Id: '123456', Name: 'Test Advertiser', currency: 'ILS'}],
-    } as unknown as MicrosoftAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'analytics', account: '123456'};
     data = []; // TODO automate
@@ -66,6 +66,7 @@ describe('BingPerformanceReport', () => {
 
     const testEnvironment = setupFirebaseTestEnvironment();
     testConnectorReport(
+      account,
       new BingConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
       new MockBingPerformanceReport(),
       () => setupMockReport(() => new DataResponse(data))

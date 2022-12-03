@@ -11,8 +11,9 @@ import {MicrosoftAPIClient} from '../../../api/microsoft.api';
 import {MicrosoftAuth} from '../../../auth/microsoft.auth';
 
 describe('BingCompetitionReport', () => {
+  const account = {id: '123456', activeAccounts: [{Id: '567'}]} as unknown as MicrosoftAccount;
+
   let report: BingCompetitionReport;
-  let account: MicrosoftAccount;
   let dateRange: DateRange;
   let config: BingCompetitionReportConfig;
 
@@ -21,7 +22,6 @@ describe('BingCompetitionReport', () => {
 
   beforeEach(() => {
     report = new BingCompetitionReport();
-    account = {id: '123456', activeAccounts: [{Id: '567'}]} as unknown as MicrosoftAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'competition', account: '12345'};
 
@@ -55,6 +55,7 @@ describe('BingCompetitionReport', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
+    account,
     new BingConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BingCompetitionReport(),
     () => setupMockReport(() => new DataResponse(summaryData))

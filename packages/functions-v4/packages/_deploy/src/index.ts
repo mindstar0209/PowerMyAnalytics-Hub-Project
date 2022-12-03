@@ -5,6 +5,7 @@ import * as mailchimpConnectorFunctions from '@pma-functions/connectors-mailchim
 import * as criteoConnectorFunctions from '@pma-functions/connectors-criteo';
 import * as shopifyConnectorFunctions from '@pma-functions/connectors-shopify';
 import * as bingConnectorFunctions from '@pma-functions/connectors-microsoft';
+import * as shareasaleConnectorFunctions from '@pma-functions/connectors-shareasale';
 
 servicesInitFirebase(firestore());
 
@@ -17,4 +18,5 @@ export const connectors = {
   ...criteoConnectorFunctions,
   ...shopifyConnectorFunctions,
   ...bingConnectorFunctions,
+  ...shareasaleConnectorFunctions,
 };

@@ -60,6 +60,10 @@ export class DataResponse<T = any> {
     this.data = (this.data as unknown as any[]).map(callback) as any;
     return this;
   }
+
+  get length() {
+    return (this.data as unknown as any[]).length;
+  }
 }
 
 export class AsyncDataResponse extends DataResponse {

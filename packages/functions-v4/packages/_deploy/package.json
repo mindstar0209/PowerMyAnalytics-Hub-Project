@@ -14,6 +14,7 @@
     "mock-express-response": "^0.3.0",
     "@pma-functions/connectors-pinterest": "file:../connectors/pinterest",
     "@pma-functions/connectors-adroll": "file:../connectors/adroll",
-    "@pma-functions/connectors-microsoft": "file:../connectors/bing"
+    "@pma-functions/connectors-microsoft": "file:../connectors/bing",
+    "@pma-functions/connectors-shareasale": "file:../connectors/shareasale"
   }
 }

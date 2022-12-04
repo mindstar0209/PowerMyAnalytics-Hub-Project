@@ -9,7 +9,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@types/lodash": "^4.14.189",
+    "@types/lodash": "^4.14.191",
     "expect": "^29.3.1",
     "lodash": "^4.17.21",
     "moment-timezone": "^0.5.39",
@@ -17,8 +17,8 @@
     "uuid": "^9.0.0"
   },
   "devDependencies": {
-    "@types/mocha": "^10.0.0",
-    "@types/uuid": "^8.3.4",
+    "@types/mocha": "^10.0.1",
+    "@types/uuid": "^9.0.0",
     "firebase": "^9.14.0",
     "firebase-admin": "^11.3.0",
     "mocha": "^10.1.0",

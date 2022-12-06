@@ -17,11 +17,15 @@ class MockPinterestAdsDeliveryMetricsReport extends PinterestAdsDeliveryMetricsR
 }
 
 describe('PinterestAdsDeliveryMetricsReport', () => {
+  const account = {
+    id: '123456',
+    advertisers: [{id: '123456', name: 'Test Advertiser', currency: 'ILS'}],
+  } as unknown as PinterestAccount;
+
   const testEnvironment = setupFirebaseTestEnvironment();
   let bucket: Bucket;
 
   let report: PinterestAdsDeliveryMetricsReport;
-  let account: PinterestAccount;
   let dateRange: DateRange;
   let config: PinterestAdsDeliveryMetricsReportConfig;
   let data: any[];
@@ -30,10 +34,6 @@ describe('PinterestAdsDeliveryMetricsReport', () => {
   beforeEach(() => {
     bucket = testEnvironment.bucket;
     report = new MockPinterestAdsDeliveryMetricsReport();
-    account = {
-      id: '123456',
-      advertisers: [{id: '123456', name: 'Test Advertiser', currency: 'ILS'}],
-    } as unknown as PinterestAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'analytics', advertiser_id: '123', attributions: '', conversion_report_time: ''};
     data = []; // TODO automate
@@ -68,6 +68,7 @@ describe('PinterestAdsDeliveryMetricsReport', () => {
 
     const testEnvironment = setupFirebaseTestEnvironment();
     testConnectorReport(
+      account,
       new PinterestAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
       new MockPinterestAdsDeliveryMetricsReport(),
       () => setupMockReport(() => new DataResponse(data))

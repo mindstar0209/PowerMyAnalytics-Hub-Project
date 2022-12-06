@@ -41,6 +41,8 @@ export interface InfoListConfigItem {
 
 export type ConfigItem = ActionableConfigItem | InfoListConfigItem;
 
+export type Schema = SchemaItem[];
+
 export interface FakerType {
   class: string;
   subclass: string;
@@ -112,8 +114,6 @@ export interface SchemaItem {
     semanticGroup?: 'NUMERIC' | 'DATETIME' | 'GEO' | 'CURRENCY' | 'TEXT';
   };
   isPII?: boolean;
-  dummy?: DummyValue;
   faker?: FakerType;
+  dummy?: DummyValue;
 }
-
-export type Schema = SchemaItem[];

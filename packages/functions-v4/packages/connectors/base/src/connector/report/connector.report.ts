@@ -61,6 +61,7 @@ export abstract class ConnectorReport<
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
 
   readonly joins: Dictionary<ConnectorReportJoin> = {}; // Which other reports this joins to. Must connect Acyclically.
+  children: string[] | undefined;
 
   dataAvailabilityDescription = 'Date dependent report';
   dataAvailabilityDays: DateRange<number> = {
@@ -94,7 +95,6 @@ export abstract class ConnectorReport<
 
     let reportStatus: any;
     do {
-      await wait(this.asyncPollingWait);
       console.info('Polling report', reportInfo);
 
       // account = await this.provider.getAccountByData(account_); // Refresh token if needed
@@ -113,6 +113,8 @@ export abstract class ConnectorReport<
           throw e;
         }
       }
+
+      await wait(this.asyncPollingWait);
     } while (!reportStatus);
 
     console.info('Getting Report Data', reportStatus);

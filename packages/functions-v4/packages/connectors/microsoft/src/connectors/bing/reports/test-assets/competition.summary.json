@@ -1,0 +1,284 @@
+{
+  "Entries": {
+    "AuctionInsightEntry": [
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.4915,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.2996,
+          "OutrankingShare": 0.1181,
+          "OverlapRate": 0.3592,
+          "TopOfPageRate": 0.5488
+        },
+        "DisplayDomain": "amazon.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.1434,
+          "OutrankingShare": 0,
+          "OverlapRate": 1,
+          "TopOfPageRate": 0.4267
+        },
+        "DisplayDomain": "You"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.4245,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.1008,
+          "OutrankingShare": 0.1382,
+          "OverlapRate": 0.0856,
+          "TopOfPageRate": 0.4075
+        },
+        "DisplayDomain": "walmart.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.3575,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0878,
+          "OutrankingShare": 0.1398,
+          "OverlapRate": 0.0702,
+          "TopOfPageRate": 0.4324
+        },
+        "DisplayDomain": "discount99.us"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.4088,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0684,
+          "OutrankingShare": 0.1409,
+          "OverlapRate": 0.0419,
+          "TopOfPageRate": 0.4232
+        },
+        "DisplayDomain": "target.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.3035,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0602,
+          "OutrankingShare": 0.14,
+          "OverlapRate": 0.0774,
+          "TopOfPageRate": 0.3037
+        },
+        "DisplayDomain": "ebay.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.3742,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0446,
+          "OutrankingShare": 0.1415,
+          "OverlapRate": 0.0351,
+          "TopOfPageRate": 0.3931
+        },
+        "DisplayDomain": "nuts.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.6855,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0393,
+          "OutrankingShare": 0.1406,
+          "OverlapRate": 0.028,
+          "TopOfPageRate": 0.6398
+        },
+        "DisplayDomain": "goldbelly.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.3605,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0306,
+          "OutrankingShare": 0.1419,
+          "OverlapRate": 0.0284,
+          "TopOfPageRate": 0.4896
+        },
+        "DisplayDomain": "alwaysreview.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.7222,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.028,
+          "OutrankingShare": 0.1433,
+          "OverlapRate": 0.0009,
+          "TopOfPageRate": 0.5498
+        },
+        "DisplayDomain": "vitacost.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5771,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0276,
+          "OutrankingShare": 0.1424,
+          "OverlapRate": 0.0123,
+          "TopOfPageRate": 0.6205
+        },
+        "DisplayDomain": "harryanddavid.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.3572,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0207,
+          "OutrankingShare": 0.1428,
+          "OverlapRate": 0.0111,
+          "TopOfPageRate": 0.4789
+        },
+        "DisplayDomain": "christmas-sales-online.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.7806,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0206,
+          "OutrankingShare": 0.1381,
+          "OverlapRate": 0.0475,
+          "TopOfPageRate": 0.4789
+        },
+        "DisplayDomain": "grubhub.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.7909,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0202,
+          "OutrankingShare": 0.1408,
+          "OverlapRate": 0.0225,
+          "TopOfPageRate": 0.7424
+        },
+        "DisplayDomain": "mccormick.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.8123,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0201,
+          "OutrankingShare": 0.1406,
+          "OverlapRate": 0.0244,
+          "TopOfPageRate": 0.7332
+        },
+        "DisplayDomain": "hiddenvalley.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.524,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0196,
+          "OutrankingShare": 0.1432,
+          "OverlapRate": 0.0025,
+          "TopOfPageRate": 0.5962
+        },
+        "DisplayDomain": "wayfair.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.3637,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0192,
+          "OutrankingShare": 0.143,
+          "OverlapRate": 0.0072,
+          "TopOfPageRate": 0.6609
+        },
+        "DisplayDomain": "webstaurantstore.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.6408,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0154,
+          "OutrankingShare": 0.1429,
+          "OverlapRate": 0.0051,
+          "TopOfPageRate": 0.6269
+        },
+        "DisplayDomain": "searchandshopping.org"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.8597,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0145,
+          "OutrankingShare": 0.1429,
+          "OverlapRate": 0.0044,
+          "TopOfPageRate": 0.6563
+        },
+        "DisplayDomain": "doordash.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.3623,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0138,
+          "OutrankingShare": 0.1426,
+          "OverlapRate": 0.0146,
+          "TopOfPageRate": 0.4131
+        },
+        "DisplayDomain": "myfoodandfamily.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.4831,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0137,
+          "OutrankingShare": 0.1433,
+          "OverlapRate": 0.0019,
+          "TopOfPageRate": 0.7808
+        },
+        "DisplayDomain": "resultsdistributor.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5597,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0134,
+          "OutrankingShare": 0.1428,
+          "OverlapRate": 0.007,
+          "TopOfPageRate": 0.4925
+        },
+        "DisplayDomain": "boxed.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.6758,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0131,
+          "OutrankingShare": 0.1429,
+          "OverlapRate": 0.0056,
+          "TopOfPageRate": 0.6177
+        },
+        "DisplayDomain": "instacart.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.7501,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0124,
+          "OutrankingShare": 0.1426,
+          "OverlapRate": 0.0077,
+          "TopOfPageRate": 0.7244
+        },
+        "DisplayDomain": "britishfooddepot.com"
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.456,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0116,
+          "OutrankingShare": 0.1428,
+          "OverlapRate": 0.0093,
+          "TopOfPageRate": 0.3346
+        },
+        "DisplayDomain": "bestreviews.com"
+      }
+    ]
+  },
+  "Segments": null,
+  "UsedImpressions": 0.51,
+  "UsedKeywords": 192296
+}

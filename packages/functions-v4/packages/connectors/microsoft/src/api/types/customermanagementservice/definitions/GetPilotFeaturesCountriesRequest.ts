@@ -1,0 +1,2 @@
+/** GetPilotFeaturesCountriesRequest */
+export interface GetPilotFeaturesCountriesRequest {}

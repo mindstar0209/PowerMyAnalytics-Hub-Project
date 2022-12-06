@@ -289,7 +289,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         };
 
         const getInsights = async () =>
-          await this.provider.request(config.page_id + '/posts', token, fields, params, false);
+          await this.provider.request(config.page_id + '/posts', token, fields, params, true);
 
         // For some reason, posts can fail on a single day, sometimes. Try again with another day.
         try {

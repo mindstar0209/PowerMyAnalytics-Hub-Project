@@ -1,0 +1,2 @@
+/** DeleteUserResponse */
+export interface DeleteUserResponse {}

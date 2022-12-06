@@ -1,0 +1,2 @@
+/** GetKeywordIdeaCategoriesRequest */
+export interface GetKeywordIdeaCategoriesRequest {}

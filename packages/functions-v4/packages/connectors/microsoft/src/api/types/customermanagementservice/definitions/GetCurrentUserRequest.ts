@@ -1,0 +1,2 @@
+/** GetCurrentUserRequest */
+export interface GetCurrentUserRequest {}

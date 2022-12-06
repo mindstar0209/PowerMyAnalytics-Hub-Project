@@ -1,0 +1,2 @@
+/** UpgradeCustomerToAgencyResponse */
+export interface UpgradeCustomerToAgencyResponse {}

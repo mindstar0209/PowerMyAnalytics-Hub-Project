@@ -9,15 +9,15 @@ import {MailchimpConnector} from '../mailchimp.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('Mailchimp Lists report', () => {
+  const account = {id: '33369841'} as unknown as MailchimpAccount;
+
   let report: MailchimpListsReport;
-  let account: MailchimpAccount;
   let dateRange: DateRange;
   let config: MailchimpListReportConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new MailchimpListsReport();
-    account = {id: '33369841'} as unknown as MailchimpAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'lists'};
     data = [
@@ -153,6 +153,7 @@ describe('Mailchimp Lists report', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
+    account,
     new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MailchimpListsReport(),
     () => setupMockReport(() => new DataResponse(data)),

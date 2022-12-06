@@ -9,8 +9,13 @@ import {CriteoConnector} from '../criteo.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('CriteoCampaignsReport', () => {
+  const account = {
+    currency: 'ILS',
+    advertisers: [{id: '1'}, {id: '2'}],
+    token: {access_token: '123'},
+  } as unknown as CriteoAccount;
+
   let report: CriteoCampaignsReport;
-  let account: CriteoAccount;
   let dateRange: DateRange;
   let config: CriteoCampaignsReportConfig;
   let data: any[];
@@ -18,11 +23,6 @@ describe('CriteoCampaignsReport', () => {
 
   beforeEach(() => {
     report = new CriteoCampaignsReport();
-    account = {
-      currency: 'ILS',
-      advertisers: [{id: '1'}, {id: '2'}],
-      token: {access_token: '123'},
-    } as unknown as CriteoAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'campaigns', account_id: '1'};
     data = [
@@ -74,8 +74,9 @@ describe('CriteoCampaignsReport', () => {
   });
 
   it('should get empty queries', async () => {
-    delete account.advertisers;
-    const queries = report.queries(account as any);
+    const accountWithNoAdvertisers = {...account};
+    delete accountWithNoAdvertisers.advertisers;
+    const queries = report.queries(accountWithNoAdvertisers as any);
 
     expect(queries).toEqual([]);
   });
@@ -105,6 +106,7 @@ describe('CriteoCampaignsReport', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
+    account,
     new CriteoConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CriteoCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data))

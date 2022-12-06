@@ -31,6 +31,7 @@ import {OrganizationDocument} from '@pma/shared/lib/types/organization';
 import {UserDocument} from '@pma/shared/types/user';
 import {FilterUtils} from '@pma/shared/utils/filter/filter';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
 
 // TODO: create a base class for Destination / Source called "ProviderConnector"
 // TODO: then, change class Connector to Source

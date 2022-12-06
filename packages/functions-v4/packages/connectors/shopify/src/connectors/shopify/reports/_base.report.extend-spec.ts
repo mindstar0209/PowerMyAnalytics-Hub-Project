@@ -7,6 +7,7 @@ import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {Bucket} from '@google-cloud/storage';
 import {v4 as uuid} from 'uuid';
 import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {ShopifyAccount} from '../../../shopify.account';
 
 export function setupMockReport(func: CallableFunction) {
   class MockShopifyAPIClient {
@@ -27,12 +28,14 @@ export async function setupMockReportURL(bucket: Bucket, fileData: string) {
 }
 
 export function testShopifyBaseReport(report: ShopifyBaseReport, fileData: string) {
+  const account = {id: '123456'} as unknown as ShopifyAccount;
   const testEnvironment = setupFirebaseTestEnvironment();
 
   // Setup mock report
   jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse({}));
 
   testConnectorReport(
+    account,
     new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     report,
     () =>

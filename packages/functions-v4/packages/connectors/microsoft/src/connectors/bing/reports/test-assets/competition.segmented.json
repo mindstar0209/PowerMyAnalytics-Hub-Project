@@ -1,0 +1,936 @@
+{
+  "Entries": {
+    "AuctionInsightEntry": [
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5602,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.3193,
+          "OutrankingShare": 0.0661,
+          "OverlapRate": 0.3666,
+          "TopOfPageRate": 0.6539
+        },
+        "DisplayDomain": "amazon.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.5697,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.3233,
+              "OutrankingShare": 0.0659,
+              "OverlapRate": 0.3572,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.6888
+            },
+            {
+              "AboveRate": 0.5511,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.3152,
+              "OutrankingShare": 0.0663,
+              "OverlapRate": 0.376,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.6207
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5504,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.1877,
+          "OutrankingShare": 0.0733,
+          "OverlapRate": 0.2172,
+          "TopOfPageRate": 0.535
+        },
+        "DisplayDomain": "walmart.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.5616,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.1873,
+              "OutrankingShare": 0.0729,
+              "OverlapRate": 0.212,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.553
+            },
+            {
+              "AboveRate": 0.5397,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.1882,
+              "OutrankingShare": 0.0736,
+              "OverlapRate": 0.2224,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.5178
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5138,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.1384,
+          "OutrankingShare": 0.078,
+          "OverlapRate": 0.1214,
+          "TopOfPageRate": 0.4461
+        },
+        "DisplayDomain": "discount99.us",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.5156,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.1377,
+              "OutrankingShare": 0.0777,
+              "OverlapRate": 0.1166,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.4896
+            },
+            {
+              "AboveRate": 0.5121,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.1392,
+              "OutrankingShare": 0.0782,
+              "OverlapRate": 0.1261,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.4058
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.6804,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.1281,
+          "OutrankingShare": 0.0782,
+          "OverlapRate": 0.0885,
+          "TopOfPageRate": 0.677
+        },
+        "DisplayDomain": "goldbelly.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.6301,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.1284,
+              "OutrankingShare": 0.0781,
+              "OverlapRate": 0.0887,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.637
+            },
+            {
+              "AboveRate": 0.731,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.1277,
+              "OutrankingShare": 0.0782,
+              "OverlapRate": 0.0884,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.7172
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5444,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0914,
+          "OutrankingShare": 0.0796,
+          "OverlapRate": 0.0788,
+          "TopOfPageRate": 0.417
+        },
+        "DisplayDomain": "target.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.6364,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0877,
+              "OutrankingShare": 0.0795,
+              "OverlapRate": 0.0601,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.4848
+            },
+            {
+              "AboveRate": 0.4875,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0951,
+              "OutrankingShare": 0.0796,
+              "OverlapRate": 0.0975,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.375
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0832,
+          "OutrankingShare": 0,
+          "OverlapRate": 1,
+          "TopOfPageRate": 0.4889
+        },
+        "DisplayDomain": "You",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0827,
+              "OutrankingShare": 0,
+              "OverlapRate": 1,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.4769
+            },
+            {
+              "AboveRate": 0,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0836,
+              "OutrankingShare": 0,
+              "OverlapRate": 1,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.5009
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.8879,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.068,
+          "OutrankingShare": 0.078,
+          "OverlapRate": 0.0706,
+          "TopOfPageRate": 0.7931
+        },
+        "DisplayDomain": "hiddenvalley.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.9252,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0723,
+              "OutrankingShare": 0.0777,
+              "OverlapRate": 0.065,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.8131
+            },
+            {
+              "AboveRate": 0.856,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0637,
+              "OutrankingShare": 0.0781,
+              "OverlapRate": 0.0762,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.776
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.4098,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0638,
+          "OutrankingShare": 0.0807,
+          "OverlapRate": 0.0742,
+          "TopOfPageRate": 0.3893
+        },
+        "DisplayDomain": "ebay.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.4132,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0623,
+              "OutrankingShare": 0.0802,
+              "OverlapRate": 0.0735,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.4215
+            },
+            {
+              "AboveRate": 0.4065,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0654,
+              "OutrankingShare": 0.0811,
+              "OverlapRate": 0.075,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.3577
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.6043,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0602,
+          "OutrankingShare": 0.0803,
+          "OverlapRate": 0.0569,
+          "TopOfPageRate": 0.4973
+        },
+        "DisplayDomain": "christmas-sales-online.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.5487,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0629,
+              "OutrankingShare": 0.0796,
+              "OverlapRate": 0.0687,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.4956
+            },
+            {
+              "AboveRate": 0.6892,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0574,
+              "OutrankingShare": 0.081,
+              "OverlapRate": 0.0451,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.5
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0516,
+          "OutrankingShare": 0.0825,
+          "OverlapRate": 0.0164,
+          "TopOfPageRate": 0.537
+        },
+        "DisplayDomain": "nuts.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.4783,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.048,
+              "OutrankingShare": 0.0821,
+              "OverlapRate": 0.014,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.5217
+            },
+            {
+              "AboveRate": 0.5161,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0553,
+              "OutrankingShare": 0.0828,
+              "OverlapRate": 0.0189,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.5484
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5846,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0469,
+          "OutrankingShare": 0.0813,
+          "OverlapRate": 0.0395,
+          "TopOfPageRate": 0.5231
+        },
+        "DisplayDomain": "wholefoodsmarket.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.6538,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0523,
+              "OutrankingShare": 0.0801,
+              "OverlapRate": 0.0474,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.5128
+            },
+            {
+              "AboveRate": 0.4808,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0414,
+              "OutrankingShare": 0.0823,
+              "OverlapRate": 0.0317,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.5385
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.6,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0321,
+          "OutrankingShare": 0.0827,
+          "OverlapRate": 0.0091,
+          "TopOfPageRate": 0.4333
+        },
+        "DisplayDomain": "searchandshopping.org",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.6429,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0332,
+              "OutrankingShare": 0.0822,
+              "OverlapRate": 0.0085,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.4286
+            },
+            {
+              "AboveRate": 0.5625,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0311,
+              "OutrankingShare": 0.0831,
+              "OverlapRate": 0.0098,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.4375
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.4719,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0303,
+          "OutrankingShare": 0.0821,
+          "OverlapRate": 0.0271,
+          "TopOfPageRate": 0.4382
+        },
+        "DisplayDomain": "alwaysreview.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.5556,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0335,
+              "OutrankingShare": 0.0812,
+              "OverlapRate": 0.0328,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.5185
+            },
+            {
+              "AboveRate": 0.3429,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0271,
+              "OutrankingShare": 0.083,
+              "OverlapRate": 0.0213,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.3143
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.6812,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0299,
+          "OutrankingShare": 0.082,
+          "OverlapRate": 0.021,
+          "TopOfPageRate": 0.6232
+        },
+        "DisplayDomain": "instacart.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.6154,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0275,
+              "OutrankingShare": 0.0815,
+              "OverlapRate": 0.0237,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.4872
+            },
+            {
+              "AboveRate": 0.7667,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0324,
+              "OutrankingShare": 0.0824,
+              "OverlapRate": 0.0183,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.8
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5208,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0284,
+          "OutrankingShare": 0.0819,
+          "OverlapRate": 0.0292,
+          "TopOfPageRate": 0.4271
+        },
+        "DisplayDomain": "boxed.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.4808,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0255,
+              "OutrankingShare": 0.0814,
+              "OverlapRate": 0.0316,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.3269
+            },
+            {
+              "AboveRate": 0.5682,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0313,
+              "OutrankingShare": 0.0823,
+              "OverlapRate": 0.0268,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.5455
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.8472,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.028,
+          "OutrankingShare": 0.0817,
+          "OverlapRate": 0.0219,
+          "TopOfPageRate": 0.7222
+        },
+        "DisplayDomain": "britishfooddepot.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.8696,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0354,
+              "OutrankingShare": 0.0807,
+              "OverlapRate": 0.0279,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.7391
+            },
+            {
+              "AboveRate": 0.8077,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0204,
+              "OutrankingShare": 0.0825,
+              "OverlapRate": 0.0158,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.6923
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5714,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0234,
+          "OutrankingShare": 0.0828,
+          "OverlapRate": 0.0085,
+          "TopOfPageRate": 0.5
+        },
+        "DisplayDomain": "resultsdistributor.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.6364,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0187,
+              "OutrankingShare": 0.0823,
+              "OverlapRate": 0.0067,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.2727
+            },
+            {
+              "AboveRate": 0.5294,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0282,
+              "OutrankingShare": 0.0831,
+              "OverlapRate": 0.0104,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.6471
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.7848,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0216,
+          "OutrankingShare": 0.0801,
+          "OverlapRate": 0.0481,
+          "TopOfPageRate": 0.6203
+        },
+        "DisplayDomain": "grubhub.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.7241,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0209,
+              "OutrankingShare": 0.0795,
+              "OverlapRate": 0.0529,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.5977
+            },
+            {
+              "AboveRate": 0.8592,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0224,
+              "OutrankingShare": 0.0805,
+              "OverlapRate": 0.0433,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.6479
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.6667,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0195,
+          "OutrankingShare": 0.0832,
+          "OverlapRate": 0.0009,
+          "TopOfPageRate": 0.6667
+        },
+        "DisplayDomain": "vitacost.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0185,
+              "OutrankingShare": 0.0827,
+              "OverlapRate": 0,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0
+            },
+            {
+              "AboveRate": 0.6667,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0205,
+              "OutrankingShare": 0.0835,
+              "OverlapRate": 0.0018,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.6667
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.8462,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0191,
+          "OutrankingShare": 0.0829,
+          "OverlapRate": 0.004,
+          "TopOfPageRate": 0.8462
+        },
+        "DisplayDomain": "thefruitcompany.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 1,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0165,
+              "OutrankingShare": 0.0825,
+              "OverlapRate": 0.003,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 1
+            },
+            {
+              "AboveRate": 0.75,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0217,
+              "OutrankingShare": 0.0833,
+              "OverlapRate": 0.0049,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.75
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.5926,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0187,
+          "OutrankingShare": 0.0828,
+          "OverlapRate": 0.0082,
+          "TopOfPageRate": 0.9259
+        },
+        "DisplayDomain": "enow.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.4615,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0232,
+              "OutrankingShare": 0.0824,
+              "OverlapRate": 0.0079,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.9231
+            },
+            {
+              "AboveRate": 0.7143,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0142,
+              "OutrankingShare": 0.0831,
+              "OverlapRate": 0.0085,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.9286
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.7143,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0182,
+          "OutrankingShare": 0.0827,
+          "OverlapRate": 0.0085,
+          "TopOfPageRate": 0.3571
+        },
+        "DisplayDomain": "iherb.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.6111,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0167,
+              "OutrankingShare": 0.0821,
+              "OverlapRate": 0.0109,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.2778
+            },
+            {
+              "AboveRate": 0.9,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0197,
+              "OutrankingShare": 0.0831,
+              "OverlapRate": 0.0061,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.5
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.7,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0171,
+          "OutrankingShare": 0.0825,
+          "OverlapRate": 0.0122,
+          "TopOfPageRate": 0.6
+        },
+        "DisplayDomain": "homechef.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.6364,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0189,
+              "OutrankingShare": 0.082,
+              "OverlapRate": 0.0134,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.5455
+            },
+            {
+              "AboveRate": 0.7778,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0153,
+              "OutrankingShare": 0.0829,
+              "OverlapRate": 0.011,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.6667
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.7174,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0156,
+          "OutrankingShare": 0.0824,
+          "OverlapRate": 0.014,
+          "TopOfPageRate": 0.4348
+        },
+        "DisplayDomain": "starwest-botanicals.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0.8,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.018,
+              "OutrankingShare": 0.0817,
+              "OverlapRate": 0.0152,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 0.52
+            },
+            {
+              "AboveRate": 0.619,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0132,
+              "OutrankingShare": 0.0829,
+              "OverlapRate": 0.0128,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.3333
+            }
+          ]
+        }
+      },
+      {
+        "AggregatedKpi": {
+          "AboveRate": 0.3636,
+          "AveragePosition": 0,
+          "ImpressionShare": 0.0153,
+          "OutrankingShare": 0.0831,
+          "OverlapRate": 0.0033,
+          "TopOfPageRate": 0.7273
+        },
+        "DisplayDomain": "searchresultsdelivery.com",
+        "SegmentedKpis": {
+          "AuctionInsightKpi": [
+            {
+              "AboveRate": 0,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0163,
+              "OutrankingShare": 0.0827,
+              "OverlapRate": 0.0006,
+              "Segments": {
+                "string": ["1/1/2022"]
+              },
+              "TopOfPageRate": 1
+            },
+            {
+              "AboveRate": 0.4,
+              "AveragePosition": 0,
+              "ImpressionShare": 0.0142,
+              "OutrankingShare": 0.0834,
+              "OverlapRate": 0.0061,
+              "Segments": {
+                "string": ["1/2/2022"]
+              },
+              "TopOfPageRate": 0.7
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "Segments": {
+    "AuctionSegment": ["Day"]
+  },
+  "UsedImpressions": 0.54,
+  "UsedKeywords": 1045
+}

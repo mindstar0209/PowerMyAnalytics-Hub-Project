@@ -1,0 +1,2 @@
+/** MapAccountIdToExternalAccountIdsResponse */
+export interface MapAccountIdToExternalAccountIdsResponse {}

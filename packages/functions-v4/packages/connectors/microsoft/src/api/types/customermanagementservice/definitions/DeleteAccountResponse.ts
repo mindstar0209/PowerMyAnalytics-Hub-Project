@@ -1,0 +1,2 @@
+/** DeleteAccountResponse */
+export interface DeleteAccountResponse {}

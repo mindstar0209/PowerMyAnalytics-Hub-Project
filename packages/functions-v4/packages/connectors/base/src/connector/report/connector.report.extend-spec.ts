@@ -6,6 +6,7 @@ import {flatten} from '@pma/shared/utils/flatten/flatten';
 const moment = require('moment-timezone');
 
 export function testConnectorReport(
+  account: ProviderAccountDocument,
   connector: Connector,
   report: ConnectorReport,
   setup: CallableFunction,
@@ -61,7 +62,12 @@ export function testConnectorReport(
       });
 
       it('should include groupKeys', async () => {
-        expect(data.every((datum: any) => report.groupKeys.every(key => datum[key]))).toBeTruthy();
+        // ignore queries keys because we add them to the response after this stage
+        const queries = report.queries(account);
+        const queriesKeys = new Set(Object.keys(queries[0]));
+        const groupKeys = report.groupKeys.filter(k => !queriesKeys.has(k));
+
+        expect(data.every((datum: any) => groupKeys.every(key => datum[key]))).toBeTruthy();
       });
     }
 

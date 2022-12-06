@@ -9,15 +9,15 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {MailchimpUnsubscribesReport, MailchimpUnsubscribesReportConfig} from './unsubscribes.report';
 
 describe('Mailchimp Unsubscribes report', () => {
+  const account = {id: '33369841', metadata: {role: 'admin'}} as unknown as MailchimpAccount;
+
   let report: MailchimpUnsubscribesReport;
-  let account: MailchimpAccount;
   let dateRange: DateRange;
   let config: MailchimpUnsubscribesReportConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new MailchimpUnsubscribesReport();
-    account = {id: '33369841', metadata: {role: 'admin'}} as unknown as MailchimpAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'unsubscribes', campaign_id: '03c138ec97'};
     data = [
@@ -45,10 +45,10 @@ describe('Mailchimp Unsubscribes report', () => {
   });
 
   it('should error when account role is not allowed', async () => {
-    account.metadata.role = '1234';
+    const accountWithFakeRole = {id: '33369841', metadata: {role: '1234'}} as unknown as MailchimpAccount;
 
     await expect(() => {
-      report.queries(account as any);
+      report.queries(accountWithFakeRole as any);
     }).toThrow();
   });
 
@@ -81,6 +81,7 @@ describe('Mailchimp Unsubscribes report', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
+    account,
     new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MailchimpUnsubscribesReport(),
     () => setupMockReport(() => new DataResponse(data))

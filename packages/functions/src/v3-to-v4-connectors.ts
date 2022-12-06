@@ -120,7 +120,9 @@ class ConnectorGenerator {
       if (key.startsWith('_') || key.endsWith('_')) {
         throw new Error(`Variable ${key} is not allowed to start or end with an underscore`);
       }
-      template = template.replace(new RegExp(`__${key}__`, 'g'), value);
+
+      const escapedValue = value.replace(/\$/g, '$$$$'); // https://stackoverflow.com/questions/38866071/javascript-replace-method-dollar-signs
+      template = template.replace(new RegExp(`__${key}__`, 'g'), escapedValue);
     }
     if (template.includes('__')) {
       console.log(template);
@@ -215,7 +217,7 @@ class ConnectorGenerator {
   }
 
   copyCustomSchema(schemaDir: string) {
-    let schema = '{}';
+    let schema = '[]';
     const currentSchemaFile = `src/utils/schema-maker/schema/${this.connectorType}.json`;
     if (fs.existsSync(currentSchemaFile)) {
       schema = String(fs.readFileSync(currentSchemaFile));
@@ -379,7 +381,7 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'shopify', connectorName = 'Shopify', providerName = 'Shopify') {
+async function main(connectorType = 'shareasale', connectorName = 'Shareasale', providerName = 'Shareasale') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

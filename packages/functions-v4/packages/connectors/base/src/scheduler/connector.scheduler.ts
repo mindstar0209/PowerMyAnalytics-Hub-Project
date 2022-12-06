@@ -209,7 +209,7 @@ export class ConnectorScheduler extends Scheduler {
       return flatArrayList(
         dbs.map(db =>
           children.map(c => {
-            const fakeTask = {...task, subType: c.type, tracker: task.tracker + '/' + c.type};
+            const fakeTask = {...task, subType: c, tracker: task.tracker + '/' + c};
             return dbTask(fakeTask, db);
           })
         )

@@ -107,7 +107,25 @@ export class ConnectorReporter {
     this.report = this.schemaReportType() as ConnectorReport;
     this.schema.init(this.params, this.report); // re-initialize schema based on selected report
 
+    this.constrainDateRange();
+
     this.initCollection();
+  }
+
+  constrainDateRange() {
+    if (!this.report) {
+      return;
+    }
+
+    const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
+    const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
+
+    if (this.params.dateRange.start < earliest) {
+      this.params.dateRange.start = earliest;
+    }
+    if (this.params.dateRange.end > latest) {
+      this.params.dateRange.end = latest;
+    }
   }
 
   initCollection() {
@@ -471,7 +489,14 @@ export class ConnectorReporter {
   }
 
   async get(): Promise<ReportResponse> {
-    let data = await this.getData();
+    let data;
+
+    const isDateRangeUnavailable = this.params.dateRange.start > this.params.dateRange.end;
+    if (isDateRangeUnavailable) {
+      data = [];
+    } else {
+      data = await this.getData();
+    }
 
     // Understand what fields are to be sent, and what fields are auxiliary
     const reportFields = this.schema.reportSchema.map(f => f.name);

@@ -29,14 +29,19 @@ describe('BingCompetitionReport', () => {
     segmentedData = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/competition.segmented.json'))));
   });
 
-  it('should get the correct queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
 
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
     expect(queries).toEqual([{account: '567'}]);
   });
 
-  it('should get no queries for account without activeAccounts', async () => {
-    const queries = report.queries({} as any);
+  it('should get no report queries for account without activeAccounts', async () => {
+    const queries = report.reportQueries({} as any);
 
     expect(queries).toEqual([]);
   });

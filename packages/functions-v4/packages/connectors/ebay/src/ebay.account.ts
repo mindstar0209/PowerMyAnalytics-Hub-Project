@@ -1,7 +1,5 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
 export interface EbayAccount extends ProviderAccountDocument {
+  site: string;
 }
-*/
-export type EbayAccount = ProviderAccountDocument;

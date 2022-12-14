@@ -3,7 +3,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ShareASaleAccount} from '../../../shareasale.account';
 import {ShareASaleProgressReport} from './progress.report';
-import {ShopifyAccount} from '@pma-functions/connectors-shopify/src/shopify.account';
 
 export type ShareASaleProgressDailyReportConfig = ReportDataConfig;
 
@@ -15,11 +14,11 @@ export class ShareASaleProgressDailyReport extends ShareASaleProgressReport {
     return new DataResponse(report.data.progress_daily);
   }
 
-  queries(account: ShopifyAccount) {
+  queries(account: ShareASaleAccount) {
     return [];
   }
 
-  reportQueries(account: ShopifyAccount) {
+  reportQueries(account: ShareASaleAccount) {
     return super.queries(account);
   }
 }

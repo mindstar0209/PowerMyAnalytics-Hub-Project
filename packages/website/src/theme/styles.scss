@@ -37,12 +37,10 @@
 // Include the common styles for Angular Material. We include this here so that you only
 // have to load a single css file for Angular Material in your app.
 // Be sure that you only ever include this mixin once!
+@include mat.core();
 @include mat.core-typography($pma-typography);
-
-// Include theme styles for core and each component used in your app.
-// Alternatively, you can import and @include the theme mixins for each component
-// that you are using.
-
+@include mat.all-component-typographies($pma-typography);
+@include mat.all-component-densities($pma-theme);
 @include mat.all-component-colors($pma-theme); // Progress bars don't work without this
 
 .light-mode {
@@ -325,21 +323,21 @@ h6 {
 
 /* Buttons */
 
-.button-warn:not(.mat-button-disabled) {
-  color: white;
-  background-color: mat.get-color-from-palette($app-warn, 500);
+.button-warn:not([disabled]) {
+  color: white !important;
+  background-color: mat.get-color-from-palette($app-warn, 500) !important;
 
   &:hover {
-    background-color: mat.get-color-from-palette($app-warn, 900);
+    background-color: mat.get-color-from-palette($app-warn, 900) !important;
   }
 }
 
-.button-standard:not(.mat-button-disabled) {
-  color: white;
-  background-color: $color-accent;
+.button-standard:not([disabled]) {
+  color: white !important;
+  background-color: $color-accent !important;
 
   &:hover {
-    background-color: $color-accent-dark;
+    background-color: $color-accent-dark !important;
   }
 }
 

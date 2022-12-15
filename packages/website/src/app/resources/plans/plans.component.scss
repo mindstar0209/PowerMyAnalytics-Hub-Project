@@ -1,19 +1,20 @@
+@use '@angular/material' as mat;
 @import 'variables';
 
 div.container {
   width: 100%;
 }
 
-.mat-tab-link {
+.mat-mdc-tab-link {
   min-width: 100px;
 }
 
-.mat-tab-link.tab-left {
+.mat-mdc-tab-link.tab-left {
   padding-left: 0px;
 }
 
-.mat-tab-nav-bar,
-.mat-tab-header {
+.mat-mdc-tab-nav-bar,
+.mat-mdc-tab-header {
   border-bottom: 0px;
 }
 
@@ -99,7 +100,7 @@ td {
   margin-bottom: 0;
 }
 
-#toggle-period {
+.toggle-period {
   font-size: 14px;
 }
 
@@ -137,11 +138,11 @@ h3 {
 }
 
 #table-estimator {
-  tr.mat-row {
+  tr.mat-mdc-row {
     height: 42px;
   }
 
-  td.mat-cell {
+  td.mat-mdc-cell {
     font-size: 14px;
     text-align: left;
     border-top: 0px solid;
@@ -180,7 +181,7 @@ h3 {
 .estimate-best {
   margin-left: 20px;
   font-size: 18px;
-  color: mat.get-color-from-palette($mat-green, 600);
+  color: mat.get-color-from-palette(mat.$green-palette, 600);
 }
 
 .estimate-header {

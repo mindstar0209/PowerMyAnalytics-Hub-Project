@@ -1,5 +1,5 @@
 <ng-container *transloco="let t; read: 'app.page.header'">
-  <!-- Page-specfic extras positioned relatively in the page title -->
+  <!-- Page-specific extras positioned relatively in the page title -->
   <div class="layout-title-container">
     <div
       class="layout-title"
@@ -28,49 +28,51 @@
   </div>
 
   <!-- Page header -->
-  <mat-card id="page-header">
-    <div class="flex-row-between flex-row-start">
-      <!-- Image -->
-      <img class="header-image" [src]="'assets/images/' + image" />
+  <mat-card appearance="outlined" id="page-header">
+    <mat-card-content>
+      <div class="flex-row-between flex-row-start">
+        <!-- Image -->
+        <img class="header-image" [src]="'assets/images/' + image" />
 
-      <!-- Text -->
-      <div class="header-text">
-        <div class="header-title">{{ title }}</div>
-        <div class="header-description text-secondary">{{ description }}</div>
+        <!-- Text -->
+        <div class="header-text">
+          <div class="header-title">{{ title }}</div>
+          <div class="header-description text-secondary">{{ description }}</div>
 
-        <!-- Page-specfic extras (Google Sheets) 
-        <div *ngIf="page == 'reportsGoogleSheets' && extras" class="header-description text-secondary">
-          <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
-            <span>
-              {{ t('link1') }}
-              <a [href]="extras['linkAddon']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
-              {{ t('link3') }}
-            </span>
-          </ng-container>
-        </div>-->
+          <!-- Page-specific extras (Google Sheets)
+          <div *ngIf="page == 'reportsGoogleSheets' && extras" class="header-description text-secondary">
+            <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
+              <span>
+                {{ t('link1') }}
+                <a [href]="extras['linkAddon']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
+                {{ t('link3') }}
+              </span>
+            </ng-container>
+          </div>-->
 
-        <!-- Page-specfic extras (Excel)
-        <div *ngIf="page == 'reportsExcel' && extras" class="header-description text-secondary">
-          <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
-            <span>
-              {{ t('link1') }}
-              <a [href]="extras['linkAddon']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
-              {{ t('link3') }}
-            </span>
-          </ng-container>
-        </div> -->
+          <!-- Page-specific extras (Excel)
+          <div *ngIf="page == 'reportsExcel' && extras" class="header-description text-secondary">
+            <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
+              <span>
+                {{ t('link1') }}
+                <a [href]="extras['linkAddon']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
+                {{ t('link3') }}
+              </span>
+            </ng-container>
+          </div> -->
 
-        <!-- Page-specfic extras (API)
-        <div *ngIf="page == 'api' && extras" class="header-description text-secondary">
-          <ng-container *transloco="let t; read: 'app.page.header.api'">
-            <span>
-              {{ t('link1') }}
-              <a [href]="extras['linkAPI']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
-            </span>
-          </ng-container>
-        </div>-->
+          <!-- Page-specific extras (API)
+          <div *ngIf="page == 'api' && extras" class="header-description text-secondary">
+            <ng-container *transloco="let t; read: 'app.page.header.api'">
+              <span>
+                {{ t('link1') }}
+                <a [href]="extras['linkAPI']" class="hyperlink" target="_blank">{{ t('link2') }}</a>
+              </span>
+            </ng-container>
+          </div>-->
+        </div>
       </div>
-    </div>
+    </mat-card-content>
   </mat-card>
 
   <!-- Page-specfic extras positioned below the page header -->

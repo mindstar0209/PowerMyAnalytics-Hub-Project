@@ -13,7 +13,7 @@
 
 /* Connector breakdown */
 
-td.mat-footer-cell {
+td.mat-mdc-footer-cell {
   border-bottom-width: 0px;
 }
 
@@ -64,11 +64,11 @@ app-picture {
 /* Cost breakdown */
 
 #table-cost-breakdown {
-  tr.mat-row {
+  tr.mat-mdc-row {
     height: 42px;
   }
 
-  td.mat-cell {
+  td.mat-mdc-cell {
     font-size: 14px;
     text-align: left;
   }

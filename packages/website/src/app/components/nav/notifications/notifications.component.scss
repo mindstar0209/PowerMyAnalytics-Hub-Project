@@ -1,7 +1,9 @@
+@use '@angular/material' as mat;
 @import 'variables';
 
 button.notifications-icon {
   box-sizing: border-box;
+  border: 1px solid transparent;
 
   .badge {
     $offset: -4px;
@@ -18,7 +20,7 @@ button.notifications-icon {
 
   &:hover {
     color: $color-primary;
-    border: 1px solid $color-primary;
+    border-color: $color-primary;
     border-radius: 100%;
   }
 }
@@ -123,7 +125,7 @@ button.notifications-icon {
     border-radius: 8px;
     min-width: 400px;
 
-    .mat-menu-content {
+    .mat-mdc-menu-content {
       padding: 0 !important;
     }
   }

@@ -1,20 +1,23 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import * as httpErrors from 'http-errors';
+//import * as httpErrors from 'http-errors';
 import {EbayAccount} from '../ebay.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as convert from 'xml-js';
+import {EbayOrdersReportConfig} from '../connectors/ebay/reports/orders.report';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class EbayAPIClient {
   apiUrl = 'https://api.ebay.com/';
   xmlApiUrl = 'https://api.ebay.com/ws/api.dll';
+  PDTTimezone = 'America/Los_Angeles'; // issue #2361 - all dates must be converted to PDT timezone.
 
   constructor(private account: EbayAccount) {}
 
   // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
 
-  async request(path, type, otherParams = {}, isPaging) {
-    const url = isPaging ? path : this.apiUrl + path + '?' + new URLSearchParams(otherParams);
+  async request(path: string, type: string, otherParams = {}, isPaging: boolean) {
+    const url = isPaging ? path : `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
     console.info('requesting eBay', url, this.account.token, type, otherParams);
     const res = await fetch(url, {
       headers: {
@@ -41,9 +44,67 @@ export class EbayAPIClient {
             return new DataResponse([]);
           }
       }
-      throw new Error(json.errors.map(e => e.message).join(', '));
+      throw new Error(json.errors.map((e: {message: any}) => e.message).join(', '));
     }
     return new DataResponse(json, extras);
+  }
+
+  async ordersReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
+    // orders can fetch only 90 days back from today
+
+    // because of error: 'Neither the start date nor the end date can be in the future'
+
+    const start = new Date(dateRange.start).toISOString();
+    const end = new Date(dateRange.end).toISOString();
+
+    // request orders
+    const req = await this.request(
+      (config.page as string) || 'sell/fulfillment/v1/order',
+      config.type,
+      {
+        limit: 200,
+        filter: `creationdate:[${start}..${end}]`,
+      },
+      Boolean(config.page)
+    );
+    const res = req.data;
+
+    const report: any[] = [];
+    res.orders.map((order: any) => {
+      order.cancelStatus = order.cancelStatus.cancelState;
+      delete order.pricingSummary;
+      delete order.paymentSummary;
+      delete order.fulfillmentHrefs;
+
+      const shipTo = order.fulfillmentStartInstructions.find((f: any) => f.fulfillmentInstructionsType === 'SHIP_TO');
+      order.buyer = shipTo ? shipTo.shippingStep.shipTo : null;
+      delete order.fulfillmentStartInstructions;
+
+      order.lineItems.forEach((item: any) => {
+        const tax =
+          order.ebayCollectAndRemitTax && item.ebayCollectAndRemitTaxes
+            ? item.ebayCollectAndRemitTaxes
+                .map((t: any) => Number(t.amount.value))
+                .reduce((a: number, b: number) => a + b, 0)
+            : 0;
+        report.push({
+          date: order.creationDate.substring(0, 10),
+          line_item_id: item.lineItemId,
+          legacy_item_id: item.legacyItemId,
+          item_name: item.title,
+          sku: item.sku,
+          quantity: item.quantity,
+          lineItemCost: item.lineItemCost,
+          total: item.total,
+          deliveryCost: item.deliveryCost,
+          tax,
+          ...order,
+        });
+      });
+    });
+    report.forEach(item => delete item.lineItems);
+
+    return new DataResponse(report, req.extras, this.PDTTimezone);
   }
 
   async xmlRequest(type: string, page = 1) {
@@ -61,7 +122,7 @@ export class EbayAPIClient {
 
     const res = await fetch(this.xmlApiUrl, {
       headers: {
-        'X-EBAY-API-IAF-TOKEN': `${this.account.token}`,
+        'X-EBAY-API-IAF-TOKEN': this.account.token.access_token,
         'X-EBAY-API-SITEID': '0',
         'X-EBAY-API-COMPATIBILITY-LEVEL': '967',
         'X-EBAY-API-CALL-NAME': call[type],
@@ -96,10 +157,12 @@ export class EbayAPIClient {
 
       return new DataResponse(json, extras);
     }
+    // remove all appearances of .text in json object
+    this.xmlobj2json(json);
     return json;
   }
 
-  xmlobj2json(obj: any) {
+  private xmlobj2json(obj: any) {
     Object.keys(obj).forEach(k => {
       if (typeof obj[k] === 'object') {
         if ('text' in obj[k]) {
@@ -113,8 +176,6 @@ export class EbayAPIClient {
 
   async me() {
     const res = await this.xmlRequest('profile');
-    // remove all appearances of .text in json object
-    this.xmlobj2json(res);
-    return res.data;
+    return res;
   }
 }

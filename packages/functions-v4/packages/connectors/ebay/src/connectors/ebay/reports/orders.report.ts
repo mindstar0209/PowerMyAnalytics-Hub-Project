@@ -14,7 +14,10 @@ export class EbayOrdersReport extends ConnectorReport<EbayAccount, EbayOrdersRep
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayOrdersReportConfig) {
-    // const client = EbayAuth.getClient(account);
+    const client = EbayAuth.getClient(account);
+    const req = await client.ordersReport(dateRange, config);
+    const res = req.data;
+    console.log(res);
 
     // TODO
     /*

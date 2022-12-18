@@ -6,6 +6,6 @@ import {AdRollAccount} from '../adroll.account';
 export class AdRollProvider extends Provider<AdRollAccount> {
   type = 'adroll';
 
-  metadata = new Metadata(this.type, 'AdRoll', new MetadataColor('#2C9FDD', 'white'));
+  metadata = new Metadata(this.type, 'AdRoll', new MetadataColor('#2C9FDD', 'white'), {logo: 'a_droll'});
   auth = new AdRollAuth();
 }

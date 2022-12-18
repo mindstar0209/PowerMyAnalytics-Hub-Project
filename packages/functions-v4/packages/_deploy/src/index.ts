@@ -6,6 +6,7 @@ import * as criteoConnectorFunctions from '@pma-functions/connectors-criteo';
 import * as shopifyConnectorFunctions from '@pma-functions/connectors-shopify';
 import * as bingConnectorFunctions from '@pma-functions/connectors-microsoft';
 import * as shareasaleConnectorFunctions from '@pma-functions/connectors-shareasale';
+import * as adrollConnectorFunctions from '@pma-functions/connectors-adroll';
 
 servicesInitFirebase(firestore());
 
@@ -19,4 +20,5 @@ export const connectors = {
   ...shopifyConnectorFunctions,
   ...bingConnectorFunctions,
   ...shareasaleConnectorFunctions,
+  ...adrollConnectorFunctions,
 };

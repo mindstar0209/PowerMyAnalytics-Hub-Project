@@ -1,61 +1,101 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AdRollAccount} from '../../../adroll.account';
 import {AdRollConnector} from '../adroll.connector';
-import {AdRollAdsReport, AdRollAdsReportConfig} from './ads.report';
+import {AdRollAdsReport} from './ads.report';
+import {AdRollAPIClient} from '../../../api/adroll.api';
+import {AdRollAuth} from '../../../auth/adroll.auth';
+import * as fs from 'fs';
+import path from 'path';
+import {AdRollInsightsReportConfig} from './_adroll.base.report';
 
 describe('AdRollAdsReport', () => {
   let report: AdRollAdsReport;
-  let account: AdRollAccount;
+  const account = {
+    advertisables: [
+      {eid: '123456789', name: 'Testy', currency: 'USD'},
+      {eid: '987654321', name: 'Testing', currency: 'ILS'},
+    ],
+  } as unknown as AdRollAccount;
   let dateRange: DateRange;
-  let config: AdRollAdsReportConfig;
+  let config: AdRollInsightsReportConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new AdRollAdsReport();
-    account = {id: '123456'} as unknown as AdRollAccount;
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'ads'};
-    data = []; // TODO automate
+    dateRange = {start: new Date('2022-04-25'), end: new Date('2022-04-29')};
+    config = {type: 'ads', eid: '123456789'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/adsReport.json'))));
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+  it('should get the correct report type', async () => {
+    expect(report.type).toEqual('ads');
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+  it('should get correct queries', async () => {
+    const request = report.queries(account as any);
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    new AdRollConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AdRollAdsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
+    expect(request).toEqual([{eid: '123456789'}, {eid: '987654321'}]);
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('empty account should get empty queries', async () => {
+    const request = report.queries({} as any);
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    expect(request).toEqual([]);
+  });
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+  describe('Testing MockAdsReport implementation', () => {
+    let reportSpy: jest.SpyInstance;
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    function setupMockReport(func: CallableFunction) {
+      class MockAdRollAPI {
+        async adsReport(...args: any[]) {
+          return func(...args);
+        }
+      }
 
-    expect(res).toEqual(new DataResponse([], extras));
+      const api = new MockAdRollAPI() as unknown as AdRollAPIClient;
+      jest.spyOn(AdRollAuth, 'getClient').mockImplementation(() => api);
+
+      reportSpy = jest.spyOn(api, 'adsReport');
+      return reportSpy;
+    }
+
+    const testEnvironment = setupFirebaseTestEnvironment();
+    testConnectorReport(
+      account,
+      new AdRollConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+      new AdRollAdsReport(),
+      () => setupMockReport(() => new DataResponse(data))
+    );
+
+    it('should get an empty report', async () => {
+      const emptyResponse = {
+        advertisable: {
+          byEID: {
+            eid: 'YHFU3G2UI5DPBGQVB6KCN4',
+            name: 'Thelaundress',
+            campaigns: [],
+          },
+        },
+      };
+
+      setupMockReport(() => new DataResponse(emptyResponse));
+      const res = await report.report(account, dateRange, config);
+
+      expect(res).toEqual(new DataResponse([]));
+    });
+
+    it('should check number of particular rows in data', async () => {
+      setupMockReport(() => new DataResponse(data));
+      const result = await report.report(account, dateRange, config);
+
+      expect(result.length).toEqual(298);
+
+      // Make sure that we flatten the array of arrays
+      expect(result.data.every(d => !Array.isArray(d))).toEqual(true);
+    });
   });
 });

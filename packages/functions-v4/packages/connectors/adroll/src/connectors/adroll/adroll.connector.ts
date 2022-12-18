@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {AdRollProvider} from '../../provider/adroll.provider';
 import {AdRollConnectorConfig} from './config/adroll.config';
 import {AdRollConnectorSchema} from './schema/adroll.schema';
-
 import {AdRollAccount} from '../../adroll.account';
 import {AdRollAdvertisablesReport} from './reports/advertisables.report';
 import {AdRollCampaignsReport} from './reports/campaigns.report';

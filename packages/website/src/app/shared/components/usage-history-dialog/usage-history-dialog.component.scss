@@ -3,11 +3,12 @@
   max-height: 95vh;
 }
 
-::ng-deep .usage-history-dialog .mat-dialog-container {
+::ng-deep .usage-history-dialog .mat-mdc-dialog-container {
   width: 80vw;
   padding: 0;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version. */
 mat-tab-group {
   width: 100%;
 }

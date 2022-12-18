@@ -13,8 +13,8 @@
     "@pma/shared": "file:../../../shared"
   },
   "devDependencies": {
-    "@google-cloud/storage": "^6.7.0",
-    "@types/jest": "^29.2.3",
+    "@google-cloud/storage": "^6.8.0",
+    "@types/jest": "^29.2.4",
     "typescript": "4.8.4"
   }
 }

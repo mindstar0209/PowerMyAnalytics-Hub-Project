@@ -7,4 +7,5 @@ node_modules
 .pnp.cjs
 .yarn/install-state.gz
 **/firebase-debug.log
-packages/functions-v4/.npm-debug.log
+/.zshrc
+packages/**/package-lock.json

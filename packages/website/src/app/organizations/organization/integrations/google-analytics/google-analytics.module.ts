@@ -25,7 +25,6 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatMenuModule} from '@angular/material/menu';
 import {BackfillMenuModule} from '../../../../components/backfill-menu/backfill-menu.module';
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
-
 import {FiltersComponent} from './components/import-filter/filters.component';
 import {MatChipsModule} from '@angular/material/chips';
 import {MatIconModule} from '@angular/material/icon';

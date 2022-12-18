@@ -1,6 +1,6 @@
 <ng-container *transloco="let t; read: 'app.nav'">
   <ng-container *ngIf="authState$ | async as authState">
-    <ng-container *ngIf="authState.isLoggedIn === undefined">
+    <ng-container *ngIf="authState.isLoggedIn == undefined">
       <mat-spinner diameter="32"></mat-spinner>
     </ng-container>
 
@@ -17,14 +17,20 @@
         [matMenuTriggerFor]="authDetails"
         (menuOpened)="navMenuToggle(true)"
         (menuClosed)="navMenuToggle(false)">
-        <span *ngIf="organization$ | async as organization" class="hubnav-organization">{{ organization.name }}</span>
-        <mat-icon fontSet="material-icons-outlined" class="hubnav-icon">more_vert</mat-icon>
+        <span class="hubnav-button-wrapper">
+          <span *ngIf="organization$ | async as organization" class="hubnav-organization">{{ organization.name }}</span>
+          <mat-icon fontSet="material-icons-outlined" class="hubnav-icon">more_vert</mat-icon>
+        </span>
+        <!--        <span *ngIf="organization$ | async as organization" class="hubnav-organization">-->
+        <!--          -->
+        <!--          -->
+        <!--        </span>-->
       </button>
 
       <!-- Hub menu -->
       <mat-menu #authDetails="matMenu" class="auth-menu" xPosition="before">
         <ng-container *ngIf="organization$ | async as organization">
-          <!-- Current organization 
+          <!-- Current organization
           <div class="nav-item-hub-current">{{ organization.name }}</div>-->
 
           <!-- Navigation to pages in organization route -->

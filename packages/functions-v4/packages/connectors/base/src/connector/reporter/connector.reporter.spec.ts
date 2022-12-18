@@ -14,7 +14,7 @@ import {OrganizationDocument} from '@pma/shared/types/organization';
 import {ConnectorSchema} from '../schema/connector.schema';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {dayTime} from '@pma/shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 
 function reportMaker(
   type: string,
@@ -157,7 +157,7 @@ describe('ConnectorReporter V3 Compatability', () => {
           campaigns_dimensions: {keys: ['campaign_id']},
         },
         {
-          start: 2,
+          start: 3,
           end: 30,
         }
       ))()
@@ -235,7 +235,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     expect(sqlSpy).not.toHaveBeenCalled();
   });
 
-  it('should not call getData when date range is not available', async () => {
+  it('should get empty response when date range is not available', async () => {
     mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
 
     const schema = await connector.getSchema({}, false);
@@ -245,49 +245,42 @@ describe('ConnectorReporter V3 Compatability', () => {
       end: new Date(Date.now() - 40 * dayTime),
     };
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
-    const spy = jest.spyOn(report, 'getData');
-
     await report.init();
-    await report.get();
 
-    expect(spy).not.toBeCalled();
+    const response = await report.get();
+
+    expect(response.data).toEqual([]);
   });
 
-  it('should call getData when date range is narrowed by data availability', async () => {
+  it('should initiate report when date range is narrowed by data availability', async () => {
     mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
 
     const schema = await connector.getSchema({}, false);
 
     params.dateRange = {
       start: new Date(Date.now() - 45 * dayTime),
-      end: new Date(Date.now() - 1 * dayTime),
+      end: new Date(Date.now() - 2 * dayTime),
     };
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
-    const spy = jest.spyOn(report, 'getData');
-
     await report.init();
-    await report.get();
 
-    expect(spy).toBeCalled();
+    expect(toShortISO(report.params.dateRange.start)).toEqual(toShortISO(new Date(Date.now() - 30 * dayTime)));
+    expect(toShortISO(report.params.dateRange.end)).toEqual(toShortISO(new Date(Date.now() - 3 * dayTime)));
   });
 
-  it('should call getData when date range is not effected by data availability', async () => {
+  it('should initiate report when date range is not effected by data availability', async () => {
     mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
 
     const schema = await connector.getSchema({}, false);
 
-    params.dateRange = {
-      start: new Date(Date.now() - 25 * dayTime),
-      end: new Date(Date.now() - 5 * dayTime),
-    };
+    const start = new Date(Date.now() - 25 * dayTime);
+    const end = new Date(Date.now() - 5 * dayTime);
+
+    params.dateRange = {start, end};
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
-    const spy = jest.spyOn(report, 'getData');
-
     await report.init();
-    await report.get();
 
-    expect(spy).toBeCalled();
-    expect(report.params.dateRange.start).toEqual(params.dateRange.start);
-    expect(report.params.dateRange.end).toEqual(params.dateRange.end);
+    expect(toShortISO(report.params.dateRange.start)).toEqual(toShortISO(start));
+    expect(toShortISO(report.params.dateRange.end)).toEqual(toShortISO(end));
   });
 });

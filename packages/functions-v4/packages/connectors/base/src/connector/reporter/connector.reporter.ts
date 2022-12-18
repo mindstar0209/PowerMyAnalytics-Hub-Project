@@ -118,11 +118,11 @@ export class ConnectorReporter {
     }
 
     const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
-    const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
-
     if (this.params.dateRange.start < earliest) {
       this.params.dateRange.start = earliest;
     }
+
+    const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
     if (this.params.dateRange.end > latest) {
       this.params.dateRange.end = latest;
     }
@@ -489,14 +489,7 @@ export class ConnectorReporter {
   }
 
   async get(): Promise<ReportResponse> {
-    let data;
-
-    const isDateRangeUnavailable = this.params.dateRange.start > this.params.dateRange.end;
-    if (isDateRangeUnavailable) {
-      data = [];
-    } else {
-      data = await this.getData();
-    }
+    let data = await this.getData();
 
     // Understand what fields are to be sent, and what fields are auxiliary
     const reportFields = this.schema.reportSchema.map(f => f.name);

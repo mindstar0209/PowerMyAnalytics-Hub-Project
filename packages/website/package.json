@@ -4,8 +4,8 @@
   "scripts": {
     "ng": "ng",
     "build:deps": "ng build sheets",
-    "start": "NODE_OPTIONS=--max-old-space-size=4096 ng serve",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 ng build",
+    "start": "ng serve",
+    "build": "ng build",
     "build:prod": "ng build --configuration=production",
     "deploy": "npm run build:prod && firebase deploy --only=hosting",
     "test": "ng test",

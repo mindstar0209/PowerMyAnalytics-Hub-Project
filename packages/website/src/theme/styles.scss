@@ -41,8 +41,8 @@
 @include mat.core-typography($pma-typography);
 @include mat.all-component-typographies($pma-typography);
 @include mat.all-component-densities($pma-theme);
-@include mat.all-component-colors($pma-theme); // Progress bars don't work without this
 
+html,
 .light-mode {
   @include mat.all-component-colors($pma-theme-light);
   @include custom-theme($pma-theme-light);

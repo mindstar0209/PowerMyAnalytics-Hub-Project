@@ -1,22 +1,7 @@
 import {PinterestAdsDimensionsReport, PinterestAdsDimensionsReportConfig} from './_dimensions.report';
 import {PinterestAccount} from '../../../pinterest.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import * as urlLib from 'url';
-
-function getUtmParams(url: string) {
-  const utm: Record<string, string> = {};
-  if (!url) {
-    return utm;
-  }
-
-  const params = new URLSearchParams(urlLib.parse(url).query || undefined);
-  for (const [key, value] of params.entries()) {
-    if (key.startsWith('utm_')) {
-      utm[key.slice('utm_'.length)] = value; // Removes 'utm_' from the key 'utm_campaign' -> 'campaign'
-    }
-  }
-  return utm;
-}
+import {getUtmParams} from '@pma-functions/shared/src/utm/utm';
 
 export class PinterestAdsAdsReport extends PinterestAdsDimensionsReport {
   type = 'ads';

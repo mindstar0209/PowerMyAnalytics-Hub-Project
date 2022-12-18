@@ -8,8 +8,8 @@
   "main": "src/index.ts",
   "dependencies": {
     "@pma/shared": "file:../../../shared",
-    "@google-cloud/storage": "^6.7.0",
-    "moment-timezone": "^0.5.39",
+    "@google-cloud/storage": "^6.8.0",
+    "moment-timezone": "^0.5.40",
     "universal-analytics": "^0.5.3"
   },
   "devDependencies": {

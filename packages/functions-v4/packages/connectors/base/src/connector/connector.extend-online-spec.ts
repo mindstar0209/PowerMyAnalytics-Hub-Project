@@ -217,11 +217,13 @@ export function testConnectorOnline(
 
   describe.each(context.connector.reports)('Report "$type"', (report: ConnectorReport) => {
     let queries: Dictionary[];
+    let reportQueries: Dictionary[];
 
     describe('Queries', () => {
       it('should get queries from account', async () => {
         expect(authContext.account).toBeDefined();
         queries = report.queries(authContext.account);
+        reportQueries = report.reportQueries(authContext.account);
       });
 
       const {mainKeys} = context.connector.config;
@@ -235,10 +237,10 @@ export function testConnectorOnline(
         });
 
         it('Method getConfigName should be defined', () => {
-          expect(queries).toBeDefined();
+          expect(reportQueries).toBeDefined();
           expect(authContext.account).toBeDefined();
 
-          expect(context.connector.config.getName(authContext.account, queries[0])).not.toEqual('UNKNOWN');
+          expect(context.connector.config.getName(authContext.account, reportQueries[0])).not.toEqual('UNKNOWN');
         });
       }
     });
@@ -338,10 +340,11 @@ export function testConnectorOnline(
       const dateRange: DateRange = {start, end: new Date()};
 
       it('report should work', async () => {
-        expect(queries).toBeDefined();
-        expect(queries.length).toBeGreaterThan(0);
+        reportQueries = report.reportQueries(authContext.account);
+        expect(reportQueries).toBeDefined();
+        expect(reportQueries.length).toBeGreaterThan(0);
 
-        const config = queries[0];
+        const config = reportQueries[0];
 
         const data = await report.report(authContext.account, dateRange, config as any);
         expect(data).toBeInstanceOf(DataResponse);

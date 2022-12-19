@@ -281,13 +281,15 @@ export function testConnectorOnline(
         });
 
         it('Should include index of query fields', () => {
-          expect(fields).toBeDefined();
+          if (fields) {
+            expect(fields).toBeDefined();
 
-          const exists = indexExists(fields);
-          if (!exists) {
-            console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+            const exists = indexExists(fields);
+            if (!exists) {
+              console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+            }
+            expect(exists).toBeTruthy();
           }
-          expect(exists).toBeTruthy();
         });
 
         let dates = new Set<string>([]);
@@ -298,16 +300,18 @@ export function testConnectorOnline(
         if (!(report instanceof DateInvariantConnectorReport)) {
           for (const d of dates) {
             it(`should include index of query fields + ${d}`, () => {
-              expect(fields).toBeDefined();
+              if (fields) {
+                expect(fields).toBeDefined();
 
-              const indexFields = [...fields, d];
-              const exists = indexExists(indexFields);
-              if (!exists) {
-                console.warn(
-                  `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
-                );
+                const indexFields = [...fields, d];
+                const exists = indexExists(indexFields);
+                if (!exists) {
+                  console.warn(
+                    `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
+                  );
+                }
+                expect(exists).toBeTruthy();
               }
-              expect(exists).toBeTruthy();
             });
           }
         }
@@ -340,7 +344,6 @@ export function testConnectorOnline(
       const dateRange: DateRange = {start, end: new Date()};
 
       it('report should work', async () => {
-        reportQueries = report.reportQueries(authContext.account);
         expect(reportQueries).toBeDefined();
         expect(reportQueries.length).toBeGreaterThan(0);
 

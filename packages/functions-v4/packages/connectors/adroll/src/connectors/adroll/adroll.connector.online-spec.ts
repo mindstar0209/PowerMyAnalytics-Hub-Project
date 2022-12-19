@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('AdRoll Connector', () => {
   const context: any = {
     connector: new AdRollConnector(database(), firestore(), auth()),
-    accountId: 'adroll-UMHTOPL7LFHCLCTWO6VMER', // powermyanalytics account
+    accountId: 'adroll-YMIY7O7IXVDJDM3SB6WNM5', // powermyanalytics account
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

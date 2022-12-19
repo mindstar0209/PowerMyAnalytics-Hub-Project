@@ -14,7 +14,7 @@ describe('AdRoll API', () => {
     servicesInitFirebase(firestore());
     const accountSnapshot = await accountsService.get('adroll-YMIY7O7IXVDJDM3SB6WNM5');
     account = await auth.getAccount(accountSnapshot);
-    account.advertisables![0] = {currency: 'USD', name: 'Powermyanalytics', eid: 'ID2OIZS4VFA3HHNRCCAEU5'};
+    account.advertisables = [{currency: 'USD', name: 'Powermyanalytics', eid: 'ID2OIZS4VFA3HHNRCCAEU5'}];
   });
 
   beforeEach(async () => {
@@ -32,16 +32,15 @@ describe('AdRoll API', () => {
   it('should get organization information', async () => {
     const me = await client.getOrganization();
 
-    expect(me.api_request_limit).toEqual(30);
-    expect(me.created_date).toEqual('2020-02-13 20:27:25');
     expect(me.eid).toEqual(account.id);
-
-    expect(me.name).toEqual(account.advertisables![0].name);
+    expect(me.name).toEqual(account.name);
   });
 
   it('should get advertisables information', async () => {
     const advertisables = await client.advertisables();
 
+    expect(advertisables.every(datum => datum['eid'])).toBeTruthy();
+    expect(advertisables.every(datum => datum['name'])).toBeTruthy();
     expect(advertisables.length).toEqual(1);
     const advertisable = advertisables[0];
 

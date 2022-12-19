@@ -2,7 +2,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AdRollAccount} from '../../../adroll.account';
 import {AdRollAuth} from '../../../auth/adroll.auth';
-import {AdRollBaseReport, AdRollInsightsReportConfig} from './_adroll.base.report';
+import {AdRollBaseReport, AdRollInsightsReportConfig} from './_base.report';
 
 export class AdRollAdvertisablesReport extends AdRollBaseReport {
   type = 'advertisables';

@@ -31,6 +31,7 @@
   font-size: 14px;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
 ::ng-deep .input-smaller .mat-form-field-appearance-outline .mat-form-field-wrapper {
   padding-bottom: 0px;
 }
@@ -64,7 +65,7 @@ ul {
   overflow-x: scroll;
 }
 
-td.mat-cell {
+td.mat-mdc-cell {
   padding-right: 6px;
   padding-top: 4px;
   padding-bottom: 4px;

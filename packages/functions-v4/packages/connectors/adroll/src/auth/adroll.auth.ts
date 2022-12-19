@@ -5,9 +5,9 @@ import {AdRollAPIClient} from '../api/adroll.api';
 
 export class AdRollAuth extends UserGrantAuth<AdRollAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   * Authentication App: https://developers.nextroll.com/my-apps
+   * Admin Users: morgan.jones@powermyanalytics.com
+   * Can emulate redirect: No, app can only set up 1 redirect
    */
 
   constructor() {
@@ -18,8 +18,6 @@ export class AdRollAuth extends UserGrantAuth<AdRollAccount> {
       tokenPath: 'token',
       authorizationPath: 'authorize',
       authScope: 'all',
-      apiUrl: 'https://services.adroll.com/api/v1/',
-      graphQLUrl: 'https://services.adroll.com/reporting/api/v1/query',
     });
   }
 
@@ -32,12 +30,11 @@ export class AdRollAuth extends UserGrantAuth<AdRollAccount> {
   }
 
   async account(token: Token) {
-    // TODO fix account method if needed
-    const req = await this.request('organization/get', token);
-    const res = req.data;
+    const client = AdRollAuth.getClient({token});
+    const organization = await client.getOrganization();
     return {
-      id: res.eid,
-      name: res.name,
+      id: organization.eid,
+      name: organization.name,
       email: null,
       photoURL: null,
     };

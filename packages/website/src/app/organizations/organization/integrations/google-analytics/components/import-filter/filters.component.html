@@ -73,8 +73,8 @@
               (keydown.enter)="$event.preventDefault()">
               <!-- Condition field -->
               <mat-form-field>
-                <mat-chip-list #chipList aria-label="Field Selection">
-                  <mat-chip
+                <mat-chip-grid #chipList aria-label="Field Selection">
+                  <mat-chip-option
                     class="select-font-xs"
                     *ngFor="let field of filtersFieldSelected"
                     [removable]="true"
@@ -90,7 +90,7 @@
                     [matTooltipClass]="'explanation-tooltip'">
                     {{ field.label }}
                     <mat-icon matChipRemove>cancel</mat-icon>
-                  </mat-chip>
+                  </mat-chip-option>
 
                   <input
                     matInput
@@ -100,7 +100,7 @@
                     style="width: 60px"
                     [matAutocomplete]="auto"
                     [matChipInputFor]="chipList" />
-                </mat-chip-list>
+                </mat-chip-grid>
 
                 <mat-autocomplete #auto="matAutocomplete" (optionSelected)="addField($event)">
                   <mat-option

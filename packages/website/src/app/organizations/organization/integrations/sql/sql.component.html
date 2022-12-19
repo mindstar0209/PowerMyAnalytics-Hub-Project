@@ -35,7 +35,7 @@
     </div>
 
     <!-- Connection settings form -->
-    <mat-card id="settings-card" *ngIf="isConnectionEditing">
+    <mat-card appearance="outlined" id="settings-card" *ngIf="isConnectionEditing">
       <mat-card-content>
         <ng-container *ngIf="organization$ | async as organization">
           <form [formGroup]="form" (ngSubmit)="submit()">

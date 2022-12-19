@@ -8,6 +8,6 @@ describe('AdRoll Provider', () => {
   });
 
   it('should create', () => {
-    expect(provider).toBeTruthy();
+    expect(provider).toBeDefined();
   });
 });

@@ -463,6 +463,18 @@ export class PlansComponent extends BaseComponent implements OnInit {
     return of(e);
   }
 
+  estimatorLocationsInput(event) {
+    this.estimatorLocationsDrag = event.value;
+  }
+
+  estimatorAccountsInput(event) {
+    this.estimatorAccountsDrag = event.value;
+  }
+
+  estimatorUsersInput(event) {
+    this.estimatorAccountsInput = event.value;
+  }
+
   estimatorChange() {
     // console.log('Estimate cost ...');
 

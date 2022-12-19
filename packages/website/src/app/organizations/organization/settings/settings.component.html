@@ -5,7 +5,7 @@
 
       <div class="container-vertical">
         <!-- Hub settings -->
-        <mat-card class="setting-group">
+        <mat-card appearance="outlined" class="setting-group">
           <div class="setting-title">{{ t('hub.title') }}</div>
 
           <div class="flex-row-between flex-row-align-end">
@@ -139,37 +139,40 @@
 
         <!-- Hub default -->
         <ng-container *ngIf="organizations$ | async as organizations">
-          <mat-card class="setting-group">
-            <div class="setting-title">{{ t('hubDefaults.title') }}</div>
+          <mat-card appearance="outlined" class="setting-group">
+            <mat-card-content>
+              <div class="setting-title">{{ t('hubDefaults.title') }}</div>
 
-            <div
-              *ngIf="organizations.length > 1"
-              class="flex-row-start flex-row-align-baseline filter-input-font default-item">
-              <span class="default-title">{{ t('hubDefaults.hub') }}:</span>
-              <mat-form-field appearance="outline" class="filter-input">
-                <mat-select
-                  [(ngModel)]="defaultOrganizationId"
-                  (selectionChange)="setDefaultOrganization($event.value)">
-                  <mat-option *ngFor="let organization of organizations" [value]="organization.id">{{
-                    organization.name
-                  }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
+              <div
+                *ngIf="organizations.length > 1"
+                class="flex-row-start flex-row-align-baseline filter-input-font default-item">
+                <span class="default-title">{{ t('hubDefaults.hub') }}:</span>
+                <mat-form-field appearance="outline" class="filter-input">
+                  <mat-select
+                    [(ngModel)]="defaultOrganizationId"
+                    (selectionChange)="setDefaultOrganization($event.value)">
+                    <mat-option *ngFor="let organization of organizations" [value]="organization.id">{{
+                      organization.name
+                    }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
 
-            <div class="flex-row-start flex-row-align-baseline filter-input-font default-item">
-              <span class="default-title">{{ t('hubDefaults.modeDark') }}:</span>
-              <mat-slide-toggle
-                [(ngModel)]="defaultModeDark"
-                class="slide-toggle"
-                (change)="changeMode()"></mat-slide-toggle>
-            </div>
+              <div class="flex-row-start flex-row-align-baseline filter-input-font default-item">
+                <span class="default-title">{{ t('hubDefaults.modeDark') }}:</span>
+                <mat-slide-toggle
+                  [(ngModel)]="defaultModeDark"
+                  class="slide-toggle"
+                  (change)="changeMode()"></mat-slide-toggle>
+              </div>
+            </mat-card-content>
           </mat-card>
         </ng-container>
 
         <!-- Other settings -->
         <ng-container *ngFor="let group of settingGroups">
           <mat-card
+            appearance="outlined"
             *ngIf="!group.groupIsHubOwner || (group.groupIsHubOwner && billingService.isOwner(organization, user))"
             class="setting-group">
             <!-- Setting group title and subtitle -->

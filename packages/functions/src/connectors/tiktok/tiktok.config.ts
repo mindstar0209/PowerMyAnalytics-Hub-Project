@@ -165,7 +165,7 @@ export const tiktokAdsMetrics: string[] = [
   'form',
   'total_form_value',
   'product_details_page_browse',
-  'total_product_details_page_browse_value'
+  'total_product_details_page_browse_value',
 ];
 export const tiktokAudienceMetrics: string[] = [
   'clicks',

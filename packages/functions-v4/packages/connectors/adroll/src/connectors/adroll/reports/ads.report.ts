@@ -4,7 +4,7 @@ import {AdRollAccount} from '../../../adroll.account';
 import {AdRollAuth} from '../../../auth/adroll.auth';
 import {getUtmParams} from '@pma-functions/shared/src/utm/utm';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
-import {AdRollBaseReport, AdRollInsightsReportConfig} from './_adroll.base.report';
+import {AdRollBaseReport, AdRollInsightsReportConfig} from './_base.report';
 
 export class AdRollAdsReport extends AdRollBaseReport {
   type = 'ads';

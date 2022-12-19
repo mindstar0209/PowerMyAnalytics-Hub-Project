@@ -3,7 +3,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {AdRollAccount} from '../../../adroll.account';
 import {AdRollAuth} from '../../../auth/adroll.auth';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
-import {AdRollBaseReport, AdRollInsightsReportConfig} from './_adroll.base.report';
+import {AdRollBaseReport, AdRollInsightsReportConfig} from './_base.report';
 
 export class AdRollCampaignsReport extends AdRollBaseReport {
   type = 'campaigns';

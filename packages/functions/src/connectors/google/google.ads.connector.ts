@@ -362,7 +362,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         {'login-customer-id': loginCustomerId}
       );
     } catch (error) {
-      if (error.message.indexOf("The customer can't be used because it isn't enabled.") !== -1) {
+      if (error.message.indexOf("The customer can't be used because it isn't enabled.") !== -1 ||
+        error.message.indexOf("The customer account can't be accessed because it is not yet enabled or has been deactivated.") !== -1) {
         console.error(`The customer can't be used because it isn't enabled. account id - ${accountId}`);
         return [];
       } else if (

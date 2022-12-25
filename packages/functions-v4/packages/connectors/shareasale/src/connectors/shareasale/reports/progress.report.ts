@@ -3,7 +3,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {ShareASaleAccount} from '../../../shareasale.account';
-import {ShopifyAccount} from '@pma-functions/connectors-shopify/src/shopify.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ShareASaleAuth} from '../../../auth/shareasale.auth';
 
@@ -62,7 +61,7 @@ export class ShareASaleProgressReport extends ConnectorReport<ShareASaleAccount,
     });
   }
 
-  reportQueries(account: ShopifyAccount): Dictionary[] {
+  reportQueries(account: ShareASaleAccount): Dictionary[] {
     return [];
   }
 }

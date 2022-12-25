@@ -32,10 +32,11 @@
 }
 
 ::ng-deep mat-form-field#org-title {
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
   .mat-form-field-wrapper {
     padding-bottom: 0;
   }
-
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
   .mat-form-field-infix {
     border-top: 0;
     width: auto;
@@ -108,7 +109,7 @@ button {
   margin: 0 0 12px 24px;
 }
 
-.mat-radio-button {
+.mat-mdc-radio-button {
   display: block;
   margin-bottom: 8px;
 }

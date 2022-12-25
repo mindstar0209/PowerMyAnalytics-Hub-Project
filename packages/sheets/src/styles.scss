@@ -119,7 +119,7 @@ body {
 
 /* Buttons */
 
-.button-standard-primary:not(.mat-button-disabled) {
+.button-standard-primary:not([disabled]) {
   color: white;
   background-color: $color-primary;
 
@@ -128,7 +128,7 @@ body {
   }
 }
 
-.button-standard-outline:not(.mat-button-disabled) {
+.button-standard-outline:not([disabled]) {
   border: 1px solid lightgray;
 
   &:hover {
@@ -136,7 +136,7 @@ body {
   }
 }
 
-.button-standard:not(.mat-button-disabled) {
+.button-standard:not([disabled]) {
   color: white;
   background-color: $color-accent;
 
@@ -145,7 +145,7 @@ body {
   }
 }
 
-.button-warn:not(.mat-button-disabled) {
+.button-warn:not([disabled]) {
   color: white;
   background-color: mat.get-color-from-palette($app-warn, 500);
 

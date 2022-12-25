@@ -18,6 +18,10 @@ export class EbayProfilesReport extends LifetimeConnectorReport<EbayAccount, Eba
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayProfilesReportConfig) {
     // const client = EbayAuth.getClient(account);
+    const client = EbayAuth.getClient(account);
+    const req = await client.profileReport(dateRange, config);
+    const res = req.data;
+    console.log(res);
 
     // TODO
     /*

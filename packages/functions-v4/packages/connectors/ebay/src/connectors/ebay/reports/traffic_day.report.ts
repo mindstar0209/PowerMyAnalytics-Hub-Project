@@ -3,7 +3,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {EbayAccount} from '../../../ebay.account';
-import {EbayAuth} from '../../../auth/ebay.auth';
 
 export type EbayTrafficDayReportConfig = ReportDataConfig;
 

@@ -4,6 +4,7 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {EbayAccount} from '../../../ebay.account';
 import {EbayAuth} from '../../../auth/ebay.auth';
+import {EbayItemVariationsReportConfig} from './item_variations.report';
 
 export type EbayItemsReportConfig = ReportDataConfig;
 
@@ -16,8 +17,11 @@ export class EbayItemsReport extends LifetimeConnectorReport<EbayAccount, EbayIt
   dateColumns = ['date'];
   groupKeys = ['ItemID'];
 
-  async report(account: EbayAccount, dateRange: DateRange, config: EbayItemsReportConfig) {
-    // const client = EbayAuth.getClient(account);
+  async report(account: EbayAccount, dateRange: DateRange, config: EbayItemVariationsReportConfig) {
+    const client = EbayAuth.getClient(account);
+    const req = await client.itemsReport(dateRange, config);
+    const res = req.data;
+    console.log(res);
 
     // TODO
     /*

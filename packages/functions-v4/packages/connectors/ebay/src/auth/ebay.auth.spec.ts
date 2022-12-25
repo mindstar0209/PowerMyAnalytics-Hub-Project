@@ -49,9 +49,9 @@ describe('CartStackAuth', () => {
       expect(getClientSpy).toHaveBeenCalled();
       expect(meSpy).toHaveBeenCalled();
 
-      expect(account.email).toEqual('contactus@greekmarket.com');
       expect(account.id).toEqual('greekinternetmarket');
       expect(account.name).toEqual('contactus@greekmarket.com');
+      expect(account.email).toEqual('contactus@greekmarket.com');
       expect(account.site).toEqual('US');
     });
   });

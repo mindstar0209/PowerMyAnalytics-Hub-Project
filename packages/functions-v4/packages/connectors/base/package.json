@@ -22,7 +22,8 @@
     "moment-timezone": "^0.5.40",
     "oauth": "^0.10.0",
     "simple-oauth2": "^3.4.0",
-    "uuid": "^9.0.0"
+    "uuid": "^9.0.0",
+    "dotenv": "^16.0.3"
   },
   "devDependencies": {
     "@types/compression": "^1.7.2",

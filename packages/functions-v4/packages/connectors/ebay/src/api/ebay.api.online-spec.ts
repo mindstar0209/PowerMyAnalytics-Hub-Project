@@ -51,17 +51,17 @@ describe('Ebay API', () => {
 
   it(' should get items report ', async () => {
     config = {type: 'items'};
-    const items = await client.itemsReport(dateRange, config);
+    const items = await client.items(dateRange, config);
 
     expect(items.data).toBeDefined();
     expect(Array.isArray(items.data)).toBeTruthy();
   }, 10000);
 
-  it(' should get itemsVariation report ', async () => {
-    config = {type: 'item_variations'};
-    const itemsVariation = await client.itemsVarriationReport(dateRange, config);
-
-    expect(itemsVariation.data).toBeDefined();
-    expect(Array.isArray(itemsVariation.data)).toBeTruthy();
-  }, 10000);
+  // it(' should get itemsVariation report ', async () => {
+  //   config = {type: 'item_variations'};
+  //   const itemsVariation = await client.itemsVarriationReport(dateRange, config);
+  //
+  //   expect(itemsVariation.data).toBeDefined();
+  //   expect(Array.isArray(itemsVariation.data)).toBeTruthy();
+  // }, 10000);
 });

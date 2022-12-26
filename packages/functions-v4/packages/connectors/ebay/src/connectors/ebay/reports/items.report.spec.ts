@@ -7,6 +7,8 @@ import {EbayConnector} from '../ebay.connector';
 import {EbayItemsReport, EbayItemsReportConfig} from './items.report';
 import {EbayAPIClient} from '../../../api/ebay.api';
 import {EbayAuth} from '../../../auth/ebay.auth';
+import * as fs from 'fs';
+import path from 'path';
 
 describe('EbayItemsReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
@@ -20,7 +22,7 @@ describe('EbayItemsReport', () => {
     report = new EbayItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'items'};
-    data = [];
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'itemsReport.json'))));
     // TODO automate
   });
 
@@ -34,14 +36,14 @@ describe('EbayItemsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockEbayAPIClientAPIClient extends EbayAPIClient {
-      async itemsReport(...args: any[]) {
+      async items(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockEbayAPIClientAPIClient(account) as unknown as EbayAPIClient;
     jest.spyOn(EbayAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'itemsReport');
+    reportSpy = jest.spyOn(api, 'items');
     return reportSpy;
   }
 
@@ -60,6 +62,38 @@ describe('EbayItemsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get an empty report', async () => {
+    data = [
+      {
+        _declaration: {_attributes: {version: '1.0', encoding: 'UTF-8'}},
+        GetMyeBaySellingResponse: {
+          Timestamp: {text: '2022-12-26T08:43:08.388Z'},
+          Ack: {text: 'Success'},
+          Version: {text: 1271},
+          Build: {text: 'E1271_CORE_APISELLING_19187371_R1'},
+          ActiveList: {ItemArray: [Object], PaginationResult: [Object]},
+        },
+      },
+    ];
+    setupMockReport(() => new DataResponse([]));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get an items report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    console.log('123456', res.data);
+
+    // expect(res[3]['SKU']).toEqual('2361-05010');
+    // expect(res[3]['date']).toBeDefined();
+    // expect(res[3]['isVariations']).toEqual(true);
+    // expect(res[3]).not.toHaveProperty('Variations');
   });
 
   it('should pass extras', async () => {

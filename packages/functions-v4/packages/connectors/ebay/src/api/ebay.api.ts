@@ -132,7 +132,7 @@ export class EbayAPIClient {
     return new DataResponse(report, req.extras, this.PDTTimezone);
   }
 
-  async items(item: string, config: number) {
+  async itemsAndVariation(item: string, config: number) {
     const req = await this.xmlRequest(item, config);
     const res = req.data;
 
@@ -145,55 +145,40 @@ export class EbayAPIClient {
 
     // remove all appearances of .text in data array (array of json objects)
     data.forEach((d: any) => this.xmlobj2json(d));
-    console.log('roo', JSON.stringify(data));
-    return data;
+    //fs.writeFileSync('./src/connectors/ebay/reports/tests-assets/itemsReport.json', JSON.stringify(data));
+    return new DataResponse(data);
   }
 
-  async itemsReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
-    const data = await this.items('items', config.page as number);
-
-    const report = data.map((item: any) => {
-      item.date = toShortISO(this.today);
-
-      if (item.Variations) {
-        item.isVariations = true; // flag for filtering in template
-      }
-      delete item.Variations;
-      delete item.SellerProfiles;
-
-      return item;
-    });
-    console.log('roo', new DataResponse(report));
-    console.log('too', report);
-    return new DataResponse(report);
+  async items(dateRange: DateRange, config: EbayOrdersReportConfig) {
+    return this.itemsAndVariation('items', config.page as number);
   }
 
-  async itemsVarriationReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
-    const data = await this.items('items', config.page as number);
-    const report = data
-      .filter((item: any) => item.Variations)
-      .map((item: any) => {
-        let variations = item.Variations.Variation;
-        variations = Array.isArray(variations) ? variations : [variations]; // if single variation
-
-        return variations.map((variation: any) => {
-          variation.date = toShortISO(this.today);
-          variation.ItemID = item.ItemID;
-
-          variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
-
-          variation.SellingStatus_CurrentPrice = variation.StartPrice;
-          variation.variation =
-            variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
-          delete variation.VariationSpecifics;
-          delete variation.VariationTitle;
-
-          return variation;
-        });
-      })
-      .reduce((a: any[], b: any[]) => a.concat(b), []);
-    return new DataResponse(report);
-  }
+  // async itemsVariationReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
+  //   const data = await this.itemsAndVariation('items', config.page as number);
+  //   const report = data
+  //     .filter((item: any) => item.Variations)
+  //     .map((item: any) => {
+  //       let variations = item.Variations.Variation;
+  //       variations = Array.isArray(variations) ? variations : [variations]; // if single variation
+  //
+  //       return variations.map((variation: any) => {
+  //         variation.date = toShortISO(this.today);
+  //         variation.ItemID = item.ItemID;
+  //
+  //         variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
+  //
+  //         variation.SellingStatus_CurrentPrice = variation.StartPrice;
+  //         variation.variation =
+  //           variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
+  //         delete variation.VariationSpecifics;
+  //         delete variation.VariationTitle;
+  //
+  //         return variation;
+  //       });
+  //     })
+  //     .reduce((a: any[], b: any[]) => a.concat(b), []);
+  //   return new DataResponse(report);
+  // }
 
   async xmlRequest(type: string, page = 1) {
     const call: Dictionary<string> = {

@@ -13,7 +13,6 @@ import {EbayProfilesReport} from './reports/profiles.report';
 import {EbayTrafficDayReport} from './reports/traffic_day.report';
 import {EbayTrafficListingReport} from './reports/traffic_listing.report';
 import {EbayItemVariationsReport} from './reports/item_variations.report';
-import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class EbayConnector extends Connector<EbayAccount> {
   type = 'ebay';
@@ -26,11 +25,7 @@ export class EbayConnector extends Connector<EbayAccount> {
   customSchema = require('./schema/schema.json');
 
   secrets = ['EBAY_CLIENT_SECRET'];
-  //TODO
-  dataAvailabilityDays: DateRange<number> = {
-    start: 0,
-    end: 89,
-  };
+  //TODO Connector Time Zone
 
   reports = [
     new EbayItemsReport(),

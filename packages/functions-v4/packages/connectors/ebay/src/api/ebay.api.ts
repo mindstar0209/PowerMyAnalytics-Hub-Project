@@ -131,9 +131,8 @@ export class EbayAPIClient {
 
     return new DataResponse(report, req.extras, this.PDTTimezone);
   }
-
-  async itemsReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
-    const req = await this.xmlRequest('items', config.page as number);
+  async items(item: string, config: number) {
+    const req = await this.xmlRequest(item, config);
     const res = req.data;
 
     if (!res.GetMyeBaySellingResponse.ActiveList) {
@@ -145,6 +144,12 @@ export class EbayAPIClient {
 
     // remove all appearances of .text in data array (array of json objects)
     data.forEach((d: any) => this.xmlobj2json(d));
+    return data;
+  }
+
+  async itemsReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
+    const data = await this.items('items', config.page as number);
+
     const report = data.map((item: any) => {
       item.date = toShortISO(this.today);
 
@@ -156,22 +161,13 @@ export class EbayAPIClient {
 
       return item;
     });
+    console.log('roo', new DataResponse(report));
+    console.log('too', report);
     return new DataResponse(report);
   }
 
   async itemsVarriationReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
-    const req = await this.xmlRequest('items', config.page as number);
-    const res = req.data;
-
-    if (!res.GetMyeBaySellingResponse.ActiveList) {
-      return new DataResponse([]);
-    }
-
-    let data = res.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
-    data = Array.isArray(data) ? data : [data]; // if single item it not an array
-
-    // remove all appearances of .text in data array (array of json objects)
-    data.forEach((d: any) => this.xmlobj2json(d));
+    const data = await this.items('items', config.page as number);
     const report = data
       .filter((item: any) => item.Variations)
       .map((item: any) => {

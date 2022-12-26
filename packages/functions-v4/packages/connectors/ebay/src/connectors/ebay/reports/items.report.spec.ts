@@ -5,6 +5,8 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {EbayAccount} from '../../../ebay.account';
 import {EbayConnector} from '../ebay.connector';
 import {EbayItemsReport, EbayItemsReportConfig} from './items.report';
+import {EbayAPIClient} from '../../../api/ebay.api';
+import {EbayAuth} from '../../../auth/ebay.auth';
 
 describe('EbayItemsReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
@@ -18,7 +20,8 @@ describe('EbayItemsReport', () => {
     report = new EbayItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'items'};
-    data = []; // TODO automate
+    data = [];
+    // TODO automate
   });
 
   it('should get the correct queries', async () => {
@@ -27,8 +30,19 @@ describe('EbayItemsReport', () => {
     expect(queries).toEqual([{account_id: '123456'}]);
   });
 
+  let reportSpy: jest.SpyInstance;
+
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockEbayAPIClientAPIClient extends EbayAPIClient {
+      async itemsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockEbayAPIClientAPIClient(account) as unknown as EbayAPIClient;
+    jest.spyOn(EbayAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'itemsReport');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();

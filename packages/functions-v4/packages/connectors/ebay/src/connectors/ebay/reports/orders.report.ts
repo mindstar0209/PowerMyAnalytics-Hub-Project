@@ -11,7 +11,12 @@ export class EbayOrdersReport extends ConnectorReport<EbayAccount, EbayOrdersRep
   type = 'orders';
 
   dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
+
+  //TODO apply time zone on start
+  dataAvailabilityDays: DateRange<number> = {
+    start: 0,
+    end: 89,
+  };
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayOrdersReportConfig) {
     const client = EbayAuth.getClient(account);

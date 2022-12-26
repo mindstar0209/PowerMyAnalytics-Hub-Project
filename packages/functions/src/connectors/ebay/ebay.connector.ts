@@ -335,7 +335,8 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
                 variation.date = toShortISO(today);
                 variation.ItemID = item.ItemID;
 
-                variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
+                const variationQuantity = variation.Quantity ?? 0;
+                variation.QuantityAvailable = variationQuantity - variation.SellingStatus.QuantitySold;
 
                 variation.SellingStatus_CurrentPrice = variation.StartPrice;
                 variation.variation =

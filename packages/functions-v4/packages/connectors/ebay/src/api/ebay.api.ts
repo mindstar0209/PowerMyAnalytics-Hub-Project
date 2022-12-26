@@ -131,6 +131,7 @@ export class EbayAPIClient {
 
     return new DataResponse(report, req.extras, this.PDTTimezone);
   }
+
   async items(item: string, config: number) {
     const req = await this.xmlRequest(item, config);
     const res = req.data;
@@ -144,6 +145,7 @@ export class EbayAPIClient {
 
     // remove all appearances of .text in data array (array of json objects)
     data.forEach((d: any) => this.xmlobj2json(d));
+    console.log('roo', JSON.stringify(data));
     return data;
   }
 

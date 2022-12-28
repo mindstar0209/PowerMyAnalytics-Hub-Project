@@ -76,14 +76,8 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(
-    path: string,
-    token: oauth2.Token,
-    type: string,
-    otherParams: any = {},
-    isPaging?: boolean
-  ): Promise<DataResponse> {
-    const url = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+  async request(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<DataResponse> {
+    const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting eBay', url, token, type, otherParams);
 
@@ -101,9 +95,10 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
 
     // pagination - maximum 1000 orders per request
     const extras = [];
-    if ('next' in json && type === 'orders') {
-      console.log('in pagination');
-      extras.push(new PaginationComplexResponse(json.next));
+    const nextOffset = json.offset + json.limit;
+    if (type === 'orders' && json.total > nextOffset) {
+      console.log('in pagination', nextOffset);
+      extras.push(new PaginationComplexResponse(nextOffset));
     }
 
     // throw array of error messages

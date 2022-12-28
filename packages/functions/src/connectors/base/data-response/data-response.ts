@@ -72,6 +72,9 @@ export class DateSplitComplexResponse {
 
 export class AsyncDataResponse extends DataResponse {
   constructor(data: any) {
-    super([], [new AsyncComplexResponse(data)]);
+    const jobs = Array.isArray(data) ? data : [data];
+    const extras = jobs.map(job => new AsyncComplexResponse(job));
+
+    super([], extras);
   }
 }

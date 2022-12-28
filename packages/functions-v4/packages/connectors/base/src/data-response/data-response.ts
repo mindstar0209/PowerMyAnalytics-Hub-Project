@@ -41,8 +41,6 @@ export class DataResponse<T = any> {
             this.tz(timezone, datum);
             return datum;
           }) as any;
-          // @ts-ignore
-          return;
         }
       } else {
         Object.keys(data).forEach(key => {
@@ -61,6 +59,10 @@ export class DataResponse<T = any> {
   map(callback: (value: any, index: number) => any): DataResponse {
     this.data = (this.data as unknown as any[]).map(callback) as any;
     return this;
+  }
+
+  get length() {
+    return (this.data as unknown as any[]).length;
   }
 }
 

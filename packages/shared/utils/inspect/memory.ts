@@ -19,7 +19,7 @@ export function logConsoleMemory() {
   for (const f of ['log', 'debug', 'info', 'warn', 'error']) {
     const log = (console as any)[f];
     (console as any)[f] = (...args: any[]) => {
-      log(currentTotalMemory() + ':', ...args);
+      log(new Date().toString(), currentTotalMemory() + ':', ...args);
     };
   }
   console.log();

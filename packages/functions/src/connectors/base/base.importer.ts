@@ -127,7 +127,7 @@ export abstract class DataImporter<
     reportsData: Dictionary<{report: any; request: Promise<Response>}>
   ): Promise<void>;
 
-  async organizationAccessToken(organizationRef: DocumentReference): Promise<string> {
+  async organizationAccessToken(organizationRef: DocumentReference | AdminDocumentReference): Promise<string> {
     const organizationSnap = await organizationRef.get();
     if (!organizationSnap.exists) {
       throw new UnrecoverableError("Reference for organization doesn't exist");
@@ -178,7 +178,7 @@ export abstract class DataImporter<
       }
 
       // Get destination account
-      const accountSnapshot = await exportData.destinationAccount.get();
+      const accountSnapshot: any = await exportData.destinationAccount.get();
       if (!accountSnapshot.exists) {
         throw new ExportError(['Export destination account does not exist']);
       }

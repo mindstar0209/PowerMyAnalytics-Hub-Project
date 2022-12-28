@@ -224,6 +224,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     await report.log();
     try {
       await report.init();
+      // TODO use streamed response like v3
       const response = JSON.stringify(await report.get());
       await report.updateLog({status: 200, responseBytes: response.length});
       res.send(response);
@@ -251,7 +252,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   exportReportEndpoint(app: core.Express): void {
     const middleware = [
-      compression(),
+      compression({memLevel: 6}), // Compress the response, firebase only allows 10MB
       jwtAuthMiddleware(this.firestore!),
       organizationMiddleware,
       pageViewMiddleware(this.type, 'report', 'Report ' + this.metadata.title),

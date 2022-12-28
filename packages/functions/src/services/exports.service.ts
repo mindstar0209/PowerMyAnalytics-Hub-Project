@@ -26,6 +26,6 @@ export class ExportsService {
       return [];
     }
 
-    return reportsSnapshot.docs.map(d => d.ref);
+    return reportsSnapshot.docs.map(d => d.ref) as any;
   }
 }

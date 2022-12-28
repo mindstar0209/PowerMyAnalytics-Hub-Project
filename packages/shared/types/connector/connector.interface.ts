@@ -16,18 +16,7 @@ export interface Connector {
   };
 }
 
-export interface FakerType {
-  class: string;
-  subclass: string;
-  customCsv: string; // Use when class == 'CUSTOM'
-}
-
-export interface DummyValue {
-  mean: number;
-  round: boolean;
-}
-
-export type ConfigItemOptions = {label: string; value: string}[];
+export type ConfigItemOptions = {label: string; value: string | number}[];
 
 export interface ActionableConfigItem {
   type: 'TEXTINPUT' | 'TEXTAREA' | 'SELECT_SINGLE' | 'SELECT_MULTIPLE' | 'CHECKBOX' | 'INFO';
@@ -53,6 +42,17 @@ export interface InfoListConfigItem {
 export type ConfigItem = ActionableConfigItem | InfoListConfigItem;
 
 export type Schema = SchemaItem[];
+
+export interface FakerType {
+  class: string;
+  subclass: string;
+  customCsv: string; // Use when class == 'CUSTOM'
+}
+
+export interface DummyValue {
+  mean: number;
+  round: boolean;
+}
 
 export interface SchemaItem {
   name: string;

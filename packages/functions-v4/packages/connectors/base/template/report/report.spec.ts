@@ -7,15 +7,15 @@ import {__CONNECTOR_NAME__Connector} from '../__CONNECTOR_TYPE__.connector';
 import {__CLASS_NAME__, __CLASS_NAME__Config} from './__REPORT_TYPE__.report';
 
 describe('__CLASS_NAME__', () => {
+  const account = {id: '123456'} as unknown as __PROVIDER_NAME__Account;
+
   let report: __CLASS_NAME__;
-  let account: __PROVIDER_NAME__Account;
   let dateRange: DateRange;
   let config: __CLASS_NAME__Config;
   let data: any[];
 
   beforeEach(() => {
     report = new __CLASS_NAME__();
-    account = {id: '123456'} as unknown as __PROVIDER_NAME__Account;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: '__REPORT_TYPE__'};
     data = []; // TODO automate
@@ -33,6 +33,7 @@ describe('__CLASS_NAME__', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
+    account,
     new __CONNECTOR_NAME__Connector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new __CLASS_NAME__(),
     () => setupMockReport(() => new DataResponse(data)),

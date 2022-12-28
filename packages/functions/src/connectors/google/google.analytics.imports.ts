@@ -364,7 +364,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const {gaFieldsObj, gaFieldNames, schemaFields} = this.getGAFields(connector);
     // console.log('GA fields:', gaFieldsObj, gaFieldNames, schemaFields);
     const accountSnapshot = await accountsService.accountRef(config.connector.accountId).get();
-    const organizationSnapshot = await config.organization.get();
+    const organizationSnapshot: any = await config.organization.get();
     const connectorConfig: any = connector.parseConfig(config.connector.config);
     const connectorFilter: any = config.connector.filter ? JSON.parse(config.connector.filter) : {};
 
@@ -542,7 +542,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const importConfig: GoogleAnalyticsImportDocument = snapshot.data() as GoogleAnalyticsImportDocument;
     importConfig.id = snapshot.id;
 
-    const accountSnapshot = await importConfig.account.get();
+    const accountSnapshot: any = await importConfig.account.get();
     if (!accountSnapshot.exists) {
       throw new UnrecoverableError("Import account reference for task doesn't exist");
     }

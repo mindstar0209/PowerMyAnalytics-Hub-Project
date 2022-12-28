@@ -1,0 +1,2 @@
+/** PutMetricDataResponse */
+export interface PutMetricDataResponse {}

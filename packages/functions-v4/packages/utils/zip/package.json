@@ -1,0 +1,22 @@
+{
+  "name": "@pma-functions/utils-zip",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "@pma/shared": "file:../../../../shared",
+    "util.promisify": "^1.0.1",
+    "yauzl": "^2.10.0",
+    "node-fetch": "^2.6.7",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "typescript": "4.8.4",
+    "@types/util.promisify": "^1.0.4",
+    "@types/yauzl": "^2.10.0",
+    "@types/node-fetch": "^2.6.2"
+  }
+}

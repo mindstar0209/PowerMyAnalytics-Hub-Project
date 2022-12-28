@@ -27,6 +27,7 @@ export class __PROVIDER_NAME__Auth extends ClientCredentialsAuth<__PROVIDER_NAME
   }
 
   async account(token: Token) {
+    const client = __PROVIDER_NAME__Auth.getClient({token});
     // TODO fix account method if needed
     __PROVIDER_AUTH_ACCOUNT_FUNCTION__;
   }

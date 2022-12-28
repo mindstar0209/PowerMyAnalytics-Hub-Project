@@ -17,21 +17,20 @@ class MockPinterestAdsDimensionsReport extends PinterestAdsDimensionsReport {
 }
 
 describe('PinterestAdsDimensionsReport', () => {
+  const account = {
+    id: '123456',
+    advertisers: [{id: '123456', name: 'Test Advertiser', currency: 'ILS'}],
+  } as unknown as PinterestAccount;
+
   let report: PinterestAdsDimensionsReport;
-  let account: PinterestAccount;
   let dateRange: DateRange;
   let config: PinterestAdsDimensionsReportConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new MockPinterestAdsDimensionsReport();
-    account = {
-      id: '123456',
-      advertisers: [{id: '123456', name: 'Test Advertiser', currency: 'ILS'}],
-    } as unknown as PinterestAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'campaigns', advertiser_id: '123'};
-
     data = []; // TODO automate
   });
 
@@ -59,6 +58,7 @@ describe('PinterestAdsDimensionsReport', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
+    account,
     new PinterestAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MockPinterestAdsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data))

@@ -1,4 +1,6 @@
 #rm -rf node_modules **/node_modules
+rm package-lock.json
+
 
 # node-fetch: v3 moved to esm, firebase requires cjs
 # faker: the creator got angry, and published a new version that breaks the package

@@ -142,7 +142,7 @@
                   (click)="filterSearch = ''; filterReports()">
                   <mat-icon fontSet="material-icons-outlined">close</mat-icon>
                 </button>
-                <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+                <button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
                   <mat-icon fontSet="material-icons-outlined">search</mat-icon>
                 </button>
               </mat-form-field>
@@ -189,7 +189,7 @@
         </div>
 
         <!-- Report summary -->
-        <mat-card *ngIf="pageState == 'reportSummary'" class="report-summary-card">
+        <mat-card appearance="outlined" *ngIf="pageState == 'reportSummary'" class="report-summary-card">
           <mat-card-content>
             <app-report-preview [preview]="reportSummary"></app-report-preview>
           </mat-card-content>
@@ -255,10 +255,10 @@
                   class="auth-avatar"
                   [matTooltip]="report.ownerDisplayName"
                   [matTooltipClass]="'explanation-tooltip'" />
-                <span *ngIf="!report.ownerPhotoURL && report.ownerDisplayName != ''">{{
+                <span *ngIf="!report.ownerPhotoURL && report.ownerDisplayName !== ''">{{
                   report.ownerDisplayName
                 }}</span>
-                <span *ngIf="!report.ownerPhotoURL && report.ownerDisplayName == ''">{{
+                <span *ngIf="!report.ownerPhotoURL && report.ownerDisplayName === ''">{{
                   'organizations.organization.integrations.google-sheets.userOutsideOrganization' | transloco
                 }}</span>
               </td>
@@ -281,7 +281,7 @@
               <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
               <td *matCellDef="let report" mat-cell>
                 <div class="flex-row-start-nowrap flex-row-align-center">
-                  <ng-container *ngIf="templateReportId == ''">
+                  <ng-container *ngIf="templateReportId === ''">
                     <!-- Report refresh -->
                     <button
                       mat-icon-button

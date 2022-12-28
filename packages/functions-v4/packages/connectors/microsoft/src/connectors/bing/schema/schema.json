@@ -1,0 +1,493 @@
+[
+  {
+    "name": "CPC",
+    "tables": [
+      "account",
+      "adgroups",
+      "keywords",
+      "search",
+      "ads",
+      "products",
+      "adextension",
+      "dsa",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "Average Cost-per-Click (CPC)",
+    "description": "The average cost per click (CPC). The total cost of all clicks on an ad divided by the number of clicks. This is the average amount you're actually charged each time your ad is clicked. For example, if you paid a total of 48.35 for 300 clicks, your average CPC is 0.16. The formula for calculating the average CPC is (Spend /Clicks).",
+    "dataType": "NUMBER",
+    "formula": "SUM(Spend)/SUM(Clicks)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CTR",
+    "tables": [
+      "account",
+      "adgroups",
+      "keywords",
+      "search",
+      "ads",
+      "products",
+      "adextension",
+      "dsa",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "CTR",
+    "description": "CTR=Clicks/Impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(Clicks)/SUM(Impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ConversionRate",
+    "tables": [
+      "account",
+      "adgroups",
+      "keywords",
+      "search",
+      "ads",
+      "products",
+      "adextension",
+      "dsa",
+      "goals",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "ConversionRate",
+    "description": "ConversionRate=Conversions/Clicks",
+    "dataType": "NUMBER",
+    "formula": "SUM(Conversions)/SUM(Clicks)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CPM",
+    "tables": [
+      "account",
+      "adgroups",
+      "keywords",
+      "search",
+      "ads",
+      "products",
+      "adextension",
+      "dsa",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "CPM",
+    "description": "CPM=1000 x (Cost/Impressions)",
+    "dataType": "NUMBER",
+    "formula": "1000*SUM(Spend)/SUM(Impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CostPerConversion",
+    "tables": [
+      "account",
+      "adgroups",
+      "keywords",
+      "search",
+      "ads",
+      "products",
+      "adextension",
+      "dsa",
+      "goals",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "CostPerConversion",
+    "description": "CostPerConversion=Cost/Conversions",
+    "dataType": "NUMBER",
+    "formula": "SUM(Spend)/SUM(Conversions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "CostPerAssist",
+    "tables": [
+      "account",
+      "adgroups",
+      "keywords",
+      "search",
+      "ads",
+      "adextension",
+      "dsa",
+      "goals",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "CostPerAssist",
+    "description": "CostPerAssist=Cost/Assists",
+    "dataType": "NUMBER",
+    "formula": "SUM(Spend)/SUM(Assists)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "RevenuePerConversion",
+    "tables": [
+      "account",
+      "adgroups",
+      "keywords",
+      "search",
+      "ads",
+      "goals",
+      "products",
+      "adextension",
+      "dsa",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "RevenuePerConversion",
+    "description": "RevenuePerConversion=Revenue/Conversions",
+    "dataType": "NUMBER",
+    "formula": "SUM(Revenue)/SUM(Conversions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "RevenuePerAssist",
+    "tables": [
+      "account",
+      "adgroups",
+      "keywords",
+      "search",
+      "ads",
+      "goals",
+      "adextension",
+      "dsa",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "RevenuePerAssist",
+    "description": "RevenuePerAssist=Revenue/Assists",
+    "dataType": "NUMBER",
+    "formula": "SUM(Revenue)/SUM(Assists)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "ROAS",
+    "tables": [
+      "account",
+      "adextension",
+      "adgroups",
+      "ads",
+      "dsa",
+      "keywords",
+      "products",
+      "search",
+      "goals",
+      "campaigns",
+      "demographics",
+      "demographics_professional",
+      "geographic"
+    ],
+    "label": "ROAS",
+    "description": "The return on ad spend (Revenue / Spend)",
+    "dataType": "NUMBER",
+    "formula": "SUM(Revenue)/SUM(Spend)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ImpressionSharePercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "ImpressionSharePercent",
+    "column": "`ImpressionSharePercent`",
+    "label": "Impression Share Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ClickSharePercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "ClickSharePercent",
+    "column": "`ClickSharePercent`",
+    "label": "Click Share Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ImpressionLostToBudgetPercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "ImpressionLostToBudgetPercent",
+    "column": "`ImpressionLostToBudgetPercent`",
+    "label": "Impression Lost To Budget Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ImpressionLostToRankAggPercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "ImpressionLostToRankAggPercent",
+    "column": "`ImpressionLostToRankAggPercent`",
+    "label": "Impression Lost To Rank Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ExactMatchImpressionSharePercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "ExactMatchImpressionSharePercent",
+    "column": "`ExactMatchImpressionSharePercent`",
+    "label": "Exact Match Impression Share Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "AbsoluteTopImpressionSharePercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "AbsoluteTopImpressionSharePercent",
+    "column": "`AbsoluteTopImpressionSharePercent`",
+    "label": "Absolute Top Impression Share Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "TopImpressionShareLostToRankPercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "TopImpressionShareLostToRankPercent",
+    "column": "`TopImpressionShareLostToRankPercent`",
+    "label": "Top Impression Share Lost To Rank Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "TopImpressionShareLostToBudgetPercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "TopImpressionShareLostToBudgetPercent",
+    "column": "`TopImpressionShareLostToBudgetPercent`",
+    "label": "Top Impression Share Lost To Budget Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "AbsoluteTopImpressionShareLostToRankPercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "AbsoluteTopImpressionShareLostToRankPercent",
+    "column": "`AbsoluteTopImpressionShareLostToRankPercent`",
+    "label": "Absolute Top Impression Share Lost To Rank Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "AbsoluteTopImpressionShareLostToBudgetPercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "AbsoluteTopImpressionShareLostToBudgetPercent",
+    "column": "`AbsoluteTopImpressionShareLostToBudgetPercent`",
+    "label": "Absolute Top Impression Share Lost To Budget Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "TopImpressionSharePercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "TopImpressionSharePercent",
+    "column": "`TopImpressionSharePercent`",
+    "label": "Top Impression Share Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "AbsoluteTopImpressionRatePercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "AbsoluteTopImpressionRatePercent",
+    "column": "`AbsoluteTopImpressionRatePercent`",
+    "label": "Absolute Top Impression Rate Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "TopImpressionRatePercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "TopImpressionRatePercent",
+    "column": "`TopImpressionRatePercent`",
+    "label": "Top Impression Rate Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "AudienceImpressionSharePercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "AudienceImpressionSharePercent",
+    "column": "`AudienceImpressionSharePercent`",
+    "label": "Audience Impression Share Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "AudienceImpressionLostToRankPercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "AudienceImpressionLostToRankPercent",
+    "column": "`AudienceImpressionLostToRankPercent`",
+    "label": "Audience Impression Lost To Rank Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "AudienceImpressionLostToBudgetPercent",
+    "tables": ["account", "adgroups", "campaigns"],
+    "requestColumn": "AudienceImpressionLostToBudgetPercent",
+    "column": "`AudienceImpressionLostToBudgetPercent`",
+    "label": "Audience Impression Lost To Budget Percent",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "AveragePosition",
+    "tables": ["adgroups", "ads", "dsa", "keywords", "search"],
+    "label": "AveragePosition",
+    "description": "The average position on the web page",
+    "dataType": "NUMBER",
+    "formula": "SUM(FullPosition)/SUM(Impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  }
+]

@@ -578,8 +578,13 @@ export abstract class DataConnector<
       return;
     }
 
-    const jsonStr = await report.get(true);
-    res.send(jsonStr);
+    for await (const chunk of report.getAsString()) {
+      const didWrite = res.write(chunk);
+      if (!didWrite) {
+        await new Promise(resolve => res.once('drain', resolve));
+      }
+    }
+    res.send();
   }
 
   /**
@@ -1177,7 +1182,7 @@ export abstract class DataConnector<
   exportReportApp() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    app.use(compression()); // Compress the report output
+    app.use(compression({memLevel: 6})); // Compress the report output, firebase only allows 10MB
     app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View

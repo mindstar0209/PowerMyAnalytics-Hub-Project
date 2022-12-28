@@ -9,6 +9,7 @@
     <div id="navigation-grid" *ngIf="navGroup">
       <ng-container *ngFor="let groupItem of navGroup.groupItems">
         <mat-card
+          appearance="outlined"
           *ngIf="groupItem.route !== 'plans' && groupItem.route !== 'emails'"
           class="navigation-grid-item hover-background"
           [routerLink]="getRoute(navGroup, groupItem)">

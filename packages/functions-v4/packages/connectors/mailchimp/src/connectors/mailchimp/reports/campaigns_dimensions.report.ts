@@ -38,8 +38,4 @@ export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorRe
       })
       .tz(account.timezone);
   }
-
-  queries(account: MailchimpAccount) {
-    return [{account_id: account.id}];
-  }
 }

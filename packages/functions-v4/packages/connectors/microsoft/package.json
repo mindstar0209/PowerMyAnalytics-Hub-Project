@@ -1,0 +1,22 @@
+{
+  "name": "@pma-functions/connectors-microsoft",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "test:all": "jest --collect-coverage --silent --detectOpenHandles --testMatch **/*.spec.ts **/*.online-spec.ts",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "@pma-functions/connectors-base": "file:../base",
+    "@pma-functions/core": "file:../../core",
+    "@pma/shared": "file:../../shared",
+    "@pma-functions/utils-zip": "file:../../utils/zip",
+    "soap": "^0.45.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.2.4",
+    "@types/soap": "^0.21.0",
+    "typescript": "4.8.4"
+  }
+}

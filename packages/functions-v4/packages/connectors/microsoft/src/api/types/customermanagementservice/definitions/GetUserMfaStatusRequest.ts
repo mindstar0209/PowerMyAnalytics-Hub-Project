@@ -1,0 +1,2 @@
+/** GetUserMFAStatusRequest */
+export interface GetUserMfaStatusRequest {}

@@ -13,7 +13,7 @@ export class __REPORT_CLASS_NAME__ extends __REPORT_CLASS__<__PROVIDER_NAME__Acc
   __REPORT_PARAMS__;
 
   async report(account: __PROVIDER_NAME__Account, dateRange: DateRange, config: __REPORT_CLASS_NAME__Config) {
-    const client = __PROVIDER_NAME__Auth.getClient(account);
+    // const client = __PROVIDER_NAME__Auth.getClient(account);
 
     // TODO
     /*

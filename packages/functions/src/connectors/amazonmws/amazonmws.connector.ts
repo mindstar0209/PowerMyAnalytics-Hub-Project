@@ -303,7 +303,7 @@ export class AmazonMWSConnector extends DataConnector<
     // Make sure there are no shifted, bad reports resulted
     for (const datum of res) {
       const isShiftedPrice = datum.price && isNaN(datum.price);
-      const isShiftedBusinessPrice = datum.Business_Price && isNaN(datum.Business_Price);
+      const isShiftedBusinessPrice = datum['Business Price'] in datum && isNaN(datum['Business Price']);
       if (isShiftedPrice || isShiftedBusinessPrice) {
         throw new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later');
       }

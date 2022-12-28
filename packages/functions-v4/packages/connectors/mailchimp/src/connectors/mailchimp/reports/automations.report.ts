@@ -32,8 +32,4 @@ export class MailchimpAutomationsReport extends LifetimeConnectorReport<
       })
       .tz(account.timezone);
   }
-
-  queries(account: MailchimpAccount) {
-    return [{account_id: account.id}];
-  }
 }

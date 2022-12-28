@@ -78,8 +78,8 @@ async function getGAImport(
       defaultMedium: datum.ga.medium,
       timeOffset: 660, // TODO
     },
-    organization: organizationRef,
-    account: googleAccountRef,
+    organization: organizationRef as any,
+    account: googleAccountRef as any,
     connector: {
       config: connectorConfig,
       type: connectorType,

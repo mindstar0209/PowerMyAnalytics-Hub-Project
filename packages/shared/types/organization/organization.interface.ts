@@ -18,17 +18,20 @@ export type PublicOrganizationConnectionData = PublicUserData;
 
 export interface SubscriptionPlan {
   id: string;
+  level: number;
   monthlyCode: string;
   yearlyCode: string;
   dataSources?: number;
   members?: number;
   accounts?: number;
   businessLocations?: number;
-  spreadsheets?: number;
+  spreadsheets: number;
   monthlyPrice: number;
   yearlyPrice: number;
   volumePricing?: number | Dictionary<number>;
   accountAddonId: string;
+  locationAddonId?: string;
+  hidden?: boolean;
 }
 
 export interface PublicOrganizationData {

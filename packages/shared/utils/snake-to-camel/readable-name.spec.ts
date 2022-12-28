@@ -1,4 +1,4 @@
-import * as expect from 'expect';
+import expect from 'expect';
 import {readableName, SAVED_WORDS, validDBName} from './readable-name';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 

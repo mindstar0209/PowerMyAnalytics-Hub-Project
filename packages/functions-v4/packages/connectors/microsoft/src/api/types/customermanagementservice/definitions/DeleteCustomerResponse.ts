@@ -1,0 +1,2 @@
+/** DeleteCustomerResponse */
+export interface DeleteCustomerResponse {}

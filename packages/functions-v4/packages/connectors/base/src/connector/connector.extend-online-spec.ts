@@ -244,7 +244,7 @@ export function testConnectorOnline(
     });
 
     if (report.isCache) {
-      const types = report.children || [report.type];
+      const types = [report.type];
 
       describe.each(types as string[])('Indexes for %s', (type: string) => {
         let indexSets: Set<any>[];

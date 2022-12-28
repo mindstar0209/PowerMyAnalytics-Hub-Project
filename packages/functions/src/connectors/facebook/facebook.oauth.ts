@@ -21,6 +21,7 @@ import * as crypto from 'crypto';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {facebookOauthScopes} from './facebook.oauth_scopes';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 export interface FacebookAccount extends ProviderAccountDocument {
   pages?: FacebookPage[];
@@ -164,15 +165,15 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     let data: any[] = [];
     while (pagination) {
       otherParams.limit = pagination.page.limit;
-      const response: DataResponse = await this.request(
-        path,
-        token,
-        fields,
-        otherParams,
-        exclusive,
-        pagination.page.after,
-        afterDate
-      );
+      const makeRequest: any = () =>
+        this.request(path, token, fields, otherParams, exclusive, pagination?.page.after, afterDate).catch(async e => {
+          if (e instanceof TryAgainSoonError) {
+            await wait(1000);
+            return makeRequest();
+          }
+          throw e;
+        });
+      const response: DataResponse = await makeRequest();
       data = data.concat(response.data);
 
       pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
@@ -305,9 +306,14 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       //   return new DataResponse([], [new PaginationComplexResponse(nextPage)])
       // }
 
-      if (message.includes('Wait a bit and try again') || message.includes('Wait a while and try again')) {
+      if (
+        message.includes('Wait a bit and try again') ||
+        message.includes('Wait a while and try again') ||
+        message.includes('Application request limit reached')
+      ) {
         // Application request limit reached, Too many API requests, There have been too many calls from this app. Wait a bit and try again
         // Application request limit reached, Too many API requests, There have been too many calls from this app. Wait a while and try again // #3295
+        // This message can be multilingual.
         throw new TryAgainSoonError(message);
       }
 

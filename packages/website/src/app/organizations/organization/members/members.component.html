@@ -9,10 +9,10 @@
         <mat-label>{{ t('filterSearch') }}</mat-label>
         <input [(ngModel)]="filterSearch" matInput (keyup)="applyFilter($event.target['value'])" />
 
-        <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="applyFilter('')">
+        <button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="applyFilter('')">
           <mat-icon fontSet="material-icons-outlined">close</mat-icon>
         </button>
-        <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+        <button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
           <mat-icon fontSet="material-icons-outlined">search</mat-icon>
         </button>
       </mat-form-field>

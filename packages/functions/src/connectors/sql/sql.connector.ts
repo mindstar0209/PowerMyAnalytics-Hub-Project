@@ -143,7 +143,7 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
         type: 'INFO',
         name: 'sqlQueryInstructions',
         displayName:
-          'Use $start$ for start date and $end$ for end date instead of using fixed dates. We will replace them with the report date range values.',
+          'To use date range controls in Looker Studio, use $start$ and $end$ instead of fixed dates in your query.',
       },
       {
         type: 'INFO',

@@ -13,9 +13,9 @@ export class AdRollDomainReport extends AdRollBaseReport {
     const client = AdRollAuth.getClient(account);
 
     const currency = this.getAdvertisableCurrency(account, config.eid);
-    const domain = await client.domainReport(config.eid, dateRange, currency, config.fields);
+    const req = await client.domainReport(config.eid, dateRange, currency, config.fields);
 
-    const report = domain.data.advertisable.byEID.metrics.byDomain.map((datum: any) => ({
+    const report = req.data.advertisable.byEID.metrics.byDomain.map((datum: any) => ({
       eid: config.eid,
       domain: datum.domain,
       ...datum.summary,

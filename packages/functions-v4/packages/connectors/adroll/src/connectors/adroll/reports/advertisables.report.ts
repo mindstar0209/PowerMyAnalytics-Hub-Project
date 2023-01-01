@@ -11,11 +11,11 @@ export class AdRollAdvertisablesReport extends AdRollBaseReport {
     const client = AdRollAuth.getClient(account);
 
     const currency = this.getAdvertisableCurrency(account, config.eid);
-    const advertisables = await client.advertisablesReport(config.eid, dateRange, currency, config.fields);
+    const req = await client.advertisablesReport(config.eid, dateRange, currency, config.fields);
 
-    const byEID = advertisables.data.advertisable.byEID;
+    const byEID = req.data.advertisable.byEID;
     const report = byEID.metrics.byDate.map((datum: any) => {
-      return Object.assign({eid: byEID.eid, name: byEID.name}, datum);
+      return {eid: byEID.eid, name: byEID.name, ...datum};
     });
     return new DataResponse(report);
   }

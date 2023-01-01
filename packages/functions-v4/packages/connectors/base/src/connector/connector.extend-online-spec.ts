@@ -55,7 +55,7 @@ export function testConnectorOnline(
       config = await response.json();
       expect(response.status).toBe(200);
       expect(config).toBeTruthy();
-    });
+    }, 10000);
 
     let schema: Schema;
     it(`${connectorEndpoint}schema`, async () => {
@@ -63,7 +63,7 @@ export function testConnectorOnline(
       schema = await response.json();
       expect(response.status).toBe(200);
       expect(schema).toBeTruthy();
-    });
+    }, 10000);
 
     it(`${connectorEndpoint}report`, async () => {
       expect(config).toBeDefined();
@@ -77,8 +77,9 @@ export function testConnectorOnline(
       const report = await response.json();
       console.log(report);
       expect(response.status).toBe(200);
+      console.log('TESTING ==>', response);
       expect(report).toBeTruthy();
-    });
+    }, 10000);
   });
 
   describe('Account Config', () => {

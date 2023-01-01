@@ -13,10 +13,10 @@ export class AdRollAdsReport extends AdRollBaseReport {
     const client = AdRollAuth.getClient(account);
     const currency = this.getAdvertisableCurrency(account, config.eid);
 
-    const req = await client.adsReport(config.eid, dateRange, currency, config.fields);
+    const res = await client.adsReport(config.eid, dateRange, currency, config.fields);
 
     const report = flatArrayList(
-      req.data.advertisable.byEID.campaigns.map((campaign: any) => {
+      res.data.advertisable.byEID.campaigns.map((campaign: any) => {
         return campaign.adgroups.map((adgroup: any) => {
           return adgroup.ads.map((ad: any) => {
             const destination_url = ad.destinationURL;

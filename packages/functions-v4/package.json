@@ -13,7 +13,7 @@
     "test:ci": "firebase emulators:exec --only database,firestore,storage \"npm run test --exit\"",
     "firebase:emulator": "firebase emulators:start --project=power-my-analytics --only database,firestore,storage",
     "firebase:emulator-kill": "kill-port 5010 5011 5012 5013 5014 5015",
-    "serve:functions": "firebase serve --only=functions",
+    "serve:functions": "firebase serve --project=power-my-analytics --only=functions",
     "deploy": "firebase deploy"
   },
   "workspaces": [
@@ -31,6 +31,7 @@
     "@pma-functions/deploy": "file:packages/_deploy",
     "@pma/shared": "file:../shared",
     "@slack/web-api": "^6.8.0",
+    "dotenv": "^16.0.3",
     "express": "^4.18.2",
     "express-async-errors": "^3.1.1",
     "firebase-admin": "^11.4.0",

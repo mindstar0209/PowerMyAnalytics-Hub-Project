@@ -22,6 +22,7 @@ export class EbayAPIClient {
   async request(path: string, params = {}) {
     console.info('requesting eBay', path, this.account.token.access_token, params);
     const url = `${this.apiUrl}${path}?${new URLSearchParams(params)}`;
+    console.log('pio', url);
 
     const res = await fetch(url, {
       headers: {
@@ -171,7 +172,6 @@ export class EbayAPIClient {
   }
 
   async me() {
-    const res = await this.xmlRequest('profile');
-    return res;
+    return await this.xmlRequest('profile');
   }
 }

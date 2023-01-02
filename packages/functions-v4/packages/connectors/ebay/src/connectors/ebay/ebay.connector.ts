@@ -10,8 +10,6 @@ import {EbayAccount} from '../../ebay.account';
 import {EbayItemsReport} from './reports/items.report';
 import {EbayOrdersReport} from './reports/orders.report';
 import {EbayProfilesReport} from './reports/profiles.report';
-import {EbayTrafficDayReport} from './reports/traffic_day.report';
-import {EbayTrafficListingReport} from './reports/traffic_listing.report';
 import {EbayItemVariationsReport} from './reports/item_variations.report';
 
 export class EbayConnector extends Connector<EbayAccount> {
@@ -27,14 +25,7 @@ export class EbayConnector extends Connector<EbayAccount> {
   secrets = ['EBAY_CLIENT_SECRET'];
   //TODO Connector Time Zone
 
-  reports = [
-    new EbayItemsReport(),
-    new EbayOrdersReport(),
-    new EbayProfilesReport(),
-    new EbayTrafficDayReport(),
-    new EbayTrafficListingReport(),
-    new EbayItemVariationsReport(),
-  ];
+  reports = [new EbayItemsReport(), new EbayOrdersReport(), new EbayProfilesReport(), new EbayItemVariationsReport()];
 
   dataStudioConfig = {
     appsScriptId: '1CCxHmpX0ZkwIbfQMuv13g-LIotDtwIt6kcTR-f48t6XCHLrObxGtZYE0',

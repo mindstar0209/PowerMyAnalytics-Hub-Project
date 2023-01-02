@@ -1,7 +1,6 @@
 import {EbayAPIClient} from '../../../api/ebay.api';
 import {EbayAuth} from '../../../auth/ebay.auth';
 import {EbayAccount} from '../../../ebay.account';
-import {EbayItemsReport} from './items.report';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import fs from 'fs';
 import path from 'path';
@@ -29,17 +28,16 @@ describe('EbayItemsAndVariationReport', () => {
   let data: any[];
 
   beforeEach(() => {
-    report = new EbayItemsReport();
+    report = new EbayItemsAndVariationReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'items'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'itemsReport.json'))));
-    // TODO automate
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'itemAndVariation.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{ebayId: '123456'}]);
   });
 
   it('should always get empty report queries', async () => {
@@ -53,7 +51,7 @@ describe('EbayItemsAndVariationReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse({items_report: [], items_variation_report: []}));
+    expect(res).toEqual(new DataResponse({items: [], item_variations: []}));
   });
 
   it('should have items_report and items_variation_report entries', async () => {
@@ -61,7 +59,7 @@ describe('EbayItemsAndVariationReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data.items_report).toBeDefined();
-    expect(res.data.items_variation_report).toBeDefined();
+    expect(res.data.items).toBeDefined();
+    expect(res.data.item_variations).toBeDefined();
   });
 });

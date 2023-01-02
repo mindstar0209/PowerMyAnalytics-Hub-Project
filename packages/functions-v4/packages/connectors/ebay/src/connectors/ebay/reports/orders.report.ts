@@ -4,11 +4,13 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {EbayAccount} from '../../../ebay.account';
 import {EbayAuth} from '../../../auth/ebay.auth';
+import {dayTime} from '@pma/shared/utils/date/date';
 
 export type EbayOrdersReportConfig = ReportDataConfig;
 
 export class EbayOrdersReport extends ConnectorReport<EbayAccount, EbayOrdersReportConfig> {
   type = 'orders';
+  PDTTimezone = 'America/Los_Angeles'; // issue #2361 - all dates must be converted to PDT timezone.
 
   dataAvailabilityDescription = ''; // TODO remove if default
 
@@ -20,28 +22,61 @@ export class EbayOrdersReport extends ConnectorReport<EbayAccount, EbayOrdersRep
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayOrdersReportConfig) {
     const client = EbayAuth.getClient(account);
-    const req = await client.ordersReport(dateRange, config);
-    const res = req.data;
-    console.log(res);
 
-    // TODO
-    /*
-            return new DataResponse([]);
-    */
-    return new DataResponse([], []).tz(account.timezone);
+    const today = new Date();
+    const latest = new Date(new Date().toLocaleString('en-US', {timeZone: this.PDTTimezone})); // 'today' in eBay timezone
+    const earliest = new Date(today.getTime() - 89 * dayTime);
+    if (dateRange.start < earliest) {
+      dateRange.start = earliest;
+    }
+    // because of error: 'Neither the start date nor the end date can be in the future'
+    if (dateRange.end > latest) {
+      dateRange.end = latest;
+    }
+    if (dateRange.start > dateRange.end) {
+      return new DataResponse([]);
+    }
+    const orders = await client.ordersReport(dateRange, config.page);
+
+    const report: any[] = [];
+    orders.map((order: any) => {
+      order.cancelStatus = order.cancelStatus.cancelState;
+      delete order.pricingSummary;
+      delete order.paymentSummary;
+      delete order.fulfillmentHrefs;
+
+      const shipTo = order.fulfillmentStartInstructions.find((f: any) => f.fulfillmentInstructionsType === 'SHIP_TO');
+      order.buyer = shipTo ? shipTo.shippingStep.shipTo : null;
+      delete order.fulfillmentStartInstructions;
+
+      order.lineItems.forEach((item: any) => {
+        const tax =
+          order.ebayCollectAndRemitTax && item.ebayCollectAndRemitTaxes
+            ? item.ebayCollectAndRemitTaxes
+                .map((t: any) => Number(t.amount.value))
+                .reduce((a: number, b: number) => a + b, 0)
+            : 0;
+        report.push({
+          date: order.creationDate.substring(0, 10),
+          line_item_id: item.lineItemId,
+          legacy_item_id: item.legacyItemId,
+          item_name: item.title,
+          sku: item.sku,
+          quantity: item.quantity,
+          lineItemCost: item.lineItemCost,
+          total: item.total,
+          deliveryCost: item.deliveryCost,
+          tax,
+          ...order,
+        });
+      });
+    });
+    report.forEach(item => delete item.lineItems);
+
+    return new DataResponse(report, orders.extras).tz(this.PDTTimezone);
   }
 
   queries(account: EbayAccount) {
-    // TODO
-    /*
-            if (this.configMainKey) {
-            throw new Error('Queries must be overwritten when configMainKey is set');
-        }
-        const configs = [{ [this.mainKey]: account.id }];
-        const tasks = {};
-        this.reportTypes.forEach(t => (tasks[t] = configs));
-        return tasks;
-    */
-    return [];
+    return [{ebayId: account.id}];
   }
 }

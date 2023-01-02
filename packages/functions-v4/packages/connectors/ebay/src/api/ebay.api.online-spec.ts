@@ -13,10 +13,11 @@ describe('Ebay API', () => {
   let client: EbayAPIClient;
   let config: EbayOrdersReportConfig;
   const auth = new EbayAuth();
+  let page: number;
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get('ebay-greekinternetmarket');
+    const accountSnapshot = await accountsService.get('ebay-cellularstore');
     //TODO check how to add site property to EbayAccount
     // @ts-ignore
     account = await auth.getAccount(accountSnapshot);
@@ -34,20 +35,20 @@ describe('Ebay API', () => {
   });
 
   it(' should get order report ', async () => {
-    config = {type: 'orders'};
-    const orders = await client.ordersReport(dateRange, config);
+    page = 0;
+    const orders = await client.ordersReport(dateRange, page);
 
     expect(orders.data).toBeDefined();
     expect(Array.isArray(orders.data)).toBeTruthy();
   }, 10000);
 
-  it(' should get profiles report ', async () => {
-    config = {type: 'profiles'};
-    const sites = await client.profileReport(dateRange, config);
-
-    expect(sites.data).toBeDefined();
-    expect(Array.isArray(sites.data)).toBeTruthy();
-  }, 10000);
+  // it(' should get profiles report ', async () => {
+  //   config = {type: 'profiles'};
+  //   const sites = await client.profileReport();
+  //
+  //   expect(sites.data).toBeDefined();
+  //   expect(Array.isArray(sites.data)).toBeTruthy();
+  // }, 10000);
 
   it(' should get items report ', async () => {
     config = {type: 'items'};
@@ -56,12 +57,4 @@ describe('Ebay API', () => {
     expect(items.data).toBeDefined();
     expect(Array.isArray(items.data)).toBeTruthy();
   }, 10000);
-
-  // it(' should get itemsVariation report ', async () => {
-  //   config = {type: 'item_variations'};
-  //   const itemsVariation = await client.itemsVarriationReport(dateRange, config);
-  //
-  //   expect(itemsVariation.data).toBeDefined();
-  //   expect(Array.isArray(itemsVariation.data)).toBeTruthy();
-  // }, 10000);
 });

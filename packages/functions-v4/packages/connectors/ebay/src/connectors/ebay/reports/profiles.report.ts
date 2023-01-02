@@ -1,9 +1,9 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {EbayAccount} from '../../../ebay.account';
 import {EbayAuth} from '../../../auth/ebay.auth';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 export type EbayProfilesReportConfig = ReportDataConfig;
 
@@ -11,36 +11,35 @@ export class EbayProfilesReport extends LifetimeConnectorReport<EbayAccount, Eba
   type = 'profiles';
 
   dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  dataAvailabilityDays = {start: 0, end: Infinity};
   snapshotDateColumn = 'date';
   dateColumns = ['date'];
   groupKeys = ['ebayId'];
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayProfilesReportConfig) {
     // const client = EbayAuth.getClient(account);
+    const today = toShortISO(new Date());
     const client = EbayAuth.getClient(account);
-    const req = await client.profileReport(dateRange, config);
-    const res = req.data;
-    console.log(res);
+    const profile = await client.profileReport();
 
-    // TODO
-    /*
-            return new DataResponse([]);
-    */
-    return new DataResponse([], []).tz(account.timezone);
+    return profile
+      .filter((standardsProfile: any) => standardsProfile.metrics)
+      .map((sp: any) => {
+        sp.date = toShortISO(today);
+        sp.metrics.forEach(({metricKey, value}: any) => {
+          sp[metricKey] = value === 'null' ? null : value;
+          // change metric 'value' from string to number
+          if (typeof value === 'object' && 'value' in value) {
+            sp[metricKey].value = Number(sp[metricKey].value);
+          }
+        });
+        delete sp.metrics;
+
+        return sp;
+      });
   }
 
   queries(account: EbayAccount) {
-    // TODO
-    /*
-            if (this.configMainKey) {
-            throw new Error('Queries must be overwritten when configMainKey is set');
-        }
-        const configs = [{ [this.mainKey]: account.id }];
-        const tasks = {};
-        this.reportTypes.forEach(t => (tasks[t] = configs));
-        return tasks;
-    */
-    return [];
+    return [{ebayId: account.id}];
   }
 }

@@ -6,19 +6,23 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as convert from 'xml-js';
 import {EbayOrdersReportConfig} from '../connectors/ebay/reports/orders.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {CodedError} from '@pma-functions/shared/src/errors';
+
+//import fs from "fs";
 
 export class EbayAPIClient {
   apiUrl = 'https://api.ebay.com/';
   xmlApiUrl = 'https://api.ebay.com/ws/api.dll';
-  PDTTimezone = 'America/Los_Angeles'; // issue #2361 - all dates must be converted to PDT timezone.
   today = new Date();
 
   constructor(private account: EbayAccount) {}
 
   // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
 
-  async request(url: string, type: string) {
+  async request(path: string, params = {}) {
+    console.info('requesting eBay', path, this.account.token.access_token, params);
+    const url = `${this.apiUrl}${path}?${new URLSearchParams(params)}`;
+
     const res = await fetch(url, {
       headers: {
         authorization: 'Bearer ' + this.account.token.access_token,
@@ -26,114 +30,64 @@ export class EbayAPIClient {
         'content-type': 'application/json',
       },
     });
+    if (!res.ok) {
+      console.log(await res.text());
+      throw new CodedError(res.status, res.statusText);
+    }
     const json = await res.json();
     console.info('ebay data lastUpdatedDate', json.lastUpdatedDate);
+
     // pagination - maximum 1000 orders per request
     const extras = [];
-    if ('next' in json && type === 'orders') {
-      console.log('in pagination');
-      extras.push(new PaginationComplexResponse(json.next));
+    const nextOffset = json.offset + json.limit;
+    if (json.offset && json.total > nextOffset) {
+      console.log('in pagination', nextOffset);
+      extras.push(new PaginationComplexResponse(nextOffset));
     }
+
     // throw array of error messages
     if ('errors' in json) {
       console.error(json.errors);
-      if (type === 'traffic_day' || 'traffic_listing') {
-        if (json.errors[0].message === 'Too many requests') {
-          return new DataResponse([]);
-        }
-      }
+      //TODO move to traffic Report try and catch
+
+      // if (type === 'traffic_day' || 'traffic_listing') {
+      //   if (json.errors[0].message === 'Too many requests') {
+      //
+      //     return new DataResponse([]);
+      //   }
+      // }
+
       throw new Error(json.errors.map((e: {message: any}) => e.message).join(', '));
     }
     return new DataResponse(json, extras);
   }
 
-  async profileReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
-    const path = `${this.apiUrl}sell/analytics/v1/seller_standards_profile?`;
-    const req = await this.request(path, config.type);
-    const res = req.data;
+  async profileReport() {
+    const path = 'sell/analytics/v1/seller_standards_profile';
+    const req = await this.request(path);
+    //fs.writeFileSync('./src/connectors/ebay/reports/tests-assets/profiles.json', JSON.stringify(req.data.standardsProfiles));
 
-    let data = res.standardsProfiles.filter((standardsProfile: any) => standardsProfile.metrics);
-
-    data = data.map((sp: any) => {
-      sp.metrics.forEach(({metricKey, value}: any) => {
-        sp[metricKey] = value === 'null' ? null : value;
-        // change metric 'value' from string to number
-        if (typeof value === 'object' && 'value' in value) {
-          sp[metricKey].value = Number(sp[metricKey].value);
-        }
-      });
-      delete sp.metrics;
-      return sp;
-    });
-
-    const report = data.map((d: any) => ({
-      date: toShortISO(this.today),
-      ...d,
-    }));
-
-    return new DataResponse(report);
+    return new DataResponse(req.data.standardsProfiles);
   }
 
-  async ordersReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
+  async ordersReport(dateRange: DateRange, page: number) {
     // orders can fetch only 90 days back from today
-
     // because of error: 'Neither the start date nor the end date can be in the future'
     const start = new Date(dateRange.start).toISOString();
     const end = new Date(dateRange.end).toISOString();
     const params: any = {
-      limit: 200,
+      limit: 200, // Maximum: 200 Default: 50
+      offset: page || 0,
       filter: `creationdate:[${start}..${end}]`,
     };
-    let url = `${this.apiUrl}sell/fulfillment/v1/order?${new URLSearchParams(params)}`;
-    if (config.page) {
-      url = config.page;
-    }
-    console.info('requesting eBay', url, this.account.token.access_token, config.type, params);
-    // request orders
-    const req = await this.request(url, config.type);
+    const path = 'sell/fulfillment/v1/order';
+    const req = await this.request(path, params);
 
-    const res = req.data;
-
-    const report: any[] = [];
-    res.orders.map((order: any) => {
-      order.cancelStatus = order.cancelStatus.cancelState;
-      delete order.pricingSummary;
-      delete order.paymentSummary;
-      delete order.fulfillmentHrefs;
-
-      const shipTo = order.fulfillmentStartInstructions.find((f: any) => f.fulfillmentInstructionsType === 'SHIP_TO');
-      order.buyer = shipTo ? shipTo.shippingStep.shipTo : null;
-      delete order.fulfillmentStartInstructions;
-
-      order.lineItems.forEach((item: any) => {
-        const tax =
-          order.ebayCollectAndRemitTax && item.ebayCollectAndRemitTaxes
-            ? item.ebayCollectAndRemitTaxes
-                .map((t: any) => Number(t.amount.value))
-                .reduce((a: number, b: number) => a + b, 0)
-            : 0;
-        report.push({
-          date: order.creationDate.substring(0, 10),
-          line_item_id: item.lineItemId,
-          legacy_item_id: item.legacyItemId,
-          item_name: item.title,
-          sku: item.sku,
-          quantity: item.quantity,
-          lineItemCost: item.lineItemCost,
-          total: item.total,
-          deliveryCost: item.deliveryCost,
-          tax,
-          ...order,
-        });
-      });
-    });
-    report.forEach(item => delete item.lineItems);
-
-    return new DataResponse(report, req.extras, this.PDTTimezone);
+    return new DataResponse(req.data.orders, req.extras);
   }
 
-  async itemsAndVariation(item: string, config: number) {
-    const req = await this.xmlRequest(item, config);
+  async items(dateRange: DateRange, config: EbayOrdersReportConfig) {
+    const req = await this.xmlRequest('items', config.page as number);
     const res = req.data;
 
     if (!res.GetMyeBaySellingResponse.ActiveList) {
@@ -145,40 +99,9 @@ export class EbayAPIClient {
 
     // remove all appearances of .text in data array (array of json objects)
     data.forEach((d: any) => this.xmlobj2json(d));
-    //fs.writeFileSync('./src/connectors/ebay/reports/tests-assets/itemsReport.json', JSON.stringify(data));
+    //fs.writeFileSync('./src/connectors/ebay/reports/tests-assets/itemAndVariation.json', JSON.stringify(data));
     return new DataResponse(data);
   }
-
-  async items(dateRange: DateRange, config: EbayOrdersReportConfig) {
-    return this.itemsAndVariation('items', config.page as number);
-  }
-
-  // async itemsVariationReport(dateRange: DateRange, config: EbayOrdersReportConfig) {
-  //   const data = await this.itemsAndVariation('items', config.page as number);
-  //   const report = data
-  //     .filter((item: any) => item.Variations)
-  //     .map((item: any) => {
-  //       let variations = item.Variations.Variation;
-  //       variations = Array.isArray(variations) ? variations : [variations]; // if single variation
-  //
-  //       return variations.map((variation: any) => {
-  //         variation.date = toShortISO(this.today);
-  //         variation.ItemID = item.ItemID;
-  //
-  //         variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
-  //
-  //         variation.SellingStatus_CurrentPrice = variation.StartPrice;
-  //         variation.variation =
-  //           variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
-  //         delete variation.VariationSpecifics;
-  //         delete variation.VariationTitle;
-  //
-  //         return variation;
-  //       });
-  //     })
-  //     .reduce((a: any[], b: any[]) => a.concat(b), []);
-  //   return new DataResponse(report);
-  // }
 
   async xmlRequest(type: string, page = 1) {
     const call: Dictionary<string> = {

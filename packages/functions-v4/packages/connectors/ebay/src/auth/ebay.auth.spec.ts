@@ -6,8 +6,8 @@ class MockEbayAPI {
     return {
       GetUserResponse: {
         User: {
-          UserID: 'greekinternetmarket',
-          Email: 'contactus@greekmarket.com',
+          UserID: 'ebay-cellularstore',
+          Email: 'ebaysales@umwireless.com',
           Site: 'US',
         },
       },
@@ -49,7 +49,7 @@ describe('CartStackAuth', () => {
       expect(getClientSpy).toHaveBeenCalled();
       expect(meSpy).toHaveBeenCalled();
 
-      expect(account.id).toEqual('greekinternetmarket');
+      expect(account.id).toEqual('ebay-cellularstore');
       expect(account.name).toEqual('contactus@greekmarket.com');
       expect(account.email).toEqual('contactus@greekmarket.com');
       expect(account.site).toEqual('US');

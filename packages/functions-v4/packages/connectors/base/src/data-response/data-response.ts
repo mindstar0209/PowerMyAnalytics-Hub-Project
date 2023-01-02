@@ -61,6 +61,11 @@ export class DataResponse<T = any> {
     return this;
   }
 
+  filter(callback: (value: any, index: number) => any): DataResponse {
+    this.data = (this.data as unknown as any[]).filter(callback) as any;
+    return this;
+  }
+
   get length() {
     return (this.data as unknown as any[]).length;
   }

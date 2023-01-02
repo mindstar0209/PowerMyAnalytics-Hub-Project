@@ -12,7 +12,7 @@ export class EbayItemsReport extends EbayItemsAndVariationReport {
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayItemVariationsReportConfig) {
     const report = await super.report(account, dateRange, config);
-    return new DataResponse(report.data.items_report);
+    return new DataResponse(report.data.items);
   }
 
   queries(account: EbayAccount) {

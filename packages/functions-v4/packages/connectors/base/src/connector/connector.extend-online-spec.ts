@@ -273,6 +273,11 @@ export function testConnectorOnline(
 
           indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
 
+          if (!queries.length) {
+            // in case of lifetime child report, like ebay items report
+            queries = report.reportQueries(authContext.account);
+          }
+
           if (queries && queries.length > 0) {
             fields = Object.keys(queries[0]);
           }
@@ -338,6 +343,10 @@ export function testConnectorOnline(
       const dateRange: DateRange = {start, end: new Date()};
 
       it('report should work', async () => {
+        // if (!queries.length){ // in case of lifetime child report, like ebay items report
+        //   queries = report.reportQueries(authContext.account);
+        // }
+        // console.log('pio',queries);
         expect(queries).toBeDefined();
         expect(queries.length).toBeGreaterThan(0);
 

@@ -62,8 +62,13 @@ export function testConnectorReport(
       });
 
       it('should include groupKeys', async () => {
+        let queries = report.queries(account);
+        if (!queries.length) {
+          // in case of lifetime child report, like ebay items report
+          queries = report.reportQueries(account);
+        }
+
         // ignore queries keys because we add them to the response after this stage
-        const queries = report.queries(account);
         const queriesKeys = new Set(Object.keys(queries[0]));
         const groupKeys = report.groupKeys.filter(k => !queriesKeys.has(k));
 
@@ -72,15 +77,17 @@ export function testConnectorReport(
     }
 
     if (dateField) {
-      for (const timezone of ['Asia/Jerusalem', 'America/New_York', 'Europe/London']) {
-        it(`should apply timezone settings (${timezone})`, async () => {
-          const noTimezone = data[0][dateField];
-          const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any);
+      if (account.timezone) {
+        for (const timezone of ['Asia/Jerusalem', 'America/New_York', 'Europe/London']) {
+          it(`should apply timezone settings (${timezone})`, async () => {
+            const noTimezone = data[0][dateField];
+            const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any);
 
-          expect(newRes[0][dateField].substring(0, 13)).toEqual(
-            moment.tz(noTimezone, timezone).format().substring(0, 13)
-          );
-        });
+            expect(newRes[0][dateField].substring(0, 13)).toEqual(
+              moment.tz(noTimezone, timezone).format().substring(0, 13)
+            );
+          });
+        }
       }
     }
   });

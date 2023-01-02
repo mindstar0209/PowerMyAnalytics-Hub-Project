@@ -17,16 +17,16 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
   type = 'items';
 
   dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
   snapshotDateColumn = 'date';
   dateColumns = ['date'];
   groupKeys = ['ItemID'];
+  dataAvailabilityDays = {start: 0, end: Infinity};
 
   async report(
     account: EbayAccount,
     dateRange: DateRange,
     config: EbayItemVariationsReportConfig
-  ): Promise<DataResponse<{items_report: any; items_variation_report: any}>> {
+  ): Promise<DataResponse<{items: any; item_variations: any}>> {
     const client = EbayAuth.getClient(account);
     const req = await client.items(dateRange, config);
 
@@ -34,49 +34,44 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
     const itemsVariation: any[] = [];
     const today = toShortISO(new Date());
 
-    const report = req.map((item: any) => {
-      item.date = today;
-
-      if (item.Variations) {
-        item.isVariations = true; // flag for filtering in template
-      }
-      delete item.Variations;
-      delete item.SellerProfiles;
-
-      return item;
-    });
-    items.push(report);
-    console.log('11111', items);
-
-    const res = req.data
-      .filter((item: any) => item.Variations)
-      .map((item: any) => {
-        let variations = item.Variations.Variation;
+    for (const datum of req.data) {
+      // build items variations
+      if (datum.Variations) {
+        let variations = datum['Variations'].Variation;
         variations = Array.isArray(variations) ? variations : [variations]; // if single variation
-
-        return variations.map((variation: any) => {
+        for (const variation of variations) {
           variation.date = today;
-          variation.ItemID = item.ItemID;
-
-          variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
-
+          variation.ItemID = datum.ItemID;
+          const variationQuantity = variation.Quantity ?? 0;
+          variation.QuantityAvailable = variationQuantity - variation.SellingStatus.QuantitySold;
           variation.SellingStatus_CurrentPrice = variation.StartPrice;
           variation.variation =
             variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
+
           delete variation.VariationSpecifics;
           delete variation.VariationTitle;
 
-          return variation;
-        });
-      })
-      .reduce((a: any[], b: any[]) => a.concat(b), []);
-    itemsVariation.push(res);
-    console.log('22222', res);
+          itemsVariation.push(variation);
+        }
+      }
 
+      // build item report
+      datum.date = today;
+      datum.isVariations = Boolean(datum.Variations); // flag for filtering in template
+
+      delete datum.Variations;
+      delete datum.SellerProfiles;
+
+      items.push(datum);
+    }
     return new DataResponse({
-      items_report: items,
-      items_variation_report: itemsVariation,
+      items: items,
+      item_variations: itemsVariation,
     });
+  }
+
+  queries(account: EbayAccount) {
+    return [{ebayId: account.id}];
   }
 
   reportQueries(account: EbayAccount): Dictionary[] {

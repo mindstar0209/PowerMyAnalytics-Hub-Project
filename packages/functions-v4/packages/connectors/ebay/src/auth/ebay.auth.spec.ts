@@ -50,8 +50,8 @@ describe('CartStackAuth', () => {
       expect(meSpy).toHaveBeenCalled();
 
       expect(account.id).toEqual('ebay-cellularstore');
-      expect(account.name).toEqual('contactus@greekmarket.com');
-      expect(account.email).toEqual('contactus@greekmarket.com');
+      expect(account.name).toEqual('ebaysales@umwireless.com');
+      expect(account.email).toEqual('ebaysales@umwireless.com');
       expect(account.site).toEqual('US');
     });
   });

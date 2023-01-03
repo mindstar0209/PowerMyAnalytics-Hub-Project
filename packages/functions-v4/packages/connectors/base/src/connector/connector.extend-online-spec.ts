@@ -283,8 +283,6 @@ export function testConnectorOnline(
 
         it('Should include index of query fields', () => {
           if (fields) {
-            expect(fields).toBeDefined();
-
             const exists = indexExists(fields);
             if (!exists) {
               console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
@@ -302,8 +300,6 @@ export function testConnectorOnline(
           for (const d of dates) {
             it(`should include index of query fields + ${d}`, () => {
               if (fields) {
-                expect(fields).toBeDefined();
-
                 const indexFields = [...fields, d];
                 const exists = indexExists(indexFields);
                 if (!exists) {

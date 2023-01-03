@@ -33,6 +33,9 @@ export interface Task extends Job {
 
   async?: any;
   page?: any;
+
+  failed?: number; // TODO: get this from Google Cloud Tasks
+  errors?: string[]; // TODO: get this from Google Cloud Tasks
 }
 
 type TaskLike = Job | Task;

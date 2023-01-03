@@ -35,6 +35,7 @@ export class CriteoCampaignsReport extends ConnectorReport<CriteoAccount, Criteo
   type = 'campaigns';
 
   fieldsMapper = new FieldsMapper(criteoFieldsLegacyToAPI);
+  defaultBackfillDays = 4; // Minimum task days
 
   async report(account: CriteoAccount, {start, end}: DateRange, config: CriteoCampaignsReportConfig) {
     const client = CriteoAuth.getClient(account);

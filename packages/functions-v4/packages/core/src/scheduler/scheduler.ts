@@ -360,7 +360,7 @@ export abstract class Scheduler {
           },
           rateLimits: {
             maxConcurrentDispatches: 1000, // Defaults to 1000
-            maxDispatchesPerSecond: 1000, // Defaults to 500
+            maxDispatchesPerSecond: 500, // Defaults to 500
           },
         })
         .onDispatch(task => this.wrapRun(task)),

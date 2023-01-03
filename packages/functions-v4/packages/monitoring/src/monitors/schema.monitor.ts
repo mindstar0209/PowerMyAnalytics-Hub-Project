@@ -20,7 +20,7 @@ export class SchemaMonitor extends Monitor {
   }
 
   async getConnectorSchema(type: string): Promise<Schema> {
-    const response = await fetch(`${functionsURL}connectors-${type.replace(/_/, '-')}-schema`);
+    const response = await fetch(`${functionsURL}connectors-${type.replace(/_/g, '-')}-schema`);
     return response.json();
   }
 

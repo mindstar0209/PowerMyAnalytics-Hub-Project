@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import {ConnectorsList} from './connectors';
 import * as child_process from 'child_process';
 import {DataConnector} from './connectors/base/base.connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 class ConnectorGenerator {
   providerType = this.connector.provider.type;
@@ -291,7 +292,7 @@ class ConnectorGenerator {
       reportParams.push(`\ndefaultBackfillDays = ${this.connector.overrideQueryDays[type]};`);
     }
 
-    const taskTimes = Object.entries(this.connector.taskTimes)
+    const taskTimes = Object.entries((this.connector as unknown as Dictionary<number>).taskTimes)
       .filter(([key, val]) => val === null || val.has(type))
       .map(([key, val]) => Number(key));
     if (taskTimes.length !== 1 || taskTimes[0] !== 0) {

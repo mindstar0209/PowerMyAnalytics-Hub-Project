@@ -3,7 +3,7 @@
     <ng-container *ngIf="organization$ | async as organization">
       <ng-container *ngIf="organization?.billing as billing">
         <!-- Usage breakdown -->
-        <mat-card class="billing-card">
+        <mat-card appearance="outlined" class="billing-card">
           <mat-card-content>
             <h2>
               <span class="font-primary">{{ t('titleExplain') }}:&nbsp;&nbsp;</span>
@@ -174,7 +174,7 @@
 
         <!-- Cost breakdown -->
         <br />
-        <mat-card class="billing-card">
+        <mat-card appearance="outlined" class="billing-card">
           <mat-card-content>
             <h2 class="font-primary">{{ t('titleCostBreakdown') }}</h2>
 

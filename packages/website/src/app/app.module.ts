@@ -25,6 +25,7 @@ import {environment} from '../environments/environment';
 import {NavSideComponent} from './components/nav-side/nav-side.component';
 import {MatSidenavModule} from '@angular/material/sidenav';
 import {MatListModule} from '@angular/material/list';
+import {MatInputModule} from '@angular/material/input';
 
 @NgModule({
   declarations: [
@@ -58,6 +59,7 @@ import {MatListModule} from '@angular/material/list';
     }),
     MatSidenavModule,
     MatListModule,
+    MatInputModule,
   ],
   exports: [AuthNavItemsComponent],
   bootstrap: [AppComponent],

@@ -5,9 +5,6 @@
     "test": ""
   },
   "dependencies": {
-    "@pma-functions/connectors-dummy": "file:../connectors/dummy",
-    "@pma-functions/connectors-mailchimp": "file:../connectors/mailchimp",
-    "@pma-functions/connectors-criteo": "file:../connectors/criteo",
     "@pma-functions/monitoring": "file:../monitoring",
     "@pma-functions/templates": "file:../templates",
     "mock-express-request": "^0.2.2",
@@ -16,6 +13,9 @@
     "@pma-functions/connectors-adroll": "file:../connectors/adroll",
     "@pma-functions/connectors-microsoft": "file:../connectors/bing",
     "@pma-functions/connectors-shareasale": "file:../connectors/shareasale",
+    "@pma-functions/connectors-dummy": "file:../connectors/dummy",
+    "@pma-functions/connectors-mailchimp": "file:../connectors/mailchimp",
+    "@pma-functions/connectors-criteo": "file:../connectors/criteo",
     "@pma-functions/connectors-ebay": "file:../connectors/ebay"
   }
 }

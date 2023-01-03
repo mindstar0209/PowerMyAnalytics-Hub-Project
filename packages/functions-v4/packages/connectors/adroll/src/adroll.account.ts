@@ -1,7 +1,11 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
-export interface AdRollAccount extends ProviderAccountDocument {
+export interface AdRollSubAccount {
+  eid: string;
+  name: string;
+  currency: string;
 }
-*/
-export type AdRollAccount = ProviderAccountDocument;
+
+export interface AdRollAccount extends ProviderAccountDocument {
+  advertisables?: AdRollSubAccount[];
+}

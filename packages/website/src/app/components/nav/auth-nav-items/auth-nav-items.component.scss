@@ -1,17 +1,20 @@
 @use '../../../../theme/mixins/constants';
+@use '@angular/material' as mat;
+
 @import 'variables';
 @import 'shared/nav';
 
 :host {
   display: flex;
+  align-items: center;
 }
 
-::ng-deep .auth-menu .mat-menu-content {
+::ng-deep .auth-menu .mat-mdc-menu-content {
   padding-top: 0px !important;
   padding-bottom: 0px !important;
 }
 
-::ng-deep .auth-menu.mat-menu-panel {
+::ng-deep .auth-menu.mat-mdc-menu-panel {
   margin-top: 11px !important;
 }
 
@@ -34,12 +37,13 @@
     border-color: $color-primary;
   }
 
-  .hubnav-organization {
-    display: inline;
+  .hubnav-button-wrapper {
+    display: flex;
+    align-items: center;
   }
 
   .hubnav-icon {
-    margin-left: 16px;
+    margin-left: 8px;
   }
 }
 

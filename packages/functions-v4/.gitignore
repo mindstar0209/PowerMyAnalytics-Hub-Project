@@ -23,5 +23,6 @@ database-debug.log
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+.npm-debug.log
 
 packages/_deploy/src/playground.ts

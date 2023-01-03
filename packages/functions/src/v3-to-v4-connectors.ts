@@ -267,8 +267,8 @@ class ConnectorGenerator {
     ];
     if (isLifetimeReport) {
       const [travelKey, groupKeys, isOnlyLastDay] = this.connector.lifetimeReporting[type];
-      reportParams.push(`snapshotDateColumn = '${this.connector.dateColumn}';`);
-      reportParams.push(`dateColumns = ['${travelKey}'];`);
+      reportParams.push(`snapshotDateColumn = '${this.connector.dateColumn}'; // TODO remove if default`);
+      reportParams.push(`dateColumns = ['${travelKey}']; // TODO remove if default`);
       reportParams.push(`groupKeys = ${JSON.stringify(groupKeys)};`);
       if (isOnlyLastDay) {
         reportParams.push('isOnlyLastDay = true;');

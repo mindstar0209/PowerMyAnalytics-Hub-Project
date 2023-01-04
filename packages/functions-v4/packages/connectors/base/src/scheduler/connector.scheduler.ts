@@ -1,19 +1,23 @@
-import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {Connector} from '../connector/connector';
 import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ProviderAccountDocument} from '../account.document';
-import {ConnectorReport} from '../connector/report/connector.report';
+import {ConnectorReport, DateInvariantConnectorReport} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {DocumentReference, DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
-import {Bucket, Storage} from '@google-cloud/storage';
+import {Storage} from '@google-cloud/storage';
 import * as httpErrors from 'http-errors';
+import {dayTime, timezoneDate, toShortISO} from '@pma/shared/utils/date/date';
+import {v4 as uuid} from 'uuid';
+import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
+import moment from 'moment-timezone';
 
 export interface ConnectorReportTask extends Task {
   collection: string;
@@ -24,11 +28,10 @@ export interface ConnectorReportTask extends Task {
 export class ConnectorScheduler extends Scheduler {
   protected readonly accountParallelCounter: number | null = null;
 
-  protected readonly tasksBucket: Bucket;
+  secrets = this.connector.secrets;
 
   constructor(private connector: Connector, rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
-    super('connectors/' + connector.type, rtdb, firestore, storage);
-    this.tasksBucket = (storage as any).bucket('tasks-data-production');
+    super(`connectors-${connector.type.replace(/_/g, '-')}-scheduler`, rtdb, firestore, storage);
   }
 
   canRun(task: ConnectorReportTask, management: any): boolean {
@@ -39,23 +42,7 @@ export class ConnectorScheduler extends Scheduler {
       }
     }
 
-    if (task.async) {
-      const waitTime = this.connector.asyncPollingWait * Math.pow(2, task.tries || 0);
-      if (task.time + waitTime >= Date.now()) {
-        return false;
-      }
-    }
-
     return super.canRun(task, management);
-  }
-
-  localPreRun(task: ConnectorReportTask, management: Dictionary, isRunning = false): void {
-    if (this.accountParallelCounter !== null) {
-      if (!management[task.refId]) {
-        management[task.refId] = 0;
-      }
-      management[task.refId]++;
-    }
   }
 
   async getAccount(snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<ProviderAccountDocument> {
@@ -116,7 +103,7 @@ export class ConnectorScheduler extends Scheduler {
           // Add query parameters and dataFreshness date
           chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
 
-          const file = this.tasksBucket.file(`${chunkBasePath}/${chunkId}.json`);
+          const file = this.bucket.file(`${chunkBasePath}/${chunkId}.json`);
           await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
         }
       }
@@ -129,7 +116,7 @@ export class ConnectorScheduler extends Scheduler {
     try {
       await this.connector.config.get(account, true);
     } catch (e) {
-      // If authorization error in config, don't run any future tasks until user logs in
+      // If authorization error in config, don't run any future tasks until user re-authenticates
       if (e instanceof httpErrors.Unauthorized) {
         await this.connector.provider.auth.lostAccountCredentials(account);
       } else {
@@ -184,14 +171,14 @@ export class ConnectorScheduler extends Scheduler {
       dbs.push('');
     }
 
-    // TODO move to the database scheduler as a static method
     const dbTask = (t: ConnectorReportTask, orgId: string) => {
       const dbT: Partial<ConnectorReportTask> = {
         type: 'db',
+        queue: 'db',
         dates: t.dates,
         jobId: t.jobId, // Continue parent's job
         query: t,
-        tracker: t.tracker + '/db',
+        tracker: `${t.tracker}/db`,
       };
 
       if (orgId) {
@@ -209,7 +196,7 @@ export class ConnectorScheduler extends Scheduler {
       return flatArrayList(
         dbs.map(db =>
           children.map(c => {
-            const fakeTask = {...task, subType: c, tracker: task.tracker + '/' + c};
+            const fakeTask = {...task, subType: c, tracker: `${task.tracker}/${c}`};
             return dbTask(fakeTask, db);
           })
         )
@@ -217,5 +204,91 @@ export class ConnectorScheduler extends Scheduler {
     }
 
     return dbs.map(db => dbTask(task, db));
+  }
+
+  private accountReportJobs(
+    account: ProviderAccountDocument,
+    report: ConnectorReport,
+    dateRange: DateRange<string>,
+    query: Dictionary
+  ): Job[] {
+    // dateRange should be immutable
+    const dates: DateRange = {
+      start: new Date(dateRange.start),
+      end: new Date(dateRange.end),
+    };
+
+    if (report.isDateRangeExclusive) {
+      dates.exclusive = true;
+      dates.end.setDate(dates.end.getDate() + 1);
+    } else {
+      dates.exclusive = false;
+    }
+
+    // If the date range doesn't matter, set it to today
+    if (report instanceof DateInvariantConnectorReport) {
+      dates.end = dates.start = new Date();
+    }
+
+    // If every day we have the same number of days, override
+    if (report.defaultBackfillDays) {
+      dates.start = new Date(dates.end.getTime() - report.defaultBackfillDays * dayTime);
+    }
+    return splitDateRange(dates, report.maxReportDays).map((datesSplit: any) => ({
+      type: report.type,
+      refId: accountsService.id(account),
+      collection: 'accounts',
+      query,
+      dates: datesSplit,
+      tracker: `${report.type}/${uuid()}`,
+    }));
+  }
+
+  static taskDateRange(report: ConnectorReport, timezone?: string): DateRange<string> {
+    let days = report.defaultBackfillDays;
+
+    let startDate, endDate;
+    // Because today isn't over yet, lets get data up to yesterday
+    let now = moment();
+    if (timezone) {
+      now = now.tz(timezone);
+    }
+    endDate = now.set({hour: 0, minute: 0, second: 0, millisecond: -1});
+    startDate = endDate.clone().add(-days, 'days');
+
+    return {
+      start: toShortISO(startDate),
+      end: toShortISO(endDate),
+    };
+  }
+
+  async periodicJobs() {
+    let accounts = await accountsService.listBy('type', this.connector.provider.type);
+    accounts = accounts.filter(account => !account.token.invalid);
+
+    const jobs: Job[] = [];
+    for (const account of accounts) {
+      // Add config task at midnight
+      const accountHours = timezoneDate(account.timezone ?? 'UTC').getHours();
+      if (accountHours === 22) {
+        // Should run before other tasks to validate account credentials
+        jobs.push({
+          type: 'config',
+          refId: accountsService.id(account),
+          collection: 'accounts',
+        });
+      }
+
+      for (const report of this.connector.reports) {
+        const dates = ConnectorScheduler.taskDateRange(report, account.timezone);
+
+        const queries = report.periodicQueries(account, this.connector.config.mainKeys);
+        for (const query of queries) {
+          jobs.push(...this.accountReportJobs(account, report, dates, query));
+        }
+      }
+    }
+
+    return jobs;
   }
 }

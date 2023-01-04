@@ -29,7 +29,7 @@ app.get(
   subscriptionsController.getInvoice.bind(subscriptionService)
 );
 app.get(
-  '/:organizationId/accounts/:provider',
+  '/:organizationId/accounts/:provider?',
   OrganizationsHandlers.listAccounts,
   OrganizationsController.listAccounts
 );

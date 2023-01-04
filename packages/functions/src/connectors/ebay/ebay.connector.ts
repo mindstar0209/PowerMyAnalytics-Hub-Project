@@ -347,7 +347,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
             .reduce((a: any[], b: any[]) => a.concat(b), []);
         }
 
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }

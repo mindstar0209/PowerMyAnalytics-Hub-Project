@@ -5,7 +5,7 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import fs from 'fs';
 import path from 'path';
 import {EbayItemsAndVariationReport, EbayItemsAndVariationReportConfig} from './items_and_variations';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export function setupMockReport(func: CallableFunction) {
   class MockEbayAPI {
@@ -30,7 +30,7 @@ describe('EbayItemsAndVariationReport', () => {
   beforeEach(() => {
     report = new EbayItemsAndVariationReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'items'};
+    config = {type: 'items', page: 1};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'itemAndVariation.json'))));
   });
 
@@ -57,9 +57,18 @@ describe('EbayItemsAndVariationReport', () => {
   it('should have items_report and items_variation_report entries', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
+    const itemAndVariation = await report.report(account, dateRange, config.page);
 
-    expect(res.data.items).toBeDefined();
-    expect(res.data.item_variations).toBeDefined();
+    expect(itemAndVariation.data.items).toBeDefined();
+    expect(itemAndVariation.data.item_variations).toBeDefined();
+  });
+
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse(2)];
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, {...config, page: 1});
+
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1);
+    expect(res).toEqual(new DataResponse({item_variations: [], items: []}, extras));
   });
 });

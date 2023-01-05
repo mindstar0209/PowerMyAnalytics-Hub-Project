@@ -4,18 +4,20 @@ import {EbayAPIClient} from '../api/ebay.api';
 class MockEbayAPI {
   async me() {
     return {
-      GetUserResponse: {
-        User: {
-          UserID: 'ebay-cellularstore',
-          Email: 'ebaysales@umwireless.com',
-          Site: 'US',
+      data: {
+        GetUserResponse: {
+          User: {
+            UserID: 'cellularstore',
+            Email: 'ebaysales@umwireless.com',
+            Site: 'US',
+          },
         },
       },
     };
   }
 }
 
-describe('CartStackAuth', () => {
+describe('EbayAuth', () => {
   let api: EbayAPIClient;
   let auth: EbayAuth;
 
@@ -45,11 +47,10 @@ describe('CartStackAuth', () => {
 
     it('should get the correct account object', async () => {
       const account = await auth.account({});
-
       expect(getClientSpy).toHaveBeenCalled();
       expect(meSpy).toHaveBeenCalled();
 
-      expect(account.id).toEqual('ebay-cellularstore');
+      expect(account.id).toEqual('cellularstore');
       expect(account.name).toEqual('ebaysales@umwireless.com');
       expect(account.email).toEqual('ebaysales@umwireless.com');
       expect(account.site).toEqual('US');

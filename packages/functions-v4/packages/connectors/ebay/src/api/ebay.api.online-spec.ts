@@ -17,9 +17,7 @@ describe('Ebay API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get('ebay-cellularstore');
-    //TODO check how to add site property to EbayAccount
-    // @ts-ignore
+    const accountSnapshot = await accountsService.get<EbayAccount>('ebay-cellularstore');
     account = await auth.getAccount(accountSnapshot);
   });
   beforeEach(async () => {
@@ -28,10 +26,12 @@ describe('Ebay API', () => {
     dateRange = {start: new Date(Date.now() - 89 * dayTime), end: new Date(Date.now())};
   });
 
-  it('request should fail with wrong access token', async () => {
+  it('me should return correct values', async () => {
     const user = await client.me();
+    console.log('pip', user.data.GetUserResponse.User);
 
-    expect(user.GetUserResponse.User);
+    expect(user.data.GetUserResponse.User.UserID).toEqual(account.id);
+    expect(user.data.GetUserResponse.User.Email).toEqual(account.name);
   });
 
   it(' should get order report ', async () => {
@@ -42,17 +42,18 @@ describe('Ebay API', () => {
     expect(Array.isArray(orders.data)).toBeTruthy();
   }, 10000);
 
-  // it(' should get profiles report ', async () => {
-  //   config = {type: 'profiles'};
-  //   const sites = await client.profileReport();
-  //
-  //   expect(sites.data).toBeDefined();
-  //   expect(Array.isArray(sites.data)).toBeTruthy();
-  // }, 10000);
+  it(' should get profiles report ', async () => {
+    config = {type: 'profiles'};
+    const sites = await client.profileReport();
+
+    expect(sites.data).toBeDefined();
+    expect(Array.isArray(sites.data)).toBeTruthy();
+  }, 10000);
 
   it(' should get items report ', async () => {
-    config = {type: 'items'};
-    const items = await client.items(dateRange, config);
+    config = {type: 'items', page: 1};
+    const items = await client.items(dateRange, config.page);
+    console.log('items report', items);
 
     expect(items.data).toBeDefined();
     expect(Array.isArray(items.data)).toBeTruthy();

@@ -1,4 +1,4 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -10,6 +10,7 @@ import path from 'path';
 import {EbayAPIClient} from '../../../api/ebay.api';
 import {EbayAuth} from '../../../auth/ebay.auth';
 
+//TODO There is an error in 'connector.extend-online-spec.ts' test because the queries in child is empty
 describe('EbayItemVariationsReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
 
@@ -87,5 +88,14 @@ describe('EbayItemVariationsReport', () => {
     expect(res.data[0]['date']).toBeDefined();
     expect(res.data[0]['SellingStatus_CurrentPrice']).toBeDefined();
     expect(res.data[0]['variation']).toBeDefined();
+  });
+
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse(2)];
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, {...config, page: 1});
+
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1);
+    expect(res).toEqual(new DataResponse([], extras));
   });
 });

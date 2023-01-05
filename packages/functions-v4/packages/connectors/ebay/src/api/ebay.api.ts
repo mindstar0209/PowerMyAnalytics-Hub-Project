@@ -1,14 +1,9 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-//import * as httpErrors from 'http-errors';
 import {EbayAccount} from '../ebay.account';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as convert from 'xml-js';
-import {EbayOrdersReportConfig} from '../connectors/ebay/reports/orders.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {CodedError} from '@pma-functions/shared/src/errors';
-
-//import fs from "fs";
 
 export class EbayAPIClient {
   apiUrl = 'https://api.ebay.com/';
@@ -17,12 +12,9 @@ export class EbayAPIClient {
 
   constructor(private account: EbayAccount) {}
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
-
   async request(path: string, params = {}) {
     console.info('requesting eBay', path, this.account.token.access_token, params);
     const url = `${this.apiUrl}${path}?${new URLSearchParams(params)}`;
-    console.log('pio', url);
 
     const res = await fetch(url, {
       headers: {
@@ -66,12 +58,11 @@ export class EbayAPIClient {
   async profileReport() {
     const path = 'sell/analytics/v1/seller_standards_profile';
     const req = await this.request(path);
-    //fs.writeFileSync('./src/connectors/ebay/reports/tests-assets/profiles.json', JSON.stringify(req.data.standardsProfiles));
 
     return new DataResponse(req.data.standardsProfiles);
   }
 
-  async ordersReport(dateRange: DateRange, page: number) {
+  async ordersReport(dateRange: DateRange, page: number): Promise<DataResponse> {
     // orders can fetch only 90 days back from today
     // because of error: 'Neither the start date nor the end date can be in the future'
     const start = new Date(dateRange.start).toISOString();
@@ -83,12 +74,13 @@ export class EbayAPIClient {
     };
     const path = 'sell/fulfillment/v1/order';
     const req = await this.request(path, params);
-
     return new DataResponse(req.data.orders, req.extras);
   }
 
-  async items(dateRange: DateRange, config: EbayOrdersReportConfig) {
-    const req = await this.xmlRequest('items', config.page as number);
+  async items(dateRange: DateRange, page: number) {
+    const call = 'GetMyeBaySelling'; // https://developer.ebay.com/devzone/xml/docs/reference/ebay/getmyebayselling.html
+    const body = `<?xml version="1.0" encoding="utf-8"?> <GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> <ActiveList> <Pagination> <PageNumber>${page}</PageNumber> </Pagination> </ActiveList> </GetMyeBaySellingRequest>`;
+    const req = await this.xmlRequest(call, body, page);
     const res = req.data;
 
     if (!res.GetMyeBaySellingResponse.ActiveList) {
@@ -100,37 +92,24 @@ export class EbayAPIClient {
 
     // remove all appearances of .text in data array (array of json objects)
     data.forEach((d: any) => this.xmlobj2json(d));
-    //fs.writeFileSync('./src/connectors/ebay/reports/tests-assets/itemAndVariation.json', JSON.stringify(data));
-    return new DataResponse(data);
+    return new DataResponse(data, req.extras);
   }
 
-  async xmlRequest(type: string, page = 1) {
-    const call: Dictionary<string> = {
-      profile: 'GetUser',
-      items: 'GetMyeBaySelling',
-    };
-    const body: Dictionary<string> = {
-      profile:
-        '<?xml version="1.0" encoding="utf-8"?> <GetUserRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> </GetUserRequest>',
-      items: `<?xml version="1.0" encoding="utf-8"?> <GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> <ActiveList> <Pagination> <PageNumber>${page}</PageNumber> </Pagination> </ActiveList> </GetMyeBaySellingRequest>`,
-    };
-
-    console.info('Requesting ebay XML', call[type], body[type]);
-
+  private async xmlRequest(call: string, body: string, page = 1) {
+    console.info('Requesting ebay XML', call, body);
     const res = await fetch(this.xmlApiUrl, {
       headers: {
         'X-EBAY-API-IAF-TOKEN': this.account.token.access_token,
         'X-EBAY-API-SITEID': '0',
         'X-EBAY-API-COMPATIBILITY-LEVEL': '967',
-        'X-EBAY-API-CALL-NAME': call[type],
+        'X-EBAY-API-CALL-NAME': call,
         'Content-Type': 'application/xml',
       },
-      body: body[type],
+      body: body,
       method: 'POST',
     });
 
     const text = await res.text();
-
     const json = JSON.parse(
       convert.xml2json(text, {
         compact: true,
@@ -141,9 +120,9 @@ export class EbayAPIClient {
       })
     );
 
-    if (type === 'items') {
+    const extras: any[] = [];
+    if (call === 'GetMyeBaySelling') {
       // pagination
-      const extras = [];
       const totalPages = json.GetMyeBaySellingResponse.ActiveList
         ? json.GetMyeBaySellingResponse.ActiveList.PaginationResult.TotalNumberOfPages.text
         : 0;
@@ -156,7 +135,8 @@ export class EbayAPIClient {
     }
     // remove all appearances of .text in json object
     this.xmlobj2json(json);
-    return json;
+
+    return new DataResponse(json, extras);
   }
 
   private xmlobj2json(obj: any) {
@@ -172,6 +152,10 @@ export class EbayAPIClient {
   }
 
   async me() {
-    return await this.xmlRequest('profile');
+    const call = 'GetUser'; // https://developer.ebay.com/devzone/xml/docs/reference/ebay/GetUser.html
+    const body =
+      '<?xml version="1.0" encoding="utf-8"?> <GetUserRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> </GetUserRequest>';
+
+    return await this.xmlRequest(call, body);
   }
 }

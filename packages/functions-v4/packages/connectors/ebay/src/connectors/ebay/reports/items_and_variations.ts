@@ -16,11 +16,7 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
 > {
   type = 'items';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  snapshotDateColumn = 'date';
-  dateColumns = ['date'];
   groupKeys = ['ItemID'];
-  dataAvailabilityDays = {start: 0, end: Infinity};
 
   async report(
     account: EbayAccount,
@@ -28,13 +24,15 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
     config: EbayItemVariationsReportConfig
   ): Promise<DataResponse<{items: any; item_variations: any}>> {
     const client = EbayAuth.getClient(account);
-    const req = await client.items(dateRange, config);
+
+    const page = config.page || 1;
+    const itemAndVariation = await client.items(dateRange, page);
 
     const items: any[] = [];
     const itemsVariation: any[] = [];
     const today = toShortISO(new Date());
 
-    for (const datum of req.data) {
+    itemAndVariation.map(datum => {
       // build items variations
       if (datum.Variations) {
         let variations = datum['Variations'].Variation;
@@ -54,7 +52,6 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
           itemsVariation.push(variation);
         }
       }
-
       // build item report
       datum.date = today;
       datum.isVariations = Boolean(datum.Variations); // flag for filtering in template
@@ -63,11 +60,15 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
       delete datum.SellerProfiles;
 
       items.push(datum);
-    }
-    return new DataResponse({
-      items: items,
-      item_variations: itemsVariation,
     });
+
+    return new DataResponse(
+      {
+        items: items,
+        item_variations: itemsVariation,
+      },
+      itemAndVariation.extras
+    );
   }
 
   queries(account: EbayAccount) {

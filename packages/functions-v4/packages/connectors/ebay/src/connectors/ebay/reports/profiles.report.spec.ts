@@ -12,7 +12,6 @@ import {EbayAuth} from '../../../auth/ebay.auth';
 
 describe('EbayProfilesReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
-
   let report: EbayProfilesReport;
   let dateRange: DateRange;
   let config: EbayProfilesReportConfig;
@@ -56,7 +55,6 @@ describe('EbayProfilesReport', () => {
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
-
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
@@ -64,7 +62,6 @@ describe('EbayProfilesReport', () => {
 
   it('should get an profileReport', async () => {
     setupMockReport(() => new DataResponse(data));
-
     const res = await report.report(account, dateRange, config);
 
     expect(res.data.length).toEqual(8);
@@ -75,7 +72,6 @@ describe('EbayProfilesReport', () => {
 
   it('should remove field metrics', async () => {
     setupMockReport(() => new DataResponse(data));
-
     const res = await report.report(account, dateRange, config);
 
     expect(res.data.every((d: any) => d.metrics)).toEqual(false);

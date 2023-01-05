@@ -97,8 +97,7 @@ export class EbayAuth extends UserGrantAuth<EbayAccount> {
   async account(token: Token) {
     const client = EbayAuth.getClient({token});
     const accountReq = await client.me();
-
-    const account = accountReq.GetUserResponse.User;
+    const account = accountReq.data.GetUserResponse.User;
 
     return {
       id: account.UserID,

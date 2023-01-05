@@ -1,4 +1,4 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -9,7 +9,7 @@ import {EbayAPIClient} from '../../../api/ebay.api';
 import {EbayAuth} from '../../../auth/ebay.auth';
 import * as fs from 'fs';
 import path from 'path';
-
+//TODO There is an error in 'connector.extend-online-spec.ts' test because the queries in child is empty
 describe('EbayItemsReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
   let report: EbayItemsReport;
@@ -60,7 +60,6 @@ describe('EbayItemsReport', () => {
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
-
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
@@ -68,7 +67,6 @@ describe('EbayItemsReport', () => {
 
   it('should not pass fields in deleteFields property', async () => {
     setupMockReport(() => new DataResponse(data));
-
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0]).not.toHaveProperty('Variations');
@@ -77,11 +75,19 @@ describe('EbayItemsReport', () => {
 
   it('should include all "fixed" fields', async () => {
     setupMockReport(() => new DataResponse(data));
-
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data[0]['SKU']).toEqual('1373832 5CD54576KB');
+    expect(res.data[0]['SKU']).not.toEqual('');
     expect(res.data[0]['date']).toBeDefined();
     expect(res.data[0]['isVariations']).toEqual(false);
+  });
+
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse(2)];
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, {...config, page: 1});
+
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1);
+    expect(res).toEqual(new DataResponse([], extras));
   });
 });

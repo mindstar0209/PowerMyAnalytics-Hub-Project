@@ -12,11 +12,11 @@ import fs from 'fs';
 import path from 'path';
 
 describe('EbayOrdersReport', () => {
+  const account = {id: '123456'} as unknown as EbayAccount;
   let report: EbayOrdersReport;
   let dateRange: DateRange;
   let config: EbayOrdersReportConfig;
   let data: any[];
-  const account = {id: '123456'} as unknown as EbayAccount;
 
   beforeEach(() => {
     report = new EbayOrdersReport();
@@ -33,7 +33,7 @@ describe('EbayOrdersReport', () => {
   let reportSpy: jest.SpyInstance;
   function setupMockReport(func: CallableFunction) {
     class MockEbayAPIClient extends EbayAPIClient {
-      async ordersReport(...args: any[]) {
+      async ordersReport(...args: any[]): Promise<DataResponse> {
         return func(...args);
       }
     }
@@ -55,7 +55,6 @@ describe('EbayOrdersReport', () => {
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
-
     const res = await report.report(account, dateRange, config.page);
 
     expect(res).toEqual(new DataResponse([]));
@@ -77,17 +76,17 @@ describe('EbayOrdersReport', () => {
     const res = await report.report(account, dateRange, config.page);
 
     expect(res.length).toEqual(201);
-    expect(res.data[0]['date']).toEqual('2022-12-27');
+    expect(res.data[0]['date']).toEqual('2023-01-04');
     expect(res.data[0]['cancelStatus']).toBeDefined();
-    expect(res.data[0]['line_item_id']).toEqual('10051199797811');
-    expect(res.data[0]['legacy_item_id']).toEqual('266017789501');
+    expect(res.data[0]['line_item_id']).toEqual('10051369514808');
+    expect(res.data[0]['legacy_item_id']).toEqual('265866315143');
     expect(res.data[0]['item_name']).toEqual(
-      'Dell Inspiron 15 3525 Ryzen 5 5825U 16GB 512GB SSD 1920 x 1080 TOUCH A Grade'
+      'Aegis ZS 5DQ-274US Gaming Desktop, AMD RX 6600, Ryzen 7 5700G, 500GB SSD, 16 RAM'
     );
-    expect(res.data[0]['sku']).toEqual('1658498 A Grade');
+    expect(res.data[0]['sku']).toEqual('1644609 A- Grade');
     expect(res.data[0]['quantity']).toEqual(1);
     expect(res.data[0]['total']).toBeInstanceOf(Object);
-    expect(res.data[0]['tax']).toEqual(30.48);
+    expect(res.data[0]['tax']).toEqual(51.15);
   });
 
   it('should pass extras', async () => {

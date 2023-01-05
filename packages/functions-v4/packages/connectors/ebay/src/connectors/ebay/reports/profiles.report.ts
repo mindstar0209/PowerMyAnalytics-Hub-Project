@@ -10,14 +10,9 @@ export type EbayProfilesReportConfig = ReportDataConfig;
 export class EbayProfilesReport extends LifetimeConnectorReport<EbayAccount, EbayProfilesReportConfig> {
   type = 'profiles';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity};
-  snapshotDateColumn = 'date';
-  dateColumns = ['date'];
   groupKeys = ['ebayId'];
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayProfilesReportConfig) {
-    // const client = EbayAuth.getClient(account);
     const today = toShortISO(new Date());
     const client = EbayAuth.getClient(account);
     const profile = await client.profileReport();

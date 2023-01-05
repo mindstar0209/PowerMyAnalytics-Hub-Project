@@ -1,5 +1,5 @@
 import {Task} from '@pma-functions/core/src/scheduler/scheduler';
-import {isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {flatArrayList, isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 
@@ -63,6 +63,11 @@ export class DataResponse<T = any> {
 
   filter(callback: (value: any, index: number) => any): DataResponse {
     this.data = (this.data as unknown as any[]).filter(callback) as any;
+    return this;
+  }
+
+  flatten(depth = 1) {
+    this.data = flatArrayList(this.data as unknown as any[]);
     return this;
   }
 

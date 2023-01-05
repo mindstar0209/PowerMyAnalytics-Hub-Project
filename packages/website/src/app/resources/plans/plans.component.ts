@@ -155,7 +155,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
   setPlanProperties() {
     // Set plan-level and monthly plan-code for easy comparison of plans
 
-    this.planCurrent.level = this.getPlanLevel(this.planCurrent.plan);
+    this.planCurrent.level = this.planCurrent.plan.level;
     this.planCurrent.codeMonthly = this.planCurrent.code.split('-')[0];
     this.planCurrent.isYearly = this.planCurrent.code.indexOf('YRLY') > -1;
     // console.log('Current plan:', this.planCurrent.plan, this.planCurrent.code, this.planCurrent.codeMonthly, this.planCurrent.level);
@@ -180,30 +180,6 @@ export class PlansComponent extends BaseComponent implements OnInit {
       return plan.yearlyCode;
     }
     return plan.monthlyCode;
-  }
-
-  getPlanLevel(plan: SubscriptionPlan) {
-    let level = 0; // 0 - volume, 1 = business, 2 = pro, 3 = agency, 4 = enterprise
-
-    switch (plan.id) {
-      case 'volume':
-        level = 0;
-        break;
-      case 'business':
-        level = 1;
-        break;
-      case 'pro':
-        level = 2;
-        break;
-      case 'agency':
-        level = 3;
-        break;
-      case 'enterprise':
-        level = 4;
-        break;
-    }
-
-    return level;
   }
 
   getQuote(contactUs: string, contactTelephone: string) {
@@ -245,7 +221,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
     // Translate new plan name
 
-    const planTitle = this.transloco.translate(this.translationPathRoot + 'planCode.' + planCodeNew);
+    const planTitle = this.transloco.translate(this.translationPathRoot + 'plans.plans.' + plan.id);
     const planTitlePeriod = this.transloco.translate(this.translationPathRoot + planPeriod);
     title = title + '  ' + planTitle + ' (' + planTitlePeriod + ') ?';
 
@@ -284,21 +260,11 @@ export class PlansComponent extends BaseComponent implements OnInit {
           this.snackBar.open(messageNotify, null, {
             duration: 5000,
           });
+          this.router.navigate(['organizations', this.organization.id, 'billing']);
         }),
         catchError(this.handleError.bind(this)),
         tap(() => dialogRef.close()),
         takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-      )
-      .subscribe();
-
-    // Redirect to billing page
-    dialogRef
-      .afterClosed()
-      .pipe(
-        tap(() => {
-          this.router.navigate(['organizations', this.organization.id, 'billing']);
-        }),
-        takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
   }

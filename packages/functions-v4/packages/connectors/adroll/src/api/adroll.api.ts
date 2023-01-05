@@ -60,7 +60,7 @@ export class AdRollAPIClient {
     return new DataResponse(json.results);
   }
 
-  async requestReport(query: string) {
+  private async requestReport(query: string) {
     console.info('Request AdRoll report', this.account.token.access_token, query);
     const graphQLClient = new GraphQLClient(this.graphQLUrl, {
       headers: {authorization: `Bearer ${this.account.token.access_token}`},

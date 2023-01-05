@@ -63,7 +63,7 @@ export class AdRollAPIClient {
   private async requestReport(query: string) {
     console.info('Request AdRoll report', this.account.token.access_token, query);
     const graphQLClient = new GraphQLClient(this.graphQLUrl, {
-      fetch, // failed with XMLHttpRequest is not defined - solution -> https://github.com/prisma-labs/graphql-request/issues/399#issuecomment-1278272186
+      fetch, // fix for serve:functions failed with "XMLHttpRequest is not defined" -> https://github.com/prisma-labs/graphql-request/issues/399#issuecomment-1278272186
       headers: {authorization: `Bearer ${this.account.token.access_token}`},
     });
 

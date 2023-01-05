@@ -33,6 +33,7 @@ export class AdRollAPIClient {
     console.error(json);
 
     const error = json.errors[0];
+
     const errorText = `${error.code}: ${error.message}`;
     if (error.message === 'Invalid user eid in external auth header') {
       throw new httpErrors.Unauthorized(errorText);
@@ -59,7 +60,7 @@ export class AdRollAPIClient {
     return new DataResponse(json.results);
   }
 
-  private async requestReport(query: string) {
+  async requestReport(query: string) {
     console.info('Request AdRoll report', this.account.token.access_token, query);
     const graphQLClient = new GraphQLClient(this.graphQLUrl, {
       headers: {authorization: `Bearer ${this.account.token.access_token}`},

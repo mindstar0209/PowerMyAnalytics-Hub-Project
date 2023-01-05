@@ -47,7 +47,7 @@ require('esbuild')
     entryPoints,
     outdir: 'lib',
     bundle: true,
-    sourcemap: 'inline',
+    sourcemap: true,
     watch: args.has('--watch'),
     logLevel: 'error',
     // minify: true,

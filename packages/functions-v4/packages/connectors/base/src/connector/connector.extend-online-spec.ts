@@ -10,7 +10,7 @@ import {accountsService, sql} from '@pma-functions/core/src/services';
 import {setupFirebaseOnlineEnvironment} from '@pma-functions/core/src/firebase.extend-online-spec';
 import {functionsURL} from '@pma-functions/core/src/constants';
 import fetch from 'node-fetch';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 
 type AdditionalContext = {config: ConfigItem[]; schema: SchemaItem[]} & Dictionary;
 
@@ -69,15 +69,24 @@ export function testConnectorOnline(
       expect(config).toBeDefined();
       expect(schema).toBeDefined();
 
-      const randomSchemaItem = schema[Math.floor(Math.random() * schema.length)];
-      const today = toShortISO(new Date());
-      const params = {fields: randomSchemaItem.name, start: today, end: today};
-      const body = {config: {}};
+      const requestSchema = schema.filter(c => c.requestColumn);
+      const randomSchemaItem = requestSchema[Math.floor(Math.random() * requestSchema.length)];
+      const params = {
+        fields: randomSchemaItem.name,
+        start: toShortISO(new Date(Date.now() - dayTime)), // for some connectors start date must be different from end date
+        end: toShortISO(new Date(new Date(Date.now()))),
+      };
+
+      const body: any = {config: {}};
+      for (const item of config) {
+        if (item.type.startsWith('SELECT') && item.options!.length > 0) {
+          body.config[item.name] = item.options![0].value;
+        }
+      }
+
       const response = await request('report', 'POST', params, body);
       const report = await response.json();
-      console.log(report);
       expect(response.status).toBe(200);
-      console.log('TESTING ==>', response);
       expect(report).toBeTruthy();
     }, 10000);
   });

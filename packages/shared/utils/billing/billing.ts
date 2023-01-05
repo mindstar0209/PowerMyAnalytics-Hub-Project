@@ -322,9 +322,9 @@ function calculateAddonPrice(addonQuantity: number, planAddon: any, planIsYearly
     const volumeMinimums = Object.keys(volumePricing)
       .map(volume => parseInt(volume, 10))
       .sort((a, b) => b - a);
-    for (const volumeMininum of volumeMinimums) {
-      if (addonQuantity >= volumeMininum) {
-        addonPrice = volumePricing[volumeMininum.toString()];
+    for (const volumeMinimum of volumeMinimums) {
+      if (addonQuantity >= volumeMinimum) {
+        addonPrice = volumePricing[volumeMinimum.toString()];
         break;
       }
     }

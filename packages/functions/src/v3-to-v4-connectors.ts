@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import {ConnectorsList} from './connectors';
 import * as child_process from 'child_process';
 import {DataConnector} from './connectors/base/base.connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 class ConnectorGenerator {
   providerType = this.connector.provider.type;
@@ -69,12 +70,12 @@ class ConnectorGenerator {
     const indexFile = `${this.providerPath}index.ts`;
     let indexTs = fs.existsSync(indexFile)
       ? String(fs.readFileSync(indexFile))
-      : "import {auth, database, firestore} from '@pma-functions/core/src/firebase';";
+      : "import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';";
 
     const snakeToLowerCamelCase = this.connectorType.replace(/_./g, match => match[1].toUpperCase());
     const exportLine = `export const ${snakeToLowerCamelCase} = `;
 
-    if (!indexTs.includes(`new ${this.connectorName}Connector(`)) {
+    if (!indexTs.includes(exportLine)) {
       indexTs += `\nimport {${this.connectorName}Connector} from './connectors/${this.connectorType}/${this.connectorType}.connector';`;
       indexTs += `\n\n${exportLine}new ${this.connectorName}Connector(database(), firestore(), auth()).exports();`;
       fs.writeFileSync(indexFile, indexTs);
@@ -277,6 +278,25 @@ class ConnectorGenerator {
       if (this.connector.dateColumn !== 'date') {
         reportParams.push(`dateColumns = ['${this.connector.dateColumn}'];`);
       }
+    }
+
+    if (type in this.connector.dateRangeSensitive) {
+      reportParams.push(`\nmaxReportDays = ${this.connector.dateRangeSensitive[type]};`);
+    }
+
+    if (this.connector.dateRangeExclusive.has(type)) {
+      reportParams.push(`\nisDateRangeExclusive = true;`);
+    }
+
+    if (type in this.connector.overrideQueryDays) {
+      reportParams.push(`\ndefaultBackfillDays = ${this.connector.overrideQueryDays[type]};`);
+    }
+
+    const taskTimes = Object.entries((this.connector as unknown as Dictionary<number>).taskTimes)
+      .filter(([key, val]) => val === null || val.has(type))
+      .map(([key, val]) => Number(key));
+    if (taskTimes.length !== 1 || taskTimes[0] !== 0) {
+      reportParams.push(`\ntaskTimes = new Set(${JSON.stringify(taskTimes)});`);
     }
 
     if (type in this.connector.tablesJoin) {

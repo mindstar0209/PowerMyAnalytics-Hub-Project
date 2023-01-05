@@ -20,7 +20,7 @@ export class SchemaMonitor extends Monitor {
   }
 
   async getConnectorSchema(type: string): Promise<Schema> {
-    const response = await fetch(`${functionsURL}connectors-${type.replace(/_/, '-')}-schema`);
+    const response = await fetch(`${functionsURL}connectors-${type.replace(/_/g, '-')}-schema`);
     return response.json();
   }
 
@@ -121,7 +121,7 @@ export class SchemaMonitor extends Monitor {
     await file.save(JSON.stringify(schema));
   }
 
-  async listConnectors(): Promise<{type: string; apiType: string}[]> {
+  async listConnectors(): Promise<{type: string; apiType: string; logoName: string}[]> {
     const response = await fetch(`${functionsURL}http-connectors`);
     return response.json();
   }
@@ -129,7 +129,7 @@ export class SchemaMonitor extends Monitor {
   async periodicJobs(minute: number): Promise<Job[]> {
     const connectors = await this.listConnectors();
     const minuteConnectors = connectors
-      // TODO filter out "3rd party" connectors
+      .filter(({logoName}) => !logoName.includes('third_party')) // TODO: this is a hack, we should have a better way to mark third-party connectors
       .filter(({type, apiType}) => type === apiType)
       .filter((doc, i) => i % 60 === minute);
 

@@ -208,6 +208,16 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   /** Report **/
   async reportRequest(req: express.Request, res: express.Response) {
+    if (res.locals.uid && !req.query.source) {
+      // Require an organization-level token for API access
+      const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
+
+      throw new httpErrors.BadRequest(
+        'API requests are no longer supported using a user access token. Please create an organization access token here. | ' +
+          urlTokenGeneration
+      );
+    }
+
     const config = this.reqConfig(req);
     const schema = await this.getSchema(config, false);
     const params = ConnectorReporter.reportRequestParams(req, config);

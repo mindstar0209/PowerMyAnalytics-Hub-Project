@@ -24,7 +24,9 @@ export function testConnectorOnline(
   const authContext: any = {auth: context.connector.provider.auth, accountId: context.accountId};
   testAuthAccountOnline(authContext);
 
-  const connectorEndpoint = `connectors-${context.connector.type.replace(/_/, '-')}/`;
+  const providerType = context.connector.provider.type.replace(/_/, '-');
+  const connectorType = context.connector.type.replace(/_/, '-');
+  const connectorEndpoint = `connectors-${providerType}-${connectorType}-http/`;
   describe('Connector HTTP Endpoints', () => {
     function request(path: string, method?: string, params?: any, body?: any) {
       const options: any = {

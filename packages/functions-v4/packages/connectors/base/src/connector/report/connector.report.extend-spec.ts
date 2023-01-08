@@ -2,6 +2,7 @@ import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} 
 import {Connector} from '../connector';
 import {ProviderAccountDocument} from '../../account.document';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 const moment = require('moment-timezone');
 
@@ -14,9 +15,12 @@ export function testConnectorReport(
 ) {
   describe('Extended connector report spec', () => {
     let data: any[];
+    let dateRange: DateRange;
+
     beforeAll(async () => {
       setup();
-      data = (await report.syncData({} as any, {} as any, {} as any)).map(datum => flatten(datum));
+      dateRange = {start: new Date('2021-12-04'), end: new Date('2021-12-07')};
+      data = (await report.syncData({} as any, dateRange, {} as any)).map(datum => flatten(datum));
     });
 
     it('should not have id field', async () => {

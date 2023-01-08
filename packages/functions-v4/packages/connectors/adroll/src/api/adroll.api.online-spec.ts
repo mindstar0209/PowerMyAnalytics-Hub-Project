@@ -9,7 +9,6 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 describe('AdRoll API', () => {
   let account: AdRollAccount;
   let advertisable: AdRollSubAccount;
-  let advertisableFromAPI: AdRollSubAccount;
   let client: AdRollAPIClient;
   const auth = new AdRollAuth();
   let dateRange: DateRange;
@@ -19,7 +18,6 @@ describe('AdRoll API', () => {
     const accountSnapshot = await accountsService.get('adroll-YMIY7O7IXVDJDM3SB6WNM5');
     account = await auth.getAccount(accountSnapshot);
     advertisable = {currency: 'USD', name: 'Powermyanalytics', eid: 'ID2OIZS4VFA3HHNRCCAEU5'};
-    advertisableFromAPI = {currency: '', name: '', eid: ''};
     dateRange = {start: new Date('2023-01-03'), end: new Date('2023-01-04')};
   });
 
@@ -44,7 +42,7 @@ describe('AdRoll API', () => {
 
   it('should get advertisables information', async () => {
     const advertisables = await client.advertisables();
-    advertisableFromAPI = advertisables.find(a => a.eid === advertisable.eid) as unknown as AdRollSubAccount;
+    const advertisableFromAPI = advertisables.find(a => a.eid === advertisable.eid);
 
     expect(advertisableFromAPI).toBeDefined();
 
@@ -52,9 +50,9 @@ describe('AdRoll API', () => {
     expect(advertisables.every(datum => datum['name'])).toBeTruthy();
     expect(advertisables.length).toEqual(1);
 
-    expect(advertisableFromAPI.eid).toEqual(advertisable.eid);
-    expect(advertisableFromAPI.name).toEqual(advertisable.name);
-    expect(advertisableFromAPI.currency).toEqual(advertisable.currency);
+    expect(advertisableFromAPI!.eid).toEqual(advertisable.eid);
+    expect(advertisableFromAPI!.name).toEqual(advertisable.name);
+    expect(advertisableFromAPI!.currency).toEqual(advertisable.currency);
   });
 
   it('should return adverisables report', async () => {

@@ -34,7 +34,7 @@ export class TemplatesScheduler extends Scheduler {
   }
 
   async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
-    const isFailed = (task.failed || 0) >= Scheduler.FAILED_TOLERANCE;
+    const isFailed = (task.failed ?? 0) >= Scheduler.FAILED_TOLERANCE;
 
     const templateSnapshot = await this.getTaskEntity(task);
     const connectors = templateSnapshot?.get('connectors') || [];

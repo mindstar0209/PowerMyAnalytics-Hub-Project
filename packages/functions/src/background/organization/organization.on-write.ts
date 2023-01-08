@@ -214,34 +214,17 @@ export class OnWriteOrganization extends OnWriteDocument {
     const billing = calculateBilling(org as any as Organization, pricing);
 
     // Set billing addons, using the account addon that matches the plan
-    const addonsNew: any = {
-      member: billing.addons.members,
-      location: billing.addons.businessLocations,
-      spreadsheets: billing.addons.spreadsheets,
-      accountEnt: 0,
-      accountAgency: 0,
-      accountPro: 0,
-      accountBiz: 0,
-      accountCart: 0,
-    };
-
-    switch (billing.planCode.split('-')[0]) {
-      case 'CART':
-        addonsNew.accountCart += billing.addons.accounts;
-        break;
-      case 'BIZ':
-        addonsNew.accountBiz += billing.addons.accounts;
-        break;
-      case 'PRO':
-        addonsNew.accountPro += billing.addons.accounts;
-        break;
-      case 'AGEN':
-        addonsNew.accountAgency += billing.addons.accounts;
-        break;
-      case 'ENT':
-        addonsNew.accountEnt += billing.addons.accounts;
-        break;
+    const addonsNew: any = {};
+    for (const addon of pricing.addons) {
+      // Reset all addons
+      addonsNew[addon.id] = 0;
     }
+
+    addonsNew.member += billing.addons.members;
+    addonsNew.spreadsheets += billing.addons.spreadsheets;
+
+    addonsNew[billing.plan.accountAddonId] += billing.addons.accounts;
+    addonsNew[billing.plan.locationAddonId ?? 'location'] += billing.addons.businessLocations;
 
     const didAddonsChange = !isEqual(addonsNew, org.billing.addons);
 

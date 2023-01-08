@@ -63,6 +63,7 @@ require('esbuild')
       // Firebase modules
       'firebase-admin',
       'firebase-functions',
+      '@firebase/functions',
       'node-fetch', // Uses browser build instead of server :(
       'express', // using 'require_streams'
       'express-async-errors',

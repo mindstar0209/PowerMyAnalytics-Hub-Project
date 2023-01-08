@@ -1032,7 +1032,7 @@ export const GA4Fields: Dictionary = {
   datesDimensions: ['date', 'firstSessionDate', 'dateHour'],
 };
 
-export const GA4CacheFields: Dictionary = {
+export const GA4CachedFields: Dictionary = {
   dimensions: ['date'],
   metrics: [
     'totalUsers',
@@ -1044,6 +1044,7 @@ export const GA4CacheFields: Dictionary = {
     'userEngagementDuration',
     'transactions',
   ],
+  datesDimensions: ['date'],
 };
 
 export const GA4Datetime: Dictionary = {

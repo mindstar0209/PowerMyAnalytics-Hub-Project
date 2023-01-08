@@ -1,5 +1,5 @@
 import {GoogleAPIClient} from './google.helper';
-import {GA4CacheFields, GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
+import {GA4CachedFields, GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
@@ -111,9 +111,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           requestMetrics: string[] = [],
           datesDimensions: string[] = [];
         if (!config.fields) {
-          requestDimensions = GA4CacheFields['dimensions'];
-          requestMetrics = GA4CacheFields['metrics'];
-          datesDimensions = subsetFields(GA4CacheFields['dimensions'], GA4Fields['datesDimensions']);
+          requestDimensions = GA4CachedFields['dimensions'];
+          requestMetrics = GA4CachedFields['metrics'];
+          datesDimensions = GA4CachedFields['datesDimensions'];
         } else {
           requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields);
           requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);

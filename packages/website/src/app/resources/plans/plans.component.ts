@@ -382,7 +382,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
           }
 
           // Remove hidden plans
-          this.plans = this.plans.filter(p => !p.hidden || p.id === this.planCurrent.plan.id);
+          this.plans = this.plans.filter(p => !p.hidden || p.id === this.planCurrent?.plan?.id);
           this.planRoutes = ['all'].concat(this.plans.map(p => p.id));
 
           // Show all plans or an individual plan

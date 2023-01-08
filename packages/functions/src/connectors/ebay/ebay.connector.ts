@@ -99,16 +99,11 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         end = new Date(dateRange.end).toISOString();
 
         // request orders
-        req = await this.provider.request(
-          (config.page as string) || 'sell/fulfillment/v1/order',
-          account.token,
-          config.type,
-          {
-            limit: 200,
-            filter: `creationdate:[${start}..${end}]`,
-          },
-          Boolean(config.page)
-        );
+        req = await this.provider.request('sell/fulfillment/v1/order', account.token, config.type, {
+          limit: 200,
+          offset: config.page || 0,
+          filter: `creationdate:[${start}..${end}]`,
+        });
         res = req.data;
 
         report = [];
@@ -335,7 +330,8 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
                 variation.date = toShortISO(today);
                 variation.ItemID = item.ItemID;
 
-                variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
+                const variationQuantity = variation.Quantity ?? 0;
+                variation.QuantityAvailable = variationQuantity - variation.SellingStatus.QuantitySold;
 
                 variation.SellingStatus_CurrentPrice = variation.StartPrice;
                 variation.variation =
@@ -351,7 +347,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
             .reduce((a: any[], b: any[]) => a.concat(b), []);
         }
 
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }

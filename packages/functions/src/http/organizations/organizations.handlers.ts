@@ -17,7 +17,7 @@ export class OrganizationsHandlers {
     permissionMiddleware(RoleAction.Invite),
   ];
 
-  static inviteIsGoole = [check('email').exists(), organizationMiddleware];
+  static inviteIsGoogle = [check('email').exists(), organizationMiddleware];
 
   static listAccounts = [organizationMiddleware];
 

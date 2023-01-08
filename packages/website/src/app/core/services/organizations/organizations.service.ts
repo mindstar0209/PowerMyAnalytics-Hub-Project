@@ -439,7 +439,7 @@ export class OrganizationsService extends BaseService {
 
   async isGoogleEmail(organizationId: string, email: string): Promise<any> {
     const emailEncoded = encodeURIComponent(email);
-    const url = this.endpoint + `/${organizationId}/inviteIsGoole?email=${emailEncoded}`;
+    const url = this.endpoint + `/${organizationId}/inviteIsGoogle?email=${emailEncoded}`;
     return this.http.get(url).pipe(first()).toPromise() as Promise<any>;
   }
 

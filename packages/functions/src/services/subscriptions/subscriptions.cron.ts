@@ -173,7 +173,10 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
             };
 
             Object.keys(organization.billing.addons).forEach(addonKey => {
-              if (addonKey === 'location' && organization.billing.addons[addonKey] > 0) {
+              if (
+                (addonKey === 'location' || addonKey.indexOf('BL') > -1) &&
+                organization.billing.addons[addonKey] > 0
+              ) {
                 overageCounts.location = organization.billing.addons[addonKey];
               } else if (addonKey === 'member' && organization.billing.addons[addonKey] > 0) {
                 overageCounts.member = organization.billing.addons[addonKey];

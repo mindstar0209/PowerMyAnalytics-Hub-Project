@@ -73,9 +73,10 @@ export class MYSQLDatabase implements Database {
 
   async listDatabases(): Promise<string[]> {
     const databases = await this.query(
-      "SELECT `schema_name` from INFORMATION_SCHEMA.SCHEMATA  WHERE `schema_name` NOT IN('information_schema', 'mysql', 'performance_schema');"
+      "SELECT `SCHEMA_NAME` from INFORMATION_SCHEMA.SCHEMATA  WHERE `SCHEMA_NAME` NOT IN('information_schema', 'mysql', 'performance_schema');"
     );
-    return databases.map((s: any) => s.schema_name);
+
+    return databases.map((s: any) => s.SCHEMA_NAME);
   }
 }
 

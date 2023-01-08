@@ -35,6 +35,16 @@ export class CollectionService<T = any> {
     return snapshot as DocumentSnapshot<R & T>;
   }
 
+  async listBy(key: string, value: string): Promise<T[]> {
+    const accountsSnapshot = await this.collection.where(key, '==', value).get();
+
+    if (accountsSnapshot.empty) {
+      return [];
+    }
+
+    return accountsSnapshot.docs.map(doc => doc.data()) as T[];
+  }
+
   update<R = Partial<T>>(id: string, doc: R) {
     return this.ref(id).update(doc as any);
   }

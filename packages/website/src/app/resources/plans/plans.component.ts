@@ -58,6 +58,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
   plans: SubscriptionPlanExtended[];
   plansFiltered: SubscriptionPlanExtended[];
   plansFilter = 'all';
+  planRoutes: string[] = [];
 
   planCurrent: PlanInfo = {
     plan: null,
@@ -154,7 +155,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
   setPlanProperties() {
     // Set plan-level and monthly plan-code for easy comparison of plans
 
-    this.planCurrent.level = this.getPlanLevel(this.planCurrent.plan);
+    this.planCurrent.level = this.planCurrent.plan.level;
     this.planCurrent.codeMonthly = this.planCurrent.code.split('-')[0];
     this.planCurrent.isYearly = this.planCurrent.code.indexOf('YRLY') > -1;
     // console.log('Current plan:', this.planCurrent.plan, this.planCurrent.code, this.planCurrent.codeMonthly, this.planCurrent.level);
@@ -179,30 +180,6 @@ export class PlansComponent extends BaseComponent implements OnInit {
       return plan.yearlyCode;
     }
     return plan.monthlyCode;
-  }
-
-  getPlanLevel(plan: SubscriptionPlan) {
-    let level = 0; // 0 - volume, 1 = business, 2 = pro, 3 = agency, 4 = enterprise
-
-    switch (plan.id) {
-      case 'volume':
-        level = 0;
-        break;
-      case 'business':
-        level = 1;
-        break;
-      case 'pro':
-        level = 2;
-        break;
-      case 'agency':
-        level = 3;
-        break;
-      case 'enterprise':
-        level = 4;
-        break;
-    }
-
-    return level;
   }
 
   getQuote(contactUs: string, contactTelephone: string) {
@@ -244,7 +221,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
     // Translate new plan name
 
-    const planTitle = this.transloco.translate(this.translationPathRoot + 'planCode.' + planCodeNew);
+    const planTitle = this.transloco.translate(this.translationPathRoot + 'plans.plans.' + plan.id);
     const planTitlePeriod = this.transloco.translate(this.translationPathRoot + planPeriod);
     title = title + '  ' + planTitle + ' (' + planTitlePeriod + ') ?';
 
@@ -283,37 +260,13 @@ export class PlansComponent extends BaseComponent implements OnInit {
           this.snackBar.open(messageNotify, null, {
             duration: 5000,
           });
+          this.router.navigate(['organizations', this.organization.id, 'billing']);
         }),
         catchError(this.handleError.bind(this)),
         tap(() => dialogRef.close()),
         takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
       )
       .subscribe();
-
-    // Redirect to billing page
-    dialogRef
-      .afterClosed()
-      .pipe(
-        tap(() => {
-          this.router.navigate(['organizations', this.organization.id, 'billing']);
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
-  }
-
-  getPlanCodeFromId(planId: string) {
-    // Get plan code for transloco
-    let planCode = 'CART';
-
-    if (this.plans) {
-      const plan = this.plans.find(p => p.id === planId);
-      if (plan) {
-        planCode = plan.monthlyCode;
-      }
-    }
-
-    return planCode;
   }
 
   changeIsYearly() {
@@ -323,24 +276,27 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
   setAddonPricing() {
     // Set addon pricing, the account addon to use depends on the plan
-    let accountAddonId = 'accountCart';
+    let accountAddonId = this.plans[0].accountAddonId;
+    let locationAddonId = this.plans[0].locationAddonId;
 
     if (this.plansFilter === 'all') {
       // Show relevant pricing for current organization plan, otherwise show alacarte pricing to be clear
       if (this.planCurrent.plan) {
         accountAddonId = this.planCurrent.plan.accountAddonId;
+        locationAddonId = this.planCurrent.plan.locationAddonId;
       }
     } else {
       const plan = this.plans.find(p => p.id === this.plansFilter);
       if (plan) {
         accountAddonId = plan.accountAddonId;
+        locationAddonId = plan.locationAddonId;
       }
     }
 
     const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheets');
     const addonAccount = this.pricingAddons.find(a => a.id === accountAddonId);
     const addonUser = this.pricingAddons.find(a => a.id === 'member');
-    const addonLocation = this.pricingAddons.find(a => a.id === 'location');
+    const addonLocation = this.pricingAddons.find(a => a.id === (locationAddonId ?? 'location'));
 
     this.priceAddonSpreadsheet = this.isYearly ? addonSpreadsheet.yearlyPrice / 12 : addonSpreadsheet.monthlyPrice;
     this.priceAddonAccount = this.isYearly ? addonAccount.yearlyPrice / 12 : addonAccount.monthlyPrice;
@@ -415,29 +371,22 @@ export class PlansComponent extends BaseComponent implements OnInit {
           // Plans info
           this.pricing = pricing;
           this.pricingAddons = Array.from(pricing.addons);
-          this.plans = [];
+          this.plans = Array.from(pricing.plans);
 
-          pricing.plans.forEach(plan => {
-            const spreadsheets = plan.id === 'agency' || plan.id === 'enterprise' ? 1 : 0;
-            this.plans.push({
-              ...plan,
-              spreadsheets,
-              level: 0,
-            });
-          });
-
-          // Set plan level numbers to allow easy comparison of current planCode
-          this.plans.forEach(plan => {
-            plan.level = this.getPlanLevel(plan);
-          });
-
-          // Show all plans or an individual plan
-          this.filterPlans();
+          // Sort plans
+          this.plans = this.plans.sort((a, b) => (a.level > b.level ? 1 : -1));
 
           // Set current plan info
           if (this.organization) {
             this.setPlan();
           }
+
+          // Remove hidden plans
+          this.plans = this.plans.filter(p => !p.hidden || p.id === this.planCurrent.plan.id);
+          this.planRoutes = ['all'].concat(this.plans.map(p => p.id));
+
+          // Show all plans or an individual plan
+          this.filterPlans();
 
           // Set addon pricing
           this.setAddonPricing();

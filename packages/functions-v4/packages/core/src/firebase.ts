@@ -22,7 +22,7 @@ if (
 
 const PROJECT_ID = 'power-my-analytics'; //process.env.GCLOUD_PROJECT;
 
-admin.initializeApp({
+const app = admin.initializeApp({
   projectId: PROJECT_ID,
   databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
   storageBucket: `${PROJECT_ID}.appspot.com`,
@@ -33,4 +33,4 @@ const auth = () => admin.auth() as any as FirebaseAuth;
 const storage = () => admin.storage() as any as Storage;
 const database = () => admin.database() as any as FirebaseDatabase;
 
-export {admin, firestore, auth, storage, database};
+export {admin, app, firestore, auth, storage, database};

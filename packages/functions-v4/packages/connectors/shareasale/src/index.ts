@@ -1,4 +1,18 @@
-import {auth, database, firestore} from '@pma-functions/core/src/firebase';
+import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
 import {ShareASaleConnector} from './connectors/shareasale/shareasale.connector';
+import {ShareASaleAuth} from './auth/shareasale.auth';
+import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
 
-export const shareasale = new ShareASaleConnector(database(), firestore(), auth()).exports();
+const providerAuth = new ShareASaleAuth();
+
+const shareasaleConnector = new ShareASaleConnector(database(), firestore(), auth());
+const shareasaleConnectorScheduler = new ConnectorScheduler(shareasaleConnector, database(), firestore(), storage());
+
+export const shareasale = {
+  auth: providerAuth.exports(),
+
+  shareasale: {
+    http: shareasaleConnector.exports(),
+    scheduler: shareasaleConnectorScheduler.exports(),
+  },
+};

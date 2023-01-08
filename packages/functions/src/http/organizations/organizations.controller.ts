@@ -21,6 +21,7 @@ import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {GoogleAccount} from '../../connectors/google/google.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
+import fetch from 'node-fetch';
 
 export class OrganizationsController {
   private static collection = admin.firestore().collection('organizations');
@@ -55,7 +56,7 @@ export class OrganizationsController {
     return res.sendStatus(204);
   }
 
-  static async inviteIsGoole(req: Request, res: Response) {
+  static async inviteIsGoogle(req: Request, res: Response) {
     // Determine whether the invitation email is a Google account using Google's DNS API: https://developers.google.com/speed/public-dns/docs/doh/json
     let isGoogle = false;
 

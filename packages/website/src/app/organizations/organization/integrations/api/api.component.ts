@@ -34,7 +34,7 @@ export class ApiComponent extends BaseComponent implements OnInit {
   translationPathRoot = 'organizations.organization.integrations.api.';
   organizationId: string;
   isPlanEnterprise = false;
-  urlAPI = 'https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.1';
+  urlAPI = 'https://app.swaggerhub.com/apis/DEV_62/PowerMyAnalytics/1.0.1';
 
   // Organization tokens for Enterprise customers
   @ViewChild(MatSort, {static: false}) sort;

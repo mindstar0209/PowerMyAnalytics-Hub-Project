@@ -107,9 +107,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     switch (config.type) {
       case 'insights':
-        let requestDimensions: string[] = [],
-          requestMetrics: string[] = [],
-          datesDimensions: string[] = [];
+        let requestDimensions: string[] = [];
+        let requestMetrics: string[] = [];
+        let datesDimensions: string[] = [];
         if (!config.fields) {
           requestDimensions = GA4CachedFields['dimensions'];
           requestMetrics = GA4CachedFields['metrics'];

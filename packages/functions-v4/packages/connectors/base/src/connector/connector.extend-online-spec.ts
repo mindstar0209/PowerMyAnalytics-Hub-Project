@@ -73,7 +73,7 @@ export function testConnectorOnline(
       const randomSchemaItem = requestSchema[Math.floor(Math.random() * requestSchema.length)];
       const params = {
         fields: randomSchemaItem.name,
-        start: toShortISO(new Date(Date.now() - dayTime)), // for some connectors start date must be different from end date
+        start: toShortISO(new Date(Date.now() - dayTime)), // for isDateRangeExclusive reports start date must be different from end date
         end: toShortISO(new Date(new Date(Date.now()))),
       };
 

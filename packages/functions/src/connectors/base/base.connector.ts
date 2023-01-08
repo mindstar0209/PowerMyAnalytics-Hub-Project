@@ -30,7 +30,7 @@ import {
 } from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams, ReportResponse} from './report/base.report';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
 import {
   AsyncComplexResponse,
   ComplexDataResponse,

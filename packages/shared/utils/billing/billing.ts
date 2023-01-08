@@ -226,7 +226,7 @@ function calculateCostBreakdown(
   const planPrice = planCurrentCodeBase === 'CART' ? 0 : planIsYearly ? plan.yearlyPrice : plan.monthlyPrice; // Plan price, 0 for alacarte
 
   // Addons
-  const addonLocation = pricing.addons.find((a: any) => a.id === plan.locationAddonId ?? 'location');
+  const addonLocation = pricing.addons.find((a: any) => a.id === (plan.locationAddonId ?? 'location'));
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
   const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheets');
   const addonAccount = pricing.addons.find((a: any) => a.id === plan.accountAddonId);

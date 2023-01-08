@@ -15,6 +15,7 @@ import {MatDrawerToggleResult, MatSidenav} from '@angular/material/sidenav';
 import {OverlayContainer} from '@angular/cdk/overlay';
 import {UserModel} from '@pma/shared/types/user';
 import {ProgressComponent} from './components/progress/progress.component';
+import {SwUpdate, VersionReadyEvent} from '@angular/service-worker';
 
 // These breakpoint values needs to stay in sync with the related Sass variables in src/styles/_constants.scss
 const LARGE_WIDTH_BREAKPOINT = 992;
@@ -67,7 +68,8 @@ export class AppComponent implements OnInit {
     private dialog: MatDialog,
     private store: Store,
     private breakpoints: BreakpointObserver,
-    private overlay: OverlayContainer
+    private overlay: OverlayContainer,
+    private serviceWorkerUpdate: SwUpdate
   ) {
     (window as any).store = this.store.select(state => state);
 
@@ -117,6 +119,16 @@ export class AppComponent implements OnInit {
         this.isLoginRoute = e.url === '/' || e.url === '/trial';
       }
     });
+
+    // Refresh page if service worker update is available
+    if (this.serviceWorkerUpdate.isEnabled) {
+      this.serviceWorkerUpdate.versionUpdates
+        .pipe(
+          filter((evt: VersionReadyEvent) => evt.type === 'VERSION_READY'),
+          tap(() => location?.reload())
+        )
+        .subscribe();
+    }
   }
 
   isSmallerScreen(): boolean {

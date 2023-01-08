@@ -9,7 +9,7 @@ import * as fs from 'fs';
 import path from 'path';
 import {AdRollAPIClient} from '../../../api/adroll.api';
 import {AdRollAuth} from '../../../auth/adroll.auth';
-import {AdRollInsightsReportConfig} from './_adroll.base.report';
+import {AdRollInsightsReportConfig} from './_base.report';
 
 describe('AdRollAdvertisablesReport', () => {
   let report: AdRollAdvertisablesReport;

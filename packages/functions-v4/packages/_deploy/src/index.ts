@@ -9,6 +9,7 @@ import * as microsoftConnectorsFunctions from '@pma-functions/connectors-microso
 import * as pinterestConnectorsFunctions from '@pma-functions/connectors-pinterest';
 import * as shareasaleConnectorsFunctions from '@pma-functions/connectors-shareasale';
 import * as shopifyConnectorsFunctions from '@pma-functions/connectors-shopify';
+import * as cartstackConnectorFunctions from '@pma-functions/connectors-cartstack';
 
 servicesInitFirebase(firestore());
 
@@ -24,4 +25,5 @@ export const connectors = {
   ...pinterestConnectorsFunctions,
   ...shopifyConnectorsFunctions,
   ...shareasaleConnectorsFunctions,
+  ...cartstackConnectorFunctions,
 };

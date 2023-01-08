@@ -399,6 +399,14 @@ class ConnectorGenerator {
     console.log('Prettifying generated files...');
     child_process.execSync(`prettier --write ${this.providerPath}`);
   }
+
+  trackGeneratedFiles() {
+    // console.log('Installing dependencies...');
+    // child_process.execSync('pwd', {cwd: '../functions-v4', stdio: 'inherit'});
+    // child_process.execSync('npm i', {cwd: '../functions-v4', stdio: 'inherit'});
+    console.log('Tracking generated files...');
+    child_process.execSync(`git add ${this.providerPath}`);
+  }
 }
 
 async function main(connectorType = 'shareasale', connectorName = 'Shareasale', providerName = 'Shareasale') {
@@ -424,6 +432,7 @@ async function main(connectorType = 'shareasale', connectorName = 'Shareasale', 
   generator.addSecretsToEnvironment();
 
   generator.prettifyGeneratedFiles();
+  generator.trackGeneratedFiles();
 }
 
 main()

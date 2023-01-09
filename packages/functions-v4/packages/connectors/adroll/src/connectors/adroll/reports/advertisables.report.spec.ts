@@ -21,6 +21,7 @@ describe('AdRollAdvertisablesReport', () => {
   } as unknown as AdRollAccount;
   let dateRange: DateRange;
   let config: AdRollInsightsReportConfig;
+  let reportSpy: jest.SpyInstance;
   let data: any[];
 
   beforeEach(() => {
@@ -46,8 +47,6 @@ describe('AdRollAdvertisablesReport', () => {
 
     expect(request).toEqual([]);
   });
-
-  let reportSpy: jest.SpyInstance;
 
   function setupMockReport(func: CallableFunction) {
     class MockAdRollAPI {

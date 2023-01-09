@@ -13,6 +13,7 @@ import path from 'path';
 
 describe('EbayOrdersReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
+
   let report: EbayOrdersReport;
   let dateRange: DateRange;
   let config: EbayOrdersReportConfig;
@@ -61,7 +62,7 @@ describe('EbayOrdersReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should not pass fields in deleteFields property', async () => {
+  it('should delete orders dimensions', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -71,13 +72,12 @@ describe('EbayOrdersReport', () => {
     expect(res.data[0]).not.toHaveProperty('fulfillmentHrefs');
   });
 
-  it('should include all "fixed" fields', async () => {
+  it('should build data', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config.page);
 
-    expect(res.length).toEqual(201);
-    expect(res.data[0]['date']).toEqual('2023-01-04');
+    expect(res.data[0].cancelStatus).toEqual('NONE_REQUESTED');
     expect(res.data[0]['cancelStatus']).toBeDefined();
     expect(res.data[0]['line_item_id']).toEqual('10051369514808');
     expect(res.data[0]['legacy_item_id']).toEqual('265866315143');

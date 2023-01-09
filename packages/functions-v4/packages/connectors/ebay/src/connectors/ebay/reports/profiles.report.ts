@@ -13,16 +13,16 @@ export class EbayProfilesReport extends LifetimeConnectorReport<EbayAccount, Eba
   groupKeys = ['ebayId'];
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayProfilesReportConfig) {
-    const today = toShortISO(new Date());
     const client = EbayAuth.getClient(account);
     const profile = await client.profileReport();
+    const today = toShortISO(new Date());
 
     return profile
       .filter((standardsProfile: any) => standardsProfile.metrics)
       .map((sp: any) => {
         sp.date = toShortISO(today);
 
-        sp.metrics.forEach(({metricKey, value}: any) => {
+        sp.metrics.map(({metricKey, value}: any) => {
           sp[metricKey] = value === 'null' ? null : value;
           // change metric 'value' from string to number
           if (typeof value === 'object' && 'value' in value) {

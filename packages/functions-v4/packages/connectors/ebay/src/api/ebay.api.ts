@@ -113,13 +113,14 @@ export class EbayAPIClient {
     // because of error: 'Neither the start date nor the end date can be in the future'
     const start = new Date(dateRange.start).toISOString();
     const end = new Date(dateRange.end).toISOString();
+    const path = 'sell/fulfillment/v1/order';
     const params: any = {
       limit: 200, // Maximum: 200 Default: 50
       offset: page || 0,
       filter: `creationdate:[${start}..${end}]`,
     };
-    const path = 'sell/fulfillment/v1/order';
     const req = await this.request(path, params);
+
     return new DataResponse(req.data.orders, req.extras);
   }
 

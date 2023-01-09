@@ -71,6 +71,34 @@ describe('EbayProfilesReport', () => {
     expect(res.data[0]['MIN_TXN_COUNT']).toBe(1358);
   });
 
+  it('should build data', async () => {
+    data = [
+      {
+        metrics: [
+          {
+            metricKey: 'MIN_DAYS_ON_SITE',
+            name: 'Minimum days on site',
+            value: 'null',
+          },
+          {
+            metricKey: 'MIN_GMV',
+            name: 'Sales amount',
+            value: {
+              value: '382361.48',
+              currencyCodeEnum: 'USD',
+            },
+          },
+        ],
+        defaultProgram: true,
+      },
+    ];
+    setupMockReport(() => new DataResponse(data));
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0]['MIN_DAYS_ON_SITE']).toEqual(null);
+    expect(res.data[0]['MIN_GMV'].value).toEqual(382361.48);
+  });
+
   it('should delete metrics key', async () => {
     setupMockReport(() => new DataResponse(data));
     const res = await report.report(account, dateRange, config);

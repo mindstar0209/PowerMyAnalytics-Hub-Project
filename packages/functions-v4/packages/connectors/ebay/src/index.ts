@@ -5,14 +5,14 @@ import {EbayAuth} from './auth/ebay.auth';
 
 const providerAuth = new EbayAuth();
 
-const cartStackConnector = new EbayConnector(database(), firestore(), auth());
-const cartStackConnectorScheduler = new ConnectorScheduler(cartStackConnector, database(), firestore(), storage());
+const ebayConnector = new EbayConnector(database(), firestore(), auth());
+const ebayConnectorScheduler = new ConnectorScheduler(ebayConnector, database(), firestore(), storage());
 
-export const cartstack = {
+export const ebay = {
   auth: providerAuth.exports(),
 
-  cartstack: {
-    http: cartStackConnector.exports(),
-    scheduler: cartStackConnectorScheduler.exports(),
+  ebay: {
+    http: ebayConnector.exports(),
+    scheduler: ebayConnectorScheduler.exports(),
   },
 };

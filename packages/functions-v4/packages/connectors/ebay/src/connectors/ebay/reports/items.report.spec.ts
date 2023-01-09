@@ -65,7 +65,7 @@ describe('EbayItemsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should not pass fields in deleteFields property', async () => {
+  it('should delete items dimensions', async () => {
     setupMockReport(() => new DataResponse(data));
     const res = await report.report(account, dateRange, config);
 
@@ -73,7 +73,7 @@ describe('EbayItemsReport', () => {
     expect(res.data[0]).not.toHaveProperty('SellerProfiles');
   });
 
-  it('should add item dimensions', async () => {
+  it('should add items dimensions', async () => {
     setupMockReport(() => new DataResponse(data));
     const res = await report.report(account, dateRange, config);
 

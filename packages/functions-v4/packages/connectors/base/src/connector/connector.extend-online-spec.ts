@@ -77,6 +77,7 @@ export function testConnectorOnline(
         fields: randomSchemaItem.name,
         start: toShortISO(new Date(Date.now() - dayTime)), // for isDateRangeExclusive reports start date must be different from end date
         end: toShortISO(new Date(new Date(Date.now()))),
+        source: 'google_data_studio',
       };
 
       const body: any = {config: {}};

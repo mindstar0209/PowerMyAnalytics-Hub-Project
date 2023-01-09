@@ -14,7 +14,7 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
   EbayAccount,
   EbayItemsAndVariationReportConfig
 > {
-  type = 'items';
+  type = 'items_and_variation';
 
   groupKeys = ['ItemID'];
 

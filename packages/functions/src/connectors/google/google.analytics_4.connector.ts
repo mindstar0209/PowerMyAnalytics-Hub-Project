@@ -1,16 +1,16 @@
 import {GoogleAPIClient} from './google.helper';
-import {GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
+import {GA4CachedFields, GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 export type GA4Type = 'insights';
 
@@ -26,8 +26,6 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   logoName = 'google/google_analytics';
 
   configMainKey = 'property_id';
-
-  dontFetch = new Set<GA4Type>(['insights']);
 
   dateRangeSensitive = {
     insights: Infinity,
@@ -108,11 +106,19 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     const end = toShortISO(dateRange.end);
 
     switch (config.type) {
-      case 'insights': // live only
-        const requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields);
-        const requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);
-        const datesDimensions = subsetFields(GA4Fields['datesDimensions'], config.fields);
-
+      case 'insights':
+        let requestDimensions: string[] = [];
+        let requestMetrics: string[] = [];
+        let datesDimensions: string[] = [];
+        if (!config.fields) {
+          requestDimensions = GA4CachedFields['dimensions'];
+          requestMetrics = GA4CachedFields['metrics'];
+          datesDimensions = GA4CachedFields['datesDimensions'];
+        } else {
+          requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields);
+          requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);
+          datesDimensions = subsetFields(GA4Fields['datesDimensions'], config.fields);
+        }
         const query = {
           limit: 100000,
           dateRanges: [{startDate: `${start}`, endDate: `${end}`}],

@@ -40,7 +40,7 @@ describe('EbayItemsAndVariationReport', () => {
     expect(queries).toEqual([{ebayId: '123456'}]);
   });
 
-  it('should always get empty report queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([]);
@@ -54,7 +54,7 @@ describe('EbayItemsAndVariationReport', () => {
     expect(res).toEqual(new DataResponse({items: [], item_variations: []}));
   });
 
-  it('should have items_report and items_variation_report entries', async () => {
+  it('should return Data response of items_report and items_variation_report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const itemAndVariation = await report.report(account, dateRange, config.page);
@@ -64,11 +64,11 @@ describe('EbayItemsAndVariationReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2)];
+    const extras = [new PaginationComplexResponse(2000)];
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-    const res = await report.report(account, dateRange, {...config, page: 1});
+    const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1);
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000);
     expect(res).toEqual(new DataResponse({item_variations: [], items: []}, extras));
   });
 });

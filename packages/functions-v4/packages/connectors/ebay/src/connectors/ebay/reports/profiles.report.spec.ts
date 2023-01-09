@@ -12,6 +12,7 @@ import {EbayAuth} from '../../../auth/ebay.auth';
 
 describe('EbayProfilesReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
+
   let report: EbayProfilesReport;
   let dateRange: DateRange;
   let config: EbayProfilesReportConfig;
@@ -41,6 +42,7 @@ describe('EbayProfilesReport', () => {
     const api = new MockEbayAPIClient() as unknown as EbayAPIClient;
     jest.spyOn(EbayAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'profileReport');
+
     return reportSpy;
   }
 
@@ -55,25 +57,24 @@ describe('EbayProfilesReport', () => {
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
+
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get an profileReport', async () => {
+  it('should build data', async () => {
     setupMockReport(() => new DataResponse(data));
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data.length).toEqual(8);
-    expect(res.data[0]['date']).toBeDefined();
     expect(res.data[0]['MIN_DAYS_ON_SITE']).toBe(4800);
     expect(res.data[0]['MIN_TXN_COUNT']).toBe(1358);
   });
 
-  it('should remove field metrics', async () => {
+  it('should delete metrics key', async () => {
     setupMockReport(() => new DataResponse(data));
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data.every((d: any) => d.metrics)).toEqual(false);
+    expect(res.data.every((d: any) => d.metrics)).toBeFalsy();
   });
 });

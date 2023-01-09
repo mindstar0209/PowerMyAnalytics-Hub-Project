@@ -10,13 +10,16 @@ export type EbayOrdersReportConfig = ReportDataConfig;
 
 export class EbayOrdersReport extends ConnectorReport<EbayAccount, EbayOrdersReportConfig> {
   type = 'orders';
-  PDTTimezone = 'America/Los_Angeles'; // issue #2361 - all dates must be converted to PDT timezone.
+  isDateRangeExclusive = true;
 
-  //TODO apply time zone on start
+  dataAvailabilityDescription =
+    'orders report can fetch only 90 days back from today, see here: https://developer.ebay.com/api-docs/sell/fulfillment/resources/order/methods/getOrders';
   dataAvailabilityDays: DateRange<number> = {
     start: 0,
     end: 89,
   };
+
+  PDTTimezone = 'America/Los_Angeles'; // issue #2361 - all dates must be converted to PDT timezone.
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayOrdersReportConfig) {
     const client = EbayAuth.getClient(account);

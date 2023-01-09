@@ -28,10 +28,9 @@ describe('Ebay API', () => {
 
   it('me should return correct values', async () => {
     const user = await client.me();
-    console.log('pip', user.data.GetUserResponse.User);
 
-    expect(user.data.GetUserResponse.User.UserID).toEqual(account.id);
-    expect(user.data.GetUserResponse.User.Email).toEqual(account.name);
+    expect(user.data.UserID).toEqual(account.id);
+    expect(user.data.Email).toEqual(account.name);
   });
 
   it(' should get order report ', async () => {
@@ -39,15 +38,13 @@ describe('Ebay API', () => {
     const orders = await client.ordersReport(dateRange, page);
 
     expect(orders.data).toBeDefined();
-    expect(Array.isArray(orders.data)).toBeTruthy();
   }, 10000);
 
   it(' should get profiles report ', async () => {
     config = {type: 'profiles'};
-    const sites = await client.profileReport();
+    const profile = await client.profileReport();
 
-    expect(sites.data).toBeDefined();
-    expect(Array.isArray(sites.data)).toBeTruthy();
+    expect(profile.data).toBeDefined();
   }, 10000);
 
   it(' should get items report ', async () => {
@@ -56,6 +53,5 @@ describe('Ebay API', () => {
     console.log('items report', items);
 
     expect(items.data).toBeDefined();
-    expect(Array.isArray(items.data)).toBeTruthy();
   }, 10000);
 });

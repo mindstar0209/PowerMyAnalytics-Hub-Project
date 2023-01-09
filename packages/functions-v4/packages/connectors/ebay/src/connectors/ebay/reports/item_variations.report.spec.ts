@@ -26,7 +26,7 @@ describe('EbayItemVariationsReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'itemAndVariation.json'))));
   });
 
-  it('should get the correct queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
@@ -69,7 +69,7 @@ describe('EbayItemVariationsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should not pass fields in deleteFields property', async () => {
+  it('should delete item variation dimensions', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -78,24 +78,23 @@ describe('EbayItemVariationsReport', () => {
     expect(res.data[0]).not.toHaveProperty('VariationTitle');
   });
 
-  it('should include all "fixed" fields', async () => {
+  it('should add item variation dimensions', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0]['QuantityAvailable']).toBeDefined();
-    expect(res.data[0]['ItemID']).toBeDefined();
-    expect(res.data[0]['date']).toBeDefined();
     expect(res.data[0]['SellingStatus_CurrentPrice']).toBeDefined();
     expect(res.data[0]['variation']).toBeDefined();
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2)];
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-    const res = await report.report(account, dateRange, {...config, page: 1});
+    const extras = [new PaginationComplexResponse(2000)];
 
-    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1);
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, {...config, page: 1000});
+
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000);
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

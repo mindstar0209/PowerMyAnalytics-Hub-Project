@@ -5,13 +5,9 @@ class MockEbayAPI {
   async me() {
     return {
       data: {
-        GetUserResponse: {
-          User: {
-            UserID: 'cellularstore',
-            Email: 'ebaysales@umwireless.com',
-            Site: 'US',
-          },
-        },
+        UserID: 'cellularstore',
+        Email: 'ebaysales@umwireless.com',
+        Site: 'US',
       },
     };
   }
@@ -21,8 +17,11 @@ describe('EbayAuth', () => {
   let api: EbayAPIClient;
   let auth: EbayAuth;
 
-  beforeEach(() => {
+  beforeAll(() => {
     api = new MockEbayAPI() as unknown as EbayAPIClient;
+  });
+
+  beforeEach(() => {
     auth = new EbayAuth();
   });
 

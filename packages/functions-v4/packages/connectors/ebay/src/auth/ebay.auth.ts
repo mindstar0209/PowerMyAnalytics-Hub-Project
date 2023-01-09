@@ -25,6 +25,8 @@ export class EbayAuth extends UserGrantAuth<EbayAccount> {
       authScope:
         'https://api.ebay.com/oauth/api_scope https://api.ebay.com/oauth/api_scope/sell.marketing.readonly https://api.ebay.com/oauth/api_scope/sell.marketing https://api.ebay.com/oauth/api_scope/sell.inventory.readonly https://api.ebay.com/oauth/api_scope/sell.inventory https://api.ebay.com/oauth/api_scope/sell.account.readonly https://api.ebay.com/oauth/api_scope/sell.account https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly https://api.ebay.com/oauth/api_scope/sell.fulfillment https://api.ebay.com/oauth/api_scope/sell.analytics.readonly',
       redirectUri: 'PMA_Industries_-PMAIndus-Analyt-uuozuy',
+
+      // TODO related to webhooks
       // accountDeletionEndpoint:
       //   'https://us-central1-power-my-analytics.cloudfunctions.net/connectors-ebay-deleteAccount',
       // verificationToken: 'ba693fc0-1945-4b9a-b87a-eac9f1f9f87b',
@@ -97,7 +99,7 @@ export class EbayAuth extends UserGrantAuth<EbayAccount> {
   async account(token: Token) {
     const client = EbayAuth.getClient({token});
     const accountReq = await client.me();
-    const account = accountReq.data.GetUserResponse.User;
+    const account = accountReq.data;
 
     return {
       id: account.UserID,

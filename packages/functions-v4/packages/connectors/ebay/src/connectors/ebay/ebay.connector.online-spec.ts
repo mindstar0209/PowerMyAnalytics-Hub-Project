@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('Ebay Connector', () => {
   const context: any = {
     connector: new EbayConnector(database(), firestore(), auth()),
-    accountId: 'ebay-greekinternetmarket', // TODO: Add testing account
+    accountId: 'ebay-greekinternetmarket',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

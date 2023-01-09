@@ -21,6 +21,7 @@ export class EbayProfilesReport extends LifetimeConnectorReport<EbayAccount, Eba
       .filter((standardsProfile: any) => standardsProfile.metrics)
       .map((sp: any) => {
         sp.date = toShortISO(today);
+
         sp.metrics.forEach(({metricKey, value}: any) => {
           sp[metricKey] = value === 'null' ? null : value;
           // change metric 'value' from string to number

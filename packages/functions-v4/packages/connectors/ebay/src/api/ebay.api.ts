@@ -23,10 +23,12 @@ export class EbayAPIClient {
         'content-type': 'application/json',
       },
     });
+
     if (!res.ok) {
       console.log(await res.text());
       throw new CodedError(res.status, res.statusText);
     }
+
     const json = await res.json();
     console.info('ebay data lastUpdatedDate', json.lastUpdatedDate);
 
@@ -41,62 +43,26 @@ export class EbayAPIClient {
     // throw array of error messages
     if ('errors' in json) {
       console.error(json.errors);
-      //TODO move to traffic Report try and catch
-
-      // if (type === 'traffic_day' || 'traffic_listing') {
-      //   if (json.errors[0].message === 'Too many requests') {
-      //
-      //     return new DataResponse([]);
-      //   }
-      // }
 
       throw new Error(json.errors.map((e: {message: any}) => e.message).join(', '));
     }
     return new DataResponse(json, extras);
   }
 
-  async profileReport() {
-    const path = 'sell/analytics/v1/seller_standards_profile';
-    const req = await this.request(path);
-
-    return new DataResponse(req.data.standardsProfiles);
-  }
-
-  async ordersReport(dateRange: DateRange, page: number): Promise<DataResponse> {
-    // orders can fetch only 90 days back from today
-    // because of error: 'Neither the start date nor the end date can be in the future'
-    const start = new Date(dateRange.start).toISOString();
-    const end = new Date(dateRange.end).toISOString();
-    const params: any = {
-      limit: 200, // Maximum: 200 Default: 50
-      offset: page || 0,
-      filter: `creationdate:[${start}..${end}]`,
-    };
-    const path = 'sell/fulfillment/v1/order';
-    const req = await this.request(path, params);
-    return new DataResponse(req.data.orders, req.extras);
-  }
-
-  async items(dateRange: DateRange, page: number) {
-    const call = 'GetMyeBaySelling'; // https://developer.ebay.com/devzone/xml/docs/reference/ebay/getmyebayselling.html
-    const body = `<?xml version="1.0" encoding="utf-8"?> <GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> <ActiveList> <Pagination> <PageNumber>${page}</PageNumber> </Pagination> </ActiveList> </GetMyeBaySellingRequest>`;
-    const req = await this.xmlRequest(call, body, page);
-    const res = req.data;
-
-    if (!res.GetMyeBaySellingResponse.ActiveList) {
-      return new DataResponse([]);
-    }
-
-    let data = res.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
-    data = Array.isArray(data) ? data : [data]; // if single item it not an array
-
-    // remove all appearances of .text in data array (array of json objects)
-    data.forEach((d: any) => this.xmlobj2json(d));
-    return new DataResponse(data, req.extras);
+  private xmlobj2json(obj: any) {
+    Object.keys(obj).forEach(k => {
+      if (typeof obj[k] === 'object') {
+        if ('text' in obj[k]) {
+          obj[k] = obj[k].text;
+        } else {
+          this.xmlobj2json(obj[k]);
+        }
+      }
+    });
   }
 
   private async xmlRequest(call: string, body: string, page = 1) {
-    console.info('Requesting ebay XML', call, body);
+    console.info('Requesting ebay XML', call, body, page);
     const res = await fetch(this.xmlApiUrl, {
       headers: {
         'X-EBAY-API-IAF-TOKEN': this.account.token.access_token,
@@ -126,36 +92,66 @@ export class EbayAPIClient {
       const totalPages = json.GetMyeBaySellingResponse.ActiveList
         ? json.GetMyeBaySellingResponse.ActiveList.PaginationResult.TotalNumberOfPages.text
         : 0;
+
       if (page < totalPages && page < 125) {
         // limit of 125 pages (200 per page) or 25,000 items (all). pages after 125 are not returned.
         extras.push(new PaginationComplexResponse(page + 1));
       }
-
-      return new DataResponse(json, extras);
     }
-    // remove all appearances of .text in json object
-    this.xmlobj2json(json);
 
     return new DataResponse(json, extras);
   }
 
-  private xmlobj2json(obj: any) {
-    Object.keys(obj).forEach(k => {
-      if (typeof obj[k] === 'object') {
-        if ('text' in obj[k]) {
-          obj[k] = obj[k].text;
-        } else {
-          this.xmlobj2json(obj[k]);
-        }
-      }
-    });
+  async profileReport() {
+    const path = 'sell/analytics/v1/seller_standards_profile';
+    const req = await this.request(path);
+
+    return new DataResponse(req.data.standardsProfiles);
+  }
+
+  async ordersReport(dateRange: DateRange, page: number): Promise<DataResponse> {
+    // because of error: 'Neither the start date nor the end date can be in the future'
+    const start = new Date(dateRange.start).toISOString();
+    const end = new Date(dateRange.end).toISOString();
+    const params: any = {
+      limit: 200, // Maximum: 200 Default: 50
+      offset: page || 0,
+      filter: `creationdate:[${start}..${end}]`,
+    };
+    const path = 'sell/fulfillment/v1/order';
+    const req = await this.request(path, params);
+    return new DataResponse(req.data.orders, req.extras);
+  }
+
+  async items(dateRange: DateRange, page: number) {
+    const nextPage = page || 1;
+
+    const call = 'GetMyeBaySelling'; // https://developer.ebay.com/devzone/xml/docs/reference/ebay/getmyebayselling.html
+    const body = `<?xml version="1.0" encoding="utf-8"?> <GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> <ActiveList> <Pagination> <PageNumber>${nextPage}</PageNumber> </Pagination> </ActiveList> </GetMyeBaySellingRequest>`;
+    const req = await this.xmlRequest(call, body, nextPage);
+    const res = req.data;
+
+    if (!res.GetMyeBaySellingResponse.ActiveList) {
+      return new DataResponse([]);
+    }
+
+    let data = res.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
+    data = Array.isArray(data) ? data : [data]; // if single item it not an array
+
+    // remove all appearances of .text in data array (array of json objects)
+    data.forEach((d: any) => this.xmlobj2json(d));
+    return new DataResponse(data, req.extras);
   }
 
   async me() {
     const call = 'GetUser'; // https://developer.ebay.com/devzone/xml/docs/reference/ebay/GetUser.html
     const body =
       '<?xml version="1.0" encoding="utf-8"?> <GetUserRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> </GetUserRequest>';
+    const user = await this.xmlRequest(call, body);
 
-    return await this.xmlRequest(call, body);
+    // remove all appearances of .text in json object
+    this.xmlobj2json(user);
+
+    return new DataResponse(user.data.GetUserResponse.User);
   }
 }

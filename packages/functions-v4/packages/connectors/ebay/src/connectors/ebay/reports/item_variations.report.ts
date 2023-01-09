@@ -8,6 +8,8 @@ export type EbayItemVariationsReportConfig = ReportDataConfig;
 
 export class EbayItemVariationsReport extends EbayItemsAndVariationReport {
   type = 'item_variations';
+  groupKeys = ['ItemID', 'variation'];
+  joins = {items: {isUnique: true, keys: ['ItemID']}};
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayItemVariationsReportConfig) {
     const report = await super.report(account, dateRange, config);

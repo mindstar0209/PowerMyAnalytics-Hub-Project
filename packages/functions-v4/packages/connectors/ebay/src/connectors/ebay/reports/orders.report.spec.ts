@@ -31,6 +31,7 @@ describe('EbayOrdersReport', () => {
   });
 
   let reportSpy: jest.SpyInstance;
+
   function setupMockReport(func: CallableFunction) {
     class MockEbayAPIClient extends EbayAPIClient {
       async ordersReport(...args: any[]): Promise<DataResponse> {
@@ -87,10 +88,13 @@ describe('EbayOrdersReport', () => {
     expect(res.data[0]['quantity']).toEqual(1);
     expect(res.data[0]['total']).toBeInstanceOf(Object);
     expect(res.data[0]['tax']).toEqual(51.15);
+    expect(res.data[0]['buyer'].fullName).toEqual('joshua whittaker');
+    expect(res.data[0]['buyer'].contactAddress.addressLine1).toEqual('11591 Moffat Rd');
   });
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
+
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

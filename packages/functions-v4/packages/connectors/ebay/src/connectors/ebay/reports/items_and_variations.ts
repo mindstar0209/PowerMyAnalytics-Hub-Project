@@ -25,22 +25,25 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
   ): Promise<DataResponse<{items: any; item_variations: any}>> {
     const client = EbayAuth.getClient(account);
 
-    const page = config.page || 1;
-    const itemAndVariation = await client.items(dateRange, page);
+    const itemAndVariation = await client.items(dateRange, config.page);
 
     const items: any[] = [];
     const itemsVariation: any[] = [];
     const today = toShortISO(new Date());
 
     itemAndVariation.map(datum => {
-      // build items variations
+      // build items variations report
+
       if (datum.Variations) {
         let variations = datum['Variations'].Variation;
         variations = Array.isArray(variations) ? variations : [variations]; // if single variation
+
         for (const variation of variations) {
           variation.date = today;
           variation.ItemID = datum.ItemID;
+
           const variationQuantity = variation.Quantity ?? 0;
+
           variation.QuantityAvailable = variationQuantity - variation.SellingStatus.QuantitySold;
           variation.SellingStatus_CurrentPrice = variation.StartPrice;
           variation.variation =
@@ -52,6 +55,7 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
           itemsVariation.push(variation);
         }
       }
+
       // build item report
       datum.date = today;
       datum.isVariations = Boolean(datum.Variations); // flag for filtering in template

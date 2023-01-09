@@ -490,6 +490,7 @@ export class ShopifyAPIClient {
                   sku
                   price
                   title
+                  barcode
                   inventoryQuantity
                   image {
                     originalSrc

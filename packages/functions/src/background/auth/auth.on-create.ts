@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import {UserRecord} from 'firebase-functions/lib/providers/auth';
+import {UserRecord} from 'firebase-functions/lib/common/providers/identity';
 import {admin} from '../../firebase';
 import {UsersService} from '../../services/users.service';
 import fetch from 'node-fetch';

@@ -61,6 +61,11 @@ export class DataResponse<T = any> {
     return this;
   }
 
+  concat(arr: any[]): DataResponse {
+    this.data = (this.data as unknown as any[]).concat(arr) as any;
+    return this;
+  }
+
   get length() {
     return (this.data as unknown as any[]).length;
   }

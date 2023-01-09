@@ -16,6 +16,7 @@
     "@pma-functions/connectors-dummy": "file:../connectors/dummy",
     "@pma-functions/connectors-mailchimp": "file:../connectors/mailchimp",
     "@pma-functions/connectors-criteo": "file:../connectors/criteo",
-    "@pma-functions/connectors-ebay": "file:../connectors/ebay"
+    "@pma-functions/connectors-shopify": "file:../connectors/shopify",
+    "@pma-functions/connectors-cartstack": "file:../connectors/cartstack"
   }
 }

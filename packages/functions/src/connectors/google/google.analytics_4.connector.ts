@@ -10,7 +10,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 export type GA4Type = 'insights';
 

@@ -7,7 +7,7 @@ import {InitialTask, Task} from '../../background/tasker/tasker';
 import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
 import * as parser from 'cron-parser';
 import {exportsService} from '../../services';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
 import * as admin from 'firebase-admin';
 import {firestore} from 'firebase-admin';
 import {ExportError, UnrecoverableError} from '../../utils/errors/errors';

@@ -295,6 +295,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                   sku
                   price
                   title
+                  barcode
                   inventoryQuantity
                   image {
                     originalSrc

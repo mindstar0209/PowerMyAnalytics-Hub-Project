@@ -17,6 +17,7 @@ describe('EbayProfilesReport', () => {
   let dateRange: DateRange;
   let config: EbayProfilesReportConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new EbayProfilesReport();
@@ -31,7 +32,6 @@ describe('EbayProfilesReport', () => {
     expect(queries).toEqual([{ebayId: '123456'}]);
   });
 
-  let reportSpy: jest.SpyInstance;
   function setupMockReport(func: CallableFunction) {
     class MockEbayAPIClient {
       async profileReport(...args: any[]) {

@@ -16,6 +16,7 @@ describe('EbayItemsReport', () => {
   let dateRange: DateRange;
   let config: EbayItemsReportConfig;
   const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'itemAndVariation.json'))));
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new EbayItemsReport();
@@ -34,8 +35,6 @@ describe('EbayItemsReport', () => {
 
     expect(queries).toEqual([{ebayId: '123456'}]);
   });
-
-  let reportSpy: jest.SpyInstance;
 
   function setupMockReport(func: CallableFunction) {
     class MockEbayAPIClientAPIClient extends EbayAPIClient {

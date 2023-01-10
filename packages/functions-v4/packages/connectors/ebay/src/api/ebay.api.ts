@@ -103,7 +103,7 @@ export class EbayAPIClient {
   }
 
   async profileReport() {
-    const path = 'sell/analytics/v1/seller_standards_profile';
+    const path = 'sell/analytics/v1/seller_standards_profile'; // https://developer.ebay.com/api-docs/sell/analytics/resources/seller_standards_profile/methods/findSellerStandardsProfiles
     const req = await this.request(path);
 
     return new DataResponse(req.data.standardsProfiles);
@@ -113,7 +113,7 @@ export class EbayAPIClient {
     // because of error: 'Neither the start date nor the end date can be in the future'
     const start = new Date(dateRange.start).toISOString();
     const end = new Date(dateRange.end).toISOString();
-    const path = 'sell/fulfillment/v1/order';
+    const path = 'sell/fulfillment/v1/order'; // https://developer.ebay.com/api-docs/sell/fulfillment/resources/order/methods/getOrders
     const params: any = {
       limit: 200, // Maximum: 200 Default: 50
       offset: page || 0,

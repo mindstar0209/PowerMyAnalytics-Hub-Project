@@ -18,6 +18,7 @@ describe('EbayItemVariationsReport', () => {
   let dateRange: DateRange;
   let config: EbayItemVariationsReportConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new EbayItemVariationsReport();
@@ -37,8 +38,6 @@ describe('EbayItemVariationsReport', () => {
 
     expect(queries).toEqual([{ebayId: '123456'}]);
   });
-
-  let reportSpy: jest.SpyInstance;
 
   function setupMockReport(func: CallableFunction) {
     class MockEbayAPIClientAPIClient extends EbayAPIClient {

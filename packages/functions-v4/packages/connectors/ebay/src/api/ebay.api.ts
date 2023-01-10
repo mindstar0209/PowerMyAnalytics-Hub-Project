@@ -8,7 +8,6 @@ import {CodedError} from '@pma-functions/shared/src/errors';
 export class EbayAPIClient {
   apiUrl = 'https://api.ebay.com/';
   xmlApiUrl = 'https://api.ebay.com/ws/api.dll';
-  today = new Date();
 
   constructor(private account: EbayAccount) {}
 
@@ -110,7 +109,6 @@ export class EbayAPIClient {
   }
 
   async ordersReport(dateRange: DateRange, page: number): Promise<DataResponse> {
-    // because of error: 'Neither the start date nor the end date can be in the future'
     const start = new Date(dateRange.start).toISOString();
     const end = new Date(dateRange.end).toISOString();
     const path = 'sell/fulfillment/v1/order'; // https://developer.ebay.com/api-docs/sell/fulfillment/resources/order/methods/getOrders
@@ -129,6 +127,7 @@ export class EbayAPIClient {
 
     const call = 'GetMyeBaySelling'; // https://developer.ebay.com/devzone/xml/docs/reference/ebay/getmyebayselling.html
     const body = `<?xml version="1.0" encoding="utf-8"?> <GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> <ActiveList> <Pagination> <PageNumber>${nextPage}</PageNumber> </Pagination> </ActiveList> </GetMyeBaySellingRequest>`;
+
     const req = await this.xmlRequest(call, body, nextPage);
     const res = req.data;
 

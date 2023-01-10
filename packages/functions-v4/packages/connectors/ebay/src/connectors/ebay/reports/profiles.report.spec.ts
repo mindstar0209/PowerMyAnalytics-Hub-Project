@@ -71,7 +71,7 @@ describe('EbayProfilesReport', () => {
     expect(res.data[0]['MIN_TXN_COUNT']).toBe(1358);
   });
 
-  it('should build data', async () => {
+  it('should build metrics data', async () => {
     data = [
       {
         metrics: [

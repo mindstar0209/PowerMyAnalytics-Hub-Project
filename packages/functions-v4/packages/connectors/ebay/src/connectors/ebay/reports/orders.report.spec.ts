@@ -56,6 +56,7 @@ describe('EbayOrdersReport', () => {
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
+
     const res = await report.report(account, dateRange, config.page);
 
     expect(res).toEqual(new DataResponse([]));

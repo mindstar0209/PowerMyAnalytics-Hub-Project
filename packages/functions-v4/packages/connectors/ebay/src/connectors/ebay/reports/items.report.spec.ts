@@ -12,6 +12,7 @@ import path from 'path';
 //TODO There is an error in 'connector.extend-online-spec.ts' test because the queries in child is empty
 describe('EbayItemsReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
+
   let report: EbayItemsReport;
   let dateRange: DateRange;
   let config: EbayItemsReportConfig;
@@ -59,6 +60,7 @@ describe('EbayItemsReport', () => {
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
+
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
@@ -66,6 +68,7 @@ describe('EbayItemsReport', () => {
 
   it('should delete items dimensions', async () => {
     setupMockReport(() => new DataResponse(data));
+
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0]).not.toHaveProperty('Variations');
@@ -74,6 +77,7 @@ describe('EbayItemsReport', () => {
 
   it('should add items dimensions', async () => {
     setupMockReport(() => new DataResponse(data));
+
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0]['isVariations']).toEqual(false);
@@ -82,9 +86,10 @@ describe('EbayItemsReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000);
+    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 1000);
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

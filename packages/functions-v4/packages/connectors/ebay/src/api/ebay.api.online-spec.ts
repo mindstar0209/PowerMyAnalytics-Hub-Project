@@ -31,7 +31,7 @@ describe('Ebay API', () => {
   });
 
   it(' should get order report ', async () => {
-    const orders = await client.ordersReport(dateRange, 1);
+    const orders = await client.ordersReport(dateRange, 0);
 
     expect(orders.data).toBeDefined();
   });
@@ -43,7 +43,7 @@ describe('Ebay API', () => {
   }, 10000);
 
   it(' should get items report ', async () => {
-    const items = await client.items(dateRange, 1);
+    const items = await client.items(dateRange, 0);
     console.log('items report', items);
 
     expect(items.data).toBeDefined();

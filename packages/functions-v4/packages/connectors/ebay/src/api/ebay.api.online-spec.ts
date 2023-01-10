@@ -38,7 +38,7 @@ describe('Ebay API', () => {
     const orders = await client.ordersReport(dateRange, page);
 
     expect(orders.data).toBeDefined();
-  }, 10000);
+  });
 
   it(' should get profiles report ', async () => {
     config = {type: 'profiles'};

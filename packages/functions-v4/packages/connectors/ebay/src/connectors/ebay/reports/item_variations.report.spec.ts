@@ -10,7 +10,6 @@ import path from 'path';
 import {EbayAPIClient} from '../../../api/ebay.api';
 import {EbayAuth} from '../../../auth/ebay.auth';
 
-//TODO There is an error in 'connector.extend-online-spec.ts' test because the queries in child is empty
 describe('EbayItemVariationsReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
 

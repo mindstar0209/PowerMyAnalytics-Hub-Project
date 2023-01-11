@@ -15,7 +15,7 @@ export class EbayItemsAndVariationReport extends LifetimeConnectorReport<
   EbayItemsAndVariationReportConfig
 > {
   type = 'items_and_variation';
-
+  isCache = false;
   groupKeys = ['ItemID'];
 
   async report(

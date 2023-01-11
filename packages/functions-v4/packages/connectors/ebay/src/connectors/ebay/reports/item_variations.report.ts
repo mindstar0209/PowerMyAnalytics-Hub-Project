@@ -8,6 +8,7 @@ export type EbayItemVariationsReportConfig = ReportDataConfig;
 
 export class EbayItemVariationsReport extends EbayItemsAndVariationReport {
   type = 'item_variations';
+  isCache = true;
   groupKeys = ['ItemID', 'variation'];
   joins = {items: {isUnique: true, keys: ['ItemID']}};
 

@@ -17,6 +17,7 @@ describe('Ebay API', () => {
     const accountSnapshot = await accountsService.get<EbayAccount>('ebay-cellularstore');
     account = await auth.getAccount(accountSnapshot);
   });
+
   beforeEach(async () => {
     account = await auth.getAccountByData(account);
     client = new EbayAPIClient(account);

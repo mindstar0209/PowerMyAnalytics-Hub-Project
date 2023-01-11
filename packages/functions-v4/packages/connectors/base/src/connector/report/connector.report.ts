@@ -238,6 +238,13 @@ export abstract class ConnectorReport<
   }
 
   chunkDateRange(chunk: Dictionary[]): DateRange {
+    if (this instanceof DateInvariantConnectorReport) {
+      return {
+        start: new Date(0),
+        end: new Date(Date.now() + dayTime),
+      };
+    }
+
     const [dateColumn] = this.dateColumns;
     const dates = chunk.map(d => new Date(d[dateColumn]).getTime());
     return {

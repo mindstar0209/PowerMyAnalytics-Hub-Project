@@ -168,7 +168,7 @@ export class CleanupCron {
         Number(connection.Time) > 600;
       if (isFirebaseLongQuery) {
         await emailsService.sendFreeFormEmail(
-          'amit.moryossef@powermyanalytics.com',
+          'tal.grynbaum@powermyanalytics.com',
           'Query running for long',
           JSON.stringify(connection)
         );

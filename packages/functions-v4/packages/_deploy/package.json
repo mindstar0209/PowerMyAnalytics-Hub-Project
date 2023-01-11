@@ -17,6 +17,7 @@
     "@pma-functions/connectors-mailchimp": "file:../connectors/mailchimp",
     "@pma-functions/connectors-criteo": "file:../connectors/criteo",
     "@pma-functions/connectors-shopify": "file:../connectors/shopify",
-    "@pma-functions/connectors-cartstack": "file:../connectors/cartstack"
+    "@pma-functions/connectors-cartstack": "file:../connectors/cartstack",
+    "@pma-functions/connectors-shipstation": "file:../connectors/shipstation"
   }
 }

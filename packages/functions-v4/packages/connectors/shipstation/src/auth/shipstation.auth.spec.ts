@@ -1,0 +1,24 @@
+import {ShipStationAuth} from './shipstation.auth';
+
+describe('ShipStationAuth', () => {
+  let auth: ShipStationAuth;
+
+  beforeEach(() => {
+    auth = new ShipStationAuth();
+  });
+
+  it('should create', () => {
+    expect(auth).toBeTruthy();
+  });
+
+  it('should throw error for missing account token', () => {
+    expect(() => ShipStationAuth.getClient({})).toThrow(new Error('Missing account token'));
+  });
+
+  it('should get the correct account object', async () => {
+    const account = await auth.account({});
+
+    // TODO spy on the api and check the correct values are returned
+    expect(account).toEqual({});
+  });
+});

@@ -7,7 +7,7 @@ import {ShopifyAuth} from '../../../auth/shopify.auth';
 
 export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
   type = 'orders_and_dimensions';
-
+  isCache = false;
   isOverrideDb = false;
   isDateRangeExclusive = true;
   maxReportDays = Infinity;

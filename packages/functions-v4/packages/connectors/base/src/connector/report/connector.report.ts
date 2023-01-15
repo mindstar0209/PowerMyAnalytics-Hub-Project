@@ -231,28 +231,6 @@ export abstract class ConnectorReport<
     return this.queries(account);
   }
 
-  /** Chunk functions for scheduler **/
-
-  chunkId(chunk: Dictionary[]): string {
-    return md5(JSON.stringify(chunk));
-  }
-
-  chunkDateRange(chunk: Dictionary[]): DateRange {
-    if (this instanceof DateInvariantConnectorReport) {
-      return {
-        start: new Date(0),
-        end: new Date(Date.now() + dayTime),
-      };
-    }
-
-    const [dateColumn] = this.dateColumns;
-    const dates = chunk.map(d => new Date(d[dateColumn]).getTime());
-    return {
-      start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
-      end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
-    };
-  }
-
   /** For data requests **/
 
   requestSetup(params: ReportParams) {

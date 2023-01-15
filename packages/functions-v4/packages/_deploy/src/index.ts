@@ -15,6 +15,7 @@ servicesInitFirebase(firestore());
 
 export * from '@pma-functions/templates';
 export * from '@pma-functions/monitoring';
+export * from '@pma-functions/warehouse';
 
 export const connectors = {
   ...adrollConnectorsFunctions,

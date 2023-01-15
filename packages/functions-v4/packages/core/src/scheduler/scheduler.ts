@@ -3,7 +3,7 @@ import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SystemLogEntry, SystemLogsService} from '../services/system-logs/system-logs.service';
 import {retryPromise} from '@pma/shared/utils/retry/retry';
@@ -15,11 +15,13 @@ import {Bucket, Storage} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {VALID_MEMORY_OPTIONS, MAX_TIMEOUT_SECONDS} from 'firebase-functions';
 import {getFunctions} from 'firebase-admin/functions';
+import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 
 export interface Job {
   collection?: string;
   refId?: string;
   type: string;
+  params?: DbTaskParams;
   tracker?: string;
   queue?: string; // Specify queue to run task in, optional!
 
@@ -44,7 +46,7 @@ export abstract class Scheduler {
   static FAILED_TOLERANCE = 50; // Should perhaps get this parameter from the queue object.
 
   schedule: string | null = '0 * * * *'; // Run every hour
-  memory: typeof VALID_MEMORY_OPTIONS[number] = '256MB'; // Prefer as little memory as possible!
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '256MB'; // Prefer as little memory as possible!
   protected secrets: string[] = [];
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler').child(this.path);
@@ -125,8 +127,11 @@ export abstract class Scheduler {
       type: task.type,
       start: dates.start,
       end: dates.end,
-      page: JSON.stringify(task.page),
-      async: JSON.stringify(task.async),
+      auxiliary: {
+        // preserve v3 logs schema field name
+        page: JSON.stringify(task.page),
+        async: JSON.stringify(task.async),
+      },
     });
 
     const snapshot = await this.getTaskEntity(task);
@@ -164,6 +169,32 @@ export abstract class Scheduler {
 
     if (rethrow) {
       throw rethrow;
+    }
+  }
+
+  functionsErrorCode(code: string): functions.https.FunctionsErrorCode {
+    // Partial mapping, missing functions error codes: "cancelled" | "unknown" | "deadline-exceeded" | "already-exists" | "aborted" | "out-of-range" | "data-loss"
+    const functionsErrorCodeMap: TypedDictionary<string, functions.https.FunctionsErrorCode> = {
+      '200': 'ok',
+      '400': 'invalid-argument',
+      '401': 'unauthenticated',
+      '403': 'permission-denied',
+      '404': 'not-found',
+      '412': 'failed-precondition',
+      '429': 'resource-exhausted',
+      '500': 'internal',
+      '501': 'unimplemented',
+      '503': 'unavailable',
+    };
+
+    return functionsErrorCodeMap[code] || 'unknown';
+  }
+
+  async wrapRunCloudTasks(task: Task, taskExecutionCount = 0) {
+    try {
+      await this.wrapRun(task, taskExecutionCount);
+    } catch (e) {
+      throw new functions.https.HttpsError(this.functionsErrorCode(e.code), e.message);
     }
   }
 
@@ -363,7 +394,7 @@ export abstract class Scheduler {
             maxDispatchesPerSecond: 500, // Defaults to 500
           },
         })
-        .onDispatch(task => this.wrapRun(task)),
+        .onDispatch(task => this.wrapRunCloudTasks(task)),
     };
 
     if (this.schedule !== null) {

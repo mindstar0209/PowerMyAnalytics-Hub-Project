@@ -5,7 +5,11 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ProviderAccountDocument} from '../account.document';
-import {ConnectorReport, DateInvariantConnectorReport} from '../connector/report/connector.report';
+import {
+  ConnectorReport,
+  DateInvariantConnectorReport,
+  LifetimeConnectorReport,
+} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
@@ -18,6 +22,7 @@ import {dayTime, timezoneDate, toShortISO} from '@pma/shared/utils/date/date';
 import {v4 as uuid} from 'uuid';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import moment from 'moment-timezone';
+import md5 from 'js-md5';
 
 export interface ConnectorReportTask extends Task {
   collection: string;
@@ -66,6 +71,25 @@ export class ConnectorScheduler extends Scheduler {
     return reporter;
   }
 
+  chunkId(chunk: Dictionary[]): string {
+    return md5(JSON.stringify(chunk));
+  }
+
+  chunkDateRange(chunk: Dictionary[], dateColumn: string): DateRange {
+    if (this instanceof DateInvariantConnectorReport) {
+      return {
+        start: new Date(0),
+        end: new Date(Date.now() + dayTime),
+      };
+    }
+
+    const dates = chunk.map(d => new Date(d[dateColumn]).getTime());
+    return {
+      start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
+      end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
+    };
+  }
+
   async run(task: ConnectorReportTask, snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<Task[]> {
     const account = await this.getAccount(snapshot);
 
@@ -89,7 +113,7 @@ export class ConnectorScheduler extends Scheduler {
       const chunks = chunkArrayIterator(data, 10000);
       for (const chunk of chunks) {
         // Get chunk date range for metadata
-        const chunkDateRange: DateRange = reporter.chunkDateRange(chunk);
+        const chunkDateRange: DateRange = this.chunkDateRange(chunk, task.params!.dateColumn);
         const metadata: Dictionary<string> = {
           start: chunkDateRange.start.toISOString(),
           end: chunkDateRange.end.toISOString(),
@@ -98,7 +122,7 @@ export class ConnectorScheduler extends Scheduler {
         if (chunk.length > 0) {
           // Save data to file
           this.memoryLog('Saving chunk');
-          const chunkId = reporter.chunkId(chunk);
+          const chunkId = this.chunkId(chunk);
 
           // Add query parameters and dataFreshness date
           chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
@@ -240,21 +264,25 @@ export class ConnectorScheduler extends Scheduler {
       collection: 'accounts',
       query,
       dates: datesSplit,
-      tracker: `${report.type}/${uuid()}`,
+      params: {
+        table: `${this.connector.type}_${report.type}`,
+        dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
+        override: report.isOverrideDb ? 'none' : report instanceof DateInvariantConnectorReport ? 'all' : 'dates', // TODO make it simple
+      },
+      tracker: `${this.connector.type}/${report.type}/${uuid()}`,
     }));
   }
 
   static taskDateRange(report: ConnectorReport, timezone?: string): DateRange<string> {
-    let days = report.defaultBackfillDays;
+    const days = report.defaultBackfillDays;
 
-    let startDate, endDate;
     // Because today isn't over yet, lets get data up to yesterday
     let now = moment();
     if (timezone) {
       now = now.tz(timezone);
     }
-    endDate = now.set({hour: 0, minute: 0, second: 0, millisecond: -1});
-    startDate = endDate.clone().add(-days, 'days');
+    const endDate = now.set({hour: 0, minute: 0, second: 0, millisecond: -1});
+    const startDate = endDate.clone().add(-days, 'days');
 
     return {
       start: toShortISO(startDate),
@@ -268,7 +296,7 @@ export class ConnectorScheduler extends Scheduler {
 
     const jobs: Job[] = [];
     for (const account of accounts) {
-      // Add config task at midnight
+      // Add config tasks
       const accountHours = timezoneDate(account.timezone ?? 'UTC').getHours();
       if (accountHours === 22) {
         // Should run before other tasks to validate account credentials

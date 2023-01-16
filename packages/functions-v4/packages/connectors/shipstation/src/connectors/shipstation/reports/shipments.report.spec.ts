@@ -5,6 +5,10 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationConnector} from '../shipstation.connector';
 import {ShipStationShipmentsReport, ShipStationShipmentsReportConfig} from './shipments.report';
+import * as fs from 'fs';
+import path from 'path';
+import {ShipStationAPIClient} from '../../../api/shipstation.api';
+import {ShipStationAuth} from '../../../auth/shipstation.auth';
 
 describe('ShipStationShipmentsReport', () => {
   const account = {id: '123456'} as unknown as ShipStationAccount;
@@ -12,13 +16,14 @@ describe('ShipStationShipmentsReport', () => {
   let report: ShipStationShipmentsReport;
   let dateRange: DateRange;
   let config: ShipStationShipmentsReportConfig;
+  let reportSpy: jest.SpyInstance;
   let data: any[];
 
   beforeEach(() => {
     report = new ShipStationShipmentsReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'shipments'};
-    data = []; // TODO automate
+    dateRange = {start: new Date('2022-03-27'), end: new Date('2022-04-27')};
+    config = {type: 'shipments', filter: 'shipDate'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'shipmentsReport.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -29,6 +34,15 @@ describe('ShipStationShipmentsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     // TODO: setup a mock response, spyOn the request or API method
+    class MockShipStationAPIClient {
+      async shipmentsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+    const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
+    jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'shipmentsReport');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -36,8 +50,7 @@ describe('ShipStationShipmentsReport', () => {
     account,
     new ShipStationConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new ShipStationShipmentsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -58,5 +71,16 @@ describe('ShipStationShipmentsReport', () => {
     expect(reportSpyOn).toHaveBeenCalledWith(1000);
 
     expect(res).toEqual(new DataResponse([], extras));
+  });
+
+  it('should get a shipments report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0].date).toEqual(data[0]['shipDate']);
+    expect(res.data[0]).not.toHaveProperty('includeShipmentItems');
+    expect(res.data[0]).not.toHaveProperty('warehouseId');
+    expect(res.data[0]).not.toHaveProperty('shipmentId');
   });
 });

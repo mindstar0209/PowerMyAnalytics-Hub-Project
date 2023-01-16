@@ -3,7 +3,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {ShipStationAccount} from '../../../shipstation.account';
-import {ShipStationAuth} from '../../../auth/shipstation.auth';
+// import {ShipStationAuth} from '../../../auth/shipstation.auth';
 
 export type ShipStationOrdersLineItemsReportConfig = ReportDataConfig;
 
@@ -12,9 +12,6 @@ export class ShipStationOrdersLineItemsReport extends ConnectorReport<
   ShipStationOrdersLineItemsReportConfig
 > {
   type = 'orders_line_items';
-
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
 
   isDateRangeExclusive = true;
 

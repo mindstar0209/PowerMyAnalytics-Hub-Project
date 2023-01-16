@@ -1,4 +1,4 @@
-import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
+import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OnWriteDocument} from '../on-write.documennt';
 import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
 import {GoogleAnalyticsImporter} from '../../connectors/google/google.analytics.imports';

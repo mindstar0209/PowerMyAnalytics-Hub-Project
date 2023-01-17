@@ -1,6 +1,6 @@
 import {diff} from 'deep-object-diff';
 import {Change, EventContext} from 'firebase-functions';
-import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
+import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {isEqual, omit, pick} from 'lodash';
 import {events} from '../services/events/events';
 import {admin} from '../firebase';

@@ -11,7 +11,7 @@ import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {GAAccount} from '../../../../shared/interfaces/google-analytics.interface';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
-import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
+import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OnWriteGAImport} from '../../background/ga-import/ga-import.on-write';
 import {InitialTask, Task, Tasker} from '../../background/tasker/tasker';
 import {GaImportsService} from '../../services/ga-imports.service';

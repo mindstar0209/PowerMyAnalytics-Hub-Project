@@ -1113,14 +1113,18 @@ export class LinkedInAdsConnector extends DataConnector<
                     shares.add(c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables'].share);
                     break;
                   case 'SPONSORED_UPDATE_CAROUSEL':
-                    shares.add(c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'].share);
+                    shares.add(
+                      c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'].share ??
+                        (c.reference.includes('urn:li:share:') ? c.reference : null)
+                    );
                     break;
                   case 'SPONSORED_UPDATE_JOB_POSTING':
                     const path = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'];
-                    shares.add(path ? path.share : c.reference);
+                    shares.add(path ? path.share : c.reference.includes('urn:li:share:') ? c.reference : null);
                     break;
                 }
               });
+
               let sharesMap: any = {};
               const sharesIds = [...shares].filter(Boolean).map(s => s.split(':')[3]);
               if (sharesIds.length > 0) {
@@ -1238,7 +1242,7 @@ export class LinkedInAdsConnector extends DataConnector<
                   // we report only the first one - contentEntities[0]
                   case 'SPONSORED_UPDATE_CAROUSEL':
                     variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'];
-                    datum.share_urn = variables.share;
+                    datum.share_urn = variables.share || c.reference;
 
                     entity = datum.share_urn ? sharesMap[datum.share_urn.split(':')[3]] : null;
                     if (entity) {

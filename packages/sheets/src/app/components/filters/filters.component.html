@@ -145,7 +145,7 @@
             (keydown.enter)="$event.preventDefault()">
             <!-- Condition field -->
             <mat-form-field>
-              <mat-chip-list #chipList aria-label="Field Selection">
+              <mat-chip-set #chipList aria-label="Field Selection">
                 <mat-chip
                   class="select-font-xs"
                   *ngFor="let field of filtersFieldSelected"
@@ -171,7 +171,7 @@
                   style="width: 60px"
                   [matAutocomplete]="auto"
                   [matChipInputFor]="chipList" />
-              </mat-chip-list>
+              </mat-chip-set>
 
               <mat-autocomplete #auto="matAutocomplete" (optionSelected)="addField($event)">
                 <mat-option

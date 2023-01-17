@@ -2,7 +2,7 @@
 
 /* Dialog, switch dialog to full-screen vertical layout for mobile  */
 
-::ng-deep .account-added-dialog .mat-dialog-container {
+::ng-deep .account-added-dialog .mat-mdc-dialog-container {
   padding: 0;
   border-radius: 6px;
   min-width: 600px;
@@ -10,7 +10,7 @@
 }
 
 @media (max-width: 600px) {
-  ::ng-deep .account-added-dialog .mat-dialog-container {
+  ::ng-deep .account-added-dialog .mat-mdc-dialog-container {
     width: 100vw !important;
     height: 100vh !important;
   }

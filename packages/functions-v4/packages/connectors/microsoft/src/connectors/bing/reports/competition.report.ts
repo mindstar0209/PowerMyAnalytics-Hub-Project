@@ -67,6 +67,10 @@ export class BingCompetitionReport extends ConnectorReport<MicrosoftAccount, Bin
   }
 
   queries(account: MicrosoftAccount) {
+    return [];
+  }
+
+  reportQueries(account: MicrosoftAccount) {
     const accounts = account.activeAccounts ?? [];
     return accounts.map(a => ({account: a.Id}));
   }

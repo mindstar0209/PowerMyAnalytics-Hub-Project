@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
-@import '@angular/material/theming';
+@use 'sass:map';
+//@import '@angular/material/theming';
 
 // Define the palettes for your theme using the Material Design palettes available in palette.scss
 // (imported above). For each palette, you can optionally specify a default, lighter, and darker
@@ -76,44 +77,57 @@ $app-accent-pma: (
 );
 
 // Create the theme objects (Sass maps containing all of the palettes)
-$pma-theme: mat.define-light-theme($app-primary, $app-accent, $app-warn);
-$pma-theme-light: mat.define-light-theme($app-primary-pma, $app-accent-pma, $app-warn);
-$pma-theme-dark: mat.define-dark-theme($app-primary-pma, $app-accent-pma, $app-warn);
+$pma-theme: mat.define-light-theme(
+  (
+    color: (
+      primary: $app-primary,
+      accent: $app-accent,
+      warn: $app-warn,
+      background: (
+        dialog: red,
+        card: red,
+        app-bar: red,
+        background: red,
+      ),
+    ),
+  )
+);
+$pma-theme-light: $pma-theme;
+$pma-theme-dark: mat.define-dark-theme(
+  (
+    color: (
+      primary: $app-primary,
+      accent: $app-accent,
+      warn: $app-warn,
+      background: (
+        dialog: red,
+        card: red,
+        app-bar: red,
+        background: red,
+      ),
+    ),
+  )
+);
 
 // Customize the background colors of the dark theme
-$background-color: #15151a;
-$background-color-sidenav: #1d1d20;
-$background-color-card: #2e2e32;
-$background-color-toolbar: #030304;
+
 $background: map-get($pma-theme-dark, background);
 $background: map_merge(
   $background,
   (
-    background: $background-color,
+    background: #15151a,
+    dialog: #1d1d20,
+    card: #2e2e32,
+    app-bar: #030304,
   )
-); // mat-drawer-container
-$background: map-merge(
-  $background,
-  (
-    dialog: $background-color-sidenav,
-  )
-); // mat-drawer, mat-table, dialogs
-$background: map-merge(
-  $background,
-  (
-    card: $background-color-card,
-  )
-); // mat-card
-$background: map-merge(
-  $background,
-  (
-    app-bar: $background-color-toolbar,
-  )
-); // mat-toolbar
-$pma-theme-dark: map_merge(
+);
+$pma-theme-dark: map.deep-merge(
   $pma-theme-dark,
   (
     background: $background,
+    color: (
+      background: $background,
+    ),
   )
 );
 
@@ -150,7 +164,7 @@ $color-iron-background: #dee1e21a;
   $background: map-get($theme, background);
   $foreground: map-get($theme, foreground);
 
-  tr:hover:not(.mat-header-row) {
+  tr:hover:not(.mat-mdc-header-row) {
     background-color: mat.get-color-from-palette($background, hover);
   }
 
@@ -178,11 +192,11 @@ $color-iron-background: #dee1e21a;
     color: mat.get-color-from-palette($foreground, secondary-text) !important;
   }
 
-  .mat-header-cell {
+  .mat-mdc-header-cell {
     color: mat.get-color-from-palette($foreground, text) !important;
   }
 
-  .mat-cell {
+  .mat-mdc-cell {
     color: mat.get-color-from-palette($foreground, secondary-text) !important;
   }
 }

@@ -166,9 +166,16 @@ export class CleanupCron {
         !connection.Info.startsWith('ALTER TABLE') &&
         connection.User == 'firebase' &&
         Number(connection.Time) > 600;
+
+      const isMetaTableLock =
+        connection.State === 'Waiting for table metadata lock' &&
+        !connection.Info.startsWith('ALTER TABLE') &&
+        connection.Info.includes('pma-meta') &&
+        Number(connection.Time) > 5;
+
       if (isFirebaseLongQuery) {
         await emailsService.sendFreeFormEmail(
-          'amit.moryossef@powermyanalytics.com',
+          'tal.grynbaum@powermyanalytics.com',
           'Query running for long',
           JSON.stringify(connection)
         );
@@ -179,10 +186,12 @@ export class CleanupCron {
           console.log('Failed to kill');
         }
       }
-      if (isAsleepLong) {
+
+      if (isAsleepLong || isMetaTableLock) {
         commands.push(`KILL ${connection.Id}`);
       }
     }
+
     await sql.query(commands.join('; '));
   }
 

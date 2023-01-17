@@ -1,6 +1,6 @@
 /* Template dialog, height is determined by images, which are width-encapsulated */
 
-::ng-deep .template-dialog .mat-dialog-container {
+::ng-deep .template-dialog .mat-mdc-dialog-container {
   padding: 0;
   border-radius: 6px;
   width: 80vw;
@@ -10,7 +10,7 @@
 /* Switch dialog to full-screen vertical layout for mobile */
 
 @media (max-width: 600px) {
-  ::ng-deep .template-dialog .mat-dialog-container {
+  ::ng-deep .template-dialog .mat-mdc-dialog-container {
     width: 100vw !important;
     height: 100vh !important;
   }

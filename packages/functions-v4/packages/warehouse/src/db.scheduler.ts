@@ -2,7 +2,7 @@ import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {File} from '@google-cloud/storage';
 
-import {FirebaseStorage} from '@firebase/storage-types';
+import {Storage} from '@google-cloud/storage';
 import {CodedError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
@@ -33,7 +33,7 @@ interface FileMetadata {
 export class DbScheduler extends Scheduler {
   schedule = null; // Database does not have a periodic schedule for new tasks
 
-  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: FirebaseStorage | any) {
+  constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('db', rtdb, firestore, storage);
   }
 

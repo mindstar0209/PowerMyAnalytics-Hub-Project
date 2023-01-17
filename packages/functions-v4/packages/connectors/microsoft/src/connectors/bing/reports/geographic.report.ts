@@ -1,4 +1,5 @@
 import {BingPerformanceReport} from './_performance.report';
+import {MicrosoftAccount} from '../../../microsoft.account';
 
 export class BingGeographicReport extends BingPerformanceReport {
   type = 'geographic';
@@ -23,4 +24,13 @@ export class BingGeographicReport extends BingPerformanceReport {
     'Revenue',
     'Assists',
   ];
+
+  queries(account: MicrosoftAccount) {
+    return [];
+  }
+
+  reportQueries(account: MicrosoftAccount) {
+    const accounts = account.activeAccounts ?? [];
+    return accounts.map(a => ({account: a.Id}));
+  }
 }

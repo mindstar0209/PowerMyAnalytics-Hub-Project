@@ -10,7 +10,7 @@
       <a
         mat-tab-link
         #rla="routerLinkActive"
-        *ngFor="let link of ['all', 'volume', 'business', 'pro', 'agency', 'enterprise']; index as i"
+        *ngFor="let link of planRoutes; index as i"
         [class.tab-left]="i == 0"
         [active]="link == plansFilter"
         [routerLink]="
@@ -24,7 +24,7 @@
     </nav>
 
     <!-- Plans -->
-    <mat-card *ngIf="(isIframe$ | async) === false" class="billing-card">
+    <mat-card appearance="outlined" *ngIf="(isIframe$ | async) === false" class="billing-card">
       <mat-card-content>
         <!-- Current plan (or individual plan)-->
         <ng-container *ngIf="plansFilter !== 'all' || (plansFilter === 'all' && organization)">
@@ -38,10 +38,10 @@
               >
 
               <span *ngIf="plansFilter !== 'all'" class="plan-title">{{
-                t('planTitle', {plan: t('planCode.' + getPlanCodeFromId(plansFilter))})
+                t('planTitle', {plan: t('plans.plans.' + plansFilter)})
               }}</span>
-              <span *ngIf="plansFilter === 'all' && organization" class="plan-title">{{
-                t('planTitle', {plan: t('planCode.' + organization.billing.planCode)})
+              <span *ngIf="plansFilter === 'all' && planCurrent.plan" class="plan-title">{{
+                t('planTitle', {plan: t('plans.plans.' + planCurrent.plan.id)})
               }}</span>
               <span *ngIf="plansFilter === 'all' && organization && planCurrent.isYearly" class="plan-title"
                 >&nbsp;&nbsp;({{ t('yearly') }})</span
@@ -54,7 +54,7 @@
         </ng-container>
 
         <!-- Toggle yearly/monthly pricing -->
-        <div class="flex-row-between" id="toggle-period">
+        <div class="flex-row-between toggle-period">
           limit-exceeded
           <div class="text-secondary">
             {{ t('plansMonthlyYearly') }}
@@ -409,9 +409,7 @@
                     class="button-standard"
                     [disabled]="!billingService.canChangeBilling(organization, user)"
                     (click)="changePlan(plan, t('changePlanConfirm'))"
-                    *ngIf="
-                      planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level <= 4
-                    ">
+                    *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level">
                     {{ t('upgrade') }}
                   </button>
 
@@ -427,7 +425,7 @@
           </table>
         </ng-container>
 
-        <!-- No longer need to contact support for Enterprise plan 
+        <!-- No longer need to contact support for Enterprise plan
         <br/>
         <span>*&nbsp;{{t('noteEnterprise')}}&nbsp;&nbsp;</span>
         <a href="tel:{{ 'organizations.organization.billing.plans.telephone' | transloco }}" class="hyperlink">{{ 'organizations.organization.billing.plans.telephoneFormatted' | transloco }}</a>
@@ -436,7 +434,10 @@
     </mat-card>
 
     <!-- Addons info, show when all plans are shown  -->
-    <mat-card *ngIf="plansFilter == 'all' && (isIframe$ | async) === false" class="billing-card card-margin-top">
+    <mat-card
+      appearance="outlined"
+      *ngIf="plansFilter == 'all' && (isIframe$ | async) === false"
+      class="billing-card card-margin-top">
       <mat-card-content>
         <h2 class="font-primary">{{ t('addons') }}</h2>
 
@@ -504,17 +505,14 @@
     </mat-card>
 
     <!-- Cost estimator, hidden for now -->
-    <mat-card *ngIf="false" class="billing-card card-margin-top">
+    <mat-card appearance="outlined" *ngIf="false" class="billing-card card-margin-top">
       <mat-card-content>
         <!-- Cost estimator header and toggle yearly/monthly -->
         <ng-container *transloco="let t; read: 'organizations.organization.billing.explain'">
           <div class="flex-row-between">
             <h2>{{ t('estimator.title') }}</h2>
 
-            <div
-              class="flex-row-between"
-              id="toggle-period"
-              *transloco="let t; read: 'organizations.organization.billing'">
+            <div class="flex-row-between toggle-period" *transloco="let t; read: 'organizations.organization.billing'">
               <strong>{{ t('monthly') | titlecase }}&nbsp;&nbsp;</strong>
               <mat-slide-toggle [(ngModel)]="isYearly" (change)="changeIsYearly()"></mat-slide-toggle>
               <strong>&nbsp;&nbsp;{{ t('yearly') | titlecase }}</strong>
@@ -531,10 +529,15 @@
                   [max]="estimatorUsersMax"
                   [min]="estimatorUsersMin"
                   [step]="1"
-                  [thumbLabel]="false"
                   [(ngModel)]="estimatorUsers"
-                  (change)="estimatorChange()"
-                  (input)="estimatorUsersDrag = $event.value">
+                  #ngSlider
+                  ><input
+                    matSliderThumb
+                    (change)="estimatorChange()"
+                    #ngSliderThumb="matSliderThumb"
+                    (input)="
+                      estimatorUsersInput({source: ngSliderThumb, parent: ngSlider, value: ngSliderThumb.value})
+                    " />
                 </mat-slider>
                 <span class="estimator-slider-value">{{ estimatorUsersDrag }}</span>
                 <span>{{ t('estimator.users') }}</span>
@@ -547,10 +550,15 @@
                   [max]="estimatorAccountsMax"
                   [min]="estimatorAccountsMin"
                   [step]="1"
-                  [thumbLabel]="false"
                   [(ngModel)]="estimatorAccounts"
-                  (change)="estimatorChange()"
-                  (input)="estimatorAccountsDrag = $event.value">
+                  #ngSlider
+                  ><input
+                    matSliderThumb
+                    (change)="estimatorChange()"
+                    #ngSliderThumb="matSliderThumb"
+                    (input)="
+                      estimatorAccountsInput({source: ngSliderThumb, parent: ngSlider, value: ngSliderThumb.value})
+                    " />
                 </mat-slider>
                 <span class="estimator-slider-value">{{ estimatorAccountsDrag }}</span>
                 <span>{{ t('estimator.accountsShort') }}</span>
@@ -563,10 +571,15 @@
                   [max]="estimatorLocationsMax"
                   [min]="estimatorLocationsMin"
                   [step]="1"
-                  [thumbLabel]="false"
                   [(ngModel)]="estimatorLocations"
-                  (change)="estimatorChange()"
-                  (input)="estimatorLocationsDrag = $event.value">
+                  #ngSlider
+                  ><input
+                    matSliderThumb
+                    (change)="estimatorChange()"
+                    #ngSliderThumb="matSliderThumb"
+                    (input)="
+                      estimatorLocationsInput({source: ngSliderThumb, parent: ngSlider, value: ngSliderThumb.value})
+                    " />
                 </mat-slider>
                 <span class="estimator-slider-value">{{ estimatorLocationsDrag }}</span>
                 <span>{{ t('estimator.locationsShort') }}</span>

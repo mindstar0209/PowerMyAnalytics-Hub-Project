@@ -456,15 +456,23 @@ export class OrganizationsService {
   }
 
   getBillingPlanName(planCode: string): string {
+    // TODO: this function is horrible, should use the language file somehow
     switch (planCode) {
       case 'CART':
       case 'CART-YRLY':
         return 'À La Carte';
+      case 'SNGL23':
+      case 'SNGL23-YRLY':
+        return 'À La Carte';
       case 'BIZ':
       case 'BIZ-YRLY':
+      case 'BIZ23':
+      case 'BIZ23-YRLY':
         return 'Business';
       case 'PRO':
       case 'PRO-YRLY2':
+      case 'PRO23':
+      case 'PRO23-YRLY':
         return 'Pro';
       case 'AGEN':
       case 'AGEN-YRLY':

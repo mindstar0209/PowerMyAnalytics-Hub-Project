@@ -107,7 +107,25 @@ export class ConnectorReporter {
     this.report = this.schemaReportType() as ConnectorReport;
     this.schema.init(this.params, this.report); // re-initialize schema based on selected report
 
+    this.constrainDateRange();
+
     this.initCollection();
+  }
+
+  constrainDateRange() {
+    if (!this.report) {
+      return;
+    }
+
+    const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
+    if (this.params.dateRange.start < earliest) {
+      this.params.dateRange.start = earliest;
+    }
+
+    const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
+    if (this.params.dateRange.end > latest) {
+      this.params.dateRange.end = latest;
+    }
   }
 
   initCollection() {

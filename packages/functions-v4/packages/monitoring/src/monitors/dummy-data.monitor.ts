@@ -8,6 +8,37 @@ import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {flatArray} from '@pma-functions/shared/src/flat-array/flat-array';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {asyncGeneratorToArray, filterAsyncGenerator, mapAsyncGenerator} from '../../../utils/generator/generator';
+import * as functions from 'firebase-functions';
+
+// Setup new log
+if (process.env.NODE_ENV === 'production') {
+  console.log = functions.logger.log;
+  console.warn = functions.logger.warn;
+  console.error = functions.logger.error;
+  console.info = functions.logger.info;
+  console.debug = functions.logger.debug;
+}
+logConsoleMemory();
+
+function currentTotalMemory() {
+  if ('gc' in global) {
+    (global as any).gc();
+  }
+  const usage = process.memoryUsage();
+  const val = usage.heapTotal;
+  return Math.round((val / 1024 / 1024) * 100) / 100 + 'MB';
+}
+
+function logConsoleMemory() {
+  for (const f of ['log', 'debug', 'info', 'warn', 'error']) {
+    const log = (console as any)[f];
+    (console as any)[f] = (...args: any[]) => {
+      log(new Date().toString(), currentTotalMemory() + ':', ...args);
+    };
+  }
+  console.log();
+}
 
 export class DummyDataMonitor extends Monitor {
   // Update dummy data for connector metrics in realtime database
@@ -51,7 +82,7 @@ export class DummyDataMonitor extends Monitor {
       const rows = await this.sampleTableRows(tableName, metrics);
 
       for (const metric of metrics) {
-        const dummyData = this.getDummyDataForMetric(metric, rows);
+        const dummyData = await this.getDummyDataForMetric(metric, rows);
 
         if (!('mean' in dummyData)) {
           console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' had no sample values`);
@@ -92,7 +123,8 @@ export class DummyDataMonitor extends Monitor {
     );
   }
 
-  async sampleTableRows(tableName: string, metrics: Schema) {
+  async *sampleTableRows(tableName: string, metrics: Schema): AsyncGenerator<any> {
+    //async sampleTableRows(tableName: string, metrics: Schema) {
     // Get random sample rows from the table
     const querySelectList = metrics
       .map(f => (f.requestColumn ? f.requestColumn : f.name))
@@ -109,23 +141,39 @@ export class DummyDataMonitor extends Monitor {
         ) b on b.id = a.id
       LIMIT ${this.rowsSampleSize};`;
 
-    const result = await sql.query(query);
-    const [_, rows] = result; // Sample rows are contained in 2nd query in the batch
-    console.log('Rows in sample:', rows.length);
-    return rows;
+    const results = await sql.streamQuery(query);
+    let resultLength = 0;
+    let firstItem = true;
+    for await (const datum of results) {
+      if (firstItem) {
+        // Sample rows are contained in 2nd query in the batch
+        firstItem = false;
+        continue;
+      }
+      resultLength++;
+      yield datum;
+    }
+    console.log('Rows in sample:', resultLength);
   }
 
-  getDummyDataForMetric(metric: SchemaItem, sampleRows: any[]): DummyValue {
-    const values = sampleRows.map((row: any) => row[metric.name]).filter(Boolean);
+  async getDummyDataForMetric(metric: SchemaItem, sampleRows: AsyncGenerator<any>): Promise<DummyValue> {
+    const values = filterAsyncGenerator(
+      mapAsyncGenerator(sampleRows, (row: any) => row[metric.name]),
+      (d: any) => Boolean(d)
+    );
 
-    if (values.length === 0) {
+    console.log('getDummyDataForMetric before to array');
+    const arrayValues = await asyncGeneratorToArray(values);
+    console.log('getDummyDataForMetric after to array');
+    if (arrayValues.length === 0) {
       return {} as DummyValue;
     }
 
-    return this.calculateDummyData(values);
+    return this.calculateDummyData(arrayValues);
   }
 
   calculateDummyData(values: number[]): any {
+    console.log('Start calculateDummyData');
     // Median
     values.sort((a, b) => a - b);
     const medianIndex = Math.floor((values.length - 1) / 2);
@@ -146,6 +194,7 @@ export class DummyDataMonitor extends Monitor {
     }
 
     const dummyData = {mean: dummyValue, round: isRound};
+    console.log('Done calculateDummyData');
     return dummyData;
   }
 

@@ -5,6 +5,10 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationConnector} from '../shipstation.connector';
 import {ShipStationOrdersDimensionsReport, ShipStationOrdersDimensionsReportConfig} from './orders_dimensions.report';
+import fs from 'fs';
+import path from 'path';
+import {ShipStationAPIClient} from '../../../api/shipstation.api';
+import {ShipStationAuth} from '../../../auth/shipstation.auth';
 
 describe('ShipStationOrdersDimensionsReport', () => {
   const account = {id: '123456'} as unknown as ShipStationAccount;
@@ -12,23 +16,32 @@ describe('ShipStationOrdersDimensionsReport', () => {
   let report: ShipStationOrdersDimensionsReport;
   let dateRange: DateRange;
   let config: ShipStationOrdersDimensionsReportConfig;
-  let data: any[];
+  let reportSpy: jest.SpyInstance;
+  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersLineItemsReport.json'))));
 
   beforeEach(() => {
     report = new ShipStationOrdersDimensionsReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'orders_dimensions'};
-    data = []; // TODO automate
+    dateRange = {start: new Date('2022-03-27'), end: new Date('2022-04-27')};
+    config = {type: 'orders_dimensions', filter: 'orderDate'};
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockShipStationAPIClient {
+      async ordersAndLineItemsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
+    jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'ordersAndLineItemsReport');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -36,8 +49,7 @@ describe('ShipStationOrdersDimensionsReport', () => {
     account,
     new ShipStationConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new ShipStationOrdersDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -55,7 +67,7 @@ describe('ShipStationOrdersDimensionsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {filter: 'orderDate', page: 1000, type: 'orders_dimensions'});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

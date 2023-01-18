@@ -17,19 +17,22 @@ describe('ShipStationShipmentsReport', () => {
   let dateRange: DateRange;
   let config: ShipStationShipmentsReportConfig;
   let reportSpy: jest.SpyInstance;
-  let data: any[];
+  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'shipmentsReport.json'))));
 
   beforeEach(() => {
     report = new ShipStationShipmentsReport();
     dateRange = {start: new Date('2022-03-27'), end: new Date('2022-04-27')};
     config = {type: 'shipments', filter: 'shipDate'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'shipmentsReport.json'))));
+    // data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'shipmentsReport.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {account_id: '123456', filter: 'createDate'},
+      {account_id: '123456', filter: 'shipDate'},
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -68,7 +71,7 @@ describe('ShipStationShipmentsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {...config, page: 1000});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

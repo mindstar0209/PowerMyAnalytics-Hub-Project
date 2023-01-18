@@ -6,6 +6,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {ShipStationShipmentsReportConfig} from '../connectors/shipstation/reports/shipments.report';
+import {ShipStationOrdersLineItemsReportConfig} from '../connectors/shipstation/reports/orders_line_items.report';
 
 export class ShipStationAPIClient {
   constructor(private account: ShipStationAccount) {}
@@ -67,12 +68,12 @@ export class ShipStationAPIClient {
       [config.filter + 'End']: toShortISO(dateRange.end),
       ...params,
     });
-
-    // fs.writeFileSync('./src/connectors/shipstation/reports/test-assets/shipmentsReport.json' ,JSON.stringify(req));
+    // fs.writeFileSync('./src/connectors/shipstation/reports/test-assets/shipmentsReport.json', JSON.stringify(req));
 
     return new DataResponse(req.data.shipments, req.extras);
   }
-  async ordersLineItemsReport(dateRange: DateRange, config: ShipStationShipmentsReportConfig) {
+
+  async ordersAndLineItemsReport(dateRange: DateRange, config: ShipStationOrdersLineItemsReportConfig) {
     const params = {
       pageSize: 500,
       page: config.page || 1,
@@ -82,9 +83,8 @@ export class ShipStationAPIClient {
       [config.filter + 'End']: toShortISO(dateRange.end),
       ...params,
     });
+    // fs.writeFileSync('./src/connectors/shipstation/reports/tests-assets/ordersLineItemsReport.json' ,JSON.stringify(req.data));
 
-    // fs.writeFileSync('./src/connectors/shipstation/reports/test-assets/ordersLineItemsReport.json' ,JSON.stringify(req));
-
-    return new DataResponse(req.data.shipments, req.extras);
+    return new DataResponse(req.data.orders, req.extras);
   }
 }

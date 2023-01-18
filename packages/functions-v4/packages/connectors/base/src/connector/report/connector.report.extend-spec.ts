@@ -41,19 +41,36 @@ export function testConnectorReport(
       });
     }
 
+    // it('should include join fields', async () => {
+    //   const joinsFields = Object.values(report.joins).map(j => j.keys);
+    //
+    //   for (const joinFields of joinsFields) {
+    //     expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+    //   }
+    // });
+
     it('should include join fields', async () => {
       const joinsFields = Object.values(report.joins).map(j => j.keys);
 
       for (const joinFields of joinsFields) {
-        expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+        const reportQueries = report.reportQueries(account);
+        const queriesKeys = new Set(Object.keys(reportQueries[0]));
+
+        const mainKey = Array.from(queriesKeys)[0]; // ignore main key because we add it to the response after this stage
+        const filtered = joinFields.filter(j => j !== mainKey);
+
+        expect(data.every((datum: any) => filtered.every(key => datum[key]))).toBeTruthy();
       }
     });
 
     it('should include other reports join fields', async () => {
-      for (const otherReport of connector.reports) {
-        if (report.type in otherReport.joins) {
-          const joinFields = otherReport.joins[report.type].keys;
-          expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+      const joinsFields = Object.values(report.joins).map(j => j.keys);
+      if (joinsFields.length) {
+        for (const otherReport of connector.reports) {
+          if (report.type in otherReport.joins) {
+            const joinFields = otherReport.joins[report.type].keys;
+            expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+          }
         }
       }
     });

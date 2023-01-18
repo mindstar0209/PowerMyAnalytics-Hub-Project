@@ -1,7 +1,8 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-/* TODO Add account fields
 export interface ShipStationAccount extends ProviderAccountDocument {
+  stores?: Dictionary;
 }
-*/
-export type ShipStationAccount = ProviderAccountDocument;
+
+// export type ShipStationAccount = ProviderAccountDocument;

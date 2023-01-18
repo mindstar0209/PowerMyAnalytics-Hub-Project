@@ -10,8 +10,6 @@ export class ShipStationConnectorConfig extends ConnectorConfig {
   async config(account: ShipStationAccount) {
     const client = new ShipStationAPIClient(account);
 
-    // TODO: Add config
-
     const stores = await client.stores();
     await accountsService.update(accountsService.id(account), {stores});
 

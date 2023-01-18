@@ -5,6 +5,10 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationConnector} from '../shipstation.connector';
 import {ShipStationOrdersLineItemsReport, ShipStationOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {ShipStationAuth} from '../../../auth/shipstation.auth';
+import {ShipStationAPIClient} from '../../../api/shipstation.api';
+import fs from 'fs';
+import path from 'path';
 
 describe('ShipStationOrdersLineItemsReport', () => {
   const account = {id: '123456'} as unknown as ShipStationAccount;
@@ -12,23 +16,44 @@ describe('ShipStationOrdersLineItemsReport', () => {
   let report: ShipStationOrdersLineItemsReport;
   let dateRange: DateRange;
   let config: ShipStationOrdersLineItemsReportConfig;
-  let data: any[];
+  let reportSpy: jest.SpyInstance;
+  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersLineItemsReport.json'))));
 
   beforeEach(() => {
     report = new ShipStationOrdersLineItemsReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'orders_line_items'};
-    data = []; // TODO automate
+    dateRange = {start: new Date('2022-03-27'), end: new Date('2022-04-27')};
+    config = {type: 'orders_line_items', filter: 'orderDate'};
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {account_id: '123456', filter: 'orderDate'},
+      {
+        account_id: '123456',
+        filter: 'modifyDate',
+      },
+    ]);
+  });
+
+  it('should always get empty report queries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockShipStationAPIClient {
+      async ordersAndLineItemsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
+    jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'ordersAndLineItemsReport');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -36,8 +61,7 @@ describe('ShipStationOrdersLineItemsReport', () => {
     account,
     new ShipStationConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new ShipStationOrdersLineItemsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -45,7 +69,17 @@ describe('ShipStationOrdersLineItemsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(res).toEqual(new DataResponse({orders: [], orders_dimensions: [], line_items: []}));
+  });
+
+  it('should return Data response of ordersAndLineItemsReport', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const ordersAndLineItemsReport = await report.report(account, dateRange, config.page);
+
+    expect(ordersAndLineItemsReport.data.orders).toBeDefined();
+    expect(ordersAndLineItemsReport.data.orders_dimensions).toBeDefined();
+    expect(ordersAndLineItemsReport.data.line_items).toBeDefined();
   });
 
   it('should pass extras', async () => {
@@ -55,8 +89,8 @@ describe('ShipStationOrdersLineItemsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {...config, page: 1000});
 
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res).toEqual(new DataResponse({orders: [], orders_dimensions: [], line_items: []}, extras));
   });
 });

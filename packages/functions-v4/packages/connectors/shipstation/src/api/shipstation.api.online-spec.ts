@@ -40,6 +40,13 @@ describe('ShipStation API', () => {
     expect(shipments.data).toBeDefined();
   }, 10000);
 
+  it(' should get ordersLineItemsReport report ', async () => {
+    const ordersLineItems = await client.ordersAndLineItemsReport(dateRange, {type: '', filter: 'orderDate'});
+
+    console.log('TESTING', ordersLineItems);
+    expect(ordersLineItems.data).toBeDefined();
+  }, 10000);
+
   // it(' should get orders report ', async () => {
   //   const shipments = await client.ordersReport(dateRange, {type: '', filter: 'orderDate'});
   //   expect(shipments.data).toBeDefined();

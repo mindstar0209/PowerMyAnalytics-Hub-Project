@@ -288,7 +288,7 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
-    const queue = (name: string) => (getFunctions() as any).taskQueue(`${name}-tasks`);
+    const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
     await Promise.all(tasks.map(t => queue(t.queue ?? this.path).enqueue(t)));
 
     return tasks.length;

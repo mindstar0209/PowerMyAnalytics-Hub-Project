@@ -28,7 +28,7 @@ describe('EbayTrafficDayReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    // TODO: Setup the mock response, spyOn the request or API method when the report is back
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -39,7 +39,7 @@ describe('EbayTrafficDayReport', () => {
     () => setupMockReport(() => new DataResponse(data))
   );
 
-  it('should get an empty report', async () => {
+  it('should get always empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);

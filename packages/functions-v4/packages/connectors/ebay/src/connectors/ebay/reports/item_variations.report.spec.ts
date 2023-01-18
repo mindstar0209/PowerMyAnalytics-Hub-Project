@@ -5,6 +5,10 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {EbayAccount} from '../../../ebay.account';
 import {EbayConnector} from '../ebay.connector';
 import {EbayItemVariationsReport, EbayItemVariationsReportConfig} from './item_variations.report';
+import fs from 'fs';
+import path from 'path';
+import {EbayAPIClient} from '../../../api/ebay.api';
+import {EbayAuth} from '../../../auth/ebay.auth';
 
 describe('EbayItemVariationsReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
@@ -13,22 +17,38 @@ describe('EbayItemVariationsReport', () => {
   let dateRange: DateRange;
   let config: EbayItemVariationsReportConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new EbayItemVariationsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'item_variations'};
-    data = []; // TODO automate
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'itemAndVariation.json'))));
   });
 
-  it('should get the correct queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{ebayId: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockEbayAPIClientAPIClient extends EbayAPIClient {
+      async items(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockEbayAPIClientAPIClient(account) as unknown as EbayAPIClient;
+    jest.spyOn(EbayAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'items');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -36,8 +56,7 @@ describe('EbayItemVariationsReport', () => {
     account,
     new EbayConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new EbayItemVariationsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -48,15 +67,32 @@ describe('EbayItemVariationsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should delete item variation dimensions', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0]).not.toHaveProperty('VariationSpecifics');
+    expect(res.data[0]).not.toHaveProperty('VariationTitle');
+  });
+
+  it('should add item variation dimensions', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0]['QuantityAvailable']).toBeDefined();
+    expect(res.data[0]['SellingStatus_CurrentPrice']).toBeDefined();
+    expect(res.data[0]['variation']).toBeDefined();
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000);
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

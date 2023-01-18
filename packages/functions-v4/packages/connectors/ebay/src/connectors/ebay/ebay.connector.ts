@@ -5,14 +5,14 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {EbayProvider} from '../../provider/ebay.provider';
 import {EbayConnectorConfig} from './config/ebay.config';
-
 import {EbayAccount} from '../../ebay.account';
 import {EbayItemsReport} from './reports/items.report';
 import {EbayOrdersReport} from './reports/orders.report';
 import {EbayProfilesReport} from './reports/profiles.report';
+import {EbayItemVariationsReport} from './reports/item_variations.report';
 import {EbayTrafficDayReport} from './reports/traffic_day.report';
 import {EbayTrafficListingReport} from './reports/traffic_listing.report';
-import {EbayItemVariationsReport} from './reports/item_variations.report';
+import {EbayItemsAndVariationReport} from './reports/items_and_variations';
 
 export class EbayConnector extends Connector<EbayAccount> {
   type = 'ebay';
@@ -30,9 +30,10 @@ export class EbayConnector extends Connector<EbayAccount> {
     new EbayItemsReport(),
     new EbayOrdersReport(),
     new EbayProfilesReport(),
+    new EbayItemVariationsReport(),
     new EbayTrafficDayReport(),
     new EbayTrafficListingReport(),
-    new EbayItemVariationsReport(),
+    new EbayItemsAndVariationReport(),
   ];
 
   dataStudioConfig = {

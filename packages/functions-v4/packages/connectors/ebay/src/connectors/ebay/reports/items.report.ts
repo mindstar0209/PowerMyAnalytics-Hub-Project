@@ -1,42 +1,26 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {EbayAccount} from '../../../ebay.account';
-import {EbayAuth} from '../../../auth/ebay.auth';
+import {EbayItemVariationsReportConfig} from './item_variations.report';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {EbayItemsAndVariationReport} from './items_and_variations';
 
 export type EbayItemsReportConfig = ReportDataConfig;
 
-export class EbayItemsReport extends LifetimeConnectorReport<EbayAccount, EbayItemsReportConfig> {
+export class EbayItemsReport extends EbayItemsAndVariationReport {
   type = 'items';
+  isCache = true;
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  snapshotDateColumn = 'date';
-  dateColumns = ['date'];
-  groupKeys = ['ItemID'];
-
-  async report(account: EbayAccount, dateRange: DateRange, config: EbayItemsReportConfig) {
-    // const client = EbayAuth.getClient(account);
-
-    // TODO
-    /*
-            return new DataResponse([]);
-    */
-    return new DataResponse([], []).tz(account.timezone);
+  async report(account: EbayAccount, dateRange: DateRange, config: EbayItemVariationsReportConfig) {
+    const report = await super.report(account, dateRange, config);
+    return new DataResponse(report.data.items, report.extras);
   }
 
   queries(account: EbayAccount) {
-    // TODO
-    /*
-            if (this.configMainKey) {
-            throw new Error('Queries must be overwritten when configMainKey is set');
-        }
-        const configs = [{ [this.mainKey]: account.id }];
-        const tasks = {};
-        this.reportTypes.forEach(t => (tasks[t] = configs));
-        return tasks;
-    */
     return [];
+  }
+
+  reportQueries(account: EbayAccount) {
+    return super.queries(account);
   }
 }

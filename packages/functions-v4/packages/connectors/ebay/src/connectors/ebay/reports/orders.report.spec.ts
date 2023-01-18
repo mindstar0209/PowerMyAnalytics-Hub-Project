@@ -5,6 +5,11 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {EbayAccount} from '../../../ebay.account';
 import {EbayConnector} from '../ebay.connector';
 import {EbayOrdersReport, EbayOrdersReportConfig} from './orders.report';
+import {dayTime} from '@pma/shared/utils/date/date';
+import {EbayAPIClient} from '../../../api/ebay.api';
+import {EbayAuth} from '../../../auth/ebay.auth';
+import fs from 'fs';
+import path from 'path';
 
 describe('EbayOrdersReport', () => {
   const account = {id: '123456'} as unknown as EbayAccount;
@@ -13,22 +18,31 @@ describe('EbayOrdersReport', () => {
   let dateRange: DateRange;
   let config: EbayOrdersReportConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new EbayOrdersReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'orders'};
-    data = []; // TODO automate
+    dateRange = {start: new Date(Date.now() - 89 * dayTime), end: new Date(Date.now())};
+    config = {type: 'orders', page: 0};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'orders.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{ebayId: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockEbayAPIClient extends EbayAPIClient {
+      async ordersReport(...args: any[]): Promise<DataResponse> {
+        return func(...args);
+      }
+    }
+
+    const api = new MockEbayAPIClient(account) as unknown as EbayAPIClient;
+    jest.spyOn(EbayAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'ordersReport');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -37,26 +51,54 @@ describe('EbayOrdersReport', () => {
     new EbayConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new EbayOrdersReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    'creationDate'
   );
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.report(account, dateRange, config);
+    const res = await report.report(account, dateRange, config.page);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should delete orders dimensions', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0]).not.toHaveProperty('pricingSummary');
+    expect(res.data[0]).not.toHaveProperty('paymentSummary');
+    expect(res.data[0]).not.toHaveProperty('fulfillmentHrefs');
+  });
+
+  it('should build data', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config.page);
+
+    expect(res.data[0].cancelStatus).toEqual('NONE_REQUESTED');
+    expect(res.data[0]['cancelStatus']).toBeDefined();
+    expect(res.data[0]['line_item_id']).toEqual('10051369514808');
+    expect(res.data[0]['legacy_item_id']).toEqual('265866315143');
+    expect(res.data[0]['item_name']).toEqual(
+      'Aegis ZS 5DQ-274US Gaming Desktop, AMD RX 6600, Ryzen 7 5700G, 500GB SSD, 16 RAM'
+    );
+    expect(res.data[0]['sku']).toEqual('1644609 A- Grade');
+    expect(res.data[0]['quantity']).toEqual(1);
+    expect(res.data[0]['total']).toBeInstanceOf(Object);
+    expect(res.data[0]['tax']).toEqual(51.15);
+    expect(res.data[0]['buyer'].fullName).toEqual('joshua whittaker');
+    expect(res.data[0]['buyer'].contactAddress.addressLine1).toEqual('11591 Moffat Rd');
   });
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000);
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

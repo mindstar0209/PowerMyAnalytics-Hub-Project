@@ -1,39 +1,22 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {EbayAccount} from '../../../ebay.account';
-import {EbayAuth} from '../../../auth/ebay.auth';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {EbayTrafficListingReportConfig} from './traffic_listing.report';
 
 export type EbayTrafficDayReportConfig = ReportDataConfig;
 
 export class EbayTrafficDayReport extends ConnectorReport<EbayAccount, EbayTrafficDayReportConfig> {
   type = 'traffic_day';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
-
-  async report(account: EbayAccount, dateRange: DateRange, config: EbayTrafficDayReportConfig) {
-    // const client = EbayAuth.getClient(account);
-
-    // TODO
-    /*
-            return new DataResponse([]);
-    */
-    return new DataResponse([], []).tz(account.timezone);
+  async report(account: EbayAccount, dateRange: DateRange, config: EbayTrafficListingReportConfig) {
+    /** Traffic day report will shutdown until eBay will provide the new API (https://github.com/AmitMY/pma-auth/issues/1102#issuecomment-655310314)
+     *  For now this report will return an empty array and the fields will hidden **/
+    return new DataResponse([]);
   }
 
   queries(account: EbayAccount) {
-    // TODO
-    /*
-            if (this.configMainKey) {
-            throw new Error('Queries must be overwritten when configMainKey is set');
-        }
-        const configs = [{ [this.mainKey]: account.id }];
-        const tasks = {};
-        this.reportTypes.forEach(t => (tasks[t] = configs));
-        return tasks;
-    */
-    return [];
+    return [{ebayId: account.id}];
   }
 }

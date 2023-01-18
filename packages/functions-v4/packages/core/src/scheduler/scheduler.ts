@@ -15,13 +15,11 @@ import {Bucket, Storage} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {VALID_MEMORY_OPTIONS, MAX_TIMEOUT_SECONDS} from 'firebase-functions';
 import {getFunctions} from 'firebase-admin/functions';
-import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 
 export interface Job {
   collection?: string;
   refId?: string;
   type: string;
-  params?: DbTaskParams;
   tracker?: string;
   queue?: string; // Specify queue to run task in, optional!
 

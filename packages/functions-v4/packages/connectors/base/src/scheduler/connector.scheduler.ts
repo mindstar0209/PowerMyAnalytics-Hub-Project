@@ -23,8 +23,13 @@ import {v4 as uuid} from 'uuid';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import moment from 'moment-timezone';
 import md5 from 'js-md5';
+import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 
-export interface ConnectorReportTask extends Task {
+export interface ConnectorReportJob extends Job {
+  params: DbTaskParams;
+}
+
+export interface ConnectorReportTask extends Task, ConnectorReportJob {
   collection: string;
   refId: string;
   dates: DateRange<string>;
@@ -75,15 +80,15 @@ export class ConnectorScheduler extends Scheduler {
     return md5(JSON.stringify(chunk));
   }
 
-  chunkDateRange(chunk: Dictionary[], dateColumn: string): DateRange {
-    if (this instanceof DateInvariantConnectorReport) {
+  chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
+    if (params.override === 'all') {
       return {
         start: new Date(0),
         end: new Date(Date.now() + dayTime),
       };
     }
 
-    const dates = chunk.map(d => new Date(d[dateColumn]).getTime());
+    const dates = chunk.map(d => new Date(d[params.dateColumn]).getTime());
     return {
       start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
       end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
@@ -113,7 +118,7 @@ export class ConnectorScheduler extends Scheduler {
       const chunks = chunkArrayIterator(data, 10000);
       for (const chunk of chunks) {
         // Get chunk date range for metadata
-        const chunkDateRange: DateRange = this.chunkDateRange(chunk, task.params!.dateColumn);
+        const chunkDateRange: DateRange = this.chunkDateRange(chunk, task.params);
         const metadata: Dictionary<string> = {
           start: chunkDateRange.start.toISOString(),
           end: chunkDateRange.end.toISOString(),
@@ -235,7 +240,7 @@ export class ConnectorScheduler extends Scheduler {
     report: ConnectorReport,
     dateRange: DateRange<string>,
     query: Dictionary
-  ): Job[] {
+  ): ConnectorReportJob[] {
     // dateRange should be immutable
     const dates: DateRange = {
       start: new Date(dateRange.start),

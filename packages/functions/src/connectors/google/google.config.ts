@@ -898,6 +898,7 @@ export const GA4Fields: Dictionary = {
     'firstUserGoogleAdsCreativeId',
     'firstUserGoogleAdsKeyword',
     'firstUserGoogleAdsQuery',
+    'firstUserManualTerm',
     'firstUserMedium',
     'firstUserSource',
     'firstUserSourceMedium',

@@ -4,7 +4,7 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationConnector} from '../shipstation.connector';
-import {ShipStationOrdersLineItemsReport, ShipStationOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {ShipStationOrdersLineItemsReport, ShipStationOrdersLineItemsReportConfig} from './orders_and_line_items.report';
 import {ShipStationAuth} from '../../../auth/shipstation.auth';
 import {ShipStationAPIClient} from '../../../api/shipstation.api';
 import fs from 'fs';

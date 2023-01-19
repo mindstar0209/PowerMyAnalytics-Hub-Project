@@ -5,6 +5,8 @@ import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationAuth} from '../../../auth/shipstation.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {pick} from 'lodash';
+import {ProviderAccount} from '@pma/shared/types/account';
+import {Dictionary} from 'firebase-admin/lib/utils/jwt';
 
 export interface ShipStationShipmentsReportConfig extends ReportDataConfig {
   filter: 'shipDate' | 'createDate';
@@ -25,8 +27,8 @@ export class ShipStationShipmentsReport extends ConnectorReport<ShipStationAccou
       return new DataResponse([]);
     }
 
-    const req = await client.shipmentsReport(dateRange, config);
-    return req.map((datum: any) => {
+    const shipments = await client.shipmentsReport(dateRange, config);
+    return shipments.map((datum: any) => {
       const shipmentData = pick(datum, [
         'shipmentId',
         'createDate',
@@ -52,10 +54,13 @@ export class ShipStationShipmentsReport extends ConnectorReport<ShipStationAccou
   }
 
   queries(account: ShipStationAccount) {
-    const tasks = [
-      {['account_id']: account.id, filter: 'createDate'},
-      {['account_id']: account.id, filter: 'shipDate'},
+    return [
+      {account_id: account.id, filter: 'createDate'},
+      {account_id: account.id, filter: 'shipDate'},
     ];
-    return tasks;
+  }
+
+  reportQueries(account: ProviderAccount): Dictionary[] {
+    return [{account_id: account.id}];
   }
 }

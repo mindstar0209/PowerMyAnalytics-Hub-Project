@@ -41,14 +41,6 @@ export function testConnectorReport(
       });
     }
 
-    // it('should include join fields', async () => {
-    //   const joinsFields = Object.values(report.joins).map(j => j.keys);
-    //
-    //   for (const joinFields of joinsFields) {
-    //     expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
-    //   }
-    // });
-
     it('should include join fields', async () => {
       const joinsFields = Object.values(report.joins).map(j => j.keys);
 

@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ShipStationAccount} from '../../../shipstation.account';
-import {ShipStationOrdersLineItemsReport, ShipStationOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {ShipStationOrdersLineItemsReport, ShipStationOrdersLineItemsReportConfig} from './orders_and_line_items.report';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
 import {ProviderAccount} from '@pma/shared/types/account';
 
@@ -14,8 +14,8 @@ export class ShipStationLineItemsReport extends ShipStationOrdersLineItemsReport
   joins = {orders_dimensions: {isUnique: true, keys: ['orderId', 'account_id']}};
 
   async report(account: ShipStationAccount, dateRange: DateRange, config: ShipStationLineItemsReportConfig) {
-    const report = await super.report(account, dateRange, config);
-    return new DataResponse(report.data.line_items, report.extras);
+    const lineItems = await super.report(account, dateRange, config);
+    return new DataResponse(lineItems.data.line_items, lineItems.extras);
   }
 
   queries(account: ShipStationAccount) {

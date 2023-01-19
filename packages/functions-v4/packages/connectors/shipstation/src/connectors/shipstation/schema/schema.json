@@ -91,6 +91,19 @@
     }
   },
   {
+    "name": "order_age",
+    "tables": ["orders_dimensions"],
+    "label": "Age of Order (Hour)",
+    "description": "The age of the order",
+    "formula": "DATETIME_DIFF(CURRENT_DATETIME(), createDate, HOUR)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
     "name": "num_of_shipments",
     "tables": ["shipments"],
     "label": "Shipments Quantity",

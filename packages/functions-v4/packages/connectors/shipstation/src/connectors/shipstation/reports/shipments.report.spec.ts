@@ -23,7 +23,6 @@ describe('ShipStationShipmentsReport', () => {
     report = new ShipStationShipmentsReport();
     dateRange = {start: new Date('2022-03-27'), end: new Date('2022-04-27')};
     config = {type: 'shipments', filter: 'shipDate'};
-    // data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'shipmentsReport.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -36,7 +35,6 @@ describe('ShipStationShipmentsReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
     class MockShipStationAPIClient {
       async shipmentsReport(...args: any[]) {
         return func(...args);

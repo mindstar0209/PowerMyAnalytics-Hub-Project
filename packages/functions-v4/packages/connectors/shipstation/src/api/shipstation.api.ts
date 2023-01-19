@@ -6,14 +6,14 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {ShipStationShipmentsReportConfig} from '../connectors/shipstation/reports/shipments.report';
-import {ShipStationOrdersLineItemsReportConfig} from '../connectors/shipstation/reports/orders_line_items.report';
+import {ShipStationOrdersLineItemsReportConfig} from '../connectors/shipstation/reports/orders_and_line_items.report';
 
 export class ShipStationAPIClient {
   constructor(private account: ShipStationAccount) {}
 
   apiUrl = 'https://ssapi.shipstation.com/';
 
-  async request(path: string, otherParams: any = {}) {
+  private async request(path: string, otherParams: any = {}) {
     const token = this.account.token;
     const url = this.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
@@ -47,7 +47,7 @@ export class ShipStationAPIClient {
   }
 
   async stores(): Promise<Dictionary> {
-    const req = await this.request('stores');
+    const req = await this.request('stores'); // change req to stores
     const res = req.data;
 
     const stores: Dictionary = {};
@@ -64,11 +64,11 @@ export class ShipStationAPIClient {
       page: config.page || 1,
     };
     const req = await this.request('shipments', {
+      // TODO: change req to orders
       [config.filter + 'Start']: toShortISO(dateRange.start),
       [config.filter + 'End']: toShortISO(dateRange.end),
       ...params,
     });
-    // fs.writeFileSync('./src/connectors/shipstation/reports/test-assets/shipmentsReport.json', JSON.stringify(req));
 
     return new DataResponse(req.data.shipments, req.extras);
   }
@@ -79,11 +79,11 @@ export class ShipStationAPIClient {
       page: config.page || 1,
     };
     const req = await this.request('orders', {
+      // TODO: change req to orders
       [config.filter + 'Start']: toShortISO(dateRange.start),
       [config.filter + 'End']: toShortISO(dateRange.end),
       ...params,
     });
-    // fs.writeFileSync('./src/connectors/shipstation/reports/tests-assets/ordersLineItemsReport.json' ,JSON.stringify(req.data));
 
     return new DataResponse(req.data.orders, req.extras);
   }

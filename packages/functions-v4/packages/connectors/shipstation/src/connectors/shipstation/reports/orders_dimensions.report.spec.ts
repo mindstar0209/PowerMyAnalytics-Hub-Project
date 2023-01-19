@@ -31,6 +31,12 @@ describe('ShipStationOrdersDimensionsReport', () => {
     expect(queries).toEqual([]);
   });
 
+  it('should get the correct report queries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockShipStationAPIClient {
       async ordersAndLineItemsReport(...args: any[]) {

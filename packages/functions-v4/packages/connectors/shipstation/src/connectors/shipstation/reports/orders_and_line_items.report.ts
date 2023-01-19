@@ -104,11 +104,10 @@ export class ShipStationOrdersLineItemsReport extends ConnectorReport<
   }
 
   queries(account: ShipStationAccount): Dictionary[] {
-    const tasks = [
-      {['account_id']: account.id, filter: 'orderDate'},
-      {['account_id']: account.id, filter: 'modifyDate'},
+    return [
+      {account_id: account.id, filter: 'orderDate'},
+      {account_id: account.id, filter: 'modifyDate'},
     ];
-    return tasks;
   }
 
   reportQueries(account: ShipStationAccount): Dictionary[] {

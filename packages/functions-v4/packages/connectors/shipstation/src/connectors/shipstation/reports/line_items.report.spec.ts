@@ -6,7 +6,7 @@ import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationConnector} from '../shipstation.connector';
 import {ShipStationLineItemsReport} from './line_items.report';
 import {ShipStationOrdersReport} from './orders.report';
-import {ShipStationOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {ShipStationOrdersLineItemsReportConfig} from './orders_and_line_items.report';
 import fs from 'fs';
 import path from 'path';
 import {ShipStationAPIClient} from '../../../api/shipstation.api';

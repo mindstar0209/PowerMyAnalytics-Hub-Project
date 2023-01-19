@@ -28,7 +28,7 @@ describe('EbayTrafficDayReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: Setup the mock response, spyOn the request or API method when the report is back
+    // Setup the mock response, spyOn the request or API method when the report is back.
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();

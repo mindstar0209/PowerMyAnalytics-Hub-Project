@@ -28,13 +28,7 @@ describe('ShipStationOrdersReport', () => {
   it('should get the correct report queries', async () => {
     const queries = report.reportQueries(account as any);
 
-    expect(queries).toEqual([
-      {account_id: '123456', filter: 'orderDate'},
-      {
-        account_id: '123456',
-        filter: 'modifyDate',
-      },
-    ]);
+    expect(queries).toEqual([{account_id: '123456'}]);
   });
 
   it('should always get empty queries', async () => {

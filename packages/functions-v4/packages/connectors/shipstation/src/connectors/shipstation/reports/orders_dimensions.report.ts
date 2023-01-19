@@ -3,6 +3,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationOrdersLineItemsReport, ShipStationOrdersLineItemsReportConfig} from './orders_line_items.report';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
+import {ProviderAccount} from '@pma/shared/types/account';
 
 export type ShipStationOrdersDimensionsReportConfig = ShipStationOrdersLineItemsReportConfig;
 
@@ -18,7 +19,8 @@ export class ShipStationOrdersDimensionsReport extends ShipStationOrdersLineItem
   queries(account: ShipStationAccount) {
     return [];
   }
-  reportQueries(account: ShipStationAccount): Dictionary[] {
-    return super.queries(account);
+
+  reportQueries(account: ProviderAccount): Dictionary[] {
+    return [{account_id: account.id}];
   }
 }

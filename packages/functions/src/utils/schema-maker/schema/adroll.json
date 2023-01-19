@@ -139,9 +139,9 @@
     "name": "roas",
     "tables": ["ads", "advertisables", "campaigns"],
     "label": "ROAS",
-    "description": "Return on advertising spend. Your profit per dollar spent on ads.",
+    "description": "Return on investment: Your earning per dollar spent on ads.",
     "dataType": "NUMBER",
-    "formula": "(SUM(clickRevenue)+SUM(viewRevenue)) / SUM(cost)",
+    "formula": "SUM(revenue) / SUM(cost)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
@@ -152,7 +152,7 @@
     "name": "clickROAS",
     "tables": ["ads", "advertisables", "campaigns"],
     "label": "Click ROAS",
-    "description": "Click return on advertising spend: Your profit per dollar spent, generated from conversions that happen after someone clicks your ad.",
+    "description": "Click return on investment: Your earning per dollar spent, generated from conversions that happen after someone clicks your ad.",
     "dataType": "NUMBER",
     "formula": "SUM(clickRevenue)/SUM(cost)",
     "semantics": {
@@ -165,7 +165,7 @@
     "name": "viewROAS",
     "tables": ["ads", "advertisables", "campaigns"],
     "label": "View ROAS",
-    "description": "View return on advertising spend: Your profit per dollar spent, generated from conversions that happen after someone views your ad.",
+    "description": "View return on investment: Your earning per dollar spent, generated from conversions that happen after someone views your ad.",
     "dataType": "NUMBER",
     "formula": "SUM(viewRevenue)/SUM(cost)",
     "semantics": {

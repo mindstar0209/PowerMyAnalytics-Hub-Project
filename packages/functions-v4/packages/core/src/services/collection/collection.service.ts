@@ -1,5 +1,5 @@
 import * as httpErrors from 'http-errors';
-import {CollectionReference, FirebaseFirestore} from '@firebase/firestore-types';
+import {CollectionReference, DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 
 export class CollectionService<T = any> {
   firestore!: FirebaseFirestore;
@@ -25,14 +25,14 @@ export class CollectionService<T = any> {
     return this.collection.doc(id);
   }
 
-  async get(id: string) {
+  async get<R extends Partial<T>>(id: string) {
     const snapshot = await this.ref(id).get();
 
     if (!snapshot.exists) {
       throw new httpErrors.NotFound('Document does not exist');
     }
 
-    return snapshot;
+    return snapshot as DocumentSnapshot<R & T>;
   }
 
   async listBy(key: string, value: string): Promise<T[]> {

@@ -1,0 +1,54 @@
+[
+  {
+    "name": "DEFECTIVE_TRANSACTION_RATE_value",
+    "tables": ["profiles"],
+    "label": "Defective Transaction Rate Value (profiles)",
+    "description": "",
+    "formula": "SUM(DEFECTIVE_TRANSACTION_RATE_numerator)/SUM(DEFECTIVE_TRANSACTION_RATE_denominator)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CLAIMS_SAF_RATE_value",
+    "tables": ["profiles"],
+    "label": "Claims Saf Rate Value (profiles)",
+    "description": "",
+    "formula": "SUM(CLAIMS_SAF_RATE_numerator)/SUM(CLAIMS_SAF_RATE_denominator)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "SHIPPING_MISS_RATE_value",
+    "tables": ["profiles"],
+    "label": "Shipping Miss Rate Value (profiles)",
+    "description": "",
+    "formula": "SUM(SHIPPING_MISS_RATE_numerator)/SUM(SHIPPING_MISS_RATE_denominator)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_value",
+    "tables": ["profiles"],
+    "label": "Valid Tracking Uploaded Within Handling Rate Value (profiles)",
+    "description": "",
+    "formula": "SUM(VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_numerator)/SUM(VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_denominator)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

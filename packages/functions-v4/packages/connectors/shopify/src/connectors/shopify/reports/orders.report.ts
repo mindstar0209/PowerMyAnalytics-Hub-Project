@@ -7,6 +7,7 @@ import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 
 export class ShopifyOrdersReport extends ShopifyOrdersAndDimensionsReport {
   type = 'orders';
+  isCache = true;
 
   joins = {orders_dimensions: {isUnique: true, keys: ['order_id']}};
 

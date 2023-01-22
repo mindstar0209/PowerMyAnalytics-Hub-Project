@@ -102,6 +102,8 @@ export abstract class Scheduler {
     return snapshot;
   }
 
+  // TODO implement handling "try again soon reset auxiliary" error by 200 for this job and creating a new one
+  // TODO taskExecutionCount does not exist, created a bug: https://github.com/firebase/firebase-functions/issues/1340
   async wrapRun(task: Task, taskExecutionCount = 0) {
     console.log('Running', task);
 
@@ -145,20 +147,19 @@ export abstract class Scheduler {
       await this.wrapPostRun(task); // Post run, check additional tasks
     } catch (e) {
       console.error(e);
-      if (!e.permanent) {
-        rethrow = e;
-      }
 
       updatePayload.error = e.message;
       const errorCount = taskExecutionCount + 1;
       updatePayload.errorCount = errorCount;
 
       // Update the job with the error, if it is the last execution
-      if (errorCount >= Scheduler.FAILED_TOLERANCE || e.permanent) {
+      if ((errorCount >= Scheduler.FAILED_TOLERANCE && !e.temporary) || e.permanent) {
         await this.updateTaskJob(task, {
           finishDate: mysqlDate(new Date()),
           error: e.message || 'Unknown',
         });
+      } else {
+        rethrow = e;
       }
     }
 

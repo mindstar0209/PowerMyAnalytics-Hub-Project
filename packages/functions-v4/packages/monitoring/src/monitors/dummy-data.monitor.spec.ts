@@ -95,13 +95,13 @@ const mockSchema = [
   },
 ] as SchemaItem[];
 
-const mockSampleRows = arrayToAsyncGenerator([
+const mockSampleRows = [
   {delivery_status_emails_sent: 100, opens_opens_total: 70, clicks_clicks_total: undefined, clicks_click_rate: 0.2},
   {delivery_status_emails_sent: 200, opens_opens_total: 100, clicks_clicks_total: undefined, clicks_click_rate: 0.3},
   {delivery_status_emails_sent: 300, opens_opens_total: 150, clicks_clicks_total: undefined, clicks_click_rate: 0.35},
   {delivery_status_emails_sent: 400, opens_opens_total: 200, clicks_clicks_total: null, clicks_click_rate: 0.4},
   {delivery_status_emails_sent: 1000, opens_opens_total: 0.5, clicks_clicks_total: null, clicks_click_rate: 0.45},
-]);
+] as any[];
 
 describe('DummyDataMonitor', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -110,7 +110,7 @@ describe('DummyDataMonitor', () => {
   beforeEach(async () => {
     monitor = new DummyDataMonitor(testEnvironment.database);
     jest.spyOn(monitor, 'getConnectorSchema').mockReturnValue(Promise.resolve(mockSchema));
-    jest.spyOn(monitor, 'sampleTableRows').mockReturnValue(mockSampleRows);
+    jest.spyOn(monitor, 'sampleTableRows').mockReturnValue(arrayToAsyncGenerator(mockSampleRows));
     jest
       .spyOn(monitor, 'updateDummyData')
       .mockImplementation((connector, metricName, dummyData) => Promise.resolve(dummyData));
@@ -142,7 +142,7 @@ describe('DummyDataMonitor', () => {
   it('should not calculate dummy data when there are no sample metric values', async () => {
     const metric = mockSchema.find(f => f.name === 'clicks_clicks_total');
     if (metric) {
-      const dummyData = await monitor.getDummyDataForMetric(metric, mockSampleRows);
+      const dummyData = await monitor.getDummyDataForMetric(metric, arrayToAsyncGenerator(mockSampleRows));
       expect('mean' in dummyData).toBeFalsy();
     }
   });
@@ -151,12 +151,12 @@ describe('DummyDataMonitor', () => {
     const metric = mockSchema.find(f => f.name === 'delivery_status_emails_sent');
     if (metric) {
       monitor.metricAggregator = 'median';
-      const dummyData1 = await monitor.getDummyDataForMetric(metric, mockSampleRows);
+      const dummyData1 = await monitor.getDummyDataForMetric(metric, arrayToAsyncGenerator(mockSampleRows));
       expect('mean' in dummyData1).toBeTruthy();
       expect(dummyData1.mean).toEqual(300);
 
       monitor.metricAggregator = 'mean';
-      const dummyData2 = await monitor.getDummyDataForMetric(metric, mockSampleRows);
+      const dummyData2 = await monitor.getDummyDataForMetric(metric, arrayToAsyncGenerator(mockSampleRows));
       expect('mean' in dummyData2).toBeTruthy();
       expect(dummyData2.mean).toEqual(400);
     }
@@ -165,19 +165,19 @@ describe('DummyDataMonitor', () => {
   it('should correctly determine whether to round the dummy value', async () => {
     const metricDecimal = mockSchema.find(f => f.name === 'clicks_click_rate'); // All decimal values
     if (metricDecimal) {
-      const dummyData = await monitor.getDummyDataForMetric(metricDecimal, mockSampleRows);
+      const dummyData = await monitor.getDummyDataForMetric(metricDecimal, arrayToAsyncGenerator(mockSampleRows));
       expect(dummyData.round).toBeFalsy();
     }
 
     const metricInteger = mockSchema.find(f => f.name === 'delivery_status_emails_sent'); // All integers values
     if (metricInteger) {
-      const dummyData = await monitor.getDummyDataForMetric(metricInteger, mockSampleRows);
+      const dummyData = await monitor.getDummyDataForMetric(metricInteger, arrayToAsyncGenerator(mockSampleRows));
       expect(dummyData.round).toBeTruthy();
     }
 
     const metricIntegerMaybe = mockSchema.find(f => f.name === 'opens_opens_total'); // All integers values except 1
     if (metricIntegerMaybe) {
-      const dummyData = await monitor.getDummyDataForMetric(metricIntegerMaybe, mockSampleRows);
+      const dummyData = await monitor.getDummyDataForMetric(metricIntegerMaybe, arrayToAsyncGenerator(mockSampleRows));
       expect(dummyData.round).toBeFalsy();
     }
   });

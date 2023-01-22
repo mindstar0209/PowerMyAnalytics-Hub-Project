@@ -34,15 +34,21 @@ describe('ShipStationShipmentsReport', () => {
     ]);
   });
 
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123456'}]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockShipStationAPIClient {
-      async shipmentsReport(...args: any[]) {
+      async getReport(...args: any[]) {
         return func(...args);
       }
     }
     const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
     jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'shipmentsReport');
+    reportSpy = jest.spyOn(api, 'getReport');
     return reportSpy;
   }
 
@@ -69,7 +75,7 @@ describe('ShipStationShipmentsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {...config, page: 1000});
+    expect(reportSpyOn).toHaveBeenCalledWith('shipments', dateRange, {...config, page: 1000});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

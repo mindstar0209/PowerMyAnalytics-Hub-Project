@@ -1,13 +1,16 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ShipStationAccount} from '../../../shipstation.account';
-import {ShipStationOrdersLineItemsReport, ShipStationOrdersLineItemsReportConfig} from './orders_and_line_items.report';
+import {
+  ShipStationOrdersAndLineItemsReport,
+  ShipStationOrdersAndLineItemsReportConfig,
+} from './orders_and_line_items.report';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
 import {ProviderAccount} from '@pma/shared/types/account';
 
-export type ShipStationOrdersReportConfig = ShipStationOrdersLineItemsReportConfig;
+export type ShipStationOrdersReportConfig = ShipStationOrdersAndLineItemsReportConfig;
 
-export class ShipStationOrdersReport extends ShipStationOrdersLineItemsReport {
+export class ShipStationOrdersReport extends ShipStationOrdersAndLineItemsReport {
   type = 'orders';
   isCache = true;
 

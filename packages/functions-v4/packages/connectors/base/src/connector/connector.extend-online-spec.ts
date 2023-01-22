@@ -139,7 +139,7 @@ export function testConnectorOnline(
 
       context.schema = await context.connector.getSchema(config);
       expect(Array.isArray(context.schema)).toBeTruthy();
-    }, 5000);
+    }, 10000);
 
     it('should expect currency ILS', () => {
       expect(context.schema).toBeDefined();

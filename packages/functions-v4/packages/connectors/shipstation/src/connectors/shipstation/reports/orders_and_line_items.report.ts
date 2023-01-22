@@ -7,15 +7,15 @@ import {ShipStationAuth} from '../../../auth/shipstation.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export interface ShipStationOrdersLineItemsReportConfig extends ReportDataConfig {
+export interface ShipStationOrdersAndLineItemsReportConfig extends ReportDataConfig {
   filter: 'orderDate' | 'modifyDate';
 }
 
-export class ShipStationOrdersLineItemsReport extends ConnectorReport<
+export class ShipStationOrdersAndLineItemsReport extends ConnectorReport<
   ShipStationAccount,
-  ShipStationOrdersLineItemsReportConfig
+  ShipStationOrdersAndLineItemsReportConfig
 > {
-  type = 'orders_line_items';
+  type = 'orders_and_line_items';
 
   isCache = false;
 
@@ -24,11 +24,11 @@ export class ShipStationOrdersLineItemsReport extends ConnectorReport<
   async report(
     account: ShipStationAccount,
     dateRange: DateRange,
-    config: ShipStationOrdersLineItemsReportConfig
+    config: ShipStationOrdersAndLineItemsReportConfig
   ): Promise<DataResponse<{line_items: any; orders: any; orders_dimensions: any}>> {
     const client = ShipStationAuth.getClient(account);
 
-    const request = await client.ordersAndLineItemsReport(dateRange, config);
+    const request = await client.getReport('orders', dateRange, config);
 
     const orders: any[] = [];
     const ordersDimensions: any[] = [];

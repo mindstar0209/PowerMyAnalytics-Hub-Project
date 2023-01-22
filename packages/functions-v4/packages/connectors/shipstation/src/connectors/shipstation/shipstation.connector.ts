@@ -7,7 +7,7 @@ import {ShipStationProvider} from '../../provider/shipstation.provider';
 import {ShipStationConnectorConfig} from './config/shipstation.config';
 
 import {ShipStationAccount} from '../../shipstation.account';
-import {ShipStationOrdersLineItemsReport} from './reports/orders_line_items.report';
+import {ShipStationOrdersAndLineItemsReport} from './reports/orders_and_line_items.report';
 import {ShipStationOrdersReport} from './reports/orders.report';
 import {ShipStationOrdersDimensionsReport} from './reports/orders_dimensions.report';
 import {ShipStationLineItemsReport} from './reports/line_items.report';
@@ -24,7 +24,7 @@ export class ShipStationConnector extends Connector<ShipStationAccount> {
   customSchema = require('./schema/schema.json');
 
   reports = [
-    new ShipStationOrdersLineItemsReport(),
+    new ShipStationOrdersAndLineItemsReport(),
     new ShipStationOrdersReport(),
     new ShipStationOrdersDimensionsReport(),
     new ShipStationLineItemsReport(),

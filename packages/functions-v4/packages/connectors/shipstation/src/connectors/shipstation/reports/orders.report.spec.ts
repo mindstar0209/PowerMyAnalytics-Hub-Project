@@ -17,18 +17,14 @@ describe('ShipStationOrdersReport', () => {
   let dateRange: DateRange;
   let config: ShipStationOrdersReportConfig;
   let reportSpy: jest.SpyInstance;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersLineItemsReport.json'))));
+  const data = JSON.parse(
+    String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersAndLineItemsReport.json')))
+  );
 
   beforeEach(() => {
     report = new ShipStationOrdersReport();
     dateRange = {start: new Date('2022-03-27'), end: new Date('2022-04-27')};
     config = {type: 'orders', filter: 'orderDate'};
-  });
-
-  it('should get the correct report queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
   });
 
   it('should always get empty queries', async () => {
@@ -37,16 +33,22 @@ describe('ShipStationOrdersReport', () => {
     expect(queries).toEqual([]);
   });
 
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123456'}]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockShipStationAPIClient {
-      async ordersAndLineItemsReport(...args: any[]) {
+      async getReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
     jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'ordersAndLineItemsReport');
+    reportSpy = jest.spyOn(api, 'getReport');
     return reportSpy;
   }
 
@@ -82,7 +84,7 @@ describe('ShipStationOrdersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {filter: 'orderDate', page: 1000, type: 'orders'});
+    expect(reportSpyOn).toHaveBeenCalledWith('orders', dateRange, {filter: 'orderDate', page: 1000, type: 'orders'});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

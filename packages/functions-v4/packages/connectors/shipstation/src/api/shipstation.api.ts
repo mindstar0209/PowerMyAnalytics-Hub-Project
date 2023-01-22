@@ -5,8 +5,6 @@ import {ShipStationAccount} from '../shipstation.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {ShipStationShipmentsReportConfig} from '../connectors/shipstation/reports/shipments.report';
-import {ShipStationOrdersLineItemsReportConfig} from '../connectors/shipstation/reports/orders_and_line_items.report';
 
 export class ShipStationAPIClient {
   constructor(private account: ShipStationAccount) {}
@@ -15,7 +13,7 @@ export class ShipStationAPIClient {
 
   private async request(path: string, otherParams: any = {}) {
     const token = this.account.token;
-    const url = this.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
 
     console.info('requesting ShipStation', url, token, otherParams);
 
@@ -28,6 +26,7 @@ export class ShipStationAPIClient {
     }
 
     const json = await res.json();
+
     if (json.Message && json.Message.indexOf('error') !== -1) {
       console.error(`${json.Message} - ${json.ExceptionMessage}`);
       throw new Error(json.Message);
@@ -39,52 +38,37 @@ export class ShipStationAPIClient {
     if (otherParams.page < totalPages) {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
+
     return new DataResponse(json, extras);
   }
 
-  me() {
-    return this.request('users');
+  async users() {
+    return (await this.request('users')).data;
   }
 
-  async stores(): Promise<Dictionary> {
-    const req = await this.request('stores'); // change req to stores
-    const res = req.data;
+  async buildStores(): Promise<Dictionary> {
+    const stores = await this.request('stores');
 
-    const stores: Dictionary = {};
-    res.map((datum: any) => {
-      stores[datum.storeId] = datum.storeName;
-    });
+    const storesData: Dictionary = {};
+    for (const store of stores.data) {
+      storesData[store.storeId] = store.storeName;
+    }
 
-    return stores;
+    return storesData;
   }
 
-  async shipmentsReport(dateRange: DateRange, config: ShipStationShipmentsReportConfig) {
+  async getReport(type: string, dateRange: DateRange, config: any) {
     const params = {
       pageSize: 500,
       page: config.page || 1,
     };
-    const req = await this.request('shipments', {
-      // TODO: change req to orders
+    const req = await this.request(type, {
       [config.filter + 'Start']: toShortISO(dateRange.start),
       [config.filter + 'End']: toShortISO(dateRange.end),
       ...params,
     });
+    const res = req.data[type];
 
-    return new DataResponse(req.data.shipments, req.extras);
-  }
-
-  async ordersAndLineItemsReport(dateRange: DateRange, config: ShipStationOrdersLineItemsReportConfig) {
-    const params = {
-      pageSize: 500,
-      page: config.page || 1,
-    };
-    const req = await this.request('orders', {
-      // TODO: change req to orders
-      [config.filter + 'Start']: toShortISO(dateRange.start),
-      [config.filter + 'End']: toShortISO(dateRange.end),
-      ...params,
-    });
-
-    return new DataResponse(req.data.orders, req.extras);
+    return new DataResponse(res, req.extras);
   }
 }

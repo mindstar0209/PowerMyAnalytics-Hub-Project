@@ -17,7 +17,9 @@ describe('ShipStationOrdersDimensionsReport', () => {
   let dateRange: DateRange;
   let config: ShipStationOrdersDimensionsReportConfig;
   let reportSpy: jest.SpyInstance;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersLineItemsReport.json'))));
+  const data = JSON.parse(
+    String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersAndLineItemsReport.json')))
+  );
 
   beforeEach(() => {
     report = new ShipStationOrdersDimensionsReport();
@@ -34,19 +36,19 @@ describe('ShipStationOrdersDimensionsReport', () => {
   it('should get the correct report queries', async () => {
     const reportQueries = report.reportQueries(account as any);
 
-    expect(reportQueries).toEqual([]);
+    expect(reportQueries).toEqual([{account_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockShipStationAPIClient {
-      async ordersAndLineItemsReport(...args: any[]) {
+      async getReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
     jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'ordersAndLineItemsReport');
+    reportSpy = jest.spyOn(api, 'getReport');
     return reportSpy;
   }
 
@@ -73,7 +75,11 @@ describe('ShipStationOrdersDimensionsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {filter: 'orderDate', page: 1000, type: 'orders_dimensions'});
+    expect(reportSpyOn).toHaveBeenCalledWith('orders', dateRange, {
+      filter: 'orderDate',
+      page: 1000,
+      type: 'orders_dimensions',
+    });
 
     expect(res).toEqual(new DataResponse([], extras));
   });

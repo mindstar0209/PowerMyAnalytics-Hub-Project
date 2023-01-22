@@ -6,7 +6,7 @@ import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationConnector} from '../shipstation.connector';
 import {ShipStationLineItemsReport} from './line_items.report';
 import {ShipStationOrdersReport} from './orders.report';
-import {ShipStationOrdersLineItemsReportConfig} from './orders_and_line_items.report';
+import {ShipStationOrdersAndLineItemsReportConfig} from './orders_and_line_items.report';
 import fs from 'fs';
 import path from 'path';
 import {ShipStationAPIClient} from '../../../api/shipstation.api';
@@ -16,20 +16,16 @@ describe('ShipStationLineItemsReport', () => {
   const account = {id: '123456'} as unknown as ShipStationAccount;
   let report: ShipStationOrdersReport;
   let dateRange: DateRange;
-  let config: ShipStationOrdersLineItemsReportConfig;
+  let config: ShipStationOrdersAndLineItemsReportConfig;
   let reportSpy: jest.SpyInstance;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersLineItemsReport.json'))));
+  const data = JSON.parse(
+    String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersAndLineItemsReport.json')))
+  );
 
   beforeEach(() => {
     report = new ShipStationLineItemsReport();
     dateRange = {start: new Date('2022-03-27'), end: new Date('2022-04-27')};
     config = {type: 'line_items', filter: 'orderDate'};
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
   });
 
   it('should always get empty report queries', async () => {
@@ -38,16 +34,22 @@ describe('ShipStationLineItemsReport', () => {
     expect(queries).toEqual([]);
   });
 
+  it('should get the correct queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123456'}]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockShipStationAPIClient {
-      async ordersAndLineItemsReport(...args: any[]) {
+      async getReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
     jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'ordersAndLineItemsReport');
+    reportSpy = jest.spyOn(api, 'getReport');
     return reportSpy;
   }
 
@@ -85,7 +87,11 @@ describe('ShipStationLineItemsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {filter: 'orderDate', page: 1000, type: 'line_items'});
+    expect(reportSpyOn).toHaveBeenCalledWith('orders', dateRange, {
+      filter: 'orderDate',
+      page: 1000,
+      type: 'line_items',
+    });
 
     expect(res).toEqual(new DataResponse([], extras));
   });

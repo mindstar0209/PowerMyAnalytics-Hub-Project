@@ -15,9 +15,6 @@ export interface ShipStationShipmentsReportConfig extends ReportDataConfig {
 export class ShipStationShipmentsReport extends ConnectorReport<ShipStationAccount, ShipStationShipmentsReportConfig> {
   type = 'shipments';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-
   joins = {orders_dimensions: {isUnique: true, keys: ['orderId', 'account_id']}};
 
   async report(account: ShipStationAccount, dateRange: DateRange, config: ShipStationShipmentsReportConfig) {
@@ -27,7 +24,7 @@ export class ShipStationShipmentsReport extends ConnectorReport<ShipStationAccou
       return new DataResponse([]);
     }
 
-    const shipments = await client.shipmentsReport(dateRange, config);
+    const shipments = await client.getReport('shipments', dateRange, config);
     return shipments.map((datum: any) => {
       const shipmentData = pick(datum, [
         'shipmentId',

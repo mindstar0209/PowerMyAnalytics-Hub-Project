@@ -2,16 +2,14 @@ import {ShipStationAuth} from './shipstation.auth';
 import {ShipStationAPIClient} from '../api/shipstation.api';
 
 class MockShipStationAPI {
-  async me() {
-    return {
-      data: [
-        {
-          userId: 'userId-1',
-          userName: 'userName-1',
-          name: 'name-1',
-        },
-      ],
-    };
+  async users() {
+    return [
+      {
+        userId: 'userId-1',
+        userName: 'userName-1',
+        name: 'name-1',
+      },
+    ];
   }
 }
 
@@ -21,7 +19,6 @@ describe('ShipStationAuth', () => {
 
   beforeEach(() => {
     api = new MockShipStationAPI() as unknown as ShipStationAPIClient;
-    auth = new ShipStationAuth();
   });
 
   it('should throw error for missing account token', () => {
@@ -30,13 +27,13 @@ describe('ShipStationAuth', () => {
 
   describe('Mock data implementation', () => {
     let getClientSpy: jest.SpyInstance;
-    let meSpy: jest.SpyInstance;
+    let usersSpy: jest.SpyInstance;
 
     beforeEach(() => {
       auth = new ShipStationAuth();
 
       getClientSpy = jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-      meSpy = jest.spyOn(api, 'me');
+      usersSpy = jest.spyOn(api, 'users');
     });
 
     it('should create', () => {
@@ -47,7 +44,7 @@ describe('ShipStationAuth', () => {
       const account = await auth.account({});
 
       expect(getClientSpy).toHaveBeenCalled();
-      expect(meSpy).toHaveBeenCalled();
+      expect(usersSpy).toHaveBeenCalled();
 
       expect(account.id).toEqual('userId-1');
       expect(account.name).toEqual('name-1');

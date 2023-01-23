@@ -141,7 +141,7 @@
     "label": "ROAS",
     "description": "Return on investment: Your earning per dollar spent on ads.",
     "dataType": "NUMBER",
-    "formula": "SUM(revenue) / SUM(cost)",
+    "formula": "SUM(revenue)/SUM(cost)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",

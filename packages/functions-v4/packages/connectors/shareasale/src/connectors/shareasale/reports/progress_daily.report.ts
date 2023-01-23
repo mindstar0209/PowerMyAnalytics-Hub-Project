@@ -8,6 +8,7 @@ export type ShareASaleProgressDailyReportConfig = ReportDataConfig;
 
 export class ShareASaleProgressDailyReport extends ShareASaleProgressReport {
   type = 'progress_daily';
+  isCache = true;
 
   async report(account: ShareASaleAccount, dateRange: DateRange, config: ShareASaleProgressDailyReportConfig) {
     const report = await super.report(account, dateRange, config);

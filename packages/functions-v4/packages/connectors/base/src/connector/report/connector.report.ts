@@ -176,12 +176,13 @@ export abstract class ConnectorReport<
     throw new NotImplementedError();
   }
 
-  protected isQueryUsed(account: T, query: Dictionary, mainKeys: string[]): boolean {
+  protected isQueryUsed(account: T, connectorType: string, query: Dictionary, mainKeys: string[]): boolean {
     if (!account.organizations) {
       return false;
     }
 
-    const usage: Dictionary<string> = account.usage && this.type in account.usage ? account.usage[this.type] : {};
+    const usage: Dictionary<string> =
+      account.usage && connectorType in account.usage ? account.usage[connectorType] : {};
     if (Object.keys(usage).length === 0) {
       return false;
     }
@@ -200,7 +201,7 @@ export abstract class ConnectorReport<
     return false;
   }
 
-  periodicQueries(account: T, mainKeys: string[]) {
+  periodicQueries(account: T, connectorType: string, mainKeys: string[]) {
     const queries: any[] = [];
 
     for (const query of this.queries(account)) {
@@ -210,7 +211,7 @@ export abstract class ConnectorReport<
         continue;
       }
 
-      if (!this.isQueryUsed(account, query, mainKeys)) {
+      if (!this.isQueryUsed(account, connectorType, query, mainKeys)) {
         continue;
       }
 

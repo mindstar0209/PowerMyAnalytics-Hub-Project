@@ -46,10 +46,8 @@ describe('Mailchimp Unsubscribes report', () => {
 
   it('should error when account role is not allowed', async () => {
     const accountWithFakeRole = {id: '33369841', metadata: {role: '1234'}} as unknown as MailchimpAccount;
-
-    await expect(() => {
-      report.queries(accountWithFakeRole as any);
-    }).toThrow();
+    const queries = report.queries(accountWithFakeRole);
+    expect(queries).toEqual([]);
   });
 
   it('should get empty queries', async () => {

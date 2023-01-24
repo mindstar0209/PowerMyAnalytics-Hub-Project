@@ -88,7 +88,7 @@ export class TemplatesScheduler extends Scheduler {
         collection: collection.path,
         refId: doc.id,
         type: platform,
-        tracker: `${platform}/${uuid()}`,
+        tracker: `${this.path}/tracker/${platform}/${uuid()}`,
       };
     });
   }

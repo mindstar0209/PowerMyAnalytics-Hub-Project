@@ -15,9 +15,7 @@ export class MailchimpAutomationEmailsReport extends DateInvariantConnectorRepor
 > {
   type = 'automation_emails';
 
-  snapshotDateColumn = 'day';
-  dateColumns = ['start_time'];
-  groupKeys = ['email_id'];
+  dateColumns = ['day'];
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpAutomationEmailsReportConfig) {
     const client = MailchimpAuth.getClient(account);

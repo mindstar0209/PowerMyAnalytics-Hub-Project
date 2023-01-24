@@ -1,8 +1,9 @@
 import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
-import {mysqlDate} from '@pma/shared/utils/date/date';
+import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
+import {MAX_TIMEOUT_SECONDS, VALID_MEMORY_OPTIONS} from 'firebase-functions';
 import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SystemLogEntry, SystemLogsService} from '../services/system-logs/system-logs.service';
@@ -13,7 +14,6 @@ import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Bucket, Storage} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
-import {VALID_MEMORY_OPTIONS, MAX_TIMEOUT_SECONDS} from 'firebase-functions';
 import {getFunctions} from 'firebase-admin/functions';
 
 export interface Job {
@@ -47,9 +47,9 @@ export abstract class Scheduler {
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '256MB'; // Prefer as little memory as possible!
   protected secrets: string[] = [];
 
-  readonly ref: Reference = this.rtdb.ref().child('scheduler').child(this.path);
-  readonly trackerRef: Reference = this.ref.child('tracker');
-  readonly manageRef: Reference = this.ref.child('management');
+  readonly ref: Reference = this.rtdb.ref().child('scheduler');
+  readonly instanceRef: Reference = this.ref.child(this.path);
+  readonly manageRef: Reference = this.instanceRef.child('management');
 
   readonly bucket!: Bucket;
 
@@ -102,6 +102,8 @@ export abstract class Scheduler {
     return snapshot;
   }
 
+  // TODO implement tasksManagementParallelCounter
+  // TODO implement preRun and localPreRun for connectors scheduler
   // TODO implement handling "try again soon reset auxiliary" error by 200 for this job and creating a new one
   // TODO taskExecutionCount does not exist, created a bug: https://github.com/firebase/firebase-functions/issues/1340
   async wrapRun(task: Task, taskExecutionCount = 0) {
@@ -121,17 +123,20 @@ export abstract class Scheduler {
     // Log task info
     const dates = task.dates ?? {start: null, end: null};
     const startTime = Date.now();
+    const auxiliary: Dictionary = {}; // Preserve v3 auxiliary field
+    if (task.page) {
+      auxiliary.page = task.page;
+    }
+    if (task.async) {
+      auxiliary.async = task.async;
+    }
     const log = await SystemLogsService.log('jobs_tasks', {
       jobId: task.jobId || null,
       date: mysqlDate(new Date(startTime)),
       type: task.type,
-      start: dates.start,
-      end: dates.end,
-      auxiliary: {
-        // preserve v3 logs schema field name
-        page: JSON.stringify(task.page),
-        async: JSON.stringify(task.async),
-      },
+      start: dates.start ? toShortISO(dates.start) : undefined,
+      end: dates.end ? toShortISO(dates.end) : undefined,
+      auxiliary: JSON.stringify(auxiliary),
     });
 
     const snapshot = await this.getTaskEntity(task);
@@ -211,7 +216,7 @@ export abstract class Scheduler {
 
     let tracker;
     if (task.tracker) {
-      const trackerRef = this.trackerRef.child(task.tracker);
+      const trackerRef = this.ref.child(task.tracker);
       const update = () =>
         trackerRef.transaction(value => {
           value--;
@@ -227,6 +232,7 @@ export abstract class Scheduler {
     if (!tracker && tasks.length === 0) {
       await this.updateTaskJob(task, {finishDate: mysqlDate(new Date())});
     }
+
     return this.createTasks(tasks);
   }
 
@@ -253,7 +259,7 @@ export abstract class Scheduler {
         chunks.map(chunk => {
           const chunkTrackers: Dictionary<number> = {};
           chunk.forEach(t => (chunkTrackers[t] = trackers[t]));
-          return this.trackerRef.update(chunkTrackers);
+          return this.ref.update(chunkTrackers);
         })
       );
     } else {
@@ -266,7 +272,7 @@ export abstract class Scheduler {
 
       await Promise.all(
         Object.entries(toUpdate).map(async ([k, v]) => {
-          const trackerRef = this.trackerRef.child(k);
+          const trackerRef = this.ref.child(k);
           const update = () => trackerRef.transaction(value => (value || 0) + v);
           return retryPromise(update);
         })
@@ -275,7 +281,7 @@ export abstract class Scheduler {
   }
 
   async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
-    // console.log('Creating', tasks.length, 'tasks');
+    console.log('Creating', tasks.length, 'tasks');
 
     if (tasks.length === 0) {
       return 0;

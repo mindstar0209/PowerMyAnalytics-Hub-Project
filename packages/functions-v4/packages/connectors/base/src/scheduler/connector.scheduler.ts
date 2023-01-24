@@ -41,7 +41,10 @@ export class ConnectorScheduler extends Scheduler {
   secrets = this.connector.secrets;
 
   constructor(private connector: Connector, rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
-    super(`connectors-${connector.type.replace(/_/g, '-')}-scheduler`, rtdb, firestore, storage);
+    const providerType = connector.provider.type.replace(/_/g, '-');
+    const connectorType = connector.type.replace(/_/g, '-');
+
+    super(`connectors-${providerType}-${connectorType}-scheduler`, rtdb, firestore, storage);
   }
 
   canRun(task: ConnectorReportTask, management: any): boolean {
@@ -220,12 +223,12 @@ export class ConnectorScheduler extends Scheduler {
 
     // If child tables, make DB task per table
     const reporter = this.getReporter(task);
-    const children = reporter.children;
+    const children = reporter.children; // TODO no children
     if (children) {
       return flatArrayList(
         dbs.map(db =>
           children.map(c => {
-            const fakeTask = {...task, subType: c, tracker: `${task.tracker}/${c}`};
+            const fakeTask = {...task, type: c, tracker: `${task.tracker}/${c}`};
             return dbTask(fakeTask, db);
           })
         )
@@ -254,15 +257,16 @@ export class ConnectorScheduler extends Scheduler {
       dates.exclusive = false;
     }
 
+    // If every day we have the same number of days, override
+    if (report.defaultBackfillDays) {
+      dates.start = new Date(dates.end.getTime() - report.defaultBackfillDays * dayTime);
+    }
+
     // If the date range doesn't matter, set it to today
     if (report instanceof DateInvariantConnectorReport) {
       dates.end = dates.start = new Date();
     }
 
-    // If every day we have the same number of days, override
-    if (report.defaultBackfillDays) {
-      dates.start = new Date(dates.end.getTime() - report.defaultBackfillDays * dayTime);
-    }
     return splitDateRange(dates, report.maxReportDays).map((datesSplit: any) => ({
       type: report.type,
       refId: accountsService.id(account),
@@ -272,9 +276,9 @@ export class ConnectorScheduler extends Scheduler {
       params: {
         table: `${this.connector.type}_${report.type}`,
         dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
-        override: report.isOverrideDb ? 'none' : report instanceof DateInvariantConnectorReport ? 'all' : 'dates', // TODO make it simple
+        override: !report.isOverrideDb ? 'none' : report instanceof DateInvariantConnectorReport ? 'all' : 'dates',
       },
-      tracker: `${this.connector.type}/${report.type}/${uuid()}`,
+      tracker: `${this.path}/tracker/${report.type}/${uuid()}`,
     }));
   }
 
@@ -315,7 +319,7 @@ export class ConnectorScheduler extends Scheduler {
       for (const report of this.connector.reports) {
         const dates = ConnectorScheduler.taskDateRange(report, account.timezone);
 
-        const queries = report.periodicQueries(account, this.connector.config.mainKeys);
+        const queries = report.periodicQueries(account, this.connector.type, this.connector.config.mainKeys);
         for (const query of queries) {
           jobs.push(...this.accountReportJobs(account, report, dates, query));
         }

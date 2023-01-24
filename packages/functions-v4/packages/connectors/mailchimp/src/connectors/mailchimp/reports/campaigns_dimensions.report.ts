@@ -12,6 +12,8 @@ export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorRe
 > {
   type = 'campaigns_dimensions';
 
+  dateColumns = ['day'];
+
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpCampaignsDimensionsReportConfig) {
     const client = MailchimpAuth.getClient(account);
 

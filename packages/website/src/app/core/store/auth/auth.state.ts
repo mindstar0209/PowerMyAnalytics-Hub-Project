@@ -84,6 +84,7 @@ export class AuthState implements NgxsOnInit {
 
       // Check if this is a sign up event
       const firebaseUser = getAuth().currentUser;
+      sessionStorage.setItem('accessToken', (firebaseUser as any).accessToken);
       if (firebaseUser && firebaseUser.metadata.creationTime === firebaseUser.metadata.lastSignInTime) {
         dispatch(UserSignUp);
       }
@@ -108,7 +109,8 @@ export class AuthState implements NgxsOnInit {
       .pipe(
         filter(Boolean),
         first(),
-        tap(() => {
+        tap(user => {
+          console.log('Redirecting user:', user);
           // Get redirect url if exists after login
           const afterLogin = sessionStorage.getItem('afterLogin');
           const navigate = afterLogin ? JSON.parse(afterLogin) : {path: '/organizations'};

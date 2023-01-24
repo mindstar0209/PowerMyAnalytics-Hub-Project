@@ -18,10 +18,11 @@ import {cronBackupFirestore} from './background/maintenance/firestore-backup';
 import {cronBilling} from './services/subscriptions/subscriptions.cron';
 import {emailsHttp} from './http/emails';
 import {subscriptionsController} from './http/subscriptions/subscriptions.controller';
-import {cronUpdateGoogleAdsGeotargets} from './background/scheduled/update-google-ads-geotargets';
+import {cronUpdateGoogleAdsGeotargets} from './http/scheduled/update-google-ads-geotargets';
 import {destinationsHttp} from './http/destinations';
 import {exportsHttp} from './http/exports';
-import {cronCleanupYouTubeData} from './background/scheduled/cleanup-youtube-data';
+import {cronCleanupYouTubeData} from './http/scheduled/cleanup-youtube-data';
+import {samlRequest} from './http/saml/app';
 
 module.exports = {
   auth: {
@@ -50,6 +51,7 @@ module.exports = {
     gaImports: gaImportsHttp,
     emails: emailsHttp,
     exports: exportsHttp,
+    samlRequest,
   },
   connectors: connectorsFunctions,
   destinations: destinationsFunctions,

@@ -26,6 +26,7 @@ import {NavSideComponent} from './components/nav-side/nav-side.component';
 import {MatSidenavModule} from '@angular/material/sidenav';
 import {MatListModule} from '@angular/material/list';
 import {MatInputModule} from '@angular/material/input';
+import {SamlComponent} from './components/saml/saml.component';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import {MatInputModule} from '@angular/material/input';
     LogsDialogComponent,
     ProgressComponent,
     NavSideComponent,
+    SamlComponent,
   ],
   imports: [
     AppRoutingModule,

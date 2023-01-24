@@ -52,7 +52,10 @@ export class AuthService {
     const googleAuth = new GoogleAuthProvider();
 
     if (isPopup) {
-      return signInWithPopup(this.auth, googleAuth);
+      const resp = signInWithPopup(this.auth, googleAuth);
+      googleAuth.getCustomParameters();
+      // var id_token = googleUser.getAuthResponse().id_token
+      return resp;
     }
 
     return signInWithRedirect(this.auth, googleAuth);
@@ -83,6 +86,7 @@ export class AuthService {
    * Set UserId for analytics
    */
   private trackUserAnalytics(user: UserModel): Promise<void> {
+    console.log('trackUserAnalytics', user);
     if (!this.analytics || !('setUserId' in this.analytics)) {
       return Promise.resolve(); // For IE11
     }

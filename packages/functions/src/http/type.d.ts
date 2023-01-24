@@ -9,6 +9,13 @@ declare namespace Express {
     authToken: string;
     authId: import('firebase-admin').auth.DecodedIdToken;
     uid: string;
+    idp: {
+      options: any;
+    };
+    authnRequest: any;
+    session: any;
+    metadata: any;
+    participant: any;
   }
 
   export interface Response {

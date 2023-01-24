@@ -58,7 +58,7 @@ export class ShipStationAuth extends ClientCredentialsAuth<ShipStationAccount> {
 
   async account(token: Token) {
     const client = ShipStationAuth.getClient({token});
-    const user = (await client.users())[0];
+    const user = await client.user();
 
     return {
       id: user.userId,

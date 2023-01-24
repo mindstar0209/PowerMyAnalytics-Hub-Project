@@ -2,14 +2,12 @@ import {ShipStationAuth} from './shipstation.auth';
 import {ShipStationAPIClient} from '../api/shipstation.api';
 
 class MockShipStationAPI {
-  async users() {
-    return [
-      {
-        userId: 'userId-1',
-        userName: 'userName-1',
-        name: 'name-1',
-      },
-    ];
+  async user() {
+    return {
+      userId: 'userId-1',
+      userName: 'userName-1',
+      name: 'name-1',
+    };
   }
 }
 
@@ -33,7 +31,7 @@ describe('ShipStationAuth', () => {
       auth = new ShipStationAuth();
 
       getClientSpy = jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-      usersSpy = jest.spyOn(api, 'users');
+      usersSpy = jest.spyOn(api, 'user');
     });
 
     it('should create', () => {

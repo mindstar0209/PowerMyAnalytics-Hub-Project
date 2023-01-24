@@ -28,7 +28,7 @@ export class ShipStationOrdersAndLineItemsReport extends ConnectorReport<
   ): Promise<DataResponse<{line_items: any; orders: any; orders_dimensions: any}>> {
     const client = ShipStationAuth.getClient(account);
 
-    const request = await client.getReport('orders', dateRange, config);
+    const request = await client.getOrders(dateRange, config);
 
     const orders: any[] = [];
     const ordersDimensions: any[] = [];

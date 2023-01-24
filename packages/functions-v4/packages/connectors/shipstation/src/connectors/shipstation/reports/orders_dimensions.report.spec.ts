@@ -41,14 +41,14 @@ describe('ShipStationOrdersDimensionsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockShipStationAPIClient {
-      async getReport(...args: any[]) {
+      async getOrders(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
     jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getReport');
+    reportSpy = jest.spyOn(api, 'getOrders');
     return reportSpy;
   }
 
@@ -75,7 +75,7 @@ describe('ShipStationOrdersDimensionsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('orders', dateRange, {
+    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {
       filter: 'orderDate',
       page: 1000,
       type: 'orders_dimensions',

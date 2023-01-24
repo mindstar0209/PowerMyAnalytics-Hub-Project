@@ -24,7 +24,7 @@ export class ShipStationShipmentsReport extends ConnectorReport<ShipStationAccou
       return new DataResponse([]);
     }
 
-    const shipments = await client.getReport('shipments', dateRange, config);
+    const shipments = await client.getShipments(dateRange, config);
     return shipments.map((datum: any) => {
       const shipmentData = pick(datum, [
         'shipmentId',

@@ -18,7 +18,7 @@ export class ShipStationConnectorConfig extends ConnectorConfig {
       'cancelled',
     ];
 
-    const stores = await client.buildStores();
+    const stores = await client.stores();
     await accountsService.update(accountsService.id(account), {stores});
 
     return [

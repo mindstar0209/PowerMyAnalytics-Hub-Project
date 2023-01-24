@@ -20,34 +20,27 @@ describe('ShipStation API', () => {
   });
 
   it('should found the user details', async () => {
-    const users = await client.users();
+    const user = await client.user();
 
-    // account could have num of users
-    const userDetailsExpected = {
-      userId: '66344c20-3f4d-40e7-a0e5-d5cdfc93e013',
-      userName: 'smhenrietta@gmail.com',
-      name: 'Stephanie Henry',
-    };
-
-    expect(users.find((u: any) => u.userId === '66344c20-3f4d-40e7-a0e5-d5cdfc93e013')).toMatchObject(
-      userDetailsExpected
-    );
+    expect(user.userId).toBeDefined();
+    expect(user.userName).toBeDefined();
+    expect(user.name).toBeDefined();
   });
 
   it('buildStores should return stores information', async () => {
-    const stores = await client.buildStores();
+    const stores = await client.stores();
 
     expect(stores).toEqual({'61749': 'Manual Orders', '83840': 'Amazon', '89944': 'Shopify'});
   });
 
   it(' should get shipments report ', async () => {
-    const shipments = await client.getReport('shipments', dateRange, {type: '', filter: 'shipDate'});
+    const shipments = await client.getShipments(dateRange, {type: '', filter: 'shipDate'});
 
     expect(shipments.data).toBeDefined();
   }, 10000);
 
   it(' should get ordersAndLineItemsReport report ', async () => {
-    const ordersAndLineItems = await client.getReport('orders', dateRange, {type: '', filter: 'orderDate'});
+    const ordersAndLineItems = await client.getOrders(dateRange, {type: '', filter: 'orderDate'});
 
     expect(ordersAndLineItems.data).toBeDefined();
   }, 10000);

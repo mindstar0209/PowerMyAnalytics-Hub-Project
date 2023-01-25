@@ -1,7 +1,7 @@
 import {DummyDataMonitor} from './dummy-data.monitor';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {arrayToAsyncGenerator} from '../../../utils/generator/generator';
+import {arrayToAsyncGenerator} from '@pma-functions/shared/src/generator/generator';
 
 const mockSchema = [
   {
@@ -110,7 +110,7 @@ describe('DummyDataMonitor', () => {
   beforeEach(async () => {
     monitor = new DummyDataMonitor(testEnvironment.database);
     jest.spyOn(monitor, 'getConnectorSchema').mockReturnValue(Promise.resolve(mockSchema));
-    jest.spyOn(monitor, 'sampleTableRows').mockReturnValue(arrayToAsyncGenerator(mockSampleRows));
+    jest.spyOn(monitor, 'sampleTableRows').mockImplementation(() => arrayToAsyncGenerator(mockSampleRows));
     jest
       .spyOn(monitor, 'updateDummyData')
       .mockImplementation((connector, metricName, dummyData) => Promise.resolve(dummyData));
@@ -142,8 +142,8 @@ describe('DummyDataMonitor', () => {
   it('should not calculate dummy data when there are no sample metric values', async () => {
     const metric = mockSchema.find(f => f.name === 'clicks_clicks_total');
     if (metric) {
-      const dummyData = await monitor.getDummyDataForMetric(metric, arrayToAsyncGenerator(mockSampleRows));
-      expect('mean' in dummyData).toBeFalsy();
+      const dummyData = await monitor.getDummyDataForMetrics([metric], arrayToAsyncGenerator(mockSampleRows));
+      expect('mean' in dummyData[metric.name]).toBeFalsy();
     }
   });
 
@@ -151,33 +151,36 @@ describe('DummyDataMonitor', () => {
     const metric = mockSchema.find(f => f.name === 'delivery_status_emails_sent');
     if (metric) {
       monitor.metricAggregator = 'median';
-      const dummyData1 = await monitor.getDummyDataForMetric(metric, arrayToAsyncGenerator(mockSampleRows));
-      expect('mean' in dummyData1).toBeTruthy();
-      expect(dummyData1.mean).toEqual(300);
+      const dummyData1 = await monitor.getDummyDataForMetrics([metric], arrayToAsyncGenerator(mockSampleRows));
+      expect('mean' in dummyData1[metric.name]).toBeTruthy();
+      expect(dummyData1[metric.name].mean).toEqual(300);
 
       monitor.metricAggregator = 'mean';
-      const dummyData2 = await monitor.getDummyDataForMetric(metric, arrayToAsyncGenerator(mockSampleRows));
-      expect('mean' in dummyData2).toBeTruthy();
-      expect(dummyData2.mean).toEqual(400);
+      const dummyData2 = await monitor.getDummyDataForMetrics([metric], arrayToAsyncGenerator(mockSampleRows));
+      expect('mean' in dummyData2[metric.name]).toBeTruthy();
+      expect(dummyData2[metric.name].mean).toEqual(400);
     }
   });
 
   it('should correctly determine whether to round the dummy value', async () => {
     const metricDecimal = mockSchema.find(f => f.name === 'clicks_click_rate'); // All decimal values
     if (metricDecimal) {
-      const dummyData = await monitor.getDummyDataForMetric(metricDecimal, arrayToAsyncGenerator(mockSampleRows));
+      const dummyData = await monitor.getDummyDataForMetrics([metricDecimal], arrayToAsyncGenerator(mockSampleRows));
       expect(dummyData.round).toBeFalsy();
     }
 
     const metricInteger = mockSchema.find(f => f.name === 'delivery_status_emails_sent'); // All integers values
     if (metricInteger) {
-      const dummyData = await monitor.getDummyDataForMetric(metricInteger, arrayToAsyncGenerator(mockSampleRows));
-      expect(dummyData.round).toBeTruthy();
+      const dummyData = await monitor.getDummyDataForMetrics([metricInteger], arrayToAsyncGenerator(mockSampleRows));
+      expect(dummyData[metricInteger.name].round).toBeTruthy();
     }
 
     const metricIntegerMaybe = mockSchema.find(f => f.name === 'opens_opens_total'); // All integers values except 1
     if (metricIntegerMaybe) {
-      const dummyData = await monitor.getDummyDataForMetric(metricIntegerMaybe, arrayToAsyncGenerator(mockSampleRows));
+      const dummyData = await monitor.getDummyDataForMetrics(
+        [metricIntegerMaybe],
+        arrayToAsyncGenerator(mockSampleRows)
+      );
       expect(dummyData.round).toBeFalsy();
     }
   });

@@ -8,8 +8,12 @@ import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {flatArray} from '@pma-functions/shared/src/flat-array/flat-array';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {asyncGeneratorToArray, filterAsyncGenerator, mapAsyncGenerator} from '../../../utils/generator/generator';
 import * as functions from 'firebase-functions';
+import {
+  asyncGeneratorToArray,
+  filterAsyncGenerator,
+  mapAsyncGenerator,
+} from '@pma-functions/shared/src/generator/generator';
 
 // Setup new log
 if (process.env.NODE_ENV === 'production') {
@@ -80,25 +84,26 @@ export class DummyDataMonitor extends Monitor {
       }
 
       const rows = await this.sampleTableRows(tableName, metrics);
+      const dummyData = await this.getDummyDataForMetrics(metrics, rows);
 
-      for (const metric of metrics) {
-        const dummyData = await this.getDummyDataForMetric(metric, rows);
-
-        if (!('mean' in dummyData)) {
-          console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' had no sample values`);
+      for (const key of Object.keys(dummyData)) {
+        const data = dummyData[key];
+        console.log('data', data);
+        if (!('mean' in data)) {
+          console.log(`${logPrefix} Table '${tableName}', metric '${key}' had no sample values`);
           continue;
         }
 
         // When a metric is contained in multiple tables, prefer the largest value
-        if (!(metric.name in metricsValues)) {
-          metricsValues[metric.name] = [];
+        if (!(key in metricsValues)) {
+          metricsValues[key] = [];
         }
-        metricsValues[metric.name].push(dummyData.mean);
+        metricsValues[key].push(data.mean);
 
-        if (dummyData.mean >= Math.max(...metricsValues[metric.name])) {
-          await this.updateDummyData(connectorType, metric.name, dummyData);
-          // console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' updated:`, dummyData);
-          metricsUpdated.add(metric.name);
+        if (data.mean >= Math.max(...metricsValues[key])) {
+          await this.updateDummyData(connectorType, key, data);
+          console.log(`${logPrefix} Table '${tableName}', metric '${key}' updated:`, data);
+          metricsUpdated.add(key);
         }
       }
     }
@@ -123,7 +128,7 @@ export class DummyDataMonitor extends Monitor {
     );
   }
 
-  async *sampleTableRows(tableName: string, metrics: Schema): AsyncGenerator<any> {
+  async *sampleTableRows(tableName: string, metrics: Schema): AsyncGenerator<Promise<any>> {
     //async sampleTableRows(tableName: string, metrics: Schema) {
     // Get random sample rows from the table
     const querySelectList = metrics
@@ -170,6 +175,37 @@ export class DummyDataMonitor extends Monitor {
     }
 
     return this.calculateDummyData(arrayValues);
+  }
+
+  async getDummyDataForMetrics(
+    metrics: SchemaItem[],
+    sampleRows: AsyncGenerator<any>
+  ): Promise<Dictionary<DummyValue>> {
+    const metricValues: Dictionary<any[]> = {};
+    const dummyValues: Dictionary<DummyValue> = {};
+
+    for await (const row of sampleRows) {
+      for (const metric of metrics) {
+        if (!(metric.name in metricValues)) {
+          metricValues[metric.name] = [];
+        }
+
+        const val = row[metric.name];
+        if (Boolean(val)) {
+          metricValues[metric.name].push(val);
+        }
+      }
+    }
+
+    for (const key of Object.keys(metricValues)) {
+      dummyValues[key] = {} as DummyValue;
+      if (!(metricValues[key].length === 0)) {
+        dummyValues[key] = this.calculateDummyData(metricValues[key]);
+      }
+      delete metricValues[key];
+    }
+
+    return dummyValues;
   }
 
   calculateDummyData(values: number[]): any {

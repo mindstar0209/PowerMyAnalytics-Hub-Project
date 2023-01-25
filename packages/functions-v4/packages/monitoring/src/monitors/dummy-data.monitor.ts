@@ -9,11 +9,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {flatArray} from '@pma-functions/shared/src/flat-array/flat-array';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as functions from 'firebase-functions';
-import {
-  asyncGeneratorToArray,
-  filterAsyncGenerator,
-  mapAsyncGenerator,
-} from '@pma-functions/shared/src/generator/generator';
 
 // Setup new log
 if (process.env.NODE_ENV === 'production') {
@@ -48,6 +43,9 @@ export class DummyDataMonitor extends Monitor {
   // Update dummy data for connector metrics in realtime database
   types = ['dummy'];
 
+  metricSum = 'sum';
+  metricLength = 'length';
+  metricIsRound = 'isRound';
   metricAggregator: 'mean' | 'median' = 'mean';
   overwriteExistingDummy = false;
   rowsSampleSize = 20000;
@@ -161,38 +159,29 @@ export class DummyDataMonitor extends Monitor {
     console.log('Rows in sample:', resultLength);
   }
 
-  async getDummyDataForMetric(metric: SchemaItem, sampleRows: AsyncGenerator<any>): Promise<DummyValue> {
-    const values = filterAsyncGenerator(
-      mapAsyncGenerator(sampleRows, (row: any) => row[metric.name]),
-      (d: any) => Boolean(d)
-    );
-
-    console.log('getDummyDataForMetric before to array');
-    const arrayValues = await asyncGeneratorToArray(values);
-    console.log('getDummyDataForMetric after to array');
-    if (arrayValues.length === 0) {
-      return {} as DummyValue;
-    }
-
-    return this.calculateDummyData(arrayValues);
-  }
-
   async getDummyDataForMetrics(
     metrics: SchemaItem[],
     sampleRows: AsyncGenerator<any>
   ): Promise<Dictionary<DummyValue>> {
-    const metricValues: Dictionary<any[]> = {};
+    const metricValues: Dictionary<Dictionary<any>> = {};
     const dummyValues: Dictionary<DummyValue> = {};
 
     for await (const row of sampleRows) {
       for (const metric of metrics) {
         if (!(metric.name in metricValues)) {
-          metricValues[metric.name] = [];
+          metricValues[metric.name] = {};
+          metricValues[metric.name][this.metricSum] = 0;
+          metricValues[metric.name][this.metricLength] = 0;
+          metricValues[metric.name][this.metricIsRound] = true;
         }
 
         const val = row[metric.name];
         if (Boolean(val)) {
-          metricValues[metric.name].push(val);
+          if (!Number.isInteger(val)) {
+            metricValues[metric.name][this.metricIsRound] = false;
+          }
+          metricValues[metric.name][this.metricSum] += val;
+          metricValues[metric.name][this.metricLength]++;
         }
       }
     }
@@ -208,28 +197,23 @@ export class DummyDataMonitor extends Monitor {
     return dummyValues;
   }
 
-  calculateDummyData(values: number[]): any {
+  // At this moment we are not using the median value
+  // If we need it, we should hold bucket on the metricValues
+  // which will hold how many values we had from each value and then calculate the median
+  calculateDummyData(values: Dictionary<any>): any {
     console.log('Start calculateDummyData');
-    // Median
-    values.sort((a, b) => a - b);
-    const medianIndex = Math.floor((values.length - 1) / 2);
-    const median = values[medianIndex];
-
     // Mean
-    const sum = values.reduce((accumulator: number, current: number) => accumulator + current, 0);
-    const mean = sum / values.length;
+    const mean = values[this.metricSum] / values[this.metricLength];
+    let dummyValue;
 
     // Round value when all values in sample are integers
-    let dummyValue = this.metricAggregator === 'mean' ? mean : median;
-    let isRound = false;
-    if (values.every((n: number) => Number.isInteger(n))) {
-      dummyValue = Math.round(dummyValue);
-      isRound = true;
+    if (values[this.metricIsRound]) {
+      dummyValue = Math.round(mean);
     } else {
-      dummyValue = Number(dummyValue.toFixed(2));
+      dummyValue = Number(mean.toFixed(2));
     }
 
-    const dummyData = {mean: dummyValue, round: isRound};
+    const dummyData = {mean: dummyValue, round: values[this.metricIsRound]};
     console.log('Done calculateDummyData');
     return dummyData;
   }

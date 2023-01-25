@@ -150,10 +150,11 @@ describe('DummyDataMonitor', () => {
   it('should correctly calculate dummy data from the sample metric values', async () => {
     const metric = mockSchema.find(f => f.name === 'delivery_status_emails_sent');
     if (metric) {
-      monitor.metricAggregator = 'median';
+      // this case is for median value, if adding the functionality should re-add it
+      /*monitor.metricAggregator = 'median';
       const dummyData1 = await monitor.getDummyDataForMetrics([metric], arrayToAsyncGenerator(mockSampleRows));
       expect('mean' in dummyData1[metric.name]).toBeTruthy();
-      expect(dummyData1[metric.name].mean).toEqual(300);
+      expect(dummyData1[metric.name].mean).toEqual(300);*/
 
       monitor.metricAggregator = 'mean';
       const dummyData2 = await monitor.getDummyDataForMetrics([metric], arrayToAsyncGenerator(mockSampleRows));

@@ -3,6 +3,36 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {Storage} from '@google-cloud/storage';
+import * as functions from 'firebase-functions';
+
+// Setup new log
+if (process.env.NODE_ENV === 'production') {
+  console.log = functions.logger.log;
+  console.warn = functions.logger.warn;
+  console.error = functions.logger.error;
+  console.info = functions.logger.info;
+  console.debug = functions.logger.debug;
+}
+logConsoleMemory();
+
+function currentTotalMemory() {
+  if ('gc' in global) {
+    (global as any).gc();
+  }
+  const usage = process.memoryUsage();
+  const val = usage.heapTotal;
+  return Math.round((val / 1024 / 1024) * 100) / 100 + 'MB';
+}
+
+function logConsoleMemory() {
+  for (const f of ['log', 'debug', 'info', 'warn', 'error']) {
+    const log = (console as any)[f];
+    (console as any)[f] = (...args: any[]) => {
+      log(new Date().toString(), currentTotalMemory() + ':', ...args);
+    };
+  }
+  console.log();
+}
 
 if (process.env.JEST_WORKER_ID !== undefined) {
   const err = new Error();

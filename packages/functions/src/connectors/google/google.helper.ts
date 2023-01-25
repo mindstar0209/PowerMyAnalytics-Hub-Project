@@ -27,7 +27,10 @@ export class GoogleAPIClient {
       await wait(Math.round(waitSeconds * 1000)); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
     }
 
-    console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+    if (!url.includes('bigquery')) {
+      // hack, bigquery have a huge body payload
+      console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+    }
 
     let res;
     switch (method) {

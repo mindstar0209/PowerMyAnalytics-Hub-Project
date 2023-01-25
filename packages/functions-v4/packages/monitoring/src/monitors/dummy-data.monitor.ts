@@ -163,8 +163,6 @@ export class DummyDataMonitor extends Monitor {
       delete metricValues[key];
     }
 
-    console.log('dummyValues', dummyValues);
-
     return dummyValues;
   }
 

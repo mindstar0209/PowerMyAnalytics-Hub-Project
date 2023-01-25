@@ -56,7 +56,6 @@ export class DummyDataMonitor extends Monitor {
 
       for (const key of Object.keys(dummyData)) {
         const data = dummyData[key];
-        console.log('data', data);
         if (!('mean' in data)) {
           console.log(`${logPrefix} Table '${tableName}', metric '${key}' had no sample values`);
           continue;
@@ -158,11 +157,13 @@ export class DummyDataMonitor extends Monitor {
 
     for (const key of Object.keys(metricValues)) {
       dummyValues[key] = {} as DummyValue;
-      if (!(metricValues[key].length === 0)) {
+      if (metricValues[key][this.metricLength] !== 0) {
         dummyValues[key] = this.calculateDummyData(metricValues[key]);
       }
       delete metricValues[key];
     }
+
+    console.log('dummyValues', dummyValues);
 
     return dummyValues;
   }

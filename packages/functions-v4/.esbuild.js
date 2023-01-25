@@ -68,6 +68,7 @@ require('esbuild')
       'express', // using 'require_streams'
       'express-async-errors',
       '@slack/web-api', // https://github.com/form-data/form-data/issues/485
+      'axios', // Uses browser build instead of server :(
     ],
     define: {
       window: '{}',

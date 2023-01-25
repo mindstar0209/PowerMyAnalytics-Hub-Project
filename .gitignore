@@ -8,4 +8,3 @@ node_modules
 .yarn/install-state.gz
 **/firebase-debug.log
 /.zshrc
-packages/**/package-lock.json

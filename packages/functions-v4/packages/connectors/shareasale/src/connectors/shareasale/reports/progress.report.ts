@@ -10,6 +10,7 @@ export type ShareASaleProgressReportConfig = ReportDataConfig;
 
 export class ShareASaleProgressReport extends ConnectorReport<ShareASaleAccount, ShareASaleProgressReportConfig> {
   type = 'progress';
+  isCache = false;
 
   // limit of 200 reports per month. no limit on the date range.
   isLive = false;

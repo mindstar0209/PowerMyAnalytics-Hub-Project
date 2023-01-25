@@ -21,6 +21,7 @@ describe('AdRollAdsReport', () => {
   } as unknown as AdRollAccount;
   let dateRange: DateRange;
   let config: AdRollInsightsReportConfig;
+  let reportSpy: jest.SpyInstance;
   let data: any[];
 
   beforeEach(() => {
@@ -47,8 +48,6 @@ describe('AdRollAdsReport', () => {
   });
 
   describe('Testing MockAdsReport implementation', () => {
-    let reportSpy: jest.SpyInstance;
-
     function setupMockReport(func: CallableFunction) {
       class MockAdRollAPI {
         async adsReport(...args: any[]) {

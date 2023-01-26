@@ -151,7 +151,9 @@ export abstract class ConnectorOAuthProvider<
 
     const accountId = this.id(account);
     await accountsService.create(accountId, account); // Add document to firestore
-    return accountsService.addOrganization(accountId, organizationId);
+    await accountsService.addOrganization(accountId, organizationId);
+
+    return account;
   }
 
   async lostAccountCredentials(account: T, message = '') {

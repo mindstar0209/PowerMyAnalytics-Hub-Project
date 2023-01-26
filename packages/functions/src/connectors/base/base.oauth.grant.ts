@@ -96,7 +96,14 @@ export abstract class ConnectorGrantOAuthProvider<
 
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
-    await this.createAccount(organizationId, token, extra);
+    const account = await this.createAccount(organizationId, token, extra);
+
+    req.query.organizationId = organizationId;
+    req.query.accountId = this.id(account);
+    await this.tokenRequestResponse(req, res);
+  }
+
+  protected async tokenRequestResponse(req: express.Request, res: express.Response) {
     const autoClose = '<script>if (window.top) { window.top.close() }</script>';
     res.send('Success! You can close this tab.' + autoClose);
   }
@@ -126,7 +133,7 @@ export abstract class ConnectorGrantOAuthProvider<
     return redirectUri.replace('http:///', 'http://').replace('https:///', 'https://');
   }
 
-  async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
+  async redirect(req: express.Request, res: express.Response): Promise<express.Response | void> {
     const redirectUri = await this.getAuthorizeURL(req, res);
 
     console.info('redirectUri', redirectUri);

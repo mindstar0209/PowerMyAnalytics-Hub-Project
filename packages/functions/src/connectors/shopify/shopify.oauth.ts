@@ -187,7 +187,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
 
     // https://shopify.dev/apps/auth/oauth/getting-started#confirm-the-requested-scopes
     const requiredScopes = (shopifyAuthenticationConfig.authScope as string).split(',');
-    if (requiredScopes.some(scope => !token.scope.includes(scope))) {
+    if (requiredScopes.some(scope => !token.scopes.includes(scope))) {
       throw new BadRequestError('Missing required scopes');
     }
 

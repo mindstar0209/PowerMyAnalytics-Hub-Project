@@ -113,6 +113,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
       if (temp.exists) {
         const {accountId} = temp.data() as any;
         await accountsService.addOrganization(accountId, organizationId);
+        await accountsService.removeOrganization(accountId, shopifyAuthenticationConfig.defaultOrganizationId);
         await super.tokenRequestResponse(req, res);
       } else {
         throw new BadRequestError('Malformed request, please try authentication again');

@@ -4,6 +4,7 @@ import * as path from 'path';
 import * as cookieParser from 'cookie-parser';
 import * as functions from 'firebase-functions';
 import {extend} from 'lodash';
+import * as cors from 'cors';
 
 // import * as logger from 'morgan';
 // import * as extend from 'extend';
@@ -11,16 +12,41 @@ import * as samlp from 'samlp';
 // import * as fs from 'fs';
 import {authMiddleware} from '../middlewares/auth.middleware';
 
-import indexRouter from './routes/index';
-import usersRouter from './routes/users';
+// import indexRouter from './routes/index';
+// import usersRouter from './routes/users';
 import SimpleProfileMapper from './simpleProfileMapper';
 // import { Request, ParamsDictionary } from 'express-serve-static-core';
 // import { ParsedQs } from 'qs';
 import {Request} from 'express-serve-static-core';
 import {ParsedQs} from 'qs';
+// import * as functions from 'firebase-functions';
+// import * as express from 'express';
+// import * as cors from 'cors';
+
+import {errorMiddleware} from '../middlewares/error.middleware';
+// import {ProvidersController} from '../providers/providers.controller'
+
+// const app = express();
+
+// // Automatically allow cross-origin requests
+// app.use(cors({origin: true}));
+
+// // build multiple CRUD interfaces:
+// const xxx = {x: 4};
+// app.get('/', (req: express.Request, res: express.Response) => {
+//   res.json(xxx);
+// });
+// app.use(errorMiddleware); // Handle errors
+
+// // Expose Express API as a single Cloud Function:
+// export const providersHttp = functions.https.onRequest(app);
 
 const app = express();
+app.use(errorMiddleware); // Handle errors
 
+// app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+// app.use(cors()); // Allow cross-origin requests
+app.use(cors({origin: true}));
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
@@ -31,8 +57,8 @@ app.use(express.urlencoded({extended: false}));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/', indexRouter);
-app.use('/users', usersRouter);
+// app.use('/', indexRouter);
+// app.use('/users', usersRouter);
 
 const metadata = [
   {
@@ -168,10 +194,12 @@ ZI5oMdT9iNjMNnj/eVyRQq8N
     req: express.Request,
     callback: (error: Error | null, postURL: string) => void
   ) {
-    return callback(null, 'https://accounts.zohoportal.com/accounts/csamlresponse/10051796326');
+    return callback(null, 'https://accounts.zohoportal.eu/accounts/csamlresponse/30006987189');
   },
-  audience: 'https://accounts.zohoportal.com/accounts/csamlresponse/10051796326',
-  recipient: 'https://accounts.zohoportal.com/accounts/csamlresponse/10051796326',
+  destination2: 'https://accounts.zohoportal.eu/accounts/csamlrequest/30006987189',
+  audience: 'https://accounts.zohoportal.eu/accounts/csamlrequest/30006987189',
+  destination: 'https://accounts.zohoportal.eu/accounts/csamlresponse/30006987189',
+  recipient: 'https://accounts.zohoportal.eu/accounts/csamlresponse/30006987189',
   getUserFromRequest: function (req: express.Request) {
     return {
       id: 'tal7.king8@example.com',
@@ -201,8 +229,47 @@ ZI5oMdT9iNjMNnj/eVyRQq8N
   },
   transformAssertion: function (assertionDom: any) {},
   profileMapper: SimpleProfileMapper.fromMetadata(metadata),
-  RelayState: 'aHR0cHM6Ly9wb3dlcm15YW5hbHl0aWNzMi56b2hvZGVzay5jb20vcG9ydGFsLw==',
+  RelayState: 'aHR0cHM6Ly9wb3dlcm15YW5hbHl0aWNzMy56b2hvZGVzay5ldS9wb3J0YWwv',
+
+  // RelayState: 'aHR0cHM6Ly9wb3dlcm15YW5hbHl0aWNzMi56b2hvZGVzay5jb20vcG9ydGFsLw==',
   responseHandler: function (
+    response: {toString: (arg0: string) => any},
+    opts: {postUrl: any; RelayState: any},
+    req: express.Request,
+    res: express.Response,
+    next: any
+  ) {
+    const AcsUrl = opts.postUrl;
+    const SAMLResponse = response.toString('base64');
+    const RelayState = opts.RelayState;
+    const reply = {
+      AcsUrl,
+      SAMLResponse,
+      RelayState,
+    };
+    //     const r = `
+    //     <html>
+    // <head>
+    //   <title>Keep Calm and Single Sign-On!</title>
+    // </head>
+    // <body>
+    //   <form method="post" name="hiddenform" action="${AcsUrl}">
+    //       <input type="text"
+    //              name="SAMLResponse"
+    //              value="${SAMLResponse}">
+    //       <input type="text" name="RelayState" value="${RelayState}">
+    //           <p>JavaScript is disabled. Click Submit to continue.</p>
+    //           <input type="submit" value="Submit">
+    //   </form>
+    // </body>
+    // </html>
+
+    //     `;
+
+    res.json(reply);
+  },
+
+  responseHandler2: function (
     response: {toString: (arg0: string) => any},
     opts: {postUrl: any; RelayState: any},
     req: any,
@@ -265,11 +332,35 @@ const getSessionIndex = function (req: Request<{}, any, any, ParsedQs, Record<st
   return 0;
 };
 
-app.post('/samlp', (req: express.Request, res, next) => {
+app.post('/samlp', async (req: express.Request, res, next) => {
   // req.body._authnRequest = JSON.parse(req.body._authnRequest);
   // req.user = {}; // TODO make sure
-  const authOptions = extend({}, req.idp.options);
 
+  const authOptions = extend({}, req.idp.options);
+  if (!req.body._authnRequest) {
+    await new Promise<void>((resolve, reject) => {
+      samlp.parseRequest(req, function (err, data) {
+        if (err) {
+          return res.render('error', {
+            message: 'SAML AuthnRequest Parse Error: ' + err.message,
+            error: err,
+          });
+        }
+        if (data) {
+          req.authnRequest = {
+            relayState: req.query.RelayState || req.body.RelayState,
+            id: data.id,
+            issuer: data.issuer,
+            destination: data.destination,
+            acsUrl: data.assertionConsumerServiceURL,
+            forceAuthn: data.forceAuthn === 'true',
+          };
+          console.log('Received AuthnRequest => \n', req.authnRequest);
+        }
+        resolve();
+      });
+    });
+  }
   Object.keys(req.body).forEach(function (key) {
     if (key === '_authnRequest') {
       //buffer = new Buffer(req.body[key], "base64");
@@ -280,7 +371,7 @@ app.post('/samlp', (req: express.Request, res, next) => {
       if (authOptions.allowRequestAcsUrl && req.authnRequest.acsUrl) {
         authOptions.acsUrl = req.authnRequest.acsUrl;
         authOptions.recipient = req.authnRequest.acsUrl;
-        authOptions.destination = req.authnRequest.acsUrl;
+        authOptions.destination = idpOptions.destination;
         authOptions.forceAuthn = req.authnRequest.forceAuthn;
       }
       if (req.authnRequest.relayState) {
@@ -323,14 +414,37 @@ app.use(function (
 });
 
 const applyMiddleware = (handler: (arg0: any, arg1: any) => any) => (req: any, res: any) => {
-  return authMiddleware(req, res, () => {
-    return handler(req, res);
-  });
+  req.method !== 'OPTIONS' ? authMiddleware(req, res, () => handler(req, res)) : handler(req, res);
+  //   return authMiddleware(req, res, () => {
+  //     return handler(req, res);
+  //   });
 };
 // export const samlRequest =
-export const samlRequest = functions.https.onRequest(app);
+
+// const xxx = {x: 4};
+app.get('/', (req: express.Request, res: express.Response) => {
+  res.json({
+    x: `user: ${JSON.stringify(req.authId)}<html><body><form action="http-samlRequest/samlp" method="post">
+  <input type="text" value=${req.query.SAMLRequest}/>
+  <input type="text" value=${req.query.RelayState}/>
+  <input type="submit"/></body></html>`,
+  });
+});
+
+export const providersHttp = functions.https.onRequest(applyMiddleware(app));
 //   export const samlRequest3 = functions.https.onRequest(applyMiddleware(samlRequestInt));
 // export const samlRequest2 = samlRequestInt;
-export const samlRequest3 = functions.https.onRequest(applyMiddleware(app));
+export const samlRequest4 = functions.https.onRequest(applyMiddleware(app));
+// export const samlRequest = functions.https.onRequest((req, res) => {
 
-export default app;
+export const providersHttp2 = functions.https.onRequest((req, res) => {
+  // set headers
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  res.header('Access-Control-Allow-Credentials', 'true');
+
+  res.send('Hello World!');
+});
+// export default app;
+// export const providersHttp = functions.https.onRequest(app);

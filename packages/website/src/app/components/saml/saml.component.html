@@ -1,1 +1,8 @@
 <p>saml works!</p>
+<form #SAML="ngForm" (ngSubmit)="onSubmit(SAML, $event)" method="post" [action]="submitURL">
+  <input type="text" name="SAMLResponse" placeholder="SAMLResponse" [(ngModel)]="SAMLResponse" />
+  <input type="text" name="RelayState" placeholder="relayState" [(ngModel)]="RelayState" />
+  <br />
+  <br />
+  <input type="submit" value="submit" />
+</form>

@@ -27,6 +27,7 @@ import {MatSidenavModule} from '@angular/material/sidenav';
 import {MatListModule} from '@angular/material/list';
 import {MatInputModule} from '@angular/material/input';
 import {SamlComponent} from './components/saml/saml.component';
+import {FormsModule} from '@angular/forms';
 
 @NgModule({
   declarations: [
@@ -62,6 +63,7 @@ import {SamlComponent} from './components/saml/saml.component';
     MatSidenavModule,
     MatListModule,
     MatInputModule,
+    FormsModule,
   ],
   exports: [AuthNavItemsComponent],
   bootstrap: [AppComponent],

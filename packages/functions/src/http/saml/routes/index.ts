@@ -4,6 +4,13 @@ import * as samlp from 'samlp';
 var router = express.Router();
 /* GET home page. */
 router.get('/', function (req, res, next) {
+  res.send(
+    `<html><body><form action="http-samlRequest/samlp" method="post">
+  <input type="text" value=${req.query.SAMLRequest}/>
+  <input type="text" value=${req.query.RelayState}/>
+  <input type="submit"/></body></html>`
+  );
+  // return next();
   samlp.parseRequest(req, function (err, data) {
     if (err) {
       return res.render('error', {
@@ -11,7 +18,7 @@ router.get('/', function (req, res, next) {
         error: err,
       });
     }
-    if (data) {
+    if (false && data) {
       req.authnRequest = {
         relayState: req.query.RelayState || req.body.RelayState,
         id: data.id,

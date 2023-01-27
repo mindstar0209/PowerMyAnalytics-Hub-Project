@@ -15,7 +15,7 @@
     "prune-db": "node --max-old-space-size=500 lib/functions/src/prune-db.js",
     "clean-db": "node --max-old-space-size=2048 lib/functions/src/tools/clean_db.js",
     "fix-missing-coverage": "node --max-old-space-size=8000 lib/functions/src/tools/fix_missing_coverage.js",
-    "serve:functions": "firebase serve --only=functions",
+    "serve:functions": "firebase serve -p 5100 --only=functions",
     "deploy:functions:tasker": "firebase deploy --only=functions:tasker",
     "deploy:functions:tasker:onRun": "firebase deploy --only=functions:tasker.onRun",
     "deploy": "firebase deploy --except=functions"

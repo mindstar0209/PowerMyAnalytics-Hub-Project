@@ -19,7 +19,7 @@
 
 export const environment = {
   production: true,
-  apiEndpoint: 'https://us-central1-power-my-analytics.cloudfunctions.net',
+  apiEndpoint: 'http://localhost:5100/power-my-analytics/us-central1',
   firebase: {
     apiKey: 'AIzaSyAf9M-DtkkSoOk5n2vHsXgEDQPpVP_m--s',
     authDomain: 'power-my-analytics.firebaseapp.com',

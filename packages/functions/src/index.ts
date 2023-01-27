@@ -22,7 +22,8 @@ import {cronUpdateGoogleAdsGeotargets} from './http/scheduled/update-google-ads-
 import {destinationsHttp} from './http/destinations';
 import {exportsHttp} from './http/exports';
 import {cronCleanupYouTubeData} from './http/scheduled/cleanup-youtube-data';
-import {samlRequest} from './http/saml/app';
+import {providersHttp as p2} from './http/saml/app';
+// import {samlRequest} from './http/saml/app';
 
 module.exports = {
   auth: {
@@ -45,13 +46,16 @@ module.exports = {
     connectors: connectorsHttp,
     destinations: destinationsHttp,
     providers: providersHttp,
+    providers2: providersHttp,
+
     thirdParty: thirdPartyHTTP,
     feedback: feedbackHttp,
     sheets: sheetsHttp,
     gaImports: gaImportsHttp,
     emails: emailsHttp,
     exports: exportsHttp,
-    samlRequest,
+    p2,
+    // samlRequest,
   },
   connectors: connectorsFunctions,
   destinations: destinationsFunctions,

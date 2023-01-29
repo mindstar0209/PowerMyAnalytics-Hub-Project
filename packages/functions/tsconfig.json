@@ -15,6 +15,6 @@
   "compileOnSave": true,
   "include": ["src/**/*", "src/**/*.json", "../shared/**/*.ts"],
   "exclude": ["src/connectors-new/**/*.ts", "**/*.spec.ts", "../shared/**/*.spec.ts"],
-  "files": ["src/http/type.d.ts", "src/http/saml/simpleProfileMapper.d.ts"],
-  "types": ["src/http/type.d.ts", "src/http/saml/simpleProfileMapper.d.ts"]
+  "files": ["src/http/type.d.ts"],
+  "types": ["src/http/type.d.ts"]
 }

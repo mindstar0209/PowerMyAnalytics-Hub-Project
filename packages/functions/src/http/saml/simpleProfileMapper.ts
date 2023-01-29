@@ -9,24 +9,10 @@ class SimpleProfileMapper {
 
   metadata = [
     {
-      id: 'firstName',
+      id: 'name',
       optional: false,
-      displayName: 'First Name',
-      description: 'The given name of the user',
-      multiValue: false,
-    },
-    {
-      id: 'lastName',
-      optional: false,
-      displayName: 'Last Name',
-      description: 'The surname of the user',
-      multiValue: false,
-    },
-    {
-      id: 'displayName',
-      optional: true,
-      displayName: 'Display Name',
-      description: 'The display name of the user',
+      displayName: 'Name',
+      description: 'The name of the user',
       multiValue: false,
     },
     {
@@ -37,18 +23,11 @@ class SimpleProfileMapper {
       multiValue: false,
     },
     {
-      id: 'mobilePhone',
+      id: 'picture',
       optional: true,
-      displayName: 'Mobile Phone',
-      description: 'The mobile phone of the user',
+      displayName: 'picture',
+      description: 'The picture of the user',
       multiValue: false,
-    },
-    {
-      id: 'groups',
-      optional: true,
-      displayName: 'Groups',
-      description: 'Group memberships of the user',
-      multiValue: true,
     },
   ];
 
@@ -56,13 +35,8 @@ class SimpleProfileMapper {
     class CustomProfileMapper extends SimpleProfileMapper {
       constructor(user: any) {
         super(user);
-        if (!(this instanceof CustomProfileMapper)) {
-          return new CustomProfileMapper(user);
-        }
       }
     }
-    Object.setPrototypeOf(CustomProfileMapper.prototype, SimpleProfileMapper.prototype);
-    CustomProfileMapper.prototype.metadata = metadata;
     return (user: any) => new CustomProfileMapper(user);
   }
 
@@ -77,11 +51,8 @@ class SimpleProfileMapper {
 
   getNameIdentifier() {
     return {
-      nameIdentifier: this._pu.userName,
-      nameIdentifierFormat: this._pu.nameIdFormat,
-      nameIdentifierNameQualifier: this._pu.nameIdNameQualifier,
-      nameIdentifierSPNameQualifier: this._pu.nameIdSPNameQualifier,
-      nameIdentifierSPProvidedID: this._pu.nameIdSPProvidedID,
+      nameIdentifier: this._pu.email,
+      nameIdentifierFormat: 'urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress',
     };
   }
 }

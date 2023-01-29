@@ -108,8 +108,7 @@ export class AuthState implements NgxsOnInit {
       .pipe(
         filter(Boolean),
         first(),
-        tap(user => {
-          console.log('Redirecting user:', user);
+        tap(() => {
           // Get redirect url if exists after login
           const afterLogin = sessionStorage.getItem('afterLogin');
           const navigate = afterLogin ? JSON.parse(afterLogin) : {path: '/organizations'};

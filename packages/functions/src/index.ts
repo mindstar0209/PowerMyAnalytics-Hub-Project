@@ -45,8 +45,6 @@ module.exports = {
     connectors: connectorsHttp,
     destinations: destinationsHttp,
     providers: providersHttp,
-    providers2: providersHttp,
-
     thirdParty: thirdPartyHTTP,
     feedback: feedbackHttp,
     sheets: sheetsHttp,

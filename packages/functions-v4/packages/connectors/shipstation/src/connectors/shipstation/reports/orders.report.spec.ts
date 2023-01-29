@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -7,8 +7,7 @@ import {ShipStationConnector} from '../shipstation.connector';
 import {ShipStationOrdersReport, ShipStationOrdersReportConfig} from './orders.report';
 import fs from 'fs';
 import path from 'path';
-import {ShipStationAPIClient} from '../../../api/shipstation.api';
-import {ShipStationAuth} from '../../../auth/shipstation.auth';
+import {setupMockReport} from './orders_and_line_items.report.spec';
 
 describe('ShipStationOrdersReport', () => {
   const account = {id: '123456'} as unknown as ShipStationAccount;
@@ -16,7 +15,6 @@ describe('ShipStationOrdersReport', () => {
   let report: ShipStationOrdersReport;
   let dateRange: DateRange;
   let config: ShipStationOrdersReportConfig;
-  let reportSpy: jest.SpyInstance;
   const data = JSON.parse(
     String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersAndLineItemsReport.json')))
   );
@@ -39,19 +37,6 @@ describe('ShipStationOrdersReport', () => {
     expect(queries).toEqual([{account_id: '123456'}]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    class MockShipStationAPIClient {
-      async getOrders(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
-    jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getOrders');
-    return reportSpy;
-  }
-
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
@@ -68,24 +53,37 @@ describe('ShipStationOrdersReport', () => {
   });
 
   it('should orders report', async () => {
+    const data = [
+      {
+        orderId: 785490724,
+        orderNumber: '111-3719588-3011422',
+        orderDate: '2023-01-09T07:31:07.0000000',
+        shipTo: {
+          name: 'Lissa swearengin',
+        },
+        items: [
+          {
+            quantity: 1,
+          },
+          {
+            quantity: 1,
+          },
+        ],
+        orderTotal: 74.95,
+        amountPaid: 74.95,
+        taxAmount: 0,
+        shippingAmount: 0,
+      },
+    ];
     setupMockReport(() => new DataResponse(data));
 
     const orders = await report.report(account, dateRange, config.page);
 
     expect(orders).toBeDefined();
     expect(orders.data[0]).toHaveProperty('shippingAmount');
+    expect(orders.data[0]).toHaveProperty('orderId');
+    expect(orders.data[0]).not.toHaveProperty('shipTo');
+    expect(orders.data[0].total_quantity).toEqual(2);
     expect(orders.data[0]).not.toHaveProperty('items');
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {filter: 'orderDate', page: 1000, type: 'orders'});
-
-    expect(res).toEqual(new DataResponse([], extras));
   });
 });

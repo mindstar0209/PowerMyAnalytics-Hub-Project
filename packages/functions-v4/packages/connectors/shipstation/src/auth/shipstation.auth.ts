@@ -43,7 +43,7 @@ export class ShipStationAuth extends ClientCredentialsAuth<ShipStationAccount> {
     console.info('apiKey', code.apiKey);
     console.info('apiSecret', code.apiSecret);
 
-    const token = {authorization: base64encode(code.apiKey + ':' + code.apiSecret)};
+    const token = {authorization: base64encode(`${code.apiKey}:${code.apiSecret}`)};
 
     return this.simpleOAuth2Client.accessToken.create(token);
   }

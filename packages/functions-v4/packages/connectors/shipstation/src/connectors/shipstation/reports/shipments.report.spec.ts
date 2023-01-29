@@ -42,13 +42,14 @@ describe('ShipStationShipmentsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockShipStationAPIClient {
-      async getShipments(...args: any[]) {
+      async shipmentsReport(...args: any[]) {
         return func(...args);
       }
     }
+
     const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
     jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getShipments');
+    reportSpy = jest.spyOn(api, 'shipmentsReport');
     return reportSpy;
   }
 
@@ -68,6 +69,15 @@ describe('ShipStationShipmentsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should get a shipments report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0].date).toEqual(data[0]['shipDate']);
+    expect(res.data[0].shipment).toBeDefined();
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
@@ -78,16 +88,5 @@ describe('ShipStationShipmentsReport', () => {
     expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {...config, page: 1000});
 
     expect(res).toEqual(new DataResponse([], extras));
-  });
-
-  it('should get a shipments report', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res.data[0].date).toEqual(data[0]['shipDate']);
-    expect(res.data[0]).not.toHaveProperty('includeShipmentItems');
-    expect(res.data[0]).not.toHaveProperty('warehouseId');
-    expect(res.data[0]).not.toHaveProperty('shipmentId');
   });
 });

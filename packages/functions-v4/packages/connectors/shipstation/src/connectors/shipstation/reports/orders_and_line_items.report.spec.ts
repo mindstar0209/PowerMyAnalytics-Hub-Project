@@ -13,13 +13,24 @@ import {ShipStationAPIClient} from '../../../api/shipstation.api';
 import fs from 'fs';
 import path from 'path';
 
+export function setupMockReport(func: CallableFunction) {
+  class MockShipStationAPI {
+    async ordersReport(...args: any[]) {
+      return func(...args);
+    }
+  }
+
+  const api = new MockShipStationAPI() as unknown as ShipStationAPIClient;
+  jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
+  return jest.spyOn(api, 'ordersReport');
+}
+
 describe('ShipStationOrdersAndLineItemsReport', () => {
   const account = {id: '123456'} as unknown as ShipStationAccount;
 
   let report: ShipStationOrdersAndLineItemsReport;
   let dateRange: DateRange;
   let config: ShipStationOrdersAndLineItemsReportConfig;
-  let reportSpy: jest.SpyInstance;
   const data = JSON.parse(
     String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersAndLineItemsReport.json')))
   );
@@ -45,19 +56,6 @@ describe('ShipStationOrdersAndLineItemsReport', () => {
     expect(reportQueries).toEqual([]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    class MockShipStationAPIClient {
-      async getOrders(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
-    jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getOrders');
-    return reportSpy;
-  }
-
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
@@ -74,14 +72,14 @@ describe('ShipStationOrdersAndLineItemsReport', () => {
     expect(res).toEqual(new DataResponse({orders: [], orders_dimensions: [], line_items: []}));
   });
 
-  it('should return Data response of ordersAndLineItemsReport', async () => {
+  it('should get orders and line items', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const ordersAndLineItemsReport = await report.report(account, dateRange, config.page);
 
-    expect(ordersAndLineItemsReport.data.orders).toBeDefined();
-    expect(ordersAndLineItemsReport.data.orders_dimensions).toBeDefined();
-    expect(ordersAndLineItemsReport.data.line_items).toBeDefined();
+    expect(ordersAndLineItemsReport.data.orders.length).toBeGreaterThan(0);
+    expect(ordersAndLineItemsReport.data.orders_dimensions.length).toBeGreaterThan(0);
+    expect(ordersAndLineItemsReport.data.line_items.length).toBeGreaterThan(0);
   });
 
   it('should pass extras', async () => {

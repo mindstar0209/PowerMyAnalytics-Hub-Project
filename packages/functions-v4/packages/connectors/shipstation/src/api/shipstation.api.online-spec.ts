@@ -22,25 +22,41 @@ describe('ShipStation API', () => {
   it('should found the user details', async () => {
     const user = await client.user();
 
-    expect(user.userId).toBeDefined();
-    expect(user.userName).toBeDefined();
-    expect(user.name).toBeDefined();
+    const userDetailsExpected = {
+      userId: '66344c20-3f4d-40e7-a0e5-d5cdfc93e013',
+      userName: 'smhenrietta@gmail.com',
+      name: 'Stephanie Henry',
+    };
+
+    expect(user).toMatchObject(userDetailsExpected);
   });
 
-  it('buildStores should return stores information', async () => {
+  it('should return stores dictionary', async () => {
     const stores = await client.stores();
 
     expect(stores).toEqual({'61749': 'Manual Orders', '83840': 'Amazon', '89944': 'Shopify'});
   });
 
-  it(' should get shipments report ', async () => {
-    const shipments = await client.getShipments(dateRange, {type: '', filter: 'shipDate'});
+  it(' should get shipments report with shipDate filter ', async () => {
+    const shipments = await client.shipmentsReport(dateRange, {filter: 'shipDate'});
 
     expect(shipments.data).toBeDefined();
   }, 10000);
 
-  it(' should get ordersAndLineItemsReport report ', async () => {
-    const ordersAndLineItems = await client.getOrders(dateRange, {type: '', filter: 'orderDate'});
+  it(' should get shipments report with createDate filter ', async () => {
+    const shipments = await client.shipmentsReport(dateRange, {filter: 'createDate'});
+
+    expect(shipments.data).toBeDefined();
+  }, 10000);
+
+  it(' should get ordersAndLineItemsReport report with orderDate filter ', async () => {
+    const ordersAndLineItems = await client.ordersReport(dateRange, {filter: 'orderDate'});
+
+    expect(ordersAndLineItems.data).toBeDefined();
+  }, 10000);
+
+  it(' should get ordersAndLineItems report with modifyDate filter ', async () => {
+    const ordersAndLineItems = await client.ordersReport(dateRange, {filter: 'modifyDate'});
 
     expect(ordersAndLineItems.data).toBeDefined();
   }, 10000);

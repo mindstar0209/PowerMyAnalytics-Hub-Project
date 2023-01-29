@@ -18,6 +18,8 @@ export class ShipStationOrdersAndLineItemsReport extends ConnectorReport<
   type = 'orders_and_line_items';
 
   isCache = false;
+  isLive = false;
+  isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   isDateRangeExclusive = true;
 
@@ -28,13 +30,13 @@ export class ShipStationOrdersAndLineItemsReport extends ConnectorReport<
   ): Promise<DataResponse<{line_items: any; orders: any; orders_dimensions: any}>> {
     const client = ShipStationAuth.getClient(account);
 
-    const request = await client.getOrders(dateRange, config);
+    const report = await client.ordersReport(dateRange, config);
 
     const orders: any[] = [];
     const ordersDimensions: any[] = [];
     const lineItems: any[] = [];
 
-    for (const datum of request.data) {
+    for (const datum of report.data) {
       const date = datum.orderDate;
       const orderId = datum.orderId;
 
@@ -99,7 +101,7 @@ export class ShipStationOrdersAndLineItemsReport extends ConnectorReport<
         orders_dimensions: ordersDimensions,
         line_items: lineItems,
       },
-      request.extras
+      report.extras
     );
   }
 

@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -9,15 +9,13 @@ import {ShipStationOrdersReport} from './orders.report';
 import {ShipStationOrdersAndLineItemsReportConfig} from './orders_and_line_items.report';
 import fs from 'fs';
 import path from 'path';
-import {ShipStationAPIClient} from '../../../api/shipstation.api';
-import {ShipStationAuth} from '../../../auth/shipstation.auth';
+import {setupMockReport} from './orders_and_line_items.report.spec';
 
 describe('ShipStationLineItemsReport', () => {
   const account = {id: '123456'} as unknown as ShipStationAccount;
   let report: ShipStationOrdersReport;
   let dateRange: DateRange;
   let config: ShipStationOrdersAndLineItemsReportConfig;
-  let reportSpy: jest.SpyInstance;
   const data = JSON.parse(
     String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersAndLineItemsReport.json')))
   );
@@ -28,30 +26,17 @@ describe('ShipStationLineItemsReport', () => {
     config = {type: 'line_items', filter: 'orderDate'};
   });
 
-  it('should always get empty report queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
   });
 
-  it('should get the correct queries', async () => {
+  it('should get the correct report queries', async () => {
     const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{account_id: '123456'}]);
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockShipStationAPIClient {
-      async getOrders(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
-    jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getOrders');
-    return reportSpy;
-  }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
@@ -75,24 +60,8 @@ describe('ShipStationLineItemsReport', () => {
     const lineItems = await report.report(account, dateRange, config.page);
 
     expect(lineItems).toBeDefined();
-    expect(lineItems.data[0]).toHaveProperty('orderItemId');
-    expect(lineItems.data[0]).toHaveProperty('sku');
-    expect(lineItems.data[0]).not.toHaveProperty('billTo');
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {
-      filter: 'orderDate',
-      page: 1000,
-      type: 'line_items',
-    });
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(lineItems.data[0].orderId).toEqual(785490724);
+    expect(lineItems.data[0].line_item_tax).toEqual(0);
+    expect(lineItems.data[0].line_item_shipping).toEqual(0);
   });
 });

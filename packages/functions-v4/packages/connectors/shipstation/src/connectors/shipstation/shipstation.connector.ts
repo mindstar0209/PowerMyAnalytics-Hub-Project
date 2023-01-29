@@ -5,7 +5,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {ShipStationProvider} from '../../provider/shipstation.provider';
 import {ShipStationConnectorConfig} from './config/shipstation.config';
-
 import {ShipStationAccount} from '../../shipstation.account';
 import {ShipStationOrdersAndLineItemsReport} from './reports/orders_and_line_items.report';
 import {ShipStationOrdersReport} from './reports/orders.report';

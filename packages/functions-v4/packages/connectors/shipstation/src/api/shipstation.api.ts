@@ -43,42 +43,43 @@ export class ShipStationAPIClient {
   }
 
   async user() {
-    const users = await this.request('users');
+    const usersReq = await this.request('users');
+    const user = usersReq.data;
 
     // several accounts can present and partner account is usually the last in the array
-    return users.data[users.data.length - 1];
+    return user[user.length - 1];
   }
 
   async stores(): Promise<Dictionary> {
-    const requestedStores = await this.request('stores');
+    const storesReq = await this.request('stores');
 
-    const storesData: Dictionary = {};
-    for (const store of requestedStores.data) {
-      storesData[store.storeId] = store.storeName;
+    const stores: Dictionary = {};
+    for (const store of storesReq.data) {
+      stores[store.storeId] = store.storeName;
     }
 
-    return storesData;
+    return stores;
   }
 
-  private async getReport(type: string, dateRange: DateRange, config: any) {
+  private async getReport(path: string, dateRange: DateRange, config: any) {
     const params = {
       pageSize: 500,
       page: config.page || 1,
     };
-    return await this.request(type, {
+    return await this.request(path, {
       [config.filter + 'Start']: toShortISO(dateRange.start),
       [config.filter + 'End']: toShortISO(dateRange.end),
       ...params,
     });
   }
 
-  async getShipments(dateRange: DateRange, config: any) {
+  async shipmentsReport(dateRange: DateRange, config: any) {
     const shipments = await this.getReport('shipments', dateRange, config);
 
     return new DataResponse(shipments.data.shipments, shipments.extras);
   }
 
-  async getOrders(dateRange: DateRange, config: any) {
+  async ordersReport(dateRange: DateRange, config: any) {
     const orders = await this.getReport('orders', dateRange, config);
 
     return new DataResponse(orders.data.orders, orders.extras);

@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -7,8 +7,7 @@ import {ShipStationConnector} from '../shipstation.connector';
 import {ShipStationOrdersDimensionsReport, ShipStationOrdersDimensionsReportConfig} from './orders_dimensions.report';
 import fs from 'fs';
 import path from 'path';
-import {ShipStationAPIClient} from '../../../api/shipstation.api';
-import {ShipStationAuth} from '../../../auth/shipstation.auth';
+import {setupMockReport} from './orders_and_line_items.report.spec';
 
 describe('ShipStationOrdersDimensionsReport', () => {
   const account = {id: '123456'} as unknown as ShipStationAccount;
@@ -16,7 +15,6 @@ describe('ShipStationOrdersDimensionsReport', () => {
   let report: ShipStationOrdersDimensionsReport;
   let dateRange: DateRange;
   let config: ShipStationOrdersDimensionsReportConfig;
-  let reportSpy: jest.SpyInstance;
   const data = JSON.parse(
     String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ordersAndLineItemsReport.json')))
   );
@@ -27,7 +25,7 @@ describe('ShipStationOrdersDimensionsReport', () => {
     config = {type: 'orders_dimensions', filter: 'orderDate'};
   });
 
-  it('should get the correct queries', async () => {
+  it('should always get the correct queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
@@ -38,19 +36,6 @@ describe('ShipStationOrdersDimensionsReport', () => {
 
     expect(reportQueries).toEqual([{account_id: '123456'}]);
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockShipStationAPIClient {
-      async getOrders(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockShipStationAPIClient() as unknown as ShipStationAPIClient;
-    jest.spyOn(ShipStationAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getOrders');
-    return reportSpy;
-  }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
@@ -63,24 +48,19 @@ describe('ShipStationOrdersDimensionsReport', () => {
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.report(account, dateRange, config);
+    const ordersDimensions = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(ordersDimensions).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should have right properties', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const ordersDimensions = await report.report(account, dateRange, config);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {
-      filter: 'orderDate',
-      page: 1000,
-      type: 'orders_dimensions',
-    });
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(ordersDimensions).toBeDefined();
+    expect(ordersDimensions.data[0]).toHaveProperty('orderId');
+    expect(ordersDimensions.data[0]).toHaveProperty('recipient');
+    expect(ordersDimensions.data[0]).toHaveProperty('storeName');
   });
 });

@@ -73,7 +73,7 @@ export class GoogleAPIClient {
       console.log(json.error);
       let shouldRetry = json.error.code === 429;
 
-      // GA4 quota limit per hour - shouldn't retry in seconds
+      // GA4 quota - property tokens per hour - shouldn't retry in seconds
       if (json.error.message.indexOf('Exhausted property tokens for a project per hour') !== -1) {
         shouldRetry = false;
       }

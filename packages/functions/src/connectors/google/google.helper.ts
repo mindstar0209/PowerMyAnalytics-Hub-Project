@@ -72,6 +72,11 @@ export class GoogleAPIClient {
 
       console.log(json.error);
       let shouldRetry = json.error.code === 429;
+
+      // GA4 quota limit per hour - shouldn't retry in seconds
+      if (json.error.message.indexOf('Exhausted property tokens for a project per hour') !== -1) {
+        shouldRetry = false;
+      }
       if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {
         const reason = json.error.errors[0].reason;
         if (reason === 'userRateLimitExceeded') {

@@ -94,6 +94,8 @@ export abstract class DataImporter<
     const connector = report.connector === 'facebook_instagram_ads' ? 'facebook_ads' : report.connector;
     const url = functionsURL + 'connectors-' + connector.replace('_', '-') + '-report?' + urlParams;
 
+    console.log('Fetching report', url, JSON.stringify(body), accessToken);
+
     return fetch(url, {
       method: 'POST',
       body: JSON.stringify(body),

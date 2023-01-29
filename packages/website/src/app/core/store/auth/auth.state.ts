@@ -182,10 +182,12 @@ export class AuthState implements NgxsOnInit {
   async redirectThirdParty({dispatch}: StateContext<AuthStateModel>, {redirectUri, state}: RedirectThirdParty) {
     const currentUser = await this.afAuth.currentUser;
 
+    const organizationId = this.store.selectSnapshot(store => store.organizations.selectedId);
     dispatch(new StartLoading());
     const redirect = new URL(redirectUri);
     redirect.searchParams.append('code', String(currentUser.uid));
     redirect.searchParams.append('state', state);
+    redirect.searchParams.append('organizationId', organizationId);
     location.href = redirect.href;
   }
 }

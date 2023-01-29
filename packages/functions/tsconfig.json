@@ -9,8 +9,7 @@
     "strict": true,
     "target": "es2017",
     "resolveJsonModule": true,
-    "useUnknownInCatchVariables": false,
-    "allowJs": true
+    "useUnknownInCatchVariables": false
   },
   "compileOnSave": true,
   "include": ["src/**/*", "src/**/*.json", "../shared/**/*.ts"],

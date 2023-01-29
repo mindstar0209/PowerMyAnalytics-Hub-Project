@@ -52,10 +52,7 @@ export class AuthService {
     const googleAuth = new GoogleAuthProvider();
 
     if (isPopup) {
-      const resp = signInWithPopup(this.auth, googleAuth);
-      googleAuth.getCustomParameters();
-      // var id_token = googleUser.getAuthResponse().id_token
-      return resp;
+      return signInWithPopup(this.auth, googleAuth);
     }
 
     return signInWithRedirect(this.auth, googleAuth);

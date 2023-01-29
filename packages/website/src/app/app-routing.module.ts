@@ -9,7 +9,6 @@ import {
 import {SamlComponent} from './components/saml/saml.component';
 import {pipe} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
-// import {SamlComponent} from './core/services/saml/saml.component';
 
 const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
   const path = route.pathFromRoot.map(v => v.url.map(segment => segment.toString()).join('/')).join('/');
@@ -60,10 +59,6 @@ const routes: Routes = [
     canActivate: [AngularFireAuthGuard],
     data: {authGuardPipe: redirectUnauthorizedToLogin},
   },
-  // {
-  //   path: 'saml/sso',
-  //   component: SamlComponent,
-  // },
   {
     path: '',
     ...loginRoute,

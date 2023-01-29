@@ -1,5 +1,6 @@
 import {Request, RequestHandler} from 'express';
 import {admin} from '../../firebase';
+import {UsersService} from '../../services/users.service';
 import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 
 const getAuthToken = (req: Request) => {
@@ -26,8 +27,25 @@ export const authMiddleware: RequestHandler = async (req, res, next) => {
   }
 
   try {
+    req.userSnapshot = await UsersService.userRef(req.uid).get();
   } catch (e) {
     throw new NotFoundError('user');
+  }
+
+  next();
+};
+
+/**
+ * Authentication middleware when using firebase id tokens
+ */
+export const authMiddlewareNoSnapshot: RequestHandler = async (req, res, next) => {
+  const token = getAuthToken(req);
+
+  try {
+    req.authId = await admin.auth().verifyIdToken(token);
+    req.uid = req.authId.uid;
+  } catch (e) {
+    throw new AuthorizationError('Firebase ID token is invalid');
   }
 
   next();

@@ -6,7 +6,7 @@ import {extend} from 'lodash';
 import * as cors from 'cors';
 
 import * as samlp from 'samlp';
-import {authMiddleware} from '../middlewares/auth.middleware';
+import {authMiddlewareNoSnapshot} from '../middlewares/auth.middleware';
 
 import SimpleProfileMapper from './simpleProfileMapper';
 
@@ -132,10 +132,6 @@ app.use(function (
   next(err);
 });
 
-const applyMiddleware = (handler: (arg0: any, arg1: any) => any) => (req: any, res: any) => {
-  req.method !== 'OPTIONS' ? authMiddleware(req, res, () => handler(req, res)) : handler(req, res);
-};
-
 function buildOptions(req: express.Request, authOptions: any) {
   Object.keys(req.body).forEach(function (key) {
     if (key === '_authnRequest') {
@@ -162,5 +158,9 @@ function buildOptions(req: express.Request, authOptions: any) {
   // Set Session Index
   authOptions.sessionIndex = 0;
 }
+
+const applyMiddleware = (handler: (arg0: any, arg1: any) => any) => (req: any, res: any) => {
+  req.method !== 'OPTIONS' ? authMiddlewareNoSnapshot(req, res, () => handler(req, res)) : handler(req, res);
+};
 
 export const saml = functions.https.onRequest(applyMiddleware(app));

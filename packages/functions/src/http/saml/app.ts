@@ -83,7 +83,6 @@ const getParticipant = function (req: express.Request) {
 
 app.use(function (req: express.Request, res, next) {
   req.user = req.authId;
-  // req.metadata = metadata;
   req.idp = {options: idpOptions};
   req.participant = getParticipant(req);
   next();
@@ -112,30 +111,7 @@ app.post('/samlp', async (req: express.Request, res, next) => {
       });
     });
   }
-  Object.keys(req.body).forEach(function (key) {
-    if (key === '_authnRequest') {
-      req.authnRequest = JSON.parse(req.body._authnRequest);
-      // Apply AuthnRequest Params
-      authOptions.inResponseTo = req.authnRequest.id;
-      if (authOptions.allowRequestAcsUrl && req.authnRequest.acsUrl) {
-        authOptions.acsUrl = req.authnRequest.acsUrl;
-        authOptions.recipient = req.authnRequest.acsUrl;
-        authOptions.destination = idpOptions.destination;
-        authOptions.forceAuthn = req.authnRequest.forceAuthn;
-      }
-      if (req.authnRequest.relayState) {
-        authOptions.RelayState = req.authnRequest.relayState;
-      }
-    }
-  });
-
-  if (!authOptions.encryptAssertion) {
-    delete authOptions.encryptionCert;
-    delete authOptions.encryptionPublicKey;
-  }
-
-  // Set Session Index
-  authOptions.sessionIndex = 0;
+  buildOptions(req, authOptions);
   samlp.auth(authOptions)(req, res, next);
 });
 
@@ -160,4 +136,31 @@ const applyMiddleware = (handler: (arg0: any, arg1: any) => any) => (req: any, r
   req.method !== 'OPTIONS' ? authMiddleware(req, res, () => handler(req, res)) : handler(req, res);
 };
 
-export const providersHttp = functions.https.onRequest(applyMiddleware(app));
+function buildOptions(req: express.Request, authOptions: any) {
+  Object.keys(req.body).forEach(function (key) {
+    if (key === '_authnRequest') {
+      req.authnRequest = JSON.parse(req.body._authnRequest);
+      // Apply AuthnRequest Params
+      authOptions.inResponseTo = req.authnRequest.id;
+      if (authOptions.allowRequestAcsUrl && req.authnRequest.acsUrl) {
+        authOptions.acsUrl = req.authnRequest.acsUrl;
+        authOptions.recipient = req.authnRequest.acsUrl;
+        authOptions.destination = idpOptions.destination;
+        authOptions.forceAuthn = req.authnRequest.forceAuthn;
+      }
+      if (req.authnRequest.relayState) {
+        authOptions.RelayState = req.authnRequest.relayState;
+      }
+    }
+  });
+
+  if (!authOptions.encryptAssertion) {
+    delete authOptions.encryptionCert;
+    delete authOptions.encryptionPublicKey;
+  }
+
+  // Set Session Index
+  authOptions.sessionIndex = 0;
+}
+
+export const saml = functions.https.onRequest(applyMiddleware(app));

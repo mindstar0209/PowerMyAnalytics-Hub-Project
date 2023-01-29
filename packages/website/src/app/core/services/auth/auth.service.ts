@@ -83,7 +83,6 @@ export class AuthService {
    * Set UserId for analytics
    */
   private trackUserAnalytics(user: UserModel): Promise<void> {
-    console.log('trackUserAnalytics', user);
     if (!this.analytics || !('setUserId' in this.analytics)) {
       return Promise.resolve(); // For IE11
     }

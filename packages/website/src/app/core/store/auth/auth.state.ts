@@ -84,7 +84,6 @@ export class AuthState implements NgxsOnInit {
 
       // Check if this is a sign up event
       const firebaseUser = getAuth().currentUser;
-      sessionStorage.setItem('accessToken', (firebaseUser as any).accessToken);
       if (firebaseUser && firebaseUser.metadata.creationTime === firebaseUser.metadata.lastSignInTime) {
         dispatch(UserSignUp);
       }

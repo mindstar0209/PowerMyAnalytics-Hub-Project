@@ -12,8 +12,8 @@ import {
   TryAgainSoonResetAuxiliaryError,
   UnrecoverableError,
 } from '../../utils/errors/errors';
-import {EventContext} from 'firebase-functions';
-import {DataSnapshot} from 'firebase-functions/lib/common/providers/database';
+import {EventContext} from 'firebase-functions/lib/cloud-functions';
+import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../utils/retry/retry';

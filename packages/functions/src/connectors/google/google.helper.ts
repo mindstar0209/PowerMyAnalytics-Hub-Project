@@ -26,7 +26,11 @@ export class GoogleAPIClient {
       console.log('Waiting', waitSeconds, 'seconds');
       await wait(Math.round(waitSeconds * 1000)); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
     }
-    // console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+
+    if (!url.includes('bigquery')) {
+      // hack, bigquery have a huge body payload
+      console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+    }
 
     let res;
     switch (method) {
@@ -72,6 +76,11 @@ export class GoogleAPIClient {
 
       console.log(json.error);
       let shouldRetry = json.error.code === 429;
+
+      // GA4 quota - property tokens per hour - shouldn't retry in seconds
+      if (json.error.message.indexOf('Exhausted property tokens for a project per hour') !== -1) {
+        shouldRetry = false;
+      }
       if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {
         const reason = json.error.errors[0].reason;
         if (reason === 'userRateLimitExceeded') {

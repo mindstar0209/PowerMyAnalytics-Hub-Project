@@ -871,6 +871,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     if (errors.length > 0) {
       throw new ExportError(errors);
     }
+
+    console.log('Export reports complete');
   }
 
   simplifyErrorMessage(error: string) {

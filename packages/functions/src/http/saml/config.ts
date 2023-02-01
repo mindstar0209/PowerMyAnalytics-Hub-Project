@@ -53,14 +53,14 @@ ZI5oMdT9iNjMNnj/eVyRQq8N
 `;
 
 // PROD
-// export const SAMLResponseURL = 'https://accounts.zohoportal.com/accounts/csamlresponse/10013494074';
-// export const SAMLRequestURL = 'https://accounts.zohoportal.com/accounts/csamlrequest/10013494074';
-// export const relayState = 'aHR0cHM6Ly9zdXBwb3J0LnBvd2VybXlhbmFseXRpY3MuY29tL3BvcnRhbC8=';
+export const SAMLResponseURL = 'https://accounts.zohoportal.com/accounts/csamlresponse/10013494074';
+export const SAMLRequestURL = 'https://accounts.zohoportal.com/accounts/csamlrequest/10013494074';
+export const relayState = 'aHR0cHM6Ly9zdXBwb3J0LnBvd2VybXlhbmFseXRpY3MuY29tL3BvcnRhbC8=';
 
 // DEV
-export const SAMLResponseURL = 'https://accounts.zohoportal.eu/accounts/csamlresponse/30006987189';
-export const SAMLRequestURL = 'https://accounts.zohoportal.eu/accounts/csamlrequest/30006987189';
-export const relayState = 'aHR0cHM6Ly9wb3dlcm15YW5hbHl0aWNzMy56b2hvZGVzay5ldS9wb3J0YWwv';
+// export const SAMLResponseURL = 'https://accounts.zohoportal.eu/accounts/csamlresponse/30006987189';
+// export const SAMLRequestURL = 'https://accounts.zohoportal.eu/accounts/csamlrequest/30006987189';
+// export const relayState = 'aHR0cHM6Ly9wb3dlcm15YW5hbHl0aWNzMy56b2hvZGVzay5ldS9wb3J0YWwv';
 
 export const idpOptions = {
   issuer: 'urn:pma:idp',

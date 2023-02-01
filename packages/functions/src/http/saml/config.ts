@@ -52,8 +52,14 @@ ZI5oMdT9iNjMNnj/eVyRQq8N
 -----END PRIVATE KEY-----
 `;
 
-export const respURL = 'https://accounts.zohoportal.eu/accounts/csamlresponse/30006987189';
-export const reqURL = 'https://accounts.zohoportal.eu/accounts/csamlrequest/30006987189';
+// PROD
+// export const SAMLResponseURL = 'https://accounts.zohoportal.com/accounts/csamlresponse/10013494074';
+// export const SAMLRequestURL = 'https://accounts.zohoportal.com/accounts/csamlrequest/10013494074';
+// export const relayState = 'aHR0cHM6Ly9zdXBwb3J0LnBvd2VybXlhbmFseXRpY3MuY29tL3BvcnRhbC8=';
+
+// DEV
+export const SAMLResponseURL = 'https://accounts.zohoportal.eu/accounts/csamlresponse/30006987189';
+export const SAMLRequestURL = 'https://accounts.zohoportal.eu/accounts/csamlrequest/30006987189';
 export const relayState = 'aHR0cHM6Ly9wb3dlcm15YW5hbHl0aWNzMy56b2hvZGVzay5ldS9wb3J0YWwv';
 
 export const idpOptions = {
@@ -69,11 +75,11 @@ export const idpOptions = {
     req: express.Request,
     callback: (error: Error | null, postURL: string) => void
   ) {
-    return callback(null, respURL);
+    return callback(null, SAMLResponseURL);
   },
-  audience: reqURL,
-  destination: respURL,
-  recipient: respURL,
+  audience: SAMLRequestURL,
+  destination: SAMLResponseURL,
+  recipient: SAMLResponseURL,
   getUserFromRequest: function (req: express.Request) {
     return req.authId;
   },

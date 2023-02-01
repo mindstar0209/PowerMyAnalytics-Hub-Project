@@ -36,22 +36,6 @@ export const authMiddleware: RequestHandler = async (req, res, next) => {
 };
 
 /**
- * Authentication middleware when using firebase id tokens
- */
-export const authMiddlewareNoSnapshot: RequestHandler = async (req, res, next) => {
-  const token = getAuthToken(req);
-
-  try {
-    req.authId = await admin.auth().verifyIdToken(token);
-    req.uid = req.authId.uid;
-  } catch (e) {
-    throw new AuthorizationError('Firebase ID token is invalid');
-  }
-
-  next();
-};
-
-/**
  * Authentication middleware when using our own jwt tokens
  */
 export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {

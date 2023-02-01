@@ -4,6 +4,7 @@ import {environment} from '../../../environments/environment';
 import {Router, ActivatedRoute} from '@angular/router';
 import {FormBuilder} from '@angular/forms';
 import {NgForm} from '@angular/forms';
+
 @Component({
   selector: 'app-saml',
   templateUrl: './saml.component.html',
@@ -12,10 +13,6 @@ import {NgForm} from '@angular/forms';
 export class SamlComponent {
   @ViewChild('SAML') samlForm: NgForm;
   submitURL = '';
-  editqueForm = this.fb.group({
-    SAMLResponse: [''],
-    RelayState: [''],
-  });
   SAMLResponse = '';
   RelayState = '';
   constructor(
@@ -23,9 +20,7 @@ export class SamlComponent {
     private route: ActivatedRoute,
     private fb: FormBuilder,
     private router: Router
-  ) {
-    console.log('SamlComponent');
-  }
+  ) {}
 
   ngOnInit() {
     const SAMLRequest = this.route.snapshot.queryParamMap.get('SAMLRequest');
@@ -37,7 +32,6 @@ export class SamlComponent {
 
     this.http.post(environment.apiEndpoint + '/http-saml/samlp', {SAMLRequest, RelayState}).subscribe({
       next: async (v: Res) => {
-        console.log(v);
         this.SAMLResponse = v.SAMLResponse;
         this.RelayState = v.RelayState;
         this.submitURL = v.AcsUrl;
@@ -48,9 +42,7 @@ export class SamlComponent {
       error: e => {
         return console.error(e);
       },
-      complete: () => {
-        return console.info('complete');
-      },
+      complete: () => {},
     });
   }
 

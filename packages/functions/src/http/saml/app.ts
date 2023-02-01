@@ -36,6 +36,7 @@ app.post('/samlp', async (req: express.Request, res, next) => {
       });
     });
   }
+
   buildOptions(req, authOptions);
   samlp.auth(authOptions)(req, res, next);
 });

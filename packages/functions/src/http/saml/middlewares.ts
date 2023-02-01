@@ -17,9 +17,9 @@ const getParticipant = function (req: express.Request) {
 
   return {
     serviceProviderId: req.idp.options.serviceProviderId,
-    sessionIndex: 0,
+    serviceProviderLogoutURL: req.idp.options.sloUrl,
     nameId: user?.userName,
     nameIdFormat: user?.nameIdFormat,
-    serviceProviderLogoutURL: req.idp.options.sloUrl,
+    sessionIndex: 0, //default - not using sessions
   };
 };

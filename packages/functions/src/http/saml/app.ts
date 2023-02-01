@@ -2,12 +2,35 @@ import * as express from 'express';
 import * as functions from 'firebase-functions';
 import {extend} from 'lodash';
 import * as cors from 'cors';
-
 import * as samlp from 'samlp';
 import {authMiddleware} from '../middlewares/auth.middleware';
 import {errorMiddleware} from '../middlewares/error.middleware';
 import {idpOptions} from './config';
 import {samlConfigMiddleware} from './middlewares';
+
+const buildOptions = (req: express.Request, authOptions: any) => {
+  Object.keys(req.body).forEach(function (key) {
+    if (key === '_authnRequest') {
+      req.authnRequest = JSON.parse(req.body._authnRequest);
+      // Apply AuthnRequest Params
+      authOptions.inResponseTo = req.authnRequest.id;
+      if (authOptions.allowRequestAcsUrl && req.authnRequest.acsUrl) {
+        authOptions.acsUrl = req.authnRequest.acsUrl;
+        authOptions.recipient = req.authnRequest.acsUrl;
+        authOptions.destination = idpOptions.destination;
+        authOptions.forceAuthn = req.authnRequest.forceAuthn;
+      }
+      if (req.authnRequest.relayState) {
+        authOptions.RelayState = req.authnRequest.relayState;
+      }
+    }
+  });
+
+  if (!authOptions.encryptAssertion) {
+    delete authOptions.encryptionCert;
+    delete authOptions.encryptionPublicKey;
+  }
+};
 
 const app = express();
 app.use(cors({origin: true}));
@@ -40,30 +63,6 @@ app.post('/samlp', async (req: express.Request, res, next) => {
   buildOptions(req, authOptions);
   samlp.auth(authOptions)(req, res, next);
 });
-
-const buildOptions = (req: express.Request, authOptions: any) => {
-  Object.keys(req.body).forEach(function (key) {
-    if (key === '_authnRequest') {
-      req.authnRequest = JSON.parse(req.body._authnRequest);
-      // Apply AuthnRequest Params
-      authOptions.inResponseTo = req.authnRequest.id;
-      if (authOptions.allowRequestAcsUrl && req.authnRequest.acsUrl) {
-        authOptions.acsUrl = req.authnRequest.acsUrl;
-        authOptions.recipient = req.authnRequest.acsUrl;
-        authOptions.destination = idpOptions.destination;
-        authOptions.forceAuthn = req.authnRequest.forceAuthn;
-      }
-      if (req.authnRequest.relayState) {
-        authOptions.RelayState = req.authnRequest.relayState;
-      }
-    }
-  });
-
-  if (!authOptions.encryptAssertion) {
-    delete authOptions.encryptionCert;
-    delete authOptions.encryptionPublicKey;
-  }
-};
 
 app.use(errorMiddleware); // Handle errors
 

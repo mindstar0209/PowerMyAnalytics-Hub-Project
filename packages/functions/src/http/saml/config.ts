@@ -69,21 +69,21 @@ export const idpOptions = {
   signResponse: true,
   authnContextClassRef: 'urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport',
   includeAttributeNameFormat: true,
-  getPostURL: function (
+  getPostURL: (
     wtrealm: string,
     wreply: string,
     req: express.Request,
     callback: (error: Error | null, postURL: string) => void
-  ) {
+  ) => {
     return callback(null, SAMLResponseURL);
   },
   audience: SAMLRequestURL,
   destination: SAMLResponseURL,
   recipient: SAMLResponseURL,
-  getUserFromRequest: function (req: express.Request) {
+  getUserFromRequest: (req: express.Request) => {
     return req.authId;
   },
-  transformAssertion: function (assertionDom: any) {},
+  transformAssertion: (assertionDom: any) => {},
   profileMapper: SimpleProfileMapper.fromMetadata(null),
   RelayState: relayState,
 

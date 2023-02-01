@@ -30,7 +30,8 @@ import {
 } from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams, ReportResponse} from './report/base.report';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
+
 import {
   AsyncComplexResponse,
   ComplexDataResponse,
@@ -530,6 +531,7 @@ export abstract class DataConnector<
   }
 
   async getAsyncReportData(asyncId: string): Promise<string> {
+    console.log('getAsyncReportData', asyncId);
     const query: GetFilesOptions = {prefix: asyncId, maxResults: 1};
     const [file] = (await tasksBucket.getFiles(query))[0];
     if (!file) {
@@ -575,6 +577,24 @@ export abstract class DataConnector<
       const task = this.getReportTask(req, report, req.accountSnapshot.id, req.organizationSnapshot.id);
       await this.tasker.create([task]);
       res.send(JSON.stringify({asyncId: task.tracker, executionId: report.executionId}));
+      return;
+    }
+
+    if ('bucket' in req.query) {
+      const folderId = 'reports/' + uuid();
+
+      const stream = tasksBucket.file(`${folderId}/data.json`).createWriteStream();
+      stream.write('['); // Force JSON array, same as tasker
+      for await (const chunk of report.getAsString()) {
+        const didWrite = stream.write(chunk);
+        if (!didWrite) {
+          await new Promise(resolve => stream.once('drain', resolve));
+        }
+      }
+      stream.write(']');
+      stream.end();
+
+      res.send(JSON.stringify({bucketPath: folderId, executionId: report.executionId}));
       return;
     }
 

@@ -3,6 +3,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {ExportError} from '../../utils/errors/errors';
 import {DataImporter} from '../base/base.importer';
 import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
+import {ReportResponse} from '../base/report/base.report';
 
 const path = require('path');
 
@@ -27,7 +28,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   async exportReports(
     account: FTPAccount,
     exportData: any,
-    reportsData: Dictionary<{report: any; request: Promise<Response>}>
+    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
   ): Promise<void> {
     const now = new Date();
     const remoteDir = path.join(exportData.destinationConfig.path, now.toISOString().split('.')[0]).toString();
@@ -51,7 +52,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
           .then(async res => {
             // Upload report
             console.log('Uploading', reportId);
-            await client.uploadFrom(res.body, reportId + '.json');
+            await client.uploadFrom(JSON.stringify(res), reportId + '.json');
             return '';
           })
           .catch(e => {

@@ -12,6 +12,7 @@ import {accountsService} from '../../services';
 import {uniq} from 'lodash';
 import * as fs from 'fs';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
+import {ReportResponse} from '../base/report/base.report';
 
 const os = require('os');
 const {BigQuery} = require('@google-cloud/bigquery');
@@ -787,7 +788,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   async exportReports(
     account: GoogleAccount,
     exportData: any,
-    reportsData: Dictionary<{report: any; request: Promise<Response>}>
+    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
   ): Promise<void> {
     // Set BigQuery projectId and datasetId
     const [projectId, datasetId] = exportData.destinationConfig.dataset.split(':');
@@ -822,9 +823,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
       promises.push(
         reportData.request
-          .then(async res => {
-            const json = await res.json();
-
+          .then(async json => {
             // Upload report
             const reportData = reportsData[reportId];
             console.log('Uploading report:', reportId, reportData.report.name);

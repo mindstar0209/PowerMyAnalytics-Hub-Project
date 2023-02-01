@@ -52,7 +52,7 @@ describe('ShipStationOrdersReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should orders report', async () => {
+  it('should get orders report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const orders = await report.report(account, dateRange, config.page);

@@ -6,65 +6,20 @@ import {extend} from 'lodash';
 import * as cors from 'cors';
 
 import * as samlp from 'samlp';
-import {authMiddlewareNoSnapshot} from '../middlewares/auth.middleware';
-
-import SimpleProfileMapper from './simpleProfileMapper';
-
+import {authMiddleware} from '../middlewares/auth.middleware';
 import {errorMiddleware} from '../middlewares/error.middleware';
-import {cert, key, reqURL, respURL, RelayState} from './config';
+import {idpOptions} from './config';
+
 const app = express();
 app.use(errorMiddleware); // Handle errors
-
 app.use(cors({origin: true}));
+app.use(function (req: express.Request, res, next) {
+  req.user = req.authId;
+  req.idp = {options: idpOptions};
+  req.participant = getParticipant(req);
+  next();
+});
 
-app.use(express.json());
-app.use(express.urlencoded({extended: false}));
-app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
-
-const idpOptions = {
-  issuer: 'urn:pma:idp',
-  cert,
-  key,
-  signResponse: true,
-  authnContextClassRef: 'urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport',
-  includeAttributeNameFormat: true,
-  getPostURL: function (
-    wtrealm: string,
-    wreply: string,
-    req: express.Request,
-    callback: (error: Error | null, postURL: string) => void
-  ) {
-    return callback(null, respURL);
-  },
-  audience: reqURL,
-  destination: respURL,
-  recipient: respURL,
-  getUserFromRequest: function (req: express.Request) {
-    return req.authId;
-  },
-  transformAssertion: function (assertionDom: any) {},
-  profileMapper: SimpleProfileMapper.fromMetadata(null),
-  RelayState,
-
-  responseHandler: function (
-    response: {toString: (arg0: string) => any},
-    opts: {postUrl: any; RelayState: any},
-    req: express.Request,
-    res: express.Response,
-    next: any
-  ) {
-    const AcsUrl = opts.postUrl;
-    const SAMLResponse = response.toString('base64');
-    const RelayState = opts.RelayState;
-    const reply = {
-      AcsUrl,
-      SAMLResponse,
-      RelayState,
-    };
-    res.json(reply);
-  },
-};
 const getParticipant = function (req: express.Request) {
   type User = {
     userName: string;
@@ -80,13 +35,6 @@ const getParticipant = function (req: express.Request) {
     serviceProviderLogoutURL: req.idp.options.sloUrl,
   };
 };
-
-app.use(function (req: express.Request, res, next) {
-  req.user = req.authId;
-  req.idp = {options: idpOptions};
-  req.participant = getParticipant(req);
-  next();
-});
 
 app.post('/samlp', async (req: express.Request, res, next) => {
   const authOptions = extend({}, req.idp.options);
@@ -160,7 +108,8 @@ function buildOptions(req: express.Request, authOptions: any) {
 }
 
 const applyMiddleware = (handler: (arg0: any, arg1: any) => any) => (req: any, res: any) => {
-  req.method !== 'OPTIONS' ? authMiddlewareNoSnapshot(req, res, () => handler(req, res)) : handler(req, res);
+  // req.method !== 'OPTIONS' ? authMiddlewareNoSnapshot(req, res, () => handler(req, res)) : handler(req, res);
+  req.method !== 'OPTIONS' ? authMiddleware(req, res, () => handler(req, res)) : handler(req, res);
 };
 
 export const saml = functions.https.onRequest(applyMiddleware(app));

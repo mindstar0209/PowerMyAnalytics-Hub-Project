@@ -17,7 +17,7 @@ export const environmentDev = {
   },
 };
 
-export const environment = {
+export const environmentProd = {
   production: true,
   apiEndpoint: 'https://us-central1-power-my-analytics.cloudfunctions.net',
   firebase: {
@@ -32,6 +32,7 @@ export const environment = {
   },
 };
 
+export const environment = environmentDev;
 /*
  * For easier debugging in development mode, you can import the following file
  * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.

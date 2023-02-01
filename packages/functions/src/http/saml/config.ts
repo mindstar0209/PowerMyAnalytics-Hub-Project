@@ -1,3 +1,6 @@
+import * as express from 'express';
+import SimpleProfileMapper from './simpleProfileMapper';
+
 export const cert = `-----BEGIN CERTIFICATE-----
 MIIDVjCCAj4CCQCo9txeMSHHoDANBgkqhkiG9w0BAQsFADBtMQswCQYDVQQGEwJV
 UzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNU2FuIEZyYW5jaXNjbzEQ
@@ -51,4 +54,48 @@ ZI5oMdT9iNjMNnj/eVyRQq8N
 
 export const respURL = 'https://accounts.zohoportal.eu/accounts/csamlresponse/30006987189';
 export const reqURL = 'https://accounts.zohoportal.eu/accounts/csamlrequest/30006987189';
-export const RelayState = 'aHR0cHM6Ly9wb3dlcm15YW5hbHl0aWNzMy56b2hvZGVzay5ldS9wb3J0YWwv';
+export const relayState = 'aHR0cHM6Ly9wb3dlcm15YW5hbHl0aWNzMy56b2hvZGVzay5ldS9wb3J0YWwv';
+
+export const idpOptions = {
+  issuer: 'urn:pma:idp',
+  cert,
+  key,
+  signResponse: true,
+  authnContextClassRef: 'urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport',
+  includeAttributeNameFormat: true,
+  getPostURL: function (
+    wtrealm: string,
+    wreply: string,
+    req: express.Request,
+    callback: (error: Error | null, postURL: string) => void
+  ) {
+    return callback(null, respURL);
+  },
+  audience: reqURL,
+  destination: respURL,
+  recipient: respURL,
+  getUserFromRequest: function (req: express.Request) {
+    return req.authId;
+  },
+  transformAssertion: function (assertionDom: any) {},
+  profileMapper: SimpleProfileMapper.fromMetadata(null),
+  RelayState: relayState,
+
+  responseHandler: function (
+    response: {toString: (arg0: string) => any},
+    opts: {postUrl: any; RelayState: any},
+    req: express.Request,
+    res: express.Response,
+    next: any
+  ) {
+    const AcsUrl = opts.postUrl;
+    const SAMLResponse = response.toString('base64');
+    const RelayState = opts.RelayState;
+    const reply = {
+      AcsUrl,
+      SAMLResponse,
+      RelayState,
+    };
+    res.json(reply);
+  },
+};

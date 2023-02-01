@@ -26,4 +26,8 @@ export class ShipStationOrdersDimensionsReport extends ShipStationOrdersAndLineI
   reportQueries(account: ProviderAccount): Dictionary[] {
     return [{account_id: account.id}];
   }
+
+  filters(config: any) {
+    return undefined;
+  }
 }

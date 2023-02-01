@@ -25,7 +25,7 @@ describe('ShipStationOrdersDimensionsReport', () => {
     config = {type: 'orders_dimensions', filter: 'orderDate'};
   });
 
-  it('should always get the correct queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
@@ -59,8 +59,8 @@ describe('ShipStationOrdersDimensionsReport', () => {
     const ordersDimensions = await report.report(account, dateRange, config);
 
     expect(ordersDimensions).toBeDefined();
-    expect(ordersDimensions.data[0]).toHaveProperty('orderId');
-    expect(ordersDimensions.data[0]).toHaveProperty('recipient');
+    expect(ordersDimensions.data[0].orderId).toEqual(785490724);
+    expect(ordersDimensions.data[0].recipient).toEqual('Lissa swearengin');
     expect(ordersDimensions.data[0]).toHaveProperty('storeName');
   });
 });

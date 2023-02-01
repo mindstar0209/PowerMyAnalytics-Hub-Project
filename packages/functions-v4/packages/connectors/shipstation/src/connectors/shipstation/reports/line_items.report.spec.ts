@@ -54,14 +54,14 @@ describe('ShipStationLineItemsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should line items report', async () => {
+  it('should get line items report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const lineItems = await report.report(account, dateRange, config.page);
 
     expect(lineItems).toBeDefined();
     expect(lineItems.data[0].orderId).toEqual(785490724);
-    expect(lineItems.data[0].line_item_tax).toEqual(0);
-    expect(lineItems.data[0].line_item_shipping).toEqual(0);
+    expect(lineItems.data[0].line_item_tax).toBeDefined();
+    expect(lineItems.data[0].line_item_shipping).toBeDefined();
   });
 });

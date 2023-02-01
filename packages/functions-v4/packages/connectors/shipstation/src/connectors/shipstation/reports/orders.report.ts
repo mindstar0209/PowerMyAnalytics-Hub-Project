@@ -7,6 +7,7 @@ import {
 } from './orders_and_line_items.report';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
 import {ProviderAccount} from '@pma/shared/types/account';
+import {orderStatusReportFilter} from '../config/shipstation.config';
 
 export type ShipStationOrdersReportConfig = ShipStationOrdersAndLineItemsReportConfig;
 
@@ -27,5 +28,9 @@ export class ShipStationOrdersReport extends ShipStationOrdersAndLineItemsReport
 
   reportQueries(account: ProviderAccount): Dictionary[] {
     return [{account_id: account.id}];
+  }
+
+  filters(config: any) {
+    return orderStatusReportFilter(config.orderStaus);
   }
 }

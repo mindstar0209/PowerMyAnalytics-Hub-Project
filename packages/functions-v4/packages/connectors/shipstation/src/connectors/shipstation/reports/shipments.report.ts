@@ -1,8 +1,5 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {
-  ReportDataConfig,
-  ReportFilters,
-} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationAuth} from '../../../auth/shipstation.auth';
@@ -10,6 +7,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {pick} from 'lodash';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
+import {orderStatusReportFilter} from '../config/shipstation.config';
 
 export interface ShipStationShipmentsReportConfig extends ReportDataConfig {
   filter: 'shipDate' | 'createDate';
@@ -67,24 +65,7 @@ export class ShipStationShipmentsReport extends ConnectorReport<ShipStationAccou
     return [{account_id: account.id}];
   }
 
-  filters(config: any): ReportFilters | undefined {
-    // config could be an array (Sheets) or a string (DS)
-    const status = Array.isArray(config.orderStatus) ? config.orderStatus.join(',') : config.orderStatus;
-    if (!status) {
-      return undefined;
-    }
-
-    const statuses = new Set(status.split(','));
-    return {
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
-      conditions: [
-        {
-          field: 'orderStatus',
-          operator: 'in',
-          value: [...statuses],
-        },
-      ],
-    };
+  filters(config: any) {
+    return orderStatusReportFilter(config.orderStaus);
   }
 }

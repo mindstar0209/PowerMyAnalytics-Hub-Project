@@ -4,6 +4,7 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {ShipStationAPIClient} from '../../../api/shipstation.api';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ConfigItem} from '@pma/shared/types/connector';
+import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
 export class ShipStationConnectorConfig extends ConnectorConfig {
   async config(account: ShipStationAccount) {
@@ -34,4 +35,25 @@ export class ShipStationConnectorConfig extends ConnectorConfig {
       } as ConfigItem,
     ];
   }
+}
+
+export function orderStatusReportFilter(orderStatus: string[]): ReportFilters | undefined {
+  // config could be an array (Sheets) or a string (DS)
+  const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
+  if (!status) {
+    return undefined;
+  }
+
+  const statuses = new Set(status.split(','));
+  return {
+    behaviorIncludeExclude: 'include',
+    behaviorAndOr: 'and',
+    conditions: [
+      {
+        field: 'orderStatus',
+        operator: 'in',
+        value: [...statuses],
+      },
+    ],
+  };
 }

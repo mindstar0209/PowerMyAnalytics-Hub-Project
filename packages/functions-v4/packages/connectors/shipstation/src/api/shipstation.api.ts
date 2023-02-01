@@ -44,10 +44,10 @@ export class ShipStationAPIClient {
 
   async user() {
     const usersReq = await this.request('users');
-    const user = usersReq.data;
+    const users = usersReq.data;
 
     // several accounts can present and partner account is usually the last in the array
-    return user[user.length - 1];
+    return users[users.length - 1];
   }
 
   async stores(): Promise<Dictionary> {

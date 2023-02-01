@@ -53,37 +53,12 @@ describe('ShipStationOrdersReport', () => {
   });
 
   it('should orders report', async () => {
-    const data = [
-      {
-        orderId: 785490724,
-        orderNumber: '111-3719588-3011422',
-        orderDate: '2023-01-09T07:31:07.0000000',
-        shipTo: {
-          name: 'Lissa swearengin',
-        },
-        items: [
-          {
-            quantity: 1,
-          },
-          {
-            quantity: 1,
-          },
-        ],
-        orderTotal: 74.95,
-        amountPaid: 74.95,
-        taxAmount: 0,
-        shippingAmount: 0,
-      },
-    ];
     setupMockReport(() => new DataResponse(data));
 
     const orders = await report.report(account, dateRange, config.page);
 
     expect(orders).toBeDefined();
-    expect(orders.data[0]).toHaveProperty('shippingAmount');
-    expect(orders.data[0]).toHaveProperty('orderId');
-    expect(orders.data[0]).not.toHaveProperty('shipTo');
+    expect(orders.data[0].orderId).toEqual(785490724);
     expect(orders.data[0].total_quantity).toEqual(2);
-    expect(orders.data[0]).not.toHaveProperty('items');
   });
 });

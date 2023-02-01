@@ -6,7 +6,8 @@ node_modules
 .pnp.loader.mjs
 .pnp.cjs
 .yarn/install-state.gz
+/.zshrc
 **/firebase-debug.log
 **/*-debug.log
-/.zshrc
 **/.DS_Store
+**/playground

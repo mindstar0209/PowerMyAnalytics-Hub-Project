@@ -533,10 +533,14 @@ export class AmazonAdsConnector extends DataConnector<
     const spConfigs: any = adAccounts.map(a => ({profile_id: a.id, campaignType: 'sp'}));
     const sbConfigs: any = adAccounts.map(a => ({profile_id: a.id, campaignType: 'sb'}));
     const sdConfigs: any = adAccounts
-      .filter(a => amazonMWSMarketplaces[a.marketplaceId].supportSponsoredDisplayAds)
+      .filter(
+        a => amazonMWSMarketplaces[a.marketplaceId] && amazonMWSMarketplaces[a.marketplaceId].supportSponsoredDisplayAds
+      )
       .map(a => ({profile_id: a.id, campaignType: 'sd'}));
     const sdPerformanceConfigs: any = adAccounts
-      .filter(a => amazonMWSMarketplaces[a.marketplaceId].supportSponsoredDisplayAds)
+      .filter(
+        a => amazonMWSMarketplaces[a.marketplaceId] && amazonMWSMarketplaces[a.marketplaceId].supportSponsoredDisplayAds
+      )
       .map(a => [
         {profile_id: a.id, campaignType: 'sd', tactic: 'T00020'},
         {profile_id: a.id, campaignType: 'sd', tactic: 'T00030'},

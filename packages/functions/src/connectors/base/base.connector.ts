@@ -539,6 +539,8 @@ export abstract class DataConnector<
     }
     const content = await tasksBucket.file(file.name).download();
     // The response is stored in the first row of the file content
+    // TODO: test a solution where we remove the first and last character, instead of parsing the array
+    // TODO: return String(content).trim().slice(1, -1);
     return JSON.stringify(JSON.parse(String(content))[0]);
   }
 

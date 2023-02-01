@@ -33,6 +33,7 @@ const buildOptions = (req: express.Request, authOptions: any) => {
 };
 
 const app = express();
+
 app.use(cors({origin: true}));
 app.use(samlConfigMiddleware);
 

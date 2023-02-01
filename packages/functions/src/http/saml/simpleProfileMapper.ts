@@ -42,7 +42,7 @@ class SimpleProfileMapper {
 
   getClaims() {
     type Claim = {[key: string]: string | string[]};
-    let claims: Claim = {};
+    const claims: Claim = {};
     this.metadata.forEach(entry => {
       claims[entry.id as string] = entry.multiValue ? this._pu[entry.id].split(',') : this._pu[entry.id];
     });

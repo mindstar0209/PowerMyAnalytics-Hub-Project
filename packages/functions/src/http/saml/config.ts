@@ -83,7 +83,9 @@ export const idpOptions = {
   getUserFromRequest: (req: express.Request) => {
     return req.authId;
   },
-  transformAssertion: (assertionDom: any) => {},
+  transformAssertion: (assertionDom: any) => {
+    return;
+  },
   profileMapper: SimpleProfileMapper.fromMetadata(null),
   RelayState: relayState,
 

@@ -91,7 +91,7 @@ export function testConnectorOnline(
       const report = await response.json();
       expect(response.status).toBe(200);
       expect(report).toBeTruthy();
-    }, 10000);
+    }, 15000);
   });
 
   describe('Account Config', () => {
@@ -139,7 +139,7 @@ export function testConnectorOnline(
 
       context.schema = await context.connector.getSchema(config);
       expect(Array.isArray(context.schema)).toBeTruthy();
-    });
+    }, 10000);
 
     it('should expect currency ILS', () => {
       expect(context.schema).toBeDefined();

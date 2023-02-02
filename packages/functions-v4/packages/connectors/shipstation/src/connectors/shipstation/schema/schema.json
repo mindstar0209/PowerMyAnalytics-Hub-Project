@@ -1,0 +1,132 @@
+[
+  {
+    "name": "num_of_orders",
+    "tables": ["orders", "orders_dimensions"],
+    "label": "Orders",
+    "description": "The number of orders.",
+    "formula": "COUNT_DISTINCT(orderId)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "orders_shipped",
+    "tables": ["orders_dimensions"],
+    "label": "Orders Shipped",
+    "description": "The count of orders that have been shipped.",
+    "formula": "SUM(CASE  WHEN orderStatus = \"shipped\" THEN 1 ELSE 0 END)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "orders_ready_to_shipped",
+    "tables": ["orders_dimensions"],
+    "label": "Ready to Ship",
+    "description": "The count of orders that ready to ship.",
+    "formula": "SUM(CASE  WHEN orderStatus = \"awaiting_shipment\" THEN 1 ELSE 0 END)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "orders_cancelled",
+    "tables": ["orders_dimensions"],
+    "label": "Cancelled Orders",
+    "description": "The count of orders that cancelled.",
+    "formula": "SUM(CASE  WHEN orderStatus = \"cancelled\" THEN 1 ELSE 0 END)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "orders_unshipped",
+    "tables": ["orders_dimensions"],
+    "label": "Orders Unshipped",
+    "description": "The count of orders that have do not been shipped.",
+    "formula": "SUM(new_orders - orders_shipped)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "new_orders",
+    "tables": ["orders_dimensions"],
+    "label": "New Orders",
+    "description": "The count of new orders.",
+    "formula": "SUM(num_of_orders - orders_cancelled)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "open_orders_percentage",
+    "tables": ["orders_dimensions"],
+    "label": "% of open orders",
+    "description": "The percentage of open orders.",
+    "formula": "SUM(orders_unshipped)/SUM(new_orders)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "order_age",
+    "tables": ["orders_dimensions"],
+    "label": "Age of Order (Hour)",
+    "description": "The age of the order",
+    "formula": "DATETIME_DIFF(CURRENT_DATETIME(), createDate, HOUR)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "num_of_shipments",
+    "tables": ["shipments"],
+    "label": "Shipments Quantity",
+    "description": "The number of shipments.",
+    "formula": "COUNT_DISTINCT(shipment_shipmentId)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "revenue",
+    "tables": ["line_items"],
+    "label": "Revenue",
+    "description": "",
+    "formula": "SUM(unitPrice*quantity)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  }
+]

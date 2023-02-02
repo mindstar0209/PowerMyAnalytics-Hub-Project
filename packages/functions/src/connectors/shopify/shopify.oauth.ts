@@ -16,6 +16,7 @@ import * as functions from 'firebase-functions';
 import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import {OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {TempService} from '../../services/temp.service';
+import {functionsURL} from '../../firebase';
 import {accountsService} from '../../services';
 
 export interface ShopifyAccount extends ProviderAccountDocument {
@@ -139,7 +140,8 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     const state = req.query.state as string;
     await TempService.set(state, {accountId: req.query.accountId});
 
-    const fullUrl = `${req.protocol}://${req.get('host')}${req.path}`; // redirect again to the token endpoint with the state that store the accountId in the TempService
+    // redirect again to the token endpoint with the state that store the accountId in the TempService
+    const fullUrl = `${functionsURL}connectors-shopify-token${req.originalUrl}`;
     console.log('fullUrl', fullUrl);
 
     const params = new URLSearchParams({
@@ -148,6 +150,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
       state,
       scope: 'shopify',
       redirect_uri: fullUrl,
+      organizationId: req.query.organizationId as string,
     });
     const hubRedirectUrl = `https://hub.powermyanalytics.com/organizations/?${params.toString()}`;
 

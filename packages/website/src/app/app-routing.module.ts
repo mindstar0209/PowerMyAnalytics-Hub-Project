@@ -6,6 +6,7 @@ import {
   loggedIn,
   redirectLoggedInTo,
 } from '@angular/fire/compat/auth-guard';
+import {SamlComponent} from './components/saml/saml.component';
 import {pipe} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 
@@ -51,6 +52,12 @@ const routes: Routes = [
   {
     path: 'invites/join',
     redirectTo: 'organizations',
+  },
+  {
+    path: 'saml/sso',
+    component: SamlComponent,
+    canActivate: [AngularFireAuthGuard],
+    data: {authGuardPipe: redirectUnauthorizedToLogin},
   },
   {
     path: '',

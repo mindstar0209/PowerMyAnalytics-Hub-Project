@@ -1,4 +1,5 @@
 import fetch from 'node-fetch';
+import * as oauth2 from 'simple-oauth2';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {BigCommerceAccount} from '../bigcommerce.account';
@@ -6,10 +7,14 @@ import {BigCommerceAccount} from '../bigcommerce.account';
 export class BigCommerceAPIClient {
   constructor(private account: BigCommerceAccount) {}
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
+  apiUrl = 'api.bigcommerce.com/stores/';
 
-  async request(path, token, type, otherParams = {}) {
-    const url = 'https://' + this.config.apiUrl + token.storeId + path + '?' + new URLSearchParams(otherParams);
+  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
+  async me() {
+    return await this.request('/v2/store', this.account.token, 'store');
+  }
+  async request(path: string, token: oauth2.Token, type?: string, otherParams: any = {}) {
+    const url = 'https://' + this.apiUrl + token.storeId + path + '?' + new URLSearchParams(otherParams);
     console.info('requesting BigCommerce', url, token, otherParams);
     const res = await fetch(url, {
       headers: {
@@ -26,7 +31,7 @@ export class BigCommerceAPIClient {
     if ('errors' in json) {
       console.error(json);
       if (json.status === 403) {
-        throw new AuthorizationError(json.title);
+        throw new httpErrors.Unauthorized(json.title);
       }
       throw new Error(json.errors);
     }

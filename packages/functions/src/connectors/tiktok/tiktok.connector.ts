@@ -247,24 +247,21 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const json = JSON.parse(text);
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
-    let advertisersMap: any = [];
+    let advertisers: any[] = [];
     if (ids.length > 0) {
-      // case of no accounts
-      advertisersMap = (
-        await Promise.all(
-          chunkArray([...ids], 100).map(async advertisersIdsChunk => {
-            // the amount of advertiser ids per request limit to 100
-            return (
-              await this.provider.request('advertiser/info/', token, {
-                advertiser_ids: this.arrayToString(advertisersIdsChunk),
-              })
-            ).data;
-          })
-        )
-      ).reduce((a: any[], b: any[]) => a.concat(b), []);
+      // case of no account
+      await Promise.all(
+        chunkArray(ids, 100).map(async advertisersIdsChunk => {
+          // the amount of advertiser ids per request limit to 100
+          const advertisersChunkReq = await this.provider.request('advertiser/info/', token, {
+            advertiser_ids: this.arrayToString(advertisersIdsChunk),
+          });
+          advertisers = advertisers.concat(advertisersChunkReq.data);
+        })
+      );
     }
 
-    return advertisersMap.map((a: any) => ({
+    return advertisers.map((a: any) => ({
       id: a.id,
       name: a.name,
       currency: a.currency,

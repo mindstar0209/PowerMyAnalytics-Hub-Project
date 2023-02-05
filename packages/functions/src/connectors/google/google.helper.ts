@@ -82,7 +82,7 @@ export class GoogleAPIClient {
       if (json.error.message.indexOf('Exhausted property tokens for a project per hour') !== -1) {
         const propertyId = path.split(':runReport')[0];
         throw new TooManyRequestsError(
-          `GA4 API Quota exceeded for ${propertyId}. See this article for more information: https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-there-was-an-error-caused-by-this-connector`
+          `GA4 API Quota exceeded for property id: ${propertyId}. | See this article for more information: https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-there-was-an-error-caused-by-this-connector`
         );
       }
       if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {

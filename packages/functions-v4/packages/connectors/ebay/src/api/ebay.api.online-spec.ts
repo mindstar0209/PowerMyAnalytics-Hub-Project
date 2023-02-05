@@ -21,7 +21,7 @@ describe('Ebay API', () => {
   beforeEach(async () => {
     account = await auth.getAccountByData(account);
     client = new EbayAPIClient(account);
-    dateRange = {start: new Date(Date.now() - 89 * dayTime), end: new Date(Date.now())};
+    dateRange = {start: new Date(Date.now() - 89 * dayTime), end: new Date(Date.now() - dayTime)};
   });
 
   it('me should return correct values', async () => {

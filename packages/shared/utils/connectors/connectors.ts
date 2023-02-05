@@ -11,7 +11,7 @@ export const connectorsGoogle = [
 ];
 
 // Connectors which should not be backfilled
-export const connectorsNotBackfillable = ['google_analytics', 'google_analytics4', 'sql'];
+export const connectorsNotBackfillable = ['google_analytics', 'sql'];
 
 // Supermetrics schema
 const connectorsSupermetricUrl = 'https://api.supermetrics.com/docs/data_source/fields?data_source_id=';

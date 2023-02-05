@@ -11,6 +11,7 @@ import * as shareasaleConnectorsFunctions from '@pma-functions/connectors-sharea
 import * as shopifyConnectorsFunctions from '@pma-functions/connectors-shopify';
 import * as cartstackConnectorFunctions from '@pma-functions/connectors-cartstack';
 import * as ebayConnectorFunctions from '@pma-functions/connectors-ebay';
+import * as shipstationConnectorFunctions from '@pma-functions/connectors-shipstation';
 
 servicesInitFirebase(firestore());
 
@@ -28,4 +29,5 @@ export const connectors = {
   ...shareasaleConnectorsFunctions,
   ...cartstackConnectorFunctions,
   ...ebayConnectorFunctions,
+  ...shipstationConnectorFunctions,
 };

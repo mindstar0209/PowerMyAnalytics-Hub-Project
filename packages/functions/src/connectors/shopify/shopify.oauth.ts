@@ -109,8 +109,11 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     const organizationId = req.query.organizationId as string;
     if (organizationId) {
+      console.log('Extract account from temp service', organizationId, req.query.state);
+
       // when redirect to token endpoint
       const temp = await TempService.get(req.query.state as string);
+
       if (temp.exists) {
         const {accountId} = temp.data() as any;
         await accountsService.addOrganization(accountId, organizationId);
@@ -140,17 +143,12 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     const state = req.query.state as string;
     await TempService.set(state, {accountId: req.query.accountId});
 
-    // redirect again to the token endpoint with the state that store the accountId in the TempService
-    const fullUrl = `${functionsURL}connectors-shopify-token${req.originalUrl}`;
-    console.log('fullUrl', fullUrl);
-
     const params = new URLSearchParams({
       orgRoute: 'providers',
       provider: 'shopify',
       state,
       scope: 'shopify',
-      redirect_uri: fullUrl,
-      organizationId: req.query.organizationId as string,
+      redirect_uri: `${functionsURL}connectors-shopify-token`, // redirect again to the token endpoint with the state that store the accountId in the TempService
     });
     const hubRedirectUrl = `https://hub.powermyanalytics.com/organizations/?${params.toString()}`;
 

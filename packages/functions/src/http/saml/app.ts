@@ -34,7 +34,7 @@ const buildOptions = (req: express.Request, authOptions: any) => {
 
 const app = express();
 
-app.use(cors({origin: true}));
+app.use(cors({origin: ['http://localhost:4200', 'https://hub.powermyanalytics.com', /\.powermyanalytics\.com/]}));
 app.use(samlConfigMiddleware);
 
 app.post('/samlp', async (req: express.Request, res, next) => {
@@ -68,6 +68,7 @@ app.post('/samlp', async (req: express.Request, res, next) => {
 app.use(errorMiddleware); // Handle errors
 
 const applyMiddleware = (handler: (arg0: any, arg1: any) => any) => (req: any, res: any) => {
+  console.log('SAML HTTP Request: ', req.method, req.originalUrl, req.body);
   req.method !== 'OPTIONS' ? authMiddleware(req, res, () => handler(req, res)) : handler(req, res);
 };
 

@@ -25,6 +25,7 @@ import {readableName} from '../../../../shared/utils/snake-to-camel/readable-nam
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 
 export type TikTokType =
   | 'ads'
@@ -246,18 +247,24 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const json = JSON.parse(text);
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
-
-    let accounts = [];
+    let advertisersMap: any = [];
     if (ids.length > 0) {
       // case of no accounts
-      const accountsReq = await this.provider.request('advertiser/info/', token, {
-        advertiser_ids: this.arrayToString(ids),
-      });
-
-      accounts = accountsReq.data;
+      advertisersMap = (
+        await Promise.all(
+          chunkArray([...ids], 100).map(async advertisersIdsChunk => {
+            // the amount of advertiser ids per request limit to 100
+            return (
+              await this.provider.request('advertiser/info/', token, {
+                advertiser_ids: this.arrayToString(advertisersIdsChunk),
+              })
+            ).data;
+          })
+        )
+      ).reduce((a: any[], b: any[]) => a.concat(b), []);
     }
 
-    return accounts.map((a: any) => ({
+    return advertisersMap.map((a: any) => ({
       id: a.id,
       name: a.name,
       currency: a.currency,

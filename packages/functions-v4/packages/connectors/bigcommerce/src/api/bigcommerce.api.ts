@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {BigCommerceAccount} from '../bigcommerce.account';
 
@@ -8,10 +8,12 @@ export class BigCommerceAPIClient {
 
   apiUrl = 'api.bigcommerce.com/stores/';
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
   async me() {
-    return await this.request('/v2/store', 'store');
+    const resp = await this.request('/v2/store', 'store');
+    this.account.currency = resp.data.currency;
+    return resp;
   }
+
   async request(path: string, type?: string, otherParams: any = {}) {
     const token = this.account.token;
     const url = 'https://' + this.apiUrl + token.storeId + path + '?' + new URLSearchParams(otherParams);
@@ -37,6 +39,14 @@ export class BigCommerceAPIClient {
     }
     // pagination
     const extras: any[] = [];
+    const totalPages = Number(json.meta.pagination.total_pages);
+    if (otherParams.page && totalPages && otherParams.page < totalPages) {
+      extras.push(new PaginationComplexResponse(otherParams.page + 1));
+    }
+    if (otherParams.limit && json.length === otherParams.limit) {
+      extras.push(new PaginationComplexResponse(otherParams.page + 1));
+    }
+
     // switch (type) {
     //   case 'customers':
     //   case 'inventory':

@@ -7,7 +7,12 @@ import {BigCommerceConnector} from '../bigcommerce.connector';
 import {BigCommerceCustomersReport, BigCommerceCustomersReportConfig} from './customers.report';
 
 describe('BigCommerceCustomersReport', () => {
-  const account = {id: '123456'} as unknown as BigCommerceAccount;
+  const account = {
+    id: '793jdx792l',
+    token: {
+      access_token: 'x13wi1fn1xvumtz64d52gn7snzupw2',
+    },
+  } as unknown as BigCommerceAccount;
 
   let report: BigCommerceCustomersReport;
   let dateRange: DateRange;
@@ -24,7 +29,7 @@ describe('BigCommerceCustomersReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{account_id: account.id}]);
   });
 
   function setupMockReport(func: CallableFunction) {

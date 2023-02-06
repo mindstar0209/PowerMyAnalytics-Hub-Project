@@ -38,7 +38,7 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
       page: config.page || 1,
     };
 
-    req = await client.request('/v3/customers', account.token, config.type, otherParams);
+    req = await client.request('/v3/customers', config.type, otherParams);
     res = req.data.data;
 
     report = res.map((datum: any) => {

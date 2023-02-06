@@ -36,6 +36,12 @@ describe('BigCommerceCustomersReport', () => {
     expect(queries).toEqual([{account_id: account.id}]);
   });
 
+  // it('should create customers report', async () => {
+  //   const report = await report.report(account, dateRange, config);
+  //
+  //   expect(report).toBeDefined();
+  // });
+
   function setupMockReport(func: CallableFunction) {
     class MockBigCommerceAPI {
       async customersReport(...args: any[]) {

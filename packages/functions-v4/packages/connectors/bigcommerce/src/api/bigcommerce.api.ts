@@ -29,42 +29,46 @@ export class BigCommerceAPIClient {
     //   // handling with orders pagination - no more data
     //   return new DataResponse([]);
     // }
-    const json = await res.json();
-    if ('errors' in json) {
-      console.error(json);
-      if (json.status === 403) {
-        throw new httpErrors.Unauthorized(json.title);
+    try {
+      const json = await res.json();
+      if ('errors' in json) {
+        console.error(json);
+        if (json.status === 403) {
+          throw new httpErrors.Unauthorized(json.title);
+        }
+        throw new Error(json.errors);
       }
-      throw new Error(json.errors);
+      // pagination
+      const extras: any[] = [];
+      const totalPages = Number(json.meta?.pagination.total_pages);
+      if (otherParams.page && totalPages && otherParams.page < totalPages) {
+        extras.push(new PaginationComplexResponse(otherParams.page + 1));
+      }
+      if (otherParams.limit && json.length === otherParams.limit) {
+        extras.push(new PaginationComplexResponse(otherParams.page + 1));
+      }
+      // switch (type) {
+      //   case 'customers':
+      //   case 'inventory':
+      //     const totalPages = Number(json.meta.pagination.total_pages);
+      //     if (otherParams.page < totalPages) {
+      //       extras.push(new PaginationComplexResponse(otherParams.page + 1));
+      //     }
+      //     break;
+      //   case 'orders':
+      //     if (json.length === otherParams.limit) {
+      //       extras.push(new PaginationComplexResponse(otherParams.page + 1));
+      //     }
+      // }
+      return new DataResponse(json, extras);
+    } catch (e) {
+      console.error(e);
+      throw e;
     }
-    // pagination
-    const extras: any[] = [];
-    const totalPages = Number(json.meta.pagination.total_pages);
-    if (otherParams.page && totalPages && otherParams.page < totalPages) {
-      extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    }
-    if (otherParams.limit && json.length === otherParams.limit) {
-      extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    }
-
-    // switch (type) {
-    //   case 'customers':
-    //   case 'inventory':
-    //     const totalPages = Number(json.meta.pagination.total_pages);
-    //     if (otherParams.page < totalPages) {
-    //       extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    //     }
-    //     break;
-    //   case 'orders':
-    //     if (json.length === otherParams.limit) {
-    //       extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    //     }
-    // }
-    return new DataResponse(json, extras);
   }
 
   async customersReport(type: string, params: any) {
-    return this.request(`/v3/${type}/`, 'store', params);
+    return this.request(`/v3/${type}`, 'store', params);
   }
 
   async inventoryReport(type: 'inventory', params: any) {

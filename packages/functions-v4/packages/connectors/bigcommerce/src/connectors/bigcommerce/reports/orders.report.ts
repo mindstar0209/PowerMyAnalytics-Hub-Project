@@ -43,7 +43,7 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
       ['max_date_' + config.filter]: dateRange.end.toISOString(),
       ...otherParams,
     });
-    const res = request.data;
+    const res = request.data.data;
     const report = res.map((datum: any) => {
       const orderData: any = pick(datum, [
         'cart_id',

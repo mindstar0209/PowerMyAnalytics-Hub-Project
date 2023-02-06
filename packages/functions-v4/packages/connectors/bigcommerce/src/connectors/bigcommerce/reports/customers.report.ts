@@ -30,17 +30,14 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
     if (config.fields) {
       return new DataResponse([]);
     }
-    if (config.type !== 'customers') {
-      return new DataResponse([]);
-    }
     // let req, res: any, report: any[];
     const otherParams: any = {
       limit: 250,
       page: config.page || 1,
     };
 
-    const request = await client.customersReport(config.type, otherParams);
-    const res = request.data;
+    const request = await client.customersReport(this.type, otherParams);
+    const res = request.data.data;
 
     console.log('request response =>', res);
     const report = res.map((datum: any) => {
@@ -61,7 +58,10 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
       return customerData;
     });
     console.log('Customers report request =>', request);
-    fs.writeFileSync('./src/connectors/bigcommerce/reports/test-assets/customers.json', JSON.stringify(report));
+    fs.writeFileSync(
+      'packages/connectors/bigcommerce/src/connectors/bigcommerce/reports/test-assets/customers.json',
+      JSON.stringify(report)
+    );
 
     return new DataResponse(report, report.extras).tz(account.timezone);
   }

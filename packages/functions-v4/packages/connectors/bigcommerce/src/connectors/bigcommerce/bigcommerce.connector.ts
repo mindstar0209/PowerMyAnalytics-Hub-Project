@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {BigCommerceProvider} from '../../provider/bigcommerce.provider';
 import {BigCommerceConnectorConfig} from './config/bigcommerce.config';
 import {BigCommerceConnectorSchema} from './schema/bigcommerce.schema';
-
 import {BigCommerceAccount} from '../../bigcommerce.account';
 import {BigCommerceOrdersReport} from './reports/orders.report';
 import {BigCommerceCustomersReport} from './reports/customers.report';

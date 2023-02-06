@@ -3,6 +3,8 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
+import {BigCommerceAPIClient} from '../../../api/bigcommerce.api';
+import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {BigCommerceConnector} from '../bigcommerce.connector';
 import {BigCommerceCustomersReport, BigCommerceCustomersReportConfig} from './customers.report';
 
@@ -17,11 +19,13 @@ describe('BigCommerceCustomersReport', () => {
   let report: BigCommerceCustomersReport;
   let dateRange: DateRange;
   let config: BigCommerceCustomersReportConfig;
+  // const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'customers.json'))));
+
   let data: any[];
 
   beforeEach(() => {
     report = new BigCommerceCustomersReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    dateRange = {start: new Date('2021-04-27'), end: new Date('2023-02-05')};
     config = {type: 'customers'};
     data = []; // TODO automate
   });
@@ -33,7 +37,15 @@ describe('BigCommerceCustomersReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockBigCommerceAPI {
+      async customersReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockBigCommerceAPI() as unknown as BigCommerceAPIClient;
+    jest.spyOn(BigCommerceAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'customersReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();

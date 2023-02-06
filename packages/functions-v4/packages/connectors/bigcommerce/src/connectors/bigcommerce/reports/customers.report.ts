@@ -5,6 +5,7 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
+import * as fs from 'fs';
 
 export type BigCommerceCustomersReportConfig = ReportDataConfig;
 
@@ -32,16 +33,17 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
     if (config.type !== 'customers') {
       return new DataResponse([]);
     }
-    let req, res: any, report: any[];
+    // let req, res: any, report: any[];
     const otherParams: any = {
       limit: 250,
       page: config.page || 1,
     };
 
-    req = await client.request('/v3/customers', config.type, otherParams);
-    res = req.data.data;
+    const request = await client.customersReport(config.type, otherParams);
+    const res = request.data;
 
-    report = res.map((datum: any) => {
+    console.log('request response =>', res);
+    const report = res.map((datum: any) => {
       const customerData: any = pick(datum, [
         'email',
         'first_name',
@@ -58,8 +60,12 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
 
       return customerData;
     });
-    return new DataResponse(report, req.extras);
+    console.log('Customers report request =>', request);
+    fs.writeFileSync('./src/connectors/bigcommerce/reports/test-assets/customers.json', JSON.stringify(report));
+
+    return new DataResponse(report, report.extras).tz(account.timezone);
   }
+
   queries(account: BigCommerceAccount) {
     return super.queries(account);
   }

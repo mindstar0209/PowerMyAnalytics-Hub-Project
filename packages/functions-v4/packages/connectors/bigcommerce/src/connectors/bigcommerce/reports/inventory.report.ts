@@ -5,6 +5,7 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
+import fs from 'fs';
 
 export type BigCommerceInventoryReportConfig = ReportDataConfig;
 
@@ -26,15 +27,15 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
     if (config.type !== 'inventory') {
       return new DataResponse([]);
     }
-    let req, res: any, report: any[];
+    // let req, res: any, report: any[];
     const otherParams: any = {
       limit: 250,
       page: config.page || 1,
     };
 
-    req = await client.request('/v3/catalog/products', config.type, otherParams);
-    res = req.data.data;
-    report = res.map((datum: any) => {
+    const req = await client.inventoryReport(config.type, otherParams);
+    const res = req.data.data;
+    const report = res.map((datum: any) => {
       const productData: any = pick(datum, [
         'name',
         'type',
@@ -61,7 +62,10 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
       return productData;
     });
 
-    return new DataResponse(report, req.extras);
+    console.log('Inventory report result =>', report);
+    fs.writeFileSync('./src/connectors/bigcommerce/reports/test-assets/inventory.json', JSON.stringify(report));
+
+    return new DataResponse(report, req.extras).tz(account.timezone);
   }
 
   queries(account: BigCommerceAccount) {

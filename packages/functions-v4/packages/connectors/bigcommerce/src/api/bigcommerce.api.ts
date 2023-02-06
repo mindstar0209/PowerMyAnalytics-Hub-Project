@@ -14,7 +14,7 @@ export class BigCommerceAPIClient {
     return resp;
   }
 
-  async request(path: string, type?: string, otherParams: any = {}) {
+  private async request(path: string, type?: string, otherParams: any = {}) {
     const token = this.account.token;
     const url = 'https://' + this.apiUrl + token.storeId + path + '?' + new URLSearchParams(otherParams);
     console.info('requesting BigCommerce', url, token, otherParams);
@@ -61,5 +61,17 @@ export class BigCommerceAPIClient {
     //     }
     // }
     return new DataResponse(json, extras);
+  }
+
+  async customersReport(type: string, params: any) {
+    return this.request(`/v3/${type}/`, 'store', params);
+  }
+
+  async inventoryReport(type: 'inventory', params: any) {
+    return this.request(`/v3/catalog/products.`, 'store', params);
+  }
+
+  async ordersReport(type: string, params: any) {
+    return this.request(`/v2/orders${type}`, 'store', params);
   }
 }

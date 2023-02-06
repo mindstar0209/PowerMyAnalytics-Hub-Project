@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('BigCommerce Connector', () => {
   const context: any = {
     connector: new BigCommerceConnector(database(), firestore(), auth()),
-    accountId: 'bigcommerce-', // TODO: Add testing account
+    accountId: 'bigcommerce-793jdx792l',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

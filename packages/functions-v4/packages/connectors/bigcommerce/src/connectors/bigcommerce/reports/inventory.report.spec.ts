@@ -5,6 +5,8 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceConnector} from '../bigcommerce.connector';
 import {BigCommerceInventoryReport, BigCommerceInventoryReportConfig} from './inventory.report';
+import {BigCommerceAPIClient} from '../../../api/bigcommerce.api';
+import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 
 describe('BigCommerceInventoryReport', () => {
   const account = {id: '123456'} as unknown as BigCommerceAccount;
@@ -12,6 +14,7 @@ describe('BigCommerceInventoryReport', () => {
   let report: BigCommerceInventoryReport;
   let dateRange: DateRange;
   let config: BigCommerceInventoryReportConfig;
+  // const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
   let data: any[];
 
   beforeEach(() => {
@@ -28,7 +31,15 @@ describe('BigCommerceInventoryReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockBigCommerceAPI {
+      async inventoryReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockBigCommerceAPI() as unknown as BigCommerceAPIClient;
+    jest.spyOn(BigCommerceAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'inventoryReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();

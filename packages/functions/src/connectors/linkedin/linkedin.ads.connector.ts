@@ -22,7 +22,7 @@ import {
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
 } from './linkedin.config';
-import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {Request} from 'express';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';
@@ -136,6 +136,9 @@ const campaignsDimensionsJoin = {
 const creativesDimensionsJoin = {
   isUnique: true,
   keys: ['creative_urn'],
+  extra: {
+    campaigns_dimensions: campaignsDimensionsJoin,
+  },
 };
 
 const conversionsDimensionsJoin = {
@@ -268,6 +271,7 @@ export class LinkedInAdsConnector extends DataConnector<
     'member_county',
     'member_company',
   ]; // Non-Demographic tables first
+
   tablesJoin = {
     campaign_group: {
       campaigngroups_dimensions: campaigngroupsDimensionsJoin,
@@ -280,8 +284,6 @@ export class LinkedInAdsConnector extends DataConnector<
       campaigns_dimensions: campaignsDimensionsJoin,
     },
     creative: {
-      campaigngroups_dimensions: campaigngroupsDimensionsJoin,
-      campaigns_dimensions: campaignsDimensionsJoin,
       creatives_dimensions: creativesDimensionsJoin,
     },
     member_company_size_campaigns: {
@@ -1027,16 +1029,7 @@ export class LinkedInAdsConnector extends DataConnector<
         break;
 
       case 'creative': // used for "SHARE" report too (using share_urn dimension
-        req = await this.request(
-          '/rest/adAnalytics',
-          token,
-          'analytics',
-          {
-            ...otherParams,
-            projection: '(*,elements(*(*,pivotValues*~(campaign~(campaignGroup)))))',
-          },
-          LinkedInApiVersionHeaders
-        );
+        req = await this.request('/rest/adAnalytics', token, 'analytics', otherParams, LinkedInApiVersionHeaders);
         res = req.elements;
 
         report = res.map((datum: any) => {
@@ -1048,25 +1041,12 @@ export class LinkedInAdsConnector extends DataConnector<
 
           const creative_urn = datum.pivotValues[0];
 
-          let campaign_urn, campaigngroup_urn;
-          if (datum['pivotValues!'] && datum['pivotValues!'][0].message.includes('Not Found')) {
-            // in case of decoration error "Call to downstream service failed. Downstream Service Exception: Not Found."
-            delete datum['pivotValues!'];
-          } else {
-            pivotValue = datum['pivotValues~'][0];
-            campaign_urn = pivotValue.campaign;
-            campaigngroup_urn = pivotValue['campaign~'].campaignGroup;
-          }
-
           delete datum.dateRange;
           delete datum.pivotValues;
-          delete datum['pivotValues~'];
 
           return {
             date,
             creative_urn,
-            campaign_urn,
-            campaigngroup_urn,
             ...datum,
           };
         });

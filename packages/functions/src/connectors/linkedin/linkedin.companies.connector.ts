@@ -8,6 +8,8 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import {
   LinkedInAdsCompanySizeMap,
+  LinkedInApiProtocolVersionHeaders,
+  LinkedInApiVersionHeaders,
   LinkedInCompaniesFollower,
   LinkedInCompaniesPage,
   LinkedInCompaniesVideoMetrics,
@@ -15,7 +17,6 @@ import {
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {accountsService} from '../../services';
 
@@ -109,12 +110,18 @@ export class LinkedInCompaniesConnector extends DataConnector<
 
   //returns array of companies URN's and names that user is approved admin
   async companies(token: Token): Promise<LinkedInCompaniesSubAccount[]> {
-    const companies = await this.provider.requestSync('/v2/organizationAcls', token, 'companies', {
-      q: 'roleAssignee',
-      role: 'ADMINISTRATOR',
-      state: 'APPROVED',
-      projection: '(elements*(organization~(localizedName)))',
-    });
+    const companies = await this.provider.requestSync(
+      '/rest/organizationAcls',
+      token,
+      'companies',
+      {
+        q: 'roleAssignee',
+        role: 'ADMINISTRATOR',
+        state: 'APPROVED',
+        projection: '(elements*(organization~(localizedName)))',
+      },
+      LinkedInApiVersionHeaders
+    );
 
     return companies.map(o => {
       return {
@@ -286,11 +293,16 @@ export class LinkedInCompaniesConnector extends DataConnector<
     });
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<DataResponse> {
+  async request(
+    path: string,
+    token: Token,
+    type: string,
+    otherParams: any = {},
+    headers: any = {}
+  ): Promise<DataResponse> {
     const url = this.provider.config.apiUrl + path;
-    const headers: any = type === 'ugc' ? {'x-restli-protocol-version': '2.0.0'} : {};
 
-    console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams);
+    console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams, headers);
 
     const res = await fetch(url, {
       headers: {
@@ -300,7 +312,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
         'x-http-method-override': 'GET',
       },
       method: 'POST',
-      body: this.provider.queryString(otherParams),
+      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
     });
     const json = await res.json();
 
@@ -379,10 +391,17 @@ export class LinkedInCompaniesConnector extends DataConnector<
       case 'lifetime_share':
         switch (config.type) {
           case 'lifetime_follower':
-            req = await this.request('/v2/organizationalEntityFollowerStatistics', account.token, 'lifetime_follower', {
-              q: 'organizationalEntity',
-              organizationalEntity: config.company_urn,
-            });
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/follower-statistics?view=li-lms-2022-09&tabs=http#retrieve-lifetime-follower-statistics
+            req = await this.request(
+              '/rest/organizationalEntityFollowerStatistics',
+              account.token,
+              'lifetime_follower',
+              {
+                q: 'organizationalEntity',
+                organizationalEntity: config.company_urn,
+              },
+              LinkedInApiVersionHeaders
+            );
             res = req.data.elements[0];
 
             data = {};
@@ -399,30 +418,45 @@ export class LinkedInCompaniesConnector extends DataConnector<
             // calculate total followers
             // https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/organization-lookup-api#retrieve-organization-follower-count
             const totalFollowerReq = await this.request(
-              `/v2/networkSizes/${config.company_urn}`,
+              `/rest/networkSizes/${config.company_urn}`,
               account.token,
               'lifetime_follower',
               {
                 edgeType: 'CompanyFollowedByMember',
-              }
+              },
+              LinkedInApiVersionHeaders
             );
             const totalFollowerRes = totalFollowerReq.data;
             data['totalFollowerStatistics'] = totalFollowerRes.firstDegreeSize;
             break;
           case 'lifetime_page':
-            req = await this.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {
-              q: 'organization',
-              organization: config.company_urn,
-            });
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/page-statistics?view=li-lms-2022-09&tabs=http#retrieve-lifetime-organization-page-statistics
+            req = await this.request(
+              '/rest/organizationPageStatistics',
+              account.token,
+              'lifetime_page',
+              {
+                q: 'organization',
+                organization: config.company_urn,
+              },
+              LinkedInApiVersionHeaders
+            );
             res = req.data.elements[0];
 
             data = await this.buildPagesData(res, account.token);
             break;
           case 'lifetime_share':
-            req = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'lifetime_share', {
-              q: 'organizationalEntity',
-              organizationalEntity: config.company_urn,
-            });
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics?view=li-lms-2022-09&tabs=http#retrieve-lifetime-share-statistics
+            req = await this.request(
+              '/rest/organizationalEntityShareStatistics',
+              account.token,
+              'lifetime_share',
+              {
+                q: 'organizationalEntity',
+                organizationalEntity: config.company_urn,
+              },
+              LinkedInApiVersionHeaders
+            );
             res = req.data;
             data = res.elements[0].totalShareStatistics;
             break;
@@ -461,13 +495,20 @@ export class LinkedInCompaniesConnector extends DataConnector<
 
         switch (config.type) {
           case 'daily_follower':
-            req = await this.request('/v2/organizationalEntityFollowerStatistics', account.token, 'daily_follower', {
-              q: 'organizationalEntity',
-              organizationalEntity: config.company_urn,
-              'timeIntervals.timeGranularityType': 'DAY',
-              'timeIntervals.timeRange.start': dateRange.start.getTime(),
-              'timeIntervals.timeRange.end': dateRange.end.getTime(),
-            });
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/follower-statistics?view=li-lms-2022-09&tabs=http#retrieve-time-bound-follower-statistics
+            req = await this.request(
+              '/rest/organizationalEntityFollowerStatistics',
+              account.token,
+              'daily_follower',
+              {
+                q: 'organizationalEntity',
+                organizationalEntity: config.company_urn,
+                'timeIntervals.timeGranularityType': 'DAY',
+                'timeIntervals.timeRange.start': dateRange.start.getTime(),
+                'timeIntervals.timeRange.end': dateRange.end.getTime(),
+              },
+              LinkedInApiVersionHeaders
+            );
             res = req.data.elements;
             report = res.map((datum: any) => {
               return {
@@ -481,13 +522,20 @@ export class LinkedInCompaniesConnector extends DataConnector<
 
             return new DataResponse(report);
           case 'daily_page':
-            req = await this.request('/v2/organizationPageStatistics', account.token, 'daily_page', {
-              q: 'organization',
-              organization: config.company_urn,
-              'timeIntervals.timeGranularityType': 'DAY',
-              'timeIntervals.timeRange.start': dateRange.start.getTime(),
-              'timeIntervals.timeRange.end': dateRange.end.getTime(),
-            });
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/page-statistics?view=li-lms-2022-09&tabs=http#retrieve-time-bound-organization-page-statistics
+            req = await this.request(
+              '/rest/organizationPageStatistics',
+              account.token,
+              'daily_page',
+              {
+                q: 'organization',
+                organization: config.company_urn,
+                'timeIntervals.timeGranularityType': 'DAY',
+                'timeIntervals.timeRange.start': dateRange.start.getTime(),
+                'timeIntervals.timeRange.end': dateRange.end.getTime(),
+              },
+              LinkedInApiVersionHeaders
+            );
             res = req.data.elements;
 
             data = this.buildPagesDailyData(res);
@@ -502,12 +550,19 @@ export class LinkedInCompaniesConnector extends DataConnector<
 
             return new DataResponse(report);
           case 'period_page':
-            req = await this.request('/v2/organizationPageStatistics', account.token, 'period_page', {
-              q: 'organization',
-              organization: config.company_urn,
-              'timeIntervals.timeRange.start': dateRange.start.getTime(),
-              'timeIntervals.timeRange.end': dateRange.end.getTime(),
-            });
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/page-statistics?view=li-lms-2022-09&tabs=http#retrieve-time-bound-organization-page-statistics
+            req = await this.request(
+              '/rest/organizationPageStatistics',
+              account.token,
+              'period_page',
+              {
+                q: 'organization',
+                organization: config.company_urn,
+                'timeIntervals.timeRange.start': dateRange.start.getTime(),
+                'timeIntervals.timeRange.end': dateRange.end.getTime(),
+              },
+              LinkedInApiVersionHeaders
+            );
             res = req.data.elements[0];
 
             data = await this.buildPagesData(res, account.token);
@@ -523,13 +578,20 @@ export class LinkedInCompaniesConnector extends DataConnector<
 
             return new DataResponse(report);
           case 'daily_share':
-            req = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'daily_share', {
-              q: 'organizationalEntity',
-              organizationalEntity: config.company_urn,
-              'timeIntervals.timeGranularityType': 'DAY',
-              'timeIntervals.timeRange.start': dateRange.start.getTime(),
-              'timeIntervals.timeRange.end': dateRange.end.getTime(),
-            });
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics?view=li-lms-2022-09&tabs=http#retrieve-time-bound-share-statistics
+            req = await this.request(
+              '/rest/organizationalEntityShareStatistics',
+              account.token,
+              'daily_share',
+              {
+                q: 'organizationalEntity',
+                organizationalEntity: config.company_urn,
+                'timeIntervals.timeGranularityType': 'DAY',
+                'timeIntervals.timeRange.start': dateRange.start.getTime(),
+                'timeIntervals.timeRange.end': dateRange.end.getTime(),
+              },
+              LinkedInApiVersionHeaders
+            );
             res = req.data.elements;
 
             report = res.map((datum: any) => {
@@ -547,49 +609,64 @@ export class LinkedInCompaniesConnector extends DataConnector<
 
       case 'posts':
         // get posts (without metrics)
-        req = await this.request('/v2/ugcPosts', account.token, 'ugc', {
-          q: 'authors',
-          authors: `List(${config.company_urn})`,
-          projection: '(*,elements(*(*,created(*,actor~(localizedFirstName,localizedLastName)))))',
-          start: config.page || 0,
-          count: 50, // socialActionsReq of more then 50 entities got 500 error
-        });
+        // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/posts-api?view=li-lms-2023-01&tabs=http#get-posts-by-urn
+        req = await this.request(
+          '/rest/posts',
+          account.token,
+          'ugc',
+          {
+            q: 'author',
+            author: config.company_urn,
+            start: config.page || 0,
+            count: 50, // socialActionsReq of more than 50 entities got 500 error
+          },
+          {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
+        );
         res = req.data.elements;
 
         if (res.length === 0) {
           return new DataResponse([]);
         }
 
-        // get shares statistics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-shares
+        // get shares statistics
         const shares = res.filter((post: any) => post.id.split(':')[2] === 'share').map((post: any) => post.id);
         let sharesResults = [];
         if (shares.length > 0) {
+          // https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-shares
           const sharesReq = await this.request(
-            '/v2/organizationalEntityShareStatistics',
+            '/rest/organizationalEntityShareStatistics',
             account.token,
             'posts_share',
             {
               q: 'organizationalEntity',
               organizationalEntity: config.company_urn,
               shares,
-            }
+            },
+            LinkedInApiVersionHeaders
           );
           sharesResults = sharesReq.data.elements || []; // if 404 error (handle in request method)
         }
         const sharesResultsMap: Dictionary = {};
         sharesResults.forEach((s: any) => (sharesResultsMap[s.share] = s.totalShareStatistics));
 
-        // get ugcPosts statistics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-ugc-posts
+        // get ugcPosts statistics
         const ugcPosts = res.filter((post: any) => post.id.split(':')[2] === 'ugcPost').map((post: any) => post.id);
         let ugcResults = [];
         if (ugcPosts.length > 0) {
           try {
             // 404 - Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.
-            const ugcReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_ugc', {
-              q: 'organizationalEntity',
-              organizationalEntity: config.company_urn,
-              ugcPosts,
-            });
+            // https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-ugc-posts
+            const ugcReq = await this.request(
+              '/rest/organizationalEntityShareStatistics',
+              account.token,
+              'posts_ugc',
+              {
+                q: 'organizationalEntity',
+                organizationalEntity: config.company_urn,
+                ugcPosts,
+              },
+              LinkedInApiVersionHeaders
+            );
             ugcResults = ugcReq.data.elements;
           } catch (e) {
             // instead of return an empty array they are throwing an error...
@@ -608,65 +685,127 @@ export class LinkedInCompaniesConnector extends DataConnector<
 
         const statisticsMap: Dictionary = {...sharesResultsMap, ...ugcResultsMap};
 
-        // get socialActions metrics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/network-update-social-actions#batch_get-summary-of-social-actions
+        // get socialActions metrics
         const ids = res.map((post: any) => post.id);
-        const socialActionsReq = await this.request('/v2/socialActions', account.token, 'share_socialActions', {
-          ids,
-        });
+        // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/network-update-social-actions?view=li-lms-2022-09&tabs=http#retrieve-social-actions
+        const socialActionsReq = await this.request(
+          '/rest/socialActions',
+          account.token,
+          'share_socialActions',
+          {
+            ids,
+          },
+          LinkedInApiVersionHeaders
+        );
         const socialActionsMap: Dictionary = socialActionsReq.data.results;
 
+        const imagesUrns: Set<string> = new Set();
+        const videosUrns: Set<string> = new Set();
         report = res.map((datum: any) => {
-          // post main media
-          const content = datum.specificContent['com.linkedin.ugc.ShareContent'];
+          let contentType = '';
+          let content: any = {};
+          let mediaUrn = '';
+          if (datum.content && Object.keys(datum.content).length > 0) {
+            contentType = Object.keys(datum.content)[0];
+            content = datum.content[contentType];
 
-          let main_media_url = null;
-          let main_media_image = null;
-          if (content.media.length > 0 && content.media[0].thumbnails.length > 0) {
-            main_media_url = content.media[0].originalUrl;
-            main_media_image = content.media[0].thumbnails[0].url;
+            // collect images and videos urns
+            switch (contentType) {
+              case 'media':
+                mediaUrn = content.id;
+                break;
+              case 'article':
+                mediaUrn = content.thumbnail || '';
+                break;
+            }
+            if (mediaUrn.includes(':image:')) {
+              imagesUrns.add(mediaUrn);
+            }
+            if (mediaUrn.includes(':video:')) {
+              videosUrns.add(mediaUrn);
+            }
           }
-
-          // try get share title
-          const title =
-            content.media.length > 0 && content.media[0].title && content.media[0].title.text
-              ? content.media[0].title.text
-              : content.shareCommentary.text;
-
-          const author = datum.created['actor~'];
-          const author_name =
-            author && author.localizedFirstName ? author.localizedFirstName + ' ' + author.localizedLastName : null;
 
           return {
             company_urn: config.company_urn,
             ugc_urn: datum.id,
-            date: new Date(datum.created.time),
-            lastModified: new Date(datum.lastModified.time),
-            firstPublishedAt: datum.firstPublishedAt ? new Date(datum.firstPublishedAt) : null,
-            author_name,
-            title,
-            shareCommentary: content.shareCommentary.text,
-            shareMediaCategory: content.shareMediaCategory,
-            main_media_url,
-            main_media_image,
+            date: new Date(datum.createdAt),
+            lastModified: new Date(datum.lastModifiedAt),
+            firstPublishedAt: new Date(datum.publishedAt),
+            // author_name, // TODO missing actor info with the new Posts API https://linkedin.zendesk.com/hc/en-us/requests/30823
+            title: content.title || datum.commentary,
+            description: content.description,
+            shareCommentary: datum.commentary,
+            shareMediaCategory: contentType,
+            media_urn: mediaUrn,
             metrics: socialActionsMap[datum.id],
             ...statisticsMap[datum.id],
           };
+        });
+
+        // get images and videos
+        let images: Dictionary = {};
+        if (imagesUrns.size > 0) {
+          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
+          const imagesReq = await this.request(
+            '/rest/images',
+            account.token,
+            'ugc_videoAnalytics',
+            `ids=List(${[...imagesUrns].map(encodeURIComponent).join(',')})`,
+            {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
+          );
+          images = imagesReq.data.results;
+        }
+
+        let videos: Dictionary = {};
+        if (videosUrns.size > 0) {
+          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/videos-api?view=li-lms-2023-01&tabs=http#batch-get-a-video
+          const videosReq = await this.request(
+            '/rest/videos',
+            account.token,
+            'ugc_videoAnalytics',
+            `ids=List(${[...videosUrns].map(encodeURIComponent).join(',')})`,
+            {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
+          );
+          videos = videosReq.data.results;
+        }
+
+        report = report.map((datum: any) => {
+          if (datum.media_urn in images) {
+            datum.main_media_url = datum.main_media_image = images[datum.media_urn].downloadUrl;
+          }
+          if (datum.media_urn in videos) {
+            datum.main_media_url = videos[datum.media_urn].downloadUrl;
+            datum.main_media_image = videos[datum.media_urn].thumbnail;
+          }
+
+          return datum;
         });
 
         return new DataResponse(report, req.extras);
       case 'video':
       case 'lifetime_video':
         // get video data (without metrics)
-        req = await this.request('/v2/ugcPosts', account.token, 'ugc', {
-          q: 'authors',
-          authors: `List(${config.company_urn})`,
-          start: config.page || 0,
-          count: 100,
-        });
+        // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/posts-api?view=li-lms-2022-09&tabs=http#find-posts-by-authors
+        req = await this.request(
+          '/rest/posts',
+          account.token,
+          'ugc',
+          {
+            q: 'author',
+            author: config.company_urn,
+            start: config.page || 0,
+            count: 100,
+          },
+          {
+            ...LinkedInApiVersionHeaders,
+            ...LinkedInApiProtocolVersionHeaders,
+          }
+        );
         res = req.data.elements;
 
         const shareVideo = res.filter(
-          (element: any) => element.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory === 'VIDEO'
+          (element: any) => element.content && 'media' in element.content && element.content.media.id.includes('video') // for example urn:li:video:C5605AQHozbFkgbVntw
         );
 
         let shareVideoResMetrics: any;
@@ -680,8 +819,9 @@ export class LinkedInCompaniesConnector extends DataConnector<
                       LinkedInCompaniesVideoMetrics.map(async metric => {
                         let videoMetricArrayRes;
                         try {
+                          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2022-09&tabs=http#retrieve-analytics-data-for-a-video-entity
                           videoMetricArrayRes = await this.request(
-                            '/v2/videoAnalytics',
+                            '/rest/videoAnalytics',
                             account.token,
                             'ugc_videoAnalytics',
                             {
@@ -691,7 +831,8 @@ export class LinkedInCompaniesConnector extends DataConnector<
                               aggregation: 'DAY',
                               'timeRange.start': dateRange.start.getTime(),
                               'timeRange.end': dateRange.end.getTime(),
-                            }
+                            },
+                            LinkedInApiVersionHeaders
                           );
                         } catch (e) {
                           // linkedin error in some cases of videos for unknown reason
@@ -738,15 +879,9 @@ export class LinkedInCompaniesConnector extends DataConnector<
               .reduce((a: any[], b: any[]) => a.concat(b), []);
 
             // generate null rows for dates that not in the report
-            if (!config.fields) {
-              const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
-              const reportDates = new Set(report.map(datum => datum.date));
-
-              dates.forEach(date => {
-                if (!reportDates.has(date)) {
-                  report.push({date});
-                }
-              });
+            if (!config.fields && !config.page) {
+              // padding only on first page with start and end date
+              report = report.concat([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]);
             }
             break;
           case 'lifetime_video': // as in the UI
@@ -759,14 +894,15 @@ export class LinkedInCompaniesConnector extends DataConnector<
                         let videoMetricReq;
                         try {
                           videoMetricReq = await this.request(
-                            '/v2/videoAnalytics',
+                            '/rest/videoAnalytics',
                             account.token,
                             'ugc_videoAnalytics',
                             {
                               q: 'entity',
                               entity: `${video.id}`,
                               type: metric,
-                            }
+                            },
+                            LinkedInApiVersionHeaders
                           );
                         } catch (e) {
                           // linkedin error in some cases of videos for unknown reason
@@ -788,7 +924,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
 
             report = shareVideo.map((v: any) => ({
               ugc_urn: v.id,
-              date: new Date(v.created.time),
+              date: new Date(v.createdAt),
               lifetime_metrics: shareVideoResMetrics[v.id],
             }));
             break;

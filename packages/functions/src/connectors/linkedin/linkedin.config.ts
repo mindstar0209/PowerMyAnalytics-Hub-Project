@@ -24,6 +24,14 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
   apiUrl: 'https://api.linkedin.com',
 };
 
+export const LinkedInApiVersionHeaders = {
+  'Linkedin-Version': '202301',
+};
+
+export const LinkedInApiProtocolVersionHeaders = {
+  'X-Restli-Protocol-Version': '2.0.0',
+};
+
 // LinkedIn Ads
 export const LinkedInAdsMetrics = [
   'actionClicks',
@@ -34,19 +42,12 @@ export const LinkedInAdsMetrics = [
   'comments',
   'companyPageClicks',
   'costInLocalCurrency',
-  'documentCompletions',
-  'documentFirstQuartileCompletions',
-  'documentMidpointCompletions',
-  'documentThirdQuartileCompletions',
-  'downloadClicks',
   'externalWebsiteConversions',
   'externalWebsitePostClickConversions',
   'externalWebsitePostViewConversions',
   'follows',
   'fullScreenPlays',
   'impressions',
-  'jobApplications',
-  'jobApplyClicks',
   'landingPageClicks',
   'leadGenerationMailContactInfoShares',
   'leadGenerationMailInterestedClicks',
@@ -55,17 +56,9 @@ export const LinkedInAdsMetrics = [
   'oneClickLeads',
   'opens',
   'otherEngagements',
-  'postClickJobApplications',
-  'postClickJobApplyClicks',
-  'postClickRegistrations',
-  'postViewJobApplications',
-  'postViewJobApplyClicks',
-  'postViewRegistrations',
   'reactions',
-  'registrations',
   'sends',
   'shares',
-  'talentLeads',
   'textUrlClicks',
   'totalEngagements',
   'videoCompletions',
@@ -78,32 +71,18 @@ export const LinkedInAdsMetrics = [
   'viralCommentLikes',
   'viralComments',
   'viralCompanyPageClicks',
-  'viralDocumentCompletions',
-  'viralDocumentFirstQuartileCompletions',
-  'viralDocumentMidpointCompletions',
-  'viralDocumentThirdQuartileCompletions',
-  'viralDownloadClicks',
   'viralExternalWebsiteConversions',
   'viralExternalWebsitePostClickConversions',
   'viralExternalWebsitePostViewConversions',
   'viralFollows',
   'viralFullScreenPlays',
   'viralImpressions',
-  'viralJobApplications',
-  'viralJobApplyClicks',
   'viralLandingPageClicks',
   'viralLikes',
   'viralOneClickLeadFormOpens',
   'viralOneClickLeads',
   'viralOtherEngagements',
-  'viralPostClickJobApplications',
-  'viralPostClickJobApplyClicks',
-  'viralPostClickRegistrations',
-  'viralPostViewJobApplications',
-  'viralPostViewJobApplyClicks',
-  'viralPostViewRegistrations',
   'viralReactions',
-  'viralRegistrations',
   'viralShares',
   'viralTotalEngagements',
   'viralVideoCompletions',
@@ -112,11 +91,6 @@ export const LinkedInAdsMetrics = [
   'viralVideoStarts',
   'viralVideoThirdQuartileCompletions',
   'viralVideoViews',
-];
-export const LinkedInAdsReachMetrics = [
-  'averageDailyReachMetrics',
-  'averagePreviousSevenDayReachMetrics',
-  'averagePreviousThirtyDayReachMetrics',
 ];
 export const LinkedInAdsNonDemographicMetrics = [
   'conversionValueInLocalCurrency',

@@ -5,7 +5,6 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
-import * as fs from 'fs';
 
 export type BigCommerceCustomersReportConfig = ReportDataConfig;
 
@@ -24,20 +23,22 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
 
   maxReportDays = Infinity;
 
+  joins = {customers: {isUnique: true, keys: ['store_id', 'customer_id']}};
+
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceCustomersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
     // no idea why, but we want to be bug comaptible with the old connector
     if (config.fields) {
       return new DataResponse([]);
     }
-    // let req, res: any, report: any[];
+
     const otherParams: any = {
       limit: 250,
       page: config.page || 1,
     };
 
     const request = await client.customersReport(this.type, otherParams);
-    const res = request.data.data;
+    const res = request.data;
 
     console.log('request response =>', res);
     const report = res.map((datum: any) => {
@@ -55,18 +56,18 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
       customerData.customer_id = datum.id;
       customerData.customer_full_name = datum.first_name + ' ' + datum.last_name;
 
+      console.log('logging customers data =>', customerData);
       return customerData;
     });
-    console.log('Customers report request =>', request);
-    fs.writeFileSync(
-      'packages/connectors/bigcommerce/src/connectors/bigcommerce/reports/test-assets/customers.json',
-      JSON.stringify(report)
-    );
 
     return new DataResponse(report, report.extras).tz(account.timezone);
   }
 
   queries(account: BigCommerceAccount) {
     return super.queries(account);
+  }
+
+  reportQueries(account: BigCommerceAccount) {
+    return this.queries(account);
   }
 }

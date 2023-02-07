@@ -7,21 +7,26 @@ import {BigCommerceConnector} from '../bigcommerce.connector';
 import {BigCommerceInventoryReport, BigCommerceInventoryReportConfig} from './inventory.report';
 import {BigCommerceAPIClient} from '../../../api/bigcommerce.api';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
+import fs from 'fs';
+import path from 'path';
 
 describe('BigCommerceInventoryReport', () => {
-  const account = {id: '123456'} as unknown as BigCommerceAccount;
+  const account = {
+    id: '123456',
+    token: {
+      access_token: 'x13wi1fn1xvumtz64d52gn7snzupw2',
+    },
+  } as unknown as BigCommerceAccount;
 
   let report: BigCommerceInventoryReport;
   let dateRange: DateRange;
   let config: BigCommerceInventoryReportConfig;
-  // const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
-  let data: any[];
+  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
 
   beforeEach(() => {
     report = new BigCommerceInventoryReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory'};
-    data = []; // TODO automate
   });
 
   it('should get the correct queries', async () => {
@@ -59,6 +64,15 @@ describe('BigCommerceInventoryReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should get inventory report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    console.log('inventory report from test', res);
+    expect(res.data[0].product_id).toEqual(data[0].id);
+    expect(res.data[0].stock_quantity).toEqual(data[0].inventory_level);
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
@@ -66,7 +80,7 @@ describe('BigCommerceInventoryReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith('inventory', {limit: 250, page: 1000});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

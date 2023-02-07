@@ -815,7 +815,8 @@ export class LinkedInCompaniesConnector extends DataConnector<
         res = req.data.elements;
 
         const shareVideo = res.filter(
-          (element: any) => element.content && 'media' in element.content && element.content.media.id.includes('video') // for example urn:li:video:C5605AQHozbFkgbVntw
+          (element: any) =>
+            element.content && 'media' in element.content && element.content.media.id.includes(':video:') // for example urn:li:video:C5605AQHozbFkgbVntw
         );
 
         let shareVideoResMetrics: any;

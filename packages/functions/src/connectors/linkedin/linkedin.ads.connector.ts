@@ -1349,23 +1349,28 @@ export class LinkedInAdsConnector extends DataConnector<
               let images: Dictionary = {};
               const imagesUrns: Set<string> = new Set(formattedCreatives.map(c => c.media_urn).filter(Boolean));
               if (imagesUrns.size > 0) {
-                // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
-                const imagesReq = await this.request(
-                  '/rest/images',
-                  account.token,
-                  'ugc_videoAnalytics',
-                  `ids=List(${[...imagesUrns].map(encodeURIComponent).join(',')})`,
-                  {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
-                );
-                images = imagesReq.results;
+                try {
+                  // some images are not reachable because of permissions issues ("Invalid asset owner urn") https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#permissions-1
+                  // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
+                  const imagesReq = await this.request(
+                    '/rest/images',
+                    account.token,
+                    'ugc_videoAnalytics',
+                    `ids=List(${[...imagesUrns].map(encodeURIComponent).join(',')})`,
+                    {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
+                  );
+                  images = imagesReq.results;
 
-                formattedCreatives = formattedCreatives.map(datum => {
-                  if (datum.media_urn in images) {
-                    datum.thumbnail = images[datum.media_urn].downloadUrl;
-                  }
+                  formattedCreatives = formattedCreatives.map(datum => {
+                    if (datum.media_urn in images) {
+                      datum.thumbnail = images[datum.media_urn].downloadUrl;
+                    }
 
-                  return datum;
-                });
+                    return datum;
+                  });
+                } catch (e) {
+                  console.warn(e);
+                }
               }
 
               return formattedCreatives;

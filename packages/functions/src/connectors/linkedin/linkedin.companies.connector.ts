@@ -746,28 +746,38 @@ export class LinkedInCompaniesConnector extends DataConnector<
         // get images and videos
         let images: Dictionary = {};
         if (imagesUrns.size > 0) {
-          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
-          const imagesReq = await this.request(
-            '/rest/images',
-            account.token,
-            'ugc_videoAnalytics',
-            `ids=List(${[...imagesUrns].map(encodeURIComponent).join(',')})`,
-            {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
-          );
-          images = imagesReq.data.results;
+          try {
+            // some images are not reachable because of permissions issues ("Invalid asset owner urn") https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#permissions-1
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
+            const imagesReq = await this.request(
+              '/rest/images',
+              account.token,
+              'ugc_videoAnalytics',
+              `ids=List(${[...imagesUrns].map(encodeURIComponent).join(',')})`,
+              {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
+            );
+            images = imagesReq.data.results;
+          } catch (e) {
+            console.warn(e);
+          }
         }
 
         let videos: Dictionary = {};
         if (videosUrns.size > 0) {
-          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/videos-api?view=li-lms-2023-01&tabs=http#batch-get-a-video
-          const videosReq = await this.request(
-            '/rest/videos',
-            account.token,
-            'ugc_videoAnalytics',
-            `ids=List(${[...videosUrns].map(encodeURIComponent).join(',')})`,
-            {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
-          );
-          videos = videosReq.data.results;
+          try {
+            // some videos are not reachable because of permissions issues https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/videos-api?view=li-lms-2023-01&tabs=http#permissions
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/videos-api?view=li-lms-2023-01&tabs=http#batch-get-a-video
+            const videosReq = await this.request(
+              '/rest/videos',
+              account.token,
+              'ugc_videoAnalytics',
+              `ids=List(${[...videosUrns].map(encodeURIComponent).join(',')})`,
+              {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
+            );
+            videos = videosReq.data.results;
+          } catch (e) {
+            console.warn(e);
+          }
         }
 
         report = report.map((datum: any) => {

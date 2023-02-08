@@ -10,6 +10,7 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       main: string;
       accounts: string;
       locations: string;
+      insights: string;
     };
     ads: string;
     analytics: {
@@ -67,6 +68,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       main: 'https://mybusiness.googleapis.com/v4/',
       accounts: 'https://mybusinessaccountmanagement.googleapis.com/v1/',
       locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
+      insights: ' https://businessprofileperformance.googleapis.com/v1/',
     },
     ads: 'https://googleads.googleapis.com/v12/',
     analytics: {
@@ -88,6 +90,25 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       main: 'https://bigquery.googleapis.com/bigquery/v2/',
     },
   },
+};
+
+// Google My Business
+export const googleMyBusinessMetrics = [
+  'BUSINESS_IMPRESSIONS_DESKTOP_MAPS',
+  'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH',
+  'BUSINESS_IMPRESSIONS_MOBILE_MAPS',
+  'BUSINESS_IMPRESSIONS_MOBILE_SEARCH',
+  'BUSINESS_CONVERSATIONS',
+  'BUSINESS_DIRECTION_REQUESTS',
+  'CALL_CLICKS',
+  'WEBSITE_CLICKS',
+  'BUSINESS_BOOKINGS',
+  'BUSINESS_FOOD_ORDERS',
+];
+export const googleMyBusinessMetricsDictionary: Dictionary = {
+  WEBSITE_CLICKS: 'ACTIONS_WEBSITE',
+  CALL_CLICKS: 'ACTIONS_PHONE',
+  BUSINESS_DIRECTION_REQUESTS: 'ACTIONS_DRIVING_DIRECTIONS',
 };
 
 // Google Ads

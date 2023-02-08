@@ -1,19 +1,16 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {GoogleAPIClient} from './google.helper';
-import {
-  googleAuthenticationConfig,
-  googleMyBusinessMetrics,
-  googleMyBusinessMetricsDictionary,
-  locationStateResolver,
-} from './google.config';
+import {googleAuthenticationConfig, locationStateResolver} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {BadRequestError} from '../../utils/errors/errors';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {accountsService} from '../../services';
 import * as express from 'express';
 
@@ -65,7 +62,7 @@ export class GoogleMybusinessConnector extends DataConnector<
   GoogleOAuthProvider,
   GoogleMyBusinessReportDataConfig
 > {
-  title = 'Google Business Profile';
+  title = 'Google My Business';
   wwwConnectorId = 'google-my-business';
 
   configMainKey = 'location_id';
@@ -103,7 +100,6 @@ export class GoogleMybusinessConnector extends DataConnector<
   client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.main);
   accountsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.accounts);
   locationsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.locations);
-  insightsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.insights);
 
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
@@ -240,26 +236,34 @@ export class GoogleMybusinessConnector extends DataConnector<
   }
 
   // Arrange report by days (not by metrics)
-  buildLocationMetrics(dailyMetrics: {metric: string; dailyInsights: {date: any; value?: string}[]}[]): any[] {
-    const dates: any = {}; // start with empty dates object
+  buildLocationMetrics(locationMetrics: any, startDate: string): any[] {
+    const timezone = locationMetrics.timeZone;
 
-    dailyMetrics.forEach(({metric, dailyInsights}) => {
-      // forEach metric
-      dailyInsights.forEach(daily => {
-        // forEach date
-        const date = `${daily.date.year}-${daily.date.month}-${daily.date.day}`;
-
-        if (!(date in dates)) {
-          dates[date] = {
-            date,
-          };
+    // start with empty dates object
+    const dates: any = {};
+    // forEach metric
+    locationMetrics.metricValues.forEach(({metric, dimensionalValues}: any) => {
+      if (!metric) {
+        return;
+      }
+      // forEach date
+      dimensionalValues.forEach(({timeDimension, value}: any) => {
+        const date = moment.tz(timeDimension.timeRange.startTime, timezone).format().substr(0, 10);
+        if (date > startDate) {
+          // add new date if not exist
+          if (!(date in dates)) {
+            dates[date] = {
+              location_id: locationMetrics.locationName.split('/')[3],
+              date,
+            };
+          }
+          // add the metric value to the date
+          dates[date][metric] = value;
         }
-
-        dates[date][metric] = daily.value || null;
       });
     });
 
-    return Object.values(dates);
+    return Object.keys(dates).map(d => dates[d]);
   }
 
   buildLocationPath(accountId: string, locationId: string) {
@@ -286,7 +290,19 @@ export class GoogleMybusinessConnector extends DataConnector<
       throw new BadRequestError('Account not found');
     }
 
+    let locations: string[];
+    if (config.location_id && config.location_id !== '') {
+      // if location_id is empty string report 'All locations'
+      locations = Array.isArray(config.location_id) ? config.location_id : [config.location_id];
+    } else {
+      if (!myBusinessAccount.locations) {
+        throw new BadRequestError('Your connected account has no locations to report on');
+      }
+      locations = Object.keys(myBusinessAccount.locations);
+    }
+
     let report;
+
     switch (config.type) {
       case 'locations':
         report = await this.accountLocations(config.account_id, account.token, [
@@ -376,6 +392,8 @@ export class GoogleMybusinessConnector extends DataConnector<
         return new DataResponse(reportsData);
 
       case 'insights':
+        dateRange.start = moment(dateRange.start).subtract(1, 'days').toDate(); // timezone issue
+
         // no data 4 days from today. enforced tasker to not ask for them
         const latest = new Date(Date.now() - 3 * dayTime);
         if (dateRange.end > latest) {
@@ -387,57 +405,71 @@ export class GoogleMybusinessConnector extends DataConnector<
             dateRange.start = moment(dateRange.start).subtract(diff, 'days').toDate();
           }
         }
-
-        if (dateRange.start > dateRange.end) {
+        // report Maximum start time is 18 months from today
+        const earliest = new Date(Date.now() - 30 * 18 * dayTime);
+        if (dateRange.start < earliest) {
+          dateRange.start = earliest;
+        }
+        if (new Date(dateRange.start.getTime() + dayTime) > dateRange.end) {
+          // At least one day between start and end
           return new DataResponse([]);
         }
 
-        const dailyMetrics = await Promise.all(
-          googleMyBusinessMetrics.map(async metric => {
-            // TODO subset fields for metrics may help in a case of requests limit because each metric is a request
-            const insights = await this.insightsClient.request(
-              `locations/${
-                config.location_id
-              }:getDailyMetricsTimeSeries?dailyMetric=${metric}&dailyRange.start_date.year=${dateRange.start.getFullYear()}&dailyRange.start_date.month=${
-                dateRange.start.getMonth() + 1
-              }&dailyRange.start_date.day=${dateRange.start.getDate()}&dailyRange.end_date.year=${dateRange.end.getFullYear()}&dailyRange.end_date.month=${
-                dateRange.end.getMonth() + 1
-              }&dailyRange.end_date.day=${dateRange.end.getDate()}`,
-              account.token
+        // 10 locations per request
+        const insightsReports = await Promise.all(
+          chunkArray(locations, 10).map(async locationsChunk => {
+            const body: any = {
+              locationNames: locationsChunk.map(l => this.buildLocationPath(config.account_id, l)),
+              basicRequest: {
+                metricRequests: [
+                  {
+                    metric: 'ALL',
+                    options: ['AGGREGATED_DAILY'],
+                  },
+                ],
+                timeRange: {
+                  startTime: dateRange.start,
+                  endTime: dateRange.end,
+                },
+              },
+            };
+            const insights = await this.client.request(
+              config.account_id + '/locations:reportInsights',
+              account.token,
+              body,
+              'POST'
             );
 
-            return {
-              metric: googleMyBusinessMetricsDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
-              dailyInsights: insights.timeSeries.datedValues,
-            };
+            if (!('locationMetrics' in insights)) {
+              return [];
+            }
+
+            return insights.locationMetrics;
           })
         );
 
-        report = this.buildLocationMetrics(dailyMetrics).map((datum: any) => {
-          const viewsMaps =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS);
-          const viewsSearch =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH);
-
-          return {
-            ...datum,
-
-            // legacy metrics
-            VIEWS_MAPS: viewsMaps,
-            VIEWS_SEARCH: viewsSearch,
-
-            // collections
-            customerAction: JSON.stringify({
-              'Actions: Website': datum.ACTIONS_WEBSITE || 0,
-              'Actions: Phone': datum.ACTIONS_PHONE || 0,
-              'Actions: Driving Directions': datum.ACTIONS_DRIVING_DIRECTIONS || 0,
-            }),
-            listingSource: JSON.stringify({
-              'Views: Maps': viewsMaps || 0,
-              'Views: Search': viewsSearch || 0,
-            }),
-          };
-        });
+        report = flatArrayList(
+          insightsReports.map(r =>
+            r.map((datum: any) => this.buildLocationMetrics(datum, toShortISO(dateRange.start)))
+          ),
+          2
+        ).map((datum: any) => ({
+          ...datum,
+          searchByType: JSON.stringify({
+            'Direct Searches': datum.QUERIES_DIRECT || 0,
+            'Discovery Searches': (datum.QUERIES_INDIRECT || 0) - (datum.QUERIES_CHAIN || 0), // QUERIES_INDIRECT includes QUERIES_CHAIN searches (issue #1373)
+            'Branded Searches': datum.QUERIES_CHAIN || 0,
+          }),
+          customerAction: JSON.stringify({
+            'Actions: Website': datum.ACTIONS_WEBSITE || 0,
+            'Actions: Phone': datum.ACTIONS_PHONE || 0,
+            'Actions: Driving Directions': datum.ACTIONS_DRIVING_DIRECTIONS || 0,
+          }),
+          listingSource: JSON.stringify({
+            'Views: Maps': datum.VIEWS_MAPS || 0,
+            'Views: Search': datum.VIEWS_SEARCH || 0,
+          }),
+        }));
 
         return new DataResponse(report);
       case 'reviews':
@@ -482,7 +514,6 @@ export class GoogleMybusinessConnector extends DataConnector<
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => (tasks[t] = configs));
-    tasks.insights = this.locationsConfigs(accounts);
     tasks.reviews = this.locationsConfigs(accounts);
 
     return tasks;

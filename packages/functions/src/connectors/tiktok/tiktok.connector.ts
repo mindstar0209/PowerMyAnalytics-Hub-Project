@@ -256,7 +256,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           const advertisersChunkReq = await this.provider.request('advertiser/info/', token, {
             advertiser_ids: this.arrayToString(advertisersIdsChunk),
           });
-          advertisers = advertisers.concat(advertisersChunkReq.data);
+
+          const advertisersChunk = advertisersChunkReq.data;
+          advertisers = advertisers.concat(advertisersChunk);
         })
       );
     }

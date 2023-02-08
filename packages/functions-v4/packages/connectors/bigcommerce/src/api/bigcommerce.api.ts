@@ -4,9 +4,9 @@ import * as httpErrors from 'http-errors';
 import {BigCommerceAccount} from '../bigcommerce.account';
 
 export class BigCommerceAPIClient {
-  constructor(private account: BigCommerceAccount) {}
-
   apiUrl = 'api.bigcommerce.com/stores/';
+
+  constructor(private account: BigCommerceAccount) {}
 
   async me() {
     const resp = await this.request('/v2/store', 'store');
@@ -14,7 +14,7 @@ export class BigCommerceAPIClient {
     return resp;
   }
 
-  private async request(path: string, type?: string, otherParams: any = {}) {
+  private async request(path: string, type: string, otherParams: any = {}) {
     const token = this.account.token;
     const url = 'https://' + this.apiUrl + token.storeId + path + '?' + new URLSearchParams(otherParams);
     console.info('requesting BigCommerce', url, token, otherParams);
@@ -68,14 +68,20 @@ export class BigCommerceAPIClient {
   }
 
   async customersReport(type: string, params: any) {
-    return this.request(`/v3/${type}`, 'store', params);
+    const customersReport = await this.request(`/v3/${type}`, 'store', params);
+    console.log('customers report logging from method call =>', customersReport);
+    return customersReport;
   }
 
   async inventoryReport(type: 'inventory', params: any) {
-    return this.request(`/v3/catalog/products.`, 'store', params);
+    const inventoryReport = await this.request(`/v3/catalog/products.`, 'store', params);
+    console.log('inventory report logging from method call =>', inventoryReport);
+    return inventoryReport;
   }
 
   async ordersReport(type: string, params: any) {
-    return this.request(`/v2/orders${type}`, 'store', params);
+    const ordersReport = await this.request(`/v2/orders${type}`, 'store', params);
+    console.log('orders report logging from method call =>', ordersReport);
+    return ordersReport;
   }
 }

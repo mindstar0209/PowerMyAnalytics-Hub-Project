@@ -5,20 +5,29 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceConnector} from '../bigcommerce.connector';
 import {BigCommerceOrdersReport, BigCommerceOrdersReportConfig} from './orders.report';
+import fs from 'fs';
+import path from 'path';
+import {BigCommerceAPIClient} from '../../../api/bigcommerce.api';
+import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
+import {BigCommerceInventoryReport} from './inventory.report';
 
 describe('BigCommerceOrdersReport', () => {
-  const account = {id: '123456'} as unknown as BigCommerceAccount;
+  const account = {
+    id: '123456',
+    token: {
+      access_token: 'x13wi1fn1xvumtz64d52gn7snzupw2',
+    },
+  } as unknown as BigCommerceAccount;
 
   let report: BigCommerceOrdersReport;
   let dateRange: DateRange;
   let config: BigCommerceOrdersReportConfig;
-  let data: any[];
+  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_report.json'))));
 
   beforeEach(() => {
     report = new BigCommerceOrdersReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders'};
-    data = []; // TODO automate
   });
 
   it('should get the correct queries', async () => {
@@ -28,14 +37,22 @@ describe('BigCommerceOrdersReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockBigCommerceAPI {
+      async ordersReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockBigCommerceAPI() as unknown as BigCommerceAPIClient;
+    jest.spyOn(BigCommerceAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'ordersReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new BigCommerceOrdersReport(),
+    new BigCommerceInventoryReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'some_date_field_affected_by_timezone' // TODO
   );

@@ -47,6 +47,7 @@ export class BigCommerceAPIClient {
       if (otherParams.limit && json.length === otherParams.limit) {
         extras.push(new PaginationComplexResponse(otherParams.page + 1));
       }
+      const data = Array.isArray(json.data) ? json.data : [json.data];
       // switch (type) {
       //   case 'customers':
       //   case 'inventory':
@@ -60,7 +61,7 @@ export class BigCommerceAPIClient {
       //       extras.push(new PaginationComplexResponse(otherParams.page + 1));
       //     }
       // }
-      return new DataResponse(json, extras);
+      return new DataResponse(data, extras);
     } catch (e) {
       console.error(e);
       throw e;

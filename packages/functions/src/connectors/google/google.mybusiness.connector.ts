@@ -3,8 +3,8 @@ import {Token} from 'simple-oauth2';
 import {GoogleAPIClient} from './google.helper';
 import {
   googleAuthenticationConfig,
+  googleMyBusinessFieldsLegacyToAPI,
   googleMyBusinessMetrics,
-  googleMyBusinessMetricsDictionary,
   locationStateResolver,
 } from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
@@ -16,6 +16,8 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {accountsService} from '../../services';
 import * as express from 'express';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 const moment = require('moment-timezone');
 
@@ -102,6 +104,8 @@ export class GoogleMybusinessConnector extends DataConnector<
   accountsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.accounts);
   locationsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.locations);
   insightsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.insights);
+
+  fieldsMapper = new FieldsMapper(googleMyBusinessFieldsLegacyToAPI);
 
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
@@ -390,9 +394,13 @@ export class GoogleMybusinessConnector extends DataConnector<
           return new DataResponse([]);
         }
 
+        const metrics = subsetFields(googleMyBusinessMetrics, this.fieldsMapper.translate(config.fields || []));
+        if (!metrics.length) {
+          return new DataResponse([]);
+        }
+
         const dailyMetrics = await Promise.all(
-          googleMyBusinessMetrics.map(async metric => {
-            // TODO subset fields for metrics may help in a case of requests limit because each metric is a request
+          metrics.map(async metric => {
             const insights = await this.insightsClient.request(
               `locations/${
                 config.location_id
@@ -405,7 +413,7 @@ export class GoogleMybusinessConnector extends DataConnector<
             );
 
             return {
-              metric: googleMyBusinessMetricsDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
+              metric: this.fieldsMapper.reverseDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
               dailyInsights: insights.timeSeries.datedValues,
             };
           })

@@ -105,10 +105,24 @@ export const googleMyBusinessMetrics = [
   'BUSINESS_BOOKINGS',
   'BUSINESS_FOOD_ORDERS',
 ];
-export const googleMyBusinessMetricsDictionary: Dictionary = {
-  WEBSITE_CLICKS: 'ACTIONS_WEBSITE',
-  CALL_CLICKS: 'ACTIONS_PHONE',
-  BUSINESS_DIRECTION_REQUESTS: 'ACTIONS_DRIVING_DIRECTIONS',
+
+// Preserve legacy fields names -> API new names
+export const googleMyBusinessFieldsLegacyToAPI: Dictionary<string> = {
+  ACTIONS_WEBSITE: 'WEBSITE_CLICKS',
+  ACTIONS_PHONE: 'CALL_CLICKS',
+  ACTIONS_DRIVING_DIRECTIONS: 'BUSINESS_DIRECTION_REQUESTS',
+};
+
+export const locationStateResolver: Dictionary<string> = {
+  isGoogleUpdated: 'hasGoogleUpdated',
+  canDelete: 'canDelete',
+  isLocalPostApiDisabled: 'canOperateLocalPost',
+  canModifyServiceList: 'canModifyServiceList',
+  canHaveFoodMenus: 'canHaveFoodMenus',
+  canHaveBusinessCalls: 'canHaveBusinessCalls',
+  hasPendingEdits: 'hasPendingEdits',
+  canOperateHealthData: 'canOperateHealthData',
+  canOperateLodgingData: 'canOperateLodgingData',
 };
 
 // Google Ads
@@ -1210,17 +1224,4 @@ export const YouTubeTrafficSourceType: Dictionary<string> = {
   YT_OTHER_PAGE: 'Other YouTube features',
   YT_PLAYLIST_PAGE: 'Playlist pages',
   YT_SEARCH: 'YouTube search',
-};
-
-// Google My Business
-export const locationStateResolver: Dictionary<string> = {
-  isGoogleUpdated: 'hasGoogleUpdated',
-  canDelete: 'canDelete',
-  isLocalPostApiDisabled: 'canOperateLocalPost',
-  canModifyServiceList: 'canModifyServiceList',
-  canHaveFoodMenus: 'canHaveFoodMenus',
-  canHaveBusinessCalls: 'canHaveBusinessCalls',
-  hasPendingEdits: 'hasPendingEdits',
-  canOperateHealthData: 'canOperateHealthData',
-  canOperateLodgingData: 'canOperateLodgingData',
 };

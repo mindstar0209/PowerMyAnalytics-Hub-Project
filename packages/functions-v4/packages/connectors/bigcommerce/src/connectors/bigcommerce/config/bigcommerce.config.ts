@@ -3,6 +3,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {bigCommerceOrderStatuses} from '../constants';
+import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
 export class BigCommerceConnectorConfig extends ConnectorConfig {
   async config(account: BigCommerceAccount) {
@@ -21,4 +22,25 @@ export class BigCommerceConnectorConfig extends ConnectorConfig {
       } as ConfigItem,
     ];
   }
+}
+
+export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
+  // config could be an array (Sheets) or a string (DS)
+  const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
+  if (!status) {
+    return undefined;
+  }
+
+  const statuses = new Set(status.split(','));
+  return {
+    behaviorIncludeExclude: 'include',
+    behaviorAndOr: 'and',
+    conditions: [
+      {
+        field: 'orderStatus',
+        operator: 'in',
+        value: [...statuses],
+      },
+    ],
+  };
 }

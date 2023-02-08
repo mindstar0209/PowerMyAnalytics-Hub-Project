@@ -62,8 +62,4 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
 
     return new DataResponse(report, req.extras).tz(account.timezone);
   }
-
-  queries(account: BigCommerceAccount) {
-    return super.queries(account);
-  }
 }

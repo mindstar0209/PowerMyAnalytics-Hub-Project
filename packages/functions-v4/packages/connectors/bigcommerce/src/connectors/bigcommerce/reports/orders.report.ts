@@ -5,6 +5,8 @@ import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/repo
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {orderStatusReportFilter} from '@pma-functions/connectors-shipstation/src/connectors/shipstation/config/shipstation.config';
 
 export interface BigCommerceOrdersReportConfig extends ReportDataConfig {
   type: 'orders';
@@ -90,12 +92,14 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
     return new DataResponse(report, report.extras).tz(account.timezone);
   }
 
-  queries(account: BigCommerceAccount) {
-    const tasks = super.queries(account);
-    // tasks[`orders`] = [
-    //   {[this.mainKey]: account.id, filter: 'created'},
-    //   {[this.mainKey]: account.id, filter: 'modified'},
-    // ];
-    return tasks;
+  queries(account: BigCommerceAccount): Dictionary[] {
+    return [
+      {[this.mainKey]: account.id, filter: 'created'},
+      {[this.mainKey]: account.id, filter: 'modified'},
+    ];
+  }
+
+  filters(config: any) {
+    return orderStatusReportFilter(config.orderStaus);
   }
 }

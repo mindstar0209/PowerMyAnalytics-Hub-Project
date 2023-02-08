@@ -9,7 +9,6 @@ import fs from 'fs';
 import path from 'path';
 import {BigCommerceAPIClient} from '../../../api/bigcommerce.api';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
-import {BigCommerceInventoryReport} from './inventory.report';
 
 describe('BigCommerceOrdersReport', () => {
   const account = {
@@ -52,7 +51,7 @@ describe('BigCommerceOrdersReport', () => {
   testConnectorReport(
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new BigCommerceInventoryReport(),
+    new BigCommerceOrdersReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'some_date_field_affected_by_timezone' // TODO
   );

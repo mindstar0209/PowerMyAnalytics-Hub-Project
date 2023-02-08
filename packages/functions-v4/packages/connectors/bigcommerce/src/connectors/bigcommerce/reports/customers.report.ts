@@ -23,8 +23,6 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
 
   maxReportDays = Infinity;
 
-  joins = {customers: {isUnique: true, keys: ['store_id', 'customer_id']}};
-
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceCustomersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
     // no idea why, but we want to be bug comaptible with the old connector
@@ -40,7 +38,6 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
     const request = await client.customersReport(this.type, otherParams);
     const res = request.data;
 
-    console.log('request response =>', res);
     const report = res.map((datum: any) => {
       const customerData: any = pick(datum, [
         'email',
@@ -61,13 +58,5 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
     });
 
     return new DataResponse(report, report.extras).tz(account.timezone);
-  }
-
-  queries(account: BigCommerceAccount) {
-    return super.queries(account);
-  }
-
-  reportQueries(account: BigCommerceAccount) {
-    return this.queries(account);
   }
 }

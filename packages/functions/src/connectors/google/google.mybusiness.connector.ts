@@ -65,7 +65,7 @@ export class GoogleMybusinessConnector extends DataConnector<
   GoogleOAuthProvider,
   GoogleMyBusinessReportDataConfig
 > {
-  title = 'Google My Business';
+  title = 'Google Business Profile';
   wwwConnectorId = 'google-my-business';
 
   configMainKey = 'location_id';

@@ -10,6 +10,7 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       main: string;
       accounts: string;
       locations: string;
+      insights: string;
     };
     ads: string;
     analytics: {
@@ -67,6 +68,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       main: 'https://mybusiness.googleapis.com/v4/',
       accounts: 'https://mybusinessaccountmanagement.googleapis.com/v1/',
       locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
+      insights: ' https://businessprofileperformance.googleapis.com/v1/',
     },
     ads: 'https://googleads.googleapis.com/v12/',
     analytics: {

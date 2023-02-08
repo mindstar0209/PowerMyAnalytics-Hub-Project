@@ -74,7 +74,6 @@ export class GoogleMybusinessConnector extends DataConnector<
   configSecondaryKey = 'account_id';
 
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
-  dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);
 
   tablesJoin = {
     insights: {
@@ -378,7 +377,7 @@ export class GoogleMybusinessConnector extends DataConnector<
         return new DataResponse(reportsData);
 
       case 'insights':
-        // no data 4 days from today. enforced tasker to not ask for them
+        // no data 3 days from today. enforced tasker to not ask for them
         const latest = new Date(Date.now() - 3 * dayTime);
         if (dateRange.end > latest) {
           // shift dates window

@@ -5,6 +5,7 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export type BigCommerceCustomersReportConfig = ReportDataConfig;
 
@@ -58,5 +59,9 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
     });
 
     return new DataResponse(report, report.extras).tz(account.timezone);
+  }
+
+  queries(account: BigCommerceAccount): Dictionary[] {
+    return [{[this.mainKey]: account.id}];
   }
 }

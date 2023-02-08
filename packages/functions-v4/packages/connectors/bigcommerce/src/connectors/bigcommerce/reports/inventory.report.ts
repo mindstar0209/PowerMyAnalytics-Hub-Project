@@ -5,6 +5,7 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 export type BigCommerceInventoryReportConfig = ReportDataConfig;
 
 export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
@@ -12,6 +13,7 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   BigCommerceInventoryReportConfig
 > {
   type = 'inventory';
+  mainKey = 'store_id';
 
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
@@ -61,5 +63,9 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
     });
 
     return new DataResponse(report, req.extras).tz(account.timezone);
+  }
+
+  queries(account: BigCommerceAccount): Dictionary[] {
+    return [{[this.mainKey]: account.id}];
   }
 }

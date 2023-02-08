@@ -70,8 +70,6 @@ export class GoogleMybusinessConnector extends DataConnector<
 
   configMainKey = 'location_id';
   configSecondaryKey = 'account_id';
-  queriesGroupKeys = ['account_id'];
-  queriesGroupUniqueKeys = ['location_id'];
 
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
   dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);

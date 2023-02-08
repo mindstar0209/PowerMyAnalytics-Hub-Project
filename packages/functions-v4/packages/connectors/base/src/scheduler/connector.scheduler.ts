@@ -245,16 +245,15 @@ export class ConnectorScheduler extends Scheduler {
   }
 
   static taskDateRange(report: ConnectorReport, timezone?: string): DateRange<string> {
-    let days = report.defaultBackfillDays;
+    const days = report.defaultBackfillDays;
 
-    let startDate, endDate;
     // Because today isn't over yet, lets get data up to yesterday
     let now = moment();
     if (timezone) {
       now = now.tz(timezone);
     }
-    endDate = now.set({hour: 0, minute: 0, second: 0, millisecond: -1});
-    startDate = endDate.clone().add(-days, 'days');
+    const endDate = now.set({hour: 0, minute: 0, second: 0, millisecond: -1});
+    const startDate = endDate.clone().add(-days, 'days');
 
     return {
       start: toShortISO(startDate),

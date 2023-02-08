@@ -44,16 +44,32 @@ export function testConnectorReport(
     it('should include join fields', async () => {
       const joinsFields = Object.values(report.joins).map(j => j.keys);
 
-      for (const joinFields of joinsFields) {
-        expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+      if (joinsFields.length) {
+        // ignore queries keys because we add it to the response after this stage
+        const reportQueries = report.reportQueries(account);
+        const queriesKeys = new Set(Object.keys(reportQueries[0]));
+
+        for (const joinFields of joinsFields) {
+          const joinFieldsNotInQueries = joinFields.filter(j => !queriesKeys.has(j));
+
+          expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => datum[key]))).toBeTruthy();
+        }
       }
     });
 
     it('should include other reports join fields', async () => {
-      for (const otherReport of connector.reports) {
-        if (report.type in otherReport.joins) {
-          const joinFields = otherReport.joins[report.type].keys;
-          expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+      const reportQueries = report.reportQueries(account);
+
+      if (reportQueries.length) {
+        const queriesKeys = new Set(Object.keys(reportQueries[0]));
+
+        for (const otherReport of connector.reports) {
+          if (report.type in otherReport.joins) {
+            const joinFields = otherReport.joins[report.type].keys;
+            const joinFieldsNotInQueries = joinFields.filter(j => !queriesKeys.has(j));
+
+            expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => datum[key]))).toBeTruthy();
+          }
         }
       }
     });
@@ -79,6 +95,13 @@ export function testConnectorReport(
         expect(data.every((datum: any) => groupKeys.every(key => datum[key]))).toBeTruthy();
       });
     }
+
+    it('parent report should not contain join keys', async () => {
+      const reportQueries = report.reportQueries(account);
+      if (!reportQueries.length) {
+        expect(report.joins).toEqual({});
+      }
+    });
 
     if (dateField) {
       if (account.timezone) {

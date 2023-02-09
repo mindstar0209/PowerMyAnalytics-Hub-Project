@@ -566,10 +566,6 @@ export class ConnectorSchema {
         c.tables = tables;
       }
       c.join = new Set();
-
-      if (this.connector.type === 'shopify' && c.tables.length !== tables.length) {
-        c.label += ' (' + c.tables.join(', ') + ')';
-      }
     });
 
     // Setting tables join

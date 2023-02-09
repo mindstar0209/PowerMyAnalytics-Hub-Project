@@ -1040,18 +1040,45 @@ export const GA4Fields: Dictionary = {
 };
 
 export const GA4CachedFields: Dictionary = {
-  dimensions: ['date'],
-  metrics: [
-    'totalUsers',
-    'totalRevenue',
-    'sessions',
-    'newUsers',
-    'activeUsers',
-    'eventCount',
-    'userEngagementDuration',
-    'transactions',
-  ],
-  datesDimensions: ['date'],
+  insights: {
+    dimensions: ['date'],
+    metrics: [
+      'totalUsers',
+      'totalRevenue',
+      'sessions',
+      'newUsers',
+      'activeUsers',
+      'eventCount',
+      'userEngagementDuration',
+      'transactions',
+    ],
+    datesDimensions: ['date'],
+  },
+  items_names: {
+    dimensions: ['date', 'itemName'],
+    metrics: ['itemsAddedToCart', 'itemPurchaseQuantity', 'itemRevenue', 'totalUsers', 'activeUsers'],
+    datesDimensions: ['date'],
+  },
+  country_region: {
+    dimensions: ['date', 'country', 'region'],
+    metrics: [
+      'totalUsers',
+      'newUsers',
+      'engagedSessions',
+      'activeUsers',
+      'eventCount',
+      'conversions',
+      'totalRevenue',
+      'userEngagementDuration',
+      'sessions',
+    ],
+    datesDimensions: ['date'],
+  },
+  events_names: {
+    dimensions: ['date', 'eventName'],
+    metrics: ['conversions', 'totalUsers', 'activeUsers', 'eventCount', 'totalRevenue'],
+    datesDimensions: ['date'],
+  },
 };
 
 export const GA4Datetime: Dictionary = {

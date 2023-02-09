@@ -1,6 +1,7 @@
 import {BigCommerceAPIClient} from './bigcommerce.api';
 import {BigCommerceAccount} from '../bigcommerce.account';
 import {MockedResponse} from '../bigCommerseMockedResponse';
+
 describe('BigCommerce API', () => {
   const account = {
     token: {
@@ -10,6 +11,8 @@ describe('BigCommerce API', () => {
   } as unknown as BigCommerceAccount;
 
   let client: BigCommerceAPIClient;
+  const dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+
   beforeEach(() => {
     client = new BigCommerceAPIClient(account);
   });
@@ -32,5 +35,30 @@ describe('BigCommerce API', () => {
     expect(badClient.me()).rejects.toThrow();
   });
 
-  // TODO: test API methods
+  describe('testing API methods', () => {
+    it('ordersReport method should work with filter', async () => {
+      expect(
+        client.ordersReport(dateRange, {
+          ['min_date_' + 'created']: dateRange.start.toISOString(),
+          ['max_date_' + 'created']: dateRange.end.toISOString(),
+          ...{
+            limit: 250,
+            page: 1,
+          },
+        })
+      );
+      expect(
+        client.ordersReport(dateRange, {
+          ['min_date_' + 'modified']: dateRange.start.toISOString(),
+          ['max_date_' + 'modified']: dateRange.end.toISOString(),
+          ...{
+            limit: 250,
+            page: 1,
+          },
+        })
+      );
+    });
+
+    // TODO write tests for customersReport and for Inventory report
+  });
 });

@@ -6,7 +6,12 @@ import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-export type BigCommerceInventoryReportConfig = ReportDataConfig;
+
+export interface BigCommerceInventoryReportConfig extends ReportDataConfig {
+  type: 'inventory';
+  page?: number;
+  filter?: 'created' | 'modified';
+}
 
 export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   BigCommerceAccount,
@@ -15,8 +20,8 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   type = 'inventory';
   mainKey = 'store_id';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
+  dataAvailabilityDescription = '';
+  dataAvailabilityDays = {start: 0, end: Infinity};
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceInventoryReportConfig) {
     const client = BigCommerceAuth.getClient(account);
@@ -28,12 +33,7 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
       return new DataResponse([]);
     }
 
-    const otherParams: any = {
-      limit: 250,
-      page: config.page || 1,
-    };
-
-    const req = await client.inventoryReport(config.type, otherParams);
+    const req = await client.inventoryReport(dateRange, config);
 
     const report = req.data.map((datum: any) => {
       const productData: any = pick(datum, [

@@ -25,8 +25,8 @@ describe('BigCommerceConnectorSchema', () => {
     expect(result).toEqual([]); // TODO: Add expected result
   });
 
-  it('should get account currency', () => {
-    expect(schema.getCurrency(config, account)).toEqual(''); // TODO add expected result
+  it('should return null when no config currency or account currency', () => {
+    expect(schema.getCurrency(config, undefined)).toEqual(null);
   });
 
   it('config should override account currency', () => {

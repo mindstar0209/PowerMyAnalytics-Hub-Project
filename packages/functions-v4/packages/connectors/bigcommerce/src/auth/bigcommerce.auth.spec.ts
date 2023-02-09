@@ -1,6 +1,7 @@
 import {BigCommerceAPIClient} from '../api/bigcommerce.api';
 import {MockedResponse} from '../bigCommerseMockedResponse';
 import {BigCommerceAuth} from './bigcommerce.auth';
+
 class MockBigCommerceAPI {
   async me() {
     return MockedResponse;

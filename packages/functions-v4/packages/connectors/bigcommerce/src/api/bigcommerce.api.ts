@@ -2,6 +2,7 @@ import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {BigCommerceAccount} from '../bigcommerce.account';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class BigCommerceAPIClient {
   apiUrl = 'api.bigcommerce.com/stores/';
@@ -10,11 +11,13 @@ export class BigCommerceAPIClient {
 
   async me() {
     const resp = await this.request('/v2/store', 'store');
-    this.account.currency = resp.data.currency;
-    return resp;
+    const response = {data: resp.data[0]};
+    this.account.currency = response.data.currency ?? '';
+    return response;
   }
 
-  private async request(path: string, type: string, otherParams: any = {}) {
+  //  remove type from method call and define it in formated string inside the method
+  private async request(path: string, otherParams: any = {}) {
     const token = this.account.token;
     const url = 'https://' + this.apiUrl + token.storeId + path + '?' + new URLSearchParams(otherParams);
     console.info('requesting BigCommerce', url, token, otherParams);
@@ -25,10 +28,10 @@ export class BigCommerceAPIClient {
         Accept: 'application/json',
       },
     });
-    // if (type === 'orders' && res.status === 204) {
-    //   // handling with orders pagination - no more data
-    //   return new DataResponse([]);
-    // }
+    if (res.status === 204) {
+      // handling with pagination - no more data
+      return new DataResponse([]);
+    }
     try {
       const json = await res.json();
       if ('errors' in json) {
@@ -47,20 +50,8 @@ export class BigCommerceAPIClient {
       if (otherParams.limit && json.length === otherParams.limit) {
         extras.push(new PaginationComplexResponse(otherParams.page + 1));
       }
-      const data = Array.isArray(json.data) ? json.data : [json.data];
-      // switch (type) {
-      //   case 'customers':
-      //   case 'inventory':
-      //     const totalPages = Number(json.meta.pagination.total_pages);
-      //     if (otherParams.page < totalPages) {
-      //       extras.push(new PaginationComplexResponse(otherParams.page + 1));
-      //     }
-      //     break;
-      //   case 'orders':
-      //     if (json.length === otherParams.limit) {
-      //       extras.push(new PaginationComplexResponse(otherParams.page + 1));
-      //     }
-      // }
+      const data = Array.isArray(json.data) ? json.data : [json.data ?? json];
+
       return new DataResponse(data, extras);
     } catch (e) {
       console.error(e);
@@ -68,21 +59,32 @@ export class BigCommerceAPIClient {
     }
   }
 
-  async customersReport(type: string, params: any) {
-    const customersReport = await this.request(`/v3/${type}`, 'store', params);
-    console.log('customers report logging from method call =>', customersReport);
-    return customersReport;
+  async customersReport(dateRange: DateRange, config: any) {
+    return await this.request(`/v3/customers`, {
+      ...{
+        limit: 250,
+        page: config.page || 1,
+      },
+    });
   }
 
-  async inventoryReport(type: 'inventory', params: any) {
-    const inventoryReport = await this.request(`/v3/catalog/products.`, 'store', params);
-    console.log('inventory report logging from method call =>', inventoryReport);
-    return inventoryReport;
+  async inventoryReport(dateRange: DateRange, config: any) {
+    return await this.request(`/v3/catalog/products`, {
+      ...{
+        limit: 250,
+        page: config.page || 1,
+      },
+    });
   }
 
-  async ordersReport(type: string, params: any) {
-    const ordersReport = await this.request(`/v2/orders${type}`, 'store', params);
-    console.log('orders report logging from method call =>', ordersReport);
-    return ordersReport;
+  async ordersReport(dateRange: DateRange, config: any) {
+    return await this.request(`/v2/orders`, {
+      ['min_date_' + config.filter]: dateRange.start.toISOString(),
+      ['max_date_' + config.filter]: dateRange.end.toISOString(),
+      ...{
+        limit: 250,
+        page: config.page || 1,
+      },
+    });
   }
 }

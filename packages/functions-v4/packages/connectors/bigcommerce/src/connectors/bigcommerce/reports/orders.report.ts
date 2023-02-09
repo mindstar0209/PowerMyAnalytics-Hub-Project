@@ -19,17 +19,18 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
 
   mainKey = 'store_id';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  dataAvailabilityDescription = '';
+  dataAvailabilityDays = {start: 0, end: Infinity};
 
   isDateRangeExclusive = true;
-
+  // used for join with customers table see fields in both tables
   joins = {customers: {isUnique: true, keys: ['store_id', 'customer_id']}};
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceOrdersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 
     // no idea why, but we want to be bug compatible with the old connector
+    // no-live request <= search for flag
     if (config.fields) {
       return new DataResponse([]);
     }
@@ -37,16 +38,7 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
       return new DataResponse([]);
     }
 
-    const otherParams: any = {
-      limit: 250,
-      page: config.page || 1,
-    };
-
-    const request = await client.ordersReport(config.type, {
-      ['min_date_' + config.filter]: dateRange.start.toISOString(),
-      ['max_date_' + config.filter]: dateRange.end.toISOString(),
-      ...otherParams,
-    });
+    const request = await client.ordersReport(dateRange, config);
     const res = request.data;
     const report = res.map((datum: any) => {
       const orderData: any = pick(datum, [

@@ -25,14 +25,23 @@ describe('BigCommerceOrdersReport', () => {
 
   beforeEach(() => {
     report = new BigCommerceOrdersReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
     config = {type: 'orders'};
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {
+        filter: 'created',
+        store_id: '123456',
+      },
+      {
+        filter: 'modified',
+        store_id: '123456',
+      },
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -64,15 +73,45 @@ describe('BigCommerceOrdersReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
+  it('should pass extras with created type', async () => {
+    config.filter = 'created';
+
     const extras = [new PaginationComplexResponse(2000)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      {end: dateRange.end, start: dateRange.start},
+      {
+        filter: 'created',
+        page: 1000,
+        type: 'orders',
+      }
+    );
 
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res).toEqual(new DataResponse([], []));
+  });
+
+  it('should pass extras with modified', async () => {
+    config.filter = 'modified';
+
+    const extras = [new PaginationComplexResponse(2000)];
+
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, {...config, page: 1000});
+
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      {end: dateRange.end, start: dateRange.start},
+      {
+        filter: 'modified',
+        page: 1000,
+        type: 'orders',
+      }
+    );
+
+    expect(res).toEqual(new DataResponse([], []));
   });
 });

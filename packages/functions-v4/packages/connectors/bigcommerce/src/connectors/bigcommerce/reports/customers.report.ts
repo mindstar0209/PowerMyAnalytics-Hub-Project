@@ -7,7 +7,11 @@ import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export type BigCommerceCustomersReportConfig = ReportDataConfig;
+export interface BigCommerceCustomersReportConfig extends ReportDataConfig {
+  type: 'customers';
+  page?: number;
+  filter?: 'created' | 'modified';
+}
 
 export class BigCommerceCustomersReport extends LifetimeConnectorReport<
   BigCommerceAccount,
@@ -16,10 +20,6 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
   type = 'customers';
   mainKey = 'store_id';
 
-  //   dataAvailabilityDescription = ''; // TODO remove if default
-  //   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  //   snapshotDateColumn = 'date'; // TODO remove if default
-  //   dateColumns = ['date_created']; // TODO remove if default
   groupKeys = ['customer_id'];
 
   maxReportDays = Infinity;
@@ -31,12 +31,12 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
       return new DataResponse([]);
     }
 
-    const otherParams: any = {
-      limit: 250,
-      page: config.page || 1,
-    };
+    // const otherParams: any = {
+    //   limit: 250,
+    //   page: config.page || 1,
+    // };
 
-    const request = await client.customersReport(this.type, otherParams);
+    const request = await client.customersReport(dateRange, config);
     const res = request.data;
 
     const report = res.map((datum: any) => {

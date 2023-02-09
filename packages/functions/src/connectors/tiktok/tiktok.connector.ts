@@ -249,7 +249,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
     let advertisers: any[] = [];
     if (ids.length) {
-      // case of no advertiser exists
       await Promise.all(
         chunkArray(ids, 100).map(async advertisersIdsChunk => {
           // the amount of advertiser ids per request limit to 100

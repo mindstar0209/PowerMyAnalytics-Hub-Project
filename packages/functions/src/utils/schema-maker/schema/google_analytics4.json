@@ -39,34 +39,8 @@
     }
   },
   {
-    "name": "eventCountPerUser",
-    "tables": ["events_names"],
-    "label": "Event count per user",
-    "description": "The average number of events per user (Event count divided by Active users).",
-    "formula": "SUM(eventCount)/SUM(activeUsers)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
-    }
-  },
-  {
-    "name": "engagementRate",
-    "tables": ["country_region"],
-    "label": "Engagement rate",
-    "description": "The percentage of engaged sessions (Engaged sessions divided by Sessions).",
-    "formula": "SUM(engagedSessions)/SUM(sessions)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
-    }
-  },
-  {
     "name": "engagementSessionsPerUsers",
-    "tables": ["country_region"],
+    "tables": ["insights", "geo_insights"],
     "label": "Engaged sessions per user",
     "description": "",
     "formula": "SUM(engagedSessions)/SUM(activeUsers)",
@@ -79,7 +53,7 @@
   },
   {
     "name": "averageEngagementTime",
-    "tables": ["country_region"],
+    "tables": ["insights", "geo_insights"],
     "label": "Average engagement time",
     "description": "",
     "formula": "SUM(userEngagementDuration)/SUM(activeUsers)",

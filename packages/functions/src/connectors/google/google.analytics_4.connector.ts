@@ -12,7 +12,7 @@ import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
-export type GA4Type = 'insights' | 'items_names' | 'country_region' | 'events_names';
+export type GA4Type = 'insights' | 'items_insights' | 'geo_insights' | 'events_insights';
 
 export interface GA4ReportDataConfig extends ReportDataConfig {
   type: GA4Type;
@@ -38,7 +38,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
-  reportTypes: GA4Type[] = ['insights', 'items_names', 'country_region', 'events_names'];
+  reportTypes: GA4Type[] = ['insights', 'items_insights', 'geo_insights', 'events_insights'];
 
   constructor() {
     super('google_analytics4', new GoogleOAuthProvider());
@@ -107,9 +107,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     switch (config.type) {
       case 'insights':
-      case 'items_names':
-      case 'country_region':
-      case 'events_names':
+      case 'items_insights':
+      case 'geo_insights':
+      case 'events_insights':
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];

@@ -242,6 +242,16 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: false,
   },
+  AMEN7PMS3EDWL: {
+    id: 'AMEN7PMS3EDWL',
+    name: 'Belgium',
+    region: 'eu',
+    format: 'XXYY-DD-MM',
+    apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.be',
+    unSupportedReports: new Set(['excess_inventory_FBA']),
+    supportSponsoredDisplayAds: false,
+  },
 };
 
 export const amazonMWSReturnReason: Dictionary<string> = {

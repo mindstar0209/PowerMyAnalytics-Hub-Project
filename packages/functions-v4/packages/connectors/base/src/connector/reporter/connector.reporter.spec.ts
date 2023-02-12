@@ -13,11 +13,21 @@ import {ProviderAccountDocument} from '../../account.document';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {ConnectorSchema} from '../schema/connector.schema';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 
-function reportMaker(type: string, joins: any = {}) {
+function reportMaker(
+  type: string,
+  joins: any = {},
+  dataAvailabilityDays: DateRange<number> = {
+    start: 0,
+    end: Infinity,
+  }
+) {
   class MockReport extends ConnectorReport {
     type = type;
     joins = joins;
+    dataAvailabilityDays = dataAvailabilityDays;
   }
 
   return MockReport;
@@ -141,9 +151,16 @@ describe('ConnectorReporter V3 Compatability', () => {
   function mailchimpSetup(fields: string[]) {
     connector.reports.pop();
     connector.reports.push(
-      new (reportMaker('campaigns', {
-        campaigns_dimensions: {keys: ['campaign_id']},
-      }))()
+      new (reportMaker(
+        'campaigns',
+        {
+          campaigns_dimensions: {keys: ['campaign_id']},
+        },
+        {
+          start: 3,
+          end: 30,
+        }
+      ))()
     );
     connector.reports.push(new (reportMaker('campaigns_dimensions'))());
 
@@ -199,6 +216,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     mailchimpSetup(['archive_url', 'send_time']);
     const schema = await connector.getSchema({}, false);
     const campaignsReport = connector.reports[0];
+
     class MockLifetimeReport extends LifetimeConnectorReport {
       type = campaignsReport.type;
       joins = campaignsReport.joins;
@@ -207,6 +225,7 @@ describe('ConnectorReporter V3 Compatability', () => {
       dateColumns = ['send_time'];
       groupKeys = ['campaign_id'];
     }
+
     connector.reports[0] = new MockLifetimeReport();
     expect(connector.reports.length).toEqual(2);
 
@@ -214,5 +233,54 @@ describe('ConnectorReporter V3 Compatability', () => {
     const sqlSpy = jest.spyOn(sql, 'getCoverage').mockReturnValue(Promise.resolve(params.dateRange));
     await report.init();
     expect(sqlSpy).not.toHaveBeenCalled();
+  });
+
+  it('should get empty response when date range is not available', async () => {
+    mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
+
+    const schema = await connector.getSchema({}, false);
+
+    params.dateRange = {
+      start: new Date(Date.now() - 45 * dayTime),
+      end: new Date(Date.now() - 40 * dayTime),
+    };
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+    await report.init();
+
+    const response = await report.get();
+
+    expect(response.data).toEqual([]);
+  });
+
+  it('should initiate report when date range is narrowed by data availability', async () => {
+    mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
+
+    const schema = await connector.getSchema({}, false);
+
+    params.dateRange = {
+      start: new Date(Date.now() - 45 * dayTime),
+      end: new Date(Date.now() - 2 * dayTime),
+    };
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+    await report.init();
+
+    expect(toShortISO(report.params.dateRange.start)).toEqual(toShortISO(new Date(Date.now() - 30 * dayTime)));
+    expect(toShortISO(report.params.dateRange.end)).toEqual(toShortISO(new Date(Date.now() - 3 * dayTime)));
+  });
+
+  it('should initiate report when date range is not effected by data availability', async () => {
+    mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
+
+    const schema = await connector.getSchema({}, false);
+
+    const start = new Date(Date.now() - 25 * dayTime);
+    const end = new Date(Date.now() - 5 * dayTime);
+
+    params.dateRange = {start, end};
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+    await report.init();
+
+    expect(toShortISO(report.params.dateRange.start)).toEqual(toShortISO(start));
+    expect(toShortISO(report.params.dateRange.end)).toEqual(toShortISO(end));
   });
 });

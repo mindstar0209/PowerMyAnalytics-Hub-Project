@@ -75,7 +75,7 @@ const assetJoin = {
 
 const adGroupsDimensionsJoin = {
   isUnique: true,
-  keys: ['ad_group_id'],
+  keys: ['ad_group_id', 'campaign_id'],
   extra: {
     campaigns_dimensions: campaignsDimensionsJoin,
   },
@@ -84,7 +84,7 @@ const adGroupsDimensionsJoin = {
 const adsDimensionsJoin = {
   canUseQuery: true,
   isUnique: true,
-  keys: ['ad_id'],
+  keys: ['ad_id', 'ad_group_id', 'campaign_id'],
   extra: {
     ad_groups_dimensions: adGroupsDimensionsJoin,
     assets: assetJoin,

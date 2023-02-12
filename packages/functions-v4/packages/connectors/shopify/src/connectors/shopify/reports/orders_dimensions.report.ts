@@ -7,6 +7,7 @@ import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 
 export class ShopifyOrdersDimensionsReport extends ShopifyOrdersAndDimensionsReport {
   type = 'orders_dimensions';
+  isCache = true;
 
   async asyncReportData(
     account: ShopifyAccount,

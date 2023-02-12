@@ -9,6 +9,7 @@ export type ShareASaleProgressLifetimeReportConfig = ReportDataConfig;
 
 export class ShareASaleProgressLifetimeReport extends ShareASaleProgressReport {
   type = 'progress_lifetime';
+  isCache = true;
 
   dataAvailabilityDescription = "Lifetime report that doesn't have values for today and yesterday";
   dataAvailabilityDays = {start: 2, end: Infinity};

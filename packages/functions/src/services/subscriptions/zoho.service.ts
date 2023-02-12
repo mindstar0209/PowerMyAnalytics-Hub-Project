@@ -964,7 +964,7 @@ export class SubscriptionsService {
     switch (code) {
       case '15005':
         message =
-          'The payment has been declined. Please check your billing address and if it looks correct, please contact your credit card company to see if they flagged the transaction as suspect.';
+          'The payment has been declined. The issuing bank for the credit card being used has declined the transaction. You will need to use a different card or check with your bank for why it was declined.';
         break;
       case '15006':
         message =

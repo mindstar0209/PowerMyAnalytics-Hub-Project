@@ -52,7 +52,8 @@ describe('BigCommerceInventoryReport', () => {
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BigCommerceInventoryReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    'date_modified'
   );
 
   it('should get an empty report', async () => {
@@ -70,6 +71,15 @@ describe('BigCommerceInventoryReport', () => {
 
     expect(inventoryReport.data[0].product_id).toEqual(data[0].id);
     expect(inventoryReport.data[0].stock_quantity).toEqual(data[0].inventory_level);
+  });
+
+  it('should handle empty string date_created field', async () => {
+    data[0]['date_modified'] = '';
+    setupMockReport(() => new DataResponse(data));
+
+    const inventory = await report.report(account, dateRange, config);
+
+    expect(inventory.data[0]['date_modified']).toBe('');
   });
 
   it('should pass extras with modified filter', async () => {

@@ -62,7 +62,8 @@ describe('BigCommerceOrdersReport', () => {
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BigCommerceOrdersReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    'date_created'
   );
 
   it('should get an empty report', async () => {
@@ -90,6 +91,16 @@ describe('BigCommerceOrdersReport', () => {
 
     expect(ordersReport.data[0].country).toEqual(data[0].billing_address.country);
     expect(ordersReport.data[0].country_iso2).toEqual(data[0].billing_address.country_iso2);
+  });
+
+  it('should handle empty string date_created field', async () => {
+    data[0].date_created = '';
+    setupMockReport(() => new DataResponse(data));
+
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
+
+    expect(res[0].date_created).toBe('');
   });
 
   it('should pass extras with created type', async () => {

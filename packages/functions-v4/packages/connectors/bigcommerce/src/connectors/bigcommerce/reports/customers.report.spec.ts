@@ -53,7 +53,8 @@ describe('BigCommerceCustomersReport', () => {
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BigCommerceCustomersReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    'date_created'
   );
 
   it('should get an empty report', async () => {
@@ -75,6 +76,16 @@ describe('BigCommerceCustomersReport', () => {
     expect(customersReport.data[0]['customer_full_name']).toEqual(
       `${customersReport.data[0]['first_name']} ${customersReport.data[0]['last_name']}`
     );
+  });
+
+  it('should handle empty string date_created field', async () => {
+    data[0]['date_created'] = '';
+    setupMockReport(() => new DataResponse(data));
+
+    const req = await report.report(account, dateRange, config);
+    const res = req.data;
+
+    expect(res[0]['date_created']).toBe('');
   });
 
   it('should pass extras with created filter', async () => {

@@ -195,7 +195,7 @@ export class GoogleMybusinessConnector extends DataConnector<
 
           const locationsMap: Dictionary = {};
           locations
-            .filter(l => !(l.metadata && l.metadata.duplicateLocation)) // filter out "duplicate" locations #3486
+            .filter(l => !(l.metadata && l.metadata.duplicateLocation) && l.metadata.placeId) // filter out "duplicate" locations #3486
             .forEach(l => {
               const locationId = this.extractLocationId(l.name);
               locationsMap[locationId] = l.storeCode ? `${l.title} (${l.storeCode})` : l.title; // append storeCode to location name if defined #2492

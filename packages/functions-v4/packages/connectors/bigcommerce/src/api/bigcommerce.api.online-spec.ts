@@ -1,6 +1,7 @@
 import {BigCommerceAPIClient} from './bigcommerce.api';
 import {BigCommerceAccount} from '../bigcommerce.account';
 import {MockedResponse} from '../bigCommerseMockedResponse';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 describe('BigCommerce API', () => {
   const account = {
@@ -17,7 +18,7 @@ describe('BigCommerce API', () => {
     client = new BigCommerceAPIClient(account);
   });
 
-  it('shoud get me', async () => {
+  it('should get me', async () => {
     const resp = await client.me();
     expect(resp.data).toBeTruthy();
     expect(resp.data.domain).toEqual(MockedResponse.data.domain);
@@ -36,29 +37,54 @@ describe('BigCommerce API', () => {
   });
 
   describe('testing API methods', () => {
-    it('ordersReport method should work with filter', async () => {
-      expect(
-        client.ordersReport(dateRange, {
-          ['min_date_' + 'created']: dateRange.start.toISOString(),
-          ['max_date_' + 'created']: dateRange.end.toISOString(),
-          ...{
-            limit: 250,
-            page: 1,
-          },
-        })
-      );
-      expect(
-        client.ordersReport(dateRange, {
-          ['min_date_' + 'modified']: dateRange.start.toISOString(),
-          ['max_date_' + 'modified']: dateRange.end.toISOString(),
-          ...{
-            limit: 250,
-            page: 1,
-          },
-        })
-      );
+    it('ordersReport method should work with filter created and modified', async () => {
+      const ordersReportCreated = await client.ordersReport(dateRange, {
+        ['min_date_' + 'created']: dateRange.start.toISOString(),
+        ['max_date_' + 'created']: dateRange.end.toISOString(),
+        ...{
+          limit: 250,
+          page: 1,
+        },
+      });
+
+      expect(ordersReportCreated).toBeInstanceOf(DataResponse);
+      expect(ordersReportCreated.data).toBeDefined();
+
+      const ordersReportModified = await client.ordersReport(dateRange, {
+        ['min_date_' + 'modified']: dateRange.start.toISOString(),
+        ['max_date_' + 'modified']: dateRange.end.toISOString(),
+        ...{
+          limit: 250,
+          page: 1,
+        },
+      });
+
+      expect(ordersReportCreated).toBeInstanceOf(DataResponse);
+      expect(ordersReportModified.data).toBeDefined();
     });
 
-    // TODO write tests for customersReport and for Inventory report
+    it('customersReport method should work', async () => {
+      const customersReport = await client.customersReport(dateRange, {
+        ...{
+          limit: 250,
+          page: 1,
+        },
+      });
+
+      expect(customersReport).toBeInstanceOf(DataResponse);
+      expect(customersReport.data).toBeDefined();
+    });
+
+    it('inventoryReport method should work', async () => {
+      const inventoryReport = await client.inventoryReport(dateRange, {
+        ...{
+          limit: 250,
+          page: 1,
+        },
+      });
+
+      expect(inventoryReport).toBeInstanceOf(DataResponse);
+      expect(inventoryReport.data).toBeDefined();
+    });
   });
 });

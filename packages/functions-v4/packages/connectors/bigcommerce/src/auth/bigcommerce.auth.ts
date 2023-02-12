@@ -47,11 +47,10 @@ export class BigCommerceAuth extends ClientCredentialsAuth<BigCommerceAccount> {
 
   async account(token: Token) {
     const client = BigCommerceAuth.getClient({token});
-    // TODO fix account method if needed
-    const req = await client.me();
-    // const req = await this.request('/v2/store', token);
-    console.log('request returned from me =>', req);
-    const store = req.data;
+
+    const requestedMe = await client.me();
+
+    const store = requestedMe.data;
     return {
       id: store.id,
       name: store.name,

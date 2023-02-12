@@ -31,11 +31,6 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
       return new DataResponse([]);
     }
 
-    // const otherParams: any = {
-    //   limit: 250,
-    //   page: config.page || 1,
-    // };
-
     const request = await client.customersReport(dateRange, config);
     const res = request.data;
 
@@ -54,7 +49,6 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
       customerData.customer_id = datum.id;
       customerData.customer_full_name = datum.first_name + ' ' + datum.last_name;
 
-      console.log('logging customers data =>', customerData);
       return customerData;
     });
 

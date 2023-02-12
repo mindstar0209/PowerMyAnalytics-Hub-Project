@@ -18,9 +18,12 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
   type = 'orders';
 
   mainKey = 'store_id';
+  noOverride = true; // do not delete by date range, replace by key. for updated entities.
 
-  dataAvailabilityDescription = '';
+  dataAvailabilityDescription = 'Lifetime report - data is a snapshot of the current state';
   dataAvailabilityDays = {start: 0, end: Infinity};
+
+  isLive = false;
 
   isDateRangeExclusive = true;
   // used for join with customers table see fields in both tables
@@ -30,7 +33,6 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
     const client = BigCommerceAuth.getClient(account);
 
     // no idea why, but we want to be bug compatible with the old connector
-    // no-live request <= search for flag
     if (config.fields) {
       return new DataResponse([]);
     }

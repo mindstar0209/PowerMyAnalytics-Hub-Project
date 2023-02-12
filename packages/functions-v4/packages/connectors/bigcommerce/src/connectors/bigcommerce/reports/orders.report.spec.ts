@@ -19,6 +19,7 @@ describe('BigCommerceOrdersReport', () => {
   } as unknown as BigCommerceAccount;
 
   let report: BigCommerceOrdersReport;
+  let ordersReport: any;
   let dateRange: DateRange;
   let config: BigCommerceOrdersReportConfig;
   const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_report.json'))));
@@ -61,16 +62,34 @@ describe('BigCommerceOrdersReport', () => {
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BigCommerceOrdersReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.report(account, dateRange, config);
+    const emptyReport = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(emptyReport).toEqual(new DataResponse([]));
+  });
+
+  it('should check date created earlier than date modified and check date equal to date created', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    ordersReport = await report.report(account, dateRange, config);
+
+    expect(ordersReport.data[0].date_modified > ordersReport.data[0].date_created).toBeTruthy();
+
+    expect(ordersReport.data[0].date).toEqual(data[0].date_created);
+  });
+
+  it('should check if address fields are correct', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    ordersReport = await report.report(account, dateRange, config);
+
+    expect(ordersReport.data[0].country).toEqual(data[0].billing_address.country);
+    expect(ordersReport.data[0].country_iso2).toEqual(data[0].billing_address.country_iso2);
   });
 
   it('should pass extras with created type', async () => {
@@ -80,7 +99,7 @@ describe('BigCommerceOrdersReport', () => {
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    ordersReport = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       {end: dateRange.end, start: dateRange.start},
@@ -91,7 +110,7 @@ describe('BigCommerceOrdersReport', () => {
       }
     );
 
-    expect(res).toEqual(new DataResponse([], []));
+    expect(ordersReport).toEqual(new DataResponse([], []));
   });
 
   it('should pass extras with modified', async () => {
@@ -101,7 +120,7 @@ describe('BigCommerceOrdersReport', () => {
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    ordersReport = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       {end: dateRange.end, start: dateRange.start},
@@ -112,6 +131,6 @@ describe('BigCommerceOrdersReport', () => {
       }
     );
 
-    expect(res).toEqual(new DataResponse([], []));
+    expect(ordersReport).toEqual(new DataResponse([], []));
   });
 });

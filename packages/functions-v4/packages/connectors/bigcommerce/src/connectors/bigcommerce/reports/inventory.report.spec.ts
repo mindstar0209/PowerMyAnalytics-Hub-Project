@@ -52,8 +52,7 @@ describe('BigCommerceInventoryReport', () => {
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BigCommerceInventoryReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -67,10 +66,10 @@ describe('BigCommerceInventoryReport', () => {
   it('should get inventory report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
-    console.log('inventory report from test', res);
-    expect(res.data[0].product_id).toEqual(data[0].id);
-    expect(res.data[0].stock_quantity).toEqual(data[0].inventory_level);
+    const inventoryReport = await report.report(account, dateRange, config);
+
+    expect(inventoryReport.data[0].product_id).toEqual(data[0].id);
+    expect(inventoryReport.data[0].stock_quantity).toEqual(data[0].inventory_level);
   });
 
   it('should pass extras with modified filter', async () => {

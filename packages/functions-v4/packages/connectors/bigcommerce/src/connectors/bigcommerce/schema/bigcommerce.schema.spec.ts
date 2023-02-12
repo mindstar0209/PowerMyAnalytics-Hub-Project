@@ -20,9 +20,9 @@ describe('BigCommerceConnectorSchema', () => {
   });
 
   it('should customize schema', async () => {
-    const items: Schema = []; // TODO: Add items
+    const items: Schema = [];
     const result = await schema.customize(items, config, account);
-    expect(result).toEqual([]); // TODO: Add expected result
+    expect(result).toEqual(items);
   });
 
   it('should return null when no config currency or account currency', () => {

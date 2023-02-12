@@ -23,6 +23,8 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   dataAvailabilityDescription = '';
   dataAvailabilityDays = {start: 0, end: Infinity};
 
+  dateRangeInvariant = true;
+
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceInventoryReportConfig) {
     const client = BigCommerceAuth.getClient(account);
     // no idea why, but we want to be bug comaptible with the old connector

@@ -9,17 +9,9 @@ export class BigCommerceAPIClient {
 
   constructor(private account: BigCommerceAccount) {}
 
-  async me() {
-    const resp = await this.request('/v2/store', 'store');
-    const response = {data: resp.data[0]};
-    this.account.currency = response.data.currency ?? '';
-    return response;
-  }
-
-  //  remove type from method call and define it in formated string inside the method
   private async request(path: string, otherParams: any = {}) {
     const token = this.account.token;
-    const url = 'https://' + this.apiUrl + token.storeId + path + '?' + new URLSearchParams(otherParams);
+    const url = `https://${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
     console.info('requesting BigCommerce', url, token, otherParams);
     const res = await fetch(url, {
       headers: {
@@ -59,6 +51,24 @@ export class BigCommerceAPIClient {
     }
   }
 
+  async me() {
+    const resp = await this.request('/v2/store', 'store');
+    const response = {data: resp.data[0]};
+    this.account.currency = response.data.currency ?? '';
+    return response;
+  }
+
+  async ordersReport(dateRange: DateRange, config: any) {
+    return await this.request(`/v2/orders`, {
+      ['min_date_' + config.filter]: dateRange.start.toISOString(),
+      ['max_date_' + config.filter]: dateRange.end.toISOString(),
+      ...{
+        limit: 250,
+        page: config.page || 1,
+      },
+    });
+  }
+
   async customersReport(dateRange: DateRange, config: any) {
     return await this.request(`/v3/customers`, {
       ...{
@@ -70,17 +80,6 @@ export class BigCommerceAPIClient {
 
   async inventoryReport(dateRange: DateRange, config: any) {
     return await this.request(`/v3/catalog/products`, {
-      ...{
-        limit: 250,
-        page: config.page || 1,
-      },
-    });
-  }
-
-  async ordersReport(dateRange: DateRange, config: any) {
-    return await this.request(`/v2/orders`, {
-      ['min_date_' + config.filter]: dateRange.start.toISOString(),
-      ['max_date_' + config.filter]: dateRange.end.toISOString(),
       ...{
         limit: 250,
         page: config.page || 1,

@@ -23,7 +23,7 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
   dataAvailabilityDescription = 'Lifetime report - data is a snapshot of the current state';
   dataAvailabilityDays = {start: 0, end: Infinity};
 
-  isLive = false;
+  isLive = false; // Allow live requests for this report if needed
 
   isDateRangeExclusive = true;
   // used for join with customers table see fields in both tables
@@ -31,14 +31,6 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceOrdersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
-
-    // no idea why, but we want to be bug compatible with the old connector
-    if (config.fields) {
-      return new DataResponse([]);
-    }
-    if (config.type !== 'orders') {
-      return new DataResponse([]);
-    }
 
     const request = await client.ordersReport(dateRange, config);
     const res = request.data;

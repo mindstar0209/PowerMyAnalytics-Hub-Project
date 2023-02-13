@@ -407,21 +407,35 @@ export class GoogleMybusinessConnector extends DataConnector<
 
         const dailyMetrics = await Promise.all(
           metrics.map(async metric => {
-            const insights = await this.insightsClient.request(
-              `locations/${
-                config.location_id
-              }:getDailyMetricsTimeSeries?dailyMetric=${metric}&dailyRange.start_date.year=${dateRange.start.getFullYear()}&dailyRange.start_date.month=${
-                dateRange.start.getMonth() + 1
-              }&dailyRange.start_date.day=${dateRange.start.getDate()}&dailyRange.end_date.year=${dateRange.end.getFullYear()}&dailyRange.end_date.month=${
-                dateRange.end.getMonth() + 1
-              }&dailyRange.end_date.day=${dateRange.end.getDate()}`,
-              account.token
-            );
+            try {
+              const insights = await this.insightsClient.request(
+                `locations/${
+                  config.location_id
+                }:getDailyMetricsTimeSeries?dailyMetric=${metric}&dailyRange.start_date.year=${dateRange.start.getFullYear()}&dailyRange.start_date.month=${
+                  dateRange.start.getMonth() + 1
+                }&dailyRange.start_date.day=${dateRange.start.getDate()}&dailyRange.end_date.year=${dateRange.end.getFullYear()}&dailyRange.end_date.month=${
+                  dateRange.end.getMonth() + 1
+                }&dailyRange.end_date.day=${dateRange.end.getDate()}`,
+                account.token
+              );
 
-            return {
-              metric: this.fieldsMapper.reverseDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
-              dailyInsights: insights.timeSeries.datedValues,
-            };
+              return {
+                metric: this.fieldsMapper.reverseDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
+                dailyInsights: insights.timeSeries.datedValues,
+              };
+            } catch (e) {
+              // temp solution for https://github.com/Power-My-Analytics/issues/issues/3486#issuecomment-1427738485
+              console.error(e);
+
+              if (e.message.includes('The caller does not have permission')) {
+                return {
+                  metric: this.fieldsMapper.reverseDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
+                  dailyInsights: [],
+                };
+              }
+
+              throw e;
+            }
           })
         );
 

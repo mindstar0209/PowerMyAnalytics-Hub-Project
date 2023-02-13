@@ -63,7 +63,7 @@ export abstract class ConnectorReport<
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
 
   readonly joins: Dictionary<ConnectorReportJoin> = {}; // Which other reports this joins to. Must connect Acyclically.
-  children: string[] | undefined;
+  children: ConnectorReport[] | undefined;
 
   dataAvailabilityDescription = 'Date dependent report';
   dataAvailabilityDays: DateRange<number> = {

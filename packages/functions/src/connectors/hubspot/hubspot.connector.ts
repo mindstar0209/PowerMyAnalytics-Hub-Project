@@ -394,8 +394,13 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     };
   }
 
-  async customObjects(token: Token): Promise<Dictionary<HubSpotCustomObject>> {
-    const req = await this.provider.request('crm/v3/schemas', token, 'custom');
+  // https://developers.hubspot.com/docs/api/crm/crm-custom-objects
+  async customObjects(account: HubSpotAccount): Promise<Dictionary<HubSpotCustomObject>> {
+    if (!account.scopes.find(s => s === 'crm.objects.custom.read')) {
+      return {};
+    }
+
+    const req = await this.provider.request('crm/v3/schemas', account.token, 'custom');
     const res = (req.data as any).results;
 
     const customObjects: Dictionary = {};
@@ -433,7 +438,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       })
     );
 
-    const customObjects = await this.customObjects(account.token);
+    const customObjects = await this.customObjects(account);
 
     await accountsService.update(this.provider.id(account), {
       contactPersona,

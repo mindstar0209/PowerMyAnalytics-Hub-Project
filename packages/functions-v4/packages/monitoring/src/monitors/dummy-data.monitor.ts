@@ -138,10 +138,11 @@ export class DummyDataMonitor extends Monitor {
     for await (const row of sampleRows) {
       for (const metric of metrics) {
         if (!(metric.name in metricValues)) {
-          metricValues[metric.name] = {};
-          metricValues[metric.name][this.metricSum] = 0;
-          metricValues[metric.name][this.metricLength] = 0;
-          metricValues[metric.name][this.metricIsRound] = true;
+          metricValues[metric.name] = {
+            [this.metricSum]: 0,
+            [this.metricLength]: 0,
+            [this.metricIsRound]: true,
+          };
         }
 
         const val = row[metric.name];

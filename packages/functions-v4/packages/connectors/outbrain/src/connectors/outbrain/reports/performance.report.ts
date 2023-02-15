@@ -1,21 +1,47 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {OutbrainAccount} from '../../../outbrain.account';
+import moment from 'moment-timezone';
+import {OutbrainCampaignsReportConfig, _baseReport} from './_base.report';
 
-export type OutbrainPerformanceReportConfig = ReportDataConfig;
+import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 
-export class OutbrainPerformanceReport extends ConnectorReport<OutbrainAccount, OutbrainPerformanceReportConfig> {
+export class OutbrainPerformanceReport extends _baseReport {
   type = 'performance';
+  endpoint = 'periodic';
+  params = {breakdown: 'daily'};
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+    const diff = Boolean(moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1 < 48);
+    if (diff) {
+      return new DataResponse([]);
+    }
 
-  joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
+    const performance = await super.report(account, dateRange, config);
+    let report;
+    //!config.fields
+    // because of rate limit, if empty array result of 'performance' -> update DB with null rows
+    if (!performance.data.campaignResults.length) {
+      const dates = splitDateRange(dateRange, 1).map(d => d.start);
+      report = dates.map(date => ({date}));
+      return new DataResponse(report, performance.extras);
+    }
 
-  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainPerformanceReportConfig) {
-    // const client = OutbrainAuth.getClient(account);
+    this.buildConversionMetricsByCampaigns(performance.data.campaignResults);
+
+    report = performance.data.campaignResults
+      .map((campaign: any) => {
+        return campaign.results.map((datum: any) => {
+          return {
+            date: datum.metadata.id,
+            campaign_id: campaign.campaignId,
+            ...datum.metrics,
+          };
+        });
+      })
+      .reduce((a: any, b: any) => a.concat(b), []);
+    return new DataResponse(report, performance.extras);
+    //
 
     // TODO
     /*
@@ -116,18 +142,18 @@ export class OutbrainPerformanceReport extends ConnectorReport<OutbrainAccount, 
     return new DataResponse([], []).tz(account.timezone);
   }
 
-  queries(account: OutbrainAccount) {
-    // TODO
-    /*
-            const marketers = account.marketers || [];
-        const configs = marketers.map(a => ({ marketer_id: a.id }));
-        const performanceConfigs = marketers.map(a => ({ marketer_id: a.id, conversion_type: '' }));
-        const tasks = {};
-        outbrainDimensionsTypes.forEach(t => (tasks[t] = configs));
-        outbrainPerformanceTypes.forEach(t => (tasks[t] = performanceConfigs));
-        return tasks;
-
-    */
-    return [];
-  }
+  // queries(account: OutbrainAccount) {
+  //   // TODO
+  //   /*
+  //           const marketers = account.marketers || [];
+  //       const configs = marketers.map(a => ({ marketer_id: a.id }));
+  //       const performanceConfigs = marketers.map(a => ({ marketer_id: a.id, conversion_type: '' }));
+  //       const tasks = {};
+  //       outbrainDimensionsTypes.forEach(t => (tasks[t] = configs));
+  //       outbrainPerformanceTypes.forEach(t => (tasks[t] = performanceConfigs));
+  //       return tasks;
+  //
+  //   */
+  //   return [];
+  // }
 }

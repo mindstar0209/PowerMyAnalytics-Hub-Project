@@ -1,20 +1,12 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {OutbrainAccount} from '../../../outbrain.account';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import * as url from 'url';
+import {OutbrainCampaignsReportConfig, _baseReport} from './_base.report';
 
-export interface OutbrainCampaignsReportConfig extends ReportDataConfig {
-  marketer_id: string;
-  page?: number;
-}
-
-export class OutbrainCampaignsReport extends DateInvariantConnectorReport<
-  OutbrainAccount,
-  OutbrainCampaignsReportConfig
-> {
+export class OutbrainCampaignsReport extends _baseReport {
   type = 'campaigns';
+  params: any;
   // TODO should we add date column?
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {

@@ -4,7 +4,7 @@ import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/sche
 import {OutbrainAccount} from '../../../outbrain.account';
 import * as httpErrors from 'http-errors';
 import {readableName, validDBName} from '@pma/shared/utils/snake-to-camel/readable-name';
-import {OutbrainSubAccount} from '@pma/functions/lib/src/connectors/outbrain/outbrain.connector';
+import {OutbrainSubAccount} from '@pma/functions/src/connectors/outbrain/outbrain.connector';
 import {outbrainCustomMetrics, outbrainPerformanceTypes} from '../constants';
 
 export class OutbrainConnectorSchema extends ConnectorSchema {

@@ -61,6 +61,11 @@ export class DataResponse<T = any> {
     return this;
   }
 
+  forEach(callback: (value: any, index: number) => any): DataResponse {
+    this.data = (this.data as unknown as any[]).forEach(callback) as any;
+    return this;
+  }
+
   filter(callback: (value: any, index: number) => any): DataResponse {
     this.data = (this.data as unknown as any[]).filter(callback) as any;
     return this;

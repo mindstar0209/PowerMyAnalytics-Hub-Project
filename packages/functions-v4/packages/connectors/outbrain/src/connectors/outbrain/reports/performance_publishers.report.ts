@@ -1,25 +1,38 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {OutbrainAccount} from '../../../outbrain.account';
-import {OutbrainAuth} from '../../../auth/outbrain.auth';
+import {OutbrainCampaignsReportConfig, _baseReport} from './_base.report';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
-export type OutbrainPerformancePublishersReportConfig = ReportDataConfig;
-
-export class OutbrainPerformancePublishersReport extends ConnectorReport<
-  OutbrainAccount,
-  OutbrainPerformancePublishersReportConfig
-> {
+export class OutbrainPerformancePublishersReport extends _baseReport {
   type = 'performance_publishers';
+  params: any;
+  endpoint = ' publishers';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  // dataAvailabilityDescription = ''; // TODO remove if default
+  // dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
 
   joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
-  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainPerformancePublishersReportConfig) {
-    // const client = OutbrainAuth.getClient(account);
+  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+    const performancePublishere = await super.report(account, dateRange, config);
+    this.buildConversionMetricsByCampaigns(performancePublishere.data.campaignResults);
+    const startDate = toShortISO(dateRange.start);
+
+    const report = performancePublishere.data.campaignResults
+      .map((campaign: any) => {
+        return campaign.results.map((datum: any) => {
+          return {
+            date: startDate,
+            publisher: datum.metadata,
+            campaign_id: campaign.campaignId,
+            ...datum.metrics,
+          };
+        });
+      })
+      .reduce((a: any, b: any) => a.concat(b), []);
+
+    return new DataResponse(report, performancePublishere.extras);
 
     // TODO
     /*
@@ -120,18 +133,18 @@ export class OutbrainPerformancePublishersReport extends ConnectorReport<
     return new DataResponse([], []).tz(account.timezone);
   }
 
-  queries(account: OutbrainAccount) {
-    // TODO
-    /*
-            const marketers = account.marketers || [];
-        const configs = marketers.map(a => ({ marketer_id: a.id }));
-        const performanceConfigs = marketers.map(a => ({ marketer_id: a.id, conversion_type: '' }));
-        const tasks = {};
-        outbrainDimensionsTypes.forEach(t => (tasks[t] = configs));
-        outbrainPerformanceTypes.forEach(t => (tasks[t] = performanceConfigs));
-        return tasks;
-
-    */
-    return [];
-  }
+  // queries(account: OutbrainAccount) {
+  //   // TODO
+  //   /*
+  //           const marketers = account.marketers || [];
+  //       const configs = marketers.map(a => ({ marketer_id: a.id }));
+  //       const performanceConfigs = marketers.map(a => ({ marketer_id: a.id, conversion_type: '' }));
+  //       const tasks = {};
+  //       outbrainDimensionsTypes.forEach(t => (tasks[t] = configs));
+  //       outbrainPerformanceTypes.forEach(t => (tasks[t] = performanceConfigs));
+  //       return tasks;
+  //
+  //   */
+  //   return [];
+  // }
 }

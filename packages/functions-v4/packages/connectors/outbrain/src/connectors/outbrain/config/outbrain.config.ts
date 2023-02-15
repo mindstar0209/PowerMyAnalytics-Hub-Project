@@ -1,7 +1,7 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
 import {OutbrainAccount, OutbrainSubAccount} from '../../../outbrain.account';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
-import {accountsService} from '@pma/functions/lib/src/services';
+import {accountsService} from '@pma/functions/src/services';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 

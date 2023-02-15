@@ -28,3 +28,5 @@ export const outbrainPerformanceTypes: string[] = [
   'performance_geo',
   'performance_content',
 ];
+
+export const outbrainDimensionsTypes: string[] = ['campaigns'];

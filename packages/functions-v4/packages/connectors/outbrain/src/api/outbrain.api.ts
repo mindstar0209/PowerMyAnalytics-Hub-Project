@@ -2,6 +2,9 @@ import fetch from 'node-fetch';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {OutbrainAccount, OutbrainSubAccount} from '../outbrain.account';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {OutbrainCampaignsReportConfig} from '../connectors/outbrain/reports/_base.report';
 
 export class OutbrainAPIClient {
   apiUrl = 'https://api.outbrain.com/amplify/v0.1/';
@@ -12,7 +15,8 @@ export class OutbrainAPIClient {
 
   async request(path: string, otherParams = {}) {
     const reqUrl = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
-    console.info('requesting Outbrain', reqUrl, this.account.token.access_token, otherParams);
+    console.log('reqUrl', this.account.token.access_token),
+      console.info('requesting Outbrain', reqUrl, this.account.token.access_token, otherParams);
     const res = await fetch(reqUrl, {
       headers: {
         'OB-TOKEN-V1': this.account.token.access_token,
@@ -57,6 +61,7 @@ export class OutbrainAPIClient {
     //       extras.push(new PaginationComplexResponse(nextOffset));
     //     }
     // }
+    //fs.writeFileSync('./src/connectors/outbrain/reports/tests-assets/performance_content.json', JSON.stringify(json));
     return new DataResponse(json, extras);
   }
 
@@ -82,8 +87,66 @@ export class OutbrainAPIClient {
     );
   }
 
+  buildParams(dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
+    return {
+      from: start,
+      to: end,
+      limit: 500,
+      includeConversionDetails: true, // #2240
+      conversionsByClickDate: Boolean(config.conversion_type), // #2857
+      offset: config.page || 0,
+    };
+  }
+
   async campaigns(marketerId: string, page?: number) {
     const req = await this.request(`marketers/${marketerId}/campaigns`, {page, limit: 50});
     return new DataResponse(req.data.campaigns, req.extras);
   }
+
+  private async performances(
+    dateRange: DateRange,
+    config: OutbrainCampaignsReportConfig,
+    endpoint: string,
+    additionalParams = {}
+  ) {
+    const otherParams = this.buildParams(dateRange, config);
+    const params: any = {...otherParams, ...additionalParams};
+
+    const req = await this.request(`reports/marketers/${config.marketer_id}/campaigns/${endpoint}`, params);
+
+    return new DataResponse(req.data, req.extras);
+  }
+
+  async performance(
+    dateRange: DateRange,
+    config: OutbrainCampaignsReportConfig,
+    endpoint: string,
+    additionalParams = {}
+  ) {
+    return this.performances(dateRange, config, endpoint, additionalParams);
+  }
+
+  async performanceContent(dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+    const otherParams = this.buildParams(dateRange, config);
+
+    return this.request(`reports/marketers/${config.marketer_id}/promotedContent`, otherParams);
+  }
+
+  // async performance(dateRange: DateRange, config:OutbrainCampaignsReportConfig) {
+  //   return this.performances(dateRange, config,'periodic', {breakdown: 'daily'});
+  // }
+
+  // async performance_publishers(dateRange: DateRange, config:OutbrainCampaignsReportConfig) {
+  //   return this.performances(dateRange, config, 'publishers');
+  // }
+
+  // async performance_platforms(dateRange: DateRange, config:OutbrainCampaignsReportConfig) {
+  //   return this.performances(dateRange, config, 'platforms');
+  // }
+  //
+  // async performance_geo(dateRange: DateRange, config:OutbrainCampaignsReportConfig) {
+  //   return this.performances(dateRange, config, 'geo', {breakdown: 'region'});
+  // }
 }

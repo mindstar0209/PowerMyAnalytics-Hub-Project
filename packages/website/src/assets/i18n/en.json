@@ -849,19 +849,6 @@
   "organizations.organization.billing.changePlan": "Change Plan",
   "organizations.organization.billing.planCurrent": "My Plan",
   "organizations.organization.billing.planTitle": "{{plan}}",
-  "organizations.organization.billing.planCode": {
-    "undefined": "UNDEFINED",
-    "CART": "À La Carte",
-    "CART-YRLY": "À La Carte",
-    "BIZ": "Business",
-    "BIZ-YRLY": "Business",
-    "PRO": "Pro",
-    "PRO-YRLY2": "Pro",
-    "AGEN": "Agency",
-    "AGEN-YRLY": "Agency",
-    "ENT": "Enterprise",
-    "ENT-YRLY": "Enterprise"
-  },
 
   "organizations.organization.billing.enterprise.sql": "An Enterprise plan is required to use your own SQL warehouse.",
   "organizations.organization.billing.enterprise.exports": "An Enterprise plan is required to export data.",
@@ -917,7 +904,10 @@
       "agency": "Agency",
       "volume": "À La Carte",
       "enterprise": "Enterprise",
-      "all": "All Plans"
+      "all": "All Plans",
+      "volume23": "Single Connector",
+      "business23": "Business",
+      "pro23": "Pro"
     },
     "rows": {
       "planName": "Plan name",
@@ -973,8 +963,8 @@
   },
   "organizations.organization.billing.nav.title": "Billing Information",
   "organizations.organization.billing.nav.home": "Overview",
-  "organizations.organization.billing.nav.plans": "My Plan",
-  "organizations.organization.billing.nav.explain": "Explain My Bill",
+  "organizations.organization.billing.nav.plans": "Plan Options",
+  "organizations.organization.billing.nav.explain": "My Plan",
   "organizations.organization.billing.nav.invoices": "Invoices",
   "organizations.organization.billing.nav.activities": "History",
   "organizations.organization.billing.details.title": "Billing Information",

@@ -1,4 +1,4 @@
-import {UserRecord} from 'firebase-functions/lib/providers/auth';
+import {UserRecord} from 'firebase-functions/lib/common/providers/identity';
 import {
   OrganizationAccountUsage,
   OrganizationModel,

@@ -2,7 +2,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AdRollAccount} from '../../../adroll.account';
 import {AdRollAuth} from '../../../auth/adroll.auth';
-import {AdRollBaseReport, AdRollInsightsReportConfig} from './_adroll.base.report';
+import {AdRollBaseReport, AdRollInsightsReportConfig} from './_base.report';
 
 export class AdRollDomainReport extends AdRollBaseReport {
   type = 'domain';
@@ -13,9 +13,9 @@ export class AdRollDomainReport extends AdRollBaseReport {
     const client = AdRollAuth.getClient(account);
 
     const currency = this.getAdvertisableCurrency(account, config.eid);
-    const req = await client.domainReport(config.eid, dateRange, currency, config.fields);
+    const res = await client.domainReport(config.eid, dateRange, currency, config.fields);
 
-    const report = req.data.advertisable.byEID.metrics.byDomain.map((datum: any) => ({
+    const report = res.data.advertisable.byEID.metrics.byDomain.map((datum: any) => ({
       eid: config.eid,
       domain: datum.domain,
       ...datum.summary,

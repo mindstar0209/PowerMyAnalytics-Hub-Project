@@ -13,11 +13,13 @@
     "@pma/shared": "file:../../shared",
     "node-fetch": "2.6.7",
     "graphql-request": "^5.1.0",
-    "moment-timezone": "^0.5.40"
+    "moment-timezone": "^0.5.40",
+    "simple-oauth2": "^3.4.0"
   },
   "devDependencies": {
-    "@types/jest": "^29.2.4",
+    "@types/jest": "^29.2.5",
     "@types/node-fetch": "^2.6.2",
+    "@types/simple-oauth2": "2.5.4",
     "typescript": "^4.7.3"
   }
 }

@@ -22,7 +22,7 @@
     "@firebase/rules-unit-testing": "^2.0.5",
     "@firebase/storage-types": "^0.7.0",
     "@firebase/util": "^1.8.0",
-    "@types/jest": "^29.2.4",
+    "@types/jest": "^29.2.5",
     "@types/uuid": "^9.0.0",
     "firebase": "^9.15.0",
     "jest": "^29.3.1",

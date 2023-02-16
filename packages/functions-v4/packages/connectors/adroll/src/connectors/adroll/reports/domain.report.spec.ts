@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import {AdRollAPIClient} from '../../../api/adroll.api';
 import {AdRollAuth} from '../../../auth/adroll.auth';
-import {AdRollInsightsReportConfig} from './_adroll.base.report';
+import {AdRollInsightsReportConfig} from './_base.report';
 
 describe('AdRollDomainReport', () => {
   let report: AdRollDomainReport;
@@ -21,6 +21,7 @@ describe('AdRollDomainReport', () => {
   } as unknown as AdRollAccount;
   let dateRange: DateRange;
   let config: AdRollInsightsReportConfig;
+  let reportSpy: jest.SpyInstance;
   let data: any[];
 
   beforeEach(() => {
@@ -49,8 +50,6 @@ describe('AdRollDomainReport', () => {
     expect(queries).toEqual([]);
     expect(reportQueries).toEqual([]);
   });
-
-  let reportSpy: jest.SpyInstance;
 
   function setupMockReport(func: CallableFunction) {
     class MockAdRollAPI {

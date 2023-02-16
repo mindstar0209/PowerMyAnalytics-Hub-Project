@@ -310,7 +310,7 @@ export class SQLDatabaseService {
         console.log('Modifying column', query);
 
         await emailsService.sendFreeFormEmail(
-          'amit.moryossef@powermyanalytics.com',
+          'snir.yadid@powermyanalytics.com',
           `Column modification: ${table}.${c} (${modifications[c]})`,
           JSON.stringify({sample: data[0], data: data.map(d => d[c])}, null, 2)
         );

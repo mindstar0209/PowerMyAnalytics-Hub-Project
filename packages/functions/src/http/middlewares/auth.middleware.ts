@@ -1,7 +1,7 @@
 import {Request, RequestHandler} from 'express';
 import {admin} from '../../firebase';
-import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 import {UsersService} from '../../services/users.service';
+import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 
 const getAuthToken = (req: Request) => {
   const authHeader = req.headers.authorization;

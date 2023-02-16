@@ -3,7 +3,7 @@ import {BoundingBox, Browser, ElementHandle, JSHandle, Page, Viewport} from 'pup
 import {wait} from '../../../../shared/utils/wait/wait';
 import {admin, defaultBucket, environment, Environment} from '../../firebase';
 import * as functions from 'firebase-functions';
-import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
+import {RuntimeOptions} from 'firebase-functions';
 import {LogsService} from '../../services/logs/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
 import {notificationsService} from '../../services';

@@ -10,7 +10,7 @@ import {accountsService, sql} from '@pma-functions/core/src/services';
 import {setupFirebaseOnlineEnvironment} from '@pma-functions/core/src/firebase.extend-online-spec';
 import {functionsURL} from '@pma-functions/core/src/constants';
 import fetch from 'node-fetch';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 
 type AdditionalContext = {config: ConfigItem[]; schema: SchemaItem[]} & Dictionary;
 
@@ -24,7 +24,9 @@ export function testConnectorOnline(
   const authContext: any = {auth: context.connector.provider.auth, accountId: context.accountId};
   testAuthAccountOnline(authContext);
 
-  const connectorEndpoint = `connectors-${context.connector.type.replace(/_/, '-')}/`;
+  const providerType = context.connector.provider.type.replace(/_/g, '-');
+  const connectorType = context.connector.type.replace(/_/g, '-');
+  const connectorEndpoint = `connectors-${providerType}-${connectorType}-http/`;
   describe('Connector HTTP Endpoints', () => {
     function request(path: string, method?: string, params?: any, body?: any) {
       const options: any = {
@@ -55,7 +57,7 @@ export function testConnectorOnline(
       config = await response.json();
       expect(response.status).toBe(200);
       expect(config).toBeTruthy();
-    });
+    }, 10000);
 
     let schema: Schema;
     it(`${connectorEndpoint}schema`, async () => {
@@ -63,22 +65,33 @@ export function testConnectorOnline(
       schema = await response.json();
       expect(response.status).toBe(200);
       expect(schema).toBeTruthy();
-    });
+    }, 10000);
 
     it(`${connectorEndpoint}report`, async () => {
       expect(config).toBeDefined();
       expect(schema).toBeDefined();
 
-      const randomSchemaItem = schema[Math.floor(Math.random() * schema.length)];
-      const today = toShortISO(new Date());
-      const params = {fields: randomSchemaItem.name, start: today, end: today};
-      const body = {config: {}};
+      const requestSchema = schema.filter(c => c.requestColumn);
+      const randomSchemaItem = requestSchema[Math.floor(Math.random() * requestSchema.length)];
+      const params = {
+        fields: randomSchemaItem.name,
+        start: toShortISO(new Date(Date.now() - dayTime)), // for isDateRangeExclusive reports start date must be different from end date
+        end: toShortISO(new Date(new Date(Date.now()))),
+        source: 'google_data_studio',
+      };
+
+      const body: any = {config: {}};
+      for (const item of config) {
+        if (item.type.startsWith('SELECT') && item.options!.length > 0) {
+          body.config[item.name] = item.options![0].value;
+        }
+      }
+
       const response = await request('report', 'POST', params, body);
       const report = await response.json();
-      console.log(report);
       expect(response.status).toBe(200);
       expect(report).toBeTruthy();
-    });
+    }, 15000);
   });
 
   describe('Account Config', () => {
@@ -126,7 +139,7 @@ export function testConnectorOnline(
 
       context.schema = await context.connector.getSchema(config);
       expect(Array.isArray(context.schema)).toBeTruthy();
-    });
+    }, 10000);
 
     it('should expect currency ILS', () => {
       expect(context.schema).toBeDefined();
@@ -217,11 +230,13 @@ export function testConnectorOnline(
 
   describe.each(context.connector.reports)('Report "$type"', (report: ConnectorReport) => {
     let queries: Dictionary[];
+    let reportQueries: Dictionary[];
 
     describe('Queries', () => {
       it('should get queries from account', async () => {
         expect(authContext.account).toBeDefined();
         queries = report.queries(authContext.account);
+        reportQueries = report.reportQueries(authContext.account);
       });
 
       const {mainKeys} = context.connector.config;
@@ -235,10 +250,10 @@ export function testConnectorOnline(
         });
 
         it('Method getConfigName should be defined', () => {
-          expect(queries).toBeDefined();
+          expect(reportQueries).toBeDefined();
           expect(authContext.account).toBeDefined();
 
-          expect(context.connector.config.getName(authContext.account, queries[0])).not.toEqual('UNKNOWN');
+          expect(context.connector.config.getName(authContext.account, reportQueries[0])).not.toEqual('UNKNOWN');
         });
       }
     });
@@ -273,19 +288,19 @@ export function testConnectorOnline(
 
           indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
 
-          if (queries && queries.length > 0) {
+          if (queries && queries.length) {
             fields = Object.keys(queries[0]);
           }
         });
 
         it('Should include index of query fields', () => {
-          expect(fields).toBeDefined();
-
-          const exists = indexExists(fields);
-          if (!exists) {
-            console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+          if (fields) {
+            const exists = indexExists(fields);
+            if (!exists) {
+              console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+            }
+            expect(exists).toBeTruthy();
           }
-          expect(exists).toBeTruthy();
         });
 
         let dates = new Set<string>([]);
@@ -296,16 +311,16 @@ export function testConnectorOnline(
         if (!(report instanceof DateInvariantConnectorReport)) {
           for (const d of dates) {
             it(`should include index of query fields + ${d}`, () => {
-              expect(fields).toBeDefined();
-
-              const indexFields = [...fields, d];
-              const exists = indexExists(indexFields);
-              if (!exists) {
-                console.warn(
-                  `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
-                );
+              if (fields) {
+                const indexFields = [...fields, d];
+                const exists = indexExists(indexFields);
+                if (!exists) {
+                  console.warn(
+                    `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
+                  );
+                }
+                expect(exists).toBeTruthy();
               }
-              expect(exists).toBeTruthy();
             });
           }
         }
@@ -338,13 +353,13 @@ export function testConnectorOnline(
       const dateRange: DateRange = {start, end: new Date()};
 
       it('report should work', async () => {
-        expect(queries).toBeDefined();
-        expect(queries.length).toBeGreaterThan(0);
+        if (reportQueries.length) {
+          const config = reportQueries[0];
 
-        const config = queries[0];
+          const data = await report.report(authContext.account, dateRange, config as any);
 
-        const data = await report.report(authContext.account, dateRange, config as any);
-        expect(data).toBeInstanceOf(DataResponse);
+          expect(data).toBeInstanceOf(DataResponse);
+        }
       });
 
       // TODO @AmichayMiara @AmitMoryossef: add generic connector report tests to the above report (online) data

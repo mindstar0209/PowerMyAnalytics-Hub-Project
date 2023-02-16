@@ -1,4 +1,4 @@
-import {AdRollBaseReport} from './_adroll.base.report';
+import {AdRollBaseReport} from './_base.report';
 import {AdRollAccount} from '../../../adroll.account';
 
 class MockAdRollBaseReport extends AdRollBaseReport {

@@ -1,5 +1,5 @@
 // returns Generator<any>
-export function* flatArray(array: any[][] | Generator<any[] | Generator<any>>, depth = 1): any {
+export function* flatArray<T extends any[]>(array: T[] | Generator<T | Generator<T[number]>>, depth = 1): T[number] {
   for (const item of array) {
     if (depth > 0 && Array.isArray(item)) {
       yield* flatArray(item, depth - 1);
@@ -9,8 +9,8 @@ export function* flatArray(array: any[][] | Generator<any[] | Generator<any>>, d
   }
 }
 
-export function flatArrayList(array: any[][], depth = 1): any[] {
-  return Array.from(flatArray(array, depth));
+export function flatArrayList<T extends any[]>(array: T[], depth = 1): T {
+  return Array.from(flatArray<T>(array, depth)) as T;
 }
 
 export function* mapGenerator<T, R>(generator: Generator<T> | Array<any>, mapper: CallableFunction): Generator<R> {

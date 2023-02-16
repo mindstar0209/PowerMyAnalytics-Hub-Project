@@ -18,10 +18,11 @@ import {
   TryAgainSoonError,
   TryAgainSoonResetAuxiliaryError,
 } from '@pma-functions/shared/src/errors';
-import {dayTime} from '@pma/shared/utils/date/date';
+import {dayTime, timezoneDate} from '@pma/shared/utils/date/date';
 import {ReportParams} from '../reporter/connector.reporter.schema';
 import * as httpErrors from 'http-errors';
 import {wait} from '@pma/shared/utils/wait/wait';
+import {escapeDBString} from '@pma-functions/shared/src/escape-db-string/escape-db-string';
 
 const md5 = require('js-md5');
 
@@ -56,7 +57,8 @@ export abstract class ConnectorReport<
   readonly queriesGroupKeys!: string[]; // Group multiple queries by a shared key
 
   readonly maxReportDays: number = 60; // Date range longer than this number of days will cause a split
-  readonly defaultBackfillDays?: number; // To override the system wide task days default
+  readonly defaultBackfillDays: number = 7; // To override the system wide task days default
+  readonly taskTimes = new Set<number>([0]);
 
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
 
@@ -172,6 +174,53 @@ export abstract class ConnectorReport<
     reportStatus: any
   ): Promise<DataResponse> {
     throw new NotImplementedError();
+  }
+
+  protected isQueryUsed(account: T, query: Dictionary, mainKeys: string[]): boolean {
+    if (!account.organizations) {
+      return false;
+    }
+
+    const usage: Dictionary<string> = account.usage && this.type in account.usage ? account.usage[this.type] : {};
+    if (Object.keys(usage).length === 0) {
+      return false;
+    }
+
+    // For connectors where only the main account is used
+    if (mainKeys.length === 0) {
+      return escapeDBString(account.id) in usage;
+    }
+
+    // For connectors with a main key
+    const cmk = mainKeys[0];
+    if (!query[cmk] || escapeDBString(query[cmk]) in usage) {
+      return true;
+    }
+
+    return false;
+  }
+
+  periodicQueries(account: T, mainKeys: string[]) {
+    const queries: any[] = [];
+
+    for (const query of this.queries(account)) {
+      const timezone = query.timezone ?? account.timezone ?? 'UTC';
+      const hour = timezoneDate(timezone).getHours();
+      if (!this.taskTimes.has(hour)) {
+        continue;
+      }
+
+      if (!this.isQueryUsed(account, query, mainKeys)) {
+        continue;
+      }
+
+      if (query.timezone) {
+        delete query.timezone;
+      }
+      queries.push(query);
+    }
+
+    return queries;
   }
 
   queries(account: ProviderAccount): Dictionary[] {

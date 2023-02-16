@@ -7,7 +7,7 @@ import {ShopifyAuth} from '../../../auth/shopify.auth';
 
 export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
   type = 'orders_and_dimensions';
-
+  isCache = false;
   isOverrideDb = false;
   isDateRangeExclusive = true;
   maxReportDays = Infinity;
@@ -19,7 +19,7 @@ export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
   }
 
   buildData(res: Generator) {
-    return flatArray(
+    return flatArray<any[]>(
       mapGenerator(res, (o: any) => {
         const date = o.processedAt;
         const orderId = this.extractId(o.id);

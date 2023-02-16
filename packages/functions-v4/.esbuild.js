@@ -47,7 +47,7 @@ require('esbuild')
     entryPoints,
     outdir: 'lib',
     bundle: true,
-    sourcemap: 'inline',
+    sourcemap: true,
     watch: args.has('--watch'),
     logLevel: 'error',
     // minify: true,
@@ -63,10 +63,12 @@ require('esbuild')
       // Firebase modules
       'firebase-admin',
       'firebase-functions',
+      '@firebase/functions',
       'node-fetch', // Uses browser build instead of server :(
       'express', // using 'require_streams'
       'express-async-errors',
       '@slack/web-api', // https://github.com/form-data/form-data/issues/485
+      'axios', // Uses browser build instead of server :(
     ],
     define: {
       window: '{}',

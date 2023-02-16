@@ -73,6 +73,10 @@ export function dayOffset(hours: number) {
   return hours * 60;
 }
 
+export function timezoneDate(timeZone: string) {
+  return new Date(new Date().toLocaleString('en-US', {timeZone}));
+}
+
 export function fromShortISO(date: string) {
   const year = date.substr(0, 4);
   const month = date.substr(5, 2);

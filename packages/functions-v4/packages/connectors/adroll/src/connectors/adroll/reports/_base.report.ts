@@ -7,6 +7,7 @@ export interface AdRollInsightsReportConfig extends ReportDataConfig {
 }
 
 export abstract class AdRollBaseReport extends ConnectorReport<AdRollAccount, AdRollInsightsReportConfig> {
+  isDateRangeExclusive = true;
   maxReportDays = 30;
 
   protected getAdvertisableCurrency(account: AdRollAccount, eid: string) {

@@ -1,19 +1,24 @@
 import {AdRollAPIClient} from './adroll.api';
-import {AdRollAccount} from '../adroll.account';
+import {AdRollAccount, AdRollSubAccount} from '../adroll.account';
 import * as httpErrors from 'http-errors';
 import {AdRollAuth} from '../auth/adroll.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {firestore} from '@pma-functions/core/src/firebase';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 describe('AdRoll API', () => {
   let account: AdRollAccount;
+  let advertisable: AdRollSubAccount;
   let client: AdRollAPIClient;
   const auth = new AdRollAuth();
+  let dateRange: DateRange;
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get('adroll-UMHTOPL7LFHCLCTWO6VMER');
+    const accountSnapshot = await accountsService.get('adroll-YMIY7O7IXVDJDM3SB6WNM5');
     account = await auth.getAccount(accountSnapshot);
+    advertisable = {currency: 'USD', name: 'Powermyanalytics', eid: 'ID2OIZS4VFA3HHNRCCAEU5'};
+    dateRange = {start: new Date('2023-01-03'), end: new Date('2023-01-04')};
   });
 
   beforeEach(async () => {
@@ -31,56 +36,45 @@ describe('AdRoll API', () => {
   it('should get organization information', async () => {
     const me = await client.getOrganization();
 
-    expect(me.api_request_limit).toEqual(30);
-    expect(me.created_date).toEqual('2015-03-17 21:17:20');
-    expect(me.eid).toEqual('UMHTOPL7LFHCLCTWO6VMER');
-
+    expect(me.eid).toEqual(account.id);
     expect(me.name).toEqual(account.name);
   });
 
   it('should get advertisables information', async () => {
     const advertisables = await client.advertisables();
+    const advertisableFromAPI = advertisables.find(a => a.eid === advertisable.eid);
 
+    expect(advertisableFromAPI).toBeDefined();
+
+    expect(advertisables.every(datum => datum['eid'])).toBeTruthy();
+    expect(advertisables.every(datum => datum['name'])).toBeTruthy();
     expect(advertisables.length).toEqual(1);
-    const temp = advertisables[0];
 
-    expect(temp.eid).toEqual('YHFU3G2UI5DPBGQVB6KCN4');
-    expect(temp.name).toEqual(account.name);
-    expect(temp.currency).toEqual('USD');
+    expect(advertisableFromAPI!.eid).toEqual(advertisable.eid);
+    expect(advertisableFromAPI!.name).toEqual(advertisable.name);
+    expect(advertisableFromAPI!.currency).toEqual(advertisable.currency);
   });
 
   it('should return adverisables report', async () => {
-    const dateRange = {start: new Date('2022-04-25'), end: new Date('2022-04-27')};
-    const eid = 'YHFU3G2UI5DPBGQVB6KCN4';
-    const currency = 'USD';
-    const advertisablesReport = await client.advertisablesReport(eid, dateRange, currency);
+    const advertisablesReport = await client.advertisablesReport(advertisable.eid, dateRange, advertisable.currency);
 
     expect(advertisablesReport.data).toBeDefined();
   });
 
   it('should return campaigns report', async () => {
-    const dateRange = {start: new Date('2022-04-25'), end: new Date('2022-04-27')};
-    const eid = 'YHFU3G2UI5DPBGQVB6KCN4';
-    const currency = 'USD';
-    const campaignsReport = await client.campaignsReport(eid, dateRange, currency);
+    const campaignsReport = await client.campaignsReport(advertisable.eid, dateRange, advertisable.currency);
 
     expect(campaignsReport.data).toBeDefined();
   });
 
   it('should get ads report', async () => {
-    const dateRange = {start: new Date('2022-04-25'), end: new Date('2022-04-27')};
-    const eid = 'YHFU3G2UI5DPBGQVB6KCN4';
-    const currency = 'USD';
-    const adsReport = await client.adsReport(eid, dateRange, currency);
+    const adsReport = await client.adsReport(advertisable.eid, dateRange, advertisable.currency);
 
     expect(adsReport.data).toBeDefined();
   });
 
   it('should get domain report', async () => {
-    const dateRange = {start: new Date('2022-04-25'), end: new Date('2022-04-27')};
-    const eid = 'YHFU3G2UI5DPBGQVB6KCN4';
-    const currency = 'USD';
-    const domainReport = await client.domainReport(eid, dateRange, currency);
+    const domainReport = await client.domainReport(advertisable.eid, dateRange, advertisable.currency);
 
     expect(domainReport.data).toBeDefined();
   });

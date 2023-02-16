@@ -175,6 +175,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         //         // start v1 report
         const next = config.page ? {max_id: config.page} : undefined; // pagination next tweet id
         const params: any = {
+          tweet_mode: 'extended', // #3352
           trim_user: true,
           exclude_replies: true,
           count: 200,
@@ -187,7 +188,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
         report = res.map((datum: any) => {
           const url = 'https://twitter.com/i/web/status/' + datum.id_str;
-          const attachedUrl = datum.entities.urls.length > 0 ? datum.entities.urls[0].expanded_url : null;
+          const attachedUrl = datum.entities.urls.length ? datum.entities.urls[0].expanded_url : null;
           // tweet media
           let main_media_url = null;
           let all_media = null;
@@ -198,7 +199,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
           return {
             date: new Date(datum.created_at),
             tweet_id: datum.id_str,
-            text: datum.text,
+            text: datum.full_text,
             author_id: datum.user.id_str,
             url,
             attachedUrl,

@@ -1,4 +1,3 @@
-import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {TemplateTester} from './testers/base.tester';
 import {DataStudioTemplateTester} from './testers/data-studio.tester';
 import {Template} from '@pma/shared/types/template/template.interface';
@@ -8,6 +7,7 @@ import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {Storage} from '@google-cloud/storage';
 import {v4 as uuid} from 'uuid';
+import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
@@ -34,7 +34,7 @@ export class TemplatesScheduler extends Scheduler {
   }
 
   async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
-    const isFailed = (task.failed || 0) >= Scheduler.FAILED_TOLERANCE;
+    const isFailed = (task.failed ?? 0) >= Scheduler.FAILED_TOLERANCE;
 
     const templateSnapshot = await this.getTaskEntity(task);
     const connectors = templateSnapshot?.get('connectors') || [];

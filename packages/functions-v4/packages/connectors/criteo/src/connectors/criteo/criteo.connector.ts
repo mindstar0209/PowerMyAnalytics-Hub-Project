@@ -24,9 +24,6 @@ export class CriteoConnector extends Connector<CriteoAccount> {
   reports = [new CriteoCampaignsReport()];
 
   // TODO implement
-  // minTaskDays = 4; // Criteo data changes after some time
-
-  // TODO implement
   // googleAnalyticsConfig = {
   //   date: [this.dateColumn],
   //   source: [],

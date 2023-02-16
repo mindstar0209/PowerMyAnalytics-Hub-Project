@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Open_Rate",
+    "tables": ["sites"],
+    "label": "Open Rate",
+    "description": "The open rate, determined by email opens divided by email sent.",
+    "formula": "SUM(Open_Count)/SUM(Email_Sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Click_Rate",
+    "tables": ["sites"],
+    "label": "Click Rate",
+    "description": "The click through rate, determined by email clicks divided by email sent.",
+    "formula": "SUM(Click_Count)/SUM(Arrived_Count)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Bounce_Rate",
+    "tables": ["sites"],
+    "label": "Bounce Rate",
+    "description": "The bounce rate, determined by email bounces divided by email sent.",
+    "formula": "SUM(Bounce_Count)/SUM(Email_Sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Conversion_Rate",
+    "tables": ["sites"],
+    "label": "Conversion Rate",
+    "description": "The conversion rate, determined by recovered carts divided by abandon carts.",
+    "formula": "SUM(Recovered_Carts)/SUM(Abandon_Carts)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Average_Order",
+    "tables": ["sites"],
+    "label": "Average Order",
+    "description": "",
+    "formula": "SUM(Recovered_Revenue)/SUM(Recovered_Carts)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  }
+]

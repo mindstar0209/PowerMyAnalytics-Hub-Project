@@ -226,7 +226,7 @@ function calculateCostBreakdown(
   const planPrice = planCurrentCodeBase === 'CART' ? 0 : planIsYearly ? plan.yearlyPrice : plan.monthlyPrice; // Plan price, 0 for alacarte
 
   // Addons
-  const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
+  const addonLocation = pricing.addons.find((a: any) => a.id === (plan.locationAddonId ?? 'location'));
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
   const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheets');
   const addonAccount = pricing.addons.find((a: any) => a.id === plan.accountAddonId);
@@ -322,9 +322,9 @@ function calculateAddonPrice(addonQuantity: number, planAddon: any, planIsYearly
     const volumeMinimums = Object.keys(volumePricing)
       .map(volume => parseInt(volume, 10))
       .sort((a, b) => b - a);
-    for (const volumeMininum of volumeMinimums) {
-      if (addonQuantity >= volumeMininum) {
-        addonPrice = volumePricing[volumeMininum.toString()];
+    for (const volumeMinimum of volumeMinimums) {
+      if (addonQuantity >= volumeMinimum) {
+        addonPrice = volumePricing[volumeMinimum.toString()];
         break;
       }
     }

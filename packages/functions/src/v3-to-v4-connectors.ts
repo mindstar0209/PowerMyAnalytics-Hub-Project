@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import {ConnectorsList} from './connectors';
 import * as child_process from 'child_process';
 import {DataConnector} from './connectors/base/base.connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 class ConnectorGenerator {
   providerType = this.connector.provider.type;
@@ -69,12 +70,12 @@ class ConnectorGenerator {
     const indexFile = `${this.providerPath}index.ts`;
     let indexTs = fs.existsSync(indexFile)
       ? String(fs.readFileSync(indexFile))
-      : "import {auth, database, firestore} from '@pma-functions/core/src/firebase';";
+      : "import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';";
 
     const snakeToLowerCamelCase = this.connectorType.replace(/_./g, match => match[1].toUpperCase());
     const exportLine = `export const ${snakeToLowerCamelCase} = `;
 
-    if (!indexTs.includes(`new ${this.connectorName}Connector(`)) {
+    if (!indexTs.includes(exportLine)) {
       indexTs += `\nimport {${this.connectorName}Connector} from './connectors/${this.connectorType}/${this.connectorType}.connector';`;
       indexTs += `\n\n${exportLine}new ${this.connectorName}Connector(database(), firestore(), auth()).exports();`;
       fs.writeFileSync(indexFile, indexTs);
@@ -267,8 +268,8 @@ class ConnectorGenerator {
     ];
     if (isLifetimeReport) {
       const [travelKey, groupKeys, isOnlyLastDay] = this.connector.lifetimeReporting[type];
-      reportParams.push(`snapshotDateColumn = '${this.connector.dateColumn}';`);
-      reportParams.push(`dateColumns = ['${travelKey}'];`);
+      reportParams.push(`snapshotDateColumn = '${this.connector.dateColumn}'; // TODO remove if default`);
+      reportParams.push(`dateColumns = ['${travelKey}']; // TODO remove if default`);
       reportParams.push(`groupKeys = ${JSON.stringify(groupKeys)};`);
       if (isOnlyLastDay) {
         reportParams.push('isOnlyLastDay = true;');
@@ -277,6 +278,25 @@ class ConnectorGenerator {
       if (this.connector.dateColumn !== 'date') {
         reportParams.push(`dateColumns = ['${this.connector.dateColumn}'];`);
       }
+    }
+
+    if (type in this.connector.dateRangeSensitive) {
+      reportParams.push(`\nmaxReportDays = ${this.connector.dateRangeSensitive[type]};`);
+    }
+
+    if (this.connector.dateRangeExclusive.has(type)) {
+      reportParams.push(`\nisDateRangeExclusive = true;`);
+    }
+
+    if (type in this.connector.overrideQueryDays) {
+      reportParams.push(`\ndefaultBackfillDays = ${this.connector.overrideQueryDays[type]};`);
+    }
+
+    const taskTimes = Object.entries((this.connector as unknown as Dictionary<number>).taskTimes)
+      .filter(([key, val]) => val === null || val.has(type))
+      .map(([key, val]) => Number(key));
+    if (taskTimes.length !== 1 || taskTimes[0] !== 0) {
+      reportParams.push(`\ntaskTimes = new Set(${JSON.stringify(taskTimes)});`);
     }
 
     if (type in this.connector.tablesJoin) {
@@ -379,6 +399,14 @@ class ConnectorGenerator {
     console.log('Prettifying generated files...');
     child_process.execSync(`prettier --write ${this.providerPath}`);
   }
+
+  trackGeneratedFiles() {
+    // console.log('Installing dependencies...');
+    // child_process.execSync('pwd', {cwd: '../functions-v4', stdio: 'inherit'});
+    // child_process.execSync('npm i', {cwd: '../functions-v4', stdio: 'inherit'});
+    console.log('Tracking generated files...');
+    child_process.execSync(`git add ${this.providerPath}`);
+  }
 }
 
 async function main(connectorType = 'shareasale', connectorName = 'Shareasale', providerName = 'Shareasale') {
@@ -404,6 +432,7 @@ async function main(connectorType = 'shareasale', connectorName = 'Shareasale', 
   generator.addSecretsToEnvironment();
 
   generator.prettifyGeneratedFiles();
+  generator.trackGeneratedFiles();
 }
 
 main()

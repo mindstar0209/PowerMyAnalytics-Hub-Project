@@ -10,7 +10,7 @@
       <a
         mat-tab-link
         #rla="routerLinkActive"
-        *ngFor="let link of ['all', 'volume', 'business', 'pro', 'agency', 'enterprise']; index as i"
+        *ngFor="let link of planRoutes; index as i"
         [class.tab-left]="i == 0"
         [active]="link == plansFilter"
         [routerLink]="
@@ -38,10 +38,10 @@
               >
 
               <span *ngIf="plansFilter !== 'all'" class="plan-title">{{
-                t('planTitle', {plan: t('planCode.' + getPlanCodeFromId(plansFilter))})
+                t('planTitle', {plan: t('plans.plans.' + plansFilter)})
               }}</span>
-              <span *ngIf="plansFilter === 'all' && organization" class="plan-title">{{
-                t('planTitle', {plan: t('planCode.' + organization.billing.planCode)})
+              <span *ngIf="plansFilter === 'all' && planCurrent.plan" class="plan-title">{{
+                t('planTitle', {plan: t('plans.plans.' + planCurrent.plan.id)})
               }}</span>
               <span *ngIf="plansFilter === 'all' && organization && planCurrent.isYearly" class="plan-title"
                 >&nbsp;&nbsp;({{ t('yearly') }})</span
@@ -409,9 +409,7 @@
                     class="button-standard"
                     [disabled]="!billingService.canChangeBilling(organization, user)"
                     (click)="changePlan(plan, t('changePlanConfirm'))"
-                    *ngIf="
-                      planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level <= 4
-                    ">
+                    *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level">
                     {{ t('upgrade') }}
                   </button>
 

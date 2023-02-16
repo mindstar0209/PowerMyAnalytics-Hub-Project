@@ -93,7 +93,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           // Set plan info
           this.planInfo = {
             plan: allData.plan,
-            title: this.transloco.translate(this.translationPathRoot + 'planCode.' + allData.planCode),
+            title: this.transloco.translate(this.translationPathRoot + 'plans.plans.' + allData.plan.id),
             code: allData.planCode,
             isYearly: allData.planIsYearly,
           };

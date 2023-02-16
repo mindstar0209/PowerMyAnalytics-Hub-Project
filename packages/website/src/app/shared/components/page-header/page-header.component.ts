@@ -60,7 +60,7 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
         'https://support.powermyanalytics.com/portal/en/kb/articles/microsoft-excel-data-integration-guide',
     },
     api: {
-      linkAPI: 'https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.0',
+      linkAPI: 'https://app.swaggerhub.com/apis/DEV_62/PowerMyAnalytics/1.0.1',
     },
   };
 

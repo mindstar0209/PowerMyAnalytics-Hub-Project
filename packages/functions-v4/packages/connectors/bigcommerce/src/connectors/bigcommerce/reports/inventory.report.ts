@@ -1,16 +1,14 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {BigCommerceBaseReportConfig} from './_base.report';
 
-export interface BigCommerceInventoryReportConfig extends ReportDataConfig {
-  type: 'inventory';
+export interface BigCommerceInventoryReportConfig extends BigCommerceBaseReportConfig {
   page?: number;
-  filter?: 'created' | 'modified';
 }
 
 export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
@@ -18,19 +16,12 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   BigCommerceInventoryReportConfig
 > {
   type = 'inventory';
-  mainKey = 'store_id';
 
-  dataAvailabilityDescription = '';
   dataAvailabilityDays = {start: 0, end: Infinity};
-
-  dateRangeInvariant = true;
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceInventoryReportConfig) {
     const client = BigCommerceAuth.getClient(account);
-    // no idea why, but we want to be bug comaptible with the old connector
-    if (config.fields) {
-      return new DataResponse([]);
-    }
+
     if (config.type !== 'inventory') {
       return new DataResponse([]);
     }
@@ -64,10 +55,10 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
       return productData;
     });
 
-    return new DataResponse(report, req.extras).tz(account.timezone);
+    return new DataResponse(report, req.extras);
   }
 
   queries(account: BigCommerceAccount): Dictionary[] {
-    return [{[this.mainKey]: account.id}];
+    return [{['store_id']: account.id}];
   }
 }

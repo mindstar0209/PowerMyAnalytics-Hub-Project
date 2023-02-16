@@ -12,7 +12,7 @@ describe('BigCommerceConnectorSchema', () => {
   const config: Dictionary<any> = {};
   beforeEach(() => {
     schema = new BigCommerceConnectorSchema('bigcommerce', testEnvironment.database, []);
-    account = {} as unknown as BigCommerceAccount;
+    account = {currency: 'ILS'} as unknown as BigCommerceAccount;
   });
 
   it('should create', () => {
@@ -22,11 +22,11 @@ describe('BigCommerceConnectorSchema', () => {
   it('should customize schema', async () => {
     const items: Schema = [];
     const result = await schema.customize(items, config, account);
-    expect(result).toEqual(items);
+    expect(result).toEqual([]);
   });
 
-  it('should return null when no config currency or account currency', () => {
-    expect(schema.getCurrency(config, undefined)).toEqual(null);
+  it('should get account currency', () => {
+    expect(schema.getCurrency(config, account)).toEqual('ILS');
   });
 
   it('config should override account currency', () => {

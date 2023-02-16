@@ -11,23 +11,18 @@ import fs from 'fs';
 import path from 'path';
 
 describe('BigCommerceCustomersReport', () => {
-  const account = {
-    id: '793jdx792l',
-    token: {
-      access_token: 'x13wi1fn1xvumtz64d52gn7snzupw2',
-    },
-  } as unknown as BigCommerceAccount;
+  const account = {id: '123456'} as unknown as BigCommerceAccount;
 
   let report: BigCommerceCustomersReport;
-  let customersReport: any;
   let dateRange: DateRange;
   let config: BigCommerceCustomersReportConfig;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'customers.json'))));
+  let data: any[];
 
   beforeEach(() => {
     report = new BigCommerceCustomersReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2023-02-05')};
     config = {type: 'customers'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'customers.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -53,72 +48,49 @@ describe('BigCommerceCustomersReport', () => {
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BigCommerceCustomersReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'date_created'
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    customersReport = await report.report(account, dateRange, config);
+    const res = await report.report(account, dateRange, config);
 
-    expect(customersReport).toEqual(new DataResponse([]));
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should get customers report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    customersReport = await report.report(account, dateRange, config);
+    const res = await report.report(account, dateRange, config);
 
-    expect(customersReport.data.length).toBeGreaterThan(0);
-    expect(customersReport.data[0]['date']).toEqual(customersReport.data[0]['date_created']);
-    expect(customersReport.data[0]['customer_id']).toEqual(data[0]['id']);
-    expect(customersReport.data[0]['customer_full_name']).toEqual(
-      `${customersReport.data[0]['first_name']} ${customersReport.data[0]['last_name']}`
-    );
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(res.data.at(0)['date']).toEqual('2020-10-17T17:39:19Z');
+    expect(res.data.at(0)['customer_id']).toEqual(data[0]['id']);
+    expect(res.data.at(0)['customer_full_name']).toEqual('Don McCann');
   });
 
+  // TODO: remove ?
   it('should handle empty string date_created field', async () => {
-    data[0]['date_created'] = '';
+    data.at(0)['date_created'] = '';
     setupMockReport(() => new DataResponse(data));
 
     const req = await report.report(account, dateRange, config);
-    const res = req.data;
 
-    expect(res[0]['date_created']).toBe('');
+    expect(req.data.at(0)['date_created']).toBe('');
   });
 
-  it('should pass extras with created filter', async () => {
-    config.filter = 'created';
-
+  it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
-
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    customersReport = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       {end: dateRange.end, start: dateRange.start},
-      {page: 1000, type: 'customers', filter: 'created'}
+      {page: 1000, type: 'customers'}
     );
 
-    expect(customersReport).toEqual(new DataResponse([], []));
-  });
-
-  it('should pass extras with modified filter', async () => {
-    config.filter = 'modified';
-
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    customersReport = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {end: dateRange.end, start: dateRange.start},
-      {page: 1000, type: 'customers', filter: 'modified'}
-    );
-
-    expect(customersReport).toEqual(new DataResponse([], []));
+    expect(res).toEqual(new DataResponse([], []));
   });
 });

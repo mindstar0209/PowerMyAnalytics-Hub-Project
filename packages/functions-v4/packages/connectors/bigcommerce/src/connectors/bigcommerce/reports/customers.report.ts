@@ -1,16 +1,14 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {BigCommerceBaseReportConfig} from './_base.report';
 
-export interface BigCommerceCustomersReportConfig extends ReportDataConfig {
-  type: 'customers';
+export interface BigCommerceCustomersReportConfig extends BigCommerceBaseReportConfig {
   page?: number;
-  filter?: 'created' | 'modified';
 }
 
 export class BigCommerceCustomersReport extends LifetimeConnectorReport<
@@ -18,18 +16,12 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
   BigCommerceCustomersReportConfig
 > {
   type = 'customers';
-  mainKey = 'store_id';
-
   groupKeys = ['customer_id'];
-
   maxReportDays = Infinity;
+  dateColumns = ['date_created'];
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceCustomersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
-    // no idea why, but we want to be bug comaptible with the old connector
-    if (config.fields) {
-      return new DataResponse([]);
-    }
 
     const request = await client.customersReport(dateRange, config);
     const res = request.data;
@@ -47,15 +39,15 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
 
       customerData.date = datum.date_created;
       customerData.customer_id = datum.id;
-      customerData.customer_full_name = datum.first_name + ' ' + datum.last_name;
+      customerData.customer_full_name = `${datum.first_name} ${datum.last_name}`;
 
       return customerData;
     });
 
-    return new DataResponse(report, report.extras).tz(account.timezone);
+    return new DataResponse(report, report.extras);
   }
 
   queries(account: BigCommerceAccount): Dictionary[] {
-    return [{[this.mainKey]: account.id}];
+    return [{['store_id']: account.id}];
   }
 }

@@ -25,51 +25,72 @@ export class BigCommerceAPIClient {
       return new DataResponse([]);
     }
     try {
+      // check if json data can be created and ensure if it not needs to be changed
       const json = await res.json();
+
       if ('errors' in json) {
         console.error(json);
         if (json.status === 403) {
           throw new httpErrors.Unauthorized(json.title);
         }
-        throw new Error(json.errors);
+        console.log('errors logged', new httpErrors.BadRequest(json.errors));
+        throw new httpErrors.BadRequest(json.errors); // ensure it is a string
       }
+
       // pagination
       const extras: any[] = [];
+
+      // rewrite this part till line 57
       const totalPages = Number(json.meta?.pagination.total_pages);
+
+      if (json.meta && json.meta.pagination) {
+        const totalPages = Number(json.meta.pagination.total_pages);
+        if (otherParams.page < totalPages) {
+          extras.push(new PaginationComplexResponse(otherParams.page + 1));
+        }
+      }
+
       if (otherParams.page && totalPages && otherParams.page < totalPages) {
         extras.push(new PaginationComplexResponse(otherParams.page + 1));
-      }
-      if (otherParams.limit && json.length === otherParams.limit) {
+      } else if (otherParams.limit && json.length === otherParams.limit) {
         extras.push(new PaginationComplexResponse(otherParams.page + 1));
       }
-      const data = Array.isArray(json.data) ? json.data : [json.data ?? json];
 
-      return new DataResponse(data, extras);
+      return new DataResponse(json, extras);
     } catch (e) {
       console.error(e);
       throw e;
     }
   }
 
-  async me() {
-    const resp = await this.request('/v2/store', 'store');
-    const response = {data: resp.data[0]};
-    this.account.currency = response.data.currency ?? '';
-    return response;
+  async store() {
+    // https://developer.bigcommerce.com/api-reference/bb1daaaeccae0-get-store-information
+    const store = await this.request('/v2/store');
+    // this.account.currency = store.data.currency ?? 'USD';
+
+    return store.data;
   }
 
+  private async baseReport(path: string, page: number, otherParams: any = {}) {
+    return await this.request(path, {
+      limit: 250,
+      page: page || 1,
+      ...otherParams,
+    });
+  }
+
+  // async ordersReport(dateRange: DateRange, page: number, filter: 'created' | 'modified') {
   async ordersReport(dateRange: DateRange, config: any) {
-    return await this.request(`/v2/orders`, {
+    // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
+
+    return await this.baseReport(`/v2/orders`, config.page, {
       ['min_date_' + config.filter]: dateRange.start.toISOString(),
       ['max_date_' + config.filter]: dateRange.end.toISOString(),
-      ...{
-        limit: 250,
-        page: config.page || 1,
-      },
     });
   }
 
   async customersReport(dateRange: DateRange, config: any) {
+    // https://developer.bigcommerce.com/api-reference/761ec193054b6-get-all-customers
     return await this.request(`/v3/customers`, {
       ...{
         limit: 250,
@@ -79,6 +100,7 @@ export class BigCommerceAPIClient {
   }
 
   async inventoryReport(dateRange: DateRange, config: any) {
+    // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
     return await this.request(`/v3/catalog/products`, {
       ...{
         limit: 250,

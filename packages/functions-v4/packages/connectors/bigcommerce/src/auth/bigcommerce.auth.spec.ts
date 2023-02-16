@@ -1,10 +1,17 @@
 import {BigCommerceAPIClient} from '../api/bigcommerce.api';
-import {MockedResponse} from '../bigCommerseMockedResponse';
 import {BigCommerceAuth} from './bigcommerce.auth';
 
 class MockBigCommerceAPI {
-  async me() {
-    return MockedResponse;
+  async store() {
+    return {
+      id: 'dummystoreid',
+      name: 'sell something',
+      admin_email: 'tgjunkmail@gmail.com',
+      timezone: {
+        name: 'Europe/Paris',
+      },
+      currency: 'EUR',
+    };
   }
 }
 
@@ -27,13 +34,13 @@ describe('BigCommerceAuth', () => {
 
   describe('Mock data implementation', () => {
     let getClientSpy: jest.SpyInstance;
-    let meSpy: jest.SpyInstance;
+    let storeSpy: jest.SpyInstance;
 
     beforeEach(() => {
       auth = new BigCommerceAuth();
 
       getClientSpy = jest.spyOn(BigCommerceAuth, 'getClient').mockImplementation(() => api);
-      meSpy = jest.spyOn(api, 'me');
+      storeSpy = jest.spyOn(api, 'store');
     });
 
     it('should create', () => {
@@ -44,7 +51,7 @@ describe('BigCommerceAuth', () => {
       const account = await auth.account({});
 
       expect(getClientSpy).toHaveBeenCalled();
-      expect(meSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalled();
 
       expect(account.name).toEqual('sell something');
       expect(account.id).toEqual('dummystoreid');

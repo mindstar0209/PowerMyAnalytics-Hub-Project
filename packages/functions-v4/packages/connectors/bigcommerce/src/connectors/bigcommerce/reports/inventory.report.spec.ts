@@ -11,22 +11,18 @@ import fs from 'fs';
 import path from 'path';
 
 describe('BigCommerceInventoryReport', () => {
-  const account = {
-    id: '123456',
-    token: {
-      access_token: 'x13wi1fn1xvumtz64d52gn7snzupw2',
-    },
-  } as unknown as BigCommerceAccount;
+  const account = {id: '123456'} as unknown as BigCommerceAccount;
 
   let report: BigCommerceInventoryReport;
   let dateRange: DateRange;
   let config: BigCommerceInventoryReportConfig;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
+  let data: any[];
 
   beforeEach(() => {
     report = new BigCommerceInventoryReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -52,8 +48,7 @@ describe('BigCommerceInventoryReport', () => {
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BigCommerceInventoryReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'date_modified'
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -67,12 +62,13 @@ describe('BigCommerceInventoryReport', () => {
   it('should get inventory report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const inventoryReport = await report.report(account, dateRange, config);
+    const res = await report.report(account, dateRange, config);
 
-    expect(inventoryReport.data[0].product_id).toEqual(data[0].id);
-    expect(inventoryReport.data[0].stock_quantity).toEqual(data[0].inventory_level);
+    expect(res.data[0].product_id).toEqual(112);
+    expect(res.data[0].stock_quantity).toEqual(0);
   });
 
+  // TODO: remove ?
   it('should handle empty string date_created field', async () => {
     data[0]['date_modified'] = '';
     setupMockReport(() => new DataResponse(data));
@@ -82,9 +78,7 @@ describe('BigCommerceInventoryReport', () => {
     expect(inventory.data[0]['date_modified']).toBe('');
   });
 
-  it('should pass extras with modified filter', async () => {
-    config.filter = 'modified';
-
+  it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
@@ -94,27 +88,6 @@ describe('BigCommerceInventoryReport', () => {
     expect(reportSpyOn).toHaveBeenCalledWith(
       {end: dateRange.end, start: dateRange.start},
       {
-        filter: 'modified',
-        page: 1000,
-        type: 'inventory',
-      }
-    );
-
-    expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
-  });
-  it('should pass extras with created filter', async () => {
-    config.filter = 'created';
-
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {end: dateRange.end, start: dateRange.start},
-      {
-        filter: 'created',
         page: 1000,
         type: 'inventory',
       }

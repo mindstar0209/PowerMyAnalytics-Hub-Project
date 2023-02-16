@@ -1,32 +1,27 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {orderStatusReportFilter} from '@pma-functions/connectors-shipstation/src/connectors/shipstation/config/shipstation.config';
+import {BigCommerceBaseReportConfig} from './_base.report';
+import {bigCommerceOrderStatuses} from '../config/bigcommerce.config';
 
-export interface BigCommerceOrdersReportConfig extends ReportDataConfig {
-  type: 'orders';
+export interface BigCommerceOrdersReportConfig extends BigCommerceBaseReportConfig {
   page?: number;
-  filter?: 'created' | 'modified';
+  filter: 'created' | 'modified';
+  status?: string[];
 }
 
 export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount, BigCommerceOrdersReportConfig> {
   type = 'orders';
 
-  mainKey = 'store_id';
-  noOverride = true; // do not delete by date range, replace by key. for updated entities.
-
-  dataAvailabilityDescription = 'Lifetime report - data is a snapshot of the current state';
-  dataAvailabilityDays = {start: 0, end: Infinity};
-
-  isLive = false; // Allow live requests for this report if needed
-
+  isOverrideDb = false; // Should override data from database by date range?
+  isLive = false; // do not delete by date range, replace by key. for updated entities.
   isDateRangeExclusive = true;
-  // used for join with customers table see fields in both tables
+
   joins = {customers: {isUnique: true, keys: ['store_id', 'customer_id']}};
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceOrdersReportConfig) {
@@ -34,6 +29,7 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
 
     const request = await client.ordersReport(dateRange, config);
     const res = request.data;
+
     const report = res.map((datum: any) => {
       const orderData: any = pick(datum, [
         'cart_id',
@@ -80,12 +76,12 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
 
   queries(account: BigCommerceAccount): Dictionary[] {
     return [
-      {[this.mainKey]: account.id, filter: 'created'},
-      {[this.mainKey]: account.id, filter: 'modified'},
+      {['store_id']: account.id, filter: 'created'},
+      {['store_id']: account.id, filter: 'modified'},
     ];
   }
 
-  filters(config: any) {
-    return orderStatusReportFilter(config.orderStaus);
+  filters(config: BigCommerceBaseReportConfig) {
+    return orderStatusReportFilter(bigCommerceOrderStatuses);
   }
 }

@@ -11,37 +11,25 @@ import {BigCommerceAPIClient} from '../../../api/bigcommerce.api';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 
 describe('BigCommerceOrdersReport', () => {
-  const account = {
-    id: '123456',
-    token: {
-      access_token: 'x13wi1fn1xvumtz64d52gn7snzupw2',
-    },
-  } as unknown as BigCommerceAccount;
+  const account = {id: '123456'} as unknown as BigCommerceAccount;
 
   let report: BigCommerceOrdersReport;
-  let ordersReport: any;
   let dateRange: DateRange;
   let config: BigCommerceOrdersReportConfig;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_report.json'))));
+  let data: any[];
 
   beforeEach(() => {
     report = new BigCommerceOrdersReport();
     dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
-    config = {type: 'orders'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([
-      {
-        filter: 'created',
-        store_id: '123456',
-      },
-      {
-        filter: 'modified',
-        store_id: '123456',
-      },
+      {store_id: '123456', filter: 'created'},
+      {store_id: '123456', filter: 'modified'},
     ]);
   });
 
@@ -62,35 +50,46 @@ describe('BigCommerceOrdersReport', () => {
     account,
     new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new BigCommerceOrdersReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'date_created'
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const emptyReport = await report.report(account, dateRange, config);
+    const res = await report.report(account, dateRange, config);
 
-    expect(emptyReport).toEqual(new DataResponse([]));
+    expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get orders report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data.at(0).order_id).toEqual(100);
+    expect(res.data.at(0).country).toEqual('United States');
+    expect(res.data.at(0).country_iso2).toEqual('US');
+    expect(res.data.at(-1).country).toEqual('');
+    expect(res.data.at(-1).country_iso2).toEqual('');
   });
 
   it('should check date created earlier than date modified and check date equal to date created', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    ordersReport = await report.report(account, dateRange, config);
+    const res = await report.report(account, dateRange, config);
 
-    expect(ordersReport.data[0].date_modified > ordersReport.data[0].date_created).toBeTruthy();
+    expect(res.data.at(0).date_modified > res.data.at(0).date_created).toBeTruthy();
 
-    expect(ordersReport.data[0].date).toEqual(data[0].date_created);
+    expect(res.data.at(0).date).toEqual(data.at(0).date_created);
   });
 
   it('should check if address fields are correct', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    ordersReport = await report.report(account, dateRange, config);
+    const res = await report.report(account, dateRange, config);
 
-    expect(ordersReport.data[0].country).toEqual(data[0].billing_address.country);
-    expect(ordersReport.data[0].country_iso2).toEqual(data[0].billing_address.country_iso2);
+    expect(res.data.at(0).country).toEqual(data[0].billing_address.country);
+    expect(res.data.at(0).country_iso2).toEqual(data[0].billing_address.country_iso2);
   });
 
   it('should handle empty string date_created field', async () => {
@@ -98,50 +97,35 @@ describe('BigCommerceOrdersReport', () => {
     setupMockReport(() => new DataResponse(data));
 
     const req = await report.report(account, dateRange, config);
-    const res = req.data;
 
-    expect(res[0].date_created).toBe('');
+    expect(req.data[0].date_created).toBe('');
   });
 
-  it('should pass extras with created type', async () => {
+  it('should pass extras with created filter', async () => {
     config.filter = 'created';
 
     const extras = [new PaginationComplexResponse(2000)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    ordersReport = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {end: dateRange.end, start: dateRange.start},
-      {
-        filter: 'created',
-        page: 1000,
-        type: 'orders',
-      }
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000, 'created');
 
-    expect(ordersReport).toEqual(new DataResponse([], []));
+    expect(res).toEqual(new DataResponse([], []));
   });
 
-  it('should pass extras with modified', async () => {
+  it('should pass extras with modified filter', async () => {
     config.filter = 'modified';
 
     const extras = [new PaginationComplexResponse(2000)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    ordersReport = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {end: dateRange.end, start: dateRange.start},
-      {
-        filter: 'modified',
-        page: 1000,
-        type: 'orders',
-      }
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000, 'modified');
 
-    expect(ordersReport).toEqual(new DataResponse([], []));
+    expect(res).toEqual(new DataResponse([], []));
   });
 });

@@ -1,7 +1,5 @@
 import {BigCommerceAPIClient} from './bigcommerce.api';
 import {BigCommerceAccount} from '../bigcommerce.account';
-import {MockedResponse} from '../bigCommerseMockedResponse';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 describe('BigCommerce API', () => {
   const account = {
@@ -18,73 +16,56 @@ describe('BigCommerce API', () => {
     client = new BigCommerceAPIClient(account);
   });
 
-  it('should get me', async () => {
-    const resp = await client.me();
-    expect(resp.data).toBeTruthy();
-    expect(resp.data.domain).toEqual(MockedResponse.data.domain);
-    expect(resp.data.name).toEqual(MockedResponse.data.name);
-    expect(resp.data.email).toEqual(MockedResponse.data.email);
-    expect(resp.data.timezone).toEqual(MockedResponse.data.timezone);
-    expect(resp.data.currency).toEqual(MockedResponse.data.currency);
+  it('should get store information', async () => {
+    const resp = await client.store();
+
+    expect(resp).toBeTruthy();
+    expect(resp.domain).toEqual('sell-something.mybigcommerce.com');
+    expect(resp.name).toEqual('sell something');
+    expect(resp.admin_email).toEqual('tgjunkmail@gmail.com');
+    expect(resp.timezone.name).toEqual('Europe/Paris');
+    expect(resp.currency).toEqual('EUR');
   });
 
-  it('should throw exception with bad request', async () => {
+  it('request should fail with invalid storeId', async () => {
     const badClient = new BigCommerceAPIClient({
       token: {access_token: 'm3oxyxl9a27qv65cxlqv7z5d01g1gzy', storeId: 'wrong'},
     } as unknown as BigCommerceAccount);
 
-    expect(badClient.me()).rejects.toThrow();
+    expect(badClient.store()).rejects.toThrow('');
   });
 
-  describe('testing API methods', () => {
-    it('ordersReport method should work with filter created and modified', async () => {
-      const ordersReportCreated = await client.ordersReport(dateRange, {
-        ['min_date_' + 'created']: dateRange.start.toISOString(),
-        ['max_date_' + 'created']: dateRange.end.toISOString(),
-        ...{
-          limit: 250,
-          page: 1,
-        },
-      });
+  it('ordersReport method should work with filter created', async () => {
+    const ordersReportCreated = await client.ordersReport(dateRange, 'created');
 
-      expect(ordersReportCreated).toBeInstanceOf(DataResponse);
-      expect(ordersReportCreated.data).toBeDefined();
+    expect(ordersReportCreated.data).toBeDefined();
+  });
 
-      const ordersReportModified = await client.ordersReport(dateRange, {
-        ['min_date_' + 'modified']: dateRange.start.toISOString(),
-        ['max_date_' + 'modified']: dateRange.end.toISOString(),
-        ...{
-          limit: 250,
-          page: 1,
-        },
-      });
+  it('ordersReport method should work with filter modified', async () => {
+    const ordersReportModified = await client.ordersReport(dateRange, 'modified');
 
-      expect(ordersReportCreated).toBeInstanceOf(DataResponse);
-      expect(ordersReportModified.data).toBeDefined();
+    expect(ordersReportModified.data).toBeDefined();
+  });
+
+  it('customersReport method should work', async () => {
+    const customersReport = await client.customersReport(dateRange, {
+      ...{
+        limit: 250,
+        page: 1,
+      },
     });
 
-    it('customersReport method should work', async () => {
-      const customersReport = await client.customersReport(dateRange, {
-        ...{
-          limit: 250,
-          page: 1,
-        },
-      });
+    expect(customersReport.data).toBeDefined();
+  });
 
-      expect(customersReport).toBeInstanceOf(DataResponse);
-      expect(customersReport.data).toBeDefined();
+  it('inventoryReport method should work', async () => {
+    const inventoryReport = await client.inventoryReport(dateRange, {
+      ...{
+        limit: 250,
+        page: 1,
+      },
     });
 
-    it('inventoryReport method should work', async () => {
-      const inventoryReport = await client.inventoryReport(dateRange, {
-        ...{
-          limit: 250,
-          page: 1,
-        },
-      });
-
-      expect(inventoryReport).toBeInstanceOf(DataResponse);
-      expect(inventoryReport.data).toBeDefined();
-    });
+    expect(inventoryReport.data).toBeDefined();
   });
 });

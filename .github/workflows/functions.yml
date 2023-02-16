@@ -57,7 +57,7 @@ jobs:
 
       - name: Install madge
         working-directory: packages/functions
-        run: npm install madge
+        run: npm install -g madge
 
       - name: Run madge
         working-directory: packages/functions

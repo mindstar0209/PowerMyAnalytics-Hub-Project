@@ -1,10 +1,10 @@
-import {_baseReport} from './_base.report';
+import {_baseReport, OutbrainCampaignsReportConfig} from './_base.report';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {OutbrainConnector} from '../outbrain.connector';
 import {OutbrainCampaignsReport} from './campaigns.report';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {OutbrainAccount} from '../../../outbrain.account';
@@ -13,6 +13,9 @@ class MockOutbrainReport extends _baseReport {
   type = 'mock';
   params: any;
   endpoint = 'mock';
+  buildData(res: any[], startDate?: string): any[] {
+    return [];
+  }
 }
 describe('BaseReport', () => {
   const account = {id: '123456'} as unknown as OutbrainAccount;
@@ -20,7 +23,7 @@ describe('BaseReport', () => {
   let report: _baseReport;
   let dateRange: DateRange;
   let data: any[];
-  let config: _baseReport;
+  let config: OutbrainCampaignsReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {

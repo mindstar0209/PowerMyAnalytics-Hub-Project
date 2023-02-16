@@ -6,6 +6,10 @@ import {outbrainCustomMetrics} from '../constants';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
+import moment from 'moment-timezone';
 
 export interface OutbrainCampaignsReportConfig extends ReportDataConfig {
   marketer_id: string;
@@ -14,16 +18,32 @@ export interface OutbrainCampaignsReportConfig extends ReportDataConfig {
 }
 
 export abstract class _baseReport extends ConnectorReport<OutbrainAccount, OutbrainCampaignsReportConfig> {
-  abstract params: any;
-  abstract endpoint: string;
-
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
   joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
     const client = OutbrainAuth.getClient(account);
-    return await client.performance(dateRange, config, this.endpoint, this.params);
+    const performance = await client.performance(dateRange, config, this.endpoint, this.params);
+    // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
+    const diff = Boolean(moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1 < 48);
+    console.log('diff', diff);
+    if (config.fields && config.type === 'performance' && diff) {
+      return new DataResponse([]);
+    }
+    let report;
+    //because of rate limit, if empty array result of 'performance' -> update DB with null rows
+    if (!performance.data.campaignResults.length && config.type === 'performance') {
+      const dates = splitDateRange(dateRange, 1).map(d => d.start);
+      report = dates.map(date => ({date}));
+      return new DataResponse(report, performance.extras);
+    }
+
+    this.buildConversionMetricsByCampaigns(performance.data.campaignResults);
+    const startDate = toShortISO(dateRange.start);
+    report = this.buildData(performance.data.campaignResults, startDate);
+
+    return new DataResponse(report, performance.extras);
   }
 
   buildConversionMetrics(res: any[]) {
@@ -49,6 +69,9 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
       }
     });
   }
+  abstract buildData(res: any[], startDate?: string): any[];
+  abstract params: any;
+  abstract endpoint: string;
 
   buildConversionMetricsByCampaigns(res: any[]) {
     res.forEach(campaign => {
@@ -60,82 +83,4 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
     const marketers = account.marketers || [];
     return marketers.map(a => ({marketer_id: a.id}));
   }
-
-  //     case 'performance_publishers':
-  //       this.buildConversionMetricsByCampaigns(res);
-  //
-  //       report = res
-  //         .map(campaign => {
-  //           return campaign.results.map((datum: any) => {
-  //             return {
-  //               date: startDate,
-  //               publisher: datum.metadata,
-  //               campaign_id: campaign.campaignId,
-  //               ...datum.metrics,
-  //             };
-  //           });
-  //         })
-  //         .reduce((a: any, b: any) => a.concat(b), []);
-  //       break;
-  //     case 'performance_platforms':
-  //       this.buildConversionMetricsByCampaigns(res);
-  //
-  //       report = res
-  //         .map(campaign => {
-  //           return campaign.results.map((datum: any) => {
-  //             return {
-  //               date: startDate,
-  //               platform: datum.metadata.platform,
-  //               campaign_id: campaign.campaignId,
-  //               ...datum.metrics,
-  //             };
-  //           });
-  //         })
-  //         .reduce((a: any, b: any) => a.concat(b), []);
-  //       break;
-  //     case 'performance_geo':
-  //       this.buildConversionMetricsByCampaigns(res);
-  //
-  //       report = res
-  //         .map(campaign => {
-  //           return campaign.results.map((datum: any) => {
-  //             return {
-  //               date: startDate,
-  //               region_code: datum.metadata.code,
-  //               region_name: datum.metadata.name,
-  //               country_code: datum.metadata.countryCode,
-  //               country_name: datum.metadata.countryName,
-  //               campaign_id: campaign.campaignId,
-  //               ...datum.metrics,
-  //             };
-  //           });
-  //         })
-  //         .reduce((a: any, b: any) => a.concat(b), []);
-  //       break;
-  //     case 'performance_content':
-  //       this.buildConversionMetrics(res);
-  //
-  //       report = res
-  //         .map((datum: any) => {
-  //           delete datum.metadata.imageMetadata;
-  //           return {
-  //             date: startDate,
-  //             promoted_link: datum.metadata,
-  //             campaign_id: datum.metadata.campaignId,
-  //             ...datum.metrics,
-  //           };
-  //         })
-  //         .reduce((a: any, b: any) => a.concat(b), []);
-  //       break;
-  //   }
-  //
-  //   // remove formula fields from results
-  //   report.forEach(datum => {
-  //     outbrainFormulas.forEach(f => {
-  //       delete datum[f];
-  //     });
-  //   });
-  //
-  //   return report;
-  // }
 }

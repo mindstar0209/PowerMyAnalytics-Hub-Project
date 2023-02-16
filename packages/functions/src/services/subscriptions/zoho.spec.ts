@@ -1,7 +1,7 @@
 ///<reference path="../../http/type.d.ts" />
 
 import {SubscriptionsService} from './zoho.service';
-import * as expect from 'expect';
+import {expect} from 'expect';
 import {SubscriptionPlan} from '../../../../shared/types/organization';
 import {subscriptionService} from '../index';
 

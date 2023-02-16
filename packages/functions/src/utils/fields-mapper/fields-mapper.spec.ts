@@ -1,4 +1,4 @@
-import * as expect from 'expect';
+import {expect} from 'expect';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FieldsMapper} from './fields-mapper';
 

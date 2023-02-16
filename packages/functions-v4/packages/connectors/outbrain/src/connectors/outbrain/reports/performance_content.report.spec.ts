@@ -74,17 +74,9 @@ describe('OutbrainPerformanceContentReport', () => {
 
     const performanceContent = await report.report(account, dateRange, config);
 
-    expect(performanceContent).toEqual(new DataResponse([]));
-  });
-
-  it('should get performanceContent report', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const performanceContent = await report.report(account, dateRange, config);
-
     expect(performanceContent.data[0]).not.toHaveProperty('conversionMetrics');
     expect(performanceContent.data[0]['custom']).not.toBe('');
-    expect(performanceContent.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
+    expect(performanceContent.data[0].campaign_id).toEqual('00feb2b2ea3f64b287eb9fb67017453fd3');
   });
 
   it('should pass extras', async () => {

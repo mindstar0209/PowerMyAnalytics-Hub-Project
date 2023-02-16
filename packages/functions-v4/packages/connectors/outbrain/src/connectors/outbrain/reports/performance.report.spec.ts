@@ -80,6 +80,17 @@ describe('OutbrainPerformanceReport', () => {
     expect(performance.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
 
+  it('should prevent live request for today and yesterday report', async () => {
+    dateRange = {start: new Date('2023-02-27'), end: new Date('2022-04-27')};
+    setupMockReport(() => new DataResponse(data));
+
+    const performance = await report.report(account, dateRange, config);
+
+    expect(performance.data[0]).not.toHaveProperty('conversionMetrics');
+    expect(performance.data[0]['custom']).not.toBe('');
+    expect(performance.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
     //need to send date like in the test should get empty report

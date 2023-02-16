@@ -2,12 +2,14 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAccount} from '../../../outbrain.account';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import * as url from 'url';
-import {OutbrainCampaignsReportConfig, _baseReport} from './_base.report';
+import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {OutbrainCampaignsReportConfig} from './_base.report';
 
-export class OutbrainCampaignsReport extends _baseReport {
+export class OutbrainCampaignsReport extends ConnectorReport<OutbrainAccount> {
   type = 'campaigns';
-  params: any;
-  // TODO should we add date column?
+  dataAvailabilityDescription = ''; // TODO remove if default
+  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
     const client = OutbrainAuth.getClient(account);

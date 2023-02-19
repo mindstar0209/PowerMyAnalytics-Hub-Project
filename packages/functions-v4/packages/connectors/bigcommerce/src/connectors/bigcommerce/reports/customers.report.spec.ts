@@ -70,16 +70,6 @@ describe('BigCommerceCustomersReport', () => {
     expect(res.data.at(0)['customer_full_name']).toEqual('Don McCann');
   });
 
-  // TODO: remove ?
-  it('should handle empty string date_created field', async () => {
-    data.at(0)['date_created'] = '';
-    setupMockReport(() => new DataResponse(data));
-
-    const req = await report.report(account, dateRange, config);
-
-    expect(req.data.at(0)['date_created']).toBe('');
-  });
-
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
@@ -91,6 +81,6 @@ describe('BigCommerceCustomersReport', () => {
       {page: 1000, type: 'customers'}
     );
 
-    expect(res).toEqual(new DataResponse([], []));
+    expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
   });
 });

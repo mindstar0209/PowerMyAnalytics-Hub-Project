@@ -11,6 +11,7 @@ describe('BigCommerce API', () => {
 
   let client: BigCommerceAPIClient;
   const dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+  const config = {page: 1};
 
   beforeEach(() => {
     client = new BigCommerceAPIClient(account);
@@ -36,13 +37,13 @@ describe('BigCommerce API', () => {
   });
 
   it('ordersReport method should work with filter created', async () => {
-    const ordersReportCreated = await client.ordersReport(dateRange, 'created');
+    const ordersReportCreated = await client.ordersReport(dateRange, config.page, 'created');
 
     expect(ordersReportCreated.data).toBeDefined();
   });
 
   it('ordersReport method should work with filter modified', async () => {
-    const ordersReportModified = await client.ordersReport(dateRange, 'modified');
+    const ordersReportModified = await client.ordersReport(dateRange, config.page, 'modified');
 
     expect(ordersReportModified.data).toBeDefined();
   });

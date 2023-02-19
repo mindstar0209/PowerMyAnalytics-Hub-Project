@@ -71,21 +71,24 @@ export class BigCommerceAPIClient {
     return store.data;
   }
 
+  // TODO: insure all reports are working with this method
   private async baseReport(path: string, page: number, otherParams: any = {}) {
-    return await this.request(path, {
+    const Params = {
       limit: 250,
-      page: page || 1,
-      ...otherParams,
+      page: page ?? 1,
+    };
+    return await this.request(path, {
+      Params,
     });
   }
 
   // async ordersReport(dateRange: DateRange, page: number, filter: 'created' | 'modified') {
-  async ordersReport(dateRange: DateRange, config: any) {
+  async ordersReport(dateRange: DateRange, page: number, filter: 'created' | 'modified') {
     // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
 
-    return await this.baseReport(`/v2/orders`, config.page, {
-      ['min_date_' + config.filter]: dateRange.start.toISOString(),
-      ['max_date_' + config.filter]: dateRange.end.toISOString(),
+    return await this.baseReport(`/v2/orders`, page, {
+      ['min_date_' + filter]: dateRange.start.toISOString(),
+      ['max_date_' + filter]: dateRange.end.toISOString(),
     });
   }
 

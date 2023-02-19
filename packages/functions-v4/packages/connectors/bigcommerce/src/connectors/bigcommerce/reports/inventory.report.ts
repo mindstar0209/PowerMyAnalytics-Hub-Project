@@ -1,13 +1,12 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {BigCommerceBaseReportConfig} from './_base.report';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-export interface BigCommerceInventoryReportConfig extends BigCommerceBaseReportConfig {
+export interface BigCommerceInventoryReportConfig extends ReportDataConfig {
   page?: number;
 }
 
@@ -22,13 +21,22 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceInventoryReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 
-    if (config.type !== 'inventory') {
-      return new DataResponse([]);
-    }
+    // // no data for this report page not provided
+    // if(!config.page){
+    //   return new DataResponse([]);
+    // }
 
-    const req = await client.inventoryReport(dateRange, config);
+    // if (config.type !== 'inventory') {
+    //   return new DataResponse([]);
+    // }
 
-    const report = req.data.map((datum: any) => {
+    // TODO: @Fiodor change usage same as orders report ? >>>-----> ordersReport(dateRange, config.page)
+    const inventory = await client.inventoryReport(dateRange, config);
+
+    // TODO: @Fiodor explain why use map on DataResponse, instead of reading .data.map
+
+    // TODO: Fiodor currently getting errors: this.data.map is not a function => TypeError: this.data.map is not a function from extended tests
+    return inventory.map((datum: any) => {
       const productData: any = pick(datum, [
         'name',
         'type',
@@ -54,11 +62,9 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
       productData.stock_quantity = datum.inventory_level;
       return productData;
     });
-
-    return new DataResponse(report, req.extras);
   }
 
   queries(account: BigCommerceAccount): Dictionary[] {
-    return [{['store_id']: account.id}];
+    return [{store_id: account.id}];
   }
 }

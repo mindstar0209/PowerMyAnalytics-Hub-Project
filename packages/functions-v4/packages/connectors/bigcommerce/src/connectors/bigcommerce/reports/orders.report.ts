@@ -1,15 +1,14 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {orderStatusReportFilter} from '@pma-functions/connectors-shipstation/src/connectors/shipstation/config/shipstation.config';
-import {BigCommerceBaseReportConfig} from './_base.report';
-import {bigCommerceOrderStatuses} from '../config/bigcommerce.config';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export interface BigCommerceOrdersReportConfig extends BigCommerceBaseReportConfig {
+export interface BigCommerceOrdersReportConfig extends ReportDataConfig {
   page?: number;
   filter: 'created' | 'modified';
   status?: string[];
@@ -27,10 +26,15 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceOrdersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 
-    const request = await client.ordersReport(dateRange, config);
-    const res = request.data;
+    // no data for this report
+    if (!config.page) {
+      return new DataResponse([]);
+    }
 
-    const report = res.map((datum: any) => {
+    const orders = await client.ordersReport(dateRange, config.page, config.filter);
+
+    // TODO: @Fiodor explain why use map on response, instead of reading .data.map
+    return orders.map((datum: any) => {
       const orderData: any = pick(datum, [
         'cart_id',
         'status',
@@ -70,8 +74,6 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
 
       return orderData;
     });
-
-    return new DataResponse(report, report.extras).tz(account.timezone);
   }
 
   queries(account: BigCommerceAccount): Dictionary[] {
@@ -80,8 +82,11 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
       {['store_id']: account.id, filter: 'modified'},
     ];
   }
+  reportQueries(account: BigCommerceAccount): Dictionary[] {
+    return [{store_id: account.id}];
+  }
 
-  filters(config: BigCommerceBaseReportConfig) {
-    return orderStatusReportFilter(bigCommerceOrderStatuses);
+  filters(config: any) {
+    return orderStatusReportFilter(config.status);
   }
 }

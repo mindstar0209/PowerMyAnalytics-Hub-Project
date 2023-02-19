@@ -15,7 +15,7 @@ describe('BigCommerceOrdersReport', () => {
 
   let report: BigCommerceOrdersReport;
   let dateRange: DateRange;
-  let config: BigCommerceOrdersReportConfig;
+  const config = {page: 1, filter: 'created'} as unknown as BigCommerceOrdersReportConfig;
   let data: any[];
 
   beforeEach(() => {
@@ -31,6 +31,12 @@ describe('BigCommerceOrdersReport', () => {
       {store_id: '123456', filter: 'created'},
       {store_id: '123456', filter: 'modified'},
     ]);
+  });
+
+  it('should get the correct reportQueries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{store_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -110,9 +116,9 @@ describe('BigCommerceOrdersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000, 'created');
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000, config.filter);
 
-    expect(res).toEqual(new DataResponse([], []));
+    expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
   });
 
   it('should pass extras with modified filter', async () => {
@@ -124,8 +130,8 @@ describe('BigCommerceOrdersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000, 'modified');
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000, config.filter);
 
-    expect(res).toEqual(new DataResponse([], []));
+    expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
   });
 });

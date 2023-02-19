@@ -21,7 +21,12 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
   isLive = false; // do not delete by date range, replace by key. for updated entities.
   isDateRangeExclusive = true;
 
-  joins = {customers: {isUnique: true, keys: ['store_id', 'customer_id']}};
+  joins = {
+    customers: {
+      isUnique: true,
+      keys: ['store_id', 'customer_id'],
+    },
+  };
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceOrdersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
@@ -78,10 +83,11 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
 
   queries(account: BigCommerceAccount): Dictionary[] {
     return [
-      {['store_id']: account.id, filter: 'created'},
-      {['store_id']: account.id, filter: 'modified'},
+      {store_id: account.id, filter: 'created'},
+      {store_id: account.id, filter: 'modified'},
     ];
   }
+
   reportQueries(account: BigCommerceAccount): Dictionary[] {
     return [{store_id: account.id}];
   }

@@ -26,3 +26,5 @@ ui-debug.log
 .npm-debug.log
 
 packages/_deploy/src/playground.ts
+
+.vscode/*

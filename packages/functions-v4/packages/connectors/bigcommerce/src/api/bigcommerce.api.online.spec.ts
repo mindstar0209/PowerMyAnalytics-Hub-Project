@@ -1,5 +1,6 @@
 import {BigCommerceAPIClient} from './bigcommerce.api';
 import {BigCommerceAccount} from '../bigcommerce.account';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 describe('BigCommerce API', () => {
   const account = {
@@ -10,7 +11,7 @@ describe('BigCommerce API', () => {
   } as unknown as BigCommerceAccount;
 
   let client: BigCommerceAPIClient;
-  const dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+  let dateRange: DateRange;
   const config = {page: 1};
 
   beforeEach(() => {
@@ -33,22 +34,28 @@ describe('BigCommerce API', () => {
       token: {access_token: 'm3oxyxl9a27qv65cxlqv7z5d01g1gzy', storeId: 'wrong'},
     } as unknown as BigCommerceAccount);
 
-    expect(badClient.store()).rejects.toThrow('');
+    expect(badClient.store()).rejects.toThrow('404 Not Found');
   });
 
   it('ordersReport method should work with filter created', async () => {
+    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+
     const ordersReportCreated = await client.ordersReport(dateRange, config.page, 'created');
 
     expect(ordersReportCreated.data).toBeDefined();
   });
 
   it('ordersReport method should work with filter modified', async () => {
+    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+
     const ordersReportModified = await client.ordersReport(dateRange, config.page, 'modified');
 
     expect(ordersReportModified.data).toBeDefined();
   });
 
   it('customersReport method should work', async () => {
+    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+
     const customersReport = await client.customersReport(dateRange, {
       ...{
         limit: 250,
@@ -60,6 +67,8 @@ describe('BigCommerce API', () => {
   });
 
   it('inventoryReport method should work', async () => {
+    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+
     const inventoryReport = await client.inventoryReport(dateRange, {
       ...{
         limit: 250,

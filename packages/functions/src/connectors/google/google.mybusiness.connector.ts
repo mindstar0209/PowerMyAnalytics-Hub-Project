@@ -441,9 +441,10 @@ export class GoogleMybusinessConnector extends DataConnector<
 
         report = this.buildLocationMetrics(dailyMetrics).map((datum: any) => {
           const viewsMaps =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS);
+            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS || 0) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS || 0);
           const viewsSearch =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH);
+            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH || 0) +
+            Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH || 0);
 
           return {
             ...datum,

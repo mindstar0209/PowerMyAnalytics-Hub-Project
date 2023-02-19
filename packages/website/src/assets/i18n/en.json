@@ -962,7 +962,7 @@
     }
   },
   "organizations.organization.billing.nav.title": "Billing Information",
-  "organizations.organization.billing.nav.home": "Payment",
+  "organizations.organization.billing.nav.home": "Subscription",
   "organizations.organization.billing.nav.plans": "Plan Options",
   "organizations.organization.billing.nav.explain": "My Plan",
   "organizations.organization.billing.nav.invoices": "Invoices",

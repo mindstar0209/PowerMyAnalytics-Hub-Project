@@ -5,6 +5,17 @@
         <ng-container *ngIf="organization?.billing as billing">
           <div class="flex-row-start flex-row-align-start">
             <div id="billing-details">
+              <!-- Billing status -->
+              <mat-card appearance="outlined" class="billing-card">
+                <mat-card-content>
+                  <app-billing-status
+                    [organizationId]="organization.id"
+                    [billing]="billing"
+                    [isBillingRoute]="true"></app-billing-status>
+                </mat-card-content>
+              </mat-card>
+              <br />
+
               <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
               <ng-container *ngIf="billingService.canPayNow(organization, user)">
                 <mat-card appearance="outlined" class="billing-card">

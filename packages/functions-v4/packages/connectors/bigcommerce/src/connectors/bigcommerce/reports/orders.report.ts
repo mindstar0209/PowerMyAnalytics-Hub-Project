@@ -6,7 +6,7 @@ import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {orderStatusReportFilter} from '@pma-functions/connectors-shipstation/src/connectors/shipstation/config/shipstation.config';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+// import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface BigCommerceOrdersReportConfig extends ReportDataConfig {
   page?: number;
@@ -31,14 +31,13 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceOrdersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 
-    // no data for this report
-    if (!config.page) {
-      return new DataResponse([]);
-    }
+    // // no data for this report
+    // if (!config.page) {
+    //   return new DataResponse([]);
+    // }
 
-    const orders = await client.ordersReport(dateRange, config.page, config.filter);
+    const orders = await client.ordersReport(dateRange, config);
 
-    // TODO: @Fiodor explain why use map on response, instead of reading .data.map
     return orders.map((datum: any) => {
       const orderData: any = pick(datum, [
         'cart_id',

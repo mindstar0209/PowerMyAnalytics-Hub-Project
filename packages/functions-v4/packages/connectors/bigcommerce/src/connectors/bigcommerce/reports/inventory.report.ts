@@ -21,21 +21,8 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceInventoryReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 
-    // // no data for this report page not provided
-    // if(!config.page){
-    //   return new DataResponse([]);
-    // }
+    const inventory = await client.inventoryReport(dateRange, config.page);
 
-    // if (config.type !== 'inventory') {
-    //   return new DataResponse([]);
-    // }
-
-    // TODO: @Fiodor change usage same as orders report ? >>>-----> ordersReport(dateRange, config.page)
-    const inventory = await client.inventoryReport(dateRange, config);
-
-    // TODO: @Fiodor explain why use map on DataResponse, instead of reading .data.map
-
-    // TODO: Fiodor currently getting errors: this.data.map is not a function => TypeError: this.data.map is not a function from extended tests
     return inventory.map((datum: any) => {
       const productData: any = pick(datum, [
         'name',

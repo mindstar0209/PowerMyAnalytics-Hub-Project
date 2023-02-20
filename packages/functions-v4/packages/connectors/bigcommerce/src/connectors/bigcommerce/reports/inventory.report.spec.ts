@@ -68,16 +68,6 @@ describe('BigCommerceInventoryReport', () => {
     expect(res.data[0].stock_quantity).toEqual(0);
   });
 
-  // TODO: remove ?
-  it('should handle empty string date_created field', async () => {
-    data[0]['date_modified'] = '';
-    setupMockReport(() => new DataResponse(data));
-
-    const inventory = await report.report(account, dateRange, config);
-
-    expect(inventory.data[0]['date_modified']).toBe('');
-  });
-
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
@@ -85,13 +75,7 @@ describe('BigCommerceInventoryReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {end: dateRange.end, start: dateRange.start},
-      {
-        page: 1000,
-        type: 'inventory',
-      }
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000);
 
     expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
   });

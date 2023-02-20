@@ -27,6 +27,12 @@ export class BigCommerceAPIClient {
       // handling with pagination - no more data
       return new DataResponse([]);
     }
+    if (res.status !== 200) {
+      console.error(res);
+
+      const errorText = `${res.status}: ${res.statusText}`;
+      throw new Error(errorText);
+    }
 
     let json;
     try {
@@ -70,7 +76,7 @@ export class BigCommerceAPIClient {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
 
-    return new DataResponse(json, extras);
+    return new DataResponse(json.data ?? json, extras);
   }
 
   async store() {
@@ -81,42 +87,30 @@ export class BigCommerceAPIClient {
     return store.data;
   }
 
-  // TODO: insure all reports are working with this method
-  private async baseReport(path: string, page: number, otherParams: any = {}) {
-    const Params = {
-      limit: 250,
-      page: page || 1,
-    };
-    return await this.request(path, {
-      Params,
-    });
+  private async baseReport(path: string, otherParams: any = {}) {
+    otherParams.limit = 250;
+    otherParams.page = otherParams.page || 1;
+    return await this.request(path, otherParams);
   }
 
-  // async ordersReport(dateRange: DateRange, page: number, filter: 'created' | 'modified') {
-  async ordersReport(dateRange: DateRange, page: number, filter: 'created' | 'modified') {
+  async ordersReport(dateRange: DateRange, config: any) {
     // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
-
-    return await this.baseReport(`/v2/orders`, page, {
+    const filter = config.filter || 'created';
+    delete config.filter;
+    return await this.baseReport(`/v2/orders`, {
       ['min_date_' + filter]: dateRange.start.toISOString(),
       ['max_date_' + filter]: dateRange.end.toISOString(),
+      page: config.page,
     });
   }
 
-  // TODO: change to customersReport(dateRange: DateRange, page: number)
-  async customersReport(dateRange: DateRange, config: any) {
+  async customersReport(dateRange: DateRange, page: number | undefined = 1) {
     // https://developer.bigcommerce.com/api-reference/761ec193054b6-get-all-customers
-    return await this.request(`/v3/customers`, {
-      limit: 250,
-      page: config.page || 1,
-    });
+    return await this.baseReport(`/v3/customers`, {page});
   }
 
-  // TODO: change to: async inventoryReport(dateRange: DateRange, page: number) {
-  async inventoryReport(dateRange: DateRange, config: any) {
+  async inventoryReport(dateRange: DateRange, page: number | undefined = 1) {
     // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
-    return await this.request(`/v3/catalog/products`, {
-      limit: 250,
-      page: config.page || 1,
-    });
+    return await this.request(`/v3/catalog/products`, {page});
   }
 }

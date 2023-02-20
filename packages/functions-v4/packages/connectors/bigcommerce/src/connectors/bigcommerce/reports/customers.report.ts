@@ -24,17 +24,8 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceCustomersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 
-    // // no data for this report page not provided
-    // if(!config.page){
-    //   return new DataResponse([]);
-    // }
+    const customers = await client.customersReport(dateRange, config.page);
 
-    // TODO: @Fiodor change usage same as orders report ? >>>-----> ordersReport(dateRange, config.page)
-    const customers = await client.customersReport(dateRange, config);
-
-    // TODO: @Fiodor explain why use map on DataResponse, instead of reading .data.map
-
-    // TODO: @Fiodor currently getting errors: this.data.map is not a function => TypeError: this.data.map is not a function from extended tests
     return customers.map((datum: any) => {
       const customerData: any = pick(datum, [
         'email',

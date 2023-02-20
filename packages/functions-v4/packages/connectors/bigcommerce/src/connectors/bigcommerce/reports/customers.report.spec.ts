@@ -76,10 +76,7 @@ describe('BigCommerceCustomersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {end: dateRange.end, start: dateRange.start},
-      {page: 1000, type: 'customers'}
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith({end: dateRange.end, start: dateRange.start}, 1000);
 
     expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
   });

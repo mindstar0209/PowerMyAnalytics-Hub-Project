@@ -4,14 +4,15 @@ import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {orderStatusReportFilter} from '@pma-functions/connectors-shipstation/src/connectors/shipstation/config/shipstation.config';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-// import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {
+  ReportDataConfig,
+  ReportFilters,
+} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
 export interface BigCommerceOrdersReportConfig extends ReportDataConfig {
   page?: number;
   filter: 'created' | 'modified';
-  status?: string[];
+  status?: string | string[];
 }
 
 export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount, BigCommerceOrdersReportConfig> {
@@ -30,11 +31,6 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceOrdersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
-
-    // // no data for this report
-    // if (!config.page) {
-    //   return new DataResponse([]);
-    // }
 
     const orders = await client.ordersReport(dateRange, config);
 
@@ -91,7 +87,29 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
     return [{store_id: account.id}];
   }
 
-  filters(config: any) {
-    return orderStatusReportFilter(config.status);
+  filters(config: BigCommerceOrdersReportConfig) {
+    return this.orderStatusReportFilter(config.status);
+  }
+
+  private orderStatusReportFilter(orderStatus: string | string[] | undefined): ReportFilters | undefined {
+    // config could be an array (Sheets) or a string (DS)
+    if (!orderStatus) {
+      return undefined;
+    }
+
+    const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
+
+    const statuses = new Set(status.split(','));
+    return {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'status',
+          operator: 'in',
+          value: [...statuses],
+        },
+      ],
+    };
   }
 }

@@ -1,4 +1,4 @@
-import fetch from 'node-fetch';
+import fetch, {Response} from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {BigCommerceAccount} from '../bigcommerce.account';
@@ -9,59 +9,61 @@ export class BigCommerceAPIClient {
 
   constructor(private account: BigCommerceAccount) {}
 
-  private async request(path: string, otherParams: any = {}) {
-    const token = this.account.token;
-    const url = `https://${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
-
-    console.info('requesting BigCommerce', url, token, otherParams);
-
-    const res = await fetch(url, {
-      headers: {
-        'X-Auth-Token': token.access_token,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
+  async ordersReport(dateRange: DateRange, config: any) {
+    // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
+    const filter = config.filter || 'created';
+    delete config.filter;
+    return await this.baseReport(`/v2/orders`, {
+      ['min_date_' + filter]: dateRange.start.toISOString(),
+      ['max_date_' + filter]: dateRange.end.toISOString(),
+      page: config.page,
     });
+  }
+
+  async store() {
+    // https://developer.bigcommerce.com/api-reference/bb1daaaeccae0-get-store-information
+    const store = await this.request('/v2/store');
+    this.account.currency = store.data.currency ?? 'USD';
+
+    return store.data;
+  }
+
+  async customersReport(dateRange: DateRange, page: number | undefined = 1) {
+    // https://developer.bigcommerce.com/api-reference/761ec193054b6-get-all-customers
+    return await this.baseReport(`/v3/customers`, {page});
+  }
+
+  async inventoryReport(dateRange: DateRange, page: number | undefined = 1) {
+    // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
+    return await this.request(`/v3/catalog/products`, {page});
+  }
+
+  private async request(path: string, otherParams: any = {}) {
+    const res = await this.fetchData(path, otherParams);
 
     if (res.status === 204) {
       // handling with pagination - no more data
       return new DataResponse([]);
     }
-    if (res.status !== 200) {
-      console.error(res);
+    return await this.handleResponse(res, otherParams);
+  }
 
-      const errorText = `${res.status}: ${res.statusText}`;
-      throw new Error(errorText);
-    }
+  private async handleResponse(res: Response, otherParams: any) {
+    const json = await res.json();
 
-    let json;
-    try {
-      // check if json data can be created and ensure if it not needs to be changed
-      json = await res.json();
-    } catch (e) {
-      console.error(e);
-      throw e;
-    }
     if ('errors' in json) {
-      console.error(json);
-      if (json.status === 403) {
-        throw new httpErrors.Unauthorized(json.title);
-      }
-      console.log('errors logged', new httpErrors.BadRequest(json.errors));
-      throw new httpErrors.BadRequest(json.errors); // as in v3 can accept string or undefined
-    }
-    if ('errors' in json) {
-      console.error(json);
-      if (json.status === 404) {
-        throw new httpErrors.NotFound(json.title);
-      }
-      throw new httpErrors.NotFound(json.errors); // as in v3 can accept string or undefined
+      this.handleHttpErrors(json.status, json.statusText);
+      throw new httpErrors.InternalServerError(json.errors); // as in v3 can accept string or undefined
     }
 
-    // pagination
+    const extras = this.handlePagination(json, otherParams);
+
+    return new DataResponse(json.data ?? json, extras);
+  }
+
+  private handlePagination(json: any, otherParams: any) {
     const extras: any[] = [];
 
-    // rewrite this part till line 57
     const totalPages = Number(json.meta?.pagination.total_pages);
 
     if (json.meta && json.meta.pagination) {
@@ -76,15 +78,28 @@ export class BigCommerceAPIClient {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
 
-    return new DataResponse(json.data ?? json, extras);
+    return extras;
   }
 
-  async store() {
-    // https://developer.bigcommerce.com/api-reference/bb1daaaeccae0-get-store-information
-    const store = await this.request('/v2/store');
-    this.account.currency = store.data.currency ?? 'USD';
+  private async fetchData(path: string, otherParams: any) {
+    const token = this.account.token;
+    const url = `https://${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
 
-    return store.data;
+    console.info('requesting BigCommerce', url, token, otherParams);
+
+    const res = await fetch(url, {
+      headers: {
+        'X-Auth-Token': token.access_token,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+    });
+
+    if (res.status >= 300) {
+      this.handleHttpErrors(res.status, res.statusText);
+    }
+
+    return res;
   }
 
   private async baseReport(path: string, otherParams: any = {}) {
@@ -93,24 +108,13 @@ export class BigCommerceAPIClient {
     return await this.request(path, otherParams);
   }
 
-  async ordersReport(dateRange: DateRange, config: any) {
-    // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
-    const filter = config.filter || 'created';
-    delete config.filter;
-    return await this.baseReport(`/v2/orders`, {
-      ['min_date_' + filter]: dateRange.start.toISOString(),
-      ['max_date_' + filter]: dateRange.end.toISOString(),
-      page: config.page,
-    });
-  }
-
-  async customersReport(dateRange: DateRange, page: number | undefined = 1) {
-    // https://developer.bigcommerce.com/api-reference/761ec193054b6-get-all-customers
-    return await this.baseReport(`/v3/customers`, {page});
-  }
-
-  async inventoryReport(dateRange: DateRange, page: number | undefined = 1) {
-    // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
-    return await this.request(`/v3/catalog/products`, {page});
+  private handleHttpErrors(status: number, title: string) {
+    console.error(`BigCommerce API error: ${status} ${title}`);
+    if (status === 403) {
+      throw new httpErrors.Unauthorized(title);
+    } else if (status === 404) {
+      throw new httpErrors.NotFound(`${status}: ${title}`);
+    }
+    throw new httpErrors.InternalServerError(title);
   }
 }

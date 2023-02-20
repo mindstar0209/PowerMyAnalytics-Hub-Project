@@ -2,7 +2,6 @@ import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/conf
 import {ConfigItem} from '@pma/shared/types/connector';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
-import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
 export const bigCommerceOrderStatuses = [
   'Pending',
@@ -38,25 +37,4 @@ export class BigCommerceConnectorConfig extends ConnectorConfig {
       } as ConfigItem,
     ];
   }
-}
-
-export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
-  // config could be an array (Sheets) or a string (DS)
-  const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
-  if (!status) {
-    return undefined;
-  }
-
-  const statuses = new Set(status.split(','));
-  return {
-    behaviorIncludeExclude: 'include',
-    behaviorAndOr: 'and',
-    conditions: [
-      {
-        field: 'orderStatus',
-        operator: 'in',
-        value: [...statuses],
-      },
-    ],
-  };
 }

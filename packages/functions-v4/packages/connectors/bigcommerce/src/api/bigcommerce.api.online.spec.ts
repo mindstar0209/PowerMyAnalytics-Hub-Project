@@ -46,6 +46,15 @@ describe('BigCommerce API', () => {
     expect(ordersReportCreated.data).toBeDefined();
   });
 
+  it('should return status 204 in case no more data to retrieve', async () => {
+    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+    const config = {filter: 'created', page: 40000};
+
+    const ordersReportCreated = await client.ordersReport(dateRange, config);
+
+    expect(ordersReportCreated.data).toBeDefined();
+  });
+
   it('ordersReport method should work with filter modified', async () => {
     dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
     const config = {page: 1, filter: 'modified'};

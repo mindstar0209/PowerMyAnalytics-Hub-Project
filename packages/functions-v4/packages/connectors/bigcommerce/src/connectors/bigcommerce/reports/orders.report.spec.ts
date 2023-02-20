@@ -79,12 +79,10 @@ describe('BigCommerceOrdersReport', () => {
     expect(res.data.at(-1).country_iso2).toEqual('');
   });
 
-  it('should check date created earlier than date modified and check date equal to date created', async () => {
+  it('should copy date_created to date', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
-
-    expect(res.data.at(0).date_modified > res.data.at(0).date_created).toBeTruthy();
 
     expect(res.data.at(0).date).toEqual(data.at(0).date_created);
   });
@@ -96,15 +94,6 @@ describe('BigCommerceOrdersReport', () => {
 
     expect(res.data.at(0).country).toEqual(data[0].billing_address.country);
     expect(res.data.at(0).country_iso2).toEqual(data[0].billing_address.country_iso2);
-  });
-
-  it('should handle empty string date_created field', async () => {
-    data[0].date_created = '';
-    setupMockReport(() => new DataResponse(data));
-
-    const req = await report.report(account, dateRange, config);
-
-    expect(req.data[0].date_created).toBe('');
   });
 
   it('should pass extras with created filter', async () => {

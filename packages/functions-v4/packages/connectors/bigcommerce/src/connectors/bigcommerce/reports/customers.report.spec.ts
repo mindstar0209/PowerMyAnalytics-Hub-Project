@@ -28,7 +28,7 @@ describe('BigCommerceCustomersReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{store_id: account.id}]);
+    expect(queries).toEqual([{store_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

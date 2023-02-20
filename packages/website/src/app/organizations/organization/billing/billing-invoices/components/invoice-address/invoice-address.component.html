@@ -1,0 +1,166 @@
+<div class="container-vertical">
+  <ng-container *transloco="let t; read: 'organizations.organization.billing.details'">
+    <ng-container *ngIf="user$ | async as user">
+      <ng-container *ngIf="organization$ | async as organization">
+        <ng-container *ngIf="organization?.billing as billing">
+          <div class="flex-row-start flex-row-align-start">
+            <div id="billing-details">
+              <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
+              <ng-container *ngIf="billingService.canPayNow(organization, user)">
+                <mat-card appearance="outlined" class="billing-card">
+                  <mat-card-content>
+                    <div class="billing-title-container flex-row-start flex-row-align-center">
+                      <mat-icon fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
+                      <span class="billing-title">{{ t('collectInvoicesWarning') }}</span>
+                    </div>
+                    <span class="text-secondary">{{ t('collectInvoicesNote') }}</span>
+
+                    <br /><br />
+                    <button
+                      mat-flat-button
+                      class="button-standard"
+                      [disabled]="!billingService.canChangeBilling(organization, user)"
+                      (click)="collectInvoices(t('collectInvoicesConfirm'), t('collectInvoicesConfirmWarning'))">
+                      {{ t('collectInvoices') }}
+                    </button>
+                  </mat-card-content>
+                </mat-card>
+                <br />
+              </ng-container>
+
+              <!-- Billing status -->
+              <mat-card appearance="outlined" class="billing-card">
+                <mat-card-content>
+                  <app-billing-status
+                    [organizationId]="organization.id"
+                    [billing]="billing"
+                    [isBillingRoute]="true"></app-billing-status>
+                </mat-card-content>
+              </mat-card>
+              <br />
+
+              <!-- Billing address -->
+              <mat-card appearance="outlined">
+                <div class="container">
+                  <mat-label>{{ t('titleAddress') }}</mat-label>
+                  <button mat-flat-button class="button-standard show-hide-button" (click)="collapsed = !collapsed">
+                    {{ collapsed ? 'Edit' : 'Done' }}
+                  </button>
+                </div>
+                <div
+                  class="printed-billing-address-container"
+                  *ngIf="collapsed && showAddress && organization.details?.companyName">
+                  {{ organization.details.customerDisplayName }} ({{ organization.details.companyName }})<br />
+                  {{ organization.details.streetAddress }} ,{{ organization.details.city }}<br />
+                  {{ organization.details.state }}, {{ organization.details.zip }}<br />
+                  {{ organization.details.country }}<br /><br />
+                  {{ t('fields.VAT') }}: {{ organization.details.VAT }}<br />
+                  {{ organization.details.phoneNumber }}<br />
+                </div>
+                <h3
+                  class="billing-card billing-note billing-note-address"
+                  id="no-address-label"
+                  appearance="outlined"
+                  *ngIf="
+                    collapsed &&
+                    showAddress &&
+                    !organization.details?.companyName &&
+                    !organization.details?.customerDisplayName &&
+                    !organization.details?.companyName &&
+                    !organization.details?.streetAddress &&
+                    !organization.details?.city &&
+                    !organization.details?.state &&
+                    !organization.details?.zip &&
+                    !organization.details?.country &&
+                    !organization.details?.VAT &&
+                    !organization.details?.phoneNumber
+                  ">
+                  Address not Available.
+                </h3>
+
+                <mat-card-content [formGroup]="form">
+                  <div *ngIf="!collapsed" (click)="(showAddress)">
+                    <div class="billing-title-container billing-title"></div>
+
+                    <mat-form-field class="billing-address-form-large">
+                      <mat-label>{{ t('fields.companyName') }}</mat-label>
+                      <input formControlName="companyName" matInput />
+                    </mat-form-field>
+
+                    <mat-form-field class="billing-address-form-large">
+                      <mat-label>{{ t('fields.streetAddress') }}</mat-label>
+                      <input formControlName="streetAddress" matInput />
+                    </mat-form-field>
+
+                    <div class="flex-row-start">
+                      <mat-form-field class="billing-address-form-medium">
+                        <mat-label>{{ t('fields.city') }}</mat-label>
+                        <input formControlName="city" matInput />
+                      </mat-form-field>
+                      <div class="spacer"></div>
+
+                      <mat-form-field class="billing-address-form-small">
+                        <mat-label>{{ t('fields.state') }}</mat-label>
+                        <input formControlName="state" matInput />
+                      </mat-form-field>
+                      <div class="spacer"></div>
+
+                      <mat-form-field class="billing-address-form-small">
+                        <mat-label>{{ t('fields.zip') }}</mat-label>
+                        <input formControlName="zip" matInput />
+                      </mat-form-field>
+                    </div>
+
+                    <div class="flex-row-start">
+                      <mat-form-field class="billing-address-form-medium">
+                        <mat-label>{{ t('fields.country') }}</mat-label>
+                        <input formControlName="country" matInput />
+                      </mat-form-field>
+                      <div class="spacer"></div>
+
+                      <mat-form-field class="billing-address-form-medium">
+                        <mat-label>{{ t('fields.VAT') }}</mat-label>
+                        <mat-icon
+                          fontSet="material-icons-outlined"
+                          id="billing-icon-vat"
+                          matSuffix
+                          [matTooltipClass]="'explanation-tooltip'"
+                          [matTooltipPosition]="'right'"
+                          [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco">
+                          info
+                        </mat-icon>
+                        <input formControlName="VAT" matInput />
+                      </mat-form-field>
+                    </div>
+
+                    <mat-form-field class="billing-address-form-large">
+                      <mat-label>{{ t('fields.phoneNumber') }}</mat-label>
+                      <input formControlName="phoneNumber" matInput />
+                    </mat-form-field>
+
+                    <mat-form-field class="billing-address-form-large">
+                      <mat-label>{{ t('fields.customerDisplayName') }}</mat-label>
+                      <input formControlName="customerDisplayName" matInput />
+                    </mat-form-field>
+
+                    <br />
+                    <button
+                      mat-flat-button
+                      class="button-standard"
+                      (click)="save()"
+                      [disabled]="
+                        isDisabled(form.value, organization.details) ||
+                        !billingService.canChangeBilling(organization, user)
+                      ">
+                      {{ t('save') }}
+                    </button>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</div>

@@ -1,0 +1,73 @@
+@import 'src/theme/variables';
+
+/* Billing status and payment */
+
+.billing-card {
+  width: 100%;
+  max-width: 5024px;
+}
+
+#billing-details {
+  width: 100%;
+  max-width: 5024px;
+}
+
+.billing-title-container {
+  margin-bottom: 12px;
+}
+
+.billing-title {
+  font-size: 24px;
+  font-weight: 500;
+  margin-right: 16px;
+  font-family: 'Eina03', Roboto, sans-serif;
+}
+
+/* Billing address */
+
+#no-address-label {
+  margin-left: 24px;
+}
+
+.container {
+  margin-top: 16px;
+  font-size: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.show-hide-button {
+  margin-top: 10px;
+  margin-bottom: 16px;
+  max-width: fit-content;
+  position: relative;
+}
+
+.billing-address-form-large {
+  width: 100%;
+}
+
+.billing-address-form-medium {
+  width: 40%;
+}
+
+.billing-address-form-small {
+  width: 20%;
+}
+
+#billing-icon-vat {
+  color: $color-accent;
+}
+
+.billing-note {
+  font-size: 16px;
+}
+
+.printed-billing-address-container {
+  margin-bottom: 16px;
+  font-size: 16px;
+  padding-left: 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

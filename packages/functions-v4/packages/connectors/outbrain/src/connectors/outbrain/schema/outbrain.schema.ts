@@ -108,6 +108,9 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
   }
 
   async customize(schema: Schema, config: Dictionary<string>, account?: OutbrainAccount) {
+    // Add native formulas
+    schema = schema.concat(this.formulas(''));
+
     if (account && config) {
       const relevantAccountIds = config.marketer_id as unknown as Set<string>;
 

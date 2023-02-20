@@ -5,7 +5,7 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {OutbrainAccount} from '../../../outbrain.account';
 import {OutbrainConnector} from '../outbrain.connector';
 import {OutbrainPerformanceGeoReport} from './performance_geo.report';
-import {OutbrainCampaignsReportConfig} from './_base.report';
+import {OutbrainReportDataConfig} from './_base.report';
 import path from 'path';
 import fs from 'fs';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
@@ -16,7 +16,7 @@ describe('OutbrainPerformanceGeoReport', () => {
 
   let report: OutbrainPerformanceGeoReport;
   let dateRange: DateRange;
-  let config: OutbrainCampaignsReportConfig;
+  let config: OutbrainReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 

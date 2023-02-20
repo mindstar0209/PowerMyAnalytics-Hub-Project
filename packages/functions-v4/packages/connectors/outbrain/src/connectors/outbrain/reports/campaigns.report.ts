@@ -3,12 +3,12 @@ import {OutbrainAccount} from '../../../outbrain.account';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import * as url from 'url';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {OutbrainCampaignsReportConfig} from './_base.report';
+import {OutbrainReportDataConfig} from './_base.report';
 
 export class OutbrainCampaignsReport extends DateInvariantConnectorReport<OutbrainAccount> {
   type = 'campaigns';
 
-  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     const client = OutbrainAuth.getClient(account);
 
     const campaigns = await client.campaigns(config.marketer_id, config.page || 0);

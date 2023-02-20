@@ -4,17 +4,16 @@ import * as httpErrors from 'http-errors';
 import {OutbrainAccount, OutbrainSubAccount} from '../outbrain.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {OutbrainCampaignsReportConfig} from '../connectors/outbrain/reports/_base.report';
+import {OutbrainReportDataConfig} from '../connectors/outbrain/reports/_base.report';
 
 export class OutbrainAPIClient {
   apiUrl = 'https://api.outbrain.com/amplify/v0.1/';
 
   constructor(private account: OutbrainAccount) {}
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
-
   async request(path: string, otherParams: any = {}) {
     const reqUrl = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
+
     console.info('requesting Outbrain', reqUrl, this.account.token.access_token, otherParams);
 
     const res = await fetch(reqUrl, {
@@ -45,6 +44,7 @@ export class OutbrainAPIClient {
     // pagination
     const extras = [];
     const nextOffset = otherParams.offset + otherParams.limit;
+    // TODO check if needed?  json.campaignResults?
     const page = json.totalResults || json.totalCount || json.campaignResults?.find((e: any) => e.totalResults);
     const pagination = page > nextOffset;
 
@@ -78,7 +78,7 @@ export class OutbrainAPIClient {
     );
   }
 
-  buildParams(dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+  buildParams(dateRange: DateRange, config: OutbrainReportDataConfig) {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
     return {
@@ -96,12 +96,7 @@ export class OutbrainAPIClient {
     return new DataResponse(req.data.campaigns, req.extras);
   }
 
-  async performance(
-    dateRange: DateRange,
-    config: OutbrainCampaignsReportConfig,
-    endpoint: string,
-    additionalParams = {}
-  ) {
+  async performance(dateRange: DateRange, config: OutbrainReportDataConfig, endpoint: string, additionalParams = {}) {
     const otherParams = this.buildParams(dateRange, config);
     const params: any = {...otherParams, ...additionalParams};
 
@@ -110,7 +105,8 @@ export class OutbrainAPIClient {
     return new DataResponse(req.data, req.extras);
   }
 
-  async performanceContent(dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+  // TODO check the new endpoint
+  async performanceContent(dateRange: DateRange, config: OutbrainReportDataConfig) {
     const otherParams = this.buildParams(dateRange, config);
 
     return this.request(`reports/marketers/${config.marketer_id}/promotedContent`, otherParams);

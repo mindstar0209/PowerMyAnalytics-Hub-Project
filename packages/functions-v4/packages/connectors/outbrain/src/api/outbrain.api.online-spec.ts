@@ -4,14 +4,14 @@ import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/ser
 import {firestore} from '@pma-functions/core/src/firebase';
 import {OutbrainAuth} from '../auth/outbrain.auth';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {OutbrainCampaignsReportConfig} from '../connectors/outbrain/reports/_base.report';
+import {OutbrainReportDataConfig} from '../connectors/outbrain/reports/_base.report';
 
 describe('Outbrain API', () => {
   let account = {} as OutbrainAccount;
   let marketer: OutbrainSubAccount;
   let client: OutbrainAPIClient;
   const auth = new OutbrainAuth();
-  let config: OutbrainCampaignsReportConfig;
+  let config: OutbrainReportDataConfig;
   let dateRange: DateRange;
 
   beforeAll(async () => {

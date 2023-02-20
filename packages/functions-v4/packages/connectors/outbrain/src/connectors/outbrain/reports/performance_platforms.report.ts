@@ -1,17 +1,13 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAccount} from '../../../outbrain.account';
-import {_baseReport, OutbrainCampaignsReportConfig} from './_base.report';
+import {_baseReport, OutbrainReportDataConfig} from './_base.report';
 
 export class OutbrainPerformancePlatformsReport extends _baseReport {
   type = 'performance_platforms';
   params = {};
   endpoint = 'platforms';
 
-  isCache = false;
-  isOverrideDb = false;
-  joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
-
-  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 

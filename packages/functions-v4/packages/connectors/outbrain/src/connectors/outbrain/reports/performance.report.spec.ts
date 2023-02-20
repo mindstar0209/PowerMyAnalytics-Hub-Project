@@ -9,14 +9,14 @@ import fs from 'fs';
 import path from 'path';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
-import {OutbrainCampaignsReportConfig} from './_base.report';
+import {OutbrainReportDataConfig} from './_base.report';
 
 describe('OutbrainPerformanceReport', () => {
   const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
 
   let report: OutbrainPerformanceReport;
   let dateRange: DateRange;
-  let config: OutbrainCampaignsReportConfig;
+  let config: OutbrainReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 

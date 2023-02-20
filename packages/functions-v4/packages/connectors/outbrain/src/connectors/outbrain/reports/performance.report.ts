@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAccount} from '../../../outbrain.account';
-import {_baseReport, OutbrainCampaignsReportConfig} from './_base.report';
-import moment from 'moment';
+import {_baseReport, OutbrainReportDataConfig} from './_base.report';
+import moment from 'moment-timezone';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class OutbrainPerformanceReport extends _baseReport {
@@ -12,7 +12,7 @@ export class OutbrainPerformanceReport extends _baseReport {
   isCache = true;
   isOverrideDb = true;
 
-  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
     const diff = Boolean(moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1 < 48);
     if (config.fields && diff) {

@@ -4,7 +4,7 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {OutbrainAccount} from '../../../outbrain.account';
 import {OutbrainConnector} from '../outbrain.connector';
-import {OutbrainCampaignsReportConfig} from './_base.report';
+import {OutbrainReportDataConfig} from './_base.report';
 import {OutbrainPerformancePublishersReport} from './performance_publishers.report';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
@@ -16,7 +16,7 @@ describe('OutbrainPerformancePublishersReport', () => {
 
   let report: OutbrainPerformancePublishersReport;
   let dateRange: DateRange;
-  let config: OutbrainCampaignsReportConfig;
+  let config: OutbrainReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 

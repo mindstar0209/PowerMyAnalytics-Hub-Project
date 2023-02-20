@@ -7,7 +7,7 @@ import {OutbrainConnector} from '../outbrain.connector';
 import {OutbrainPerformancePlatformsReport} from './performance_platforms.report';
 import fs from 'fs';
 import path from 'path';
-import {OutbrainCampaignsReportConfig} from './_base.report';
+import {OutbrainReportDataConfig} from './_base.report';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 
@@ -16,7 +16,7 @@ describe('OutbrainPerformancePlatformsReport', () => {
 
   let report: OutbrainPerformancePlatformsReport;
   let dateRange: DateRange;
-  let config: OutbrainCampaignsReportConfig;
+  let config: OutbrainReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 

@@ -1,4 +1,4 @@
-import * as expect from 'expect';
+import {expect} from 'expect';
 import {indexOf} from 'lodash';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {FilterUtils} from '../../../../shared/utils/filter/filter';

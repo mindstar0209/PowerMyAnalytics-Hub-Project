@@ -231,8 +231,10 @@ export class OnWriteOrganization extends OnWriteDocument {
     // For monthy plans update Zoho end-of-term if the plan code or addons changed.
     // For yearly plans update Zoho immediately if the plan code changed. Otherwise update Zoho end-of-term for addon changes.
     const isPlanChanged = orgBefore.billing.planCode !== org.billing.planCode;
+    const isPlanChanged23 = !orgBefore.billing.planCode.includes('23') && org.billing.planCode.includes('23');
     const isYearly = orgBefore.billing.planCode.indexOf('YRLY') > -1 || org.billing.planCode.indexOf('YRLY') > -1;
-    const forceImmediateUpdate = isYearly && isPlanChanged;
+    // When migrating from old plans to 2023 plans, do not prorate.
+    const forceImmediateUpdate = isYearly && isPlanChanged && !isPlanChanged23;
 
     if (isPlanChanged || didAddonsChange) {
       // Handle only the latest event

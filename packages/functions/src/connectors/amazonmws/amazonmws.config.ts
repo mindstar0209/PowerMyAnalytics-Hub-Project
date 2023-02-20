@@ -67,6 +67,7 @@ export const amazonMWSReportTypeName: Dictionary<string> = {
 };
 
 // marketplace to region and apiURL
+// Warning when adding new marketplace, please also deploy tasker - queries is affected by this which affect creating relevant tasks
 export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   ATVPDKIKX0DER: {
     id: 'ATVPDKIKX0DER',

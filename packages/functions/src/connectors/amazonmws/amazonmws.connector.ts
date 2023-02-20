@@ -796,7 +796,7 @@ export class AmazonMWSConnector extends DataConnector<
     amazonMWSTypes.forEach(t => (tasks[t] = configs));
 
     const isSupported = (m: string, t: string) => {
-      const s = amazonMWSMarketplaces[m].unSupportedReports;
+      const s = amazonMWSMarketplaces[m] ? amazonMWSMarketplaces[m].unSupportedReports : null;
       return !s || !s.has(t);
     };
 

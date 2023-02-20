@@ -1,30 +1,25 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {OutbrainAccount} from '../../../outbrain.account';
-import moment from 'moment-timezone';
 import {_baseReport, OutbrainCampaignsReportConfig} from './_base.report';
+import moment from 'moment';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class OutbrainPerformanceReport extends _baseReport {
   type = 'performance';
   endpoint = 'periodic';
   params = {breakdown: 'daily'};
 
-  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
-    const diff = Boolean(moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1 < 48);
-    if (diff) {
-      return new DataResponse([]);
-    }
+  isCache = true;
+  isOverrideDb = true;
 
-    const performance = await super.report(account, dateRange, config);
-    // let report;
-    //!config.fields
-    // because of rate limit, if empty array result of 'performance' -> update DB with null rows
-    // if (!performance?.data.campaignResults.length && config.type === 'performance') {
-    //   const dates = splitDateRange(dateRange, 1).map(d => d.start);
-    //   report = dates.map(date => ({date}));
-    //   return new DataResponse(report, performance.extras);
-    // }
-    return performance;
+  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
+    // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
+    const diff = Boolean(moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1 < 48);
+    if (config.fields && diff) {
+      return new DataResponse([]);
+    } else {
+      return await super.report(account, dateRange, config);
+    }
   }
 
   buildData(data: any[], startDate?: string): any[] {
@@ -41,19 +36,4 @@ export class OutbrainPerformanceReport extends _baseReport {
       .reduce((a: any, b: any) => a.concat(b), []);
     return report;
   }
-
-  // queries(account: OutbrainAccount) {
-  //   // TODO
-  //   /*
-  //           const marketers = account.marketers || [];
-  //       const configs = marketers.map(a => ({ marketer_id: a.id }));
-  //       const performanceConfigs = marketers.map(a => ({ marketer_id: a.id, conversion_type: '' }));
-  //       const tasks = {};
-  //       outbrainDimensionsTypes.forEach(t => (tasks[t] = configs));
-  //       outbrainPerformanceTypes.forEach(t => (tasks[t] = performanceConfigs));
-  //       return tasks;
-  //
-  //   */
-  //   return [];
-  // }
 }

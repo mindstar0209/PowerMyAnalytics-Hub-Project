@@ -12,7 +12,7 @@ import {OutbrainConnector} from '../outbrain.connector';
 import {OutbrainCampaignsReportConfig} from './_base.report';
 
 describe('OutbrainCampaignsReport', () => {
-  const account = {id: '123456'} as unknown as OutbrainAccount;
+  const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
 
   let report: OutbrainCampaignsReport;
   let dateRange: DateRange;
@@ -30,7 +30,7 @@ describe('OutbrainCampaignsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{marketer_id: '98765'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -70,7 +70,7 @@ describe('OutbrainCampaignsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(config.marketer_id, 1000);
 
     expect(res).toEqual(new DataResponse([], extras));
   });
@@ -79,8 +79,6 @@ describe('OutbrainCampaignsReport', () => {
     setupMockReport(() => new DataResponse(data));
     const res = await report.report(account, dateRange, config);
 
-    expect(res.length).toEqual(16);
+    expect(res.length).toEqual(6);
   });
-
-  // TODO do we need to test the applyCurrency method?
 });

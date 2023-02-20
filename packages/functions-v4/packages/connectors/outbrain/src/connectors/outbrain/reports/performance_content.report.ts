@@ -10,8 +10,8 @@ export class OutbrainPerformanceContentReport extends _baseReport {
   params: any;
   endpoint: any;
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  isCache = false;
+  isOverrideDb = false;
 
   joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
@@ -36,14 +36,15 @@ export class OutbrainPerformanceContentReport extends _baseReport {
 
     return new DataResponse(report, performanceContent.extras);
   }
+
   buildData(data: any[], startDate?: string): any[] {
     const report = data
       .map((campaign: any) => {
         return campaign.results.map((datum: any) => {
           return {
             date: startDate,
-            publisher: datum.metadata,
-            campaign_id: campaign.campaignId,
+            promoted_link: datum.metadata,
+            campaign_id: datum.metadata.campaignId,
             ...datum.metrics,
           };
         });
@@ -51,19 +52,4 @@ export class OutbrainPerformanceContentReport extends _baseReport {
       .reduce((a: any, b: any) => a.concat(b), []);
     return report;
   }
-
-  // queries(account: OutbrainAccount) {
-  //   // TODO
-  //   /*
-  //           const marketers = account.marketers || [];
-  //       const configs = marketers.map(a => ({ marketer_id: a.id }));
-  //       const performanceConfigs = marketers.map(a => ({ marketer_id: a.id, conversion_type: '' }));
-  //       const tasks = {};
-  //       outbrainDimensionsTypes.forEach(t => (tasks[t] = configs));
-  //       outbrainPerformanceTypes.forEach(t => (tasks[t] = performanceConfigs));
-  //       return tasks;
-  //
-  //   */
-  //   return [];
-  // }
 }

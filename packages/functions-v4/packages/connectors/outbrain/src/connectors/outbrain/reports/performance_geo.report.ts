@@ -7,45 +7,30 @@ export class OutbrainPerformanceGeoReport extends _baseReport {
   params = {breakdown: 'region'};
   endpoint = 'geo';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  isCache = false;
+  isOverrideDb = false;
 
   joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
-    const performance_geo = await super.report(account, dateRange, config);
-    return performance_geo;
+    return await super.report(account, dateRange, config);
   }
 
   buildData(data: any[], startDate?: string): any[] {
-    const report = data
+    return data
       .map((campaign: any) => {
         return campaign.results.map((datum: any) => {
           return {
-            date: datum.metadata.id,
+            date: startDate,
+            region_code: datum.metadata.code,
+            region_name: datum.metadata.name,
+            country_code: datum.metadata.countryCode,
+            country_name: datum.metadata.countryName,
             campaign_id: campaign.campaignId,
             ...datum.metrics,
           };
         });
       })
       .reduce((a: any, b: any) => a.concat(b), []);
-    return report;
   }
-
-  // queri
-
-  // queries(account: OutbrainAccount) {
-  //   // TODO
-  //   /*
-  //           const marketers = account.marketers || [];
-  //       const configs = marketers.map(a => ({ marketer_id: a.id }));
-  //       const performanceConfigs = marketers.map(a => ({ marketer_id: a.id, conversion_type: '' }));
-  //       const tasks = {};
-  //       outbrainDimensionsTypes.forEach(t => (tasks[t] = configs));
-  //       outbrainPerformanceTypes.forEach(t => (tasks[t] = performanceConfigs));
-  //       return tasks;
-  //
-  //   */
-  //   return [];
-  // }
 }

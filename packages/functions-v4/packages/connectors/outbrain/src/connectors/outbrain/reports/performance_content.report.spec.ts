@@ -12,7 +12,7 @@ import path from 'path';
 import {OutbrainCampaignsReportConfig} from './_base.report';
 
 describe('OutbrainPerformanceContentReport', () => {
-  const account = {id: '123456'} as unknown as OutbrainAccount;
+  const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
 
   let report: OutbrainPerformanceContentReport;
   let dateRange: DateRange;
@@ -30,7 +30,7 @@ describe('OutbrainPerformanceContentReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -52,8 +52,7 @@ describe('OutbrainPerformanceContentReport', () => {
     account,
     new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new OutbrainPerformanceContentReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -69,7 +68,7 @@ describe('OutbrainPerformanceContentReport', () => {
     expect(performanceContent).toEqual(new DataResponse([]));
   });
 
-  it('should get performanceContent report', async () => {
+  it('should get performance content report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const performanceContent = await report.report(account, dateRange, config);
@@ -82,11 +81,15 @@ describe('OutbrainPerformanceContentReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse({results: []}, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {
+      marketer_id: '008f6230638b4aa8315225cad9f80734ac',
+      page: 1000,
+      type: 'performance_content',
+    });
 
     expect(res).toEqual(new DataResponse([], extras));
   });

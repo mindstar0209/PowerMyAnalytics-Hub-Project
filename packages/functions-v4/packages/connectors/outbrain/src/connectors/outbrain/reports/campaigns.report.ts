@@ -2,19 +2,16 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAccount} from '../../../outbrain.account';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import * as url from 'url';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {OutbrainCampaignsReportConfig} from './_base.report';
 
-export class OutbrainCampaignsReport extends ConnectorReport<OutbrainAccount> {
+export class OutbrainCampaignsReport extends DateInvariantConnectorReport<OutbrainAccount> {
   type = 'campaigns';
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
     const client = OutbrainAuth.getClient(account);
 
-    const campaigns = await client.campaigns(config.marketer_id, config.page);
+    const campaigns = await client.campaigns(config.marketer_id, config.page || 0);
     return campaigns.map(datum => {
       const utm: any = {};
       const destination_url = datum.suffixTrackingCode ? datum.suffixTrackingCode : null;
@@ -50,17 +47,7 @@ export class OutbrainCampaignsReport extends ConnectorReport<OutbrainAccount> {
   }
 
   queries(account: OutbrainAccount) {
-    // TODO
-    /*
-            const marketers = account.marketers || [];
-        const configs = marketers.map(a => ({ marketer_id: a.id }));
-        const performanceConfigs = marketers.map(a => ({ marketer_id: a.id, conversion_type: '' }));
-        const tasks = {};
-        outbrainDimensionsTypes.forEach(t => (tasks[t] = configs));
-        outbrainPerformanceTypes.forEach(t => (tasks[t] = performanceConfigs));
-        return tasks;
-
-    */
-    return [];
+    const marketers = account.marketers || [];
+    return marketers.map(a => ({marketer_id: a.id}));
   }
 }

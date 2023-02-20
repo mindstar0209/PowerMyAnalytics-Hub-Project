@@ -12,7 +12,7 @@ import fs from 'fs';
 import path from 'path';
 
 describe('OutbrainPerformancePublishersReport', () => {
-  const account = {id: '123456'} as unknown as OutbrainAccount;
+  const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
 
   let report: OutbrainPerformancePublishersReport;
   let dateRange: DateRange;
@@ -30,7 +30,7 @@ describe('OutbrainPerformancePublishersReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -56,37 +56,43 @@ describe('OutbrainPerformancePublishersReport', () => {
     'some_date_field_affected_by_timezone' // TODO
   );
 
-  it('should get an empty report', async () => {
+  it('should get an padding rows', async () => {
     setupMockReport(
       () =>
         new DataResponse({
           campaignResults: [],
         })
     );
+    const performancePublishers = await report.report(account, dateRange, config);
 
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
+    expect(performancePublishers.data.at(0).date).toEqual(dateRange.end);
+    expect(performancePublishers.data.at(-1).date).toEqual(dateRange.start);
   });
+
   it('should get performance_publishers report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const performance_publishers = await report.report(account, dateRange, config);
+    const performancePublishers = await report.report(account, dateRange, config);
 
-    expect(performance_publishers.data[0]).not.toHaveProperty('conversionMetrics');
-    expect(performance_publishers.data[0]['custom']).not.toBe('');
-    expect(performance_publishers.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
+    expect(performancePublishers.data[0]).not.toHaveProperty('conversionMetrics');
+    expect(performancePublishers.data[0]['custom']).not.toBe('');
+    expect(performancePublishers.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse({campaignResults: []}, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      dateRange,
+      {marketer_id: '008f6230638b4aa8315225cad9f80734ac', page: 1000, type: 'performance_publishers'},
+      'publishers',
+      {}
+    );
 
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res.extras).toEqual([]);
   });
 });

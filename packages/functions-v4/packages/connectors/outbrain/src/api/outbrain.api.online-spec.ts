@@ -68,25 +68,25 @@ describe('Outbrain API', () => {
     expect(performance.data).toBeDefined();
   });
 
-  it('should return performance_publishers report', async () => {
+  it('should return performance publishers report', async () => {
     const performance_publishers = await client.performance(dateRange, config, 'publishers');
 
     expect(performance_publishers.data).toBeDefined();
   });
 
-  it('should return performance_platforms report', async () => {
+  it('should return performance platforms report', async () => {
     const performance_platforms = await client.performance(dateRange, config, 'platforms');
 
     expect(performance_platforms.data).toBeDefined();
   });
 
-  it('should return performance_geo report', async () => {
+  it('should return performance geo report', async () => {
     const performance_geo = await client.performance(dateRange, config, 'geo', {breakdown: 'region'});
 
     expect(performance_geo.data).toBeDefined();
   });
 
-  it('should return performance_content report', async () => {
+  it('should return performance content report', async () => {
     const performanceContent = await client.performanceContent(dateRange, config);
 
     expect(performanceContent.data).toBeDefined();

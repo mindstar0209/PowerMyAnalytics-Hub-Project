@@ -9,7 +9,6 @@ import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
-import moment from 'moment-timezone';
 
 export interface OutbrainCampaignsReportConfig extends ReportDataConfig {
   marketer_id: string;
@@ -18,31 +17,25 @@ export interface OutbrainCampaignsReportConfig extends ReportDataConfig {
 }
 
 export abstract class _baseReport extends ConnectorReport<OutbrainAccount, OutbrainCampaignsReportConfig> {
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
+  isCache = false;
+  isOverrideDb = false; // TODO needed? date invariant report
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
     const client = OutbrainAuth.getClient(account);
     const performance = await client.performance(dateRange, config, this.endpoint, this.params);
-    // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
-    const diff = Boolean(moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1 < 48);
-    console.log('diff', diff);
-    if (config.fields && config.type === 'performance' && diff) {
-      return new DataResponse([]);
-    }
+
     let report;
-    //because of rate limit, if empty array result of 'performance' -> update DB with null rows
-    if (!performance.data.campaignResults.length && config.type === 'performance') {
+    // because of rate limit, if empty array result of 'performance' -> update DB with null rows
+    if (performance.data.campaignResults && performance.data.campaignResults.length === 0) {
       const dates = splitDateRange(dateRange, 1).map(d => d.start);
       report = dates.map(date => ({date}));
-      return new DataResponse(report, performance.extras);
+      return new DataResponse(report);
     }
 
-    this.buildConversionMetricsByCampaigns(performance.data.campaignResults);
+    const campaignResults = performance.data.campaignResults;
+    this.buildConversionMetricsByCampaigns(campaignResults);
     const startDate = toShortISO(dateRange.start);
-    report = this.buildData(performance.data.campaignResults, startDate);
-
+    report = this.buildData(campaignResults, startDate);
     return new DataResponse(report, performance.extras);
   }
 
@@ -69,7 +62,9 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
       }
     });
   }
+
   abstract buildData(res: any[], startDate?: string): any[];
+
   abstract params: any;
   abstract endpoint: string;
 
@@ -80,7 +75,10 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
   }
 
   queries(account: OutbrainAccount) {
-    const marketers = account.marketers || [];
-    return marketers.map(a => ({marketer_id: a.id}));
+    const marketers = account.marketers ?? [];
+    return marketers.map(a => ({
+      marketer_id: a.id,
+      conversion_type: '',
+    }));
   }
 }

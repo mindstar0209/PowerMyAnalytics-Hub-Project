@@ -79,6 +79,10 @@ export class ConnectorScheduler extends Scheduler {
     return reporter;
   }
 
+  getChildren(reporter: ConnectorReport) {
+    return this.connector.reports.filter(r => r.parent && r.parent.type === reporter.type);
+  }
+
   chunkId(chunk: Dictionary[]): string {
     return md5(JSON.stringify(chunk));
   }
@@ -223,12 +227,12 @@ export class ConnectorScheduler extends Scheduler {
 
     // If child tables, make DB task per table
     const reporter = this.getReporter(task);
-    const children = reporter.children; // TODO no children
+    const children = this.getChildren(reporter);
     if (children) {
       return flatArrayList(
         dbs.map(db =>
           children.map(c => {
-            const fakeTask = {...task, type: c, tracker: `${task.tracker}/${c}`};
+            const fakeTask = {...task, type: c.type, tracker: `${task.tracker}/${c.type}`};
             return dbTask(fakeTask, db);
           })
         )

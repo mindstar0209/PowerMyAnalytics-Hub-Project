@@ -315,8 +315,6 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 }
 
 //   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
-//
-//   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
 
 //   protected readonly tasksManagementParallelCounter: number | null = null;
 //   protected readonly minTaskDays: number = 2;

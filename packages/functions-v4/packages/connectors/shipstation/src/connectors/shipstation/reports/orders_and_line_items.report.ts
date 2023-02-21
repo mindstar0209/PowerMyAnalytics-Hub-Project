@@ -6,6 +6,9 @@ import {ShipStationAccount} from '../../../shipstation.account';
 import {ShipStationAuth} from '../../../auth/shipstation.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ShipStationOrdersReport} from './orders.report';
+import {ShipStationOrdersDimensionsReport} from './orders_dimensions.report';
+import {ShipStationLineItemsReport} from './line_items.report';
 
 export interface ShipStationOrdersAndLineItemsReportConfig extends ReportDataConfig {
   filter: 'orderDate' | 'modifyDate';
@@ -22,6 +25,12 @@ export class ShipStationOrdersAndLineItemsReport extends ConnectorReport<
   isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   isDateRangeExclusive = true;
+
+  children: ConnectorReport[] = [
+    new ShipStationOrdersReport(),
+    new ShipStationOrdersDimensionsReport(),
+    new ShipStationLineItemsReport(),
+  ];
 
   async report(
     account: ShipStationAccount,

@@ -1,4 +1,4 @@
-import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
@@ -104,7 +104,6 @@ export abstract class Scheduler {
 
   // TODO implement tasksManagementParallelCounter
   // TODO implement preRun and localPreRun for connectors scheduler
-  // TODO implement handling "try again soon reset auxiliary" error by 200 for this job and creating a new one
   // TODO taskExecutionCount does not exist, created a bug: https://github.com/firebase/firebase-functions/issues/1340
   async wrapRun(task: Task, taskExecutionCount = 0) {
     console.log('Running', task);
@@ -149,13 +148,19 @@ export abstract class Scheduler {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks); // Create future tasks
-      await this.wrapPostRun(task); // Post run, check additional tasks
     } catch (e) {
       console.error(e);
 
       updatePayload.error = e.message;
       const errorCount = taskExecutionCount + 1;
       updatePayload.errorCount = errorCount;
+
+      // Async job reset by creating a new task
+      if (e instanceof TryAgainSoonResetAuxiliaryError) {
+        delete task.async;
+        delete task.page;
+        await this.createTasks([task]);
+      }
 
       // Update the job with the error, if it is the last execution
       if ((errorCount >= Scheduler.FAILED_TOLERANCE && !e.temporary) || e.permanent) {
@@ -166,6 +171,8 @@ export abstract class Scheduler {
       } else {
         rethrow = e;
       }
+    } finally {
+      await this.wrapPostRun(task); // Post run, check additional tasks
     }
 
     updatePayload.executionTime = (Date.now() - startTime) / 1000;

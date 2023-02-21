@@ -6,7 +6,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import * as oauth2 from 'simple-oauth2';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 
-const shopifyCredentialsFields: ConfigItem[] = [
+const shareASaleCredentialsFields: ConfigItem[] = [
   {
     type: 'INFO_LIST',
     name: 'shareasaleInstructions',
@@ -47,7 +47,7 @@ const shopifyCredentialsFields: ConfigItem[] = [
 ];
 
 export class ShareASaleAuth extends ClientCredentialsAuth<ShareASaleAccount> {
-  authDetails: AuthDetails = new AuthDetails(this.type, shopifyCredentialsFields);
+  authDetails: AuthDetails = new AuthDetails(this.type, shareASaleCredentialsFields);
 
   constructor() {
     super('shareasale', {tokenHost: 'https://host', tokenPath: '-'});

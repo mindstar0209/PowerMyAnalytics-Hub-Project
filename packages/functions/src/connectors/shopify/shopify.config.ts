@@ -4,6 +4,7 @@ import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
 export interface ShopifyAuthenticationConfig extends GrantAuthenticationConfig {
   apiSecretKey: string;
+  defaultOrganizationId: string;
 }
 
 // https://partners.shopify.com/1220088/apps/3220845 under morgan.jones@powermyanalytics.com login
@@ -15,6 +16,7 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   authorizationPath: 'authorize',
   authScope: 'read_orders,read_all_orders,read_products,read_customers,read_inventory',
   apiSecretKey: '212b316cd7b289a91de880bf457ce851',
+  defaultOrganizationId: '8oSVQFHbqjYU4rLALDAz',
 };
 
 export const innerQuery: TypedDictionary<ShopifyType> = {

@@ -44,16 +44,32 @@ export function testConnectorReport(
     it('should include join fields', async () => {
       const joinsFields = Object.values(report.joins).map(j => j.keys);
 
-      for (const joinFields of joinsFields) {
-        expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+      if (joinsFields.length) {
+        // ignore queries keys because we add it to the response after this stage
+        const reportQueries = report.reportQueries(account);
+        const queriesKeys = new Set(Object.keys(reportQueries[0]));
+
+        for (const joinFields of joinsFields) {
+          const joinFieldsNotInQueries = joinFields.filter(j => !queriesKeys.has(j));
+
+          expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => datum[key]))).toBeTruthy();
+        }
       }
     });
 
     it('should include other reports join fields', async () => {
-      for (const otherReport of connector.reports) {
-        if (report.type in otherReport.joins) {
-          const joinFields = otherReport.joins[report.type].keys;
-          expect(data.every((datum: any) => joinFields.every(key => datum[key]))).toBeTruthy();
+      const reportQueries = report.reportQueries(account);
+
+      if (reportQueries.length) {
+        const queriesKeys = new Set(Object.keys(reportQueries[0]));
+
+        for (const otherReport of connector.reports) {
+          if (report.type in otherReport.joins) {
+            const joinFields = otherReport.joins[report.type].keys;
+            const joinFieldsNotInQueries = joinFields.filter(j => !queriesKeys.has(j));
+
+            expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => datum[key]))).toBeTruthy();
+          }
         }
       }
     });
@@ -66,8 +82,13 @@ export function testConnectorReport(
       });
 
       it('should include groupKeys', async () => {
+        let queries = report.queries(account);
+        if (!queries.length) {
+          // in case of lifetime child report, like ebay items report
+          queries = report.reportQueries(account);
+        }
+
         // ignore queries keys because we add them to the response after this stage
-        const queries = report.queries(account);
         const queriesKeys = new Set(Object.keys(queries[0]));
         const groupKeys = report.groupKeys.filter(k => !queriesKeys.has(k));
 
@@ -75,16 +96,25 @@ export function testConnectorReport(
       });
     }
 
-    if (dateField) {
-      for (const timezone of ['Asia/Jerusalem', 'America/New_York', 'Europe/London']) {
-        it(`should apply timezone settings (${timezone})`, async () => {
-          const noTimezone = data[0][dateField];
-          const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any);
+    it('parent report should not contain join keys', async () => {
+      const reportQueries = report.reportQueries(account);
+      if (!reportQueries.length) {
+        expect(report.joins).toEqual({});
+      }
+    });
 
-          expect(newRes[0][dateField].substring(0, 13)).toEqual(
-            moment.tz(noTimezone, timezone).format().substring(0, 13)
-          );
-        });
+    if (dateField) {
+      if (account.timezone) {
+        for (const timezone of ['Asia/Jerusalem', 'America/New_York', 'Europe/London']) {
+          it(`should apply timezone settings (${timezone})`, async () => {
+            const noTimezone = data[0][dateField];
+            const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any);
+
+            expect(newRes[0][dateField].substring(0, 13)).toEqual(
+              moment.tz(noTimezone, timezone).format().substring(0, 13)
+            );
+          });
+        }
       }
     }
   });

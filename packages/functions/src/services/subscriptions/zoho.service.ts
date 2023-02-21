@@ -147,10 +147,10 @@ export class SubscriptionsService {
       headers,
     };
 
-    // console.info('Zoho request:', endPoint, method, body, paginate, page, url, options);
+    console.info('Zoho request:', endPoint, method, body, paginate, page, url, options);
     const res = await fetch(url, options);
     const json: ZohoResponse = await res.json();
-    // console.log('Zoho response:', json);
+    console.log('Zoho response:', json);
 
     if (json.code !== 0) {
       if (json.code === 1000 && retries) {
@@ -964,7 +964,7 @@ export class SubscriptionsService {
     switch (code) {
       case '15005':
         message =
-          'The payment has been declined. Please check your billing address and if it looks correct, please contact your credit card company to see if they flagged the transaction as suspect.';
+          'The payment has been declined. The issuing bank for the credit card being used has declined the transaction. You will need to use a different card or check with your bank for why it was declined.';
         break;
       case '15006':
         message =

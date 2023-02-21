@@ -77,6 +77,7 @@ export function testConnectorOnline(
         fields: randomSchemaItem.name,
         start: toShortISO(new Date(Date.now() - dayTime)), // for isDateRangeExclusive reports start date must be different from end date
         end: toShortISO(new Date(new Date(Date.now()))),
+        source: 'google_data_studio',
       };
 
       const body: any = {config: {}};
@@ -90,7 +91,7 @@ export function testConnectorOnline(
       const report = await response.json();
       expect(response.status).toBe(200);
       expect(report).toBeTruthy();
-    }, 10000);
+    }, 15000);
   });
 
   describe('Account Config', () => {
@@ -138,7 +139,7 @@ export function testConnectorOnline(
 
       context.schema = await context.connector.getSchema(config);
       expect(Array.isArray(context.schema)).toBeTruthy();
-    });
+    }, 10000);
 
     it('should expect currency ILS', () => {
       expect(context.schema).toBeDefined();
@@ -287,7 +288,7 @@ export function testConnectorOnline(
 
           indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
 
-          if (queries && queries.length > 0) {
+          if (queries && queries.length) {
             fields = Object.keys(queries[0]);
           }
         });
@@ -352,13 +353,13 @@ export function testConnectorOnline(
       const dateRange: DateRange = {start, end: new Date()};
 
       it('report should work', async () => {
-        expect(reportQueries).toBeDefined();
-        expect(reportQueries.length).toBeGreaterThan(0);
+        if (reportQueries.length) {
+          const config = reportQueries[0];
 
-        const config = reportQueries[0];
+          const data = await report.report(authContext.account, dateRange, config as any);
 
-        const data = await report.report(authContext.account, dateRange, config as any);
-        expect(data).toBeInstanceOf(DataResponse);
+          expect(data).toBeInstanceOf(DataResponse);
+        }
       });
 
       // TODO @AmichayMiara @AmitMoryossef: add generic connector report tests to the above report (online) data

@@ -12,8 +12,8 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
   clientId: '1459933777609153',
   clientSecret: 'a6be4a19730bdf78285f0bebc0a8298a',
   tokenHost: 'https://graph.facebook.com/',
-  tokenPath: 'v13.0/oauth/access_token',
-  authorizationHost: 'https://www.facebook.com/v13.0/',
+  tokenPath: 'v15.0/oauth/access_token',
+  authorizationHost: 'https://www.facebook.com/v15.0/',
   authorizationPath: 'dialog/oauth',
   authScope: [
     'email',
@@ -29,7 +29,7 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
     'pages_show_list',
   ],
   appAccessToken: '1459933777609153|ZqaLanxl5aZSk_6ZRBIOjVD_0pw',
-  apiUrl: 'https://graph.facebook.com/v13.0/',
+  apiUrl: 'https://graph.facebook.com/v15.0/',
 };
 
 // For facebook ads

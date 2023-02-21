@@ -195,7 +195,7 @@ export class GoogleMybusinessConnector extends DataConnector<
 
           const locationsMap: Dictionary = {};
           locations
-            .filter(l => !(l.metadata && l.metadata.duplicateLocation) && l.metadata.placeId) // filter out "duplicate" locations #3486
+            .filter(l => l.metadata && l.metadata.hasVoiceOfMerchant) // filter out "The caller does not have permission" locations #3486
             .forEach(l => {
               const locationId = this.extractLocationId(l.name);
               locationsMap[locationId] = l.storeCode ? `${l.title} (${l.storeCode})` : l.title; // append storeCode to location name if defined #2492
@@ -407,43 +407,30 @@ export class GoogleMybusinessConnector extends DataConnector<
 
         const dailyMetrics = await Promise.all(
           metrics.map(async metric => {
-            try {
-              const insights = await this.insightsClient.request(
-                `locations/${
-                  config.location_id
-                }:getDailyMetricsTimeSeries?dailyMetric=${metric}&dailyRange.start_date.year=${dateRange.start.getFullYear()}&dailyRange.start_date.month=${
-                  dateRange.start.getMonth() + 1
-                }&dailyRange.start_date.day=${dateRange.start.getDate()}&dailyRange.end_date.year=${dateRange.end.getFullYear()}&dailyRange.end_date.month=${
-                  dateRange.end.getMonth() + 1
-                }&dailyRange.end_date.day=${dateRange.end.getDate()}`,
-                account.token
-              );
+            const insights = await this.insightsClient.request(
+              `locations/${
+                config.location_id
+              }:getDailyMetricsTimeSeries?dailyMetric=${metric}&dailyRange.start_date.year=${dateRange.start.getFullYear()}&dailyRange.start_date.month=${
+                dateRange.start.getMonth() + 1
+              }&dailyRange.start_date.day=${dateRange.start.getDate()}&dailyRange.end_date.year=${dateRange.end.getFullYear()}&dailyRange.end_date.month=${
+                dateRange.end.getMonth() + 1
+              }&dailyRange.end_date.day=${dateRange.end.getDate()}`,
+              account.token
+            );
 
-              return {
-                metric: this.fieldsMapper.reverseDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
-                dailyInsights: insights.timeSeries.datedValues,
-              };
-            } catch (e) {
-              // temp solution for https://github.com/Power-My-Analytics/issues/issues/3486#issuecomment-1427738485
-              console.error(e);
-
-              if (e.message.includes('The caller does not have permission')) {
-                return {
-                  metric: this.fieldsMapper.reverseDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
-                  dailyInsights: [],
-                };
-              }
-
-              throw e;
-            }
+            return {
+              metric: this.fieldsMapper.reverseDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
+              dailyInsights: insights.timeSeries.datedValues,
+            };
           })
         );
 
         report = this.buildLocationMetrics(dailyMetrics).map((datum: any) => {
           const viewsMaps =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS);
+            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS || 0) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS || 0);
           const viewsSearch =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH);
+            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH || 0) +
+            Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH || 0);
 
           return {
             ...datum,

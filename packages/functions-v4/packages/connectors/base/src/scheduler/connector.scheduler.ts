@@ -5,7 +5,11 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ProviderAccountDocument} from '../account.document';
-import {ConnectorReport, DateInvariantConnectorReport} from '../connector/report/connector.report';
+import {
+  ConnectorReport,
+  DateInvariantConnectorReport,
+  LifetimeConnectorReport,
+} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
@@ -18,8 +22,14 @@ import {dayTime, timezoneDate, toShortISO} from '@pma/shared/utils/date/date';
 import {v4 as uuid} from 'uuid';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import moment from 'moment-timezone';
+import md5 from 'js-md5';
+import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 
-export interface ConnectorReportTask extends Task {
+export interface ConnectorReportJob extends Job {
+  params: DbTaskParams;
+}
+
+export interface ConnectorReportTask extends Task, ConnectorReportJob {
   collection: string;
   refId: string;
   dates: DateRange<string>;
@@ -31,7 +41,10 @@ export class ConnectorScheduler extends Scheduler {
   secrets = this.connector.secrets;
 
   constructor(private connector: Connector, rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
-    super(`connectors-${connector.type.replace(/_/g, '-')}-scheduler`, rtdb, firestore, storage);
+    const providerType = connector.provider.type.replace(/_/g, '-');
+    const connectorType = connector.type.replace(/_/g, '-');
+
+    super(`connectors-${providerType}-${connectorType}-scheduler`, rtdb, firestore, storage);
   }
 
   canRun(task: ConnectorReportTask, management: any): boolean {
@@ -66,6 +79,25 @@ export class ConnectorScheduler extends Scheduler {
     return reporter;
   }
 
+  chunkId(chunk: Dictionary[]): string {
+    return md5(JSON.stringify(chunk));
+  }
+
+  chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
+    if (params.override === 'all') {
+      return {
+        start: new Date(0),
+        end: new Date(Date.now() + dayTime),
+      };
+    }
+
+    const dates = chunk.map(d => new Date(d[params.dateColumn]).getTime());
+    return {
+      start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
+      end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
+    };
+  }
+
   async run(task: ConnectorReportTask, snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<Task[]> {
     const account = await this.getAccount(snapshot);
 
@@ -89,7 +121,7 @@ export class ConnectorScheduler extends Scheduler {
       const chunks = chunkArrayIterator(data, 10000);
       for (const chunk of chunks) {
         // Get chunk date range for metadata
-        const chunkDateRange: DateRange = reporter.chunkDateRange(chunk);
+        const chunkDateRange: DateRange = this.chunkDateRange(chunk, task.params);
         const metadata: Dictionary<string> = {
           start: chunkDateRange.start.toISOString(),
           end: chunkDateRange.end.toISOString(),
@@ -98,7 +130,7 @@ export class ConnectorScheduler extends Scheduler {
         if (chunk.length > 0) {
           // Save data to file
           this.memoryLog('Saving chunk');
-          const chunkId = reporter.chunkId(chunk);
+          const chunkId = this.chunkId(chunk);
 
           // Add query parameters and dataFreshness date
           chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
@@ -196,7 +228,7 @@ export class ConnectorScheduler extends Scheduler {
       return flatArrayList(
         dbs.map(db =>
           children.map(c => {
-            const fakeTask = {...task, subType: c, tracker: `${task.tracker}/${c}`};
+            const fakeTask = {...task, type: c.type, tracker: `${task.tracker}/${c.type}`};
             return dbTask(fakeTask, db);
           })
         )
@@ -211,7 +243,7 @@ export class ConnectorScheduler extends Scheduler {
     report: ConnectorReport,
     dateRange: DateRange<string>,
     query: Dictionary
-  ): Job[] {
+  ): ConnectorReportJob[] {
     // dateRange should be immutable
     const dates: DateRange = {
       start: new Date(dateRange.start),
@@ -225,22 +257,28 @@ export class ConnectorScheduler extends Scheduler {
       dates.exclusive = false;
     }
 
+    // If every day we have the same number of days, override
+    if (report.defaultBackfillDays) {
+      dates.start = new Date(dates.end.getTime() - report.defaultBackfillDays * dayTime);
+    }
+
     // If the date range doesn't matter, set it to today
     if (report instanceof DateInvariantConnectorReport) {
       dates.end = dates.start = new Date();
     }
 
-    // If every day we have the same number of days, override
-    if (report.defaultBackfillDays) {
-      dates.start = new Date(dates.end.getTime() - report.defaultBackfillDays * dayTime);
-    }
     return splitDateRange(dates, report.maxReportDays).map((datesSplit: any) => ({
       type: report.type,
       refId: accountsService.id(account),
       collection: 'accounts',
       query,
       dates: datesSplit,
-      tracker: `${report.type}/${uuid()}`,
+      params: {
+        table: `${this.connector.type}_${report.type}`,
+        dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
+        override: !report.isOverrideDb ? 'none' : report instanceof DateInvariantConnectorReport ? 'all' : 'dates',
+      },
+      tracker: `${this.path}/tracker/${report.type}/${uuid()}`,
     }));
   }
 
@@ -267,7 +305,7 @@ export class ConnectorScheduler extends Scheduler {
 
     const jobs: Job[] = [];
     for (const account of accounts) {
-      // Add config task at midnight
+      // Add config tasks
       const accountHours = timezoneDate(account.timezone ?? 'UTC').getHours();
       if (accountHours === 22) {
         // Should run before other tasks to validate account credentials
@@ -281,7 +319,7 @@ export class ConnectorScheduler extends Scheduler {
       for (const report of this.connector.reports) {
         const dates = ConnectorScheduler.taskDateRange(report, account.timezone);
 
-        const queries = report.periodicQueries(account, this.connector.config.mainKeys);
+        const queries = report.periodicQueries(account, this.connector.type, this.connector.config.mainKeys);
         for (const query of queries) {
           jobs.push(...this.accountReportJobs(account, report, dates, query));
         }

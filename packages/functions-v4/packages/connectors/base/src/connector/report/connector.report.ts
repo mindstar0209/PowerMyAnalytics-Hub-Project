@@ -63,7 +63,7 @@ export abstract class ConnectorReport<
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
 
   readonly joins: Dictionary<ConnectorReportJoin> = {}; // Which other reports this joins to. Must connect Acyclically.
-  children: string[] | undefined;
+  children: ConnectorReport[] | undefined;
 
   dataAvailabilityDescription = 'Date dependent report';
   dataAvailabilityDays: DateRange<number> = {
@@ -176,12 +176,13 @@ export abstract class ConnectorReport<
     throw new NotImplementedError();
   }
 
-  protected isQueryUsed(account: T, query: Dictionary, mainKeys: string[]): boolean {
+  protected isQueryUsed(account: T, connectorType: string, query: Dictionary, mainKeys: string[]): boolean {
     if (!account.organizations) {
       return false;
     }
 
-    const usage: Dictionary<string> = account.usage && this.type in account.usage ? account.usage[this.type] : {};
+    const usage: Dictionary<string> =
+      account.usage && connectorType in account.usage ? account.usage[connectorType] : {};
     if (Object.keys(usage).length === 0) {
       return false;
     }
@@ -200,7 +201,7 @@ export abstract class ConnectorReport<
     return false;
   }
 
-  periodicQueries(account: T, mainKeys: string[]) {
+  periodicQueries(account: T, connectorType: string, mainKeys: string[]) {
     const queries: any[] = [];
 
     for (const query of this.queries(account)) {
@@ -210,7 +211,7 @@ export abstract class ConnectorReport<
         continue;
       }
 
-      if (!this.isQueryUsed(account, query, mainKeys)) {
+      if (!this.isQueryUsed(account, connectorType, query, mainKeys)) {
         continue;
       }
 
@@ -229,21 +230,6 @@ export abstract class ConnectorReport<
 
   reportQueries(account: ProviderAccount): Dictionary[] {
     return this.queries(account);
-  }
-
-  /** Chunk functions for scheduler **/
-
-  chunkId(chunk: Dictionary[]): string {
-    return md5(JSON.stringify(chunk));
-  }
-
-  chunkDateRange(chunk: Dictionary[]): DateRange {
-    const [dateColumn] = this.dateColumns;
-    const dates = chunk.map(d => new Date(d[dateColumn]).getTime());
-    return {
-      start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
-      end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
-    };
   }
 
   /** For data requests **/

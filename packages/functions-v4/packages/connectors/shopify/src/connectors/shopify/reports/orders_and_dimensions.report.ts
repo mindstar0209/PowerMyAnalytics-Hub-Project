@@ -4,9 +4,6 @@ import {flatArray, mapGenerator} from '@pma-functions/shared/src/flat-array/flat
 import {ShopifyBaseReport, ShopifyBaseReportConfig} from './_base.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
-import {ShopifyOrdersReport} from './orders.report';
-import {ShopifyOrdersDimensionsReport} from './orders_dimensions.report';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 
 export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
   type = 'orders_and_dimensions';
@@ -14,8 +11,6 @@ export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
   isOverrideDb = false;
   isDateRangeExclusive = true;
   maxReportDays = Infinity;
-
-  children: ConnectorReport[] = [new ShopifyOrdersReport(), new ShopifyOrdersDimensionsReport()];
 
   async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig) {
     const client = ShopifyAuth.getClient(account);

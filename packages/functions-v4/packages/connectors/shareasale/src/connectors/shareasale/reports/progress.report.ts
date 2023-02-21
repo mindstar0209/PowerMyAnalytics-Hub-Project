@@ -5,8 +5,6 @@ import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/repo
 import {ShareASaleAccount} from '../../../shareasale.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ShareASaleAuth} from '../../../auth/shareasale.auth';
-import {ShareASaleProgressDailyReport} from './progress_daily.report';
-import {ShareASaleProgressLifetimeReport} from './progress_lifetime.report';
 
 export type ShareASaleProgressReportConfig = ReportDataConfig;
 
@@ -17,8 +15,6 @@ export class ShareASaleProgressReport extends ConnectorReport<ShareASaleAccount,
   // limit of 200 reports per month. no limit on the date range.
   isLive = false;
   maxReportDays = Infinity;
-
-  children: ConnectorReport[] = [new ShareASaleProgressDailyReport(), new ShareASaleProgressLifetimeReport()];
 
   private fixValues(datum: Dictionary) {
     for (const [key, value] of Object.entries(datum)) {

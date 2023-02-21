@@ -559,6 +559,8 @@ export class AmazonAdsConnector extends DataConnector<
   }
 
   private adAccountName(adAccount: AmazonAdsSubAccount) {
-    return `${adAccount.name} - ${amazonMWSMarketplaces[adAccount.marketplaceId].name} (${adAccount.id})`;
+    return `${adAccount.name} - ${
+      amazonMWSMarketplaces[adAccount.marketplaceId] ? amazonMWSMarketplaces[adAccount.marketplaceId].name : 'Unknown'
+    } (${adAccount.id})`;
   }
 }

@@ -111,8 +111,19 @@ export async function handleProrating(organizations: FirebaseFirestore.QueryDocu
 
       // Handle monthly update to subscription on its billing day-of-month
       if (organization.billing.nextBilling.date) {
-        const today = new Date();
         const billingDate = organization.billing.nextBilling.date.toDate();
+        const today = new Date();
+
+        // Do not perform any prorating for 23 plans until they take effect.
+        const isPlanCode23 = organization.billing.planCode.includes('23');
+        if (isYearly && isPlanCode23) {
+          const isAlreadyOn23Plan = billingDate > new Date('2024-02-20');
+          if (!isAlreadyOn23Plan) {
+            // By Morgan's decree, we do not prorate the new plans until they take effect.
+            return;
+          }
+        }
+
         billingDate.setFullYear(today.getFullYear());
 
         const todayDayOfMonth = today.getDate();

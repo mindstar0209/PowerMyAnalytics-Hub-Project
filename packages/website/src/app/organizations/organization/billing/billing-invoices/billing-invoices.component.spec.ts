@@ -1,5 +1,5 @@
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
-
+import {expect} from 'expect';
 import {BillingInvoicesComponent} from './billing-invoices.component';
 
 describe('BillingInvoicesComponent', () => {

@@ -40,7 +40,7 @@
   },
   {
     "name": "engagementSessionsPerUsers",
-    "tables": ["insights", "geo_insights"],
+    "tables": ["insights"],
     "label": "Engaged sessions per user",
     "description": "",
     "formula": "SUM(engagedSessions)/SUM(activeUsers)",
@@ -53,7 +53,7 @@
   },
   {
     "name": "averageEngagementTime",
-    "tables": ["insights", "geo_insights"],
+    "tables": ["insights"],
     "label": "Average engagement time",
     "description": "",
     "formula": "SUM(userEngagementDuration)/SUM(activeUsers)",

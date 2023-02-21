@@ -9,7 +9,7 @@ import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
-import {ProviderAccountDocument} from '@pma/functions/lib/src/connectors/base/account.document';
+import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
 
 export interface OutbrainReportDataConfig extends ReportDataConfig {
   marketer_id: string;

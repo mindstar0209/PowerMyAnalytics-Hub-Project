@@ -228,7 +228,7 @@ export class ConnectorScheduler extends Scheduler {
     // If child tables, make DB task per table
     const reporter = this.getReporter(task);
     const children = this.getChildren(reporter);
-    if (children) {
+    if (children.length) {
       return flatArrayList(
         dbs.map(db =>
           children.map(c => {

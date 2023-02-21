@@ -24,6 +24,7 @@ import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-d
 import moment from 'moment-timezone';
 import md5 from 'js-md5';
 import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
+import {admin} from '@pma-functions/core/src/firebase';
 
 export interface ConnectorReportJob extends Job {
   params: DbTaskParams;
@@ -47,15 +48,30 @@ export class ConnectorScheduler extends Scheduler {
     super(`connectors-${providerType}-${connectorType}-scheduler`, rtdb, firestore, storage);
   }
 
-  canRun(task: ConnectorReportTask, management: any): boolean {
+  async canRun(task: ConnectorReportTask, managementRef: admin.database.Reference) {
     if (this.accountParallelCounter !== null) {
-      const counter = management[task.refId] || 0;
-      if (counter >= this.accountParallelCounter) {
-        return false;
-      }
+      const ref = managementRef.child(task.refId);
+      return new Promise<boolean>(async (resolve, reject) => {
+        await ref.transaction(lock => {
+          const currentSec = Math.floor(Date.now() / 1000);
+          if (lock) {
+            if (currentSec - lock.sec < 360) {
+              // just in case, if lock is older than 6 minutes, restart it
+              if (lock.count < 10) {
+                return {sec: lock.sec, count: ++lock.count};
+              } else {
+                resolve(false); // can't run
+                return lock; // Abort transaction
+              }
+            }
+          }
+          return {sec: currentSec, count: 1};
+        });
+        resolve(true);
+      });
     }
 
-    return super.canRun(task, management);
+    return super.canRun(task, managementRef);
   }
 
   async getAccount(snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<ProviderAccountDocument> {
@@ -194,9 +210,26 @@ export class ConnectorScheduler extends Scheduler {
     return reporter.report(account, dates, dataConfig);
   }
 
-  async postRun(task: ConnectorReportTask, tracker?: number | null): Promise<Task[]> {
+  async postRun(
+    task: ConnectorReportTask,
+    tracker?: number | null,
+    managementRef?: admin.database.Reference
+  ): Promise<Task[]> {
     if (tracker !== null || !task.tracker) {
       return super.postRun(task, tracker);
+    }
+
+    if (managementRef) {
+      if (this.accountParallelCounter !== null) {
+        const ref = managementRef.child(task.refId);
+        await ref.transaction(lock => {
+          if (lock) {
+            return {sec: lock.sec, count: lock.count > 0 ? --lock.count : 0};
+          } else {
+            return lock; // Abort transaction
+          }
+        });
+      }
     }
 
     const account = await accountsService.ref(task.refId).get();

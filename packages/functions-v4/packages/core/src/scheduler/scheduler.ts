@@ -15,6 +15,7 @@ import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Bucket, Storage} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {getFunctions} from 'firebase-admin/functions';
+import {admin} from '../firebase';
 
 export interface Job {
   collection?: string;
@@ -66,7 +67,7 @@ export abstract class Scheduler {
   }
 
   // Can we currently run a given task?
-  canRun(task: Task, management: Dictionary<number>): boolean {
+  async canRun(task: Task, managementRef: admin.database.Reference): Promise<boolean> {
     return true;
   }
 
@@ -78,7 +79,7 @@ export abstract class Scheduler {
   abstract run(task: Task, snapshot?: DocumentSnapshot<any>): Promise<Task[]>;
 
   // What should happen after a task is executed, to free other tasks from getting in
-  async postRun(task: Task, tracker?: number | null): Promise<Task[]> {
+  async postRun(task: Task, tracker?: number | null, managementRef?: admin.database.Reference): Promise<Task[]> {
     // Delete the current task, and run the following additional tasks
     return [];
   }
@@ -102,17 +103,12 @@ export abstract class Scheduler {
     return snapshot;
   }
 
-  // TODO implement tasksManagementParallelCounter
-  // TODO implement preRun and localPreRun for connectors scheduler
   // TODO taskExecutionCount does not exist, created a bug: https://github.com/firebase/firebase-functions/issues/1340
   async wrapRun(task: Task, taskExecutionCount = 0) {
     console.log('Running', task);
 
     // Pre run checks
-    const managementSnapshot = await this.manageRef.get();
-    const management = managementSnapshot.exists() ? managementSnapshot.val() : {};
-
-    const canRun = this.canRun(task, management);
+    const canRun = await this.canRun(task, this.manageRef);
     if (!canRun) {
       console.log('Cannot run', task);
       throw new TryAgainSoonError();
@@ -172,7 +168,7 @@ export abstract class Scheduler {
         rethrow = e;
       }
     } finally {
-      await this.wrapPostRun(task); // Post run, check additional tasks
+      await this.wrapPostRun(task, this.manageRef); // Post run, check additional tasks
     }
 
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
@@ -218,7 +214,7 @@ export abstract class Scheduler {
     return jobLogEntry.update(update);
   }
 
-  async wrapPostRun(task: Task) {
+  async wrapPostRun(task: Task, managementRef?: admin.database.Reference) {
     console.log('Done', task);
 
     let tracker;
@@ -233,7 +229,7 @@ export abstract class Scheduler {
       await retryPromise(update);
     }
 
-    const tasks = await this.postRun(task, tracker);
+    const tasks = await this.postRun(task, tracker, managementRef);
 
     // If tracker is empty, and no more tasks are needed, the job is complete
     if (!tracker && tasks.length === 0) {

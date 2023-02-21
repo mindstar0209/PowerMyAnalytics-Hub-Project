@@ -68,7 +68,7 @@ describe('Scheduler', () => {
 
   it('canRun should stop tasks from running if false', async () => {
     class MockScheduler extends MockSchedulerBase {
-      canRun(task: Task) {
+      async canRun(task: Task) {
         return false;
       }
     }

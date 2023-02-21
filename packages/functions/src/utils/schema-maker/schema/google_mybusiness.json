@@ -15,7 +15,7 @@
   {
     "name": "PHOTOS_VIEWS",
     "tables": ["insights"],
-    "label": "Photo Views",
+    "label": "Deprecated - Photo Views",
     "description": "Photo Views = Photo Views Merchant + Photo Views Customers",
     "dataType": "NUMBER",
     "formula": "PHOTOS_VIEWS_MERCHANT + PHOTOS_VIEWS_CUSTOMERS",
@@ -29,9 +29,9 @@
     "name": "ACTIVITY",
     "tables": ["insights"],
     "label": "Activity",
-    "description": "Activity = Website visits + Calls + Direction requests + Photo Views",
+    "description": "Activity = Website visits + Calls + Direction requests",
     "dataType": "NUMBER",
-    "formula": "ACTIONS_WEBSITE + ACTIONS_PHONE + ACTIONS_DRIVING_DIRECTIONS + PHOTOS_VIEWS",
+    "formula": "ACTIONS_WEBSITE + ACTIONS_PHONE + ACTIONS_DRIVING_DIRECTIONS",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMBER",
@@ -41,7 +41,7 @@
   {
     "name": "TOTAL_SEARCHES",
     "tables": ["insights"],
-    "label": "Total Searches",
+    "label": "Deprecated - Total Searches",
     "description": "Total Searches = Direct Searches + Discovery Searches + Branded Searches",
     "dataType": "NUMBER",
     "formula": "QUERIES_DIRECT + QUERIES_INDIRECT",

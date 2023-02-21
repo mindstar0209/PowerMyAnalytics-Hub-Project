@@ -1,4 +1,4 @@
-import * as expect from 'expect';
+import {expect} from 'expect';
 import {calcFormula, sumObjects, sumObjectsMetrics} from './sum-objects';
 
 describe('Sum objects', () => {

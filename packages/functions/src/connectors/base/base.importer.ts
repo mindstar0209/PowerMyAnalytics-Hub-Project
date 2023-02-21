@@ -7,7 +7,7 @@ import {InitialTask, Task} from '../../background/tasker/tasker';
 import {currentTotalMemory} from '../../../../shared/utils/inspect/memory';
 import * as parser from 'cron-parser';
 import {exportsService} from '../../services';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
 import * as admin from 'firebase-admin';
 import {firestore} from 'firebase-admin';
 import {ExportError, UnrecoverableError} from '../../utils/errors/errors';
@@ -19,7 +19,6 @@ import {
   OrganizationDocumentBilling,
 } from '../../../../shared/types/organization/organization.document';
 import {UserDocument} from '../../../../shared/types/user';
-import DocumentReference = firestore.DocumentReference;
 import {LogsService} from '../../services/logs/logs.service';
 import {AdminDocumentReference} from '../../../../shared/types/document-reference';
 import {ExportDocument, ExportStatus} from '../../../../shared/types/exports';
@@ -27,6 +26,9 @@ import {ReportDocument} from '../../../../shared/types/reports';
 import {FilterUtils} from '../../../../shared/utils/filter/filter';
 import {fromShortISO, getDateRange, toShortString} from '../../../../shared/utils/date/date';
 import * as functions from 'firebase-functions';
+import {wait} from '../../../../shared/utils/wait/wait';
+import {ReportResponse} from './report/base.report';
+import DocumentReference = firestore.DocumentReference;
 
 export type DataImporterTypes = 'imports';
 
@@ -62,6 +64,95 @@ export abstract class DataImporter<
     };
   }
 
+  async pollReportDataBucket(asyncId: string, attempts: number, waitTime = 5000) {
+    for (let i = 0; i < attempts; i++) {
+      try {
+        return JSON.parse(await this.getAsyncReportData(asyncId)) as ReportResponse;
+      } catch (e) {
+        if (e.code === 202) {
+          await wait(waitTime);
+          console.log(`Waiting for report ${asyncId}... (attempt ${i + 1}/${attempts})`);
+        } else {
+          throw e;
+        }
+      }
+    }
+    throw new Error(`Could not get report data with asyncId ${asyncId} after ${attempts} attempts`);
+  }
+
+  async getReportDataAsync(
+    url: string,
+    urlParams: URLSearchParams,
+    body: any,
+    accessToken: string
+  ): Promise<ReportResponse> {
+    console.error('Should never get here, because of bucket implementation');
+
+    urlParams.set('async', 'true');
+
+    const {asyncId, executionId} = (await this.getReportData(url, urlParams, body, accessToken)) as any;
+    console.log('Async report', asyncId, executionId);
+
+    // Naive solution!
+    // Polling has two disadvantages:
+    // 1. It will be limited to the cloud function time (9 minutes)
+    // 2. It uses a lot of cpu time
+    // Using AsyncDataResponse can be better, but because there are multiple reports,
+    // `getReportDataAsync` will need to be implemented for all by default, instead of `getReportData`
+    return this.pollReportDataBucket(asyncId, Infinity);
+  }
+
+  async getReportData(
+    url: string,
+    urlParams: URLSearchParams,
+    body: any,
+    accessToken: string
+  ): Promise<ReportResponse> {
+    console.log('Fetching report', url, urlParams, JSON.stringify(body), accessToken);
+    console.log(`${url}?${urlParams}`);
+
+    const res = await fetch(`${url}?${urlParams}`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: 'Bearer ' + accessToken,
+      },
+    });
+
+    if (!res.ok) {
+      // If the payload for the report is too large, the request will fail
+      if (res.status === 502) {
+        console.log('Report too large, retrying with async');
+        return this.getReportDataAsync(url, urlParams, body, accessToken);
+      }
+
+      const text = await res.text();
+      const errorInfo = `${text} (${res.status.toString()})`;
+      let error;
+
+      try {
+        const json = JSON.parse(text);
+        error = json && json.message ? json.message : errorInfo;
+      } catch (e) {
+        error = errorInfo;
+      }
+
+      throw new Error(error);
+    }
+
+    const json = await res.json();
+    // It is possible that an endpoint was not deployed with bucket support
+    if (json.bucketPath) {
+      const {bucketPath, executionId} = json;
+      console.log('Report bucket path', bucketPath, executionId);
+
+      return this.pollReportDataBucket(bucketPath, 20, 1000);
+    }
+
+    return json;
+  }
+
   async getReport(report: ReportDocument, accessToken: string) {
     // Simplify filters
     let filtersSimple = {};
@@ -83,6 +174,7 @@ export abstract class DataImporter<
       end: report.dateRange.dateEnd,
       aggregate: '',
       source: `exports_${this.type}`,
+      bucket: '', // Respond with bucket file path
     });
 
     const body = {
@@ -92,41 +184,15 @@ export abstract class DataImporter<
 
     // Make request
     const connector = report.connector === 'facebook_instagram_ads' ? 'facebook_ads' : report.connector;
-    const url = functionsURL + 'connectors-' + connector.replace('_', '-') + '-report?' + urlParams;
+    const url = functionsURL + 'connectors-' + connector.replace('_', '-') + '-report';
 
-    console.log('Fetching report', url, JSON.stringify(body), accessToken);
-
-    return fetch(url, {
-      method: 'POST',
-      body: JSON.stringify(body),
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: 'Bearer ' + accessToken,
-      },
-    }).then(async res => {
-      if (!res.ok) {
-        const text = await res.text();
-        const errorInfo = `${text} (${res.status.toString()})`;
-        let error;
-
-        try {
-          const json = JSON.parse(text);
-          error = json && json.message ? json.message : errorInfo;
-        } catch (e) {
-          error = errorInfo;
-        }
-
-        throw new Error(error);
-      }
-
-      return res;
-    });
+    return this.getReportData(url, urlParams, body, accessToken);
   }
 
   abstract exportReports(
     account: T,
     exportData: any,
-    reportsData: Dictionary<{report: any; request: Promise<Response>}>
+    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
   ): Promise<void>;
 
   async organizationAccessToken(organizationRef: DocumentReference | AdminDocumentReference): Promise<string> {
@@ -197,7 +263,7 @@ export abstract class DataImporter<
         reports = await exportsService.getReportGroup(exportData.report.id);
       }
 
-      const reportsData: Dictionary<{report: any; request: Promise<Response>}> = {};
+      const reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}> = {};
       await Promise.all(
         reports.map(async r => {
           // Get report

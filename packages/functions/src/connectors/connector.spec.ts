@@ -1,6 +1,6 @@
 import {DataConnector} from './base/base.connector';
 import {ProviderAccountDocument} from './base/account.document';
-import * as expect from 'expect';
+import {expect} from 'expect';
 import {ConfigItem, SchemaItem} from '../../../shared/types/connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {calcFormula} from '../utils/sum-objects/sum-objects';

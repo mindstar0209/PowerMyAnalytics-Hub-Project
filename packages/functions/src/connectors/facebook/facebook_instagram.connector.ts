@@ -209,7 +209,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
         if (config.type === 'account_daily') {
           // (#100) since param is not valid. Metrics data is available for the last 2 years
-          const earliest = new Date(Date.now() - 2 * yearTime);
+          const earliest = new Date(Date.now() - 2 * yearTime + dayTime);
           if (start < earliest) {
             start = earliest;
           }

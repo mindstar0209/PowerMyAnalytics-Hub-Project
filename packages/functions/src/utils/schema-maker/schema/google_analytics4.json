@@ -37,5 +37,31 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "engagementSessionsPerUsers",
+    "tables": ["insights"],
+    "label": "Engaged sessions per user",
+    "description": "",
+    "formula": "SUM(engagedSessions)/SUM(activeUsers)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "averageEngagementTime",
+    "tables": ["insights"],
+    "label": "Average engagement time",
+    "description": "",
+    "formula": "SUM(userEngagementDuration)/SUM(activeUsers)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "DURATION"
+    }
   }
 ]

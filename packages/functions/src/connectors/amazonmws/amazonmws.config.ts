@@ -67,6 +67,7 @@ export const amazonMWSReportTypeName: Dictionary<string> = {
 };
 
 // marketplace to region and apiURL
+// Warning when adding new marketplace, please also deploy tasker - queries is affected by this which affect creating relevant tasks
 export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   ATVPDKIKX0DER: {
     id: 'ATVPDKIKX0DER',
@@ -239,6 +240,16 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.pl',
+    unSupportedReports: new Set(['excess_inventory_FBA']),
+    supportSponsoredDisplayAds: false,
+  },
+  AMEN7PMS3EDWL: {
+    id: 'AMEN7PMS3EDWL',
+    name: 'Belgium',
+    region: 'eu',
+    format: 'XXYY-DD-MM',
+    apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.be',
     unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: false,
   },

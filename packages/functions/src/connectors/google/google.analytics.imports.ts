@@ -11,7 +11,7 @@ import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {GAAccount} from '../../../../shared/interfaces/google-analytics.interface';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
 import {OnWriteGAImport} from '../../background/ga-import/ga-import.on-write';
 import {InitialTask, Task, Tasker} from '../../background/tasker/tasker';
 import {GaImportsService} from '../../services/ga-imports.service';
@@ -23,7 +23,7 @@ import {LogsService} from '../../services/logs/logs.service';
 import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
+import {DataConnectorReport, ReportRequestParams, ReportResponse} from '../base/report/base.report';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {sumObjectsMetrics} from '../../utils/sum-objects/sum-objects';
 import {Token} from 'simple-oauth2';
@@ -650,7 +650,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   async exportReports(
     account: GoogleAccount,
     exportData: any,
-    reportsData: Dictionary<{report: any; request: Promise<Response>}>
+    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
   ): Promise<void> {
     return;
   }

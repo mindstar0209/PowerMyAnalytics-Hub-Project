@@ -9,33 +9,34 @@ export class BigCommerceAPIClient {
 
   constructor(private account: BigCommerceAccount) {}
 
-  async ordersReport(dateRange: DateRange, config: any) {
-    // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
-    const filter = config.filter || 'created';
-    delete config.filter;
-    return await this.baseReport(`/v2/orders`, {
-      ['min_date_' + filter]: dateRange.start.toISOString(),
-      ['max_date_' + filter]: dateRange.end.toISOString(),
-      page: config.page,
-    });
+  private handleHttpErrors(status: number, title: string) {
+    console.error(`BigCommerce API error: ${status} ${title}`);
+    if (status === 403) {
+      throw new httpErrors.Unauthorized(title);
+    } else if (status === 404) {
+      throw new httpErrors.NotFound(`${status}: ${title}`);
+    }
+    throw new httpErrors.InternalServerError(title);
   }
 
-  async store() {
-    // https://developer.bigcommerce.com/api-reference/bb1daaaeccae0-get-store-information
-    const store = await this.request('/v2/store');
-    this.account.currency = store.data.currency ?? 'USD';
+  private handlePagination(json: any, otherParams: any) {
+    const extras: any[] = [];
 
-    return store.data;
-  }
+    const totalPages = Number(json.meta?.pagination.total_pages);
 
-  async customersReport(dateRange: DateRange, page: number | undefined = 1) {
-    // https://developer.bigcommerce.com/api-reference/761ec193054b6-get-all-customers
-    return await this.baseReport(`/v3/customers`, {page});
-  }
+    if (json.meta && json.meta.pagination) {
+      if (otherParams.page < totalPages) {
+        extras.push(new PaginationComplexResponse(otherParams.page + 1));
+      }
+    }
 
-  async inventoryReport(dateRange: DateRange, page: number | undefined = 1) {
-    // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
-    return await this.request(`/v3/catalog/products`, {page});
+    if (otherParams.page && totalPages && otherParams.page < totalPages) {
+      extras.push(new PaginationComplexResponse(otherParams.page + 1));
+    } else if (otherParams.limit && json.length === otherParams.limit) {
+      extras.push(new PaginationComplexResponse(otherParams.page + 1));
+    }
+
+    return extras;
   }
 
   private async request(path: string, otherParams: any = {}) {
@@ -61,26 +62,6 @@ export class BigCommerceAPIClient {
     return new DataResponse(json.data ?? json, extras);
   }
 
-  private handlePagination(json: any, otherParams: any) {
-    const extras: any[] = [];
-
-    const totalPages = Number(json.meta?.pagination.total_pages);
-
-    if (json.meta && json.meta.pagination) {
-      if (otherParams.page < totalPages) {
-        extras.push(new PaginationComplexResponse(otherParams.page + 1));
-      }
-    }
-
-    if (otherParams.page && totalPages && otherParams.page < totalPages) {
-      extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    } else if (otherParams.limit && json.length === otherParams.limit) {
-      extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    }
-
-    return extras;
-  }
-
   private async fetchData(path: string, otherParams: any) {
     const token = this.account.token;
     const url = `https://${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
@@ -102,19 +83,38 @@ export class BigCommerceAPIClient {
     return res;
   }
 
+  async store() {
+    // https://developer.bigcommerce.com/api-reference/bb1daaaeccae0-get-store-information
+    const store = await this.request('/v2/store');
+    this.account.currency = store.data.currency ?? 'USD';
+
+    return store.data;
+  }
+
   private async baseReport(path: string, otherParams: any = {}) {
     otherParams.limit = 250;
     otherParams.page = otherParams.page || 1;
     return await this.request(path, otherParams);
   }
 
-  private handleHttpErrors(status: number, title: string) {
-    console.error(`BigCommerce API error: ${status} ${title}`);
-    if (status === 403) {
-      throw new httpErrors.Unauthorized(title);
-    } else if (status === 404) {
-      throw new httpErrors.NotFound(`${status}: ${title}`);
-    }
-    throw new httpErrors.InternalServerError(title);
+  async ordersReport(dateRange: DateRange, config: any) {
+    // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
+    const filter = config.filter || 'created';
+    delete config.filter;
+    return await this.baseReport(`/v2/orders`, {
+      ['min_date_' + filter]: dateRange.start.toISOString(),
+      ['max_date_' + filter]: dateRange.end.toISOString(),
+      page: config.page,
+    });
+  }
+
+  async customersReport(dateRange: DateRange, page: number | undefined = 1) {
+    // https://developer.bigcommerce.com/api-reference/761ec193054b6-get-all-customers
+    return await this.baseReport(`/v3/customers`, {page});
+  }
+
+  async inventoryReport(dateRange: DateRange, page: number | undefined = 1) {
+    // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
+    return await this.request(`/v3/catalog/products`, {page});
   }
 }

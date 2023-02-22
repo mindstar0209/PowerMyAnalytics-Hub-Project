@@ -1,4 +1,4 @@
 export const mailchimpApiConfig = {
-  apiKey: '38abad567ede43b84ff386be2f0703d8-us9',
+  apiKey: '531392961eb42d8ec0d33ec1599a91d8-us9',
   listId: 'c9943fd9ae',
 };

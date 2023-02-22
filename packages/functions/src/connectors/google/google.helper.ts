@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
-import {AuthorizationError, BadRequestError, CodedError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, TooManyRequestsError} from '../../utils/errors/errors';
 import {wait} from '../../../../shared/utils/wait/wait';
 
 export class GoogleAPIClient {
@@ -26,7 +26,11 @@ export class GoogleAPIClient {
       console.log('Waiting', waitSeconds, 'seconds');
       await wait(Math.round(waitSeconds * 1000)); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
     }
-    // console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+
+    if (!url.includes('bigquery')) {
+      // hack, bigquery have a huge body payload
+      console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+    }
 
     let res;
     switch (method) {
@@ -72,6 +76,14 @@ export class GoogleAPIClient {
 
       console.log(json.error);
       let shouldRetry = json.error.code === 429;
+
+      // GA4 API Quota exceeded - property tokens per hour - shouldn't retry in seconds
+      if (json.error.message.indexOf('Exhausted property tokens for a project per hour') !== -1) {
+        const propertyId = path.split(':runReport')[0];
+        throw new TooManyRequestsError(
+          `GA4 API Quota exceeded for ${propertyId}. See this article for more information: https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-there-was-an-error-caused-by-this-connector`
+        );
+      }
       if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {
         const reason = json.error.errors[0].reason;
         if (reason === 'userRateLimitExceeded') {

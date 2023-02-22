@@ -1,4 +1,4 @@
-import * as expect from 'expect';
+import {expect} from 'expect';
 import {flattenArrays} from './facebook_pages.connector';
 
 describe('flattenArrays', () => {

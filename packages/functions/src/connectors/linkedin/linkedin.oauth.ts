@@ -54,11 +54,17 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
   }
 
   // support regular pagination for non-report entities
-  async requestSync(path: string, token: Token, type: string, otherParams: any = {}): Promise<any[]> {
+  async requestSync(
+    path: string,
+    token: Token,
+    type: string,
+    otherParams: any = {},
+    headers: any = {}
+  ): Promise<any[]> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     let data: any[] = [];
     while (pagination) {
-      const req: DataResponse = await this.request(path, token, type, pagination.page || otherParams);
+      const req: DataResponse = await this.request(path, token, type, pagination.page || otherParams, headers);
       const response = req.data;
       data = data.concat(response.elements);
 
@@ -73,20 +79,27 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     token: Token,
     type: string,
     otherParams: any = {},
-    useStringParams = false
+    headers: any = {}
   ): Promise<DataResponse> {
     const url = this.config.apiUrl + path;
 
-    console.info('requesting LinkedIn', url, token, type, otherParams);
+    console.info('requesting LinkedIn', url, token, type, otherParams, headers);
+
+    let body = this.queryString(otherParams);
+    if (type === 'accounts') {
+      // must not encode uri
+      body = decodeURIComponent(body);
+    }
 
     const res = await fetch(url, {
       headers: {
         authorization: 'Bearer ' + token.access_token,
         'content-type': 'application/x-www-form-urlencoded',
         'x-http-method-override': 'GET',
+        ...headers,
       },
       method: 'POST',
-      body: this.queryString(otherParams),
+      body,
     });
     const json = await res.json();
 

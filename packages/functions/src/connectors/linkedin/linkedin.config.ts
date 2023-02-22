@@ -24,6 +24,14 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
   apiUrl: 'https://api.linkedin.com',
 };
 
+export const LinkedInApiVersionHeaders = {
+  'Linkedin-Version': '202301',
+};
+
+export const LinkedInApiProtocolVersionHeaders = {
+  'X-Restli-Protocol-Version': '2.0.0',
+};
+
 // LinkedIn Ads
 export const LinkedInAdsMetrics = [
   'actionClicks',
@@ -112,11 +120,6 @@ export const LinkedInAdsMetrics = [
   'viralVideoStarts',
   'viralVideoThirdQuartileCompletions',
   'viralVideoViews',
-];
-export const LinkedInAdsReachMetrics = [
-  'averageDailyReachMetrics',
-  'averagePreviousSevenDayReachMetrics',
-  'averagePreviousThirtyDayReachMetrics',
 ];
 export const LinkedInAdsNonDemographicMetrics = [
   'conversionValueInLocalCurrency',

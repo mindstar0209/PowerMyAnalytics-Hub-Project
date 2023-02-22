@@ -147,10 +147,10 @@ export class SubscriptionsService {
       headers,
     };
 
-    // console.info('Zoho request:', endPoint, method, body, paginate, page, url, options);
+    console.info('Zoho request:', endPoint, method, body, paginate, page, url, options);
     const res = await fetch(url, options);
     const json: ZohoResponse = await res.json();
-    // console.log('Zoho response:', json);
+    console.log('Zoho response:', json);
 
     if (json.code !== 0) {
       if (json.code === 1000 && retries) {

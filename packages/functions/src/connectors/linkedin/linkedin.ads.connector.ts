@@ -1357,21 +1357,24 @@ export class LinkedInAdsConnector extends DataConnector<
         let images: Dictionary = {};
         const imagesUrns: Set<string> = new Set(creativesByCampaign.map(c => c.media_urn).filter(Boolean));
         if (imagesUrns.size > 0) {
-          try {
-            // TODO may need to chunk the request - should figure out chunk size (cannot check because of error: Code: 429; Message: Resource level throttle APPLICATION DAY limit for calls to this resource is reached)
-            // some images are not reachable because of permissions issues ("Invalid asset owner urn") https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#permissions-1
-            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
-            const imagesReq = await this.request(
-              '/rest/images',
-              account.token,
-              'ugc_videoAnalytics',
-              `ids=List(${[...imagesUrns].map(encodeURIComponent).join(',')})`,
-              {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
-            );
-            images = imagesReq.results;
-          } catch (e) {
-            console.warn(e);
-          }
+          await Promise.all(
+            chunkArray([...imagesUrns], 100).map(async imagesChunk => {
+              try {
+                // some images are not reachable because of permissions issues ("Invalid asset owner urn") https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#permissions-1
+                // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
+                const imagesReq = await this.request(
+                  '/rest/images',
+                  account.token,
+                  'ugc_videoAnalytics',
+                  `ids=List(${imagesChunk.map(encodeURIComponent).join(',')})`,
+                  {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
+                );
+                images = {...images, ...imagesReq.results};
+              } catch (e) {
+                console.warn(e);
+              }
+            })
+          );
         }
 
         creativesByCampaign = creativesByCampaign.map(datum => {

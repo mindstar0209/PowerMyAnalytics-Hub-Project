@@ -1159,7 +1159,7 @@ export class LinkedInAdsConnector extends DataConnector<
         return new DataResponse(campaigns);
       case 'creatives_dimensions':
         const adAccountCampaigns = adAccount.campaigns ? Object.keys(adAccount.campaigns) : [];
-        const creativesByCampaign = (
+        let creativesByCampaign = (
           await Promise.all(
             adAccountCampaigns.map(async campaign => {
               const creatives = await this.creatives(account.token, campaign);
@@ -1243,7 +1243,7 @@ export class LinkedInAdsConnector extends DataConnector<
               }
 
               let entity, destinationUrl;
-              let formattedCreatives = creatives.map(c => {
+              const formattedCreatives = creatives.map(c => {
                 const datum: any = {}; // collect creative dimensions
 
                 switch (c.type) {
@@ -1348,38 +1348,39 @@ export class LinkedInAdsConnector extends DataConnector<
                 };
               });
 
-              // collect images urns and update the creative with thumbnail
-              let images: Dictionary = {};
-              const imagesUrns: Set<string> = new Set(formattedCreatives.map(c => c.media_urn).filter(Boolean));
-              if (imagesUrns.size > 0) {
-                try {
-                  // some images are not reachable because of permissions issues ("Invalid asset owner urn") https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#permissions-1
-                  // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
-                  const imagesReq = await this.request(
-                    '/rest/images',
-                    account.token,
-                    'ugc_videoAnalytics',
-                    `ids=List(${[...imagesUrns].map(encodeURIComponent).join(',')})`,
-                    {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
-                  );
-                  images = imagesReq.results;
-
-                  formattedCreatives = formattedCreatives.map(datum => {
-                    if (datum.media_urn in images) {
-                      datum.thumbnail = images[datum.media_urn].downloadUrl;
-                    }
-
-                    return datum;
-                  });
-                } catch (e) {
-                  console.warn(e);
-                }
-              }
-
               return formattedCreatives;
             })
           )
         ).reduce((a, b) => a.concat(b), []);
+
+        // collect images urns and update the creative with thumbnail
+        let images: Dictionary = {};
+        const imagesUrns: Set<string> = new Set(creativesByCampaign.map(c => c.media_urn).filter(Boolean));
+        if (imagesUrns.size > 0) {
+          try {
+            // TODO may need to chunk the request - should figure out chunk size (cannot check because of error: Code: 429; Message: Resource level throttle APPLICATION DAY limit for calls to this resource is reached)
+            // some images are not reachable because of permissions issues ("Invalid asset owner urn") https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#permissions-1
+            // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images
+            const imagesReq = await this.request(
+              '/rest/images',
+              account.token,
+              'ugc_videoAnalytics',
+              `ids=List(${[...imagesUrns].map(encodeURIComponent).join(',')})`,
+              {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
+            );
+            images = imagesReq.results;
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+
+        creativesByCampaign = creativesByCampaign.map(datum => {
+          if (datum.media_urn in images) {
+            datum.thumbnail = images[datum.media_urn].downloadUrl;
+          }
+
+          return datum;
+        });
 
         return new DataResponse(creativesByCampaign);
       case 'conversions_dimensions':

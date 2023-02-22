@@ -805,7 +805,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
             q: 'author',
             author: config.company_urn,
             start: config.page || 0,
-            count: 100,
+            count: 90,
           },
           {
             ...LinkedInApiVersionHeaders,

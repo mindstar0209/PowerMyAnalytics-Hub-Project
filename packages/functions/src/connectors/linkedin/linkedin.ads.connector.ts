@@ -1224,7 +1224,7 @@ export class LinkedInAdsConnector extends DataConnector<
               const encodedPosts = [...posts].filter(Boolean).map(s => encodeURIComponent(s));
               if (encodedPosts.length > 0) {
                 await Promise.all(
-                  chunkArray(encodedPosts, 100).map(async chunk => {
+                  chunkArray(encodedPosts, 90).map(async chunk => {
                     // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/posts-api?view=li-lms-2022-10&tabs=http#batch-get-posts
                     const chunkRes = await this.request(
                       '/rest/posts',

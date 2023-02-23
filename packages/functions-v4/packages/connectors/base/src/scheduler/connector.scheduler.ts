@@ -215,10 +215,6 @@ export class ConnectorScheduler extends Scheduler {
     tracker?: number | null,
     managementRef?: admin.database.Reference
   ): Promise<Task[]> {
-    if (tracker !== null || !task.tracker) {
-      return super.postRun(task, tracker);
-    }
-
     if (managementRef) {
       if (this.accountParallelCounter !== null) {
         const ref = managementRef.child(task.refId);
@@ -230,6 +226,10 @@ export class ConnectorScheduler extends Scheduler {
           }
         });
       }
+    }
+
+    if (tracker !== null || !task.tracker) {
+      return super.postRun(task, tracker);
     }
 
     const account = await accountsService.ref(task.refId).get();

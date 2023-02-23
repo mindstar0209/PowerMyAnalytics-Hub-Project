@@ -843,7 +843,10 @@ export class LinkedInCompaniesConnector extends DataConnector<
                               'timeRange.start': dateRange.start.getTime(),
                               'timeRange.end': dateRange.end.getTime(),
                             },
-                            LinkedInApiVersionHeaders
+                            {
+                              ...LinkedInApiVersionHeaders,
+                              ...LinkedInApiProtocolVersionHeaders,
+                            }
                           );
                         } catch (e) {
                           // linkedin error in some cases of videos for unknown reason, maybe the six months limit (https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-unversioned&tabs=http#retrieve-analytics-data-for-a-video-entity)
@@ -913,7 +916,10 @@ export class LinkedInCompaniesConnector extends DataConnector<
                               entity: `${video.id}`,
                               type: metric,
                             },
-                            LinkedInApiVersionHeaders
+                            {
+                              ...LinkedInApiVersionHeaders,
+                              ...LinkedInApiProtocolVersionHeaders,
+                            }
                           );
                         } catch (e) {
                           // linkedin error in some cases of videos for unknown reason, maybe the six months limit (https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-unversioned&tabs=http#retrieve-analytics-data-for-a-video-entity)

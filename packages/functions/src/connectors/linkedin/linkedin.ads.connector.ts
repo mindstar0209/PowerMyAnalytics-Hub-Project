@@ -1195,18 +1195,23 @@ export class LinkedInAdsConnector extends DataConnector<
                 .filter(c => c.type === 'SPONSORED_INMAILS')
                 .map(c => c.content.reference)
                 .map(encodeURIComponent); // inMail id
-              let inMail: any = null;
+              let inMail: any = {};
               if (inMailUrns.length > 0) {
-                // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/advertising-targeting/version/message-ads-integrations?view=li-lms-2023-01&tabs=http#batch-get-inmail-content
-                inMail = (
-                  await this.request(
-                    '/rest/inMailContents',
-                    account.token,
-                    'analytics',
-                    `ids=${inMailUrns.join('&ids=')}`,
-                    LinkedInApiVersionHeaders
-                  )
-                ).results;
+                try {
+                  // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/advertising-targeting/version/message-ads-integrations?view=li-lms-2023-01&tabs=http#batch-get-inmail-content
+                  inMail = (
+                    await this.request(
+                      '/rest/inMailContents',
+                      account.token,
+                      'analytics',
+                      `ids=${inMailUrns.join('&ids=')}`,
+                      LinkedInApiVersionHeaders
+                    )
+                  ).results;
+                } catch (e) {
+                  console.error(e);
+                  // Internal Server Error (Cannot fetch this InMailContent because it contains an empty sender. INMAILCONTENT_EMPTY_SENDER)
+                }
               }
 
               // posts - collect and fetch promoted posts data (projection was going into daily limit in the legacy API)

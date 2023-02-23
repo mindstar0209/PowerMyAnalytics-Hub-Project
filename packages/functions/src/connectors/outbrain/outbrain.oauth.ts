@@ -5,7 +5,7 @@ import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/b
 import {outbrainAuthenticationConfig, OutbrainAuthenticationConfig} from './outbrain.config';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
-import {base64encode} from '../../utils/base64/base64';
+import {base64encode} from '../../../../shared/utils/base64/base64';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {OutbrainSubAccount} from './outbrain.connector';
 import {dayTime} from '../../../../shared/utils/date/date';

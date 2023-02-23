@@ -4,7 +4,7 @@ import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {DataResponse} from '../base/data-response/data-response';
 import {CartStackAccount, CartStackOAuthProvider} from './cartstack.oauth';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
-import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
+import {fixKeysName} from '../../../../shared/utils/fix-keys-name/fix-keys-name';
 
 type CartStackType = 'sites' | 'orders';
 

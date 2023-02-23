@@ -5,7 +5,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
+import {fixKeysName} from '../../../../shared/utils/fix-keys-name/fix-keys-name';
 import {
   amazonMWSFeedbackDictionary,
   amazonMWSFieldsLegacyToAPI,

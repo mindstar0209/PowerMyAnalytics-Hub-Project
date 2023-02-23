@@ -5,7 +5,7 @@ import {ShipStationAPIClient} from '../api/shipstation.api';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import * as oauth2 from 'simple-oauth2';
-import {base64encode} from '@pma/functions/src/utils/base64/base64';
+import {base64encode} from '@pma/shared/utils/base64/base64';
 
 const shipStationCredentialFields: ConfigItem[] = [
   {

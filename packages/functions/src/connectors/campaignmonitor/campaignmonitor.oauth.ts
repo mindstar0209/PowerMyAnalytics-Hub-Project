@@ -8,7 +8,7 @@ import {AuthorizationError} from '../../utils/errors/errors';
 import {OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {ConnectorGrantOrCredentialsOAuthProvider} from '../base/base.oauth.grant-or-credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {base64encode} from '../../utils/base64/base64';
+import {base64encode} from '../../../../shared/utils/base64/base64';
 const md5 = require('js-md5');
 
 export interface CampaignMonitorAccount extends ProviderAccountDocument {

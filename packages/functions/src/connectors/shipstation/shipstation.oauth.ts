@@ -6,7 +6,7 @@ import {shipStationAuthenticationConfig} from './shipstation.config';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {ProviderAccountDocument} from '../base/account.document';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {base64encode} from '../../utils/base64/base64';
+import {base64encode} from '../../../../shared/utils/base64/base64';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface ShipStationAccount extends ProviderAccountDocument {

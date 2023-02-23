@@ -582,23 +582,23 @@ export abstract class DataConnector<
       return;
     }
 
-    if ('bucket' in req.query) {
-      const folderId = 'reports/' + uuid();
-
-      const stream = tasksBucket.file(`${folderId}/data.json`).createWriteStream();
-      stream.write('['); // Force JSON array, same as tasker
-      for await (const chunk of report.getAsString()) {
-        const didWrite = stream.write(chunk);
-        if (!didWrite) {
-          await new Promise(resolve => stream.once('drain', resolve));
-        }
-      }
-      stream.write(']');
-      stream.end();
-
-      res.send(JSON.stringify({bucketPath: folderId, executionId: report.executionId}));
-      return;
-    }
+    // if ('bucket' in req.query) {
+    //   const folderId = 'reports/' + uuid();
+    //
+    //   const stream = tasksBucket.file(`${folderId}/data.json`).createWriteStream();
+    //   stream.write('['); // Force JSON array, same as tasker
+    //   for await (const chunk of report.getAsString()) {
+    //     const didWrite = stream.write(chunk);
+    //     if (!didWrite) {
+    //       await new Promise(resolve => stream.once('drain', resolve));
+    //     }
+    //   }
+    //   stream.write(']');
+    //   stream.end();
+    //
+    //   res.send(JSON.stringify({bucketPath: folderId, executionId: report.executionId}));
+    //   return;
+    // }
 
     for await (const chunk of report.getAsString()) {
       const didWrite = res.write(chunk);

@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
+import {fixKeysName} from '../../../../shared/utils/fix-keys-name/fix-keys-name';
 import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';

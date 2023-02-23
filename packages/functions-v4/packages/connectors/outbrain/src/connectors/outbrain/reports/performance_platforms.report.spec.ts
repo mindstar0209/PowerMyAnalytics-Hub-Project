@@ -52,17 +52,11 @@ describe('OutbrainPerformancePlatformsReport', () => {
     account,
     new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new OutbrainPerformancePlatformsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an padding rows', async () => {
-    setupMockReport(
-      () =>
-        new DataResponse({
-          campaignResults: [],
-        })
-    );
+    setupMockReport(() => new DataResponse([]));
     const performancePlatforms = await report.report(account, dateRange, config);
 
     expect(performancePlatforms.data.at(0).date).toEqual(dateRange.end);
@@ -73,7 +67,7 @@ describe('OutbrainPerformancePlatformsReport', () => {
     setupMockReport(() => new DataResponse(data));
 
     const performance_platforms = await report.report(account, dateRange, config);
-    console.log('performance_platforms', performance_platforms);
+
     expect(performance_platforms.data[0]).not.toHaveProperty('conversionMetrics');
     expect(performance_platforms.data[0]['custom']).not.toBe('');
     expect(performance_platforms.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
@@ -81,7 +75,7 @@ describe('OutbrainPerformancePlatformsReport', () => {
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
-    const reportSpyOn = setupMockReport(() => new DataResponse({campaignResults: []}, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(

@@ -44,8 +44,9 @@ export class OutbrainAPIClient {
     // pagination
     const extras = [];
     const nextOffset = otherParams.offset + otherParams.limit;
-    // TODO check if needed?  json.campaignResults?
-    const page = json.totalResults || json.totalCount || json.campaignResults?.find((e: any) => e.totalResults);
+
+    const performancePagination = json.campaignResults?.find((e: any) => e.totalResults > nextOffset);
+    const page = nextOffset && (json.totalResults || json.totalCount || performancePagination?.totalResults);
     const pagination = page > nextOffset;
 
     if (pagination) {
@@ -55,7 +56,7 @@ export class OutbrainAPIClient {
 
     return new DataResponse(json, extras);
   }
-
+  // https://amplifyv01.docs.apiary.io/#reference/marketers
   async marketers(): Promise<OutbrainSubAccount[]> {
     const req = await this.request('marketers', {});
     const marketers = req.data.marketers;
@@ -91,24 +92,28 @@ export class OutbrainAPIClient {
     };
   }
 
+  // https://amplifyv01.docs.apiary.io/#reference/campaigns/campaigns-collection-via-marketer
   async campaigns(marketerId: string, offset: number) {
     const req = await this.request(`marketers/${marketerId}/campaigns`, {offset, limit: 50});
     return new DataResponse(req.data.campaigns, req.extras);
   }
 
+  // https://amplifyv01.docs.apiary.io/#reference/performance-reporting
   async performance(dateRange: DateRange, config: OutbrainReportDataConfig, endpoint: string, additionalParams = {}) {
     const otherParams = this.buildParams(dateRange, config);
     const params: any = {...otherParams, ...additionalParams};
 
     const req = await this.request(`reports/marketers/${config.marketer_id}/campaigns/${endpoint}`, params);
 
-    return new DataResponse(req.data, req.extras);
+    return new DataResponse(req.data.campaignResults, req.extras);
   }
 
   // TODO check the new endpoint
+  // https://amplifyv01.docs.apiary.io/#reference/performance-reporting/promoted-content/retrieve-promoted-content-links-performance-statistics-for-a-marketer
   async performanceContent(dateRange: DateRange, config: OutbrainReportDataConfig) {
     const otherParams = this.buildParams(dateRange, config);
 
-    return this.request(`reports/marketers/${config.marketer_id}/promotedContent`, otherParams);
+    const req = await this.request(`reports/marketers/${config.marketer_id}/promotedContent`, otherParams);
+    return new DataResponse(req.data.results, req.extras);
   }
 }

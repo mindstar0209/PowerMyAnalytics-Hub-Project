@@ -14,27 +14,29 @@ export class OutbrainPerformanceContentReport extends _baseReport {
     const client = OutbrainAuth.getClient(account);
     const performanceContent = await client.performanceContent(dateRange, config);
 
-    this.buildConversionMetrics(performanceContent.data.results);
+    this.buildConversionMetrics(performanceContent);
 
     const startDate = toShortISO(dateRange.start);
 
-    const report = performanceContent.data.results
+    const report = performanceContent
       .map((campaign: any) => {
+        delete campaign.metadata.imageMetadata;
         return {
           date: startDate,
           promoted_link: campaign.metadata,
           campaign_id: campaign.metadata.campaignId,
+          text: campaign.metadata.title,
           ...campaign.metrics,
         };
       })
-      .reduce((a: any, b: any) => a.concat(b), []);
+      .flatten();
 
     super.removingFormulas(report);
 
-    return new DataResponse(report, performanceContent.extras);
+    return report;
   }
 
-  buildData(res: any[], startDate?: string): any[] {
-    return [];
+  buildData(res: DataResponse, startDate?: string): DataResponse {
+    return new DataResponse([]);
   }
 }

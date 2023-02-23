@@ -9,7 +9,6 @@ import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
-import {ProviderAccountDocument} from '@pma/functions/src/connectors/base/account.document';
 
 export interface OutbrainReportDataConfig extends ReportDataConfig {
   marketer_id: string;
@@ -19,9 +18,12 @@ export interface OutbrainReportDataConfig extends ReportDataConfig {
 
 export abstract class _baseReport extends ConnectorReport<OutbrainAccount, OutbrainReportDataConfig> {
   isCache = false;
-  isOverrideDb = false; // TODO needed? date invariant report
 
   joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
+
+  abstract buildData(res: DataResponse, startDate?: string): DataResponse;
+  abstract params: any;
+  abstract endpoint: string;
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     const client = OutbrainAuth.getClient(account);
@@ -29,23 +31,22 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
 
     let report;
     // because of rate limit, if empty array result of 'performance' -> update DB with null rows
-    if (performance.data.campaignResults && performance.data.campaignResults.length === 0) {
+    if (!performance.length) {
       const dates = splitDateRange(dateRange, 1).map(d => d.start);
       report = dates.map(date => ({date}));
       return new DataResponse(report);
     }
 
-    const campaignResults = performance.data.campaignResults;
-    this.buildConversionMetricsByCampaigns(campaignResults);
+    this.buildConversionMetricsByCampaigns(performance);
     const startDate = toShortISO(dateRange.start);
-    report = this.buildData(campaignResults, startDate);
+    report = this.buildData(performance, startDate);
 
-    this.removingFormulas(report); // TODO add test
+    this.removingFormulas(report);
 
-    return new DataResponse(report, performance.extras);
+    return report;
   }
 
-  buildConversionMetrics(res: any[]) {
+  buildConversionMetrics(res: DataResponse) {
     res.forEach(datum => {
       if (datum.metrics.conversionMetrics) {
         // when no conversion there is no conversionMetrics entry
@@ -69,19 +70,14 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
     });
   }
 
-  abstract buildData(res: any[], startDate?: string): any[];
-
-  abstract params: any;
-  abstract endpoint: string;
-
-  buildConversionMetricsByCampaigns(res: any[]) {
+  buildConversionMetricsByCampaigns(res: DataResponse) {
     res.forEach(campaign => {
       this.buildConversionMetrics(campaign.results);
     });
   }
 
   // remove formula fields from results
-  removingFormulas(report: any[]) {
+  removingFormulas(report: DataResponse) {
     report.forEach(datum => {
       outbrainFormulas.forEach((f: any) => {
         delete datum[f];
@@ -89,8 +85,7 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
     });
   }
 
-  // TODO check functionality
-  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument, config?: any) {
+  async formatReportData(data: DataResponse) {
     // Expand custom conversions fields
     return data.map(datum => {
       if (datum.custom) {

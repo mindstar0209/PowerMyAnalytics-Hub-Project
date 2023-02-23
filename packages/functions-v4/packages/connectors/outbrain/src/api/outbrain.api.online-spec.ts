@@ -39,8 +39,6 @@ describe('Outbrain API', () => {
     config = {type: 'performance', marketer_id: '008f6230638b4aa8315225cad9f80734ac'};
   });
 
-  // TODO: test API methods
-
   it('should get marketers information', async () => {
     const marketers = await client.marketers();
     const marketerFromAPI = marketers.find(a => a.id === marketer.id);

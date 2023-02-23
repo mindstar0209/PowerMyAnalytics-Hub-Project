@@ -31,7 +31,7 @@ describe('OutbrainConnectorSchema', () => {
   it('should not customize schema', async () => {
     const items: Schema = [];
     const result = await schema.customize(items, config, account);
-    expect(result).toEqual([]);
+    expect(result.length).toEqual(9);
   });
 
   it('should customize schema', async () => {
@@ -48,7 +48,33 @@ describe('OutbrainConnectorSchema', () => {
       const names = result.map(item => item.name);
 
       expect(names).toEqual(expect.arrayContaining(customConversionNames));
-      expect(names.length).toEqual(account.marketers[0].custom.length * 15); // 15 fields - conversions fields + formulas fields
+
+      const customMetricsLength = outbrainCustomMetrics.length;
+      expect(names.length).toEqual(account.marketers[0].custom.length * (customMetricsLength + 9) + 9); // 9 formulas fields
+    }
+  });
+
+  it('should throw error ', async () => {
+    if (account.marketers) {
+      const config = {marketer_id: new Set(['123', '456', '789'])} as Dictionary<any>;
+      const items: Schema = [];
+
+      await expect(() => schema.customize(items, config, account)).rejects.toThrow(
+        'Can not access one or more of these outbrain marketers'
+      );
+    }
+  });
+
+  it('should prevent duplicate custom metrics', async () => {
+    account = {
+      marketers: [{id: '123', name: '123-test', custom: ['convName-1', 'convName-1']}],
+    } as unknown as OutbrainAccount;
+    if (account.marketers) {
+      const config = {marketer_id: new Set(['123'])} as Dictionary<any>;
+      const items: Schema = [];
+      const schemaLength = (await schema.customize(items, config, account)).length;
+
+      expect(schemaLength).toEqual(24); // 15 custom fields + 9 native formulas fields
     }
   });
 

@@ -1,6 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAccount} from '../../../outbrain.account';
 import {_baseReport, OutbrainReportDataConfig} from './_base.report';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class OutbrainPerformancePublishersReport extends _baseReport {
   type = 'performance_publishers';
@@ -11,8 +12,8 @@ export class OutbrainPerformancePublishersReport extends _baseReport {
     return await super.report(account, dateRange, config);
   }
 
-  buildData(data: any[], startDate?: string): any[] {
-    const report = data
+  buildData(data: DataResponse, startDate?: string): DataResponse {
+    return data
       .map((campaign: any) => {
         return campaign.results.map((datum: any) => {
           return {
@@ -23,7 +24,6 @@ export class OutbrainPerformancePublishersReport extends _baseReport {
           };
         });
       })
-      .reduce((a: any, b: any) => a.concat(b), []);
-    return report;
+      .flatten();
   }
 }

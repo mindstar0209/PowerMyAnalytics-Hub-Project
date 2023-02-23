@@ -52,17 +52,11 @@ describe('OutbrainPerformanceGeoReport', () => {
     account,
     new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new OutbrainPerformanceGeoReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an padding rows', async () => {
-    setupMockReport(
-      () =>
-        new DataResponse({
-          campaignResults: [],
-        })
-    );
+    setupMockReport(() => new DataResponse([]));
 
     const performanceGeo = await report.report(account, dateRange, config);
 
@@ -87,7 +81,7 @@ describe('OutbrainPerformanceGeoReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse({campaignResults: []}, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

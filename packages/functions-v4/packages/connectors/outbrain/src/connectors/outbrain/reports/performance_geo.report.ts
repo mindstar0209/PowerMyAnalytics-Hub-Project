@@ -1,6 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAccount} from '../../../outbrain.account';
 import {_baseReport, OutbrainReportDataConfig} from './_base.report';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class OutbrainPerformanceGeoReport extends _baseReport {
   type = 'performance_geo';
@@ -11,7 +12,7 @@ export class OutbrainPerformanceGeoReport extends _baseReport {
     return await super.report(account, dateRange, config);
   }
 
-  buildData(data: any[], startDate?: string): any[] {
+  buildData(data: DataResponse, startDate?: string): DataResponse {
     return data
       .map((campaign: any) => {
         return campaign.results.map((datum: any) => {
@@ -26,6 +27,6 @@ export class OutbrainPerformanceGeoReport extends _baseReport {
           };
         });
       })
-      .reduce((a: any, b: any) => a.concat(b), []);
+      .flatten();
   }
 }

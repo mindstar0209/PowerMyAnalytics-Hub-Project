@@ -56,12 +56,7 @@ describe('OutbrainPerformanceContentReport', () => {
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(
-      () =>
-        new DataResponse({
-          results: [],
-        })
-    );
+    setupMockReport(() => new DataResponse([]));
 
     const performanceContent = await report.report(account, dateRange, config);
 
@@ -73,7 +68,9 @@ describe('OutbrainPerformanceContentReport', () => {
 
     const performanceContent = await report.report(account, dateRange, config);
 
+    expect(performanceContent.data[0].promoted_link).not.toHaveProperty('imageMetadata');
     expect(performanceContent.data[0]).not.toHaveProperty('conversionMetrics');
+    expect(performanceContent.data[0]).toHaveProperty('text');
     expect(performanceContent.data[0]['custom']).not.toBe('');
     expect(performanceContent.data[0].campaign_id).toEqual('00feb2b2ea3f64b287eb9fb67017453fd3');
   });
@@ -81,7 +78,7 @@ describe('OutbrainPerformanceContentReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse({results: []}, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

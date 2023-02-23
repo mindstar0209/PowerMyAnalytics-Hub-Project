@@ -10,7 +10,6 @@ export class OutbrainPerformanceReport extends _baseReport {
   params = {breakdown: 'daily'};
 
   isCache = true;
-  isOverrideDb = true;
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
@@ -22,8 +21,8 @@ export class OutbrainPerformanceReport extends _baseReport {
     }
   }
 
-  buildData(data: any[], startDate?: string): any[] {
-    const report = data
+  buildData(data: DataResponse, startDate?: string): DataResponse {
+    return data
       .map((campaign: any) => {
         return campaign.results.map((datum: any) => {
           return {
@@ -33,7 +32,6 @@ export class OutbrainPerformanceReport extends _baseReport {
           };
         });
       })
-      .reduce((a: any, b: any) => a.concat(b), []);
-    return report;
+      .flatten();
   }
 }

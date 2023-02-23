@@ -81,4 +81,15 @@ describe('OutbrainCampaignsReport', () => {
 
     expect(res.length).toEqual(6);
   });
+
+  it('should get correct values destination url utm params', async () => {
+    setupMockReport(() => new DataResponse(data));
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0].utm).toHaveProperty('source');
+    expect(res.data[1].destination_url).toEqual(null);
+    expect(res.data[1].utm).toEqual({});
+    expect(res.data[2].destination_url).toEqual('utm_medium=bild&utm_campaign=weihnachten_d&utm_term=dektop');
+    expect(res.data[2].utm).toEqual({});
+  });
 });

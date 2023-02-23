@@ -10,6 +10,7 @@ import path from 'path';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {OutbrainReportDataConfig} from './_base.report';
+import {outbrainFormulas} from '../constants';
 
 describe('OutbrainPerformanceReport', () => {
   const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
@@ -56,12 +57,7 @@ describe('OutbrainPerformanceReport', () => {
   );
 
   it('should get an padding rows', async () => {
-    setupMockReport(
-      () =>
-        new DataResponse({
-          campaignResults: [],
-        })
-    );
+    setupMockReport(() => new DataResponse([]));
 
     const performance = await report.report(account, dateRange, config);
 
@@ -100,10 +96,18 @@ describe('OutbrainPerformanceReport', () => {
     expect(performance.data).toEqual([]);
   });
 
+  it('should removing formulas from the report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const performance = await report.report(account, dateRange, config);
+
+    outbrainFormulas.map(m => expect(performance.data[0]).not.toHaveProperty(m));
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
     //need to send date like in the test should get empty report
-    const reportSpyOn = setupMockReport(() => new DataResponse({campaignResults: []}, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

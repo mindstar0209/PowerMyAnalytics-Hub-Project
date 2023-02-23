@@ -96,7 +96,6 @@ export class DummyDataMonitor extends Monitor {
   }
 
   async *sampleTableRows(tableName: string, metrics: Schema): AsyncGenerator<Promise<any>> {
-    //async sampleTableRows(tableName: string, metrics: Schema) {
     // Get random sample rows from the table
     const querySelectList = metrics
       .map(f => (f.requestColumn ? f.requestColumn : f.name))

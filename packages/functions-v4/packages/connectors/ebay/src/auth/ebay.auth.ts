@@ -4,7 +4,7 @@ import {EbayAccount} from '../ebay.account';
 import {EbayAPIClient} from '../api/ebay.api';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import * as oauth2 from 'simple-oauth2';
-import {base64encode} from '@pma/functions/src/utils/base64/base64';
+import {base64encode} from '@pma/shared/utils/base64/base64';
 import fetch from 'node-fetch';
 
 export class EbayAuth extends UserGrantAuth<EbayAccount> {

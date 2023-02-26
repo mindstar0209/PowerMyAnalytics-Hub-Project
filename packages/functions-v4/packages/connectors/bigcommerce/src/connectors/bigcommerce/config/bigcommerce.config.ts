@@ -3,7 +3,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {BigCommerceAccount} from '../../../bigcommerce.account';
 
-export const bigCommerceOrderStatuses = [
+const bigCommerceOrderStatuses = [
   'Pending',
   'Awaiting Payment',
   'Awaiting Fulfillment',

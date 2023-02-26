@@ -1,6 +1,5 @@
 import {BigCommerceAPIClient} from './bigcommerce.api';
 import {BigCommerceAccount} from '../bigcommerce.account';
-import {DateRange} from '@pma/shared/interfaces/date-range';
 
 describe('BigCommerce API', () => {
   const account = {
@@ -11,22 +10,21 @@ describe('BigCommerce API', () => {
   } as unknown as BigCommerceAccount;
 
   let client: BigCommerceAPIClient;
-  let dateRange: DateRange;
-  // let config = {filter: 'created', page: 1};
+  const dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
 
   beforeEach(() => {
     client = new BigCommerceAPIClient(account);
   });
 
   it('should get store information', async () => {
-    const resp = await client.store();
+    const res = await client.store();
 
-    expect(resp).toBeTruthy();
-    expect(resp.domain).toEqual('nuvoh2o.com');
-    expect(resp.name).toEqual('NuvoH2O');
-    expect(resp.admin_email).toEqual('kelly.larsen@nuvoh2o.com');
-    expect(resp.timezone.name).toEqual('America/Denver');
-    expect(resp.currency).toEqual('USD');
+    expect(res).toBeTruthy();
+    expect(res.domain).toEqual('nuvoh2o.com');
+    expect(res.name).toEqual('NuvoH2O');
+    expect(res.admin_email).toEqual('kelly.larsen@nuvoh2o.com');
+    expect(res.timezone.name).toEqual('America/Denver');
+    expect(res.currency).toEqual('USD');
   });
 
   it('request should fail with invalid storeId', async () => {
@@ -37,46 +35,52 @@ describe('BigCommerce API', () => {
     expect(badClient.store()).rejects.toThrow('404: Not Found');
   });
 
-  it('ordersReport method should work with filter created', async () => {
-    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+  it('should get orders report with filter created', async () => {
     const config = {filter: 'created', page: 1};
 
-    const ordersReportCreated = await client.ordersReport(dateRange, config);
+    const report = await client.ordersReport(dateRange, config);
 
-    expect(ordersReportCreated.data).toBeDefined();
+    expect(report.data.length).toBeGreaterThan(0);
   });
 
   it('should return status 204 in case no more data to retrieve', async () => {
-    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
     const config = {filter: 'created', page: 40000};
 
-    const ordersReportCreated = await client.ordersReport(dateRange, config);
+    const report = await client.ordersReport(dateRange, config);
 
-    expect(ordersReportCreated.data).toBeDefined();
+    expect(report.data.length).toBe(0);
   });
 
-  it('ordersReport method should work with filter modified', async () => {
-    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+  it('should get orders report with filter modified', async () => {
     const config = {page: 1, filter: 'modified'};
 
-    const ordersReportModified = await client.ordersReport(dateRange, config.page);
+    const report = await client.ordersReport(dateRange, config.page);
 
-    expect(ordersReportModified.data).toBeDefined();
+    expect(report.data.length).toBeGreaterThan(0);
   });
 
-  it('customersReport method should work', async () => {
-    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+  it('should get customers report', async () => {
+    const report = await client.customersReport(dateRange);
 
-    const customersReport = await client.customersReport(dateRange);
-
-    expect(customersReport.data).toBeDefined();
+    expect(report.data.length).toBeGreaterThan(0);
   });
 
-  it('inventoryReport method should work', async () => {
-    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+  it('should get only 1 extras in customers report', async () => {
+    const report = await client.customersReport(dateRange);
+    expect(report.extras?.length).toBe(1);
+    expect(report.data.length).toBeGreaterThan(0);
+  });
 
-    const inventoryReport = await client.inventoryReport(dateRange);
+  it('should get inventory report', async () => {
+    const report = await client.inventoryReport(dateRange);
 
-    expect(inventoryReport.data).toBeDefined();
+    expect(report.data.length).toBeGreaterThan(0);
+  });
+
+  it('should only get 1 extras in inventory report', async () => {
+    const report = await client.inventoryReport(dateRange, 1);
+    expect(report.extras?.length).toBe(1);
+
+    expect(report.data.length).toBeGreaterThan(0);
   });
 });

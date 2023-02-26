@@ -16,50 +16,7 @@ export class BigCommerceAPIClient {
     } else if (status === 404) {
       throw new httpErrors.NotFound(`${status}: ${title}`);
     }
-    throw new httpErrors.InternalServerError(title);
-  }
-
-  private handlePagination(json: any, otherParams: any) {
-    const extras: any[] = [];
-
-    const totalPages = Number(json.meta?.pagination.total_pages);
-
-    if (json.meta && json.meta.pagination) {
-      if (otherParams.page < totalPages) {
-        extras.push(new PaginationComplexResponse(otherParams.page + 1));
-      }
-    }
-
-    if (otherParams.page && totalPages && otherParams.page < totalPages) {
-      extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    } else if (otherParams.limit && json.length === otherParams.limit) {
-      extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    }
-
-    return extras;
-  }
-
-  private async request(path: string, otherParams: any = {}) {
-    const res = await this.fetchData(path, otherParams);
-
-    if (res.status === 204) {
-      // handling with pagination - no more data
-      return new DataResponse([]);
-    }
-    return await this.handleResponse(res, otherParams);
-  }
-
-  private async handleResponse(res: Response, otherParams: any) {
-    const json = await res.json();
-
-    if ('errors' in json) {
-      this.handleHttpErrors(json.status, json.statusText);
-      throw new httpErrors.InternalServerError(json.errors); // as in v3 can accept string or undefined
-    }
-
-    const extras = this.handlePagination(json, otherParams);
-
-    return new DataResponse(json.data ?? json, extras);
+    throw new httpErrors.BadRequest(title);
   }
 
   private async fetchData(path: string, otherParams: any) {
@@ -83,10 +40,48 @@ export class BigCommerceAPIClient {
     return res;
   }
 
+  private handlePagination(json: any, otherParams: any) {
+    const extras: any[] = [];
+
+    if (json.meta && json.meta.pagination) {
+      const totalPages = Number(json.meta?.pagination.total_pages);
+
+      if (otherParams.page && totalPages && otherParams.page < totalPages) {
+        extras.push(new PaginationComplexResponse(otherParams.page + 1));
+      }
+    } else if (otherParams.limit && json.length === otherParams.limit) {
+      extras.push(new PaginationComplexResponse(otherParams.page + 1));
+    }
+
+    return extras;
+  }
+
+  private async handleResponse(res: Response, otherParams: any) {
+    const json = await res.json();
+
+    if ('errors' in json) {
+      this.handleHttpErrors(json.status, json.statusText);
+      throw new httpErrors.InternalServerError(json.errors); // as in v3 can accept string or undefined
+    }
+
+    const extras = this.handlePagination(json, otherParams);
+
+    return new DataResponse(json.data ?? json, extras);
+  }
+
+  private async request(path: string, otherParams: any = {}) {
+    const res = await this.fetchData(path, otherParams);
+
+    if (res.status === 204) {
+      // handling with pagination - no more data
+      return new DataResponse([]);
+    }
+    return await this.handleResponse(res, otherParams);
+  }
+
   async store() {
     // https://developer.bigcommerce.com/api-reference/bb1daaaeccae0-get-store-information
     const store = await this.request('/v2/store');
-    this.account.currency = store.data.currency ?? 'USD';
 
     return store.data;
   }
@@ -94,6 +89,7 @@ export class BigCommerceAPIClient {
   private async baseReport(path: string, otherParams: any = {}) {
     otherParams.limit = 250;
     otherParams.page = otherParams.page || 1;
+
     return await this.request(path, otherParams);
   }
 

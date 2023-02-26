@@ -60,11 +60,6 @@ export class BigCommerceAuth extends ClientCredentialsAuth<BigCommerceAccount> {
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  isTokenExpired(token: oauth2.Token) {
-    // Never expires, no need to refresh
-    return false;
-  }
-
   static getClient(account: Partial<BigCommerceAccount>) {
     if (!account.token) {
       throw new Error('Missing account token');

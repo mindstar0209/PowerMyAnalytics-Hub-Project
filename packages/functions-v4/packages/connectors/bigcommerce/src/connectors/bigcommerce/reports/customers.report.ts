@@ -6,9 +6,7 @@ import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-export interface BigCommerceCustomersReportConfig extends ReportDataConfig {
-  page?: number;
-}
+export type BigCommerceCustomersReportConfig = ReportDataConfig;
 
 export class BigCommerceCustomersReport extends LifetimeConnectorReport<
   BigCommerceAccount,

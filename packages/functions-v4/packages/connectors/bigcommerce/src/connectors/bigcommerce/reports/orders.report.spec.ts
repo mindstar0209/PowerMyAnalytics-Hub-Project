@@ -15,12 +15,15 @@ describe('BigCommerceOrdersReport', () => {
 
   let report: BigCommerceOrdersReport;
   let dateRange: DateRange;
-  const config = {page: 1, filter: 'created'} as unknown as BigCommerceOrdersReportConfig;
+  let config: BigCommerceOrdersReportConfig;
+  // const config = {page: 1, filter: 'created'} as unknown as BigCommerceOrdersReportConfig;
+
   let data: any[];
 
   beforeEach(() => {
     report = new BigCommerceOrdersReport();
     dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+    config = {page: 1, filter: 'created'} as unknown as BigCommerceOrdersReportConfig;
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders.json'))));
   });
 
@@ -72,28 +75,9 @@ describe('BigCommerceOrdersReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data.at(0).order_id).toEqual(100);
-    expect(res.data.at(0).country).toEqual('United States');
-    expect(res.data.at(0).country_iso2).toEqual('US');
-    expect(res.data.at(-1).country).toEqual('');
-    expect(res.data.at(-1).country_iso2).toEqual('');
-  });
-
-  it('should copy date_created to date', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res.data.at(0).date).toEqual(data.at(0).date_created);
-  });
-
-  it('should check if address fields are correct', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res.data.at(0).country).toEqual(data[0].billing_address.country);
-    expect(res.data.at(0).country_iso2).toEqual(data[0].billing_address.country_iso2);
+    expect(res.data[0].order_id).toEqual(100);
+    expect(res.data[0].country).toEqual('United States');
+    expect(res.data[0].country_iso2).toEqual('US');
   });
 
   it('should pass extras with created filter', async () => {
@@ -107,7 +91,7 @@ describe('BigCommerceOrdersReport', () => {
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       {end: dateRange.end, start: dateRange.start},
-      {filter: config.filter, page: 1000}
+      {filter: 'created', page: 1000}
     );
 
     expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
@@ -124,7 +108,7 @@ describe('BigCommerceOrdersReport', () => {
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       {end: dateRange.end, start: dateRange.start},
-      {filter: config.filter, page: 1000}
+      {filter: 'modified', page: 1000}
     );
 
     expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));

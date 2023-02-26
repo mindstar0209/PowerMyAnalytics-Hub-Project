@@ -6,17 +6,13 @@ import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-export interface BigCommerceInventoryReportConfig extends ReportDataConfig {
-  page?: number;
-}
+export type BigCommerceInventoryReportConfig = ReportDataConfig;
 
 export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   BigCommerceAccount,
   BigCommerceInventoryReportConfig
 > {
   type = 'inventory';
-
-  dataAvailabilityDays = {start: 0, end: Infinity};
 
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceInventoryReportConfig) {
     const client = BigCommerceAuth.getClient(account);

@@ -65,9 +65,9 @@ describe('BigCommerceCustomersReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(res.data.at(0)['date']).toEqual('2020-10-17T17:39:19Z');
-    expect(res.data.at(0)['customer_id']).toEqual(data[0]['id']);
-    expect(res.data.at(0)['customer_full_name']).toEqual('Don McCann');
+    expect(res.data[0]['date']).toEqual('2020-10-17T17:39:19Z');
+    expect(res.data[0]['customer_id']).toEqual(data[0]['id']);
+    expect(res.data[0]['customer_full_name']).toEqual('Don McCann');
   });
 
   it('should pass extras', async () => {

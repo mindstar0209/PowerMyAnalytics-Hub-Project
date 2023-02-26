@@ -98,6 +98,7 @@ export class FacebookAdsConnector extends DataConnector<
   configMainKey = 'account';
 
   isCurrencySupported = true;
+  isBucketsSupported = true;
 
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns', 'images']);
   tablesPriority = ['account_insights', 'campaign_insights', 'insights', 'campaigns', 'adsets']; // making account_insights unreachable because data is not summing up across IOS14 and non IOS14 campaigns

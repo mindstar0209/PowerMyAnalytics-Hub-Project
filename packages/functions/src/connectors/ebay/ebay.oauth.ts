@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {ebayAuthenticationConfig, EbayAuthenticationConfig} from './ebay.config';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {base64encode} from '../../utils/base64/base64';
+import {base64encode} from '../../../../shared/utils/base64/base64';
 import fetch from 'node-fetch';
 import * as convert from 'xml-js';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';

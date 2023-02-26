@@ -6,7 +6,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {pinterestV5AuthenticationConfig, PinterestV5AuthenticationConfig} from './pinterestv5.config';
 import {PinterestV5SubAccount} from './pinterestv5_analytics.connector';
 import * as oauth2 from 'simple-oauth2';
-import {base64encode} from '../../utils/base64/base64';
+import {base64encode} from '../../../../shared/utils/base64/base64';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 
 export interface PinterestV5Account extends ProviderAccountDocument {

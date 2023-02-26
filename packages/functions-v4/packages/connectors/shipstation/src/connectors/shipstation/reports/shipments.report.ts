@@ -11,7 +11,7 @@ import {orderStatusReportFilter} from '../config/shipstation.config';
 
 export interface ShipStationShipmentsReportConfig extends ReportDataConfig {
   filter: 'shipDate' | 'createDate';
-  orderStatus: string[];
+  orderStatus?: string | string[];
 }
 
 export class ShipStationShipmentsReport extends ConnectorReport<ShipStationAccount, ShipStationShipmentsReportConfig> {
@@ -67,6 +67,6 @@ export class ShipStationShipmentsReport extends ConnectorReport<ShipStationAccou
   }
 
   filters(config: ShipStationShipmentsReportConfig) {
-    return orderStatusReportFilter(config.orderStatus);
+    return orderStatusReportFilter(config.orderStatus!);
   }
 }

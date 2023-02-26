@@ -581,7 +581,8 @@ export abstract class DataConnector<
       res.send(JSON.stringify({asyncId: task.tracker, executionId: report.executionId}));
       return;
     }
-    // This is a bucket storage solution, but it's not working yet because it didn't work well for Shopify connector.
+    // This is a bucket implementation to deal with GCF HTTP response limit (10MB). It's commented out because it's not working well for Shopify connector.
+    // A better solution would be to use a signed URL solution, but it's not trivial to implement.
     // if ('bucket' in req.query) {
     //   const folderId = 'reports/' + uuid();
     //

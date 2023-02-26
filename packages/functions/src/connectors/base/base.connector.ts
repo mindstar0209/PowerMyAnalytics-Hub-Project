@@ -126,6 +126,7 @@ export abstract class DataConnector<
   readonly dateColumn: string = 'date';
 
   readonly isCurrencySupported: boolean = false; // Which connectors can edit the currency symbol during config
+  readonly isBucketsSupported: boolean = false; // Which connectors can use buckets for reporting
   readonly lifetimeReporting: Dictionary<[S['type'], string[], boolean?]> = {}; // What table, what is the travel key, and what are the table's unique keys, isOnlyLastDay - don't mix data from multiple days
   readonly onlyLastDay: TypedDictionary<S['type'], number> = {}; // Lifetime, but still can snapshot days in the past
   readonly noOverride: Set<S['type']> = new Set(); // Do not delete from DB if nothing was found
@@ -581,25 +582,26 @@ export abstract class DataConnector<
       res.send(JSON.stringify({asyncId: task.tracker, executionId: report.executionId}));
       return;
     }
-    // This is a bucket implementation to deal with GCF HTTP response limit (10MB). It's commented out because it's not working well for Shopify connector.
+
+    // This is a bucket implementation to deal with GCF HTTP response limit (10MB). It supported only by this.isBucketsSupported flag, because the solution have some issues, for example Shopify.
     // A better solution would be to use a signed URL solution, but it's not trivial to implement.
-    // if ('bucket' in req.query) {
-    //   const folderId = 'reports/' + uuid();
-    //
-    //   const stream = tasksBucket.file(`${folderId}/data.json`).createWriteStream();
-    //   stream.write('['); // Force JSON array, same as tasker
-    //   for await (const chunk of report.getAsString()) {
-    //     const didWrite = stream.write(chunk);
-    //     if (!didWrite) {
-    //       await new Promise(resolve => stream.once('drain', resolve));
-    //     }
-    //   }
-    //   stream.write(']');
-    //   stream.end();
-    //
-    //   res.send(JSON.stringify({bucketPath: folderId, executionId: report.executionId}));
-    //   return;
-    // }
+    if (this.isBucketsSupported && 'bucket' in req.query) {
+      const folderId = 'reports/' + uuid();
+
+      const stream = tasksBucket.file(`${folderId}/data.json`).createWriteStream();
+      stream.write('['); // Force JSON array, same as tasker
+      for await (const chunk of report.getAsString()) {
+        const didWrite = stream.write(chunk);
+        if (!didWrite) {
+          await new Promise(resolve => stream.once('drain', resolve));
+        }
+      }
+      stream.write(']');
+      stream.end();
+
+      res.send(JSON.stringify({bucketPath: folderId, executionId: report.executionId}));
+      return;
+    }
 
     for await (const chunk of report.getAsString()) {
       const didWrite = res.write(chunk);

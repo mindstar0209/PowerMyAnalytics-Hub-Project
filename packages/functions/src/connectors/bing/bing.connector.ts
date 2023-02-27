@@ -2,7 +2,6 @@ import * as soap from 'soap';
 import {
   bingAuthenticationConfig,
   bingDimensionsReportTypeName,
-  bingFieldsLegacyToAPI,
   bingReportTypeName,
   bingReportTypes,
   bingReportTypesRequiredFields,
@@ -30,7 +29,6 @@ import {DataConnectorReport, ReportRequestParams} from '../base/report/base.repo
 import {dayTime} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
 import * as express from 'express';
-import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type BingType =
   | 'account'
@@ -220,7 +218,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   reportTypes: string[] = Object.keys(bingReportTypeName);
 
-  fieldsMapper = new FieldsMapper(bingFieldsLegacyToAPI);
+  // fieldsMapper = new FieldsMapper(bingFieldsLegacyToAPI); // TODO: use it in reports
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());
@@ -469,6 +467,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       // unique field name for AveragePosition
       datum.competitionAveragePosition = datum.AveragePosition;
       delete datum.AveragePosition;
+      datum.Conversions = datum.ConversionsQualified;
+      delete datum.ConversionsQualified;
       return datum;
     });
   }
@@ -638,12 +638,24 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           datum.FinalUrl += '?' + datum.FinalUrlSuffix;
         }
 
+        if (datum.ConversionsQualified) {
+          datum.Conversions = datum.ConversionsQualified;
+          delete datum.ConversionsQualified;
+        }
+
+        if (datum.AllConversionsQualified) {
+          datum.AllConversions = datum.AllConversionsQualified;
+          delete datum.AllConversionsQualified;
+        }
+
         return datum;
       });
 
       if (config.type === 'account' || config.type === 'campaigns' || config.type === 'adgroups') {
         // fix performance fields value
         data = data.map(datum => {
+          datum.Conversions = datum.ConversionsQualified;
+          delete datum.ConversionsQualified;
           performanceStatisticsFields.forEach(f => {
             if (datum[f]) {
               datum[f] = Number(datum[f].replace(/%/g, '')) / 100;
@@ -655,8 +667,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       if (config.type === 'goals') {
         // fix names to deprecated names (V13 to V12 names)
         data = data.map(datum => {
-          datum.Conversions = datum.AllConversions;
-          delete datum.AllConversions;
+          datum.Conversions = datum.AllConversionsQualified;
+          delete datum.AllConversionsQualified;
           datum.Revenue = datum.AllRevenue;
           delete datum.AllRevenue;
 

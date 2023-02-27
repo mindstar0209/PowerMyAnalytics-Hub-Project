@@ -19,26 +19,26 @@ export class BigCommerceAPIClient {
     throw new httpErrors.BadRequest(title);
   }
 
-  private async fetchData(path: string, otherParams: any) {
-    const token = this.account.token;
-    const url = `https://${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
-
-    console.info('requesting BigCommerce', url, token, otherParams);
-
-    const res = await fetch(url, {
-      headers: {
-        'X-Auth-Token': token.access_token,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-    });
-
-    if (res.status >= 300) {
-      this.handleHttpErrors(res.status, res.statusText);
-    }
-
-    return res;
-  }
+  // private async fetchData(path: string, otherParams: any) {
+  //   const token = this.account.token;
+  //   const url = `https://${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
+  //
+  //   console.info('requesting BigCommerce', url, token, otherParams);
+  //
+  //   const res = await fetch(url, {
+  //     headers: {
+  //       'X-Auth-Token': token.access_token,
+  //       'Content-Type': 'application/json',
+  //       Accept: 'application/json',
+  //     },
+  //   });
+  //
+  //   if (res.status >= 300) {
+  //     this.handleHttpErrors(res.status, res.statusText);
+  //   }
+  //
+  //   return res;
+  // }
 
   private handlePagination(json: any, otherParams: any) {
     const extras: any[] = [];
@@ -70,7 +70,24 @@ export class BigCommerceAPIClient {
   }
 
   private async request(path: string, otherParams: any = {}) {
-    const res = await this.fetchData(path, otherParams);
+    // const res = await this.fetchData(path, otherParams);
+    const token = this.account.token;
+    const url = `https://${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
+    console.info('requesting BigCommerce', url, token, otherParams);
+
+    const res = await fetch(url, {
+      headers: {
+        'X-Auth-Token': token.access_token,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+    });
+
+    if (res.status >= 300) {
+      this.handleHttpErrors(res.status, res.statusText);
+    }
+
+    // return res;
 
     if (res.status === 204) {
       // handling with pagination - no more data

@@ -2,6 +2,7 @@ import * as soap from 'soap';
 import {
   bingAuthenticationConfig,
   bingDimensionsReportTypeName,
+  bingFieldsLegacyToAPI,
   bingReportTypeName,
   bingReportTypes,
   bingReportTypesRequiredFields,
@@ -29,6 +30,7 @@ import {DataConnectorReport, ReportRequestParams} from '../base/report/base.repo
 import {dayTime} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
 import * as express from 'express';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type BingType =
   | 'account'
@@ -217,6 +219,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   };
 
   reportTypes: string[] = Object.keys(bingReportTypeName);
+
+  fieldsMapper = new FieldsMapper(bingFieldsLegacyToAPI);
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());
@@ -638,10 +642,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       });
 
       if (config.type === 'account' || config.type === 'campaigns' || config.type === 'adgroups') {
-        // fix performance fields value, fix names to deprecated names (ConversionsQualified to Conversions V13 to V12 names)
+        // fix performance fields value
         data = data.map(datum => {
-          datum.Conversions = datum.ConversionsQualified;
-          delete datum.ConversionsQualified;
           performanceStatisticsFields.forEach(f => {
             if (datum[f]) {
               datum[f] = Number(datum[f].replace(/%/g, '')) / 100;

@@ -32,6 +32,10 @@ jobs:
         working-directory: packages/functions-v4
         run: npm install
 
+      - name: Install babel
+        working-directory: packages/functions-v4
+        run: npm install --save-dev @babel/preset-typescript ts-jest
+
       - name: Analyze code style
         working-directory: packages/functions-v4
         run: npm run lint

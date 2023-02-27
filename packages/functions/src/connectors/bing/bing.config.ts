@@ -313,7 +313,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'Impressions',
-    'Conversions',
+    'ConversionsQualified',
     'Assists',
     'Revenue',
   ], // "assist table" for calculating Goals fields

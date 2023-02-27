@@ -638,8 +638,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       });
 
       if (config.type === 'account' || config.type === 'campaigns' || config.type === 'adgroups') {
-        // fix performance fields value
+        // fix performance fields value, fix names to deprecated names (ConversionsQualified to Conversions V13 to V12 names)
         data = data.map(datum => {
+          datum.Conversions = datum.ConversionsQualified;
+          delete datum.ConversionsQualified;
           performanceStatisticsFields.forEach(f => {
             if (datum[f]) {
               datum[f] = Number(datum[f].replace(/%/g, '')) / 100;

@@ -467,6 +467,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       // unique field name for AveragePosition
       datum.competitionAveragePosition = datum.AveragePosition;
       delete datum.AveragePosition;
+      // fix names to deprecated names (ConversionsQualified to Conversions V13 to V12 names)
       datum.Conversions = datum.ConversionsQualified;
       delete datum.ConversionsQualified;
       return datum;
@@ -638,11 +639,13 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           datum.FinalUrl += '?' + datum.FinalUrlSuffix;
         }
 
+        // fix names to deprecated names (ConversionsQualified to Conversions V13 to V12 names)
         if (datum.ConversionsQualified) {
           datum.Conversions = datum.ConversionsQualified;
           delete datum.ConversionsQualified;
         }
 
+        // fix names to deprecated names (AllConversionsQualified to AllConversions V13 to V12 names)
         if (datum.AllConversionsQualified) {
           datum.AllConversions = datum.AllConversionsQualified;
           delete datum.AllConversionsQualified;
@@ -654,6 +657,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       if (config.type === 'account' || config.type === 'campaigns' || config.type === 'adgroups') {
         // fix performance fields value
         data = data.map(datum => {
+          // fix names to deprecated names (ConversionsQualified to Conversions V13 to V12 names)
           datum.Conversions = datum.ConversionsQualified;
           delete datum.ConversionsQualified;
           performanceStatisticsFields.forEach(f => {
@@ -667,6 +671,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       if (config.type === 'goals') {
         // fix names to deprecated names (V13 to V12 names)
         data = data.map(datum => {
+          // fix names to deprecated names (AllConversionsQualified to AllConversions V13 to V12 names)
           datum.Conversions = datum.AllConversionsQualified;
           delete datum.AllConversionsQualified;
           datum.Revenue = datum.AllRevenue;

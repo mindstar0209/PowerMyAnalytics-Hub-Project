@@ -1,10 +1,11 @@
 const tsPreset = require('ts-jest/jest-preset');
 const puppeteerPreset = require('jest-puppeteer/jest-preset');
 
-module.exports = {
-  ...tsPreset,
-  ...puppeteerPreset,
-  transformIgnorePatterns: [
-    "<rootDir>/node_modules/(?!@pma\/shared)/"
-  ],
+const config = {
+    ...tsPreset,
+    ...puppeteerPreset,
 };
+
+config.transformIgnorePatterns = (config.transformIgnorePatterns || []).concat(require('../../jest.config').transformIgnorePatterns);
+
+module.exports = config;

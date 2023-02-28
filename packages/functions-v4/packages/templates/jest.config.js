@@ -4,4 +4,7 @@ const puppeteerPreset = require('jest-puppeteer/jest-preset');
 module.exports = {
   ...tsPreset,
   ...puppeteerPreset,
+  transformIgnorePatterns: [
+    "<rootDir>/node_modules/(?!@pma\/shared)/"
+  ],
 };

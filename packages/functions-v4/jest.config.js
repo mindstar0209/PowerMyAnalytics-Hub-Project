@@ -5,7 +5,7 @@ module.exports = {
     transformIgnorePatterns: [
         "<rootDir>/node_modules/(?!@pma\/shared)/"
     ],
-    transform: {
-        "^.+\\.tsx?$": "ts-jest"
-    },
+    // transform: {
+    //     "^.+\\.tsx?$": "ts-jest"
+    // },
 };

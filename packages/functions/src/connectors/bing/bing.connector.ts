@@ -2,6 +2,7 @@ import * as soap from 'soap';
 import {
   bingAuthenticationConfig,
   bingDimensionsReportTypeName,
+  bingFieldsLegacyToAPI,
   bingReportTypeName,
   bingReportTypes,
   bingReportTypesRequiredFields,
@@ -29,6 +30,7 @@ import {DataConnectorReport, ReportRequestParams} from '../base/report/base.repo
 import {dayTime} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
 import * as express from 'express';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type BingType =
   | 'account'
@@ -218,7 +220,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   reportTypes: string[] = Object.keys(bingReportTypeName);
 
-  // fieldsMapper = new FieldsMapper(bingFieldsLegacyToAPI); // TODO: use it in reports
+  fieldsMapper = new FieldsMapper(bingFieldsLegacyToAPI);
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());
@@ -467,9 +469,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       // unique field name for AveragePosition
       datum.competitionAveragePosition = datum.AveragePosition;
       delete datum.AveragePosition;
-      // fix names to deprecated names (ConversionsQualified to Conversions V13 to V12 names)
-      datum.Conversions = datum.ConversionsQualified;
-      delete datum.ConversionsQualified;
       return datum;
     });
   }
@@ -537,7 +536,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           dateRange.start,
           dateRange.end,
           bingReportTypeName[config.type],
-          config.fields
+          this.fieldsMapper.translate(config.fields || [])
         );
         reportId = reportDetails[0].ReportRequestId;
       } while (!reportId);
@@ -639,27 +638,12 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           datum.FinalUrl += '?' + datum.FinalUrlSuffix;
         }
 
-        // fix names to deprecated names (ConversionsQualified to Conversions V13 to V12 names)
-        if (datum.ConversionsQualified) {
-          datum.Conversions = datum.ConversionsQualified;
-          delete datum.ConversionsQualified;
-        }
-
-        // fix names to deprecated names (AllConversionsQualified to AllConversions V13 to V12 names)
-        if (datum.AllConversionsQualified) {
-          datum.AllConversions = datum.AllConversionsQualified;
-          delete datum.AllConversionsQualified;
-        }
-
         return datum;
       });
 
       if (config.type === 'account' || config.type === 'campaigns' || config.type === 'adgroups') {
         // fix performance fields value
         data = data.map(datum => {
-          // fix names to deprecated names (ConversionsQualified to Conversions V13 to V12 names)
-          datum.Conversions = datum.ConversionsQualified;
-          delete datum.ConversionsQualified;
           performanceStatisticsFields.forEach(f => {
             if (datum[f]) {
               datum[f] = Number(datum[f].replace(/%/g, '')) / 100;
@@ -671,7 +655,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       if (config.type === 'goals') {
         // fix names to deprecated names (V13 to V12 names)
         data = data.map(datum => {
-          // fix names to deprecated names (AllConversionsQualified to AllConversions V13 to V12 names)
           datum.Conversions = datum.AllConversionsQualified;
           delete datum.AllConversionsQualified;
           datum.Revenue = datum.AllRevenue;
@@ -688,6 +671,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           return datum;
         });
       }
+
+      // translate fields to the old API names
+      data = this.fieldsMapper.buildData(data);
 
       return new DataResponse(data);
     } else {

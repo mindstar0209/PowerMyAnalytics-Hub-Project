@@ -37,12 +37,11 @@ export const bingRequestOptions = {
   },
 };
 
-// TODO: use it in reports
-// export const bingFieldsLegacyToAPI: Dictionary<string> = {
-//   // backwards map
-//   Conversions: 'ConversionsQualified',
-//   AllConversions: 'AllConversionsQualified',
-// };
+// Preserve legacy fields names -> API new names
+export const bingFieldsLegacyToAPI: Dictionary<string> = {
+  Conversions: 'ConversionsQualified',
+  AllConversions: 'AllConversionsQualified',
+};
 
 export const bingReportTypeName: TypedDictionary<BingType, string> = {
   account: 'AccountPerformanceReport',

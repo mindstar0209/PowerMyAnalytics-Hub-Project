@@ -10,7 +10,7 @@ import {
   adrollMetrics,
   adrollRequiredFields,
 } from '../connectors/adroll/constants';
-import {subsetFields} from '@pma/shared/src/subset-fields/subset-fields';
+import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/src/cache-live-range/cache-live-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 

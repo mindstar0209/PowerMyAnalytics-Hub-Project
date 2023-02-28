@@ -44,6 +44,10 @@ jobs:
         working-directory: packages/functions-v4
         run: npm run _tsc
 
+      - name: Jest Clear Cache
+        working-directory: packages/functions-v4
+        run: npm run jest:clear-cache
+
       - name: Run Tests
         working-directory: packages/functions-v4
         run: npm run test:ci

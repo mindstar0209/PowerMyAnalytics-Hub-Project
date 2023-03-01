@@ -38,6 +38,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
+  tablesPriority = ['insights'];
   reportTypes: GA4Type[] = ['insights', 'items_insights', 'events_insights'];
 
   constructor() {

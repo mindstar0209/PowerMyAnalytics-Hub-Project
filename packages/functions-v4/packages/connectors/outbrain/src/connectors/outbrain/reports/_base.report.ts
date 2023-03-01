@@ -22,6 +22,7 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
   joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
   abstract buildData(res: DataResponse, startDate?: string): DataResponse;
+
   abstract params: any;
   abstract endpoint: string;
 
@@ -63,7 +64,6 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
             }
           });
         });
-
         datum.metrics.custom = JSON.stringify(custom);
         delete datum.metrics.conversionMetrics;
       }
@@ -90,10 +90,8 @@ export abstract class _baseReport extends ConnectorReport<OutbrainAccount, Outbr
     return data.map(datum => {
       if (datum.custom) {
         const expanded: any = JSON.parse(datum.custom);
-
         return {...datum, ...expanded};
       }
-
       return datum;
     });
   }

@@ -69,6 +69,7 @@ describe('OutbrainConnectorSchema', () => {
     account = {
       marketers: [{id: '123', name: '123-test', custom: ['convName-1', 'convName-1']}],
     } as unknown as OutbrainAccount;
+
     if (account.marketers) {
       const config = {marketer_id: new Set(['123'])} as Dictionary<any>;
       const items: Schema = [];
@@ -80,6 +81,7 @@ describe('OutbrainConnectorSchema', () => {
 
   it('config should override account currency', () => {
     const config = {currency: 'USD'};
+
     expect(schema.getCurrency(config, account)).toEqual('USD');
   });
 });

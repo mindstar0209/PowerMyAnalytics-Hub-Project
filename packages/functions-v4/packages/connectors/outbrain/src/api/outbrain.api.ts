@@ -56,6 +56,7 @@ export class OutbrainAPIClient {
 
     return new DataResponse(json, extras);
   }
+
   // https://amplifyv01.docs.apiary.io/#reference/marketers
   async marketers(): Promise<OutbrainSubAccount[]> {
     const req = await this.request('marketers', {});
@@ -108,7 +109,6 @@ export class OutbrainAPIClient {
     return new DataResponse(req.data.campaignResults, req.extras);
   }
 
-  // TODO check the new endpoint
   // https://amplifyv01.docs.apiary.io/#reference/performance-reporting/promoted-content/retrieve-promoted-content-links-performance-statistics-for-a-marketer
   async performanceContent(dateRange: DateRange, config: OutbrainReportDataConfig) {
     const otherParams = this.buildParams(dateRange, config);

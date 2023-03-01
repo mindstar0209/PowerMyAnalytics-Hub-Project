@@ -113,14 +113,13 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
 
     if (account && config) {
       const relevantAccountIds = config.marketer_id as unknown as Set<string>;
-
       const allAccounts = account.marketers ?? [];
       const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
         throw new httpErrors.BadRequest('Can not access one or more of these outbrain marketers');
       }
-      const customSet = new Set();
 
+      const customSet = new Set();
       accounts.forEach((account: OutbrainSubAccount) => {
         if (account.custom) {
           account.custom.forEach(convName => {
@@ -129,7 +128,6 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
               customSet.add(convName);
 
               const convDBName = validDBName(convName);
-
               // add custom metrics
               outbrainCustomMetrics.forEach(key => {
                 schema.push({
@@ -146,7 +144,6 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
                   },
                 });
               });
-
               // add custom formulas
               schema = schema.concat(this.formulas(` ${convName}`));
             }
@@ -154,7 +151,6 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
         }
       });
     }
-
     this.applyCurrency(schema, config, account);
 
     return schema;

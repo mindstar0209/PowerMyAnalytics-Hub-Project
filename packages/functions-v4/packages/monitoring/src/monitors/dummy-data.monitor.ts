@@ -16,7 +16,9 @@ export class DummyDataMonitor extends Monitor {
   metricSum = 'sum';
   metricLength = 'length';
   metricIsRound = 'isRound';
-  metricAggregator: 'mean' | 'median' = 'mean';
+  // We are only using mean value for now, if you want to use median, add the following and implement in the code
+  // metricAggregator: 'mean' | 'median' = 'mean';
+  metricAggregator = 'mean';
   overwriteExistingDummy = false;
   rowsSampleSize = 20000;
 

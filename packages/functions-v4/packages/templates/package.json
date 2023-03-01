@@ -2,7 +2,7 @@
   "name": "@pma-functions/templates",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest --runInBand",
+    "test": "jest --runInBand && jest --clearCache --config=jest-puppeteer.config.js --runInBand",
     "test:watch": "jest --runInBand --watchAll",
     "build": "tsc --build tsconfig.json"
   },

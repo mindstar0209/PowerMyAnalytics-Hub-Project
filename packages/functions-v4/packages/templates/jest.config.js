@@ -1,11 +1,4 @@
-const tsPreset = require('ts-jest/jest-preset');
-const puppeteerPreset = require('jest-puppeteer/jest-preset');
-
-const config = {
-    ...tsPreset,
-    ...puppeteerPreset,
+module.exports = {
+    ...require('../../jest.config'),
+    testMatch: [ '**/*.spec.ts', '!**/*.tester.spec.ts'],
 };
-
-config.transformIgnorePatterns = (config.transformIgnorePatterns || []).concat(require('../../jest.config').transformIgnorePatterns);
-
-module.exports = config;

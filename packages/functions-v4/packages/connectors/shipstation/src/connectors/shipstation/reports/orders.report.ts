@@ -9,7 +9,9 @@ import {Dictionary} from 'firebase-admin/lib/utils/jwt';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {orderStatusReportFilter} from '../config/shipstation.config';
 
-export type ShipStationOrdersReportConfig = ShipStationOrdersAndLineItemsReportConfig;
+export interface ShipStationOrdersReportConfig extends ShipStationOrdersAndLineItemsReportConfig {
+  orderStatus?: string | string[];
+}
 
 export class ShipStationOrdersReport extends ShipStationOrdersAndLineItemsReport {
   type = 'orders';
@@ -30,7 +32,7 @@ export class ShipStationOrdersReport extends ShipStationOrdersAndLineItemsReport
     return [{account_id: account.id}];
   }
 
-  filters(config: any) {
-    return orderStatusReportFilter(config.orderStaus);
+  filters(config: ShipStationOrdersReportConfig) {
+    return orderStatusReportFilter(config.orderStatus!);
   }
 }

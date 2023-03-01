@@ -22,6 +22,7 @@ import {BillingExplainComponent} from './billing-explain/billing-explain.compone
 import {BillingInvoicesComponent} from './billing-invoices/billing-invoices.component';
 import {TransactionDialogComponent} from './billing-invoices/components/transaction-dialog/transaction-dialog.component';
 import {BillingActivitiesComponent} from './billing-activities/billing-activities.component';
+import {InvoiceAddressComponent} from './billing-invoices/components/invoice-address/invoice-address.component';
 
 @NgModule({
   declarations: [
@@ -31,6 +32,7 @@ import {BillingActivitiesComponent} from './billing-activities/billing-activitie
     BillingInvoicesComponent,
     TransactionDialogComponent,
     BillingActivitiesComponent,
+    InvoiceAddressComponent,
   ],
   imports: [
     CommonModule,

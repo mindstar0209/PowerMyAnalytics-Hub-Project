@@ -3,7 +3,7 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {CartStackAccount} from '../../../cartstack.account';
 import {CartStackAuth} from '../../../auth/cartstack.auth';
-import {fixKeysName} from '@pma/functions/src/utils/fix-keys-name/fix-keys-name';
+import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {toShortISO} from '@pma/shared/utils/date/date';
 

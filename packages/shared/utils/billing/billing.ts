@@ -90,8 +90,8 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     if (planLimits.dataSources === -1 || i < planLimits.dataSources) {
       connectorUsage.accountsAllowed = planLimits.accounts;
 
-      // Agency subscriptions only charge for account overages for the single most-used data source
-      if (planCode.indexOf('AGEN') > -1 && i > 0) {
+      // PRO23 (some of them used to be AGEN before 2023 plan change) subscriptions only charge for account overages for the single most-used data source
+      if (planCode.indexOf('PRO23') > -1 && i > 0) {
         connectorUsage.accountsAddon = 0;
       } else {
         connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);

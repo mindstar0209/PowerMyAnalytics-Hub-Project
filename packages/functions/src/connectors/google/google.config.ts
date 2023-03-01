@@ -1075,18 +1075,31 @@ export const GA4Fields: Dictionary = {
 };
 
 export const GA4CachedFields: Dictionary = {
-  dimensions: ['date'],
-  metrics: [
-    'totalUsers',
-    'totalRevenue',
-    'sessions',
-    'newUsers',
-    'activeUsers',
-    'eventCount',
-    'userEngagementDuration',
-    'transactions',
-  ],
-  datesDimensions: ['date'],
+  insights: {
+    dimensions: ['date'],
+    metrics: [
+      'totalUsers',
+      'totalRevenue',
+      'sessions',
+      'newUsers',
+      'activeUsers',
+      'eventCount',
+      'userEngagementDuration',
+      'transactions',
+    ],
+    datesDimensions: ['date'],
+  },
+  items_insights: {
+    dimensions: ['date', 'itemName'],
+    metrics: ['itemsAddedToCart', 'itemPurchaseQuantity', 'itemRevenue'],
+    datesDimensions: ['date'],
+  },
+
+  events_insights: {
+    dimensions: ['date', 'eventName'],
+    metrics: ['conversions', 'totalUsers', 'activeUsers', 'eventCount', 'totalRevenue', 'eventCountPerUser'],
+    datesDimensions: ['date'],
+  },
 };
 
 export const GA4Datetime: Dictionary = {

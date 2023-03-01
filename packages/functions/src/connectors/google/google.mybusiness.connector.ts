@@ -186,13 +186,20 @@ export class GoogleMybusinessConnector extends DataConnector<
       // update database with accounts relevant data
       reducedAccounts = await Promise.all(
         accounts.map(async a => {
-          const locations = await this.accountLocations(a.name, account.token, ['name', 'storeCode', 'title']);
+          const locations = await this.accountLocations(a.name, account.token, [
+            'name',
+            'storeCode',
+            'title',
+            'metadata',
+          ]);
 
           const locationsMap: Dictionary = {};
-          locations.forEach(l => {
-            const locationId = this.extractLocationId(l.name);
-            locationsMap[locationId] = l.storeCode ? `${l.title} (${l.storeCode})` : l.title; // append storeCode to location name if defined #2492
-          });
+          locations
+            .filter(l => l.metadata && l.metadata.hasVoiceOfMerchant) // filter out "The caller does not have permission" locations #3486
+            .forEach(l => {
+              const locationId = this.extractLocationId(l.name);
+              locationsMap[locationId] = l.storeCode ? `${l.title} (${l.storeCode})` : l.title; // append storeCode to location name if defined #2492
+            });
 
           return {id: a.name, name: a.accountName || 'Unknown', locations: locationsMap};
         })
@@ -420,9 +427,10 @@ export class GoogleMybusinessConnector extends DataConnector<
 
         report = this.buildLocationMetrics(dailyMetrics).map((datum: any) => {
           const viewsMaps =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS);
+            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS || 0) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS || 0);
           const viewsSearch =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH);
+            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH || 0) +
+            Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH || 0);
 
           return {
             ...datum,

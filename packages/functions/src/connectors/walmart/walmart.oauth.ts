@@ -8,7 +8,7 @@ import {
 } from '../base/base.oauth.credentials';
 import {walmartAuthenticationConfig, WalmartAuthenticationConfig, walmartScopes} from './walmart.config';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
-import {base64encode} from '../../utils/base64/base64';
+import {base64encode} from '../../../../shared/utils/base64/base64';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';

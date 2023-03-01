@@ -37,6 +37,12 @@ export const bingRequestOptions = {
   },
 };
 
+// Preserve legacy fields names -> API new names
+export const bingFieldsLegacyToAPI: Dictionary<string> = {
+  Conversions: 'ConversionsQualified',
+  AllConversions: 'AllConversionsQualified',
+};
+
 export const bingReportTypeName: TypedDictionary<BingType, string> = {
   account: 'AccountPerformanceReport',
 
@@ -79,7 +85,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Impressions',
     'Clicks',
     'Spend',
-    'Conversions',
+    'ConversionsQualified',
     'DeviceType',
     'PhoneCalls',
     'PhoneImpressions',
@@ -107,7 +113,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Spend',
     'AveragePosition',
     'SearchQuery',
-    'Conversions',
+    'ConversionsQualified',
     'Language',
     'Network',
     'TopVsOther',
@@ -133,7 +139,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'AveragePosition',
-    'Conversions',
+    'ConversionsQualified',
     'BidMatchType',
     'DeviceType',
     'QualityScore',
@@ -166,7 +172,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'AveragePosition',
-    'Conversions',
+    'ConversionsQualified',
     'DeviceType',
     'Language',
     'QualityScore',
@@ -202,7 +208,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'AveragePosition',
-    'Conversions',
+    'ConversionsQualified',
     'BidMatchType',
     'DeviceType',
     'Language',
@@ -226,7 +232,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Assists',
     'DeviceType',
     'DeviceOS',
-    'AllConversions',
+    'AllConversionsQualified',
     'AllRevenue',
   ],
   ProductDimensionPerformanceReport: [
@@ -255,7 +261,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Impressions',
     'Clicks',
     'Spend',
-    'Conversions',
+    'ConversionsQualified',
     'Revenue',
     'CountryOfSale',
     'TopVsOther',
@@ -275,7 +281,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'DeviceType',
     'DeviceOS',
     'Clicks',
-    'Conversions',
+    'ConversionsQualified',
     'Spend',
     'BidMatchType',
     'DeliveredMatchType',
@@ -303,7 +309,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'AveragePosition',
-    'Conversions',
+    'ConversionsQualified',
     'Assists',
     'Revenue',
   ], // 'AdGroupStatus' not exist in adgroups report and no 'adId'
@@ -313,7 +319,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'Impressions',
-    'Conversions',
+    'ConversionsQualified',
     'Assists',
     'Revenue',
   ], // "assist table" for calculating Goals fields
@@ -329,7 +335,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'Impressions',
-    'Conversions',
+    'ConversionsQualified',
     'Revenue',
     'Assists',
   ],
@@ -345,7 +351,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'Impressions',
-    'Conversions',
+    'ConversionsQualified',
     'Revenue',
     'Assists',
   ],
@@ -363,7 +369,7 @@ export const bingReportTypes: {[key: string]: string[]} = {
     'Clicks',
     'Spend',
     'Impressions',
-    'Conversions',
+    'ConversionsQualified',
     'Revenue',
     'Assists',
   ],
@@ -404,16 +410,16 @@ export const bingReportTypesRequiredFields: {[key: string]: string[]} = {
   KeywordPerformanceReport: ['KeywordId', 'Clicks'], // Minimal dimension to drill down
   AdGroupPerformanceReport: ['AdGroupId', 'Clicks'], // Minimal dimension to drill down, and a measurement column (at least one is required
   AdPerformanceReport: ['AdId', 'Clicks'], // Minimal dimension to drill down
-  GoalsAndFunnelsReport: ['Goal', 'AllConversions', 'AllRevenue'], // **Important** must use 'AllConversions', 'AllRevenue' because of changing the fields names and subsetFields handling
-  ProductDimensionPerformanceReport: ['MerchantProductId', 'Conversions'],
+  GoalsAndFunnelsReport: ['Goal', 'AllConversionsQualified', 'AllRevenue'], // **Important** must use 'AllConversionsQualified', 'AllRevenue' because of changing the fields names and subsetFields handling
+  ProductDimensionPerformanceReport: ['MerchantProductId', 'ConversionsQualified'],
   AdExtensionDetailReport: [
     'AdExtensionId',
     'AdExtensionPropertyValue',
     'AdExtensionType',
     'AdExtensionTypeId',
-    'Conversions',
+    'ConversionsQualified',
   ],
-  DSAAutoTargetPerformanceReport: ['DynamicAdTarget', 'Conversions'],
+  DSAAutoTargetPerformanceReport: ['DynamicAdTarget', 'ConversionsQualified'],
   CampaignPerformanceReport: ['CampaignId', 'Clicks'],
 
   AgeGenderAudienceReport: ['AccountName', 'AdGroupName', 'AgeGroup', 'Gender', 'TimePeriod', 'Clicks'],

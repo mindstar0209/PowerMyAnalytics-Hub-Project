@@ -12,7 +12,7 @@ import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
-export type GA4Type = 'insights';
+export type GA4Type = 'insights' | 'items_insights' | 'events_insights';
 
 export interface GA4ReportDataConfig extends ReportDataConfig {
   type: GA4Type;
@@ -38,7 +38,8 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
-  reportTypes: GA4Type[] = ['insights'];
+  tablesPriority = ['insights'];
+  reportTypes: GA4Type[] = ['insights', 'items_insights', 'events_insights'];
 
   constructor() {
     super('google_analytics4', new GoogleOAuthProvider());
@@ -107,13 +108,15 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     switch (config.type) {
       case 'insights':
+      case 'items_insights':
+      case 'events_insights':
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];
         if (!config.fields) {
-          requestDimensions = GA4CachedFields['dimensions'];
-          requestMetrics = GA4CachedFields['metrics'];
-          datesDimensions = GA4CachedFields['datesDimensions'];
+          requestDimensions = GA4CachedFields[config.type]['dimensions'];
+          requestMetrics = GA4CachedFields[config.type]['metrics'];
+          datesDimensions = GA4CachedFields[config.type]['datesDimensions'];
         } else {
           requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields);
           requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);

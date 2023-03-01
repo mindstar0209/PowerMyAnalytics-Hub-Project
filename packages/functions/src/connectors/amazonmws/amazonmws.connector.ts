@@ -5,7 +5,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
+import {fixKeysName} from '../../../../shared/utils/fix-keys-name/fix-keys-name';
 import {
   amazonMWSFeedbackDictionary,
   amazonMWSFieldsLegacyToAPI,
@@ -796,7 +796,7 @@ export class AmazonMWSConnector extends DataConnector<
     amazonMWSTypes.forEach(t => (tasks[t] = configs));
 
     const isSupported = (m: string, t: string) => {
-      const s = amazonMWSMarketplaces[m].unSupportedReports;
+      const s = amazonMWSMarketplaces[m] ? amazonMWSMarketplaces[m].unSupportedReports : null;
       return !s || !s.has(t);
     };
 

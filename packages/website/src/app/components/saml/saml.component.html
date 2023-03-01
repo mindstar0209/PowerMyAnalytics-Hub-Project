@@ -1,4 +1,7 @@
-<h2>Please wait while we authenticate the request</h2>
+<div>
+  <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+</div>
+<h2 id="title">Please wait while we authenticate the request</h2>
 <form #SAML="ngForm" (ngSubmit)="onSubmit(SAML, $event)" method="post" [action]="submitURL">
   <input type="text" hidden name="SAMLResponse" placeholder="SAMLResponse" [(ngModel)]="SAMLResponse" />
   <input type="text" hidden name="RelayState" placeholder="relayState" [(ngModel)]="RelayState" />

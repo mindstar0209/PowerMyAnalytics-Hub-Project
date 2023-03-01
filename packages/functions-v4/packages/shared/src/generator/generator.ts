@@ -59,8 +59,6 @@ export function isIterable(obj: any) {
 }
 
 export async function* combineGenerators(...iterators: (Iterable<any> | AsyncGenerator<any>)[]): AsyncGenerator<any> {
-  // TODO technically, this would first exhaust the first iterator, then the next.
-  // TODO This function should yield whatever can be yielded from both iterators
   for await (const iterator of iterators) {
     for await (const datum of iterator) {
       yield datum;

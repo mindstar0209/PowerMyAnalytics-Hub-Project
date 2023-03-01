@@ -147,23 +147,12 @@ export class DatabaseService {
    *   }
    *   or
    *   asArray = asyncGeneratorToArray(generator);
-   *  /**
-   *    *   Usage example:
-   *    *   asyncGenerator = db.streamQuery("SELECT ...");
-   *    *   mappedAsyncGenerator = mapAsyncGenerator(generator, (record) => 2)
-   *    *   filteredAsyncGenerator = filterAsyncGenerator(fixedBlaBla, (record) => record > 1)
-   *    *
-   *    *   for await (const row of generator) {
-   *    *      i++;
-   *    *   }
-   *    *   or
-   *    *   asArray = asyncGeneratorToArray(generator);
    *    */
 
   async *streamQuery(sql: string, log = true, options: Partial<QueryOptions> = {}): AsyncGenerator<any> {
     const currentDate = Date.now();
     const query = this.db.query({...options, sql: sql});
-    const recordStream = query.stream({highWaterMark: 100}); // TODO read about highWaterMark?
+    const recordStream = query.stream({highWaterMark: 100});
     let recordsNumber = 0;
 
     recordStream

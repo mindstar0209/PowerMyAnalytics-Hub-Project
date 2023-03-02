@@ -929,7 +929,7 @@ export class Tasker {
 
       cron: functions
         .runWith(opts)
-        .pubsub.schedule('0 * * * *')
+        .pubsub.schedule('*/10 * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),

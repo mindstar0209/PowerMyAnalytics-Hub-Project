@@ -122,10 +122,9 @@ export class GoogleAPIClient {
       console.log('in pagination nextPageToken');
       const contentType = 'tables' in json ? 'tables' : Object.keys(json)[0];
 
-      const baseUrl = queryString.parseUrl(url).url;
-      const queryParams = queryString.parseUrl(url).query;
-      queryParams.pageToken = json.nextPageToken;
-      url = `${baseUrl}?${queryString.stringify(queryParams)}`;
+      const queryStrings: any = queryString.parseUrl(url);
+      queryStrings.query.pageToken = json.nextPageToken;
+      url = `${queryStrings.url}?${new URLSearchParams(queryStrings.query)}`;
 
       const next = await this.request(url, token);
       // const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);

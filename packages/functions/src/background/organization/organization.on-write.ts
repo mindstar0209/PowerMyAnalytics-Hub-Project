@@ -28,8 +28,8 @@ export class OnWriteOrganization extends OnWriteDocument {
   ];
 
   async onCreate(): Promise<any> {
-    const orgOrgName = this.snapshot.after.get('name');
     console.log('on create is running');
+    const orgOrgName = this.snapshot.after.get('name');
     const organizationName = sanitizeHtml(this.snapshot.after.get('name'));
     if (orgOrgName !== organizationName) {
       await this.snapshot.after.ref.update({name: organizationName});

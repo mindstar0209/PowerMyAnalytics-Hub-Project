@@ -10,7 +10,7 @@ import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
 import {accountsService, organizationsService, subscriptionService, emailsService} from '../../services';
 import {Analytics} from '../../utils/ga/ga';
-import sanitizeHtml from '../../http/';
+import sanitizeHtml from 'sanitize-html';
 export class OnWriteOrganization extends OnWriteDocument {
   entity = 'Organization';
 

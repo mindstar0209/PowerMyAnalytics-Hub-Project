@@ -10,7 +10,7 @@ import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
 import {accountsService, organizationsService, subscriptionService, emailsService} from '../../services';
 import {Analytics} from '../../utils/ga/ga';
-
+import sanitizeHtml from '../../http/';
 export class OnWriteOrganization extends OnWriteDocument {
   entity = 'Organization';
 
@@ -28,6 +28,8 @@ export class OnWriteOrganization extends OnWriteDocument {
   ];
 
   async onCreate(): Promise<any> {
+    const organizationName = await sanitizeHtml.sanitize(this.snapshot.after.get('name'));
+    await this.snapshot.after.ref.update({name: organizationName});
     return Promise.all([super.onCreate(), organizationsService.patchUsersData(this.snapshot.after)]);
   }
 

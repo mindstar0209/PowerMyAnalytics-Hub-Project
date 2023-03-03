@@ -30,6 +30,7 @@ export class OnWriteOrganization extends OnWriteDocument {
   async onCreate(): Promise<any> {
     const organizationName = sanitizeHtml(this.snapshot.after.get('name'));
     this.snapshot.after.ref.update({name: organizationName});
+    console.log('Organization created after sanitization', this.snapshot.after.id);
     return Promise.all([super.onCreate(), organizationsService.patchUsersData(this.snapshot.after)]);
   }
 

@@ -28,13 +28,23 @@ export class OnWriteOrganization extends OnWriteDocument {
   ];
 
   async onCreate(): Promise<any> {
+    console.log('on create is running');
     const organizationName = sanitizeHtml(this.snapshot.after.get('name'));
-    this.snapshot.after.ref.update({name: organizationName});
+    await this.snapshot.after.ref.update({name: organizationName});
     console.log('Organization created after sanitization', this.snapshot.after.id);
     return Promise.all([super.onCreate(), organizationsService.patchUsersData(this.snapshot.after)]);
   }
 
   async onUpdate(): Promise<any> {
+    console.log('on update is running');
+    const orgOrgName = this.snapshot.after.get('name');
+    const organizationName = sanitizeHtml(orgOrgName);
+    if (orgOrgName !== organizationName) {
+      {
+        await this.snapshot.after.ref.update({name: organizationName});
+        console.log('Organization updated after sanitization', this.snapshot.after.id);
+      }
+    }
     return this.correctBilling();
   }
 

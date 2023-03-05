@@ -12,7 +12,6 @@ import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import fetch from 'node-fetch';
 import {
   amazonAdsAsinsReportMetrics,
-  //amazonAdsAsinsReportMetrics,
   amazonAdsMetrics,
   amazonAdsRegions,
   amazonAdsReportAdditionalMetrics,

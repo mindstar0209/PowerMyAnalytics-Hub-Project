@@ -3,9 +3,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {Storage} from '@google-cloud/storage';
-import {logConsoleMemory} from '@pma/shared/utils/inspect/memory';
-
-logConsoleMemory();
 
 if (process.env.JEST_WORKER_ID !== undefined) {
   const err = new Error();

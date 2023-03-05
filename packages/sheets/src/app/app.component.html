@@ -39,7 +39,6 @@
 
       <!-- Sign in using API key (Excel desktop platform or admin override) -->
       <mat-form-field
-        appearance="legacy"
         class="api-key-input"
         *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform === 'OfficeDesktop')">
         <mat-label>Key</mat-label>

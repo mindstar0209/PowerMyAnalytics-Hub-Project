@@ -161,7 +161,6 @@ export class DatabaseService {
       })
       .on('error', (error: QueryError) => {
         console.log(`got error on ${recordsNumber} record`);
-        throw error;
       })
       .on('end', () => {
         if (log) {

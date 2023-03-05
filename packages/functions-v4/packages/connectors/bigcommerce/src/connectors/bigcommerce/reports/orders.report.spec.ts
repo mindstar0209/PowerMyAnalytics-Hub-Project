@@ -16,7 +16,6 @@ describe('BigCommerceOrdersReport', () => {
   let report: BigCommerceOrdersReport;
   let dateRange: DateRange;
   let config: BigCommerceOrdersReportConfig;
-  // const config = {page: 1, filter: 'created'} as unknown as BigCommerceOrdersReportConfig;
 
   let data: any[];
 

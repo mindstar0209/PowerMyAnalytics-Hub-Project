@@ -91,7 +91,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
       connectorUsage.accountsAllowed = planLimits.accounts;
 
       // PRO23 (some of them used to be AGEN before 23' plan change) and BIZ23 subscriptions only charge for account overages for the single most-used data source
-      if ((planCode.indexOf('PRO23') > -1 && i > 0) || (planCode.indexOf('BIZ23') > -1 && i > 0)) {
+      if ((planCode.includes('PRO23') || planCode.includes('BIZ23')) && i > 0) {
         connectorUsage.accountsAddon = 0;
       } else {
         connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);

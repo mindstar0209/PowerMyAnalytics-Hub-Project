@@ -119,6 +119,7 @@
     "@types/pako": "^2.0.0",
     "@types/puppeteer": "^5.4.6",
     "@types/samlp": "^1.0.8",
+    "@types/sanitize-html": "^2.8.1",
     "@types/simple-oauth2": "2.5.4",
     "@types/soap": "^0.21.0",
     "@types/universal-analytics": "^0.4.5",

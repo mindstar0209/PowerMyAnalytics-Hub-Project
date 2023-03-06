@@ -5,7 +5,7 @@ import {filter, map, tap} from 'rxjs/operators';
 import {MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import {BackfillJobItem} from '@store/connectors/connectors.state';
 import {UserModel} from '@pma/shared/types/user';
-import {getTimezoneAbbreviation} from '@pma/shared/utils/date/date';
+import {getTimezoneAbbreviation} from '../../../../app/shared/utils/timezone';
 
 export interface HistoryDialogData {
   accountTimezone: string;

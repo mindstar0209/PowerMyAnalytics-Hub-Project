@@ -1363,7 +1363,7 @@ export class LinkedInAdsConnector extends DataConnector<
         const imagesUrns: Set<string> = new Set(creativesByCampaign.map(c => c.media_urn).filter(Boolean));
         if (imagesUrns.size > 0) {
           await Promise.all(
-            chunkArray([...imagesUrns], 100).map(async imagesChunk => {
+            chunkArray([...imagesUrns], 80).map(async imagesChunk => {
               try {
                 // some images are not reachable because of permissions issues ("Invalid asset owner urn") https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#permissions-1
                 // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/images-api?view=li-lms-2023-01&tabs=http#batch-get-images

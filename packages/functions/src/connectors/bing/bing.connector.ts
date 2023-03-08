@@ -162,7 +162,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         isUnique: true,
         keys: ['CampaignId'],
         extra: {
-          campaigns_dimensions: campaignsDimensionsJoin,
+          // campaigns_dimensions: campaignsDimensionsJoin, cause mysql error #1066 - Not unique table/alias when asking for both campaign and adgroup names
+          adgroups_dimensions: adgroupsDimensionsJoin,
         },
       },
       campaigns_dimensions: campaignsDimensionsJoin,
@@ -536,7 +537,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           dateRange.start,
           dateRange.end,
           bingReportTypeName[config.type],
-          this.fieldsMapper.translate(config.fields || [])
+          config.fields ? this.fieldsMapper.translate(config.fields) : undefined
         );
         reportId = reportDetails[0].ReportRequestId;
       } while (!reportId);

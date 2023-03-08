@@ -162,7 +162,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         isUnique: true,
         keys: ['CampaignId'],
         extra: {
-          campaigns_dimensions: campaignsDimensionsJoin,
+          // campaigns_dimensions: campaignsDimensionsJoin, cause mysql error #1066 - Not unique table/alias when asking for both campaign and adgroup names
+          adgroups_dimensions: adgroupsDimensionsJoin,
         },
       },
       campaigns_dimensions: campaignsDimensionsJoin,

@@ -30,7 +30,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: packages/functions-v4
-        run: npm ci
+        run: npm install
 
       - name: Analyze code style
         working-directory: packages/functions-v4

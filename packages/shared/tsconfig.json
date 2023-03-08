@@ -17,7 +17,7 @@
     }
   },
   "compileOnSave": true,
-  "include": ["utils/**/*", "types/**/*", "interfaces/**/*"],
+  "include": ["utils/**/*", "types/**/*", "interfaces/**/*", "../node_modules/firebase/**/*"],
   "exclude": ["**/*.spec.ts"],
   "references": []
 }

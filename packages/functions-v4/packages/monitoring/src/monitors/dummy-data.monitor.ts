@@ -172,7 +172,6 @@ export class DummyDataMonitor extends Monitor {
             const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
             const fieldKey = `${prefix}_${cleanKey}`;
             datum[fieldKey] = values.inline || values.value;
-            console.log('typeof datum[fieldKey]', typeof datum[fieldKey]);
           });
         }
       }

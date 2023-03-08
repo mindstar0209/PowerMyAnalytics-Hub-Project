@@ -198,6 +198,7 @@ export const amazonAdsAsinsReportMetrics: TypedDictionary<AmazonAdsCampaignType,
   ],
 };
 
+// Preserve legacy fields names -> API new names
 export const amazonFieldsLegacyToAPI: Dictionary<string> = {
   asin: 'advertisedAsin',
   attributedConversions1d: 'purchases1d',

@@ -297,11 +297,11 @@ export class AmazonAdsConnector extends DataConnector<
 
   async asyncReportStatus(account: AmazonAdsAccount, dateRange: DateRange, config: any, reportInfo: any) {
     let req;
-    const endPoint: string = config.campaignType === 'sp' ? 'reporting/reports/' : 'v2/reports/';
+    const version: string = config.campaignType === 'sp' ? 'reporting' : 'v2';
 
     try {
       req = await this.provider.request(
-        `${amazonAdsRegions[account.token.region].apiUrl}${endPoint}${reportInfo}`,
+        `${amazonAdsRegions[account.token.region].apiUrl}${version}/reports/${reportInfo}`,
         'GET',
         {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
@@ -322,7 +322,7 @@ export class AmazonAdsConnector extends DataConnector<
     console.log('reportStatus', reportStatus);
 
     const status = reportStatus.status;
-    // https://advertising.amazon.com/API/docs/en-us/offline-report-prod-3p#/
+    // https://advertising.amazon.com/API/docs/en-us/offline-report-prod-3p#/Asynchronous%20Reports/getAsyncReport
     if (status === 'SUCCESS' || status === 'COMPLETED') {
       return reportStatus;
     }
@@ -538,7 +538,7 @@ export class AmazonAdsConnector extends DataConnector<
           }
 
           const columns = this.fieldsMapper.translate(metrics as string[]);
-          const configuration = {
+          const configuration: any = {
             adProduct: 'SPONSORED_PRODUCTS',
             columns,
             reportTypeId,
@@ -547,15 +547,15 @@ export class AmazonAdsConnector extends DataConnector<
             timeUnit: 'DAILY',
           };
 
+          if (filters?.length) {
+            configuration.filters = filters;
+          }
+
           body = {
             configuration,
             startDate: toShortISO(dateRange.start),
             endDate: toShortISO(dateRange.end),
           };
-
-          if (filters?.length) {
-            body['configuration'].filters = filters;
-          }
         }
         // v2 https://advertising.amazon.com/API/docs/en-us/reporting/v2/report-types
         else {
@@ -605,15 +605,17 @@ export class AmazonAdsConnector extends DataConnector<
             // for Sponsored Display reports
             body['tactic'] = config.tactic;
           }
+
           version = config.campaignType === 'sd' ? '' : 'v2/';
           type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
           path = `${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`;
           body = {
-            ...body,
             reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD
             metrics: metrics.join(','),
+            ...body,
           };
         }
+
         req = await this.provider.request(
           path,
           'POST',

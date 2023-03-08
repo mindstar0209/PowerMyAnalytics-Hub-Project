@@ -1,5 +1,6 @@
 import {BigCommerceAPIClient} from './bigcommerce.api';
 import {BigCommerceAccount} from '../bigcommerce.account';
+// import * as httpErrors from "http-errors";
 
 describe('BigCommerce API', () => {
   const account = {
@@ -16,6 +17,14 @@ describe('BigCommerce API', () => {
     client = new BigCommerceAPIClient(account);
   });
 
+  it('request should fail with invalid storeId', async () => {
+    const badClient = new BigCommerceAPIClient({
+      token: {access_token: 'm3oxyxl9a27qv65cxlqv7z5d01g1gzy', storeId: 'wrong'},
+    } as unknown as BigCommerceAccount);
+
+    expect(badClient.store()).rejects.toThrow('404: Not Found');
+  });
+
   it('should get store information', async () => {
     const res = await client.store();
 
@@ -25,18 +34,10 @@ describe('BigCommerce API', () => {
     expect(res.admin_email).toEqual('kelly.larsen@nuvoh2o.com');
     expect(res.timezone.name).toEqual('America/Denver');
     expect(res.currency).toEqual('USD');
-  });
-
-  it('request should fail with invalid storeId', async () => {
-    const badClient = new BigCommerceAPIClient({
-      token: {access_token: 'm3oxyxl9a27qv65cxlqv7z5d01g1gzy', storeId: 'wrong'},
-    } as unknown as BigCommerceAccount);
-
-    expect(badClient.store()).rejects.toThrow('404: Not Found');
-  });
+  }, 10000);
 
   it('should get orders report with filter created', async () => {
-    const config = {filter: 'created', page: 1};
+    const config = {page: undefined, filter: 'created'};
 
     const report = await client.ordersReport(dateRange, config);
 
@@ -52,9 +53,9 @@ describe('BigCommerce API', () => {
   });
 
   it('should get orders report with filter modified', async () => {
-    const config = {page: 1, filter: 'modified'};
+    const config = {page: undefined, filter: 'modified'};
 
-    const report = await client.ordersReport(dateRange, config.page);
+    const report = await client.ordersReport(dateRange, config);
 
     expect(report.data.length).toBeGreaterThan(0);
   });

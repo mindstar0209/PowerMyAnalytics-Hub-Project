@@ -22,7 +22,7 @@ describe('BigCommerceOrdersReport', () => {
   beforeEach(() => {
     report = new BigCommerceOrdersReport();
     dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
-    config = {page: 1, filter: 'created'} as unknown as BigCommerceOrdersReportConfig;
+    config = {page: undefined, filter: 'created'} as unknown as BigCommerceOrdersReportConfig;
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders.json'))));
   });
 

@@ -547,7 +547,7 @@ export class AmazonAdsConnector extends DataConnector<
             timeUnit: 'DAILY',
           };
 
-          if (filters?.length) {
+          if (filters.length) {
             configuration.filters = filters;
           }
 

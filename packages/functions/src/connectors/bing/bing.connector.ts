@@ -536,7 +536,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           dateRange.start,
           dateRange.end,
           bingReportTypeName[config.type],
-          this.fieldsMapper.translate(config.fields || [])
+          config.fields ? this.fieldsMapper.translate(config.fields) : undefined
         );
         reportId = reportDetails[0].ReportRequestId;
       } while (!reportId);

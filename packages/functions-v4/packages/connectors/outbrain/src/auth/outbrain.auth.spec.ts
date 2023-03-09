@@ -16,9 +16,13 @@ describe('OutbrainAuth', () => {
   });
 
   it('should get the correct account object', async () => {
-    const account = await auth.account({});
+    const account = await auth.account({credentials: {email: 'some-email'}});
 
-    // TODO spy on the api and check the correct values are returned
-    expect(account).toEqual({});
+    expect(account).toEqual({
+      id: 'some-email',
+      name: 'some-email',
+      email: null,
+      photoURL: null,
+    });
   });
 });

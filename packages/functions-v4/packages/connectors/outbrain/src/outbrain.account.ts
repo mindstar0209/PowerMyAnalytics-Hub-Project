@@ -1,7 +1,11 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
-export interface OutbrainAccount extends ProviderAccountDocument {
+export interface OutbrainSubAccount {
+  id: string;
+  name: string;
+  custom: string[]; // custom conversions
 }
-*/
-export type OutbrainAccount = ProviderAccountDocument;
+
+export interface OutbrainAccount extends ProviderAccountDocument {
+  marketers?: OutbrainSubAccount[];
+}

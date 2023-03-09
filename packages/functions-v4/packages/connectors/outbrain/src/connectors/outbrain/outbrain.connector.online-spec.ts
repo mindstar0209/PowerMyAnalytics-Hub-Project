@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('Outbrain Connector', () => {
   const context: any = {
     connector: new OutbrainConnector(database(), firestore(), auth()),
-    accountId: 'outbrain-', // TODO: Add testing account
+    accountId: 'outbrain-morgan-jones@powermyanalytics-com',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

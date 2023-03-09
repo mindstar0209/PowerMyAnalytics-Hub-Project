@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {OutbrainProvider} from '../../provider/outbrain.provider';
 import {OutbrainConnectorConfig} from './config/outbrain.config';
 import {OutbrainConnectorSchema} from './schema/outbrain.schema';
-
 import {OutbrainAccount} from '../../outbrain.account';
 import {OutbrainPerformanceReport} from './reports/performance.report';
 import {OutbrainPerformancePublishersReport} from './reports/performance_publishers.report';
@@ -34,6 +33,20 @@ export class OutbrainConnector extends Connector<OutbrainAccount> {
     new OutbrainPerformanceContentReport(),
     new OutbrainCampaignsReport(),
   ];
+
+  // TODO implement
+  // googleAnalyticsConfig = {
+  //   date: [this.dateColumn],
+  //   source: ['utm_source'],
+  //   medium: ['utm_medium'],
+  //   campaign: ['utm_campaign', 'campaign_name'],
+  //   adContent: ['utm_content'],
+  //   keyword: ['utm_term'],
+  //   adDestinationUrl: ['destination_url'],
+  //   adCost: ['spend'],
+  //   adClicks: ['clicks'],
+  //   impressions: ['impressions'],
+  // };
 
   dataStudioConfig = {
     appsScriptId: '1AclEBFMKElRCkPsIkJkrJ3sFMS8nrmEWvq13ITv5VwpboH0Ny_xiSg6y',

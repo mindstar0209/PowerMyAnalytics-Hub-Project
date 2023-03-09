@@ -356,7 +356,10 @@ export class ConnectorScheduler extends Scheduler {
       for (const report of this.connector.reports) {
         const dates = ConnectorScheduler.taskDateRange(report, account.timezone);
 
-        const queries = report.periodicQueries(account, this.connector.type, this.connector.config.mainKeys);
+        const usage: Dictionary<string> =
+          account.usage && this.connector.type in account.usage ? account.usage[this.connector.type] : {};
+
+        const queries = report.periodicQueries(account, usage, this.connector.config.mainKeys);
         for (const query of queries) {
           jobs.push(...this.accountReportJobs(account, report, dates, query));
         }

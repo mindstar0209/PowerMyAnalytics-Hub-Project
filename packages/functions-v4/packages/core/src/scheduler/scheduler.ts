@@ -67,7 +67,7 @@ export abstract class Scheduler {
   }
 
   // Can we currently run a given task?
-  async canRun(task: Task, managementRef: admin.database.Reference): Promise<boolean> {
+  async canRun(task: Task, manageRef: admin.database.Reference): Promise<boolean> {
     return true;
   }
 
@@ -79,7 +79,7 @@ export abstract class Scheduler {
   abstract run(task: Task, snapshot?: DocumentSnapshot<any>): Promise<Task[]>;
 
   // What should happen after a task is executed, to free other tasks from getting in
-  async postRun(task: Task, tracker?: number | null, managementRef?: admin.database.Reference): Promise<Task[]> {
+  async postRun(task: Task, tracker?: number | null, manageRef?: admin.database.Reference): Promise<Task[]> {
     // Delete the current task, and run the following additional tasks
     return [];
   }
@@ -214,7 +214,7 @@ export abstract class Scheduler {
     return jobLogEntry.update(update);
   }
 
-  async wrapPostRun(task: Task, managementRef?: admin.database.Reference) {
+  async wrapPostRun(task: Task, manageRef?: admin.database.Reference) {
     console.log('Done', task);
 
     let tracker;
@@ -229,7 +229,7 @@ export abstract class Scheduler {
       await retryPromise(update);
     }
 
-    const tasks = await this.postRun(task, tracker, managementRef);
+    const tasks = await this.postRun(task, tracker, manageRef);
 
     // If tracker is empty, and no more tasks are needed, the job is complete
     if (!tracker && tasks.length === 0) {

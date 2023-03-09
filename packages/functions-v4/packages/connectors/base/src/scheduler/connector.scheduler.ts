@@ -48,9 +48,9 @@ export class ConnectorScheduler extends Scheduler {
     super(`connectors-${providerType}-${connectorType}-scheduler`, rtdb, firestore, storage);
   }
 
-  async canRun(task: ConnectorReportTask, managementRef: admin.database.Reference) {
+  async canRun(task: ConnectorReportTask, manageRef: admin.database.Reference) {
     if (this.accountParallelCounter !== null) {
-      const ref = managementRef.child(task.refId);
+      const ref = manageRef.child(task.refId);
       return new Promise<boolean>(async (resolve, reject) => {
         await ref.transaction(lock => {
           const currentSec = Math.floor(Date.now() / 1000);
@@ -71,7 +71,7 @@ export class ConnectorScheduler extends Scheduler {
       });
     }
 
-    return super.canRun(task, managementRef);
+    return super.canRun(task, manageRef);
   }
 
   async getAccount(snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<ProviderAccountDocument> {
@@ -95,15 +95,15 @@ export class ConnectorScheduler extends Scheduler {
     return reporter;
   }
 
-  getChildren(reporter: ConnectorReport) {
-    return this.connector.reports.filter(r => r.parent && r.parent.type === reporter.type);
+  private getChildren(report: ConnectorReport) {
+    return this.connector.reports.filter(r => r.parent && r.parent.type === report.type);
   }
 
-  chunkId(chunk: Dictionary[]): string {
+  private chunkId(chunk: Dictionary[]): string {
     return md5(JSON.stringify(chunk));
   }
 
-  chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
+  private chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
     if (params.override === 'all') {
       return {
         start: new Date(0),
@@ -213,11 +213,11 @@ export class ConnectorScheduler extends Scheduler {
   async postRun(
     task: ConnectorReportTask,
     tracker?: number | null,
-    managementRef?: admin.database.Reference
+    manageRef?: admin.database.Reference
   ): Promise<Task[]> {
-    if (managementRef) {
+    if (manageRef) {
       if (this.accountParallelCounter !== null) {
-        const ref = managementRef.child(task.refId);
+        const ref = manageRef.child(task.refId);
         await ref.transaction(lock => {
           if (lock) {
             return {sec: lock.sec, count: lock.count > 0 ? --lock.count : 0};

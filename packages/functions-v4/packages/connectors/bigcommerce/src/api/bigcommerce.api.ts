@@ -28,8 +28,7 @@ export class BigCommerceAPIClient {
     }
 
     if (res.status !== 200) {
-      const errorText = `${res.status}: ${res.statusText}`;
-      throw new httpErrors.BadRequest(errorText);
+      throw new httpErrors.BadRequest(`${res.status}: ${res.statusText}`);
     }
 
     let json;
@@ -57,9 +56,8 @@ export class BigCommerceAPIClient {
 
     const totalPages = Number(json.meta?.pagination.total_pages);
 
-    if (otherParams.page && totalPages && otherParams.page < totalPages) {
-      extras.push(new PaginationComplexResponse(otherParams.page + 1));
-    } else if (otherParams.limit && json.length === otherParams.limit) {
+    if (otherParams.page < totalPages || json.length === otherParams.limit) {
+      // if there is more pages
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
 

@@ -21,7 +21,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     throw new Error(`Unrecognized subscription plan code '${planCode}' for organization '${organization.name}'`);
   }
 
-  // Set plan addon limits explicitly, using -1 to mean inifinity
+  // Set plan addon limits explicitly, using -1 to mean infinity
   const planLimits = {
     accounts: plan.accounts || 0,
     businessLocations: plan.businessLocations || 0,
@@ -35,7 +35,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     accounts: 0,
     businessLocations: 0,
     members: 0,
-    dataSources: 0, // Even though dataSource is not an addon, include for consistency with the plan limits
+    dataSources: 0,
     spreadsheets: 0,
   };
 
@@ -86,12 +86,24 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   // Account addons:  Reduce each connector accounts usage by the allowed accounts, but only for the most-used datasources up to the datasource limit of the plan
   dataSourceBreadkdownData.sort((a, b) => (a.accounts > b.accounts ? -1 : 1));
 
+  // Connector addons
+  const {dataSourceAddon, connectorBreakdownData} = calculateUsageBreakdown(organization, useOldUsage);
+  connectorBreakdownData.forEach(breakdown => {
+    planAddons.businessLocations += Math.max(0, breakdown.connectors - planLimits.dataSources);
+  });
+  // const connectorCount += Math.max(0, breakdown.dataSources - planLimits.businessLocations);
+  // planAddons.connectors = planLimits.dataSources === -1 ? 0 : Math.max(0, connectorCount - planLimits.dataSources);
+
   dataSourceBreadkdownData.forEach((connectorUsage, i) => {
     if (planLimits.dataSources === -1 || i < planLimits.dataSources) {
       connectorUsage.accountsAllowed = planLimits.accounts;
 
       // Agency subscriptions only charge for account overages for the single most-used data source
-      if (planCode.indexOf('AGEN') > -1 && i > 0) {
+      if (
+        (planCode.indexOf('PRO23') > -1 && i > 0) ||
+        (planCode.indexOf('BIZ23') > -1 && i > 0) ||
+        (planCode.indexOf('SNGL23') > -1 && i > 0)
+      ) {
         connectorUsage.accountsAddon = 0;
       } else {
         connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);
@@ -118,6 +130,8 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     planCode: planCode,
     planIsYearly: planIsYearly,
     plan: plan,
+    connectors: connectors,
+    connectorBreadkdownData: connectorBreadkdownData,
     dataSources: dataSources,
     dataSourceBreadkdownData: dataSourceBreadkdownData,
     costBreakDown: costBreakDown,
@@ -149,7 +163,7 @@ export function calculateBillingEstimate(estimateInput: any, pricing: PricingInt
       accounts: Math.max(0, estimateInput.accounts - planLimits.accounts),
       businessLocations: Math.max(0, estimateInput.locations - planLimits.businessLocations),
       members: planLimits.members === -1 ? 0 : Math.max(0, estimateInput.users - planLimits.members),
-      dataSources: 0, // Even though dataSource is not an addon, include for consistency with the plan limits
+      dataSources: 2, // Even though dataSource is not an addon, include for consistency with the plan limits
       spreadsheets: Math.max(0, (estimateInput.spreadsheet ? 1 : 0) - planLimits.spreadsheets),
     };
 
@@ -182,6 +196,7 @@ function calculateUsageBreakdown(org: Organization, useOldUsage: boolean = false
       data[u.connector] = {
         accounts: 0,
         businessLocations: 0,
+        connectors: 0,
       };
     }
 
@@ -191,6 +206,15 @@ function calculateUsageBreakdown(org: Organization, useOldUsage: boolean = false
         data[u.connector].accounts++;
       } else {
         data[u.connector].businessLocations++;
+      }
+    }
+
+    // Increment connectors only for those that are active
+    if (u.usageIsActive) {
+      if (u.connector !== 'google_mybusiness') {
+        if (u.connector !== 'google_mybusiness') {
+          data[u.connector].connectorAddon++;
+        }
       }
     }
   });
@@ -205,10 +229,15 @@ function calculateUsageBreakdown(org: Organization, useOldUsage: boolean = false
       accountsAddon: 0, // The number of account addons that will be counted towards the bill
       accountsAllowed: 0, // The number of accounts allowed by the plan
       accountsCost: 0,
+      connectors: data[connector].connectors,
+      connectorAddon: 0, // The number of connector addons that will be counted towards the bill
+      connectorCost: 0,
     });
   });
 
   return {
+    connectors: data,
+    connectorBreadkdownData: dataSourceBreadkdownData,
     dataSources: data,
     dataSourceBreadkdownData: dataSourceBreadkdownData,
   };
@@ -230,10 +259,12 @@ function calculateCostBreakdown(
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
   const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheets');
   const addonAccount = pricing.addons.find((a: any) => a.id === plan.accountAddonId);
+  const addonConnector = pricing.addons.find((a: any) => a.id === 'connector');
 
   // Addons pricing
   const addonAccountPrice = calculateAddonPrice(planAddons.accounts, addonAccount, planIsYearly);
   const addonLocationPrice = calculateAddonPrice(planAddons.businessLocations, addonLocation, planIsYearly);
+  const addonConnectorPrice = calculateAddonPrice(planAddons.dataSources, addonConnector, planIsYearly);
 
   // Totals
   const totalPlan = planPrice;
@@ -242,7 +273,9 @@ function calculateCostBreakdown(
   const totalAddonMembers = planAddons.members * (planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice);
   const totalAddonSpreadsheets =
     planAddons.spreadsheets * (planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice);
+  const totalAddonConnectors = planAddons.dataSources * addonConnectorPrice;
   const totalAddons = totalAddonAccounts + totalAddonLocations + totalAddonMembers + totalAddonSpreadsheets;
+  // const totalConnectors = 1;
 
   const totals = {
     totalPlan: totalPlan,
@@ -262,6 +295,7 @@ function calculateCostBreakdown(
     locations: 'columnCostLocations',
     users: 'columnCostUsers',
     spreadsheets: 'columnCostSpreadsheets',
+    connectors: 'columnCostConnectors',
   });
 
   // Price
@@ -273,6 +307,7 @@ function calculateCostBreakdown(
     locations: addonLocationPrice,
     users: planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice,
     spreadsheets: planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice,
+    connectors: addonConnectorPrice,
   });
 
   // Quantity
@@ -284,6 +319,7 @@ function calculateCostBreakdown(
     locations: planAddons.businessLocations,
     users: planAddons.members,
     spreadsheets: planAddons.spreadsheets,
+    connectors: planAddons.dataSources,
   });
 
   // Totals
@@ -295,6 +331,7 @@ function calculateCostBreakdown(
     locations: totalAddonLocations,
     users: totalAddonMembers,
     spreadsheets: totalAddonSpreadsheets,
+    connectors: totalAddonConnectors,
   });
 
   // Return data
@@ -303,6 +340,7 @@ function calculateCostBreakdown(
     costBreakdownData: costBreakdownData,
     addonAccountPrice: addonAccountPrice,
     addonLocationPrice: addonLocationPrice,
+    addonConnectorPrice: addonConnectorPrice,
   };
 }
 

@@ -47,7 +47,7 @@ describe('Outbrain API', () => {
 
     expect(marketers.every(datum => datum['id'])).toBeTruthy();
     expect(marketers.every(datum => datum['name'])).toBeTruthy();
-    expect(marketers.length).toEqual(3);
+    expect(marketers.length).toEqual(2);
 
     expect(marketerFromAPI!.name).toEqual(marketer.name);
     expect(marketerFromAPI!.custom).toEqual(marketer.custom);

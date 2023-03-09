@@ -5,10 +5,10 @@ import {OutbrainAPIClient} from '../api/outbrain.api';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import * as oauth2 from 'simple-oauth2';
-import {base64encode} from '@pma/functions/src/utils/base64/base64';
 import fetch from 'node-fetch';
 import {dayTime} from '@pma/shared/utils/date/date';
 import {decrypt, encrypt} from '@pma-functions/encryption/src/encryption';
+import {base64encode} from '@pma/shared/utils/base64/base64';
 
 const outbrainCradentialFields: ConfigItem[] = [
   {

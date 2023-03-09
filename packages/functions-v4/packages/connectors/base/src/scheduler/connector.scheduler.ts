@@ -61,7 +61,7 @@ export class ConnectorScheduler extends Scheduler {
             return {sec: lock.sec, count: ++lock.count};
           } else {
             canRun = false; // can't run
-            return lock; // Abort transaction
+            return; // Abort transaction
           }
         }
         return {sec: currentSec, count: 1};
@@ -213,7 +213,7 @@ export class ConnectorScheduler extends Scheduler {
     manageRef?: admin.database.Reference
   ): Promise<Task[]> {
     if (manageRef) {
-      if (this.accountParallelCounter !== null) {
+      if (this.accountParallelCounter) {
         const ref = manageRef.child(task.refId);
         await ref.transaction(lock => {
           if (lock) {

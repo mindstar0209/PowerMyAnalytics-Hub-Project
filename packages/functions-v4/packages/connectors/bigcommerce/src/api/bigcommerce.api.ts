@@ -42,8 +42,8 @@ export class BigCommerceAPIClient {
 
     if ('errors' in json) {
       console.error(json);
-      const message = json.title;
 
+      const message = json.title;
       if (json.status === 403) {
         throw new httpErrors.Unauthorized(message);
       } else if (json.status === 404) {

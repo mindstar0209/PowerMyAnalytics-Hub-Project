@@ -22,7 +22,7 @@ export class BigCommerceAPIClient {
       },
     });
 
-    if (res.status === 204 && path === '/v2/orders') {
+    if (res.status === 204) {
       // handling with pagination - no more data
       return new DataResponse([]);
     }
@@ -42,13 +42,14 @@ export class BigCommerceAPIClient {
 
     if ('errors' in json) {
       console.error(json);
+      const message = json.title;
 
       if (json.status === 403) {
-        throw new httpErrors.Unauthorized(json.title);
+        throw new httpErrors.Unauthorized(message);
       } else if (json.status === 404) {
-        throw new httpErrors.NotFound(json.title);
+        throw new httpErrors.NotFound(message);
       }
-      throw new httpErrors.BadRequest(json.errors); // as in v3 can accept string or undefined
+      throw new httpErrors.BadRequest(message);
     }
 
     // pagination
@@ -57,7 +58,6 @@ export class BigCommerceAPIClient {
     const totalPages = Number(json.meta?.pagination.total_pages);
 
     if ((totalPages && otherParams.page < totalPages) || json.length === otherParams.limit) {
-      // if there is more pages
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
 

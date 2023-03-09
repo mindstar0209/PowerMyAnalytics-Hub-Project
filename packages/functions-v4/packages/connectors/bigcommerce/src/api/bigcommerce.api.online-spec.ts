@@ -1,6 +1,5 @@
 import {BigCommerceAPIClient} from './bigcommerce.api';
 import {BigCommerceAccount} from '../bigcommerce.account';
-// import * as httpErrors from "http-errors";
 
 describe('BigCommerce API', () => {
   const account = {

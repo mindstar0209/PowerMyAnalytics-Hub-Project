@@ -49,29 +49,26 @@ export class ConnectorScheduler extends Scheduler {
   }
 
   async canRun(task: ConnectorReportTask, manageRef: admin.database.Reference) {
-    if (this.accountParallelCounter !== null) {
+    let canRun = true;
+
+    if (this.accountParallelCounter) {
       const ref = manageRef.child(task.refId);
-      return new Promise<boolean>(async (resolve, reject) => {
-        await ref.transaction(lock => {
-          const currentSec = Math.floor(Date.now() / 1000);
-          if (lock) {
-            if (currentSec - lock.sec < 360) {
-              // just in case, if lock is older than 6 minutes, restart it
-              if (lock.count < 10) {
-                return {sec: lock.sec, count: ++lock.count};
-              } else {
-                resolve(false); // can't run
-                return lock; // Abort transaction
-              }
-            }
+      await ref.transaction(lock => {
+        const currentSec = Math.floor(Date.now() / 1000);
+        if (lock && currentSec - lock.sec < 540) {
+          // just in case, if lock is older than 9 minutes, restart it
+          if (lock.count < 10) {
+            return {sec: lock.sec, count: ++lock.count};
+          } else {
+            canRun = false; // can't run
+            return lock; // Abort transaction
           }
-          return {sec: currentSec, count: 1};
-        });
-        resolve(true);
+        }
+        return {sec: currentSec, count: 1};
       });
     }
 
-    return super.canRun(task, manageRef);
+    return canRun;
   }
 
   async getAccount(snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<ProviderAccountDocument> {

@@ -56,7 +56,7 @@ export class BigCommerceAPIClient {
 
     const totalPages = Number(json.meta?.pagination.total_pages);
 
-    if (otherParams.page < totalPages || json.length === otherParams.limit) {
+    if ((totalPages && otherParams.page < totalPages) || json.length === otherParams.limit) {
       // if there is more pages
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }

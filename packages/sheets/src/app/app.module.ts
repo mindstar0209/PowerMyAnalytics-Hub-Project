@@ -14,6 +14,13 @@ import {DataExplorerModule} from './data-explorer.module';
 import {APIDataState} from './store/api-data/api-data.state';
 import {ReportState, SubTitlesState} from './store/report/report.state';
 import {TemplateState} from './store/template/template.state';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatButtonModule} from '@angular/material/button';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatListModule} from '@angular/material/list';
+import {MatIconModule} from '@angular/material/icon';
 
 @NgModule({
   declarations: [AppComponent],
@@ -26,6 +33,13 @@ import {TemplateState} from './store/template/template.state';
     NgxsLoggerPluginModule.forRoot({
       disabled: environment.production || true,
     }),
+    MatMenuModule,
+    MatFormFieldModule,
+    MatToolbarModule,
+    MatButtonModule,
+    MatProgressSpinnerModule,
+    MatListModule,
+    MatIconModule,
   ],
   bootstrap: [AppComponent],
 })

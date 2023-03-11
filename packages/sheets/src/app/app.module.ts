@@ -16,7 +16,7 @@ import {ReportState, SubTitlesState} from './store/report/report.state';
 import {TemplateState} from './store/template/template.state';
 
 @NgModule({
-  declarations: [],
+  declarations: [AppComponent],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,

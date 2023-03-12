@@ -8,7 +8,7 @@ import {ZohoSubscriptionActivity} from '@pma/shared/interfaces/zoho-subscription
 import {MatTableDataSource} from '@angular/material/table';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
-import {getDateConvertTimezone} from '../../../../../app/shared/utils/timezone';
+import {getDateConvertTimezone} from '@pma/shared/utils/date/date';
 
 interface HistoryItem {
   date: string;

@@ -30,7 +30,7 @@ import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 import {GetAccountScopes} from '@core/store/providers/providers.actions';
 import {ScopesDialogComponent} from '@shared/components/scopes-dialog/scopes-dialog.component';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {getTimezoneNames} from '../../../../app/shared/utils/timezone';
+import {getTimezoneNames} from '@pma/shared/utils/date/date';
 import {time} from 'console';
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {

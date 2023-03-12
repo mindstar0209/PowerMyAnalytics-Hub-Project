@@ -59,7 +59,9 @@
 
               "sourceMap": true,
               "vendorChunk": true,
-              "namedChunks": true
+              "namedChunks": true,
+              "optimization": true,
+              "buildOptimizer": true
             },
             "development": {
               "buildOptimizer": false,

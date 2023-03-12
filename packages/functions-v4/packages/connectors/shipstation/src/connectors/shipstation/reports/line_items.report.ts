@@ -10,7 +10,7 @@ import {ProviderAccount} from '@pma/shared/types/account';
 import {orderStatusReportFilter} from '../config/shipstation.config';
 
 export interface ShipStationLineItemsReportConfig extends ShipStationOrdersAndLineItemsReportConfig {
-  orderStatus: string[];
+  orderStatus?: string | string[];
 }
 
 export class ShipStationLineItemsReport extends ShipStationOrdersAndLineItemsReport {
@@ -35,6 +35,6 @@ export class ShipStationLineItemsReport extends ShipStationOrdersAndLineItemsRep
   }
 
   filters(config: ShipStationLineItemsReportConfig) {
-    return orderStatusReportFilter(config.orderStatus);
+    return orderStatusReportFilter(config.orderStatus!);
   }
 }

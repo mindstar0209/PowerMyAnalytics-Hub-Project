@@ -816,13 +816,21 @@ export class Tasker {
     const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
     console.log('Creating tasks at offset', timeOffset);
 
-    let runners = this.runners.filter(task => !type || task.type === type);
+    // If there is timeOffset, we run only the runners of the 10 minutes window of the hour
+    const currentMinute = new Date().getMinutes();
+    const currentTenMinutesWindow = Math.floor(currentMinute / 10); // 0-5
+    let runners = this.runners.filter(
+      (runner, index) =>
+        (!type && (timeOffset === null || index % 6 === currentTenMinutesWindow)) || runner.type === type
+    );
+
     if (except && except.length > 0) {
       runners = runners.filter(task => except.indexOf(task.type) === -1);
     }
     if (runners.length === 0) {
       throw new ServerError('No runner of this type exists');
     }
+
     const activateOrganizations = new Set(await organizationsService.listActiveIds());
 
     const groupedTasks = [];
@@ -921,7 +929,7 @@ export class Tasker {
 
       cron: functions
         .runWith(opts)
-        .pubsub.schedule('0 * * * *')
+        .pubsub.schedule('*/10 * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),

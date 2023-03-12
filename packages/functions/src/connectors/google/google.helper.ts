@@ -2,6 +2,7 @@ import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
 import {AuthorizationError, BadRequestError, CodedError, TooManyRequestsError} from '../../utils/errors/errors';
 import {wait} from '../../../../shared/utils/wait/wait';
+import * as queryString from 'query-string';
 
 export class GoogleAPIClient {
   constructor(private apiUrl: string) {}
@@ -121,8 +122,9 @@ export class GoogleAPIClient {
       console.log('in pagination nextPageToken');
       const contentType = 'tables' in json ? 'tables' : Object.keys(json)[0];
 
-      const delimiter = url.indexOf('?') > -1 ? '&' : '?';
-      url = url + delimiter + 'pageToken=' + json.nextPageToken;
+      const parsedUrl: any = queryString.parseUrl(url);
+      parsedUrl.query.pageToken = json.nextPageToken;
+      url = `${parsedUrl.url}?${new URLSearchParams(parsedUrl.query)}`;
 
       const next = await this.request(url, token);
       // const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);

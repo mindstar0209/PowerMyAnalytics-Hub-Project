@@ -4,6 +4,7 @@
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "skipLibCheck": true,
+    "outDir": "lib",
     "sourceMap": true,
     "strict": true,
     "target": "es2017",

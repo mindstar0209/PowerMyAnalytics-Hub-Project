@@ -39,7 +39,7 @@
     "core-js": "^3.26.1",
     "faker": "5.5.3",
     "lodash": "^4.17.21",
-    "moment-timezone": "^0.5.40",
+    "moment-timezone": "^0.5.41",
     "proxy-polyfill": "^0.3.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.4.1",

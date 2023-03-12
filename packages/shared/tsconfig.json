@@ -10,14 +10,10 @@
     "target": "es2017",
     "resolveJsonModule": true,
     "useUnknownInCatchVariables": false,
-    "composite": true,
-    "baseUrl": "../..", // relative path to the root directory
-    "paths": {
-      "firebase/*": ["node_modules/firebase/*"]
-    }
+    "composite": true
   },
   "compileOnSave": true,
-  "include": ["utils/**/*", "types/**/*", "interfaces/**/*", "../node_modules/firebase/**/*"],
+  "include": ["utils/**/*", "types/**/*", "interfaces/**/*"],
   "exclude": ["**/*.spec.ts"],
   "references": []
 }

@@ -22,7 +22,7 @@ describe('BigCommerceOrdersReport', () => {
   beforeEach(() => {
     report = new BigCommerceOrdersReport();
     dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
-    config = {filter: 'created'} as unknown as BigCommerceOrdersReportConfig;
+    config = {type: 'orders', filter: 'created'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders.json'))));
   });
 
@@ -88,10 +88,7 @@ describe('BigCommerceOrdersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {end: dateRange.end, start: dateRange.start},
-      {filter: 'created', page: 1000}
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 1000, 'created');
 
     expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
   });
@@ -105,11 +102,8 @@ describe('BigCommerceOrdersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {end: dateRange.end, start: dateRange.start},
-      {filter: 'modified', page: 1000}
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 1000, 'modified');
 
-    expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
+    expect(res).toEqual(new DataResponse([], extras));
   });
 });

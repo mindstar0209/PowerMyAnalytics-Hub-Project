@@ -5,13 +5,13 @@ import {BigCommerceAccount} from '../bigcommerce.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class BigCommerceAPIClient {
-  apiUrl = 'api.bigcommerce.com/stores/';
+  apiUrl = 'https://api.bigcommerce.com/stores/';
 
   constructor(private account: BigCommerceAccount) {}
 
   private async request(path: string, otherParams: any = {}) {
     const token = this.account.token;
-    const url = `https://${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
+    const url = `${this.apiUrl}${token.storeId}${path}?${new URLSearchParams(otherParams)}`;
     console.info('requesting BigCommerce', url, token, otherParams);
 
     const res = await fetch(url, {
@@ -56,12 +56,11 @@ export class BigCommerceAPIClient {
     const extras: any[] = [];
 
     const totalPages = Number(json.meta?.pagination.total_pages);
-
     if ((totalPages && otherParams.page < totalPages) || json.length === otherParams.limit) {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
 
-    return new DataResponse(json.data ?? json, extras);
+    return new DataResponse(json, extras);
   }
 
   async store() {
@@ -78,24 +77,27 @@ export class BigCommerceAPIClient {
     return await this.request(path, otherParams);
   }
 
-  async ordersReport(dateRange: DateRange, config: any) {
+  async ordersReport(dateRange: DateRange, page: number | undefined, filter: string) {
     // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
-    const filter = config.filter || 'created';
-    delete config.filter;
+
     return await this.baseReport(`/v2/orders`, {
       ['min_date_' + filter]: dateRange.start.toISOString(),
       ['max_date_' + filter]: dateRange.end.toISOString(),
-      page: config.page,
+      page: page,
     });
   }
 
-  async customersReport(dateRange: DateRange, page: number | undefined = 1) {
+  async customersReport(page: number | undefined) {
     // https://developer.bigcommerce.com/api-reference/761ec193054b6-get-all-customers
-    return await this.baseReport(`/v3/customers`, {page});
+    const customers = await this.baseReport(`/v3/customers`, {page});
+
+    return new DataResponse(customers.data.data, customers.extras);
   }
 
-  async inventoryReport(dateRange: DateRange, page: number | undefined = 1) {
+  async inventoryReport(page: number | undefined) {
     // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
-    return await this.request(`/v3/catalog/products`, {page});
+    const inventory = await this.request(`/v3/catalog/products`, {page});
+
+    return new DataResponse(inventory.data.data, inventory.extras);
   }
 }

@@ -75,8 +75,8 @@ describe('BigCommerceInventoryReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(1000);
 
-    expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
+    expect(res).toEqual(new DataResponse([], extras));
   });
 });

@@ -17,7 +17,7 @@ export class BigCommerceInventoryReport extends DateInvariantConnectorReport<
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceInventoryReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 
-    const inventory = await client.inventoryReport(dateRange, config.page);
+    const inventory = await client.inventoryReport(config.page);
 
     return inventory.map((datum: any) => {
       const productData: any = pick(datum, [

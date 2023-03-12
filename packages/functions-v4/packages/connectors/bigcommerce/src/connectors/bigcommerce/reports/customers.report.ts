@@ -22,7 +22,7 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceCustomersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 
-    const customers = await client.customersReport(dateRange, config.page);
+    const customers = await client.customersReport(config.page);
 
     return customers.map((datum: any) => {
       const customerData: any = pick(datum, [

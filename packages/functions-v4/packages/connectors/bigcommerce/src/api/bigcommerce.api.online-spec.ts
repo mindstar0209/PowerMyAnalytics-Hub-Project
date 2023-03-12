@@ -36,9 +36,9 @@ describe('BigCommerce API', () => {
   }, 10000);
 
   it('should get orders report with filter created', async () => {
-    const config = {filter: 'created'};
+    const config = {filter: 'created', page: undefined};
 
-    const report = await client.ordersReport(dateRange, config);
+    const report = await client.ordersReport(dateRange, config.page, config.filter);
 
     expect(report.data.length).toBeGreaterThan(0);
   });
@@ -46,28 +46,30 @@ describe('BigCommerce API', () => {
   it('should return status 204 in case no more data to retrieve', async () => {
     const config = {filter: 'created', page: 40000};
 
-    const report = await client.ordersReport(dateRange, config);
+    const report = await client.ordersReport(dateRange, config.page, config.filter);
 
     expect(report.data.length).toBe(0);
   });
 
   it('should get orders report with filter modified', async () => {
-    const config = {filter: 'modified'};
+    const config = {page: undefined, filter: 'modified'};
 
-    const report = await client.ordersReport(dateRange, config);
+    const report = await client.ordersReport(dateRange, config.page, config.filter);
 
     expect(report.data.length).toBeGreaterThan(0);
   });
 
   it('should get customers report', async () => {
-    const report = await client.customersReport(dateRange);
+    const report = await client.customersReport(undefined);
 
+    console.log('customers report output =>', report);
     expect(report.data.length).toBeGreaterThan(0);
   });
 
   it('should get inventory report', async () => {
-    const report = await client.inventoryReport(dateRange);
+    const report = await client.inventoryReport(undefined);
 
+    console.log('inventory report output =>', report);
     expect(report.data.length).toBeGreaterThan(0);
   });
 });

@@ -8,9 +8,6 @@ import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {flatArray} from '@pma-functions/shared/src/flat-array/flat-array';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {flatten} from '@pma/shared/utils/flatten/flatten';
-import {dmaName2Code} from '@pma-functions/shared/src/dma/dma';
-import {isRedundant} from '@pma/shared/utils/is-redundent/is-redundant';
 
 export class DummyDataMonitor extends Monitor {
   // Update dummy data for connector metrics in realtime database
@@ -95,68 +92,6 @@ export class DummyDataMonitor extends Monitor {
     );
   }
 
-  formatData(data: any[], schema: Schema): any[] {
-    const uniqueFieldNames = new Set(schema.map(f => f.name));
-
-    // Filter out the response for smaller payload
-    return data.map((d, i) => {
-      const newObj = flatten(d);
-      Object.keys(newObj).forEach(k => {
-        if (k.indexOf('.') > -1) {
-          newObj[k.split('.').join('__')] = newObj[k];
-          delete newObj[k];
-        }
-      });
-
-      const newD: Dictionary = {};
-      uniqueFieldNames.forEach(c => (newD[c] = isRedundant(newObj[c]) ? null : newObj[c]));
-
-      // Treat types correctly
-      schema.forEach(f => {
-        if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
-          newD[f.name] = Number(newD[f.name].replace(',', ''));
-        }
-        if (typeof newD[f.name] === 'number' && f.dataType === 'STRING') {
-          newD[f.name] = String(newD[f.name]);
-        }
-        if (f.dataType === 'BOOLEAN' && !newD[f.name]) {
-          newD[f.name] = false;
-        }
-        if (f.dataType === 'STRING' && newD[f.name] === null) {
-          newD[f.name] = '';
-        }
-        if (
-          f.semantics &&
-          f.semantics.semanticGroup === 'DATETIME' &&
-          f.semantics.semanticType !== 'YEAR_MONTH' &&
-          f.semantics.semanticType !== 'MONTH'
-        ) {
-          newD[f.name] =
-            newD[f.name] && newD[f.name] !== 'null'
-              ? // is date or string of a timestamp
-                isNaN(newD[f.name])
-                ? new Date(newD[f.name]).toISOString()
-                : new Date(Number(newD[f.name])).toISOString()
-              : null;
-        }
-
-        if (f.semantics && f.semantics.semanticType === 'METRO_CODE') {
-          if (!newD[f.name]) {
-            const fullFieldName = f.name.split('_');
-            fullFieldName.pop();
-            newD[f.name] = newObj[fullFieldName.join('_')];
-          }
-
-          newD[f.name] = String(dmaName2Code(newD[f.name] || '0'));
-        }
-      });
-
-      // Clean memory to not duplicate the object
-      delete data[i];
-      return newD;
-    });
-  }
-
   async extractData(data: Dictionary[]) {
     // Expand attribution fields
     return data.map(datum => {
@@ -224,7 +159,6 @@ export class DummyDataMonitor extends Monitor {
 
     // Extract the data which holds json objects
     rows = await this.extractData(rows);
-    rows = this.formatData(rows as any[], metrics);
 
     // Remove auxiliary fields
     if (auxFields.size > 0) {

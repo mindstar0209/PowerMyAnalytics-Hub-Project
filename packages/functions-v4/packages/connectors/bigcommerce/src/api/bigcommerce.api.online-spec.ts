@@ -36,7 +36,7 @@ describe('BigCommerce API', () => {
   }, 10000);
 
   it('should get orders report with filter created', async () => {
-    const config: any = {filter: 'created'};
+    const config = {filter: 'created'};
 
     const report = await client.ordersReport(dateRange, config.filter);
 
@@ -52,9 +52,9 @@ describe('BigCommerce API', () => {
   });
 
   it('should get orders report with filter modified', async () => {
-    const config: any = {filter: 'modified'};
+    const config = {filter: 'modified'};
 
-    const report = await client.ordersReport(dateRange, config.filter, config.page);
+    const report = await client.ordersReport(dateRange, config.filter);
 
     expect(report.data.length).toBeGreaterThan(0);
   });

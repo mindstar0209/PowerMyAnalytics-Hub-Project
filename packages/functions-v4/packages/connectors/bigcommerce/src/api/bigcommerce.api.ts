@@ -79,7 +79,6 @@ export class BigCommerceAPIClient {
 
   async ordersReport(dateRange: DateRange, filter: string, page: number | undefined = undefined) {
     // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
-
     return await this.baseReport(`/v2/orders`, {
       ['min_date_' + filter]: dateRange.start.toISOString(),
       ['max_date_' + filter]: dateRange.end.toISOString(),
@@ -96,7 +95,7 @@ export class BigCommerceAPIClient {
 
   async inventoryReport(page: number | undefined = undefined) {
     // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
-    const inventory = await this.request(`/v3/catalog/products`, {page});
+    const inventory = await this.baseReport(`/v3/catalog/products`, {page});
 
     return new DataResponse(inventory.data.data, inventory.extras);
   }

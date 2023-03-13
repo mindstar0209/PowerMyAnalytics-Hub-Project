@@ -1,10 +1,10 @@
-import {BigcommerceProvider} from './bigcommerce.provider';
+import {BigCommerceProvider} from './bigcommerce.provider';
 
-describe('Bigcommerce Provider', () => {
-  let provider: BigcommerceProvider;
+describe('BigCommerce Provider', () => {
+  let provider: BigCommerceProvider;
 
   beforeEach(() => {
-    provider = new BigcommerceProvider();
+    provider = new BigCommerceProvider();
   });
 
   it('should create', () => {

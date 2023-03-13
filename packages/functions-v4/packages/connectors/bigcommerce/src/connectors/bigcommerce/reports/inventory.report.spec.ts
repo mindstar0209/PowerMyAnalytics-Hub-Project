@@ -2,42 +2,53 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {BigcommerceAccount} from '../../../bigcommerce.account';
-import {BigcommerceConnector} from '../bigcommerce.connector';
-import {BigcommerceInventoryReport, BigcommerceInventoryReportConfig} from './inventory.report';
+import {BigCommerceAccount} from '../../../bigcommerce.account';
+import {BigCommerceConnector} from '../bigcommerce.connector';
+import {BigCommerceInventoryReport, BigCommerceInventoryReportConfig} from './inventory.report';
+import {BigCommerceAPIClient} from '../../../api/bigcommerce.api';
+import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
+import fs from 'fs';
+import path from 'path';
 
-describe('BigcommerceInventoryReport', () => {
-  const account = {id: '123456'} as unknown as BigcommerceAccount;
+describe('BigCommerceInventoryReport', () => {
+  const account = {id: '123456'} as unknown as BigCommerceAccount;
 
-  let report: BigcommerceInventoryReport;
+  let report: BigCommerceInventoryReport;
   let dateRange: DateRange;
-  let config: BigcommerceInventoryReportConfig;
+  let config: BigCommerceInventoryReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new BigcommerceInventoryReport();
+    report = new BigCommerceInventoryReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory'};
-    data = []; // TODO automate
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{store_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockBigCommerceAPI {
+      async inventoryReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockBigCommerceAPI() as unknown as BigCommerceAPIClient;
+    jest.spyOn(BigCommerceAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'inventoryReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new BigcommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new BigcommerceInventoryReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new BigCommerceInventoryReport(),
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -46,6 +57,15 @@ describe('BigcommerceInventoryReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get inventory report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0].product_id).toEqual(112);
+    expect(res.data[0].stock_quantity).toEqual(3);
   });
 
   it('should pass extras', async () => {

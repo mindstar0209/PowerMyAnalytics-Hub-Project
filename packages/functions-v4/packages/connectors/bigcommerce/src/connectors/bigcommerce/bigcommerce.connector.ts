@@ -3,27 +3,26 @@ import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {BigcommerceProvider} from '../../provider/bigcommerce.provider';
-import {BigcommerceConnectorConfig} from './config/bigcommerce.config';
-import {BigcommerceConnectorSchema} from './schema/bigcommerce.schema';
+import {BigCommerceProvider} from '../../provider/bigcommerce.provider';
+import {BigCommerceConnectorConfig} from './config/bigcommerce.config';
+import {BigCommerceConnectorSchema} from './schema/bigcommerce.schema';
+import {BigCommerceAccount} from '../../bigcommerce.account';
+import {BigCommerceOrdersReport} from './reports/orders.report';
+import {BigCommerceCustomersReport} from './reports/customers.report';
+import {BigCommerceInventoryReport} from './reports/inventory.report';
 
-import {BigcommerceAccount} from '../../bigcommerce.account';
-import {BigcommerceOrdersReport} from './reports/orders.report';
-import {BigcommerceCustomersReport} from './reports/customers.report';
-import {BigcommerceInventoryReport} from './reports/inventory.report';
-
-export class BigcommerceConnector extends Connector<BigcommerceAccount> {
+export class BigCommerceConnector extends Connector<BigCommerceAccount> {
   type = 'bigcommerce';
 
-  provider = new BigcommerceProvider();
+  provider = new BigCommerceProvider();
   metadata = new Metadata(this.type, 'BigCommerce');
 
-  config = new BigcommerceConnectorConfig();
+  config = new BigCommerceConnectorConfig();
 
   customSchema = require('./schema/schema.json');
-  schemaClass = BigcommerceConnectorSchema;
+  schemaClass = BigCommerceConnectorSchema;
 
-  reports = [new BigcommerceOrdersReport(), new BigcommerceCustomersReport(), new BigcommerceInventoryReport()];
+  reports = [new BigCommerceOrdersReport(), new BigCommerceCustomersReport(), new BigCommerceInventoryReport()];
 
   dataStudioConfig = {
     appsScriptId: '1FDT7maZHA7xwbH5ObTZGYOqVfQqydHeOVTfA1kIBKySfYf4cHQqG1U-p',

@@ -1,14 +1,14 @@
-import {BigcommerceConnector} from './bigcommerce.connector';
+import {BigCommerceConnector} from './bigcommerce.connector';
 import {testConnector} from '@pma-functions/connectors-base/src/connector/connector.extend-spec';
 import {setupFirebaseTestEnvironment, TestEnvironmentContext} from '@pma-functions/core/src/firebase.extend-spec';
 
-type TestEnvironment = TestEnvironmentContext & {connector: BigcommerceConnector};
+type TestEnvironment = TestEnvironmentContext & {connector: BigCommerceConnector};
 
-describe('Bigcommerce Connector', () => {
+describe('BigCommerce Connector', () => {
   const testEnvironment = setupFirebaseTestEnvironment() as TestEnvironment;
 
   beforeEach(() => {
-    testEnvironment.connector = new BigcommerceConnector(
+    testEnvironment.connector = new BigCommerceConnector(
       testEnvironment.database,
       testEnvironment.firestore,
       testEnvironment.auth

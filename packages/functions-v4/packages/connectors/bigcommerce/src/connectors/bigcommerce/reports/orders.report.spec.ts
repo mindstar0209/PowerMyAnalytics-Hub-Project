@@ -2,42 +2,63 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {BigcommerceAccount} from '../../../bigcommerce.account';
-import {BigcommerceConnector} from '../bigcommerce.connector';
-import {BigcommerceOrdersReport, BigcommerceOrdersReportConfig} from './orders.report';
+import {BigCommerceAccount} from '../../../bigcommerce.account';
+import {BigCommerceConnector} from '../bigcommerce.connector';
+import {BigCommerceOrdersReport, BigCommerceOrdersReportConfig} from './orders.report';
+import fs from 'fs';
+import path from 'path';
+import {BigCommerceAPIClient} from '../../../api/bigcommerce.api';
+import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 
-describe('BigcommerceOrdersReport', () => {
-  const account = {id: '123456'} as unknown as BigcommerceAccount;
+describe('BigCommerceOrdersReport', () => {
+  const account = {id: '123456'} as unknown as BigCommerceAccount;
 
-  let report: BigcommerceOrdersReport;
+  let report: BigCommerceOrdersReport;
   let dateRange: DateRange;
-  let config: BigcommerceOrdersReportConfig;
+  let config: BigCommerceOrdersReportConfig;
+
   let data: any[];
 
   beforeEach(() => {
-    report = new BigcommerceOrdersReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'orders'};
-    data = []; // TODO automate
+    report = new BigCommerceOrdersReport();
+    dateRange = {start: new Date('2023-01-01'), end: new Date('2023-02-01')};
+    config = {type: 'orders', filter: 'created'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {store_id: '123456', filter: 'created'},
+      {store_id: '123456', filter: 'modified'},
+    ]);
+  });
+
+  it('should get the correct reportQueries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{store_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockBigCommerceAPI {
+      async ordersReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockBigCommerceAPI() as unknown as BigCommerceAPIClient;
+    jest.spyOn(BigCommerceAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'ordersReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new BigcommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new BigcommerceOrdersReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new BigCommerceOrdersReport(),
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -48,14 +69,40 @@ describe('BigcommerceOrdersReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
+  it('should get orders report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0].order_id).toEqual(100);
+    expect(res.data[0].country).toEqual('United States');
+    expect(res.data[0].country_iso2).toEqual('US');
+  });
+
+  it('should pass extras with created filter', async () => {
+    config.filter = 'created';
+
     const extras = [new PaginationComplexResponse(2000)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 'created', 1000);
+
+    expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
+  });
+
+  it('should pass extras with modified filter', async () => {
+    config.filter = 'modified';
+
+    const extras = [new PaginationComplexResponse(2000)];
+
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, {...config, page: 1000});
+
+    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 'modified', 1000);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

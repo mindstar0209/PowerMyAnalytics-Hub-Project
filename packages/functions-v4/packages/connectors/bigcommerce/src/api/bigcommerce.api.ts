@@ -77,24 +77,24 @@ export class BigCommerceAPIClient {
     return await this.request(path, otherParams);
   }
 
-  async ordersReport(dateRange: DateRange, page: number | undefined, filter: string) {
+  async ordersReport(dateRange: DateRange, filter: string, page: number | undefined = undefined) {
     // https://developer.bigcommerce.com/api-reference/82f91b58d0c98-get-all-orders
 
     return await this.baseReport(`/v2/orders`, {
       ['min_date_' + filter]: dateRange.start.toISOString(),
       ['max_date_' + filter]: dateRange.end.toISOString(),
-      page: page,
+      page,
     });
   }
 
-  async customersReport(page: number | undefined) {
+  async customersReport(page: number | undefined = undefined) {
     // https://developer.bigcommerce.com/api-reference/761ec193054b6-get-all-customers
     const customers = await this.baseReport(`/v3/customers`, {page});
 
     return new DataResponse(customers.data.data, customers.extras);
   }
 
-  async inventoryReport(page: number | undefined) {
+  async inventoryReport(page: number | undefined = undefined) {
     // https://developer.bigcommerce.com/api-reference/4101d472a814d-get-all-products
     const inventory = await this.request(`/v3/catalog/products`, {page});
 

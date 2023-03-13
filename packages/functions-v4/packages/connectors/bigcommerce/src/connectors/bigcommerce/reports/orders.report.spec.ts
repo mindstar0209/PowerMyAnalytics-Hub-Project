@@ -88,7 +88,7 @@ describe('BigCommerceOrdersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 1000, 'created');
+    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 'created', 1000);
 
     expect(res).toEqual(new DataResponse([], [new PaginationComplexResponse(2000)]));
   });
@@ -102,7 +102,7 @@ describe('BigCommerceOrdersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 1000, 'modified');
+    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 'modified', 1000);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

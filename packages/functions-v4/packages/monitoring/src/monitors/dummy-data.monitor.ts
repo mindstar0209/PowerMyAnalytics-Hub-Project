@@ -99,15 +99,16 @@ export class DummyDataMonitor extends Monitor {
         if (field.endsWith('_raw')) {
           const prefix = field.substring(0, field.length - '_raw'.length);
           const expanded: any = JSON.parse(datum[field]);
-          if (expanded === null) {
-            continue;
+          if (expanded !== null) {
+            Object.entries(expanded).forEach(([key, values]: [string, any]) => {
+              // facebook ads
+              const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
+              const fieldKey = `${prefix}_${cleanKey}`;
+              datum[fieldKey] = values.inline || values.value;
+            });
           }
-          Object.entries(expanded).forEach(([key, values]: [string, any]) => {
-            // facebook ads
-            const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
-            const fieldKey = `${prefix}_${cleanKey}`;
-            datum[fieldKey] = values.inline || values.value;
-          });
+          // Remove auxiliary fields
+          delete datum[field];
         }
       }
 
@@ -159,15 +160,6 @@ export class DummyDataMonitor extends Monitor {
 
     // Extract the data which holds json objects
     rows = await this.extractData(rows);
-
-    // Remove auxiliary fields
-    if (auxFields.size > 0) {
-      for (const row in rows) {
-        for (const f of auxFields) {
-          delete rows[row][f];
-        }
-      }
-    }
 
     console.log('Rows in sample:', rows.length);
     return rows;

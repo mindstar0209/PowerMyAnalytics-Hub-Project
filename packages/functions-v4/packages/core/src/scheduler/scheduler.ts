@@ -38,13 +38,13 @@ export interface Task extends Job {
   errors?: string[]; // TODO: get this from Google Cloud Tasks
 }
 
-type TaskLike = Job | Task;
+export type TaskLike = Job | Task;
 
 export abstract class Scheduler {
   static FAILED_TOLERANCE = 50; // Should perhaps get this parameter from the queue object.
 
   schedule: string | null = '0 * * * *'; // Run every hour
-  memory: typeof VALID_MEMORY_OPTIONS[number] = '256MB'; // Prefer as little memory as possible!
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '256MB'; // Prefer as little memory as possible!
   protected secrets: string[] = [];
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler').child(this.path);
@@ -244,7 +244,7 @@ export abstract class Scheduler {
     }
   }
 
-  async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
+  async createTasks(tasks: TaskLike[], isNewTasks = false, track = true): Promise<number> {
     // console.log('Creating', tasks.length, 'tasks');
 
     if (tasks.length === 0) {

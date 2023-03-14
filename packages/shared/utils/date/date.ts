@@ -1,6 +1,6 @@
 import {DateRange} from '../../interfaces/date-range';
 
-import * as moment from 'moment-timezone';
+const moment = require('moment-timezone');
 
 export const hourMinutes = 60;
 export const dayMinutes = 24 * hourMinutes;

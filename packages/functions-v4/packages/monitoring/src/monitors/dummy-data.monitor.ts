@@ -97,28 +97,26 @@ export class DummyDataMonitor extends Monitor {
     );
   }
 
-  async extractData(data: Dictionary[]) {
+  // This function is used to get the dummy data for the metrics that's stored in a json raw field
+  async extractData(datum: Dictionary) {
     // Expand attribution fields
-    return data.map(datum => {
-      for (const field of Object.keys(datum)) {
-        if (field.endsWith('_raw')) {
-          const prefix = field.substring(0, field.length - '_raw'.length);
-          const expanded: any = JSON.parse(datum[field]);
-          if (expanded !== null) {
-            Object.entries(expanded).forEach(([key, values]: [string, any]) => {
-              // facebook ads
-              const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
-              const fieldKey = `${prefix}_${cleanKey}`;
-              datum[fieldKey] = values.inline || values.value;
-            });
-          }
-          // Remove auxiliary fields
-          delete datum[field];
+    for (const field of Object.keys(datum)) {
+      if (field.endsWith('_raw')) {
+        const prefix = field.substring(0, field.length - '_raw'.length);
+        const expanded: any = JSON.parse(datum[field]);
+        if (expanded !== null) {
+          Object.entries(expanded).forEach(([key, values]: [string, any]) => {
+            // facebook ads
+            const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
+            const fieldKey = `${prefix}_${cleanKey}`;
+            datum[fieldKey] = values.inline || values.value;
+          });
         }
+        // Remove auxiliary fields
+        delete datum[field];
       }
-
-      return datum;
-    });
+    }
+    return datum;
   }
 
   async *sampleTableRows(tableName: string, metrics: Schema): AsyncGenerator<Promise<any>> {
@@ -219,7 +217,6 @@ export class DummyDataMonitor extends Monitor {
   // If we need it, we should hold bucket on the metricValues
   // which will hold how many values we had from each value and then calculate the median
   calculateDummyData(values: Dictionary<any>): any {
-    console.log('Start calculateDummyData');
     // Mean
     const mean = values[this.metricSum] / values[this.metricLength];
     let dummyValue;
@@ -232,7 +229,6 @@ export class DummyDataMonitor extends Monitor {
     }
 
     const dummyData = {mean: dummyValue, round: values[this.metricIsRound]};
-    console.log('Done calculateDummyData');
     return dummyData;
   }
 

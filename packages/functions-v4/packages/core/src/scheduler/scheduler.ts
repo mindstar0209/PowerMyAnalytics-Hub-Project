@@ -38,7 +38,7 @@ export interface Task extends Job {
   errors?: string[]; // TODO: get this from Google Cloud Tasks
 }
 
-type TaskLike = Job | Task;
+export type TaskLike = Job | Task;
 
 export abstract class Scheduler {
   static FAILED_TOLERANCE = 50; // Should perhaps get this parameter from the queue object.
@@ -250,7 +250,7 @@ export abstract class Scheduler {
     }
   }
 
-  async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
+  async createTasks(tasks: TaskLike[], isNewTasks = false, track = true): Promise<number> {
     // console.log('Creating', tasks.length, 'tasks');
 
     if (tasks.length === 0) {

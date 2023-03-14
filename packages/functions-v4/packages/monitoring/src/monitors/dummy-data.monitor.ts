@@ -97,13 +97,59 @@ export class DummyDataMonitor extends Monitor {
     );
   }
 
+  async extractData(data: Dictionary[]) {
+    // Expand attribution fields
+    return data.map(datum => {
+      for (const field of Object.keys(datum)) {
+        if (field.endsWith('_raw')) {
+          const prefix = field.substring(0, field.length - '_raw'.length);
+          const expanded: any = JSON.parse(datum[field]);
+          if (expanded !== null) {
+            Object.entries(expanded).forEach(([key, values]: [string, any]) => {
+              // facebook ads
+              const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
+              const fieldKey = `${prefix}_${cleanKey}`;
+              datum[fieldKey] = values.inline || values.value;
+            });
+          }
+          // Remove auxiliary fields
+          delete datum[field];
+        }
+      }
+
+      return datum;
+    });
+  }
+
   async *sampleTableRows(tableName: string, metrics: Schema): AsyncGenerator<Promise<any>> {
+    const auxFields: Set<string> = new Set<string>();
+
+    // Add auxiliary fields for dependencies
+    for (const field of metrics) {
+      if (field.dependencies) {
+        field.dependencies.forEach(d => auxFields.add(d));
+      }
+    }
+
     // Get random sample rows from the table
-    const querySelectList = metrics
+    let querySelectList = metrics
+      .filter(f => !f.dependencies)
       .map(f => (f.requestColumn ? f.requestColumn : f.name))
       .filter(f => !f.toLocaleLowerCase().startsWith('dimension') && !f.toLocaleLowerCase().startsWith('metric')) // google_analytics
       .map(f => `a.\`${f}\``)
       .join(', ');
+
+    // Add auxiliary fields
+    if (auxFields.size > 0) {
+      const queryAuxFieldList = Array.from(auxFields)
+        .map(f => `a.\`${f}\``)
+        .join(', ');
+      if (querySelectList.length > 0) {
+        querySelectList = querySelectList + ', ' + queryAuxFieldList;
+      } else {
+        querySelectList = queryAuxFieldList;
+      }
+    }
 
     const query = `SELECT @min := MIN(id), @max := MAX(id) FROM ${tableName};
       SELECT ${querySelectList} FROM ${tableName} AS a
@@ -124,7 +170,8 @@ export class DummyDataMonitor extends Monitor {
         continue;
       }
       resultLength++;
-      yield datum;
+      // Extract the data which holds json objects
+      yield await this.extractData(datum);
     }
     console.log('Rows in sample:', resultLength);
   }

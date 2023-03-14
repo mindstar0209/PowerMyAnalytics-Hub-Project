@@ -12,6 +12,7 @@ import * as shopifyConnectorsFunctions from '@pma-functions/connectors-shopify';
 import * as cartstackConnectorFunctions from '@pma-functions/connectors-cartstack';
 import * as ebayConnectorFunctions from '@pma-functions/connectors-ebay';
 import * as shipstationConnectorFunctions from '@pma-functions/connectors-shipstation';
+import * as woocommerceConnectorFunctions from '@pma-functions/connectors-woocommerce';
 
 servicesInitFirebase(firestore());
 
@@ -30,4 +31,5 @@ export const connectors = {
   ...cartstackConnectorFunctions,
   ...ebayConnectorFunctions,
   ...shipstationConnectorFunctions,
+  ...woocommerceConnectorFunctions,
 };

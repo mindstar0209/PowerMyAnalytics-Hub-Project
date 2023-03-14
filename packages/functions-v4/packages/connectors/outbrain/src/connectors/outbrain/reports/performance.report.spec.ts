@@ -25,7 +25,7 @@ describe('OutbrainPerformanceReport', () => {
     report = new OutbrainPerformanceReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'performance', marketer_id: '008f6230638b4aa8315225cad9f80734ac'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performance.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceReport.json'))));
   });
 
   it('should get the correct queries', async () => {

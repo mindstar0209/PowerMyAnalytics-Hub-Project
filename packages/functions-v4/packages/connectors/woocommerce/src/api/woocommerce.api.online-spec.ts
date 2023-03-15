@@ -9,5 +9,9 @@ describe('Woocommerce API', () => {
     client = new WoocommerceAPIClient(account);
   });
 
-  // TODO: test API methods
+  it('should found the user details', async () => {
+    const user = await client.user();
+
+    expect(user).toBeDefined();
+  });
 });

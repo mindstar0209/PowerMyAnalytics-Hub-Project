@@ -1,20 +1,21 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
+import * as https from 'https';
 import {WoocommerceAccount} from '../woocommerce.account';
 
 export class WoocommerceAPIClient {
   constructor(private account: WoocommerceAccount) {}
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
+  apiUrl = '/wp-json/wc/v3/';
 
-  async request(path, token, otherParams = {}) {
+  async request(path: string, otherParams: any = {}) {
     const urlParams = Object.assign(
-      {consumer_key: token.consumerKey, consumer_secret: token.consumerSecret},
+      {consumer_key: this.account.token.consumerKey, consumer_secret: this.account.token.consumerSecret},
       otherParams
     );
-    const url = 'https://' + token.siteAddress + this.config.apiUrl + path + '?' + new URLSearchParams(urlParams);
-    console.info('requesting WooCommerce', url, token, otherParams);
+    const url = `https://${this.account.token.siteAddress}${this.apiUrl}+${path}?${new URLSearchParams(urlParams)}`;
+    console.info('requesting WooCommerce', url, otherParams);
     const agent = new https.Agent({rejectUnauthorized: false});
     let res;
     try {
@@ -27,7 +28,7 @@ export class WoocommerceAPIClient {
     let json;
     try {
       const startIndex = text.indexOf('[{');
-      text = text.substr(startIndex !== -1 ? startIndex : 0); // remove html/xml/php code that come before the actual results array
+      text = text.substring(startIndex !== -1 ? startIndex : 0); // remove html/xml/php code that come before the actual results array
       json = JSON.parse(text);
     } catch (e) {
       let error = text;
@@ -38,12 +39,12 @@ export class WoocommerceAPIClient {
       }
       console.error(text);
       if (error.includes('406 security incident detected')) {
-        throw new AuthorizationError('406: Please contact WooCommerce support for further assistance');
+        throw new httpErrors.NotAcceptable('406: Please contact WooCommerce support for further assistance');
       }
       throw new Error(error);
     }
     if (json.length === 0 && Number(res.headers.get('x-wp-total'))) {
-      throw new UnrecoverableError(
+      throw new httpErrors.UnprocessableEntity(
         'It look like that your site uses an IP blocker, and because of it we cannot fetch your data.\n' +
           'Please check for IP blockers in your site and remove them.'
       );
@@ -53,11 +54,11 @@ export class WoocommerceAPIClient {
       const message = `${status} - ${json.message}`;
       if (json.data) {
         if (status === 401) {
-          throw new AuthorizationError(message);
+          throw new httpErrors.Unauthorized(message);
         }
         if (status === 403 && json.code === 'woocommerce_rest_cannot_view') {
           // we don't know for sure it's solve the error #1638
-          throw new AuthorizationError(
+          throw new httpErrors.Forbidden(
             'Insufficient permissions for the user. Please try to recreate the API keys for user with Shop Manager role'
           );
         }
@@ -72,5 +73,10 @@ export class WoocommerceAPIClient {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
     return new DataResponse(json, extras);
+  }
+
+  async user() {
+    const userReq = await this.request('settings', this.account.token);
+    return userReq.data;
   }
 }

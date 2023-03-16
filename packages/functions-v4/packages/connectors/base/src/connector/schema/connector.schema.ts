@@ -33,7 +33,10 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   avg: column => (column.defaultAggregationType = 'AVG'),
   collection: column => (column.collection = true),
   boolean: column => (column.dataType = 'BOOLEAN'),
-  dimension: column => (column.semantics.conceptType = 'DIMENSION'),
+  dimension: column => {
+    column.semantics.conceptType = 'DIMENSION';
+    column.semantics.semanticType = 'TEXT';
+  },
   month: column => {
     column.semantics.semanticType = 'YEAR_MONTH';
     column.semantics.semanticGroup = 'DATETIME';
@@ -144,18 +147,22 @@ export class ConnectorSchema {
 
       for (const {id, type, label} of breakouts) {
         const dataType = type === 'number' ? 'NUMBER' : 'STRING';
+
+        let semantics: SchemaItem['semantics'];
+        if (dataType === 'NUMBER') {
+          semantics = {conceptType: 'METRIC', semanticGroup: 'NUMERIC', semanticType: 'NUMBER'};
+        } else {
+          semantics = {conceptType: 'DIMENSION', semanticType: 'TEXT'};
+        }
+
         const column: InitialPartialColumn = {
           name: id,
           requestColumn: name,
           label,
           tables,
           dataType,
-          semantics: {conceptType: dataType === 'NUMBER' ? 'METRIC' : 'DIMENSION'},
+          semantics,
         };
-
-        if (dataType === 'NUMBER' && column.semantics.conceptType === 'METRIC') {
-          column.semantics.semanticGroup = 'NUMERIC';
-        }
 
         if (type === 'date') {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'};

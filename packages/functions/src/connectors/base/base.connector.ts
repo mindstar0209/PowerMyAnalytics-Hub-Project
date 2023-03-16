@@ -1246,18 +1246,21 @@ export abstract class MigratedDataConnector<
 > extends DataConnector<T, R, S> {
   isMigrated = true;
 
-  baseUrl = `${functionsURL}connectors-${this.provider.type}-${this.type}-http/`;
+  handleRequest(req: express.Request, res: express.Response, type: string) {
+    console.error('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
+
+    const baseUrl = `${functionsURL}connectors-${this.provider.type}-${this.type}-http/`;
+    const redirectUrl = `${baseUrl}${type}?${new URLSearchParams(req.query as any)}`;
+    console.log('redirecting to', redirectUrl);
+
+    res.redirect(307, redirectUrl); // must be 307 to preserve the body
+  }
 
   exportConfig(runTimeOpts: functions.RuntimeOptions) {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.get('/', (req, res) => {
-      console.error('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
-
-      const redirectUrl = `${this.baseUrl}config?${new URLSearchParams(req.query as any)}`;
-      console.log('redirecting to', redirectUrl);
-
-      res.redirect(307, redirectUrl);
+      this.handleRequest(req, res, 'config');
     });
     app.use(errorMiddleware); // Handle errors
     return functions.runWith(runTimeOpts).https.onRequest(app);
@@ -1267,20 +1270,23 @@ export abstract class MigratedDataConnector<
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.get('/', (req, res) => {
-      console.error('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
-
-      const redirectUrl = `${this.baseUrl}schema?${new URLSearchParams(req.query as any)}`;
-      console.log('redirecting to', redirectUrl);
-
-      res.redirect(307, redirectUrl);
+      this.handleRequest(req, res, 'schema');
     });
     app.post('/', (req, res) => {
-      console.error('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
+      this.handleRequest(req, res, 'schema');
+    });
+    app.use(errorMiddleware); // Handle errors
+    return functions.runWith(runTimeOpts).https.onRequest(app);
+  }
 
-      const redirectUrl = `${this.baseUrl}schema?${new URLSearchParams(req.query as any)}`;
-      console.log('redirecting to', redirectUrl);
-
-      res.redirect(307, redirectUrl);
+  exportReport(runTimeOpts: functions.RuntimeOptions) {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      this.handleRequest(req, res, 'report');
+    });
+    app.post('/', (req, res) => {
+      this.handleRequest(req, res, 'report');
     });
     app.use(errorMiddleware); // Handle errors
     return functions.runWith(runTimeOpts).https.onRequest(app);

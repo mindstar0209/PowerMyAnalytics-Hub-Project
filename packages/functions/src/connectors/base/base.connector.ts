@@ -1257,30 +1257,34 @@ export abstract class MigratedDataConnector<
       const redirectUrl = `${this.baseUrl}config?${new URLSearchParams(req.query as any)}`;
       console.log('redirecting to', redirectUrl);
 
-      res.redirect(redirectUrl);
+      res.redirect(307, redirectUrl);
     });
     app.use(errorMiddleware); // Handle errors
     return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  // connectors-bigcommerce-schema
-  // connectors-bigcommerce-bigcommerce-http/schema
-  // exportSchema(runTimeOpts: functions.RuntimeOptions) {
-  //   const app = express();
-  //   app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-  //   app.get('/', (req, res) => {
-  //     console.error('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
-  //     res.redirect(`endpoint?`); // TODO v4 endpoint with paramters
-  //   });
-  //   app.post('/', (req, res) => {
-  //     // TODO....
-  //   });
-  //   app.use(errorMiddleware); // Handle errors
-  //   return functions.runWith(runTimeOpts).https.onRequest(app);  }
-  //
-  // exportReport(runTimeOpts: functions.RuntimeOptions) {
-  //   return this.exportConfig(runTimeOpts);
-  // }
+  exportSchema(runTimeOpts: functions.RuntimeOptions) {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      console.error('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
+
+      const redirectUrl = `${this.baseUrl}schema?${new URLSearchParams(req.query as any)}`;
+      console.log('redirecting to', redirectUrl);
+
+      res.redirect(307, redirectUrl);
+    });
+    app.post('/', (req, res) => {
+      console.error('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
+
+      const redirectUrl = `${this.baseUrl}schema?${new URLSearchParams(req.query as any)}`;
+      console.log('redirecting to', redirectUrl);
+
+      res.redirect(307, redirectUrl);
+    });
+    app.use(errorMiddleware); // Handle errors
+    return functions.runWith(runTimeOpts).https.onRequest(app);
+  }
 
   // TODO uncomment when exposing the scheduler
   // queries(account: T, dateRange?: DateRange) {

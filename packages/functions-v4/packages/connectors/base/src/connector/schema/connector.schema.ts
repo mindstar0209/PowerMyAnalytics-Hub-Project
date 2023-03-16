@@ -319,8 +319,16 @@ export class ConnectorSchema {
       const data: any = metadata[item.name as string] || {};
       item.label = data.label || item.label;
       item.description = data.description || item.description || '';
+
+      if (data.isPII) {
+        item.isPII = data.isPII;
+      }
+
       if (data.dummy) {
         item.dummy = data.dummy;
+      }
+      if (data.faker) {
+        item.faker = data.faker;
       }
     }
 

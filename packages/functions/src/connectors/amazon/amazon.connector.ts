@@ -457,10 +457,10 @@ export class AmazonAdsConnector extends DataConnector<
           return new DataResponse([]);
         }
 
-        // v2
-        let daysLimit = 60;
-        // v3
+        let daysLimit = 60; // v2
+
         if (config.campaignType === 'sp') {
+          // v3
           daysLimit = 95;
         }
         const earliest = new Date(new Date().getTime() - daysLimit * dayTime);

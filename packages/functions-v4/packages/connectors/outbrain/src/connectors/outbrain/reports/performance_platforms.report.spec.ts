@@ -74,7 +74,6 @@ describe('OutbrainPerformancePlatformsReport', () => {
     setupMockReport(() => new DataResponse(data));
 
     const performance_platforms = await report.report(account, dateRange, config);
-    console.log('performance_platforms.data[0]', performance_platforms.data[0]);
 
     expect(performance_platforms.data[0]).toHaveProperty('platform');
     expect(performance_platforms.data[0]).not.toHaveProperty('conversionMetrics');

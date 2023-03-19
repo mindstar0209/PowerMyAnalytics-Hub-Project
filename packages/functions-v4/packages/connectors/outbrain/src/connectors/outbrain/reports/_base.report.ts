@@ -93,17 +93,6 @@ export abstract class BasePerformanceReport extends ConnectorReport<OutbrainAcco
     });
   }
 
-  async formatReportData(data: DataResponse): Promise<DataResponse> {
-    // Expand custom conversions fields
-    return data.map(datum => {
-      if (datum.custom) {
-        const expanded: any = JSON.parse(datum.custom);
-        return {...datum, ...expanded};
-      }
-      return datum;
-    });
-  }
-
   queries(account: OutbrainAccount): Dictionary[] {
     return [];
   }

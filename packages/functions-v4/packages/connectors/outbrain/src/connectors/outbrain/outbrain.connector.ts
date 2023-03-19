@@ -13,6 +13,7 @@ import {OutbrainPerformancePlatformsReport} from './reports/performance_platform
 import {OutbrainPerformanceGeoReport} from './reports/performance_geo.report';
 import {OutbrainPerformanceContentReport} from './reports/performance_content.report';
 import {OutbrainCampaignsReport} from './reports/campaigns.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class OutbrainConnector extends Connector<OutbrainAccount> {
   type = 'outbrain';
@@ -57,5 +58,16 @@ export class OutbrainConnector extends Connector<OutbrainAccount> {
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
     super(database, firestore, auth);
     this.init();
+  }
+
+  async formatReportData(data: Dictionary[], account?: OutbrainAccount, config?: any) {
+    // Expand custom conversions fields
+    return data.map(datum => {
+      if (datum.custom) {
+        const expanded: any = JSON.parse(datum.custom);
+        return {...datum, ...expanded};
+      }
+      return datum;
+    });
   }
 }

@@ -16,7 +16,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
     'performance_content',
   ];
 
-  formulas(prefix: string): SchemaItem[] {
+  private formulas(prefix: string): SchemaItem[] {
     const currencySemantics: any = {
       conceptType: 'METRIC',
       semanticGroup: 'CURRENCY',

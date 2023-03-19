@@ -12,7 +12,7 @@ describe('ShopifyConnectorSchema', () => {
   const config: Dictionary<any> = {};
 
   beforeEach(() => {
-    schema = new ShopifyConnectorSchema('shopify', testEnvironment.database, []);
+    schema = new ShopifyConnectorSchema('shopify', testEnvironment.database, [], new Set());
     account = {currency: 'ILS'} as unknown as ShopifyAccount;
   });
 

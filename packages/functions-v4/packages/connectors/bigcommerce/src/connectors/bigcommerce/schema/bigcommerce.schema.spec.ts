@@ -11,7 +11,7 @@ describe('BigCommerceConnectorSchema', () => {
   let account: BigCommerceAccount;
   const config: Dictionary<any> = {};
   beforeEach(() => {
-    schema = new BigCommerceConnectorSchema('bigcommerce', testEnvironment.database, []);
+    schema = new BigCommerceConnectorSchema('bigcommerce', testEnvironment.database, [], new Set());
     account = {currency: 'ILS'} as unknown as BigCommerceAccount;
   });
 

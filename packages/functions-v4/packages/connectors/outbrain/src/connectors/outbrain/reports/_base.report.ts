@@ -61,7 +61,6 @@ export function removeFormulas(report: DataResponse) {
 }
 
 export abstract class BasePerformanceReport extends ConnectorReport<OutbrainAccount, OutbrainReportDataConfig> {
-  isCache = false;
   joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
   abstract buildData(res: DataResponse, startDate: string): DataResponse;

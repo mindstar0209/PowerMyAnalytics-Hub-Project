@@ -8,7 +8,6 @@ export class OutbrainPerformanceReport extends BasePerformanceReport {
   type = 'performance';
   endpoint = 'periodic';
   breakdown = 'daily';
-  isCache = true;
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)

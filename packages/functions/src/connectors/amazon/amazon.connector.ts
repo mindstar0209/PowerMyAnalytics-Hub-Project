@@ -463,7 +463,7 @@ export class AmazonAdsConnector extends DataConnector<
         if (config.campaignType === 'sp') {
           daysLimit = 95;
         }
-        const earliest = new Date(new Date().getTime() - daysLimit * dayTime); // Reports are only available for 60 days or 95 depended on report campaign type.
+        const earliest = new Date(new Date().getTime() - daysLimit * dayTime);
         if (dateRange.start < earliest) {
           dateRange.start = earliest;
         }

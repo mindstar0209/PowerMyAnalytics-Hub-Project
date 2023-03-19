@@ -524,6 +524,13 @@ export class FacebookAdsConnector extends DataConnector<
     // get the metadata and add the dummy data for the inner _raw fields
     const metadataDict = await this.getMetadata('en');
 
+    // for each item in the schemaDict, add dummy data from metadataDict
+    Object.entries(schemaDict).forEach(([name, item]) => {
+      if (metadataDict[name]?.dummy) {
+        schemaDict[name].dummy = metadataDict[name]?.dummy;
+      }
+    });
+
     const addCostPerItem = (name: string, item: SchemaItem) => {
       schemaDict[name] = {
         name: name,
@@ -533,7 +540,6 @@ export class FacebookAdsConnector extends DataConnector<
         dataType: 'NUMBER',
         formula: `SUM(spend)/SUM(${item.name})`,
         dependencies: item.dependencies,
-        dummy: metadataDict[name]?.dummy,
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'CURRENCY',

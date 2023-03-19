@@ -5,6 +5,11 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
+const outbrainConversionTypeOptions: Dictionary<string> = {
+  '': 'Conversion Date (Default)',
+  true: 'Click Date',
+};
+
 export class OutbrainConnectorConfig extends ConnectorConfig {
   mainKeys = ['marketer_id'];
   isCurrencySupported = true;
@@ -15,11 +20,6 @@ export class OutbrainConnectorConfig extends ConnectorConfig {
 
   async config(account: OutbrainAccount) {
     const client = new OutbrainAPIClient(account);
-
-    const outbrainConversionTypeOptions: Dictionary<string> = {
-      '': 'Conversion Date (Default)',
-      true: 'Click Date',
-    };
 
     const marketers = await client.marketers();
     await accountsService.update(accountsService.id(account), {marketers});

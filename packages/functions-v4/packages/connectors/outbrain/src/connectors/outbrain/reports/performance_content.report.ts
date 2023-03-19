@@ -1,20 +1,20 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {OutbrainAccount} from '../../../outbrain.account';
-import {_baseReport, OutbrainReportDataConfig} from './_base.report';
+import {buildConversionMetrics, OutbrainReportDataConfig, removeFormulas} from './_base.report';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 
-export class OutbrainPerformanceContentReport extends _baseReport {
+export class OutbrainPerformanceContentReport extends ConnectorReport<OutbrainAccount, OutbrainReportDataConfig> {
   type = 'performance_content';
-  params: any;
-  endpoint: any;
+  isCache = false;
+  joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     const client = OutbrainAuth.getClient(account);
     const performanceContent = await client.performanceContent(dateRange, config);
 
-    this.buildConversionMetrics(performanceContent);
+    buildConversionMetrics(performanceContent);
 
     const startDate = toShortISO(dateRange.start);
 
@@ -31,12 +31,20 @@ export class OutbrainPerformanceContentReport extends _baseReport {
       })
       .flatten();
 
-    super.removingFormulas(report);
+    removeFormulas(report);
 
     return report;
   }
 
-  buildData(res: DataResponse, startDate?: string): DataResponse {
-    return new DataResponse([]);
+  queries(account: OutbrainAccount) {
+    return [];
+  }
+
+  reportQueries(account: OutbrainAccount) {
+    const marketers = account.marketers ?? [];
+    return marketers.map(a => ({
+      marketer_id: a.id,
+      conversion_type: '',
+    }));
   }
 }

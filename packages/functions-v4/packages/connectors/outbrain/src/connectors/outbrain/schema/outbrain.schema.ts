@@ -5,9 +5,17 @@ import {OutbrainAccount} from '../../../outbrain.account';
 import * as httpErrors from 'http-errors';
 import {readableName, validDBName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {OutbrainSubAccount} from '@pma/functions/src/connectors/outbrain/outbrain.connector';
-import {outbrainCustomMetrics, outbrainPerformanceTypes} from '../constants';
+import {outbrainCustomMetrics} from '../constants';
 
 export class OutbrainConnectorSchema extends ConnectorSchema {
+  outbrainPerformanceTypes: string[] = [
+    'performance',
+    'performance_publishers',
+    'performance_platforms',
+    'performance_geo',
+    'performance_content',
+  ];
+
   formulas(prefix: string): SchemaItem[] {
     const currencySemantics: any = {
       conceptType: 'METRIC',
@@ -25,7 +33,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
     return [
       {
         name: `conversionRate${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `Conversion Rate${prefix}`,
         description: `The average rate of conversions${prefix} from clicks per click.`,
         dataType: 'NUMBER',
@@ -34,16 +42,16 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
       },
       {
         name: `viewConversionRate${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `View Conversion Rate${prefix}`,
-        description: `The average rate of view-through conversions${prefix} per viewable impression..`,
+        description: `The average rate of view-through conversions${prefix} per viewable impression.`,
         dataType: 'NUMBER',
         formula: `SUM(viewConversions${validDBPrefix})/SUM(clicks)`,
         semantics: percentSemantics,
       },
       {
         name: `averageValue${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `Average Value${prefix}`,
         description: `The average amount of money reported for conversions${prefix} from clicks.`,
         dataType: 'NUMBER',
@@ -52,7 +60,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
       },
       {
         name: `viewAverageValue${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `View Average Value${prefix}`,
         description: `The average amount of money reported for view-through conversions${prefix}.`,
         dataType: 'NUMBER',
@@ -61,7 +69,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
       },
       {
         name: `totalAverageValue${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `Total Average Value${prefix}`,
         description: `The average amount of money reported for all conversions${prefix}.`,
         dataType: 'NUMBER',
@@ -70,7 +78,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
       },
       {
         name: `cpa${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `CPA${prefix}`,
         description: `The average CPA (Cost Per Acquisition) calculated for conversions${prefix} from clicks.`,
         dataType: 'NUMBER',
@@ -79,7 +87,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
       },
       {
         name: `totalCpa${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `Total CPA${prefix}`,
         description: `The average CPA (Cost Per Acquisition) calculated for all conversions${prefix}.`,
         dataType: 'NUMBER',
@@ -88,7 +96,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
       },
       {
         name: `roas${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `ROAS${prefix}`,
         description: `The ROAS${prefix}, determined by Sum Value${prefix} divided by Spend.`,
         dataType: 'NUMBER',
@@ -97,7 +105,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
       },
       {
         name: `total_roas${validDBPrefix}`,
-        tables: outbrainPerformanceTypes,
+        tables: this.outbrainPerformanceTypes,
         label: `Total ROAS${prefix}`,
         description: `The Total ROAS${prefix}, determined by Total Sum Value${prefix} divided by Spend.`,
         dataType: 'NUMBER',
@@ -107,7 +115,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
     ];
   }
 
-  async customize(schema: Schema, config: Dictionary<string>, account?: OutbrainAccount) {
+  async customize(schema: Schema, config?: Dictionary<string>, account?: OutbrainAccount) {
     // Add native formulas
     schema = schema.concat(this.formulas(''));
 
@@ -132,7 +140,7 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
               outbrainCustomMetrics.forEach(key => {
                 schema.push({
                   name: `${key}_${convDBName}`,
-                  tables: outbrainPerformanceTypes,
+                  tables: this.outbrainPerformanceTypes,
                   label: `${readableName(key)} ${convName}`,
                   description: `${readableName(key)} ${convName}`,
                   dataType: 'NUMBER',
@@ -151,7 +159,6 @@ export class OutbrainConnectorSchema extends ConnectorSchema {
         }
       });
     }
-    this.applyCurrency(schema, config, account);
 
     return schema;
   }

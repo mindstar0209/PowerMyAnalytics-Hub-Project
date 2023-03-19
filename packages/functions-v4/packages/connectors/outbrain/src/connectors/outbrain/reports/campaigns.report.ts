@@ -3,20 +3,24 @@ import {OutbrainAccount} from '../../../outbrain.account';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import * as url from 'url';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {OutbrainReportDataConfig} from './_base.report';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+
+export interface OutbrainCampaignsReportConfig extends ReportDataConfig {
+  marketer_id: string;
+}
 
 export class OutbrainCampaignsReport extends DateInvariantConnectorReport<OutbrainAccount> {
   type = 'campaigns';
 
-  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
+  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainCampaignsReportConfig) {
     const client = OutbrainAuth.getClient(account);
 
-    const campaigns = await client.campaigns(config.marketer_id, config.page || 0);
+    const campaigns = await client.campaigns(config.marketer_id, config.page);
     return campaigns.map(datum => {
       const utm: any = {};
       const destination_url = datum.suffixTrackingCode ? datum.suffixTrackingCode : null;
       // destinationUrl not always contains utm data. utm_source is required
-      if (destination_url && destination_url.indexOf('utm_source') > -1) {
+      if (destination_url && destination_url.includes('utm_source')) {
         const params = new url.URLSearchParams(
           url.parse('https://powermyanalytics.com/?' + destination_url).query || undefined
         ); // pma prefix is a hack because prefixTrackingCode is not working, full destination URLs are in the Promotion Link level.
@@ -32,22 +36,25 @@ export class OutbrainCampaignsReport extends DateInvariantConnectorReport<Outbra
         created_at: datum.creationTime,
         updated_at: datum.lastModified,
         currency: datum.currency,
+
         budget: datum.budget.amount,
         content_type: datum.contentType,
         status: datum.liveStatus.campaignOnAir,
         objective: datum.objective,
         cpc: datum.cpc,
+
         startDate: datum.budget.startDate,
         endDate: datum.budget.endDate,
         budget_type: datum.budget.type,
         destination_url,
+
         utm,
       };
     });
   }
 
   queries(account: OutbrainAccount) {
-    const marketers = account.marketers || [];
+    const marketers = account.marketers ?? [];
     return marketers.map(a => ({marketer_id: a.id}));
   }
 }

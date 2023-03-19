@@ -1,14 +1,13 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAccount} from '../../../outbrain.account';
-import {_baseReport, OutbrainReportDataConfig} from './_base.report';
+import {BasePerformanceReport, OutbrainReportDataConfig} from './_base.report';
 import moment from 'moment-timezone';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class OutbrainPerformanceReport extends _baseReport {
+export class OutbrainPerformanceReport extends BasePerformanceReport {
   type = 'performance';
   endpoint = 'periodic';
-  params = {breakdown: 'daily'};
-
+  breakdown = 'daily';
   isCache = true;
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
@@ -21,7 +20,7 @@ export class OutbrainPerformanceReport extends _baseReport {
     }
   }
 
-  buildData(data: DataResponse, startDate?: string): DataResponse {
+  buildData(data: DataResponse, startDate: string): DataResponse {
     return data
       .map((campaign: any) => {
         return campaign.results.map((datum: any) => {
@@ -33,5 +32,9 @@ export class OutbrainPerformanceReport extends _baseReport {
         });
       })
       .flatten();
+  }
+
+  queries(account: OutbrainAccount) {
+    return super.reportQueries(account);
   }
 }

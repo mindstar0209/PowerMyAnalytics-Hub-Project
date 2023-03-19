@@ -23,14 +23,20 @@ describe('OutbrainPerformanceContentReport', () => {
   beforeEach(() => {
     report = new OutbrainPerformanceContentReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'performance_content', marketer_id: '008f6230638b4aa8315225cad9f80734ac'};
+    config = {type: 'performance_content', marketer_id: '98765', conversion_type: ''};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceContentReport.json'))));
   });
 
   it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
+    const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
+  });
+
+  it('should always get empty queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -83,7 +89,8 @@ describe('OutbrainPerformanceContentReport', () => {
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(dateRange, {
-      marketer_id: '008f6230638b4aa8315225cad9f80734ac',
+      conversion_type: '',
+      marketer_id: '98765',
       page: 1000,
       type: 'performance_content',
     });

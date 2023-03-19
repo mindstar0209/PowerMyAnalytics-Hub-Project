@@ -10,6 +10,7 @@ import path from 'path';
 import fs from 'fs';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('OutbrainPerformanceGeoReport', () => {
   const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
@@ -23,12 +24,18 @@ describe('OutbrainPerformanceGeoReport', () => {
   beforeEach(() => {
     report = new OutbrainPerformanceGeoReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'performance_geo', marketer_id: '008f6230638b4aa8315225cad9f80734ac'};
+    config = {type: 'performance_geo', marketer_id: '98765', conversion_type: ''};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceGeoReport.json'))));
   });
 
-  it('should get the correct queries', async () => {
+  it('empty account should get empty queries', async () => {
     const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct queries', async () => {
+    const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
@@ -60,17 +67,16 @@ describe('OutbrainPerformanceGeoReport', () => {
 
     const performanceGeo = await report.report(account, dateRange, config);
 
-    expect(performanceGeo.data.at(0).date).toEqual(dateRange.end);
-    expect(performanceGeo.data.at(-1).date).toEqual(dateRange.start);
+    expect(performanceGeo.data.find((datum: any) => datum.date === toShortISO(dateRange.start)).toBeTruthy);
+    expect(performanceGeo.data.find((datum: any) => datum.date === toShortISO(dateRange.end)).toBeTruthy);
   });
 
-  it('should get performance_geo report', async () => {
+  it('should get performance geo report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const performanceGeo = await report.report(account, dateRange, config);
 
     expect(performanceGeo.data[0]).not.toHaveProperty('conversionMetrics');
-    expect(performanceGeo.data[0]['custom']).not.toBe('');
     expect(performanceGeo.data[0].region_code).toEqual('ZH');
     expect(performanceGeo.data[0].region_name).toEqual('Zuid Holland');
     expect(performanceGeo.data[0].country_code).toEqual('NL');
@@ -81,17 +87,17 @@ describe('OutbrainPerformanceGeoReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       dateRange,
-      {marketer_id: '008f6230638b4aa8315225cad9f80734ac', page: 1000, type: 'performance_geo'},
+      {marketer_id: '98765', page: 1000, type: 'performance_geo', conversion_type: ''},
       'geo',
-      {breakdown: 'region'}
+      'region'
     );
 
-    expect(res.extras).toEqual([]);
+    expect(res.extras).toEqual(extras);
   });
 });

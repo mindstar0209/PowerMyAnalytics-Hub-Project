@@ -36,7 +36,7 @@ describe('Outbrain API', () => {
     account = await auth.getAccountByData(account);
     client = new OutbrainAPIClient(account);
     dateRange = {start: new Date('2022-12-01'), end: new Date('2023-02-01')};
-    config = {type: 'performance', marketer_id: '008f6230638b4aa8315225cad9f80734ac'};
+    config = {type: 'performance', marketer_id: '008f6230638b4aa8315225cad9f80734ac', conversion_type: ''};
   });
 
   it('should get marketers information', async () => {
@@ -54,14 +54,14 @@ describe('Outbrain API', () => {
   });
 
   it('should return campaigns report', async () => {
-    config = {type: 'campaigns', marketer_id: '008f6230638b4aa8315225cad9f80734ac'};
+    config = {type: 'campaigns', marketer_id: '008f6230638b4aa8315225cad9f80734ac', conversion_type: ''};
     const campaignsReport = await client.campaigns(marketer.id, 0);
 
     expect(campaignsReport.data).toBeDefined();
   });
 
   it('should return performance report', async () => {
-    const performance = await client.performance(dateRange, config, 'periodic', {breakdown: 'daily'});
+    const performance = await client.performance(dateRange, config, 'periodic', 'daily');
 
     expect(performance.data).toBeDefined();
   });
@@ -79,7 +79,7 @@ describe('Outbrain API', () => {
   });
 
   it('should return performance geo report', async () => {
-    const performance_geo = await client.performance(dateRange, config, 'geo', {breakdown: 'region'});
+    const performance_geo = await client.performance(dateRange, config, 'geo', 'region');
 
     expect(performance_geo.data).toBeDefined();
   });

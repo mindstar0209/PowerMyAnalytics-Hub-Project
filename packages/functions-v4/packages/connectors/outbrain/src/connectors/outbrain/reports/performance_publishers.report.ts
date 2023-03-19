@@ -1,18 +1,17 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {OutbrainAccount} from '../../../outbrain.account';
-import {_baseReport, OutbrainReportDataConfig} from './_base.report';
+import {BasePerformanceReport, OutbrainReportDataConfig} from './_base.report';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class OutbrainPerformancePublishersReport extends _baseReport {
+export class OutbrainPerformancePublishersReport extends BasePerformanceReport {
   type = 'performance_publishers';
-  params = {};
   endpoint = 'publishers';
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 
-  buildData(data: DataResponse, startDate?: string): DataResponse {
+  buildData(data: DataResponse, startDate: string): DataResponse {
     return data
       .map((campaign: any) => {
         return campaign.results.map((datum: any) => {

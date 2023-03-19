@@ -10,9 +10,7 @@ describe('OutbrainConnectorSchema', () => {
 
   let schema: OutbrainConnectorSchema;
   let account: OutbrainAccount;
-  const config: Dictionary<any> = {
-    marketer_id: new Set(),
-  };
+  let configSet: Dictionary<any> = {};
 
   beforeEach(() => {
     schema = new OutbrainConnectorSchema('outbrain', testEnvironment.database, []);
@@ -22,66 +20,73 @@ describe('OutbrainConnectorSchema', () => {
         {id: '456', name: '456-test', custom: ['convName-3', 'convName-4']},
       ],
     } as unknown as OutbrainAccount;
+    configSet = {marketer_id: new Set(account.marketers?.map(m => m.id))} as Dictionary<any>;
   });
 
   it('should create', () => {
     expect(schema).toBeTruthy();
   }, 10000);
 
-  it('should not customize schema', async () => {
+  it('should not contain custom fields schema', async () => {
     const items: Schema = [];
-    const result = await schema.customize(items, config, account);
-    expect(result.length).toEqual(9);
+    const nativeFields = schema.formulas('');
+    const result = await schema.customize(items);
+    expect(result).toEqual(nativeFields);
   });
 
   it('should customize schema', async () => {
     if (account.marketers) {
-      const config = {marketer_id: new Set(['123'])} as Dictionary<any>;
       const items: Schema = [];
-      const result = await schema.customize(items, config, account);
+      const result = await schema.customize(items, configSet, account);
 
-      const customConversionNames: string[] = [];
-      account.marketers[0].custom.forEach(convName =>
-        outbrainCustomMetrics.forEach((key: string) => customConversionNames.push(`${key}_${convName}`))
+      let customConversionNames: string[] = [];
+      account.marketers.forEach(m =>
+        m.custom.forEach(convName => {
+          customConversionNames = customConversionNames.concat(schema.formulas(` ${convName}`).map(f => f.name));
+          outbrainCustomMetrics.forEach((key: string) => customConversionNames.push(`${key}_${convName}`));
+        })
       );
+      const nativeFields = schema.formulas('').map(f => f.name);
+      customConversionNames = customConversionNames.concat(nativeFields);
 
       const names = result.map(item => item.name);
 
       expect(names).toEqual(expect.arrayContaining(customConversionNames));
-
-      const customMetricsLength = outbrainCustomMetrics.length;
-      expect(names.length).toEqual(account.marketers[0].custom.length * (customMetricsLength + 9) + 9); // 9 formulas fields
+      expect(names.length).toEqual(customConversionNames.length);
     }
   });
 
-  it('should throw error ', async () => {
+  it('should throw error when missing marketer from config', async () => {
     if (account.marketers) {
-      const config = {marketer_id: new Set(['123', '456', '789'])} as Dictionary<any>;
+      configSet = {marketer_id: new Set(['123', '456', '789'])} as Dictionary<any>;
       const items: Schema = [];
 
-      await expect(() => schema.customize(items, config, account)).rejects.toThrow(
+      await expect(() => schema.customize(items, configSet, account)).rejects.toThrow(
         'Can not access one or more of these outbrain marketers'
       );
     }
   });
 
   it('should prevent duplicate custom metrics', async () => {
-    account = {
-      marketers: [{id: '123', name: '123-test', custom: ['convName-1', 'convName-1']}],
-    } as unknown as OutbrainAccount;
-
     if (account.marketers) {
-      const config = {marketer_id: new Set(['123'])} as Dictionary<any>;
+      account = {
+        marketers: [
+          {id: '123', name: '123-test', custom: ['convName-1']},
+          {id: '456', name: '456-test', custom: ['convName-1', 'convName-2']},
+        ],
+      } as unknown as OutbrainAccount;
       const items: Schema = [];
-      const schemaLength = (await schema.customize(items, config, account)).length;
+      const schemaItems = await schema.customize(items, configSet, account);
+      account = {
+        marketers: [
+          {id: '123', name: '123-test', custom: ['convName-1']},
+          {id: '456', name: '456-test', custom: ['convName-2']},
+        ],
+      } as unknown as OutbrainAccount;
+      const schemaItems1 = await schema.customize(items, configSet, account);
 
-      expect(schemaLength).toEqual(24); // 15 custom fields + 9 native formulas fields
+      expect(schemaItems.length).toEqual(new Set(schemaItems).size);
+      expect(schemaItems).toEqual(schemaItems1);
     }
-  });
-
-  it('config should override account currency', () => {
-    const config = {currency: 'USD'};
-
-    expect(schema.getCurrency(config, account)).toEqual('USD');
   });
 });

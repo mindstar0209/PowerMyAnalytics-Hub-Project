@@ -45,11 +45,9 @@ export class OutbrainAPIClient {
     const extras = [];
     const nextOffset = otherParams.offset + otherParams.limit;
 
-    const performancePagination = json.campaignResults?.find((e: any) => e.totalResults > nextOffset);
-    const page = nextOffset && (json.totalResults || json.totalCount || performancePagination?.totalResults);
-    const pagination = page > nextOffset;
-
-    if (pagination) {
+    const campaignResultsPagination =
+      json.campaignResults && json.campaignResults.find((element: any) => element.totalResults);
+    if (campaignResultsPagination > nextOffset || json.totalResults > nextOffset || json.totalCount > nextOffset) {
       console.info('in pagination');
       extras.push(new PaginationComplexResponse(nextOffset));
     }
@@ -57,9 +55,9 @@ export class OutbrainAPIClient {
     return new DataResponse(json, extras);
   }
 
-  // https://amplifyv01.docs.apiary.io/#reference/marketers
   async marketers(): Promise<OutbrainSubAccount[]> {
-    const req = await this.request('marketers', {});
+    // https://amplifyv01.docs.apiary.io/#reference/marketers
+    const req = await this.request('marketers');
     const marketers = req.data.marketers;
 
     return await Promise.all(
@@ -67,7 +65,7 @@ export class OutbrainAPIClient {
         .filter((marketer: any) => marketer.enabled)
         .map(async (marketer: any) => {
           // Build custom conversions for account
-          const customConversionsArray = (await this.request(`marketers/${marketer.id}/conversionEvents`, {})).data
+          const customConversionsArray = (await this.request(`marketers/${marketer.id}/conversionEvents`)).data
             .conversionEvents;
           const customConversions = (customConversionsArray || []).map((c: any) => c.name);
 
@@ -80,7 +78,13 @@ export class OutbrainAPIClient {
     );
   }
 
-  buildParams(dateRange: DateRange, config: OutbrainReportDataConfig) {
+  async campaigns(marketerId: string, offset: number) {
+    // https://amplifyv01.docs.apiary.io/#reference/campaigns/campaigns-collection-via-marketer
+    const req = await this.request(`marketers/${marketerId}/campaigns`, {offset: offset || 0, limit: 50});
+    return new DataResponse(req.data.campaigns, req.extras);
+  }
+
+  buildParams(dateRange: DateRange, conversionType: string, page: number) {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
     return {
@@ -88,31 +92,26 @@ export class OutbrainAPIClient {
       to: end,
       limit: 500,
       includeConversionDetails: true, // #2240
-      conversionsByClickDate: Boolean(config.conversion_type), // #2857
-      offset: config.page || 0,
+      conversionsByClickDate: Boolean(conversionType), // #2857
+      offset: page || 0,
     };
   }
 
-  // https://amplifyv01.docs.apiary.io/#reference/campaigns/campaigns-collection-via-marketer
-  async campaigns(marketerId: string, offset: number) {
-    const req = await this.request(`marketers/${marketerId}/campaigns`, {offset, limit: 50});
-    return new DataResponse(req.data.campaigns, req.extras);
-  }
-
-  // https://amplifyv01.docs.apiary.io/#reference/performance-reporting
-  async performance(dateRange: DateRange, config: OutbrainReportDataConfig, endpoint: string, additionalParams = {}) {
-    const otherParams = this.buildParams(dateRange, config);
+  async performance(dateRange: DateRange, config: OutbrainReportDataConfig, endpoint: string, breakdown = '') {
+    const otherParams = this.buildParams(dateRange, config.conversion_type, config.page);
+    const additionalParams = breakdown ? {breakdown: breakdown} : {};
     const params: any = {...otherParams, ...additionalParams};
 
+    // https://amplifyv01.docs.apiary.io/#reference/performance-reporting
     const req = await this.request(`reports/marketers/${config.marketer_id}/campaigns/${endpoint}`, params);
 
     return new DataResponse(req.data.campaignResults, req.extras);
   }
 
-  // https://amplifyv01.docs.apiary.io/#reference/performance-reporting/promoted-content/retrieve-promoted-content-links-performance-statistics-for-a-marketer
   async performanceContent(dateRange: DateRange, config: OutbrainReportDataConfig) {
-    const otherParams = this.buildParams(dateRange, config);
+    const otherParams = this.buildParams(dateRange, config.conversion_type, config.page);
 
+    // https://amplifyv01.docs.apiary.io/#reference/performance-reporting/promoted-content/retrieve-promoted-content-links-performance-statistics-for-a-marketer
     const req = await this.request(`reports/marketers/${config.marketer_id}/promotedContent`, otherParams);
     return new DataResponse(req.data.results, req.extras);
   }

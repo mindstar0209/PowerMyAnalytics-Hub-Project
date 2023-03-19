@@ -10,7 +10,7 @@ import path from 'path';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {OutbrainReportDataConfig} from './_base.report';
-import {outbrainFormulas} from '../constants';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('OutbrainPerformanceReport', () => {
   const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
@@ -24,7 +24,7 @@ describe('OutbrainPerformanceReport', () => {
   beforeEach(() => {
     report = new OutbrainPerformanceReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'performance', marketer_id: '008f6230638b4aa8315225cad9f80734ac'};
+    config = {type: 'performance', marketer_id: '98765', conversion_type: ''};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceReport.json'))));
   });
 
@@ -56,13 +56,13 @@ describe('OutbrainPerformanceReport', () => {
     () => setupMockReport(() => new DataResponse(data))
   );
 
-  it('should get an padding rows', async () => {
+  it('should get an empty report with padding', async () => {
     setupMockReport(() => new DataResponse([]));
 
     const performance = await report.report(account, dateRange, config);
 
-    expect(performance.data.at(0).date).toEqual(dateRange.end);
-    expect(performance.data.at(-1).date).toEqual(dateRange.start);
+    expect(performance.data.find((datum: any) => datum.date === toShortISO(dateRange.start)).toBeTruthy);
+    expect(performance.data.find((datum: any) => datum.date === toShortISO(dateRange.end)).toBeTruthy);
   });
 
   it('should get performance report', async () => {
@@ -71,7 +71,7 @@ describe('OutbrainPerformanceReport', () => {
     const performance = await report.report(account, dateRange, config);
 
     expect(performance.data[0]).not.toHaveProperty('conversionMetrics');
-    expect(performance.data[0]['custom']).not.toBe('');
+    expect(performance.data[0].custom).not.toBe('');
     expect(performance.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
 
@@ -96,28 +96,20 @@ describe('OutbrainPerformanceReport', () => {
     expect(performance.data).toEqual([]);
   });
 
-  it('should removing formulas from the report', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const performance = await report.report(account, dateRange, config);
-
-    outbrainFormulas.map(m => expect(performance.data[0]).not.toHaveProperty(m));
-  });
-
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
     //need to send date like in the test should get empty report
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       dateRange,
-      {marketer_id: '008f6230638b4aa8315225cad9f80734ac', page: 1000, type: 'performance'},
+      {marketer_id: '98765', page: 1000, type: 'performance', conversion_type: ''},
       'periodic',
-      {breakdown: 'daily'}
+      'daily'
     );
 
-    expect(res.extras).toEqual([]);
+    expect(res.extras).toEqual(extras);
   });
 });

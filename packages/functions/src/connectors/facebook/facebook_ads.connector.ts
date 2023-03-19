@@ -37,6 +37,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {accountsService} from '../../services';
+import {DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 
 export interface FacebookAdAccount {
   id: string;
@@ -512,6 +513,16 @@ export class FacebookAdsConnector extends DataConnector<
     // Create a dictionary
     const schemaDict: Dictionary<SchemaItem> = {};
     schema.forEach(item => (schemaDict[item.name] = item));
+
+    // get the metadata and add the dummy data for the inner _raw fields
+    const [, metadataDict] = await this.schemaMaker.getMetadata(DEFAULT_LANG);
+
+    // for each item in the schemaDict, add dummy data from metadataDict
+    Object.entries(schemaDict).forEach(([name]) => {
+      if (metadataDict[name] && 'dummy' in metadataDict[name]) {
+        schemaDict[name].dummy = metadataDict[name].dummy;
+      }
+    });
 
     const addCostPerItem = (name: string, item: SchemaItem) => {
       schemaDict[name] = {

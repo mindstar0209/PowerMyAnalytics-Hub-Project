@@ -514,7 +514,14 @@ export class ConnectorSchema {
     });
 
     // Metadata from Database
-    const newMetadata: Dictionary<{label: string; description: string; isHidden: boolean; isAdvanced: boolean}> = {};
+    /* Ideally the new metadata should start with empty object,
+     * This is a temporary fix and was handle correctly in v4, with this fix it will not remove the old metric from the rtdb
+     * We can remove the old metric from the rtdb manually
+     */
+    const newMetadata: Dictionary<{label: string; description: string; isHidden: boolean; isAdvanced: boolean}> = {
+      ...metadata,
+    };
+
     columns.forEach((c: any) => {
       newMetadata[c.name] = {
         ...metadata[c.name],

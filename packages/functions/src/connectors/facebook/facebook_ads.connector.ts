@@ -37,6 +37,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {accountsService} from '../../services';
+import {admin} from '../../firebase';
 
 export interface FacebookAdAccount {
   id: string;
@@ -361,6 +362,13 @@ export class FacebookAdsConnector extends DataConnector<
     return this.adAccountName(adAccount);
   }
 
+  async getMetadata(lang: string): Promise<any> {
+    const path = `schema/${this.type}/${lang}`;
+    const metadataRef = admin.database().ref().child(path);
+    const metadataSnapshot = await metadataRef.once('value');
+    return metadataSnapshot.exists() ? metadataSnapshot.val() : {};
+  }
+
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 
@@ -513,6 +521,9 @@ export class FacebookAdsConnector extends DataConnector<
     const schemaDict: Dictionary<SchemaItem> = {};
     schema.forEach(item => (schemaDict[item.name] = item));
 
+    // get the metadata and add the dummy data for the inner _raw fields
+    const metadataDict = await this.getMetadata('en');
+
     const addCostPerItem = (name: string, item: SchemaItem) => {
       schemaDict[name] = {
         name: name,
@@ -522,6 +533,7 @@ export class FacebookAdsConnector extends DataConnector<
         dataType: 'NUMBER',
         formula: `SUM(spend)/SUM(${item.name})`,
         dependencies: item.dependencies,
+        dummy: metadataDict[name]?.dummy,
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'CURRENCY',

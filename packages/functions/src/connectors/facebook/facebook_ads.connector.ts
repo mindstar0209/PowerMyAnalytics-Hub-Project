@@ -37,7 +37,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {accountsService} from '../../services';
-import {admin} from '../../firebase';
+import {DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 
 export interface FacebookAdAccount {
   id: string;
@@ -362,13 +362,6 @@ export class FacebookAdsConnector extends DataConnector<
     return this.adAccountName(adAccount);
   }
 
-  async getMetadata(lang: string): Promise<any> {
-    const path = `schema/${this.type}/${lang}`;
-    const metadataRef = admin.database().ref().child(path);
-    const metadataSnapshot = await metadataRef.once('value');
-    return metadataSnapshot.exists() ? metadataSnapshot.val() : {};
-  }
-
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 
@@ -522,12 +515,12 @@ export class FacebookAdsConnector extends DataConnector<
     schema.forEach(item => (schemaDict[item.name] = item));
 
     // get the metadata and add the dummy data for the inner _raw fields
-    const metadataDict = await this.getMetadata('en');
+    const [, metadataDict] = await this.schemaMaker.getMetadata(DEFAULT_LANG);
 
     // for each item in the schemaDict, add dummy data from metadataDict
-    Object.entries(schemaDict).forEach(([name, item]) => {
-      if (metadataDict[name]?.dummy) {
-        schemaDict[name].dummy = metadataDict[name]?.dummy;
+    Object.entries(schemaDict).forEach(([name]) => {
+      if (metadataDict[name] && 'dummy' in metadataDict[name]) {
+        schemaDict[name].dummy = metadataDict[name].dummy;
       }
     });
 

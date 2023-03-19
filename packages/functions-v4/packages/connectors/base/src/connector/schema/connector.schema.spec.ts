@@ -6,7 +6,7 @@ describe('ConnectorSchema', () => {
 
   let schema: ConnectorSchema;
   beforeEach(() => {
-    schema = new ConnectorSchema('test', testEnvironment.database, []);
+    schema = new ConnectorSchema('test', testEnvironment.database, [], new Set(['date', 'date1']));
   });
 
   it('should create', () => {

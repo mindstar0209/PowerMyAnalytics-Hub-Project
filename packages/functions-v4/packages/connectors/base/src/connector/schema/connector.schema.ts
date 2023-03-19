@@ -7,6 +7,7 @@ import {sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import {ProviderAccountDocument} from '../../account.document';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
+import {cachedMethod} from '@pma/shared/utils/cached-method/cached-method';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
@@ -71,7 +72,18 @@ const NEVER_HIDDEN = new Set([].concat(PRE_EXTRA_COLUMNS, POST_EXTRA_COLUMNS).ma
 export class ConnectorSchema {
   customSchemaNames: Set<string> = new Set(this.localCustomSchema.map(c => c.name));
 
-  constructor(private type: string, private database: FirebaseDatabase, private localCustomSchema: Schema) {}
+  /* v3 used to have a single date column, now that we have a date column per report
+  we would like to keep the old date column for backward compatibility */
+  legacyDateColumn = 'date';
+
+  ttl = 60 * 60 * 1000; // 1 hour
+
+  constructor(
+    private type: string,
+    private database: FirebaseDatabase,
+    private localCustomSchema: Schema,
+    private reportsDates: Set<string>
+  ) {}
 
   // Get the information schema for all the columns in all the tables that match this connector type as prefix
   async informationSchemaColumns(): Promise<any[]> {
@@ -203,10 +215,13 @@ export class ConnectorSchema {
       return [];
     }
 
+    const originalDateLabel = date.label;
+
+    const prefix = dateColumn === this.legacyDateColumn ? '' : `${dateColumn}_`; // preserve legacy date column name
     const dateSettings: Dictionary = {
       year: {
         label: 'Year',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y')`,
+        formula: `TODATE(${dateColumn}, '%Y')`,
         semanticType: 'YEAR',
       },
       quarter: {
@@ -216,12 +231,12 @@ export class ConnectorSchema {
       },
       year_quarter: {
         label: 'Year Quarter',
-        formula: `CONCAT(REGEXP_EXTRACT(${dateColumn}_year, "^(.{4})"),${dateColumn}_quarter)`,
+        formula: `CONCAT(REGEXP_EXTRACT(${prefix}year, "^(.{4})"),${prefix}quarter)`,
         semanticType: 'YEAR_QUARTER',
       },
       month: {
         label: 'Year Month',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y%m')`,
+        formula: `TODATE(${dateColumn}, '%Y%m')`,
         semanticType: 'YEAR_MONTH',
       },
       week: {
@@ -231,17 +246,17 @@ export class ConnectorSchema {
       },
       year_week: {
         label: 'Year Week',
-        formula: `CONCAT(REGEXP_EXTRACT(${dateColumn}_year, "^(.{4})"), CASE WHEN LENGTH(${dateColumn}_week) > 1 THEN CAST(${dateColumn}_week AS TEXT) ELSE CONCAT(0,${dateColumn}_week) END)`,
+        formula: `YEARWEEK(${dateColumn})`,
         semanticType: 'YEAR_WEEK',
       },
       month_only: {
         label: 'Month',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%m')`,
+        formula: `TODATE(${dateColumn}, '%m')`,
         semanticType: 'MONTH',
       },
       month_day: {
         label: 'Month Day',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%m%d')`,
+        formula: `TODATE(${dateColumn}, '%m%d')`,
         semanticType: 'MONTH_DAY',
       },
       day_of_week: {
@@ -251,24 +266,24 @@ export class ConnectorSchema {
       },
       day_of_month: {
         label: 'Day Of Month',
-        formula: `TODATE(${dateColumn}, '%Y%m%d', '%d')`,
+        formula: `TODATE(${dateColumn}, '%d')`,
         semanticType: 'DAY',
       },
     };
 
     // add date-hour columns
     if (date.semantics && date.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
-      date.label = 'Date And Time';
+      date.label = `Date And Time (${originalDateLabel})`;
 
       dateSettings.date_actual = {
         label: 'Date',
-        formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%Y%m%d')`,
+        formula: `TODATE(${dateColumn}, '%Y%m%d')`,
         semanticType: 'YEAR_MONTH_DAY',
       };
 
       dateSettings.hour = {
         label: 'Hour',
-        formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%H')`,
+        formula: `TODATE(${dateColumn}, '%H')`,
         semanticType: 'HOUR',
       };
     }
@@ -277,11 +292,11 @@ export class ConnectorSchema {
     return (
       Object.entries(dateSettings)
         // filter out date fields that already exist in the connector (like month in facebook)
-        .filter(([name]) => !columnNames.has(name))
+        .filter(([name]) => !columnNames.has(`${prefix}${name}`))
         .map(([name, {label, formula, semanticType}]) => {
           return {
-            name: `${dateColumn}_${name}`,
-            label: `${label} (${date.label})`,
+            name: `${prefix}${name}`,
+            label: `${label} (${originalDateLabel})`,
             description: 'The dimension that determines how date-based data in a chart is handled.',
             formula,
             dataType: 'STRING',
@@ -467,5 +482,49 @@ export class ConnectorSchema {
       }
       item.join = joinsCache[key];
     }
+  }
+
+  applyFaker(items: InitialPartialColumn[]) {
+    const fakerMapping: Dictionary = {
+      'undefined URL': {class: 'internet', subclass: 'url'},
+      'undefined TEXT': {class: 'lorem', subclass: 'word'},
+      'undefined COUNTRY_CODE': {class: 'address', subclass: 'countryCode'},
+      'undefined CITY': {class: 'address', subclass: 'city'},
+      'undefined COUNTRY': {class: 'address', subclass: 'country'},
+      'undefined IMAGE': {class: 'image', subclass: 'imageUrl'},
+      'DATETIME MONTH': {class: 'date', subclass: 'month'},
+    };
+
+    // Adding faker value
+    for (const item of items) {
+      if (!item.faker && item.semantics) {
+        const sem = item.semantics.semanticGroup + ' ' + item.semantics.semanticType;
+        if (sem in fakerMapping) {
+          item.faker = fakerMapping[sem];
+        }
+      }
+    }
+  }
+
+  async getConstantSchema(hideFields = true, lang?: string): Promise<SchemaItem[]> {
+    const dbColumns = await this.columns();
+    let schemaItems = this.columnsSchemaItems(dbColumns);
+
+    schemaItems = await this.internationalize(schemaItems, lang, hideFields);
+
+    // Add schema date columns
+    for (const date of this.reportsDates) {
+      const items = this.dateSchemaItems(schemaItems, date);
+      schemaItems.push(...items);
+    }
+
+    return schemaItems as SchemaItem[];
+  }
+
+  async getCachedConstantSchema(hideFields = true, isCache = true, lang?: string): Promise<SchemaItem[]> {
+    const cacheName = `schema-${hideFields}-${lang}`;
+    const method = async () => this.getConstantSchema(hideFields, lang);
+    const ttl = isCache ? this.ttl : 0;
+    return cachedMethod<SchemaItem[]>(cacheName, method, ttl);
   }
 }

@@ -5,7 +5,7 @@ import {DataConnector} from '../../connectors/base/base.connector';
 import {admin} from '../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SchemaItem} from '../../../../shared/types/connector';
-import {cachedMethod} from '../cached-method/cached-method';
+import {cachedMethod} from '../../../../shared/utils/cached-method/cached-method';
 import {isEqual} from 'lodash';
 import {sql} from '../../services';
 

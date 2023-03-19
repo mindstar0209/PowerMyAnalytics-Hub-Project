@@ -165,7 +165,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     connector.reports.push(new (reportMaker('campaigns_dimensions'))());
 
     const customSchema = fields.map(f => SIMPLE_MAILCHIMP_SCHEMA[f]);
-    connector.schema = new ConnectorSchema(connector.type, testEnvironment.database, customSchema);
+    connector.schema = new ConnectorSchema(connector.type, testEnvironment.database, customSchema, new Set());
     setupSchemaSpies();
     params.fields = new Set(fields);
   }

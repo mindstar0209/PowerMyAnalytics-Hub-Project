@@ -510,16 +510,13 @@ export class ConnectorSchema {
     const dbColumns = await this.columns();
     let schemaItems = this.columnsSchemaItems(dbColumns);
 
-    console.log('AMIT', schemaItems);
     schemaItems = await this.internationalize(schemaItems, lang, hideFields);
-    console.log('AMIT1', schemaItems);
 
     // Add schema date columns
     for (const date of this.reportsDates) {
       const items = this.dateSchemaItems(schemaItems, date);
       schemaItems.push(...items);
     }
-    console.log('AMIT2', schemaItems);
 
     return schemaItems as SchemaItem[];
   }

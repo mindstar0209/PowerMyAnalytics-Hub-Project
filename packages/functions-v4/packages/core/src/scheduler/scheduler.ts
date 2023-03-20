@@ -352,6 +352,7 @@ export abstract class Scheduler {
           secrets: this.secrets,
           timeoutSeconds: MAX_TIMEOUT_SECONDS,
           memory: this.memory,
+          invoker: 'public',
         })
         .tasks.taskQueue({
           retryConfig: {
@@ -372,6 +373,7 @@ export abstract class Scheduler {
           timeoutSeconds: MAX_TIMEOUT_SECONDS,
           memory: '4GB',
           maxInstances: 1,
+          invoker: 'public',
         })
         .pubsub.schedule(this.schedule)
         .onRun(this.addPeriodicJobs.bind(this));

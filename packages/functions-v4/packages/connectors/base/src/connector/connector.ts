@@ -315,6 +315,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       timeoutSeconds: MAX_TIMEOUT_SECONDS,
       memory: '4GB',
       secrets: this.secrets,
+      invoker: 'public',
     };
     return functions.runWith(opts).https.onRequest(app as any);
   }

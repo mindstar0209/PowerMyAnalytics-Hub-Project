@@ -92,8 +92,8 @@ export class WoocommerceAuth extends ClientCredentialsAuth<WoocommerceAccount> {
     // await this.request('settings', token);
     const user = await client.user();
     return {
-      id: user.token.siteAddress,
-      name: user.token.siteAddress,
+      id: user.siteAddress,
+      name: user.siteAddress,
       email: null,
       photoURL: null,
     };

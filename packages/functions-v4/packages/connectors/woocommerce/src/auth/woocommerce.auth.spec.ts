@@ -4,8 +4,7 @@ import {WoocommerceAPIClient} from '../api/woocommerce.api';
 class MockWoocommerceAPI {
   async user() {
     return {
-      id: 'userId-1',
-      name: 'userName-1',
+      siteAddress: 'realconservera-com',
     };
   }
 }
@@ -29,6 +28,7 @@ describe('WoocommerceAuth', () => {
 
     beforeEach(() => {
       auth = new WoocommerceAuth();
+
       getClientSpy = jest.spyOn(WoocommerceAuth, 'getClient').mockImplementation(() => api);
       usersSpy = jest.spyOn(api, 'user');
     });
@@ -40,12 +40,12 @@ describe('WoocommerceAuth', () => {
     it('should get the correct account object', async () => {
       const account = await auth.account({});
 
-      // TODO spy on the api and check the correct values are returned
       expect(getClientSpy).toHaveBeenCalled();
       expect(usersSpy).toHaveBeenCalled();
 
-      expect(account.id).toEqual('userId-1');
-      expect(account.name).toEqual('userName-1');
+      expect(account).toBeDefined();
+      expect(account.id).toEqual('realconservera-com');
+      expect(account.name).toEqual('realconservera-com');
     });
   });
 });

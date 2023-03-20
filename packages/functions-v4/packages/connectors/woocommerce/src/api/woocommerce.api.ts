@@ -14,7 +14,7 @@ export class WoocommerceAPIClient {
       {consumer_key: this.account.token.consumerKey, consumer_secret: this.account.token.consumerSecret},
       otherParams
     );
-    const url = `https://${this.account.token.siteAddress}${this.apiUrl}+${path}?${new URLSearchParams(urlParams)}`;
+    const url = `https://${this.account.token.siteAddress}${this.apiUrl}${path}?${new URLSearchParams(urlParams)}`;
     console.info('requesting WooCommerce', url, otherParams);
     const agent = new https.Agent({rejectUnauthorized: false});
     let res;
@@ -79,4 +79,6 @@ export class WoocommerceAPIClient {
     const userReq = await this.request('settings', this.account.token);
     return userReq.data;
   }
+
+  // TODO: add async stores method
 }

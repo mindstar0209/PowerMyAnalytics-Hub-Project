@@ -23,6 +23,7 @@ import * as httpErrors from 'http-errors';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
+import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -311,8 +312,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.use(errorMiddleware);
 
     const opts: functions.RuntimeOptions = {
-      timeoutSeconds: 60,
-      memory: '1GB',
+      timeoutSeconds: MAX_TIMEOUT_SECONDS,
+      memory: '4GB',
       secrets: this.secrets,
     };
     return functions.runWith(opts).https.onRequest(app as any);

@@ -214,7 +214,7 @@ describe('ConnectorReporter V3 Compatability', () => {
 
   it('should not search for coverage when date column is requested', async () => {
     mailchimpSetup(['archive_url', 'send_time']);
-    const schema = await connector.getSchema({}, false);
+    const schema = await connector.getSchema({}, false, false);
     const campaignsReport = connector.reports[0];
 
     class MockLifetimeReport extends LifetimeConnectorReport {

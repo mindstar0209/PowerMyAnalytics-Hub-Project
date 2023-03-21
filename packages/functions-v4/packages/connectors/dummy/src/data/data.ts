@@ -11,11 +11,8 @@ export class DummyData {
 
   private idValues: string[] = [];
 
-  constructor(private initialSeed: number = 42, private magnitude?: number) {
+  constructor(private initialSeed: number = 42, private magnitude: number = 1) {
     this.generateIdValues();
-    if (!magnitude) {
-      this.magnitude = this.random() * 2;
-    }
   }
 
   private hashTable: Dictionary<number> = {};
@@ -62,6 +59,8 @@ export class DummyData {
     if (!mean) {
       return 0;
     }
+
+    console.log('mean', mean, 'magnitude', this.magnitude);
 
     // Return a number between 80% and 120%
     const value = (mean * 0.8 + this.random() * (mean * 0.4)) * this.magnitude!;

@@ -5,12 +5,20 @@ export class DummyConnectorConfig extends ConnectorConfig {
   isCurrencySupported = true;
 
   async config(account: any) {
-    const item: ConfigItem = {
-      type: 'TEXTINPUT',
-      name: 'seed',
-      displayName: 'Seed (optional)',
-      helpText: 'Enter a number for consistent sample data. Leave blank for random data on each refresh.',
-    };
-    return [item];
+    const items: ConfigItem[] = [
+      {
+        type: 'TEXTINPUT',
+        name: 'seed',
+        displayName: 'Seed (optional)',
+        helpText: 'Enter a number for consistent sample data. Leave blank for random data on each refresh.',
+      },
+      {
+        type: 'TEXTINPUT',
+        name: 'magnitude',
+        displayName: 'Magnitude (optional)',
+        helpText: 'Enter a number for consistent sample data. Leave blank for random data on each refresh.',
+      },
+    ];
+    return items;
   }
 }

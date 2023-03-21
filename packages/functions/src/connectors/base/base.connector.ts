@@ -1247,7 +1247,7 @@ export abstract class MigratedDataConnector<
   isMigrated = true;
 
   handleRequest(req: express.Request, res: express.Response, type: string) {
-    console.error('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
+    console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
 
     const baseUrl = `${functionsURL}connectors-${this.provider.type}-${this.type}-http/`;
     const redirectUrl = `${baseUrl}${type}?${new URLSearchParams(req.query as any)}`;

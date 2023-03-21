@@ -491,12 +491,12 @@ export class AmazonAdsConnector extends DataConnector<
             case 'performance_adGroups':
               groupBy = ['adGroup', 'campaign'];
               reportTypeId = 'spCampaigns';
-              metrics.concat(additionalMetrics);
+              metrics = metrics.concat(additionalMetrics);
               break;
             case 'performance_productAds':
               groupBy = ['advertiser'];
               reportTypeId = 'spAdvertisedProduct';
-              metrics.concat(additionalMetrics);
+              metrics = metrics.concat(additionalMetrics);
               if (profile.type === 'seller') {
                 metrics.push('advertisedSku'); // sku field supported only for sellers (not for vendors)
               }
@@ -504,7 +504,7 @@ export class AmazonAdsConnector extends DataConnector<
             case 'performance_keywords':
               groupBy = ['searchTerm'];
               reportTypeId = 'spSearchTerm';
-              metrics.concat(additionalMetrics);
+              metrics = metrics.concat(additionalMetrics);
               filters = [
                 {
                   field: 'keywordType',
@@ -519,7 +519,7 @@ export class AmazonAdsConnector extends DataConnector<
             case 'performance_targets':
               groupBy = ['searchTerm'];
               reportTypeId = 'spSearchTerm';
-              metrics.concat(additionalMetrics);
+              metrics = metrics.concat(additionalMetrics);
               filters = [
                 {
                   field: 'keywordType',

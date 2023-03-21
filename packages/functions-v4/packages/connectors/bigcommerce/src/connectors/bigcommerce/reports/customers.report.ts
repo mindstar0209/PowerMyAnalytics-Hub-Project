@@ -17,8 +17,6 @@ export class BigCommerceCustomersReport extends LifetimeConnectorReport<
   dateColumns = ['date_created'];
   groupKeys = ['customer_id'];
 
-  maxReportDays = Infinity;
-
   async report(account: BigCommerceAccount, dateRange: DateRange, config: BigCommerceCustomersReportConfig) {
     const client = BigCommerceAuth.getClient(account);
 

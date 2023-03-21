@@ -75,7 +75,6 @@ describe('Dummy Data', () => {
       const mean = 100;
 
       const value = data.metric(mean);
-      console.log('value', value / mean);
       expect(data.metric(mean)).toEqual(value);
       expect(Math.floor(value / mean)).toEqual(magnitude);
     });
@@ -168,7 +167,6 @@ describe('Dummy Data', () => {
       const dummyData1 = new DummyData(1);
       const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
 
-      console.log(data1);
       expect(data1[0]['id']).toEqual('123');
     });
   });

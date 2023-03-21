@@ -60,8 +60,6 @@ export class DummyData {
       return 0;
     }
 
-    console.log('mean', mean, 'magnitude', this.magnitude);
-
     // Return a number between 80% and 120%
     const value = (mean * 0.8 + this.random() * (mean * 0.4)) * this.magnitude!;
 

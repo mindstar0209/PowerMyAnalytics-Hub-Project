@@ -22,7 +22,6 @@ import {dayTime, timezoneDate, toShortISO} from '@pma/shared/utils/date/date';
 import {v4 as uuid} from 'uuid';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import moment from 'moment-timezone';
-import md5 from 'js-md5';
 import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
 
@@ -96,10 +95,6 @@ export class ConnectorScheduler extends Scheduler {
     return this.connector.reports.filter(r => r.parent && r.parent.type === report.type);
   }
 
-  private chunkId(chunk: Dictionary[]): string {
-    return md5(JSON.stringify(chunk));
-  }
-
   private chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
     if (params.override === 'all') {
       return {
@@ -121,6 +116,8 @@ export class ConnectorScheduler extends Scheduler {
     if (task.type === 'config') {
       return this.runConfigTask(task, account);
     }
+
+    // TODO support coverage tasks
 
     const reporter = this.getReporter(task);
 
@@ -147,7 +144,7 @@ export class ConnectorScheduler extends Scheduler {
         if (chunk.length > 0) {
           // Save data to file
           this.memoryLog('Saving chunk');
-          const chunkId = this.chunkId(chunk);
+          const chunkId = reporter.chunkId(chunk);
 
           // Add query parameters and dataFreshness date
           chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
@@ -349,6 +346,8 @@ export class ConnectorScheduler extends Scheduler {
           collection: 'accounts',
         });
       }
+
+      // TODO support coverage tasks
 
       for (const report of this.connector.reports) {
         const dates = ConnectorScheduler.taskDateRange(report, account.timezone);

@@ -18,7 +18,7 @@ import {
   TryAgainSoonError,
   TryAgainSoonResetAuxiliaryError,
 } from '@pma-functions/shared/src/errors';
-import {dayTime, timezoneDate} from '@pma/shared/utils/date/date';
+import {timezoneDate} from '@pma/shared/utils/date/date';
 import {ReportParams} from '../reporter/connector.reporter.schema';
 import * as httpErrors from 'http-errors';
 import {wait} from '@pma/shared/utils/wait/wait';
@@ -231,6 +231,12 @@ export abstract class ConnectorReport<
     return this.queries(account);
   }
 
+  /** Chunk functions for scheduler **/
+
+  chunkId(chunk: Dictionary[]): string {
+    return md5(JSON.stringify(chunk));
+  }
+
   /** For data requests **/
 
   requestSetup(params: ReportParams) {
@@ -303,13 +309,6 @@ export function dateInvariantDecorator(constructor: any) {
 
   constructor.dataAvailabilityDescription = 'Report is invariant to date';
   constructor.dataAvailabilityDays = {start: 0, end: Infinity};
-
-  constructor.chunkDateRange = function (chunk: Dictionary[]): DateRange {
-    return {
-      start: new Date(0),
-      end: new Date(Date.now() + dayTime),
-    };
-  };
 }
 
 @dateInvariantDecorator

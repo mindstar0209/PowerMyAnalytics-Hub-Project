@@ -11,7 +11,7 @@ describe('BingConnectorSchema', () => {
   let account: MicrosoftAccount;
   const config: Dictionary<any> = {account: new Set(['1'])};
   beforeEach(() => {
-    schema = new BingConnectorSchema('bing', testEnvironment.database, []);
+    schema = new BingConnectorSchema('bing', testEnvironment.database, [], new Set());
     account = {
       activeAccounts: [{Id: '1', currency: 'ILS'}],
     } as unknown as MicrosoftAccount;

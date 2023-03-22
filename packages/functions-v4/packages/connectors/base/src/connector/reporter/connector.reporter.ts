@@ -242,7 +242,11 @@ export class ConnectorReporter {
         return reportType;
       }
     }
-    throw new Error('No type could satisfy the desired tables combination');
+
+    // No type could satisfy the desired tables combination
+    throw new httpErrors.BadRequest(
+      "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+    );
   }
 
   async initQueries(): Promise<ReportQuery[]> {

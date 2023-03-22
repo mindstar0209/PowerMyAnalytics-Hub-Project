@@ -6,6 +6,8 @@ const config = {
   ...puppeteerPreset,
 };
 
+config.transformIgnorePatterns = (config.transformIgnorePatterns || []).concat(require('../../jest.config').transformIgnorePatterns);
+
 config.testMatch = ['**/*.tester.spec.ts'];
 
 module.exports = config;

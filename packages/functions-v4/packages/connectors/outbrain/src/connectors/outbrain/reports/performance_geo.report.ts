@@ -5,8 +5,8 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class OutbrainPerformanceGeoReport extends BasePerformanceReport {
   type = 'performance_geo';
-  breakdown = 'region';
   endpoint = 'geo';
+  breakdown = 'region';
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     return await super.report(account, dateRange, config);

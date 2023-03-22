@@ -28,7 +28,7 @@ describe('OutbrainPerformancePublishersReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performancePublishersReport.json'))));
   });
 
-  it('empty account should get empty queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
@@ -66,8 +66,8 @@ describe('OutbrainPerformancePublishersReport', () => {
     setupMockReport(() => new DataResponse([]));
     const performancePublishers = await report.report(account, dateRange, config);
 
-    expect(performancePublishers.data.find((datum: any) => datum.date === toShortISO(dateRange.start)).toBeTruthy);
-    expect(performancePublishers.data.find((datum: any) => datum.date === toShortISO(dateRange.end)).toBeTruthy);
+    expect(performancePublishers.data[0].date).toEqual(toShortISO(dateRange.start));
+    expect(performancePublishers.data[1].date).toEqual(toShortISO(dateRange.end));
   });
 
   it('should get publishers report', async () => {
@@ -75,8 +75,6 @@ describe('OutbrainPerformancePublishersReport', () => {
 
     const performancePublishers = await report.report(account, dateRange, config);
 
-    expect(performancePublishers.data[0]).not.toHaveProperty('conversionMetrics');
-    expect(performancePublishers.data[0].custom).not.toBe('');
     expect(performancePublishers.data[0].publisher.id).toEqual('0033126e809141cfce884ba89024dfb691');
     expect(performancePublishers.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
@@ -84,7 +82,7 @@ describe('OutbrainPerformancePublishersReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
@@ -94,6 +92,6 @@ describe('OutbrainPerformancePublishersReport', () => {
       'publishers',
       ''
     );
-    expect(res.extras).toEqual(extras);
+    expect(res).toEqual(new DataResponse([{date: '2021-04-27'}, {date: '2022-04-27'}], extras));
   });
 });

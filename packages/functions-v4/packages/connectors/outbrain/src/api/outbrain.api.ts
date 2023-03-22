@@ -97,7 +97,7 @@ export class OutbrainAPIClient {
     };
   }
 
-  async performance(dateRange: DateRange, config: OutbrainReportDataConfig, endpoint: string, breakdown = '') {
+  async performance(dateRange: DateRange, config: OutbrainReportDataConfig, endpoint: string, breakdown: string) {
     const otherParams = this.buildParams(dateRange, config.conversion_type, config.page);
     const additionalParams = breakdown ? {breakdown: breakdown} : {};
     const params: any = {...otherParams, ...additionalParams};

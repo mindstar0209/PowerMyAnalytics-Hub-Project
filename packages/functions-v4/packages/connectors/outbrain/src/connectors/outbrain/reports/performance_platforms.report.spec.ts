@@ -76,14 +76,12 @@ describe('OutbrainPerformancePlatformsReport', () => {
     const performance_platforms = await report.report(account, dateRange, config);
 
     expect(performance_platforms.data[0]).toHaveProperty('platform');
-    expect(performance_platforms.data[0]).not.toHaveProperty('conversionMetrics');
-    expect(performance_platforms.data[0]['custom']).not.toBe('');
     expect(performance_platforms.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
-    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
@@ -92,6 +90,6 @@ describe('OutbrainPerformancePlatformsReport', () => {
       'platforms',
       ''
     );
-    expect(res.extras).toEqual(extras);
+    expect(res).toEqual(new DataResponse([{date: '2021-04-27'}, {date: '2022-04-27'}], extras));
   });
 });

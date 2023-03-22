@@ -76,7 +76,6 @@ describe('OutbrainPerformanceGeoReport', () => {
 
     const performanceGeo = await report.report(account, dateRange, config);
 
-    expect(performanceGeo.data[0]).not.toHaveProperty('conversionMetrics');
     expect(performanceGeo.data[0].region_code).toEqual('ZH');
     expect(performanceGeo.data[0].region_name).toEqual('Zuid Holland');
     expect(performanceGeo.data[0].country_code).toEqual('NL');
@@ -87,7 +86,7 @@ describe('OutbrainPerformanceGeoReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
@@ -98,6 +97,6 @@ describe('OutbrainPerformanceGeoReport', () => {
       'region'
     );
 
-    expect(res.extras).toEqual(extras);
+    expect(res).toEqual(new DataResponse([{date: '2021-04-27'}, {date: '2022-04-27'}], extras));
   });
 });

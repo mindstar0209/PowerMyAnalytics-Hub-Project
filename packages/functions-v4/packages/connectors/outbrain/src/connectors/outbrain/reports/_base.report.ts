@@ -23,13 +23,8 @@ export const outbrainFormulas: string[] = [
   'totalRoas',
 ];
 
-export interface OutbrainReportDataConfig extends ReportDataConfig {
-  marketer_id: string;
-  conversion_type: string;
-}
-
-export function buildConversionMetrics(res: DataResponse) {
-  res.forEach(datum => {
+export function buildConversionMetrics(data: DataResponse) {
+  data.forEach(datum => {
     if (datum.metrics.conversionMetrics) {
       // when no conversion there is no conversionMetrics entry
       const custom: Dictionary = {};
@@ -52,12 +47,17 @@ export function buildConversionMetrics(res: DataResponse) {
 }
 
 // remove formula fields from results
-export function removeFormulas(report: DataResponse) {
-  report.forEach(datum => {
+export function removeFormulas(res: DataResponse) {
+  res.forEach(datum => {
     outbrainFormulas.forEach((f: any) => {
       delete datum[f];
     });
   });
+}
+
+export interface OutbrainReportDataConfig extends ReportDataConfig {
+  marketer_id: string;
+  conversion_type: string;
 }
 
 export abstract class BasePerformanceReport extends ConnectorReport<OutbrainAccount, OutbrainReportDataConfig> {
@@ -65,20 +65,21 @@ export abstract class BasePerformanceReport extends ConnectorReport<OutbrainAcco
 
   abstract buildData(res: DataResponse, startDate: string): DataResponse;
 
-  readonly breakdown: string = '';
   abstract endpoint: string;
+  readonly breakdown: string = '';
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
     const client = OutbrainAuth.getClient(account);
     const performance = await client.performance(dateRange, config, this.endpoint, this.breakdown);
-    const startDate = toShortISO(dateRange.start);
 
     let report;
     // because of rate limit, if empty array result of 'performance' -> update DB with null rows
     if (!performance.length) {
       report = [{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}];
-      return new DataResponse(report);
+      return new DataResponse(report, performance.extras);
     }
+
+    const startDate = toShortISO(dateRange.start);
 
     this.buildConversionMetricsByCampaigns(performance);
     report = this.buildData(performance, startDate);

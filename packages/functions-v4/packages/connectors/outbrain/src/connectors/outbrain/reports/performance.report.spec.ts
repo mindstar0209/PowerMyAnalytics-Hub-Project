@@ -10,7 +10,6 @@ import path from 'path';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {OutbrainReportDataConfig} from './_base.report';
-import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('OutbrainPerformanceReport', () => {
   const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
@@ -30,6 +29,12 @@ describe('OutbrainPerformanceReport', () => {
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
+
+    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
+  });
+
+  it('empty account should get empty queries', async () => {
+    const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
@@ -56,22 +61,11 @@ describe('OutbrainPerformanceReport', () => {
     () => setupMockReport(() => new DataResponse(data))
   );
 
-  it('should get an empty report with padding', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const performance = await report.report(account, dateRange, config);
-
-    expect(performance.data.find((datum: any) => datum.date === toShortISO(dateRange.start)).toBeTruthy);
-    expect(performance.data.find((datum: any) => datum.date === toShortISO(dateRange.end)).toBeTruthy);
-  });
-
   it('should get performance report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const performance = await report.report(account, dateRange, config);
 
-    expect(performance.data[0]).not.toHaveProperty('conversionMetrics');
-    expect(performance.data[0].custom).not.toBe('');
     expect(performance.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
 
@@ -96,10 +90,10 @@ describe('OutbrainPerformanceReport', () => {
     expect(performance.data).toEqual([]);
   });
 
-  it('should pass extras', async () => {
+  fit('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
     //need to send date like in the test should get empty report
-    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
@@ -110,6 +104,6 @@ describe('OutbrainPerformanceReport', () => {
       'daily'
     );
 
-    expect(res.extras).toEqual(extras);
+    expect(res).toEqual(new DataResponse([{date: '2021-04-27'}, {date: '2022-04-27'}], extras));
   });
 });

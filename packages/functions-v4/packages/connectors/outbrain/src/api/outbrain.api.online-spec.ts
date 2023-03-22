@@ -67,13 +67,13 @@ describe('Outbrain API', () => {
   });
 
   it('should return performance publishers report', async () => {
-    const performance_publishers = await client.performance(dateRange, config, 'publishers');
+    const performance_publishers = await client.performance(dateRange, config, 'publishers', '');
 
     expect(performance_publishers.data).toBeDefined();
   });
 
   it('should return performance platforms report', async () => {
-    const performance_platforms = await client.performance(dateRange, config, 'platforms');
+    const performance_platforms = await client.performance(dateRange, config, 'platforms', '');
 
     expect(performance_platforms.data).toBeDefined();
   });

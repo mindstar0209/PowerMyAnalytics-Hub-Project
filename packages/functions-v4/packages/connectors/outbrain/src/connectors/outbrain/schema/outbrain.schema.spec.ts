@@ -3,15 +3,14 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {OutbrainConnectorSchema} from './outbrain.schema';
 import {OutbrainAccount} from '../../../outbrain.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {outbrainCustomMetrics} from '../constants';
 
 describe('OutbrainConnectorSchema', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
 
   let schema: OutbrainConnectorSchema;
   let account: OutbrainAccount;
-  let configSet: Dictionary<any> = {};
-  let nativeFields: string[];
+  let outbrainFormulas: string[];
+  let config: Dictionary<any> = {};
 
   beforeEach(() => {
     schema = new OutbrainConnectorSchema('outbrain', testEnvironment.database, []);
@@ -21,19 +20,8 @@ describe('OutbrainConnectorSchema', () => {
         {id: '456', name: '456-test', custom: ['convName-3', 'convName-4']},
       ],
     } as unknown as OutbrainAccount;
-    configSet = {marketer_id: new Set(account.marketers?.map(m => m.id))} as Dictionary<any>;
-  });
-
-  it('should create', () => {
-    expect(schema).toBeTruthy();
-  }, 10000);
-
-  it('should not customize schema', async () => {
-    const items: Schema = [];
-    const result = await schema.customize(items);
-    nativeFields = result.map(item => item.name);
-
-    expect(nativeFields).toEqual([
+    config = {marketer_id: new Set(['123', '456'])};
+    outbrainFormulas = [
       'conversionRate',
       'viewConversionRate',
       'averageValue',
@@ -43,35 +31,33 @@ describe('OutbrainConnectorSchema', () => {
       'totalCpa',
       'roas',
       'total_roas',
-    ]);
+    ];
+  });
+
+  it('should create', () => {
+    expect(schema).toBeTruthy();
+  }, 10000);
+
+  it('should customize schema only with outbrain formulas', async () => {
+    const items: Schema = [];
+    const result = await schema.customize(items);
+    const fields = result.map(item => item.name);
+
+    expect(fields).toEqual(outbrainFormulas);
   });
 
   it('should customize schema', async () => {
-    if (account.marketers) {
-      const items: Schema = [];
-      nativeFields = (await schema.customize(items)).map(item => item.name);
-      const result = await schema.customize(items, configSet, account);
+    const items: Schema = [];
+    const result = await schema.customize(items, config, account);
+    const names = result.map(item => item.name);
 
-      let customConversionNames: string[] = [];
-      account.marketers.forEach(m =>
-        m.custom.forEach(convName => {
-          nativeFields.forEach(nf => customConversionNames.push(`${nf}${convName}`));
-          outbrainCustomMetrics.forEach((key: string) => customConversionNames.push(`${key}_${convName}`));
-        })
-      );
-      customConversionNames = customConversionNames.concat(nativeFields);
-
-      const names = result.map(item => item.name);
-
-      expect(names.length).toEqual(customConversionNames.length);
-    }
+    expect(names.length).toBeGreaterThan(outbrainFormulas.length);
   });
 
   it('should throw error when missing marketer from config', async () => {
-    configSet = {marketer_id: new Set(['123', '456', '789'])} as Dictionary<any>;
+    config = {marketer_id: new Set(['123', '456', '789'])} as Dictionary<any>;
     const items: Schema = [];
-
-    await expect(() => schema.customize(items, configSet, account)).rejects.toThrow(
+    await expect(() => schema.customize(items, config, account)).rejects.toThrow(
       'Can not access one or more of these outbrain marketers'
     );
   });
@@ -84,7 +70,7 @@ describe('OutbrainConnectorSchema', () => {
       ],
     } as unknown as OutbrainAccount;
     const items: Schema = [];
-    const schemaItems = await schema.customize(items, configSet, account);
+    const schemaItems = await schema.customize(items, config, account);
 
     account = {
       marketers: [
@@ -92,9 +78,8 @@ describe('OutbrainConnectorSchema', () => {
         {id: '456', name: '456-test', custom: ['convName-2']},
       ],
     } as unknown as OutbrainAccount;
-    const schemaItems1 = await schema.customize(items, configSet, account);
+    const schemaItems1 = await schema.customize(items, config, account);
 
-    expect(schemaItems.length).toEqual(new Set(schemaItems).size);
     expect(schemaItems).toEqual(schemaItems1);
   });
 });

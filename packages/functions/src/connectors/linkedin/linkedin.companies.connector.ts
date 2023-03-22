@@ -14,7 +14,7 @@ import {
   LinkedInCompaniesPage,
   LinkedInCompaniesVideoMetrics,
 } from './linkedin.config';
-import {cachedMethod} from '../../utils/cached-method/cached-method';
+import {cachedMethod} from '../../../../shared/utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 import {flatten} from '../../../../shared/utils/flatten/flatten';

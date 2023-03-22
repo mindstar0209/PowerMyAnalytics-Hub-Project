@@ -36,7 +36,7 @@ export interface ConnectorReportTask extends Task, ConnectorReportJob {
 }
 
 export class ConnectorScheduler extends Scheduler {
-  protected readonly accountParallelCounter: number | null = null;
+  readonly accountParallelCounter: number | null = null;
 
   secrets = this.connector.secrets;
 
@@ -55,8 +55,8 @@ export class ConnectorScheduler extends Scheduler {
       await ref.transaction(lock => {
         const currentSec = Math.floor(Date.now() / 1000);
         if (lock && currentSec - lock.sec < 540) {
-          // just in case, if lock is older than 9 minutes, restart it
-          if (lock.count < 10) {
+          // just in case, if lock is older than 9 minutes, reset it
+          if (lock.count < this.accountParallelCounter!) {
             return {sec: lock.sec, count: ++lock.count};
           } else {
             canRun = false; // can't run

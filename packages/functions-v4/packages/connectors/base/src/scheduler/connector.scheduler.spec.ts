@@ -21,10 +21,48 @@ describe('ConnectorScheduler', () => {
 
   it('should update accountParallelCounter lock', async () => {
     const refId = 'mailchimp-33369841';
-    await scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef);
 
-    // const snapshot = await scheduler.manageRef.child(refId).once('value');
-    // const lock = snapshot.val();
-    // expect(lock.count).toEqual(1);
+    let snapshot, lock;
+
+    const canRun = await scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef);
+    snapshot = await scheduler.manageRef.child(refId).once('value');
+    lock = snapshot.val();
+    expect(canRun).toBeTruthy();
+    expect(lock.count).toEqual(1);
+
+    await scheduler.postRun({refId} as ConnectorReportTask, null, scheduler.manageRef);
+    snapshot = await scheduler.manageRef.child(refId).once('value');
+    lock = snapshot.val();
+    expect(lock.count).toEqual(0);
+  });
+
+  it('should not run base on accountParallelCounter lock', async () => {
+    const refId = 'mailchimp-33369841';
+
+    // load the lock
+    for (let i = 0; i < scheduler.accountParallelCounter!; i++) {
+      await scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef);
+    }
+
+    const canRun = await scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef);
+    expect(canRun).toBeFalsy();
+  });
+
+  it('should reset accountParallelCounter lock when sec is older then timeout', async () => {
+    const refId = 'mailchimp-33369841';
+
+    // load the lock
+    for (let i = 0; i < scheduler.accountParallelCounter!; i++) {
+      await scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef);
+    }
+
+    // updating the "sec" value in order to force lock reset
+    await scheduler.manageRef
+      .child(refId)
+      .child('sec')
+      .set(Math.floor(Date.now() / 1000) - 540);
+
+    const canRun = await scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef);
+    expect(canRun).toBeTruthy();
   });
 });

@@ -11,7 +11,7 @@ describe('__CONNECTOR_NAME__ConnectorSchema', () => {
   let account: __PROVIDER_NAME__Account;
   const config: Dictionary<any> = {};
   beforeEach(() => {
-    schema = new __CONNECTOR_NAME__ConnectorSchema('__CONNECTOR_TYPE__', testEnvironment.database, []);
+    schema = new __CONNECTOR_NAME__ConnectorSchema('__CONNECTOR_TYPE__', testEnvironment.database, [], new Set());
     account = {} as unknown as __PROVIDER_NAME__Account;
   });
 

@@ -7,6 +7,8 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as httpErrors from 'http-errors';
 
 export class PinterestAdsConnectorSchema extends ConnectorSchema {
+  legacyDateColumn = 'DATE';
+
   getCurrency(config?: Dictionary<string>, account?: PinterestAccount): null | string | string[] {
     if (config?.currency) {
       return config.currency;

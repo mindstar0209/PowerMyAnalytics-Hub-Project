@@ -20,7 +20,7 @@ import {tasker, ProvidersList} from '../../connectors';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {GoogleAccount} from '../../connectors/google/google.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {cachedMethod} from '../../utils/cached-method/cached-method';
+import {cachedMethod} from '../../../../shared/utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 
 export class OrganizationsController {

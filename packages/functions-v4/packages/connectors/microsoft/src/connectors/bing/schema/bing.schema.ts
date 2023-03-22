@@ -6,6 +6,8 @@ import * as httpErrors from 'http-errors';
 import {utmMapping} from '../constants';
 
 export class BingConnectorSchema extends ConnectorSchema {
+  legacyDateColumn = 'TimePeriod';
+
   getCurrency(config?: Dictionary<string>, account?: MicrosoftAccount): null | string | string[] {
     if (config?.currency) {
       return config.currency;

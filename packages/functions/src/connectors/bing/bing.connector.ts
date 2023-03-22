@@ -160,7 +160,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       campaigns: {
         canUseQuery: true,
         isUnique: true,
-        keys: ['CampaignId'],
+        keys: ['CampaignId', 'TimePeriod'],
         extra: {
           campaigns_dimensions: campaignsDimensionsJoin,
         },

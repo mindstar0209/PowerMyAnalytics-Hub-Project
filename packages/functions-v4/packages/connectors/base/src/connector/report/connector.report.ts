@@ -304,11 +304,15 @@ export abstract class LifetimeConnectorReport<
   }
 }
 
-export function dateInvariantDecorator(constructor: any) {
-  constructor.maxReportDays = Infinity;
+export function dateInvariantDecorator<T extends abstract new (...args: any[]) => object>(constructor: T) {
+  abstract class DateInvariantDecorator extends constructor {
+    maxReportDays = Infinity;
 
-  constructor.dataAvailabilityDescription = 'Report is invariant to date';
-  constructor.dataAvailabilityDays = {start: 0, end: Infinity};
+    dataAvailabilityDescription = 'Report is invariant to date';
+    dataAvailabilityDays = {start: 0, end: Infinity};
+  }
+
+  return DateInvariantDecorator;
 }
 
 @dateInvariantDecorator

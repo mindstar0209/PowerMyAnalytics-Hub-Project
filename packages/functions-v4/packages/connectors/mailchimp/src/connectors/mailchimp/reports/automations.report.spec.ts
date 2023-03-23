@@ -103,6 +103,7 @@ describe('Mailchimp Automations report', () => {
   });
 
   it('should get the correct queries', async () => {
+    console.log('AMIT', report.maxReportDays);
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([{account_id: '33369841'}]);

@@ -1,7 +1,8 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
 export interface WoocommerceAccount extends ProviderAccountDocument {
+  siteAddress?: string;
+  timezone?: string;
 }
-*/
-export type WoocommerceAccount = ProviderAccountDocument;
+
+// export type WoocommerceAccount = ProviderAccountDocument;

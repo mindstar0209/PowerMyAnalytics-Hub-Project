@@ -9,7 +9,7 @@ export class WoocommerceAPIClient {
 
   apiUrl = '/wp-json/wc/v3/';
 
-  async request(path: string, otherParams: any = {}) {
+  private async request(path: string, otherParams: any = {}) {
     const urlParams = Object.assign(
       {consumer_key: this.account.token.consumerKey, consumer_secret: this.account.token.consumerSecret},
       otherParams
@@ -69,16 +69,37 @@ export class WoocommerceAPIClient {
     // pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
-    if (otherParams.page < totalPages) {
+    if ((totalPages && otherParams.page < totalPages) || json.length === otherParams.limit) {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
+
     return new DataResponse(json, extras);
   }
 
   async user() {
-    const userReq = await this.request('settings', this.account.token);
+    // ask for dummy report to validate keys
+    const userReq = await this.request('settings/account', this.account.token);
     return userReq.data;
   }
 
-  // TODO: add async stores method
+  // private async getReport(path: string, config: any = {}) {
+  //   const params: any = {
+  //     per_page: 100,
+  //     page: config.page || 1,
+  //   };
+  //   return await this.request(path, params);
+  // }
+
+  async customersReport(account: WoocommerceAccount) {
+    const customers = await this.request('customers', account.token);
+
+    return new DataResponse(customers.data);
+  }
+
+  async inventoryReport(account: WoocommerceAccount) {
+    const inventory = await this.request('products', account.token);
+
+    // fs.writeFileSync('./src/connectors/woocommerce/reports/test-assets/inventory.json',JSON.stringify(inventory.data));
+    return new DataResponse(inventory.data);
+  }
 }

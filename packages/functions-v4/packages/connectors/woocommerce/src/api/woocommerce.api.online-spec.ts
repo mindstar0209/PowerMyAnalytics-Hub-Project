@@ -16,12 +16,24 @@ describe('Woocommerce API', () => {
     client = new WoocommerceAPIClient(account);
   });
 
-  it('should found the user details', async () => {
-    const user = await client.user();
+  it('should get user settings from endpoint', async () => {
+    const userSettings = await client.user();
 
-    for (const u of user) {
-      console.log(u);
+    for (const settings of userSettings) {
+      expect(settings.id).toBeDefined();
     }
-    expect(user).toBeDefined();
+  });
+
+  it('should get customers report', async () => {
+    const customers = await client.customersReport(account);
+
+    expect(customers.data.length).toBeGreaterThan(0);
+  });
+
+  it('shuold get inventory report', async () => {
+    const inventory = await client.inventoryReport(account);
+
+    console.log(inventory);
+    expect(inventory.data.length).toBeGreaterThan(0);
   });
 });

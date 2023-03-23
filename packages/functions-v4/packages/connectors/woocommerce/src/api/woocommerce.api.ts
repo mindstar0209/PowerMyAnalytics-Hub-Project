@@ -99,7 +99,6 @@ export class WoocommerceAPIClient {
   async inventoryReport(account: WoocommerceAccount) {
     const inventory = await this.request('products', account.token);
 
-    // fs.writeFileSync('./src/connectors/woocommerce/reports/test-assets/inventory.json',JSON.stringify(inventory.data));
     return new DataResponse(inventory.data);
   }
 }

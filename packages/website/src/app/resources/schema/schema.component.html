@@ -400,11 +400,16 @@
             </div>
             <div *ngIf="imp.semantics.conceptType === 'METRIC'">
               <div *ngIf="dummyFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
-                <button mat-icon-button (click)="dummyEdit(imp)">
+                <!-- Don't show edit button for metrics with formulas and for non-numeric metrics -->
+                <button
+                  mat-icon-button
+                  (click)="dummyEdit(imp)"
+                  *ngIf="!imp.formula && ['NUMERIC', 'CURRENCY'].includes(imp.semantics.semanticGroup || '')">
                   <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
                 </button>
 
-                <span *ngIf="!imp.dummy">Default: mean: 0, round: false</span>
+                <span *ngIf="!imp.dummy || imp.formula || imp.isHidden">Default</span>
+                <span *ngIf="!imp.dummy && !imp.formula && !imp.isHidden">Default: mean: 0, round: false</span>
                 <span *ngIf="imp.dummy && imp.dummy.hasOwnProperty('mean') && imp.dummy.hasOwnProperty('round')"
                   >{{ imp.dummy.default ? 'Custom' : 'Default' }}: mean: {{ imp.dummy.mean }}, round:
                   {{ imp.dummy.round }}</span

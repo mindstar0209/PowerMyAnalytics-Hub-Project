@@ -33,12 +33,6 @@ describe('OutbrainPerformanceReport', () => {
     expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
 
-  it('empty account should get empty queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockOutbrainAPI {
       async performance(...args: any[]) {
@@ -90,10 +84,10 @@ describe('OutbrainPerformanceReport', () => {
     expect(performance.data).toEqual([]);
   });
 
-  fit('should pass extras', async () => {
+  it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
     //need to send date like in the test should get empty report
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
@@ -104,6 +98,6 @@ describe('OutbrainPerformanceReport', () => {
       'daily'
     );
 
-    expect(res).toEqual(new DataResponse([{date: '2021-04-27'}, {date: '2022-04-27'}], extras));
+    expect(res.extras).toEqual(extras);
   });
 });

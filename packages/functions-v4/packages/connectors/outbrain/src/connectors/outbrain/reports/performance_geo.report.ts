@@ -5,6 +5,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class OutbrainPerformanceGeoReport extends BasePerformanceReport {
   type = 'performance_geo';
+
   endpoint = 'geo';
   breakdown = 'region';
 

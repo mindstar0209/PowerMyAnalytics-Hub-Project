@@ -5,6 +5,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class OutbrainPerformancePlatformsReport extends BasePerformanceReport {
   type = 'performance_platforms';
+
   endpoint = 'platforms';
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {

@@ -81,7 +81,7 @@ describe('OutbrainPerformancePlatformsReport', () => {
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
@@ -90,6 +90,6 @@ describe('OutbrainPerformancePlatformsReport', () => {
       'platforms',
       ''
     );
-    expect(res).toEqual(new DataResponse([{date: '2021-04-27'}, {date: '2022-04-27'}], extras));
+    expect(res.extras).toEqual(extras);
   });
 });

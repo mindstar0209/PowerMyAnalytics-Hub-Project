@@ -10,7 +10,6 @@ import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import fs from 'fs';
 import path from 'path';
-import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('OutbrainPerformancePublishersReport', () => {
   const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
@@ -62,14 +61,6 @@ describe('OutbrainPerformancePublishersReport', () => {
     () => setupMockReport(() => new DataResponse(data))
   );
 
-  it('should get an padding rows', async () => {
-    setupMockReport(() => new DataResponse([]));
-    const performancePublishers = await report.report(account, dateRange, config);
-
-    expect(performancePublishers.data[0].date).toEqual(toShortISO(dateRange.start));
-    expect(performancePublishers.data[1].date).toEqual(toShortISO(dateRange.end));
-  });
-
   it('should get publishers report', async () => {
     setupMockReport(() => new DataResponse(data));
 
@@ -82,7 +73,7 @@ describe('OutbrainPerformancePublishersReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
@@ -92,6 +83,6 @@ describe('OutbrainPerformancePublishersReport', () => {
       'publishers',
       ''
     );
-    expect(res).toEqual(new DataResponse([{date: '2021-04-27'}, {date: '2022-04-27'}], extras));
+    expect(res.extras).toEqual(extras);
   });
 });

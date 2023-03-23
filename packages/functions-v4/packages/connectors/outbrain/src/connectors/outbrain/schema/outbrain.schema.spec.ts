@@ -6,10 +6,19 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 describe('OutbrainConnectorSchema', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
-
+  const outbrainFormulas: string[] = [
+    'conversionRate',
+    'viewConversionRate',
+    'averageValue',
+    'viewAverageValue',
+    'totalAverageValue',
+    'cpa',
+    'totalCpa',
+    'roas',
+    'total_roas',
+  ];
   let schema: OutbrainConnectorSchema;
   let account: OutbrainAccount;
-  let outbrainFormulas: string[];
   let config: Dictionary<any> = {};
 
   beforeEach(() => {
@@ -21,17 +30,6 @@ describe('OutbrainConnectorSchema', () => {
       ],
     } as unknown as OutbrainAccount;
     config = {marketer_id: new Set(['123', '456'])};
-    outbrainFormulas = [
-      'conversionRate',
-      'viewConversionRate',
-      'averageValue',
-      'viewAverageValue',
-      'totalAverageValue',
-      'cpa',
-      'totalCpa',
-      'roas',
-      'total_roas',
-    ];
   });
 
   it('should create', () => {

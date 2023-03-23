@@ -9,6 +9,11 @@ import {OutbrainAuth} from '../../../auth/outbrain.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
+export interface OutbrainReportDataConfig extends ReportDataConfig {
+  marketer_id: string;
+  conversion_type: string;
+}
+
 export const outbrainFormulas: string[] = [
   'ctr',
   'ecpc',
@@ -22,6 +27,52 @@ export const outbrainFormulas: string[] = [
   'roas',
   'totalRoas',
 ];
+
+export abstract class BasePerformanceReport extends ConnectorReport<OutbrainAccount, OutbrainReportDataConfig> {
+  joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
+
+  abstract buildData(res: DataResponse, startDate: string): DataResponse;
+
+  abstract endpoint: string;
+  readonly breakdown: string = '';
+
+  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
+    const client = OutbrainAuth.getClient(account);
+    const performance = await client.performance(dateRange, config, this.endpoint, this.breakdown);
+
+    let report;
+    // because of rate limit, if empty array result of 'performance' -> update DB with null rows
+    if (!performance.length) {
+      report = [{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}];
+      return new DataResponse(report, performance.extras);
+    }
+
+    const startDate = toShortISO(dateRange.start);
+
+    buildConversionMetricsByCampaigns(performance);
+    report = this.buildData(performance, startDate);
+    removeFormulas(report);
+    return report;
+  }
+
+  queries(account: OutbrainAccount): Dictionary[] {
+    return [];
+  }
+
+  reportQueries(account: OutbrainAccount) {
+    const marketers = account.marketers ?? [];
+    return marketers.map(a => ({
+      marketer_id: a.id,
+      conversion_type: '',
+    }));
+  }
+}
+
+export function buildConversionMetricsByCampaigns(res: DataResponse) {
+  res.forEach(campaign => {
+    buildConversionMetrics(campaign.results);
+  });
+}
 
 export function buildConversionMetrics(data: DataResponse) {
   data.forEach(datum => {
@@ -53,55 +104,4 @@ export function removeFormulas(res: DataResponse) {
       delete datum[f];
     });
   });
-}
-
-export interface OutbrainReportDataConfig extends ReportDataConfig {
-  marketer_id: string;
-  conversion_type: string;
-}
-
-export abstract class BasePerformanceReport extends ConnectorReport<OutbrainAccount, OutbrainReportDataConfig> {
-  joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
-
-  abstract buildData(res: DataResponse, startDate: string): DataResponse;
-
-  abstract endpoint: string;
-  readonly breakdown: string = '';
-
-  async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {
-    const client = OutbrainAuth.getClient(account);
-    const performance = await client.performance(dateRange, config, this.endpoint, this.breakdown);
-
-    let report;
-    // because of rate limit, if empty array result of 'performance' -> update DB with null rows
-    if (!performance.length) {
-      report = [{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}];
-      return new DataResponse(report, performance.extras);
-    }
-
-    const startDate = toShortISO(dateRange.start);
-
-    this.buildConversionMetricsByCampaigns(performance);
-    report = this.buildData(performance, startDate);
-    removeFormulas(report);
-    return report;
-  }
-
-  buildConversionMetricsByCampaigns(res: DataResponse) {
-    res.forEach(campaign => {
-      buildConversionMetrics(campaign.results);
-    });
-  }
-
-  queries(account: OutbrainAccount): Dictionary[] {
-    return [];
-  }
-
-  reportQueries(account: OutbrainAccount) {
-    const marketers = account.marketers ?? [];
-    return marketers.map(a => ({
-      marketer_id: a.id,
-      conversion_type: '',
-    }));
-  }
 }

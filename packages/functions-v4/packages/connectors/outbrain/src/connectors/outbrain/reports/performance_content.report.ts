@@ -7,6 +7,7 @@ import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/repo
 
 export class OutbrainPerformanceContentReport extends ConnectorReport<OutbrainAccount, OutbrainReportDataConfig> {
   type = 'performance_content';
+
   joins = {campaigns: {isUnique: true, keys: ['campaign_id']}};
 
   async report(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig) {

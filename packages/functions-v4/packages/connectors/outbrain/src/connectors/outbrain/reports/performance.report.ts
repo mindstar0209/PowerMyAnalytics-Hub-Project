@@ -6,6 +6,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class OutbrainPerformanceReport extends BasePerformanceReport {
   type = 'performance';
+
   endpoint = 'periodic';
   breakdown = 'daily';
 

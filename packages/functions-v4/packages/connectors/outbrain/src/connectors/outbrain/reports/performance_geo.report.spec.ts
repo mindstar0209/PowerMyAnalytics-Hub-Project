@@ -28,18 +28,6 @@ describe('OutbrainPerformanceGeoReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceGeoReport.json'))));
   });
 
-  it('empty account should get empty queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockOutbrainAPI {
       async performance(...args: any[]) {

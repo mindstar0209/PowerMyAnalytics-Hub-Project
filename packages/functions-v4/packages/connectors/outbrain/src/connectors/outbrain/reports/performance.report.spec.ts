@@ -27,12 +27,6 @@ describe('OutbrainPerformanceReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceReport.json'))));
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockOutbrainAPI {
       async performance(...args: any[]) {

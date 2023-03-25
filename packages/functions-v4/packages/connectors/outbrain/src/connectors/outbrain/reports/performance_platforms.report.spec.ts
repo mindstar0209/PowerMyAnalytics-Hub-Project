@@ -10,7 +10,6 @@ import path from 'path';
 import {OutbrainReportDataConfig} from './_base.report';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
-import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('OutbrainPerformancePlatformsReport', () => {
   const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
@@ -26,18 +25,6 @@ describe('OutbrainPerformancePlatformsReport', () => {
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'performance_platforms', marketer_id: '98765', conversion_type: ''};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performancePlatformsReport.json'))));
-  });
-
-  it('empty account should get empty queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -61,14 +48,6 @@ describe('OutbrainPerformancePlatformsReport', () => {
     new OutbrainPerformancePlatformsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );
-
-  it('should get an padding rows', async () => {
-    setupMockReport(() => new DataResponse([]));
-    const performancePlatforms = await report.report(account, dateRange, config);
-
-    expect(performancePlatforms.data.find((datum: any) => datum.date === toShortISO(dateRange.start)).toBeTruthy);
-    expect(performancePlatforms.data.find((datum: any) => datum.date === toShortISO(dateRange.end)).toBeTruthy);
-  });
 
   it('should get performance platforms report', async () => {
     setupMockReport(() => new DataResponse(data));

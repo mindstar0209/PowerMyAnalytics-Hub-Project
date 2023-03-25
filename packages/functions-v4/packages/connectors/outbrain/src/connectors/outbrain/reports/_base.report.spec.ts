@@ -1,23 +1,29 @@
-import {
-  BasePerformanceReport,
-  buildConversionMetricsByCampaigns,
-  outbrainFormulas,
-  OutbrainReportDataConfig,
-  removeFormulas,
-} from './_base.report';
+import {BasePerformanceReport, outbrainFormulas, OutbrainReportDataConfig} from './_base.report';
 import {OutbrainAccount} from '../../../outbrain.account';
 import fs from 'fs';
 import path from 'path';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
+import {OutbrainAPIClient} from '../../../api/outbrain.api';
+import {OutbrainAuth} from '../../../auth/outbrain.auth';
 
 class MockOutbrainBaseReport extends BasePerformanceReport {
   type = 'mock';
-  params = {};
+
   endpoint = 'mock';
 
-  buildData(res: DataResponse, startDate?: string) {
-    return res;
+  buildData(data: DataResponse, startDate: string): DataResponse {
+    return data
+      .map((campaign: any) => {
+        return campaign.results.map((datum: any) => {
+          return {
+            date: datum.metadata.id,
+            campaign_id: campaign.campaignId,
+            ...datum.metrics,
+          };
+        });
+      })
+      .flatten();
   }
 }
 
@@ -28,16 +34,30 @@ describe('Base Report', () => {
   let data: DataResponse;
   let dateRange: DateRange;
   let config: OutbrainReportDataConfig;
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new MockOutbrainBaseReport();
-    data = new DataResponse(JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/baseReport.json')))));
-    //
-    // jest.spyOn(OutbrainAuth, 'getClient').mockImplementation(() => api);
-    // jest.spyOn(MockOutbrainBaseReport, 'buildData');
+    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-05-27')};
+    config = {type: 'performance', marketer_id: '98765', conversion_type: ''};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceReport.json'))));
   });
 
-  it('empty account should get empty queries', async () => {
+  function setupMockReport(func: CallableFunction) {
+    class MockOutbrainAPI {
+      async performance(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockOutbrainAPI() as unknown as OutbrainAPIClient;
+    jest.spyOn(OutbrainAuth, 'getClient').mockImplementation(() => api);
+
+    reportSpy = jest.spyOn(api, 'performance');
+    return reportSpy;
+  }
+
+  it('should always get empty queries', async () => {
     const request = report.queries({} as any);
 
     expect(request).toEqual([]);
@@ -49,89 +69,19 @@ describe('Base Report', () => {
     expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
 
-  it('should remove formulas from the report', async () => {
-    removeFormulas(data);
-
-    outbrainFormulas.map(m => expect(data.data[0]).not.toHaveProperty(m));
+  it('should get an empty report with padding', async () => {
+    setupMockReport(() => new DataResponse([]));
+    const performance = await report.report(account, dateRange, config);
+    expect(performance.data[0].date).toEqual('2021-04-27');
+    expect(performance.data[1].date).toEqual('2022-05-27');
   });
 
   it('should get report', async () => {
-    const performance = await report.report(account, dateRange, config);
+    setupMockReport(() => new DataResponse(data));
+    const base = await report.report(account, dateRange, config);
 
-    expect(performance.data[0]).not.toHaveProperty('conversionMetrics');
-    expect(performance.data[0]).toHaveProperty('custom');
-  });
-
-  fit('should get an empty report with padding', async () => {
-    const data = new DataResponse([
-      {
-        campaignId: '0035d1e7f0e48625dc656737fefdb2ac82',
-        results: [
-          {
-            metadata: {
-              id: '2023-02-01',
-              fromDate: '2023-02-01',
-              toDate: '2023-02-01',
-            },
-            metrics: {
-              impressions: 0,
-              clicks: 0,
-              totalConversions: 0,
-              conversions: 2,
-              viewConversions: 1,
-              spend: 0,
-              ecpc: 0,
-              ctr: 0,
-              conversionRate: 0,
-              viewConversionRate: 0,
-              cpa: 0,
-              totalCpa: 0,
-              totalSumValue: 0,
-              sumValue: 0,
-              viewSumValue: 0,
-              totalAverageValue: 0,
-              averageValue: 0,
-              viewAverageValue: 0,
-              totalRoas: 0,
-              roas: 0,
-              conversionMetrics: [
-                {
-                  name: '30 Seconds',
-                  totalConversions: 0,
-                  conversions: 1,
-                  viewConversions: 1,
-                  conversionRate: 0,
-                  viewConversionRate: 0,
-                  totalCpa: 0,
-                  cpa: 0,
-                  totalSumValue: 0,
-                  sumValue: 0,
-                  viewSumValue: 0,
-                  totalAverageValue: 0,
-                  averageValue: 0,
-                  viewAverageValue: 0,
-                  totalRoas: 0,
-                  roas: 0,
-                },
-              ],
-            },
-          },
-        ],
-        totalResults: 63,
-      },
-    ]);
-
-    buildConversionMetricsByCampaigns(data);
-    const performance = await report.report(account, dateRange, config);
-
-    console.log(1234, performance);
-    expect(data.data[0].results).not.toHaveProperty('conversionMetrics');
-    expect(data.data[0].results).toHaveProperty('custom');
-
-    //const res = await report.report(account, dateRange, config);
-
-    //
-    //expect(performance.data[0].date).toEqual(toShortISO(dateRange.start));
-    // expect(performance.data[1].date).toEqual(toShortISO(dateRange.end));
+    expect(outbrainFormulas.every((datum: any) => !(datum in base.data[0]))).toBeTruthy();
+    expect(base.data[0]).not.toHaveProperty('conversionMetrics');
+    expect(base.data[0]).toHaveProperty('custom');
   });
 });

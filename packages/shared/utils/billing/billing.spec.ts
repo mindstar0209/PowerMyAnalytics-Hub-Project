@@ -1,13 +1,21 @@
 import {OrganizationDocument, SubscriptionPlan} from '../../types/organization';
 import {calculateAddonPrice, calculateBilling, calculateUsageBreakdown} from './billing';
 import {expect} from 'expect';
-
+// import * as json from '../billing/0vE0pTHcceAimLXFmbUK.json';
 // TODO import lodash
 function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
 describe('Billing', () => {
+  const jsonFile = require('../billing/0vE0pTHcceAimLXFmbUK.json');
+  // if (jsonFile) {
+  //   console.log('jsonFile', jsonFile);
+  //   const collection = json.billing;
+  //   console.log('collection', collection);
+  // }
+  // const organization: OrganizationDocument = require('../billing/0vE0pTHcceAimLXFmbUK.json') as OrganizationDocument;
+  //
   const organization: OrganizationDocument = {
     connections: new Map(),
     billing: {
@@ -19,7 +27,10 @@ describe('Billing', () => {
       subscriptionId: 'testSubscriptionId',
       status: 'live',
       provider: 'zoho',
-      addons: {},
+      addons: {
+        accountA: 80,
+        accountB: 80,
+      },
       users: [],
     },
     integrations: {
@@ -31,13 +42,55 @@ describe('Billing', () => {
     },
   } as Partial<OrganizationDocument> as OrganizationDocument;
 
-  const pricing: {addons: SubscriptionPlan[]; plans: SubscriptionPlan[]} = require('./pricing_2023_03_16.json');
+  const pricing: {addons: SubscriptionPlan[]; plans: SubscriptionPlan[]} = require('./pricing_2023_03_20.json');
 
   it(`should get no data sources for empty organization`, () => {
     const newOrganization = deepCopy(organization);
     const result = calculateUsageBreakdown(newOrganization);
     expect(result.dataSources).toEqual({});
     expect(result.dataSourceBreakdownData).toEqual([]);
+  });
+
+  describe('new account counting behaviour', () => {
+    function getOrganizationWithAccounts() {
+      const newOrganization = deepCopy(organization);
+      const accounts = 100;
+
+      newOrganization.usage = new Map();
+      newOrganization.connections = new Map();
+      for (let dataSource of ['accountA', 'accountB']) {
+        const account = new Map();
+        const connector = new Map();
+        newOrganization.connections.set(dataSource, {type: dataSource} as any);
+        for (let i = 0; i < accounts; i++) {
+          account.set(String(i), {
+            date: '',
+            name: 'Test',
+            isActive: true,
+          });
+        }
+        connector.set(dataSource, account);
+        newOrganization.usage.set(dataSource, connector);
+      }
+      return newOrganization;
+    }
+
+    it(`Organization with 100 A accounts and 100 B accounts, and PRO plan should have 160 account addons`, () => {
+      const newOrganization = getOrganizationWithAccounts();
+      newOrganization.billing.planCode = 'PRO';
+
+      const result = calculateBilling(newOrganization, pricing);
+
+      expect(result.addons.accounts).toEqual(160);
+    });
+    it(`Organization with 100 A accounts and 100 B accounts, and PRO23 plan should have 80 account addons`, () => {
+      const newOrganization = getOrganizationWithAccounts();
+      newOrganization.billing.planCode = 'PRO23';
+
+      const result = calculateBilling(newOrganization, pricing);
+
+      expect(result.addons.accounts).toEqual(80);
+    });
   });
 
   for (const plan of pricing.plans) {

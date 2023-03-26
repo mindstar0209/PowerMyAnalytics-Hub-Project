@@ -10,7 +10,6 @@ export function calculateBilling(
   useOldUsage: boolean = false
 ) {
   // Return data for backend process or for billing webpage
-
   // Set plan info
   const planCode = organization.billing.planCode;
 
@@ -91,25 +90,33 @@ export function calculateBilling(
     planAddons.businessLocations += Math.max(0, breakdown.businessLocations - planLimits.businessLocations);
   });
 
-  // Account addons:  Reduce each connector accounts usage by the allowed accounts, but only for the most-used data sources up to the data source limit of the plan
+  // Account addons:
+  // Reduce each connector accounts usage by the allowed accounts
+  // only for the most-used data sources up to the data source limit of the plan
   dataSourceBreakdownData.sort((a, b) => (a.accounts > b.accounts ? -1 : 1));
 
   dataSourceBreakdownData.forEach((connectorUsage, i) => {
     if (planLimits.dataSources === -1 || i < planLimits.dataSources) {
       connectorUsage.accountsAllowed = planLimits.accounts;
+      // connectorUsage.dataSourcesAllowed = planLimits.dataSources;
 
       // SNGL23, PRO23 and BIZ23 subscriptions only charge for account overages for the single most-used data source
-      if ((planCode.includes('PRO23') || planCode.includes('BIZ23') || planCode.includes('SNGL23')) && i > 0) {
+      if (plan.accountsOverageMax && i > 0) {
         connectorUsage.accountsAddon = 0;
+        // connectorUsage.dataSourcesAllowed = 0;
       } else {
         connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);
+        // connectorUsage.dataSourcesAllowed = Math.max(0, connectorUsage.dataSources - planLimits.dataSources);
       }
     } else {
       connectorUsage.accountsAllowed = 0;
+      // connectorUsage.dataSourcesAllowed = 0;
       connectorUsage.accountsAddon = connectorUsage.accounts;
+      // connectorUsage.dataSourcesAddon = connectorUsage.dataSources;
     }
 
     planAddons.accounts += connectorUsage.accountsAddon;
+    // planAddons.dataSources = connectorUsage.dataSourcesAddon;
   });
 
   // Data source addons
@@ -162,7 +169,7 @@ export function calculateBillingEstimate(estimateInput: any, pricing: PricingInt
       accounts: Math.max(0, estimateInput.accounts - planLimits.accounts),
       businessLocations: Math.max(0, estimateInput.locations - planLimits.businessLocations),
       members: planLimits.members === -1 ? 0 : Math.max(0, estimateInput.users - planLimits.members),
-      dataSources: 0, // Even though dataSource is not an addon, include for consistency with the plan limits
+      dataSources: Math.max(0, estimateInput.dataSources - planLimits.dataSources), // Even though dataSource is not an addon, include for consistency with the plan limits
       spreadsheets: Math.max(0, (estimateInput.spreadsheet ? 1 : 0) - planLimits.spreadsheets),
     };
 
@@ -189,7 +196,6 @@ export function calculateUsageBreakdown(org: Organization<any>, useOldUsage: boo
   } else {
     connectorUsage = getAllAccountUsage(org);
   }
-
   connectorUsage.forEach(u => {
     if (!(u.connector in data)) {
       data[u.connector] = {
@@ -198,18 +204,23 @@ export function calculateUsageBreakdown(org: Organization<any>, useOldUsage: boo
         dataSources: 0,
       };
     }
-
     // Increment accounts only for those that are active
     if (u.usageIsActive) {
       if (u.connector !== 'google_mybusiness') {
         data[u.connector].accounts++;
+        // data[u.connector].dataSources++;
       } else {
         data[u.connector].businessLocations++;
       }
+
+      // if (data[u.connector].dataSources > 1) {
+      //   data[u.connector].dataSources = 1;
+      // }
     }
   });
 
   // Data Sources Count
+
   const connectorCount: Set<string> = new Set();
   connectorUsage.forEach(u => {
     if (u.connector && u.usageIsActive) {
@@ -223,14 +234,13 @@ export function calculateUsageBreakdown(org: Organization<any>, useOldUsage: boo
       connector,
       businessLocations: data[connector].businessLocations,
       businessLocationsCost: 0,
-      dataSourcesCost: 0,
+      dataSourcesCost: 0, // data[connector].dataSources
       accounts: data[connector].accounts,
       accountsAddon: 0, // The number of account addons that will be counted towards the bill
       accountsAllowed: 0, // The number of accounts allowed by the plan
       accountsCost: 0,
     });
   });
-
   return {
     dataSources: data,
     totalDataSources: connectorCount.size,
@@ -263,8 +273,8 @@ function calculateCostBreakdown(
   // Totals
   const totalPlan = planPrice;
   const totalAddonAccounts = planAddons.accounts * addonAccountPrice;
-  const totalAddonDataSources = planAddons.dataSources * addonDataSourcesPrice;
   const totalAddonLocations = planAddons.businessLocations * addonLocationPrice;
+  const totalAddonDataSources = planAddons.dataSources * addonDataSourcesPrice;
   const totalAddonMembers = planAddons.members * (planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice);
   const totalAddonSpreadsheets =
     planAddons.spreadsheets * (planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice);

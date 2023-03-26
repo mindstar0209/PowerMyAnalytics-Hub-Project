@@ -32,7 +32,8 @@ export interface SubscriptionPlan {
   yearlyPriceVolume?: Dictionary<number>;
   accountAddonId: string;
   locationAddonId?: string;
-  dataSourceAddonId?: string;
+  dataSourceAddonId: string;
+  accountsOverageMax: boolean;
   hidden?: boolean;
 }
 

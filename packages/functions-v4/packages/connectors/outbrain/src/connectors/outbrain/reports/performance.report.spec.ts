@@ -27,6 +27,18 @@ describe('OutbrainPerformanceReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceReport.json'))));
   });
 
+  it('should get the correct queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
+  });
+
+  it('should get the correct reportQueries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockOutbrainAPI {
       async performance(...args: any[]) {
@@ -41,14 +53,6 @@ describe('OutbrainPerformanceReport', () => {
     return reportSpy;
   }
 
-  it('should get performance report', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const performance = await report.report(account, dateRange, config);
-
-    expect(performance.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
-  });
-
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
@@ -56,6 +60,14 @@ describe('OutbrainPerformanceReport', () => {
     new OutbrainPerformanceReport(),
     () => setupMockReport(() => new DataResponse(data))
   );
+
+  it('should get performance report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const performance = await report.report(account, dateRange, config);
+
+    expect(performance.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
+  });
 
   it('should prevent live request for yesterday report', async () => {
     const yesterday = new Date().setDate(new Date().getDate() - 1);
@@ -81,7 +93,7 @@ describe('OutbrainPerformanceReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
     //need to send date like in the test should get empty report
-    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

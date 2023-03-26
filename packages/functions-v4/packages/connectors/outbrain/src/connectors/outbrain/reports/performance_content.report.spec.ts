@@ -27,16 +27,16 @@ describe('OutbrainPerformanceContentReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performanceContentReport.json'))));
   });
 
-  it('should get the correct report queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
-  });
-
   it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
 
   function setupMockReport(func: CallableFunction) {

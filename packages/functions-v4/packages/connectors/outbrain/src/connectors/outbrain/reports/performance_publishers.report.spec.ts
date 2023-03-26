@@ -27,6 +27,18 @@ describe('OutbrainPerformancePublishersReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performancePublishersReport.json'))));
   });
 
+  it('should always get empty queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockOutbrainAPI {
       async performance(...args: any[]) {
@@ -41,6 +53,14 @@ describe('OutbrainPerformancePublishersReport', () => {
     return reportSpy;
   }
 
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new OutbrainPerformancePublishersReport(),
+    () => setupMockReport(() => new DataResponse(data))
+  );
+
   it('should get publishers report', async () => {
     setupMockReport(() => new DataResponse(data));
 
@@ -50,18 +70,10 @@ describe('OutbrainPerformancePublishersReport', () => {
     expect(performancePublishers.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new OutbrainPerformancePublishersReport(),
-    () => setupMockReport(() => new DataResponse(data))
-  );
-
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse(data, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

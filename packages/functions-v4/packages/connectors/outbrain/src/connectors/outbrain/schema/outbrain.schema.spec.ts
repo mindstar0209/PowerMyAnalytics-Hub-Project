@@ -36,10 +36,10 @@ describe('OutbrainConnectorSchema', () => {
 
   it('should customize schema', async () => {
     const items: Schema = [];
-    const result = await schema.customize(items, config, account);
     const basicSchema = await schema.customize(items);
+    const CustomizeSchema = await schema.customize(items, config, account);
 
-    expect(result.length).toBeGreaterThan(basicSchema.length);
+    expect(CustomizeSchema.length).toBeGreaterThan(basicSchema.length);
   });
 
   it('should throw error when missing marketer from config', async () => {

@@ -21,9 +21,14 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
   maxReportDays = Infinity;
 
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceCustomersReportConfig) {
+    // const otherParams = {
+    //   per_page: 100,
+    //   page: config.page || 1,
+    // };
+
     const client = WoocommerceAuth.getClient(account);
 
-    const customers = await client.customersReport(account);
+    const customers = await client.customersReport(config.page);
 
     const report = customers.data.map((datum: any) => {
       const customerData: any = pick(datum, [

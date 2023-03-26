@@ -1,5 +1,6 @@
 import {WoocommerceAPIClient} from './woocommerce.api';
 import {WoocommerceAccount} from '../woocommerce.account';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 describe('Woocommerce API', () => {
   const account = {
@@ -12,6 +13,7 @@ describe('Woocommerce API', () => {
   } as unknown as WoocommerceAccount;
 
   let client: WoocommerceAPIClient;
+  let dateRange: DateRange;
   beforeEach(() => {
     client = new WoocommerceAPIClient(account);
   });
@@ -25,15 +27,22 @@ describe('Woocommerce API', () => {
   });
 
   it('should get customers report', async () => {
-    const customers = await client.customersReport(account);
+    const customers = await client.customersReport(1);
 
     expect(customers.data.length).toBeGreaterThan(0);
   });
 
   it('shuold get inventory report', async () => {
-    const inventory = await client.inventoryReport(account);
+    const inventory = await client.inventoryReport(1);
 
     console.log(inventory);
     expect(inventory.data.length).toBeGreaterThan(0);
+  });
+
+  it('should get orders and line items report', async () => {
+    dateRange = dateRange = {start: new Date('2023-01-01'), end: new Date('2023-03-25')};
+    const ordersAndLineItems = await client.ordersAndLineItemsReport(dateRange, 1);
+
+    expect(ordersAndLineItems.data.length).toBeGreaterThan(0);
   });
 });

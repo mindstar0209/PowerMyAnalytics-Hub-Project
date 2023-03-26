@@ -3,6 +3,7 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import * as httpErrors from 'http-errors';
 import * as https from 'https';
 import {WoocommerceAccount} from '../woocommerce.account';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class WoocommerceAPIClient {
   constructor(private account: WoocommerceAccount) {}
@@ -82,23 +83,39 @@ export class WoocommerceAPIClient {
     return userReq.data;
   }
 
-  // private async getReport(path: string, config: any = {}) {
-  //   const params: any = {
-  //     per_page: 100,
-  //     page: config.page || 1,
-  //   };
-  //   return await this.request(path, params);
-  // }
+  private async getReport(path: string, page: number, dateRange?: DateRange) {
+    let params: any = {
+      per_page: 100,
+      page: page | 1,
+    };
+    const dateRangeParams = dateRange
+      ? {
+          after: dateRange.start.toISOString(),
+          before: dateRange.end.toISOString(),
+        }
+      : {};
+    params = {...params, ...dateRangeParams};
 
-  async customersReport(account: WoocommerceAccount) {
-    const customers = await this.request('customers', account.token);
+    // {...{after: dateRange.start.toISOString(), before:dateRange.end.toISOString()},...params,}
+
+    return await this.request(path, params);
+  }
+
+  async customersReport(page: number) {
+    const customers = await this.getReport('customers', page);
 
     return new DataResponse(customers.data);
   }
 
-  async inventoryReport(account: WoocommerceAccount) {
-    const inventory = await this.request('products', account.token);
+  async inventoryReport(page: number) {
+    const inventory = await this.getReport('products', page);
 
     return new DataResponse(inventory.data);
+  }
+
+  async ordersAndLineItemsReport(dateRange: DateRange, page: number) {
+    const orders = await this.getReport('orders', page, dateRange);
+
+    return new DataResponse(orders.data);
   }
 }

@@ -1,0 +1,6002 @@
+[
+  {
+    "id": 7295,
+    "parent_id": 0,
+    "status": "processing",
+    "currency": "EUR",
+    "version": "7.5.1",
+    "prices_include_tax": false,
+    "date_created": "2023-03-24T13:03:41",
+    "date_modified": "2023-03-24T13:04:30",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "14.19",
+    "total": "156.11",
+    "total_tax": "14.19",
+    "customer_id": 122,
+    "order_key": "wc_order_VT4VDm2DbmWHa",
+    "billing": {
+      "first_name": "Enrique",
+      "last_name": "Mayor Moral",
+      "company": "AG DANUBIO S.L.",
+      "address_1": "Calle Labrador,4",
+      "address_2": "LOCAL COMUNICACION GRAFICA",
+      "city": "Madrid",
+      "state": "M",
+      "postcode": "28005",
+      "country": "ES",
+      "email": "emayor72@gmail.com",
+      "phone": "629050754"
+    },
+    "shipping": {
+      "first_name": "Enrique",
+      "last_name": "Mayor Moral",
+      "company": "AG DANUBIO S.L.",
+      "address_1": "Calle Labrador,4",
+      "address_2": "LOCAL COMUNICACION GRAFICA",
+      "city": "Madrid",
+      "state": "M",
+      "postcode": "28005",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "redsys",
+    "payment_method_title": "Servired/RedSys",
+    "transaction_id": "",
+    "customer_ip_address": "81.42.248.11",
+    "customer_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": null,
+    "date_paid": "2023-03-24T13:04:30",
+    "cart_hash": "07f6c6225c28b3977880ff5a19f75572",
+    "number": "7295",
+    "meta_data": [
+      {
+        "id": 115022,
+        "key": "_billing_dni",
+        "value": "B28343002"
+      },
+      {
+        "id": 115023,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 115024,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 115025,
+        "key": "billing_dni",
+        "value": "B28343002"
+      },
+      {
+        "id": 115026,
+        "key": "_accept_haders",
+        "value": "*/*"
+      },
+      {
+        "id": 115027,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36"
+      },
+      {
+        "id": 115028,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 115029,
+        "key": "_billing_altura_pantalla_field",
+        "value": "1440"
+      },
+      {
+        "id": 115030,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "2560"
+      },
+      {
+        "id": 115031,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 115032,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 115033,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 115034,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 115036,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 115038,
+        "key": "_payment_order_number_redsys",
+        "value": "913000007295"
+      },
+      {
+        "id": 115039,
+        "key": "_payment_date_redsys",
+        "value": "24%2F03%2F2023"
+      },
+      {
+        "id": 115040,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 115041,
+        "key": "_payment_hour_redsys",
+        "value": "13%3A04"
+      },
+      {
+        "id": 115042,
+        "key": "_authorisation_code_redsys",
+        "value": "868625"
+      },
+      {
+        "id": 115043,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 115044,
+        "key": "_card_country_redsys",
+        "value": "724"
+      },
+      {
+        "id": 115045,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 115046,
+        "key": "_card_type_redsys",
+        "value": "Credit"
+      },
+      {
+        "id": 115047,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 115048,
+        "key": "_redsys_done",
+        "value": "yes"
+      },
+      {
+        "id": 115051,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 115052,
+        "key": "_wcpdf_invoice_date",
+        "value": "1679659471"
+      },
+      {
+        "id": 115053,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-24 13:04:31"
+      },
+      {
+        "id": 115054,
+        "key": "_wcpdf_invoice_number",
+        "value": "522"
+      },
+      {
+        "id": 115055,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 522,
+          "formatted_number": "522",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7295,
+          "padding": ""
+        }
+      },
+      {
+        "id": 115056,
+        "key": "_ga_tracked",
+        "value": "1"
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4371,
+        "name": "Anchoas del Cantábrico en Aceite de Oliva (RR-45)",
+        "product_id": 421,
+        "variation_id": 0,
+        "quantity": 6,
+        "tax_class": "",
+        "subtotal": "52.92",
+        "subtotal_tax": "5.29",
+        "total": "52.92",
+        "total_tax": "5.29",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "5.292",
+            "subtotal": "5.292"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41633,
+            "key": "_reduced_stock",
+            "value": "6",
+            "display_key": "_reduced_stock",
+            "display_value": "6"
+          }
+        ],
+        "sku": "",
+        "price": 8.82,
+        "image": {
+          "id": "2786",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/anchoa-rr45.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4372,
+        "name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica",
+        "product_id": 433,
+        "variation_id": 554,
+        "quantity": 5,
+        "tax_class": "",
+        "subtotal": "57.50",
+        "subtotal_tax": "5.75",
+        "total": "57.50",
+        "total_tax": "5.75",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "5.75",
+            "subtotal": "5.75"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41596,
+            "key": "pa_tamano",
+            "value": "7-9-piezas-gigantes-ro",
+            "display_key": "Tamaño",
+            "display_value": "7/9 piezas gigantes (RO)"
+          },
+          {
+            "id": 41597,
+            "key": "pa_variedad",
+            "value": "clasica",
+            "display_key": "Variedad",
+            "display_value": "Clásica"
+          },
+          {
+            "id": 41634,
+            "key": "_reduced_stock",
+            "value": "5",
+            "display_key": "_reduced_stock",
+            "display_value": "5"
+          }
+        ],
+        "sku": "",
+        "price": 11.5,
+        "image": {
+          "id": 5006,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/3392-1.png"
+        },
+        "parent_name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO!"
+      },
+      {
+        "id": 4373,
+        "name": "Sardinillas en Aceite de Oliva - 14/18 piezas (RO-120)",
+        "product_id": 358,
+        "variation_id": 559,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "18.18",
+        "subtotal_tax": "1.82",
+        "total": "18.18",
+        "total_tax": "1.82",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.818",
+            "subtotal": "1.818"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41607,
+            "key": "pa_tamano",
+            "value": "14-18-piezas-ro-120",
+            "display_key": "Tamaño",
+            "display_value": "14/18 piezas (RO-120)"
+          },
+          {
+            "id": 41635,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 9.09,
+        "image": {
+          "id": 356,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/325.jpg"
+        },
+        "parent_name": "Sardinillas en Aceite de Oliva"
+      },
+      {
+        "id": 4374,
+        "name": "Ventresca de Bonito Edición Especial de Costera en Aceite de Oliva",
+        "product_id": 7213,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "13.32",
+        "subtotal_tax": "1.33",
+        "total": "13.32",
+        "total_tax": "1.33",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.332",
+            "subtotal": "1.332"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41636,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 13.32,
+        "image": {
+          "id": "7256",
+          "src": "https://realconservera.com/wp-content/uploads/2023/03/170323.png"
+        },
+        "parent_name": null
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4376,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "14.19",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4375,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [],
+        "meta_data": [
+          {
+            "id": 41622,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41623,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41624,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41625,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41626,
+            "key": "Artículos",
+            "value": "Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 6, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 5, Sardinillas en Aceite de Oliva - 14/18 piezas (RO-120) &times; 2, Ventresca de Bonito Edición Especial de Costera en Aceite de Oliva &times; 1",
+            "display_key": "Artículos",
+            "display_value": "Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 6, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 5, Sardinillas en Aceite de Oliva - 14/18 piezas (RO-120) &times; 2, Ventresca de Bonito Edición Especial de Costera en Aceite de Oliva &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7295/?pay_for_order=true&key=wc_order_VT4VDm2DbmWHa",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-24T12:03:41",
+    "date_modified_gmt": "2023-03-24T12:04:30",
+    "date_completed_gmt": null,
+    "date_paid_gmt": "2023-03-24T12:04:30",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7295"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ],
+      "customer": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/122"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7291,
+    "parent_id": 0,
+    "status": "completed",
+    "currency": "EUR",
+    "version": "7.5.0",
+    "prices_include_tax": false,
+    "date_created": "2023-03-21T10:09:41",
+    "date_modified": "2023-03-21T15:24:26",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "33.71",
+    "total": "370.92",
+    "total_tax": "33.71",
+    "customer_id": 15,
+    "order_key": "wc_order_080BHWbcF8pWE",
+    "billing": {
+      "first_name": "Antonio",
+      "last_name": "Torquemda",
+      "company": "BY TECH",
+      "address_1": "Tomas Edison , 5",
+      "address_2": "",
+      "city": "Arganda del Rey",
+      "state": "M",
+      "postcode": "28500",
+      "country": "ES",
+      "email": "at@by.com.es",
+      "phone": "629334949"
+    },
+    "shipping": {
+      "first_name": "Antonio",
+      "last_name": "Torquemda",
+      "company": "BY TECH",
+      "address_1": "Tomas Edison , 5",
+      "address_2": "",
+      "city": "Arganda del Rey",
+      "state": "M",
+      "postcode": "28500",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "redsys",
+    "payment_method_title": "Servired/RedSys",
+    "transaction_id": "",
+    "customer_ip_address": "217.126.176.37",
+    "customer_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Safari/605.1.15",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": "2023-03-21T15:24:26",
+    "date_paid": "2023-03-21T10:10:39",
+    "cart_hash": "5323b5f70ade2a9374fe45e78bd6f3dd",
+    "number": "7291",
+    "meta_data": [
+      {
+        "id": 114865,
+        "key": "_billing_dni",
+        "value": "51323471Y"
+      },
+      {
+        "id": 114866,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 114867,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 114868,
+        "key": "billing_dni",
+        "value": "51323471Y"
+      },
+      {
+        "id": 114869,
+        "key": "_accept_haders",
+        "value": "*/*"
+      },
+      {
+        "id": 114870,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Safari/605.1.15"
+      },
+      {
+        "id": 114871,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 114872,
+        "key": "_billing_altura_pantalla_field",
+        "value": "1440"
+      },
+      {
+        "id": 114873,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "2560"
+      },
+      {
+        "id": 114874,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 114875,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114876,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114877,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 114879,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 114880,
+        "key": "_payment_order_number_redsys",
+        "value": "144000007291"
+      },
+      {
+        "id": 114881,
+        "key": "_payment_date_redsys",
+        "value": "21%2F03%2F2023"
+      },
+      {
+        "id": 114882,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 114883,
+        "key": "_payment_hour_redsys",
+        "value": "10%3A10"
+      },
+      {
+        "id": 114884,
+        "key": "_authorisation_code_redsys",
+        "value": "238047"
+      },
+      {
+        "id": 114885,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 114886,
+        "key": "_card_country_redsys",
+        "value": "724"
+      },
+      {
+        "id": 114887,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 114888,
+        "key": "_card_type_redsys",
+        "value": "Credit"
+      },
+      {
+        "id": 114889,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 114890,
+        "key": "_redsys_done",
+        "value": "yes"
+      },
+      {
+        "id": 114893,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 114894,
+        "key": "_wcpdf_invoice_date",
+        "value": "1679389841"
+      },
+      {
+        "id": 114895,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-21 10:10:41"
+      },
+      {
+        "id": 114896,
+        "key": "_wcpdf_invoice_number",
+        "value": "521"
+      },
+      {
+        "id": 114897,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 521,
+          "formatted_number": "521",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7291,
+          "padding": ""
+        }
+      },
+      {
+        "id": 114900,
+        "key": "_ga_tracked",
+        "value": "1"
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4360,
+        "name": "Sardinas en Aceite de Oliva",
+        "product_id": 400,
+        "variation_id": 0,
+        "quantity": 4,
+        "tax_class": "",
+        "subtotal": "19.64",
+        "subtotal_tax": "1.96",
+        "total": "19.64",
+        "total_tax": "1.96",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.964",
+            "subtotal": "1.964"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41569,
+            "key": "_reduced_stock",
+            "value": "4",
+            "display_key": "_reduced_stock",
+            "display_value": "4"
+          }
+        ],
+        "sku": "",
+        "price": 4.91,
+        "image": {
+          "id": "398",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/330.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4361,
+        "name": "Chipirones en su Tinta",
+        "product_id": 328,
+        "variation_id": 0,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "25.18",
+        "subtotal_tax": "2.52",
+        "total": "25.18",
+        "total_tax": "2.52",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "2.518",
+            "subtotal": "2.518"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41570,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 12.59,
+        "image": {
+          "id": "326",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/277.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4362,
+        "name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO! (RO-120 Gigantes)",
+        "product_id": 4999,
+        "variation_id": 0,
+        "quantity": 10,
+        "tax_class": "",
+        "subtotal": "125.90",
+        "subtotal_tax": "12.59",
+        "total": "125.90",
+        "total_tax": "12.59",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "12.59",
+            "subtotal": "12.59"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41571,
+            "key": "_reduced_stock",
+            "value": "10",
+            "display_key": "_reduced_stock",
+            "display_value": "10"
+          }
+        ],
+        "sku": "",
+        "price": 12.59,
+        "image": {
+          "id": "6756",
+          "src": "https://realconservera.com/wp-content/uploads/2022/05/3393-3-2-600x600-1.png"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4363,
+        "name": "Medallones de Huevas de Merluza en Aceite de Oliva (Picantes) - Formato RO-120",
+        "product_id": 394,
+        "variation_id": 548,
+        "quantity": 4,
+        "tax_class": "",
+        "subtotal": "31.44",
+        "subtotal_tax": "3.14",
+        "total": "31.44",
+        "total_tax": "3.14",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "3.144",
+            "subtotal": "3.144"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41504,
+            "key": "pa_tamano",
+            "value": "formato-ro-120",
+            "display_key": "Tamaño",
+            "display_value": "Formato RO-120"
+          },
+          {
+            "id": 41572,
+            "key": "_reduced_stock",
+            "value": "4",
+            "display_key": "_reduced_stock",
+            "display_value": "4"
+          }
+        ],
+        "sku": "",
+        "price": 7.86,
+        "image": {
+          "id": 392,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/260.jpg"
+        },
+        "parent_name": "Medallones de Huevas de Merluza en Aceite de Oliva (Picantes)"
+      },
+      {
+        "id": 4364,
+        "name": "Navajas de las Rías Gallegas al Natural - 7/10 piezas (RR-125)",
+        "product_id": 382,
+        "variation_id": 556,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "29.72",
+        "subtotal_tax": "2.97",
+        "total": "29.72",
+        "total_tax": "2.97",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "2.972",
+            "subtotal": "2.972"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41514,
+            "key": "pa_tamano",
+            "value": "7-10-piezas-rr-125",
+            "display_key": "Tamaño",
+            "display_value": "7/10 piezas (RR-125)"
+          },
+          {
+            "id": 41573,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 14.86,
+        "image": {
+          "id": 380,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/334.jpg"
+        },
+        "parent_name": "Navajas de las Rías Gallegas al Natural"
+      },
+      {
+        "id": 4365,
+        "name": "Chipirones en Aceite de Oliva - Formato RO-150",
+        "product_id": 373,
+        "variation_id": 541,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "23.82",
+        "subtotal_tax": "2.38",
+        "total": "23.82",
+        "total_tax": "2.38",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "2.382",
+            "subtotal": "2.382"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41524,
+            "key": "pa_tamano",
+            "value": "formato-ro-150",
+            "display_key": "Tamaño",
+            "display_value": "Formato RO-150"
+          },
+          {
+            "id": 41574,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 11.91,
+        "image": {
+          "id": 371,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/271.jpg"
+        },
+        "parent_name": "Chipirones en Aceite de Oliva"
+      },
+      {
+        "id": 4366,
+        "name": "Bacalao a la Portuguesa",
+        "product_id": 4903,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "15.41",
+        "subtotal_tax": "1.54",
+        "total": "15.41",
+        "total_tax": "1.54",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.541",
+            "subtotal": "1.541"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41575,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 15.41,
+        "image": {
+          "id": "5126",
+          "src": "https://realconservera.com/wp-content/uploads/2022/05/3395.png"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4367,
+        "name": "Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125)",
+        "product_id": 382,
+        "variation_id": 555,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "32.46",
+        "subtotal_tax": "3.25",
+        "total": "32.46",
+        "total_tax": "3.25",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "3.246",
+            "subtotal": "3.246"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41543,
+            "key": "pa_tamano",
+            "value": "4-6-piezas-rr-125",
+            "display_key": "Tamaño",
+            "display_value": "4/6 piezas (RR-125)"
+          },
+          {
+            "id": 41576,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 16.23,
+        "image": {
+          "id": 380,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/334.jpg"
+        },
+        "parent_name": "Navajas de las Rías Gallegas al Natural"
+      },
+      {
+        "id": 4368,
+        "name": "Caballita en Aceite de Oliva",
+        "product_id": 361,
+        "variation_id": 0,
+        "quantity": 4,
+        "tax_class": "",
+        "subtotal": "33.64",
+        "subtotal_tax": "3.36",
+        "total": "33.64",
+        "total_tax": "3.36",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "3.364",
+            "subtotal": "3.364"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41577,
+            "key": "_reduced_stock",
+            "value": "4",
+            "display_key": "_reduced_stock",
+            "display_value": "4"
+          }
+        ],
+        "sku": "",
+        "price": 8.41,
+        "image": {
+          "id": "359",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/335.jpg"
+        },
+        "parent_name": null
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4370,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "33.71",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4369,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41558,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41559,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41560,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41561,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41562,
+            "key": "Artículos",
+            "value": "Sardinas en Aceite de Oliva &times; 4, Chipirones en su Tinta &times; 2, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! (RO-120 Gigantes) &times; 10, Medallones de Huevas de Merluza en Aceite de Oliva (Picantes) - Formato RO-120 &times; 4, Navajas de las Rías Gallegas al Natural - 7/10 piezas (RR-125) &times; 2, Chipirones en Aceite de Oliva - Formato RO-150 &times; 2, Bacalao a la Portuguesa &times; 1, Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125) &times; 2, Caballita en Aceite de Oliva &times; 4",
+            "display_key": "Artículos",
+            "display_value": "Sardinas en Aceite de Oliva &times; 4, Chipirones en su Tinta &times; 2, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! (RO-120 Gigantes) &times; 10, Medallones de Huevas de Merluza en Aceite de Oliva (Picantes) - Formato RO-120 &times; 4, Navajas de las Rías Gallegas al Natural - 7/10 piezas (RR-125) &times; 2, Chipirones en Aceite de Oliva - Formato RO-150 &times; 2, Bacalao a la Portuguesa &times; 1, Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125) &times; 2, Caballita en Aceite de Oliva &times; 4"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7291/?pay_for_order=true&key=wc_order_080BHWbcF8pWE",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-21T09:09:41",
+    "date_modified_gmt": "2023-03-21T14:24:26",
+    "date_completed_gmt": "2023-03-21T14:24:26",
+    "date_paid_gmt": "2023-03-21T09:10:39",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7291"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ],
+      "customer": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/15"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7269,
+    "parent_id": 0,
+    "status": "completed",
+    "currency": "EUR",
+    "version": "7.5.0",
+    "prices_include_tax": false,
+    "date_created": "2023-03-20T12:20:30",
+    "date_modified": "2023-03-21T08:29:31",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "8.60",
+    "total": "94.65",
+    "total_tax": "8.60",
+    "customer_id": 346,
+    "order_key": "wc_order_Ik3cXswNVHL2V",
+    "billing": {
+      "first_name": "Cristina",
+      "last_name": "Ríos Gómez",
+      "company": "",
+      "address_1": "Pintor Rafael Dávila, 78",
+      "address_2": "",
+      "city": "Los Alcázares",
+      "state": "MU",
+      "postcode": "30710",
+      "country": "ES",
+      "email": "cris.riosgomez@gmail.com",
+      "phone": "696819990"
+    },
+    "shipping": {
+      "first_name": "Onofre",
+      "last_name": "Ríos González",
+      "company": "",
+      "address_1": "Pintor Rafael Dávila, 78",
+      "address_2": "",
+      "city": "Los Alcázares",
+      "state": "MU",
+      "postcode": "30710",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "bizumredsys",
+    "payment_method_title": "Bizum",
+    "transaction_id": "",
+    "customer_ip_address": "92.70.111.74",
+    "customer_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36",
+    "created_via": "checkout",
+    "customer_note": "Hola! Es un regalo para mi padre, yo vivo fuera y quiero tener un detalle por el día de su cumpleaños. ¿Lo podeis poner bonito? Gracias! Cristina",
+    "date_completed": "2023-03-21T08:29:31",
+    "date_paid": "2023-03-20T12:21:18",
+    "cart_hash": "74f82e418fcc3c60adc7c09818b81891",
+    "number": "7269",
+    "meta_data": [
+      {
+        "id": 114534,
+        "key": "_billing_dni",
+        "value": "23952024P"
+      },
+      {
+        "id": 114535,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 114536,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 114537,
+        "key": "billing_dni",
+        "value": "23952024P"
+      },
+      {
+        "id": 114538,
+        "key": "_accept_haders",
+        "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+      },
+      {
+        "id": 114539,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36"
+      },
+      {
+        "id": 114540,
+        "key": "_billing_idioma_navegador_field",
+        "value": "en-GB"
+      },
+      {
+        "id": 114541,
+        "key": "_billing_altura_pantalla_field",
+        "value": "1110"
+      },
+      {
+        "id": 114542,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "1664"
+      },
+      {
+        "id": 114543,
+        "key": "_billing_profundidad_color_field",
+        "value": "30"
+      },
+      {
+        "id": 114544,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114545,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114546,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 114548,
+        "key": "_payment_order_number_redsys",
+        "value": "508000007269"
+      },
+      {
+        "id": 114549,
+        "key": "_payment_date_redsys",
+        "value": "20%2F03%2F2023"
+      },
+      {
+        "id": 114550,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 114551,
+        "key": "_payment_hour_redsys",
+        "value": "12%3A21"
+      },
+      {
+        "id": 114552,
+        "key": "_authorisation_code_redsys",
+        "value": "116212"
+      },
+      {
+        "id": 114553,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 114554,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 114555,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 114558,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 114559,
+        "key": "_wcpdf_invoice_date",
+        "value": "1679311280"
+      },
+      {
+        "id": 114560,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-20 12:21:20"
+      },
+      {
+        "id": 114561,
+        "key": "_wcpdf_invoice_number",
+        "value": "520"
+      },
+      {
+        "id": 114562,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 520,
+          "formatted_number": "520",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7269,
+          "padding": ""
+        }
+      },
+      {
+        "id": 114563,
+        "key": "_ga_tracked",
+        "value": "1"
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4351,
+        "name": "Sardinillas en Aceite de Oliva Picante - 10/14 piezas (RO-120)",
+        "product_id": 340,
+        "variation_id": 560,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "7.86",
+        "subtotal_tax": "0.79",
+        "total": "7.86",
+        "total_tax": "0.79",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "0.786",
+            "subtotal": "0.786"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41388,
+            "key": "pa_tamano",
+            "value": "10-14-piezas-ro-120",
+            "display_key": "Tamaño",
+            "display_value": "10/14 piezas (RO-120)"
+          },
+          {
+            "id": 41461,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 7.86,
+        "image": {
+          "id": 338,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/151.jpg"
+        },
+        "parent_name": "Sardinillas en Aceite de Oliva Picante"
+      },
+      {
+        "id": 4352,
+        "name": "Anchoas del Cantábrico en Aceite de Oliva (RR-45)",
+        "product_id": 421,
+        "variation_id": 0,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "17.64",
+        "subtotal_tax": "1.76",
+        "total": "17.64",
+        "total_tax": "1.76",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.764",
+            "subtotal": "1.764"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41462,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 8.82,
+        "image": {
+          "id": "2786",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/anchoa-rr45.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4353,
+        "name": "Bacalao a la Portuguesa",
+        "product_id": 4903,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "15.41",
+        "subtotal_tax": "1.54",
+        "total": "15.41",
+        "total_tax": "1.54",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.541",
+            "subtotal": "1.541"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41463,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 15.41,
+        "image": {
+          "id": "5126",
+          "src": "https://realconservera.com/wp-content/uploads/2022/05/3395.png"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4354,
+        "name": "Sardinillas en Aceite de Oliva Edición Limitada",
+        "product_id": 388,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.23",
+        "subtotal_tax": "1.12",
+        "total": "11.23",
+        "total_tax": "1.12",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.123",
+            "subtotal": "1.123"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41464,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.23,
+        "image": {
+          "id": "4880",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/331-1.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4355,
+        "name": "Agujas en Aceite de Oliva",
+        "product_id": 4896,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "8.14",
+        "subtotal_tax": "0.81",
+        "total": "8.14",
+        "total_tax": "0.81",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "0.814",
+            "subtotal": "0.814"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41465,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 8.14,
+        "image": {
+          "id": "5124",
+          "src": "https://realconservera.com/wp-content/uploads/2022/05/3394.png"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4356,
+        "name": "Puntillitas en su Tinta",
+        "product_id": 355,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "14.27",
+        "subtotal_tax": "1.43",
+        "total": "14.27",
+        "total_tax": "1.43",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.427",
+            "subtotal": "1.427"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41466,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 14.27,
+        "image": {
+          "id": "911",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/372-1.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4357,
+        "name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica",
+        "product_id": 433,
+        "variation_id": 554,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.50",
+        "subtotal_tax": "1.15",
+        "total": "11.50",
+        "total_tax": "1.15",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.15",
+            "subtotal": "1.15"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41443,
+            "key": "pa_tamano",
+            "value": "7-9-piezas-gigantes-ro",
+            "display_key": "Tamaño",
+            "display_value": "7/9 piezas gigantes (RO)"
+          },
+          {
+            "id": 41444,
+            "key": "pa_variedad",
+            "value": "clasica",
+            "display_key": "Variedad",
+            "display_value": "Clásica"
+          },
+          {
+            "id": 41467,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.5,
+        "image": {
+          "id": 5006,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/3392-1.png"
+        },
+        "parent_name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO!"
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4359,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "8.60",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4358,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41450,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41451,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41452,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41453,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41454,
+            "key": "Artículos",
+            "value": "Sardinillas en Aceite de Oliva Picante - 10/14 piezas (RO-120) &times; 1, Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 2, Bacalao a la Portuguesa &times; 1, Sardinillas en Aceite de Oliva Edición Limitada &times; 1, Agujas en Aceite de Oliva &times; 1, Puntillitas en su Tinta &times; 1, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 1",
+            "display_key": "Artículos",
+            "display_value": "Sardinillas en Aceite de Oliva Picante - 10/14 piezas (RO-120) &times; 1, Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 2, Bacalao a la Portuguesa &times; 1, Sardinillas en Aceite de Oliva Edición Limitada &times; 1, Agujas en Aceite de Oliva &times; 1, Puntillitas en su Tinta &times; 1, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7269/?pay_for_order=true&key=wc_order_Ik3cXswNVHL2V",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-20T11:20:30",
+    "date_modified_gmt": "2023-03-21T07:29:31",
+    "date_completed_gmt": "2023-03-21T07:29:31",
+    "date_paid_gmt": "2023-03-20T11:21:18",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7269"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ],
+      "customer": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/346"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7268,
+    "parent_id": 0,
+    "status": "completed",
+    "currency": "EUR",
+    "version": "7.5.0",
+    "prices_include_tax": false,
+    "date_created": "2023-03-20T09:30:42",
+    "date_modified": "2023-03-21T08:29:38",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "5.55",
+    "total": "61.06",
+    "total_tax": "5.55",
+    "customer_id": 297,
+    "order_key": "wc_order_iEldxAWe7h8V0",
+    "billing": {
+      "first_name": "Carlos",
+      "last_name": "Fernández Lozano",
+      "company": "",
+      "address_1": "Carmen, 39 2º D",
+      "address_2": "",
+      "city": "Ferrol",
+      "state": "C",
+      "postcode": "15402",
+      "country": "ES",
+      "email": "bakoreye@outlook.es",
+      "phone": "618425906"
+    },
+    "shipping": {
+      "first_name": "Carlos",
+      "last_name": "Fernández Lozano",
+      "company": "",
+      "address_1": "Carmen, 39 2º D",
+      "address_2": "",
+      "city": "Ferrol",
+      "state": "C",
+      "postcode": "15402",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "redsys",
+    "payment_method_title": "Servired/RedSys",
+    "transaction_id": "",
+    "customer_ip_address": "83.34.159.219",
+    "customer_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36 Edg/111.0.1661.41",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": "2023-03-21T08:29:38",
+    "date_paid": "2023-03-20T09:31:44",
+    "cart_hash": "8e186643cd1f7bb7b6621c405efba57c",
+    "number": "7268",
+    "meta_data": [
+      {
+        "id": 114459,
+        "key": "_billing_dni",
+        "value": "32652460G"
+      },
+      {
+        "id": 114460,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 114461,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 114462,
+        "key": "billing_dni",
+        "value": "32652460G"
+      },
+      {
+        "id": 114463,
+        "key": "_accept_haders",
+        "value": "*/*"
+      },
+      {
+        "id": 114464,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36 Edg/111.0.1661.41"
+      },
+      {
+        "id": 114465,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es"
+      },
+      {
+        "id": 114466,
+        "key": "_billing_altura_pantalla_field",
+        "value": "1080"
+      },
+      {
+        "id": 114467,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "1920"
+      },
+      {
+        "id": 114468,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 114469,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114470,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114471,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 114473,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 114474,
+        "key": "_payment_order_number_redsys",
+        "value": "438000007268"
+      },
+      {
+        "id": 114475,
+        "key": "_payment_date_redsys",
+        "value": "20%2F03%2F2023"
+      },
+      {
+        "id": 114476,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 114477,
+        "key": "_payment_hour_redsys",
+        "value": "09%3A31"
+      },
+      {
+        "id": 114478,
+        "key": "_authorisation_code_redsys",
+        "value": "195262"
+      },
+      {
+        "id": 114479,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 114480,
+        "key": "_card_country_redsys",
+        "value": "724"
+      },
+      {
+        "id": 114481,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 114482,
+        "key": "_card_type_redsys",
+        "value": "Debit"
+      },
+      {
+        "id": 114483,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 114484,
+        "key": "_redsys_done",
+        "value": "yes"
+      },
+      {
+        "id": 114487,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 114488,
+        "key": "_wcpdf_invoice_date",
+        "value": "1679301105"
+      },
+      {
+        "id": 114489,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-20 09:31:45"
+      },
+      {
+        "id": 114490,
+        "key": "_wcpdf_invoice_number",
+        "value": "519"
+      },
+      {
+        "id": 114491,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 519,
+          "formatted_number": "519",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7268,
+          "padding": ""
+        }
+      },
+      {
+        "id": 114492,
+        "key": "_ga_tracked",
+        "value": "1"
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4346,
+        "name": "Lomos de Bonito del Norte Edición Especial de Costera en Aceite de Oliva",
+        "product_id": 7206,
+        "variation_id": 0,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "30.28",
+        "subtotal_tax": "3.03",
+        "total": "30.28",
+        "total_tax": "3.03",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "3.028",
+            "subtotal": "3.028"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41376,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 15.14,
+        "image": {
+          "id": "7254",
+          "src": "https://realconservera.com/wp-content/uploads/2023/03/1703.png"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4347,
+        "name": "Ventresca de Bonito Edición Especial de Costera en Aceite de Oliva",
+        "product_id": 7213,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "13.32",
+        "subtotal_tax": "1.33",
+        "total": "13.32",
+        "total_tax": "1.33",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.332",
+            "subtotal": "1.332"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41377,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 13.32,
+        "image": {
+          "id": "7256",
+          "src": "https://realconservera.com/wp-content/uploads/2023/03/170323.png"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4348,
+        "name": "Chipirones en Aceite de Oliva - Formato RO-150",
+        "product_id": 373,
+        "variation_id": 541,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.91",
+        "subtotal_tax": "1.19",
+        "total": "11.91",
+        "total_tax": "1.19",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.191",
+            "subtotal": "1.191"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41359,
+            "key": "pa_tamano",
+            "value": "formato-ro-150",
+            "display_key": "Tamaño",
+            "display_value": "Formato RO-150"
+          },
+          {
+            "id": 41378,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.91,
+        "image": {
+          "id": 371,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/271.jpg"
+        },
+        "parent_name": "Chipirones en Aceite de Oliva"
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4350,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "5.55",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4349,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41365,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41366,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41367,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41368,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41369,
+            "key": "Artículos",
+            "value": "Lomos de Bonito del Norte Edición Especial de Costera en Aceite de Oliva &times; 2, Ventresca de Bonito Edición Especial de Costera en Aceite de Oliva &times; 1, Chipirones en Aceite de Oliva - Formato RO-150 &times; 1",
+            "display_key": "Artículos",
+            "display_value": "Lomos de Bonito del Norte Edición Especial de Costera en Aceite de Oliva &times; 2, Ventresca de Bonito Edición Especial de Costera en Aceite de Oliva &times; 1, Chipirones en Aceite de Oliva - Formato RO-150 &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7268/?pay_for_order=true&key=wc_order_iEldxAWe7h8V0",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-20T08:30:42",
+    "date_modified_gmt": "2023-03-21T07:29:38",
+    "date_completed_gmt": "2023-03-21T07:29:38",
+    "date_paid_gmt": "2023-03-20T08:31:44",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7268"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ],
+      "customer": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/297"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7251,
+    "parent_id": 0,
+    "status": "completed",
+    "currency": "EUR",
+    "version": "7.5.0",
+    "prices_include_tax": false,
+    "date_created": "2023-03-15T12:40:26",
+    "date_modified": "2023-03-15T15:18:19",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "6.33",
+    "total": "69.70",
+    "total_tax": "6.33",
+    "customer_id": 344,
+    "order_key": "wc_order_5z8p843g37Dm3",
+    "billing": {
+      "first_name": "María Teresa",
+      "last_name": "García García",
+      "company": "",
+      "address_1": "C/ San Jenaro 9, piso 4C",
+      "address_2": "",
+      "city": "Madrid",
+      "state": "M",
+      "postcode": "28021",
+      "country": "ES",
+      "email": "teresa@magiaconsulting.es",
+      "phone": "635453149"
+    },
+    "shipping": {
+      "first_name": "María Teresa",
+      "last_name": "García García",
+      "company": "",
+      "address_1": "C/ San Jenaro 9, piso 4C",
+      "address_2": "",
+      "city": "Madrid",
+      "state": "M",
+      "postcode": "28021",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "bizumredsys",
+    "payment_method_title": "Bizum",
+    "transaction_id": "",
+    "customer_ip_address": "85.59.16.60",
+    "customer_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": "2023-03-15T15:18:19",
+    "date_paid": "2023-03-15T12:44:41",
+    "cart_hash": "eee8018b6738c5e110688d4ba034bab8",
+    "number": "7251",
+    "meta_data": [
+      {
+        "id": 114219,
+        "key": "_billing_dni",
+        "value": "11809686Z"
+      },
+      {
+        "id": 114220,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 114221,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 114222,
+        "key": "billing_dni",
+        "value": "11809686Z"
+      },
+      {
+        "id": 114223,
+        "key": "_accept_haders",
+        "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+      },
+      {
+        "id": 114224,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36"
+      },
+      {
+        "id": 114225,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 114226,
+        "key": "_billing_altura_pantalla_field",
+        "value": "1080"
+      },
+      {
+        "id": 114227,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "1920"
+      },
+      {
+        "id": 114228,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 114229,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114230,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114231,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 114233,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 114235,
+        "key": "_payment_order_number_redsys",
+        "value": "177000007251"
+      },
+      {
+        "id": 114236,
+        "key": "_payment_date_redsys",
+        "value": "15%2F03%2F2023"
+      },
+      {
+        "id": 114237,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 114238,
+        "key": "_payment_hour_redsys",
+        "value": "12%3A44"
+      },
+      {
+        "id": 114239,
+        "key": "_authorisation_code_redsys",
+        "value": "402403"
+      },
+      {
+        "id": 114240,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 114241,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 114242,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 114245,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 114246,
+        "key": "_wcpdf_invoice_date",
+        "value": "1678880683"
+      },
+      {
+        "id": 114247,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-15 12:44:43"
+      },
+      {
+        "id": 114248,
+        "key": "_wcpdf_invoice_number",
+        "value": "518"
+      },
+      {
+        "id": 114249,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 518,
+          "formatted_number": "518",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7251,
+          "padding": ""
+        }
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4339,
+        "name": "Sardinillas en Aceite de Oliva Edición Limitada",
+        "product_id": 388,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.23",
+        "subtotal_tax": "1.12",
+        "total": "11.23",
+        "total_tax": "1.12",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.123",
+            "subtotal": "1.123"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41327,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.23,
+        "image": {
+          "id": "4880",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/331-1.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4340,
+        "name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica",
+        "product_id": 433,
+        "variation_id": 554,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.50",
+        "subtotal_tax": "1.15",
+        "total": "11.50",
+        "total_tax": "1.15",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.15",
+            "subtotal": "1.15"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41281,
+            "key": "pa_tamano",
+            "value": "7-9-piezas-gigantes-ro",
+            "display_key": "Tamaño",
+            "display_value": "7/9 piezas gigantes (RO)"
+          },
+          {
+            "id": 41282,
+            "key": "pa_variedad",
+            "value": "clasica",
+            "display_key": "Variedad",
+            "display_value": "Clásica"
+          },
+          {
+            "id": 41328,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.5,
+        "image": {
+          "id": 5006,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/3392-1.png"
+        },
+        "parent_name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO!"
+      },
+      {
+        "id": 4341,
+        "name": "Chipirones en Aceite de Oliva - Formato RO-150",
+        "product_id": 373,
+        "variation_id": 541,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.91",
+        "subtotal_tax": "1.19",
+        "total": "11.91",
+        "total_tax": "1.19",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.191",
+            "subtotal": "1.191"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41292,
+            "key": "pa_tamano",
+            "value": "formato-ro-150",
+            "display_key": "Tamaño",
+            "display_value": "Formato RO-150"
+          },
+          {
+            "id": 41329,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.91,
+        "image": {
+          "id": 371,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/271.jpg"
+        },
+        "parent_name": "Chipirones en Aceite de Oliva"
+      },
+      {
+        "id": 4342,
+        "name": "Anchoas del Cantábrico en Aceite de Oliva (RR-45)",
+        "product_id": 421,
+        "variation_id": 0,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "17.64",
+        "subtotal_tax": "1.76",
+        "total": "17.64",
+        "total_tax": "1.76",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.764",
+            "subtotal": "1.764"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41330,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 8.82,
+        "image": {
+          "id": "2786",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/anchoa-rr45.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4343,
+        "name": "Ventresca de Bonito \"Empaque Vasco\" en Aceite de Oliva",
+        "product_id": 343,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.09",
+        "subtotal_tax": "1.11",
+        "total": "11.09",
+        "total_tax": "1.11",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.109",
+            "subtotal": "1.109"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41331,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.09,
+        "image": {
+          "id": "341",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/320.jpg"
+        },
+        "parent_name": null
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4345,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "6.33",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4344,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41316,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41317,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41318,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41319,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41320,
+            "key": "Artículos",
+            "value": "Sardinillas en Aceite de Oliva Edición Limitada &times; 1, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 1, Chipirones en Aceite de Oliva - Formato RO-150 &times; 1, Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 2, Ventresca de Bonito \"Empaque Vasco\" en Aceite de Oliva &times; 1",
+            "display_key": "Artículos",
+            "display_value": "Sardinillas en Aceite de Oliva Edición Limitada &times; 1, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 1, Chipirones en Aceite de Oliva - Formato RO-150 &times; 1, Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 2, Ventresca de Bonito \"Empaque Vasco\" en Aceite de Oliva &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7251/?pay_for_order=true&key=wc_order_5z8p843g37Dm3",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-15T11:40:26",
+    "date_modified_gmt": "2023-03-15T14:18:19",
+    "date_completed_gmt": "2023-03-15T14:18:19",
+    "date_paid_gmt": "2023-03-15T11:44:41",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7251"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ],
+      "customer": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/344"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7250,
+    "parent_id": 0,
+    "status": "completed",
+    "currency": "EUR",
+    "version": "7.5.0",
+    "prices_include_tax": false,
+    "date_created": "2023-03-14T10:41:51",
+    "date_modified": "2023-03-15T09:28:37",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "5.59",
+    "total": "61.50",
+    "total_tax": "5.59",
+    "customer_id": 343,
+    "order_key": "wc_order_hFyRBMNGTAUdv",
+    "billing": {
+      "first_name": "Nuria",
+      "last_name": "Bernabeu Garcia",
+      "company": "",
+      "address_1": "Paseo Alameda de Osuna, 74, PORTERIA",
+      "address_2": "",
+      "city": "Madrid",
+      "state": "M",
+      "postcode": "28042",
+      "country": "ES",
+      "email": "nbernabeu@clece.es",
+      "phone": "629403789"
+    },
+    "shipping": {
+      "first_name": "Nuria",
+      "last_name": "Bernabeu Garcia",
+      "company": "",
+      "address_1": "Paseo Alameda de Osuna, 74, PORTERIA",
+      "address_2": "",
+      "city": "Madrid",
+      "state": "M",
+      "postcode": "28042",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "redsys",
+    "payment_method_title": "Servired/RedSys",
+    "transaction_id": "",
+    "customer_ip_address": "163.116.169.120",
+    "customer_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": "2023-03-15T09:28:37",
+    "date_paid": "2023-03-14T10:43:39",
+    "cart_hash": "7b9529dce419312e66a5feee1ec3182b",
+    "number": "7250",
+    "meta_data": [
+      {
+        "id": 114090,
+        "key": "_billing_dni",
+        "value": "05418979H"
+      },
+      {
+        "id": 114091,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 114092,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 114093,
+        "key": "billing_dni",
+        "value": "05418979H"
+      },
+      {
+        "id": 114094,
+        "key": "_accept_haders",
+        "value": "application/json, text/javascript, */*; q=0.01"
+      },
+      {
+        "id": 114095,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36"
+      },
+      {
+        "id": 114096,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 114097,
+        "key": "_billing_altura_pantalla_field",
+        "value": "900"
+      },
+      {
+        "id": 114098,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "1440"
+      },
+      {
+        "id": 114099,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 114100,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114101,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 114102,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 114104,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 114105,
+        "key": "_payment_order_number_redsys",
+        "value": "654000007250"
+      },
+      {
+        "id": 114106,
+        "key": "_payment_date_redsys",
+        "value": "14%2F03%2F2023"
+      },
+      {
+        "id": 114107,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 114108,
+        "key": "_payment_hour_redsys",
+        "value": "10%3A43"
+      },
+      {
+        "id": 114109,
+        "key": "_authorisation_code_redsys",
+        "value": "433655"
+      },
+      {
+        "id": 114110,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 114111,
+        "key": "_card_country_redsys",
+        "value": "724"
+      },
+      {
+        "id": 114112,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 114113,
+        "key": "_card_type_redsys",
+        "value": "Debit"
+      },
+      {
+        "id": 114114,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 114115,
+        "key": "_redsys_done",
+        "value": "yes"
+      },
+      {
+        "id": 114118,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 114119,
+        "key": "_wcpdf_invoice_date",
+        "value": "1678787019"
+      },
+      {
+        "id": 114120,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-14 10:43:39"
+      },
+      {
+        "id": 114121,
+        "key": "_wcpdf_invoice_number",
+        "value": "517"
+      },
+      {
+        "id": 114122,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 517,
+          "formatted_number": "517",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7250,
+          "padding": ""
+        }
+      },
+      {
+        "id": 114125,
+        "key": "_ga_tracked",
+        "value": "1"
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4334,
+        "name": "PACK REGALO ESPECIAL SARDINILLAS DÍA DEL PADRE",
+        "product_id": 397,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "28.18",
+        "subtotal_tax": "2.82",
+        "total": "28.18",
+        "total_tax": "2.82",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "2.818",
+            "subtotal": "2.818"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41260,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 28.18,
+        "image": {
+          "id": "395",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/364-scaled.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4335,
+        "name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica",
+        "product_id": 433,
+        "variation_id": 554,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.50",
+        "subtotal_tax": "1.15",
+        "total": "11.50",
+        "total_tax": "1.15",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.15",
+            "subtotal": "1.15"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41232,
+            "key": "pa_tamano",
+            "value": "7-9-piezas-gigantes-ro",
+            "display_key": "Tamaño",
+            "display_value": "7/9 piezas gigantes (RO)"
+          },
+          {
+            "id": 41233,
+            "key": "pa_variedad",
+            "value": "clasica",
+            "display_key": "Variedad",
+            "display_value": "Clásica"
+          },
+          {
+            "id": 41261,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.5,
+        "image": {
+          "id": 5006,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/3392-1.png"
+        },
+        "parent_name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO!"
+      },
+      {
+        "id": 4336,
+        "name": "Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125)",
+        "product_id": 382,
+        "variation_id": 555,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "16.23",
+        "subtotal_tax": "1.62",
+        "total": "16.23",
+        "total_tax": "1.62",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.623",
+            "subtotal": "1.623"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41243,
+            "key": "pa_tamano",
+            "value": "4-6-piezas-rr-125",
+            "display_key": "Tamaño",
+            "display_value": "4/6 piezas (RR-125)"
+          },
+          {
+            "id": 41262,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 16.23,
+        "image": {
+          "id": 380,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/334.jpg"
+        },
+        "parent_name": "Navajas de las Rías Gallegas al Natural"
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4338,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "5.59",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4337,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41249,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41250,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41251,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41252,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41253,
+            "key": "Artículos",
+            "value": "PACK REGALO ESPECIAL SARDINILLAS DÍA DEL PADRE &times; 1, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 1, Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125) &times; 1",
+            "display_key": "Artículos",
+            "display_value": "PACK REGALO ESPECIAL SARDINILLAS DÍA DEL PADRE &times; 1, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 1, Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125) &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7250/?pay_for_order=true&key=wc_order_hFyRBMNGTAUdv",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-14T09:41:51",
+    "date_modified_gmt": "2023-03-15T08:28:37",
+    "date_completed_gmt": "2023-03-15T08:28:37",
+    "date_paid_gmt": "2023-03-14T09:43:39",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7250"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ],
+      "customer": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/343"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7239,
+    "parent_id": 0,
+    "status": "completed",
+    "currency": "EUR",
+    "version": "7.4.1",
+    "prices_include_tax": false,
+    "date_created": "2023-03-13T12:44:59",
+    "date_modified": "2023-03-13T14:16:21",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "14.26",
+    "total": "156.93",
+    "total_tax": "14.26",
+    "customer_id": 284,
+    "order_key": "wc_order_x31bO6nzYWNyj",
+    "billing": {
+      "first_name": "Amaia",
+      "last_name": "Bilbao Campos",
+      "company": "",
+      "address_1": "Calle Sabino Arana 7A-4A",
+      "address_2": "",
+      "city": "Berango",
+      "state": "BI",
+      "postcode": "48640",
+      "country": "ES",
+      "email": "amaia@makua.net",
+      "phone": "669151159"
+    },
+    "shipping": {
+      "first_name": "Amaia",
+      "last_name": "Bilbao Campos",
+      "company": "",
+      "address_1": "Calle Sabino Arana 7A-4A",
+      "address_2": "",
+      "city": "Berango",
+      "state": "BI",
+      "postcode": "48640",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "redsys",
+    "payment_method_title": "Servired/RedSys",
+    "transaction_id": "",
+    "customer_ip_address": "85.86.106.85",
+    "customer_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36 Edg/110.0.1587.69",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": "2023-03-13T14:16:21",
+    "date_paid": "2023-03-13T12:48:00",
+    "cart_hash": "fa5ce3e986386a7f2fab5b03f74d957b",
+    "number": "7239",
+    "meta_data": [
+      {
+        "id": 113956,
+        "key": "_billing_dni",
+        "value": "78916039A"
+      },
+      {
+        "id": 113957,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 113958,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 113959,
+        "key": "billing_dni",
+        "value": "78916039A"
+      },
+      {
+        "id": 113960,
+        "key": "_accept_haders",
+        "value": "application/json, text/javascript, */*; q=0.01"
+      },
+      {
+        "id": 113961,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36 Edg/110.0.1587.69"
+      },
+      {
+        "id": 113962,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es"
+      },
+      {
+        "id": 113963,
+        "key": "_billing_altura_pantalla_field",
+        "value": "768"
+      },
+      {
+        "id": 113964,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "1366"
+      },
+      {
+        "id": 113965,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 113966,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 113967,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 113968,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 113970,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 113971,
+        "key": "_payment_order_number_redsys",
+        "value": "193000007239"
+      },
+      {
+        "id": 113972,
+        "key": "_payment_date_redsys",
+        "value": "13%2F03%2F2023"
+      },
+      {
+        "id": 113973,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 113974,
+        "key": "_payment_hour_redsys",
+        "value": "12%3A47"
+      },
+      {
+        "id": 113975,
+        "key": "_authorisation_code_redsys",
+        "value": "164581"
+      },
+      {
+        "id": 113976,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 113977,
+        "key": "_card_country_redsys",
+        "value": "724"
+      },
+      {
+        "id": 113978,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 113979,
+        "key": "_card_type_redsys",
+        "value": "Credit"
+      },
+      {
+        "id": 113980,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 113981,
+        "key": "_redsys_done",
+        "value": "yes"
+      },
+      {
+        "id": 113984,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 113985,
+        "key": "_wcpdf_invoice_date",
+        "value": "1678708082"
+      },
+      {
+        "id": 113986,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-13 12:48:02"
+      },
+      {
+        "id": 113987,
+        "key": "_wcpdf_invoice_number",
+        "value": "516"
+      },
+      {
+        "id": 113988,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 516,
+          "formatted_number": "516",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7239,
+          "padding": ""
+        }
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4322,
+        "name": "Sardinillas en Aceite de Oliva Picante - 10/14 piezas (RO-120)",
+        "product_id": 340,
+        "variation_id": 560,
+        "quantity": 4,
+        "tax_class": "",
+        "subtotal": "31.44",
+        "subtotal_tax": "3.14",
+        "total": "31.44",
+        "total_tax": "3.14",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "3.144",
+            "subtotal": "3.144"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41115,
+            "key": "pa_tamano",
+            "value": "10-14-piezas-ro-120",
+            "display_key": "Tamaño",
+            "display_value": "10/14 piezas (RO-120)"
+          },
+          {
+            "id": 41180,
+            "key": "_reduced_stock",
+            "value": "4",
+            "display_key": "_reduced_stock",
+            "display_value": "4"
+          }
+        ],
+        "sku": "",
+        "price": 7.86,
+        "image": {
+          "id": 338,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/151.jpg"
+        },
+        "parent_name": "Sardinillas en Aceite de Oliva Picante"
+      },
+      {
+        "id": 4323,
+        "name": "Sardinillas en Aceite de Oliva - 10/14 piezas (RO-120)",
+        "product_id": 358,
+        "variation_id": 558,
+        "quantity": 3,
+        "tax_class": "",
+        "subtotal": "23.19",
+        "subtotal_tax": "2.32",
+        "total": "23.19",
+        "total_tax": "2.32",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "2.319",
+            "subtotal": "2.319"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41125,
+            "key": "pa_tamano",
+            "value": "10-14-piezas-ro-120",
+            "display_key": "Tamaño",
+            "display_value": "10/14 piezas (RO-120)"
+          },
+          {
+            "id": 41181,
+            "key": "_reduced_stock",
+            "value": "3",
+            "display_key": "_reduced_stock",
+            "display_value": "3"
+          }
+        ],
+        "sku": "",
+        "price": 7.73,
+        "image": {
+          "id": 356,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/325.jpg"
+        },
+        "parent_name": "Sardinillas en Aceite de Oliva"
+      },
+      {
+        "id": 4324,
+        "name": "Mejillones Fritos en Escabeche - 5/7 piezas (OL-120)",
+        "product_id": 349,
+        "variation_id": 551,
+        "quantity": 4,
+        "tax_class": "",
+        "subtotal": "43.08",
+        "subtotal_tax": "4.31",
+        "total": "43.08",
+        "total_tax": "4.31",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "4.308",
+            "subtotal": "4.308"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41135,
+            "key": "pa_tamano",
+            "value": "5-7-piezas-ol-120",
+            "display_key": "Tamaño",
+            "display_value": "5/7 piezas (OL-120)"
+          },
+          {
+            "id": 41182,
+            "key": "_reduced_stock",
+            "value": "4",
+            "display_key": "_reduced_stock",
+            "display_value": "4"
+          }
+        ],
+        "sku": "",
+        "price": 10.77,
+        "image": {
+          "id": 347,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/333.jpg"
+        },
+        "parent_name": "Mejillones Fritos en Escabeche"
+      },
+      {
+        "id": 4325,
+        "name": "Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125)",
+        "product_id": 382,
+        "variation_id": 555,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "16.23",
+        "subtotal_tax": "1.62",
+        "total": "16.23",
+        "total_tax": "1.62",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.623",
+            "subtotal": "1.623"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41145,
+            "key": "pa_tamano",
+            "value": "4-6-piezas-rr-125",
+            "display_key": "Tamaño",
+            "display_value": "4/6 piezas (RR-125)"
+          },
+          {
+            "id": 41183,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 16.23,
+        "image": {
+          "id": 380,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/334.jpg"
+        },
+        "parent_name": "Navajas de las Rías Gallegas al Natural"
+      },
+      {
+        "id": 4326,
+        "name": "Anchoas del Cantábrico en Aceite de Oliva (RR-45)",
+        "product_id": 421,
+        "variation_id": 0,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "17.64",
+        "subtotal_tax": "1.76",
+        "total": "17.64",
+        "total_tax": "1.76",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.764",
+            "subtotal": "1.764"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41184,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 8.82,
+        "image": {
+          "id": "2786",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/anchoa-rr45.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4327,
+        "name": "Ventresca de Bonito \"Empaque Vasco\" en Aceite de Oliva",
+        "product_id": 343,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.09",
+        "subtotal_tax": "1.11",
+        "total": "11.09",
+        "total_tax": "1.11",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.109",
+            "subtotal": "1.109"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41185,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.09,
+        "image": {
+          "id": "341",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/320.jpg"
+        },
+        "parent_name": null
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4329,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "14.26",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4328,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41169,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41170,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41171,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41172,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41173,
+            "key": "Artículos",
+            "value": "Sardinillas en Aceite de Oliva Picante - 10/14 piezas (RO-120) &times; 4, Sardinillas en Aceite de Oliva - 10/14 piezas (RO-120) &times; 3, Mejillones Fritos en Escabeche - 5/7 piezas (OL-120) &times; 4, Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125) &times; 1, Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 2, Ventresca de Bonito \"Empaque Vasco\" en Aceite de Oliva &times; 1",
+            "display_key": "Artículos",
+            "display_value": "Sardinillas en Aceite de Oliva Picante - 10/14 piezas (RO-120) &times; 4, Sardinillas en Aceite de Oliva - 10/14 piezas (RO-120) &times; 3, Mejillones Fritos en Escabeche - 5/7 piezas (OL-120) &times; 4, Navajas de las Rías Gallegas al Natural - 4/6 piezas (RR-125) &times; 1, Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 2, Ventresca de Bonito \"Empaque Vasco\" en Aceite de Oliva &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7239/?pay_for_order=true&key=wc_order_x31bO6nzYWNyj",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-13T11:44:59",
+    "date_modified_gmt": "2023-03-13T13:16:21",
+    "date_completed_gmt": "2023-03-13T13:16:21",
+    "date_paid_gmt": "2023-03-13T11:48:00",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7239"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ],
+      "customer": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/284"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7238,
+    "parent_id": 0,
+    "status": "refunded",
+    "currency": "EUR",
+    "version": "7.4.1",
+    "prices_include_tax": false,
+    "date_created": "2023-03-13T11:40:37",
+    "date_modified": "2023-03-13T12:59:13",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "5.62",
+    "shipping_tax": "1.18",
+    "cart_tax": "0.77",
+    "total": "15.30",
+    "total_tax": "1.95",
+    "customer_id": 0,
+    "order_key": "wc_order_HhZe8A5foAHzo",
+    "billing": {
+      "first_name": "Irene",
+      "last_name": "Fdez-Pedrera",
+      "company": "RoiScroll",
+      "address_1": "Policarpo Sanz",
+      "address_2": "",
+      "city": "Vigo",
+      "state": "PO",
+      "postcode": "36202",
+      "country": "ES",
+      "email": "irene.fernandez@roiscroll.com",
+      "phone": "666666666"
+    },
+    "shipping": {
+      "first_name": "Irene",
+      "last_name": "Fdez-Pedrera",
+      "company": "RoiScroll",
+      "address_1": "Policarpo Sanz",
+      "address_2": "",
+      "city": "Vigo",
+      "state": "PO",
+      "postcode": "36202",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "redsys",
+    "payment_method_title": "Servired/RedSys",
+    "transaction_id": "",
+    "customer_ip_address": "77.26.24.18",
+    "customer_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36 Edg/110.0.1587.69",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": null,
+    "date_paid": "2023-03-13T11:41:05",
+    "cart_hash": "14fc8b50241adb0a84ddf2712a4fd343",
+    "number": "7238",
+    "meta_data": [
+      {
+        "id": 113856,
+        "key": "_billing_dni",
+        "value": "36118033y"
+      },
+      {
+        "id": 113857,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 113858,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 113859,
+        "key": "billing_dni",
+        "value": "36118033y"
+      },
+      {
+        "id": 113860,
+        "key": "_accept_haders",
+        "value": "application/json, text/javascript, */*; q=0.01"
+      },
+      {
+        "id": 113861,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36 Edg/110.0.1587.69"
+      },
+      {
+        "id": 113862,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 113863,
+        "key": "_billing_altura_pantalla_field",
+        "value": "1050"
+      },
+      {
+        "id": 113864,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "1680"
+      },
+      {
+        "id": 113865,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 113866,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 113867,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 113868,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 113870,
+        "key": "_payment_order_number_redsys",
+        "value": "493000007238"
+      },
+      {
+        "id": 113871,
+        "key": "_payment_date_redsys",
+        "value": "13%2F03%2F2023"
+      },
+      {
+        "id": 113872,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 113873,
+        "key": "_payment_hour_redsys",
+        "value": "11%3A41"
+      },
+      {
+        "id": 113874,
+        "key": "_authorisation_code_redsys",
+        "value": "104082"
+      },
+      {
+        "id": 113875,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 113876,
+        "key": "_card_country_redsys",
+        "value": "724"
+      },
+      {
+        "id": 113877,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 113878,
+        "key": "_card_type_redsys",
+        "value": "Debit"
+      },
+      {
+        "id": 113879,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 113880,
+        "key": "_redsys_done",
+        "value": "yes"
+      },
+      {
+        "id": 113883,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 113884,
+        "key": "_wcpdf_invoice_date",
+        "value": "1678704066"
+      },
+      {
+        "id": 113885,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-13 11:41:06"
+      },
+      {
+        "id": 113886,
+        "key": "_wcpdf_invoice_number",
+        "value": "514"
+      },
+      {
+        "id": 113887,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 514,
+          "formatted_number": "514",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7238,
+          "padding": ""
+        }
+      },
+      {
+        "id": 113888,
+        "key": "_ga_tracked",
+        "value": "1"
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4310,
+        "name": "Sardinillas en Aceite de Oliva - 10/14 piezas (RO-120)",
+        "product_id": 358,
+        "variation_id": 558,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "7.73",
+        "subtotal_tax": "0.77",
+        "total": "7.73",
+        "total_tax": "0.77",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "0.773",
+            "subtotal": "0.773"
+          },
+          {
+            "id": 33,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41001,
+            "key": "pa_tamano",
+            "value": "10-14-piezas-ro-120",
+            "display_key": "Tamaño",
+            "display_value": "10/14 piezas (RO-120)"
+          }
+        ],
+        "sku": "",
+        "price": 7.73,
+        "image": {
+          "id": 356,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/325.jpg"
+        },
+        "parent_name": "Sardinillas en Aceite de Oliva"
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4312,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "0.77",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      },
+      {
+        "id": 4313,
+        "rate_code": "IMPUESTO-1",
+        "rate_id": 33,
+        "label": "Impuesto",
+        "compound": false,
+        "tax_total": "0.00",
+        "shipping_tax_total": "1.18",
+        "rate_percent": 21,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4311,
+        "method_title": "Coste de envío",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "5.62",
+        "total_tax": "1.18",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          },
+          {
+            "id": 33,
+            "total": "1.180165",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41007,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41008,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41009,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41010,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41011,
+            "key": "Artículos",
+            "value": "Sardinillas en Aceite de Oliva - 10/14 piezas (RO-120) &times; 1",
+            "display_key": "Artículos",
+            "display_value": "Sardinillas en Aceite de Oliva - 10/14 piezas (RO-120) &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [
+      {
+        "id": 7240,
+        "reason": "otros",
+        "total": "-15.30"
+      }
+    ],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7238/?pay_for_order=true&key=wc_order_HhZe8A5foAHzo",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-13T10:40:37",
+    "date_modified_gmt": "2023-03-13T11:59:13",
+    "date_completed_gmt": null,
+    "date_paid_gmt": "2023-03-13T10:41:05",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7238"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7237,
+    "parent_id": 0,
+    "status": "completed",
+    "currency": "EUR",
+    "version": "7.4.1",
+    "prices_include_tax": false,
+    "date_created": "2023-03-13T11:39:45",
+    "date_modified": "2023-03-13T14:16:35",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "7.27",
+    "total": "80.10",
+    "total_tax": "7.27",
+    "customer_id": 0,
+    "order_key": "wc_order_N36qaMcuT2I6d",
+    "billing": {
+      "first_name": "Luis Maria",
+      "last_name": "Setien Santa Coloma",
+      "company": "",
+      "address_1": "Hermanos Paternina Garcia-Cid N°1 2°B",
+      "address_2": "",
+      "city": "Haro",
+      "state": "LO",
+      "postcode": "26200",
+      "country": "ES",
+      "email": "l.setien@kzgunea.net",
+      "phone": "679207818"
+    },
+    "shipping": {
+      "first_name": "Luis Maria",
+      "last_name": "Setien Santa Coloma",
+      "company": "",
+      "address_1": "Hermanos Paternina Garcia-Cid N°1 2°B",
+      "address_2": "",
+      "city": "Haro",
+      "state": "LO",
+      "postcode": "26200",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "redsys",
+    "payment_method_title": "Servired/RedSys",
+    "transaction_id": "",
+    "customer_ip_address": "79.116.65.136",
+    "customer_user_agent": "Mozilla/5.0 (Linux; Android 11; M2004J19C) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.71 Mobile Safari/537.36",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": "2023-03-13T14:16:35",
+    "date_paid": "2023-03-13T11:44:01",
+    "cart_hash": "e3a16bf44bea3ee8afc6bc5406e03668",
+    "number": "7237",
+    "meta_data": [
+      {
+        "id": 113799,
+        "key": "_billing_dni",
+        "value": "78910120H"
+      },
+      {
+        "id": 113802,
+        "key": "billing_dni",
+        "value": "78910120H"
+      },
+      {
+        "id": 113803,
+        "key": "_accept_haders",
+        "value": "application/json, text/javascript, */*; q=0.01"
+      },
+      {
+        "id": 113804,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Linux; Android 11; M2004J19C) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.71 Mobile Safari/537.36"
+      },
+      {
+        "id": 113805,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 113806,
+        "key": "_billing_altura_pantalla_field",
+        "value": "851"
+      },
+      {
+        "id": 113807,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "393"
+      },
+      {
+        "id": 113808,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 113809,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 113810,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 113811,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 113890,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 113891,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 113893,
+        "key": "_payment_order_number_redsys",
+        "value": "95000007237"
+      },
+      {
+        "id": 113894,
+        "key": "_payment_date_redsys",
+        "value": "13%2F03%2F2023"
+      },
+      {
+        "id": 113895,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 113896,
+        "key": "_payment_hour_redsys",
+        "value": "11%3A43"
+      },
+      {
+        "id": 113897,
+        "key": "_authorisation_code_redsys",
+        "value": "804401"
+      },
+      {
+        "id": 113898,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 113899,
+        "key": "_card_country_redsys",
+        "value": "724"
+      },
+      {
+        "id": 113900,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 113901,
+        "key": "_card_type_redsys",
+        "value": "Debit"
+      },
+      {
+        "id": 113902,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 113903,
+        "key": "_redsys_done",
+        "value": "yes"
+      },
+      {
+        "id": 113906,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 113907,
+        "key": "_wcpdf_invoice_date",
+        "value": "1678704243"
+      },
+      {
+        "id": 113908,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-13 11:44:03"
+      },
+      {
+        "id": 113909,
+        "key": "_wcpdf_invoice_number",
+        "value": "515"
+      },
+      {
+        "id": 113910,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 515,
+          "formatted_number": "515",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7237,
+          "padding": ""
+        }
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4314,
+        "name": "Zamburiñas de las Rías Gallegas al Natural - Formato OL-85",
+        "product_id": 379,
+        "variation_id": 577,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "13.18",
+        "subtotal_tax": "1.32",
+        "total": "13.18",
+        "total_tax": "1.32",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.318",
+            "subtotal": "1.318"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41034,
+            "key": "pa_tamano",
+            "value": "formato-ol-85",
+            "display_key": "Tamaño",
+            "display_value": "Formato OL-85"
+          },
+          {
+            "id": 41100,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 13.18,
+        "image": {
+          "id": 4874,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/139-1.png"
+        },
+        "parent_name": "Zamburiñas de las Rías Gallegas al Natural"
+      },
+      {
+        "id": 4315,
+        "name": "Zamburiñas de las Rías Gallegas al Natural - Formato RO-150",
+        "product_id": 379,
+        "variation_id": 578,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "23.64",
+        "subtotal_tax": "2.36",
+        "total": "23.64",
+        "total_tax": "2.36",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "2.364",
+            "subtotal": "2.364"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41044,
+            "key": "pa_tamano",
+            "value": "formato-ro-150",
+            "display_key": "Tamaño",
+            "display_value": "Formato RO-150"
+          },
+          {
+            "id": 41101,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 23.64,
+        "image": {
+          "id": 4874,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/139-1.png"
+        },
+        "parent_name": "Zamburiñas de las Rías Gallegas al Natural"
+      },
+      {
+        "id": 4316,
+        "name": "Mejillones Fritos en Escabeche - 7/9 piezas (OL-120)",
+        "product_id": 349,
+        "variation_id": 552,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "9.09",
+        "subtotal_tax": "0.91",
+        "total": "9.09",
+        "total_tax": "0.91",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "0.909",
+            "subtotal": "0.909"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41054,
+            "key": "pa_tamano",
+            "value": "7-9-piezas-ol-120",
+            "display_key": "Tamaño",
+            "display_value": "7/9 piezas (OL-120)"
+          },
+          {
+            "id": 41102,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 9.09,
+        "image": {
+          "id": 347,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/333.jpg"
+        },
+        "parent_name": "Mejillones Fritos en Escabeche"
+      },
+      {
+        "id": 4317,
+        "name": "Navajas en Aceite de Oliva",
+        "product_id": 334,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.23",
+        "subtotal_tax": "1.12",
+        "total": "11.23",
+        "total_tax": "1.12",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.123",
+            "subtotal": "1.123"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41103,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.23,
+        "image": {
+          "id": "332",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/201.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4318,
+        "name": "Chipirones en Aceite de Oliva - Formato OL-85",
+        "product_id": 373,
+        "variation_id": 540,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "7.55",
+        "subtotal_tax": "0.75",
+        "total": "7.55",
+        "total_tax": "0.75",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "0.7548",
+            "subtotal": "0.7548"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41073,
+            "key": "pa_tamano",
+            "value": "formato-ol-85",
+            "display_key": "Tamaño",
+            "display_value": "Formato OL-85"
+          },
+          {
+            "id": 41104,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 7.548,
+        "image": {
+          "id": 371,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/271.jpg"
+        },
+        "parent_name": "Chipirones en Aceite de Oliva"
+      },
+      {
+        "id": 4319,
+        "name": "Ventresca de Atún Claro en Aceite de Oliva - Formato OL-120",
+        "product_id": 325,
+        "variation_id": 564,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "8.14",
+        "subtotal_tax": "0.81",
+        "total": "8.14",
+        "total_tax": "0.81",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "0.814",
+            "subtotal": "0.814"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41083,
+            "key": "pa_tamano",
+            "value": "formato-ol-120",
+            "display_key": "Tamaño",
+            "display_value": "Formato OL-120"
+          },
+          {
+            "id": 41105,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 8.14,
+        "image": {
+          "id": 323,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/236.jpg"
+        },
+        "parent_name": "Ventresca de Atún Claro en Aceite de Oliva"
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4321,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "7.27",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4320,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 41089,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 41090,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 41091,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 41092,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 41093,
+            "key": "Artículos",
+            "value": "Zamburiñas de las Rías Gallegas al Natural - Formato OL-85 &times; 1, Zamburiñas de las Rías Gallegas al Natural - Formato RO-150 &times; 1, Mejillones Fritos en Escabeche - 7/9 piezas (OL-120) &times; 1, Navajas en Aceite de Oliva &times; 1, Chipirones en Aceite de Oliva - Formato OL-85 &times; 1, Ventresca de Atún Claro en Aceite de Oliva - Formato OL-120 &times; 1",
+            "display_key": "Artículos",
+            "display_value": "Zamburiñas de las Rías Gallegas al Natural - Formato OL-85 &times; 1, Zamburiñas de las Rías Gallegas al Natural - Formato RO-150 &times; 1, Mejillones Fritos en Escabeche - 7/9 piezas (OL-120) &times; 1, Navajas en Aceite de Oliva &times; 1, Chipirones en Aceite de Oliva - Formato OL-85 &times; 1, Ventresca de Atún Claro en Aceite de Oliva - Formato OL-120 &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7237/?pay_for_order=true&key=wc_order_N36qaMcuT2I6d",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-13T10:39:45",
+    "date_modified_gmt": "2023-03-13T13:16:35",
+    "date_completed_gmt": "2023-03-13T13:16:35",
+    "date_paid_gmt": "2023-03-13T10:44:01",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7237"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7236,
+    "parent_id": 0,
+    "status": "completed",
+    "currency": "EUR",
+    "version": "7.4.1",
+    "prices_include_tax": false,
+    "date_created": "2023-03-11T21:18:17",
+    "date_modified": "2023-03-13T10:54:35",
+    "discount_total": "0.00",
+    "discount_tax": "0.00",
+    "shipping_total": "0.00",
+    "shipping_tax": "0.00",
+    "cart_tax": "44.50",
+    "total": "489.60",
+    "total_tax": "44.50",
+    "customer_id": 342,
+    "order_key": "wc_order_wmmhWehdQjkjW",
+    "billing": {
+      "first_name": "Jose Luis",
+      "last_name": "Ayuso Perez",
+      "company": "Farmayu",
+      "address_1": "Pasaje Gorbea 6",
+      "address_2": "",
+      "city": "Málaga",
+      "state": "MA",
+      "postcode": "29010",
+      "country": "ES",
+      "email": "joseluisayuso@me.com",
+      "phone": "609388300"
+    },
+    "shipping": {
+      "first_name": "Jose Luis",
+      "last_name": "Ayuso Perez",
+      "company": "Farmayu",
+      "address_1": "Pasaje Gorbea 6",
+      "address_2": "",
+      "city": "Málaga",
+      "state": "MA",
+      "postcode": "29010",
+      "country": "ES",
+      "phone": ""
+    },
+    "payment_method": "bizumredsys",
+    "payment_method_title": "Bizum",
+    "transaction_id": "",
+    "customer_ip_address": "145.224.124.148",
+    "customer_user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.2 Mobile/15E148 Safari/604.1",
+    "created_via": "checkout",
+    "customer_note": "",
+    "date_completed": "2023-03-13T10:54:35",
+    "date_paid": "2023-03-11T21:19:21",
+    "cart_hash": "7a7726e0c00a8071aeb6a595dc4239ce",
+    "number": "7236",
+    "meta_data": [
+      {
+        "id": 113663,
+        "key": "_billing_dni",
+        "value": "75007574c"
+      },
+      {
+        "id": 113664,
+        "key": "is_vat_exempt",
+        "value": "no"
+      },
+      {
+        "id": 113665,
+        "key": "_wdr_discounts",
+        "value": {
+          "free_shipping": false,
+          "cart_discounts": [],
+          "saved_amount": {
+            "product_level": 0,
+            "product_level_based_on_tax_settings": 0,
+            "cart_level": 0,
+            "total": 0,
+            "total_based_on_tax_settings": 0
+          }
+        }
+      },
+      {
+        "id": 113666,
+        "key": "billing_dni",
+        "value": "75007574c"
+      },
+      {
+        "id": 113667,
+        "key": "_accept_haders",
+        "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+      },
+      {
+        "id": 113668,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.2 Mobile/15E148 Safari/604.1"
+      },
+      {
+        "id": 113669,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 113670,
+        "key": "_billing_altura_pantalla_field",
+        "value": "852"
+      },
+      {
+        "id": 113671,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "393"
+      },
+      {
+        "id": 113672,
+        "key": "_billing_profundidad_color_field",
+        "value": "32"
+      },
+      {
+        "id": 113673,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 113674,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 113675,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 113677,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 113678,
+        "key": "_payment_order_number_redsys",
+        "value": "663000007236"
+      },
+      {
+        "id": 113679,
+        "key": "_payment_date_redsys",
+        "value": "11%2F03%2F2023"
+      },
+      {
+        "id": 113680,
+        "key": "_payment_terminal_redsys",
+        "value": "001"
+      },
+      {
+        "id": 113681,
+        "key": "_payment_hour_redsys",
+        "value": "21%3A19"
+      },
+      {
+        "id": 113682,
+        "key": "_authorisation_code_redsys",
+        "value": "891112"
+      },
+      {
+        "id": 113683,
+        "key": "_corruncy_code_redsys",
+        "value": "978"
+      },
+      {
+        "id": 113684,
+        "key": "_redsys_secretsha256",
+        "value": "RT1ViGKmkrDkevyKWcxoUUVaZGV5we2s"
+      },
+      {
+        "id": 113685,
+        "key": "_order_fuc_redsys",
+        "value": "066469891"
+      },
+      {
+        "id": 113688,
+        "key": "_wcpdf_invoice_settings",
+        "value": {
+          "display_shipping_address": "always",
+          "display_email": "1",
+          "display_phone": "1",
+          "display_customer_notes": "1",
+          "display_date": "invoice_date",
+          "display_number": "invoice_number",
+          "header_logo": "309",
+          "header_logo_height": "2cm",
+          "shop_name": {
+            "default": "REAL CONSERVERA ESPAÑOLA, S.L."
+          },
+          "shop_address": {
+            "default": "CIF/NIF: B36566719\r\nPolígono Industrial Sete Pías, Parcela 30. 36635 Cambados\r\nPontevedra (ESPAÑA)"
+          },
+          "footer": {
+            "default": ""
+          },
+          "extra_1": {
+            "default": ""
+          },
+          "extra_2": {
+            "default": ""
+          },
+          "extra_3": {
+            "default": ""
+          }
+        }
+      },
+      {
+        "id": 113689,
+        "key": "_wcpdf_invoice_date",
+        "value": "1678565963"
+      },
+      {
+        "id": 113690,
+        "key": "_wcpdf_invoice_date_formatted",
+        "value": "2023-03-11 21:19:23"
+      },
+      {
+        "id": 113691,
+        "key": "_wcpdf_invoice_number",
+        "value": "513"
+      },
+      {
+        "id": 113692,
+        "key": "_wcpdf_invoice_number_data",
+        "value": {
+          "number": 513,
+          "formatted_number": "513",
+          "prefix": "",
+          "suffix": "",
+          "document_type": "invoice",
+          "order_id": 7236,
+          "padding": ""
+        }
+      },
+      {
+        "id": 113695,
+        "key": "_ga_tracked",
+        "value": "1"
+      }
+    ],
+    "line_items": [
+      {
+        "id": 4290,
+        "name": "Pack \"Isla de Ons\"",
+        "product_id": 557,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "56.82",
+        "subtotal_tax": "5.68",
+        "total": "56.82",
+        "total_tax": "5.68",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "5.682",
+            "subtotal": "5.682"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40907,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 56.82,
+        "image": {
+          "id": "335",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/104-scaled.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4291,
+        "name": "Anchoas del Cantábrico en Aceite de Oliva (RO-170)",
+        "product_id": 2782,
+        "variation_id": 0,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "64.54",
+        "subtotal_tax": "6.45",
+        "total": "64.54",
+        "total_tax": "6.45",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "6.454",
+            "subtotal": "6.454"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40908,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 32.27,
+        "image": {
+          "id": "2784",
+          "src": "https://realconservera.com/wp-content/uploads/2021/11/Anchoa-RO180.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4292,
+        "name": "Huevas de Erizo al Natural",
+        "product_id": 403,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "55.32",
+        "subtotal_tax": "5.53",
+        "total": "55.32",
+        "total_tax": "5.53",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "5.532",
+            "subtotal": "5.532"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40909,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 55.32,
+        "image": {
+          "id": "4020",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/3321.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4293,
+        "name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica",
+        "product_id": 433,
+        "variation_id": 554,
+        "quantity": 6,
+        "tax_class": "",
+        "subtotal": "69.00",
+        "subtotal_tax": "6.90",
+        "total": "69.00",
+        "total_tax": "6.90",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "6.9",
+            "subtotal": "6.9"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40831,
+            "key": "pa_tamano",
+            "value": "7-9-piezas-gigantes-ro",
+            "display_key": "Tamaño",
+            "display_value": "7/9 piezas gigantes (RO)"
+          },
+          {
+            "id": 40832,
+            "key": "pa_variedad",
+            "value": "clasica",
+            "display_key": "Variedad",
+            "display_value": "Clásica"
+          },
+          {
+            "id": 40910,
+            "key": "_reduced_stock",
+            "value": "6",
+            "display_key": "_reduced_stock",
+            "display_value": "6"
+          }
+        ],
+        "sku": "",
+        "price": 11.5,
+        "image": {
+          "id": 5006,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/3392-1.png"
+        },
+        "parent_name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO!"
+      },
+      {
+        "id": 4294,
+        "name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Picante",
+        "product_id": 433,
+        "variation_id": 3660,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "11.64",
+        "subtotal_tax": "1.16",
+        "total": "11.64",
+        "total_tax": "1.16",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "1.164",
+            "subtotal": "1.164"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40842,
+            "key": "pa_tamano",
+            "value": "7-9-piezas-gigantes-ro",
+            "display_key": "Tamaño",
+            "display_value": "7/9 piezas gigantes (RO)"
+          },
+          {
+            "id": 40843,
+            "key": "pa_variedad",
+            "value": "picante",
+            "display_key": "Variedad",
+            "display_value": "Picante"
+          },
+          {
+            "id": 40911,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 11.64,
+        "image": {
+          "id": 5006,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/3392-1.png"
+        },
+        "parent_name": "Mejillones Fritos en Escabeche ¡NUEVO FORMATO!"
+      },
+      {
+        "id": 4295,
+        "name": "Navajas en Aceite de Oliva",
+        "product_id": 334,
+        "variation_id": 0,
+        "quantity": 2,
+        "tax_class": "",
+        "subtotal": "22.46",
+        "subtotal_tax": "2.25",
+        "total": "22.46",
+        "total_tax": "2.25",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "2.246",
+            "subtotal": "2.246"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40912,
+            "key": "_reduced_stock",
+            "value": "2",
+            "display_key": "_reduced_stock",
+            "display_value": "2"
+          }
+        ],
+        "sku": "",
+        "price": 11.23,
+        "image": {
+          "id": "332",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/201.jpg"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4296,
+        "name": "Almejas al Natural de las Rías Gallegas Edición Exclusiva - 4/8 piezas (OL-85)",
+        "product_id": 4989,
+        "variation_id": 6219,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "47.27",
+        "subtotal_tax": "4.73",
+        "total": "47.27",
+        "total_tax": "4.73",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "4.727",
+            "subtotal": "4.727"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40862,
+            "key": "pa_tamano",
+            "value": "4-8-piezas-ol-85",
+            "display_key": "Tamaño",
+            "display_value": "4/8 piezas (OL-85)"
+          },
+          {
+            "id": 40913,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 47.27,
+        "image": {
+          "id": 5122,
+          "src": "https://realconservera.com/wp-content/uploads/2022/05/3393-4.png"
+        },
+        "parent_name": "Almejas al Natural de las Rías Gallegas Edición Exclusiva"
+      },
+      {
+        "id": 4297,
+        "name": "Bacalao a la Portuguesa",
+        "product_id": 4903,
+        "variation_id": 0,
+        "quantity": 3,
+        "tax_class": "",
+        "subtotal": "46.23",
+        "subtotal_tax": "4.62",
+        "total": "46.23",
+        "total_tax": "4.62",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "4.623",
+            "subtotal": "4.623"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40914,
+            "key": "_reduced_stock",
+            "value": "3",
+            "display_key": "_reduced_stock",
+            "display_value": "3"
+          }
+        ],
+        "sku": "",
+        "price": 15.409999999999998,
+        "image": {
+          "id": "5126",
+          "src": "https://realconservera.com/wp-content/uploads/2022/05/3395.png"
+        },
+        "parent_name": null
+      },
+      {
+        "id": 4298,
+        "name": "Atún Claro en Aceite de Oliva - Formato RO-1000",
+        "product_id": 352,
+        "variation_id": 530,
+        "quantity": 3,
+        "tax_class": "",
+        "subtotal": "63.00",
+        "subtotal_tax": "6.30",
+        "total": "63.00",
+        "total_tax": "6.30",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "6.3",
+            "subtotal": "6.3"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40881,
+            "key": "pa_tamano",
+            "value": "formato-ro-1000",
+            "display_key": "Tamaño",
+            "display_value": "Formato RO-1000"
+          },
+          {
+            "id": 40915,
+            "key": "_reduced_stock",
+            "value": "3",
+            "display_key": "_reduced_stock",
+            "display_value": "3"
+          }
+        ],
+        "sku": "",
+        "price": 21,
+        "image": {
+          "id": 536,
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/lomo-de-atun-claro-en-aceite-de-oliva.jpg"
+        },
+        "parent_name": "Atún Claro en Aceite de Oliva"
+      },
+      {
+        "id": 4299,
+        "name": "Anchoas del Cantábrico en Aceite de Oliva (RR-45)",
+        "product_id": 421,
+        "variation_id": 0,
+        "quantity": 1,
+        "tax_class": "",
+        "subtotal": "8.82",
+        "subtotal_tax": "0.88",
+        "total": "8.82",
+        "total_tax": "0.88",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "0.882",
+            "subtotal": "0.882"
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40916,
+            "key": "_reduced_stock",
+            "value": "1",
+            "display_key": "_reduced_stock",
+            "display_value": "1"
+          }
+        ],
+        "sku": "",
+        "price": 8.82,
+        "image": {
+          "id": "2786",
+          "src": "https://realconservera.com/wp-content/uploads/2021/09/anchoa-rr45.jpg"
+        },
+        "parent_name": null
+      }
+    ],
+    "tax_lines": [
+      {
+        "id": 4301,
+        "rate_code": "ES-IVA-1",
+        "rate_id": 1,
+        "label": "IVA",
+        "compound": false,
+        "tax_total": "44.50",
+        "shipping_tax_total": "0.00",
+        "rate_percent": 10,
+        "meta_data": []
+      }
+    ],
+    "shipping_lines": [
+      {
+        "id": 4300,
+        "method_title": "Coste de envío (Envío gratuito)",
+        "method_id": "flexible_shipping_single",
+        "instance_id": "42",
+        "total": "0.00",
+        "total_tax": "0.00",
+        "taxes": [
+          {
+            "id": 1,
+            "total": "",
+            "subtotal": ""
+          }
+        ],
+        "meta_data": [
+          {
+            "id": 40896,
+            "key": "_default",
+            "value": "no",
+            "display_key": "_default",
+            "display_value": "no"
+          },
+          {
+            "id": 40897,
+            "key": "_fs_method",
+            "value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            },
+            "display_key": "_fs_method",
+            "display_value": {
+              "title_general_settings": "",
+              "method_title": "Coste de envío",
+              "method_description": "",
+              "tax_heading": "",
+              "tax_status": "taxable",
+              "prices_include_tax": "yes",
+              "title_free_shipping": "",
+              "method_free_shipping": "60",
+              "method_free_shipping_label": "Envío gratuito",
+              "method_free_shipping_cart_notice": "yes",
+              "title_cost_calculation": "",
+              "method_calculation_method": "sum",
+              "cart_calculation": "package",
+              "title_advanced_options": "",
+              "method_visibility": "no",
+              "method_default": "no",
+              "method_debug_mode": "no",
+              "id_for_shipping": "flexible_shipping_single:42",
+              "title": "Coste de envío"
+            }
+          },
+          {
+            "id": 40898,
+            "key": "_fs_integration",
+            "value": "no",
+            "display_key": "_fs_integration",
+            "display_value": "no"
+          },
+          {
+            "id": 40899,
+            "key": "description",
+            "value": "",
+            "display_key": "description",
+            "display_value": ""
+          },
+          {
+            "id": 40900,
+            "key": "Artículos",
+            "value": "Pack \"Isla de Ons\" &times; 1, Anchoas del Cantábrico en Aceite de Oliva (RO-170) &times; 2, Huevas de Erizo al Natural &times; 1, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 6, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Picante &times; 1, Navajas en Aceite de Oliva &times; 2, Almejas al Natural de las Rías Gallegas Edición Exclusiva - 4/8 piezas (OL-85) &times; 1, Bacalao a la Portuguesa &times; 3, Atún Claro en Aceite de Oliva - Formato RO-1000 &times; 3, Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 1",
+            "display_key": "Artículos",
+            "display_value": "Pack \"Isla de Ons\" &times; 1, Anchoas del Cantábrico en Aceite de Oliva (RO-170) &times; 2, Huevas de Erizo al Natural &times; 1, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Clásica &times; 6, Mejillones Fritos en Escabeche ¡NUEVO FORMATO! - 7/9 piezas gigantes (RO), Picante &times; 1, Navajas en Aceite de Oliva &times; 2, Almejas al Natural de las Rías Gallegas Edición Exclusiva - 4/8 piezas (OL-85) &times; 1, Bacalao a la Portuguesa &times; 3, Atún Claro en Aceite de Oliva - Formato RO-1000 &times; 3, Anchoas del Cantábrico en Aceite de Oliva (RR-45) &times; 1"
+          }
+        ]
+      }
+    ],
+    "fee_lines": [],
+    "coupon_lines": [],
+    "refunds": [],
+    "payment_url": "https://realconservera.com/finalizar-compra/order-pay/7236/?pay_for_order=true&key=wc_order_wmmhWehdQjkjW",
+    "is_editable": false,
+    "needs_payment": false,
+    "needs_processing": true,
+    "date_created_gmt": "2023-03-11T20:18:17",
+    "date_modified_gmt": "2023-03-13T09:54:35",
+    "date_completed_gmt": "2023-03-13T09:54:35",
+    "date_paid_gmt": "2023-03-11T20:19:21",
+    "currency_symbol": "€",
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders/7236"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/orders"
+        }
+      ],
+      "customer": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/342"
+        }
+      ]
+    }
+  }
+]

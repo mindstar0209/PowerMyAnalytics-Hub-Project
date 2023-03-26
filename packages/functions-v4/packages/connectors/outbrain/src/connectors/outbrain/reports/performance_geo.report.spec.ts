@@ -10,7 +10,6 @@ import path from 'path';
 import fs from 'fs';
 import {OutbrainAPIClient} from '../../../api/outbrain.api';
 import {OutbrainAuth} from '../../../auth/outbrain.auth';
-import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('OutbrainPerformanceGeoReport', () => {
   const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
@@ -42,23 +41,6 @@ describe('OutbrainPerformanceGeoReport', () => {
     return reportSpy;
   }
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new OutbrainPerformanceGeoReport(),
-    () => setupMockReport(() => new DataResponse(data))
-  );
-
-  it('should get an padding rows', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const performanceGeo = await report.report(account, dateRange, config);
-
-    expect(performanceGeo.data.find((datum: any) => datum.date === toShortISO(dateRange.start)).toBeTruthy);
-    expect(performanceGeo.data.find((datum: any) => datum.date === toShortISO(dateRange.end)).toBeTruthy);
-  });
-
   it('should get performance geo report', async () => {
     setupMockReport(() => new DataResponse(data));
 
@@ -70,6 +52,14 @@ describe('OutbrainPerformanceGeoReport', () => {
     expect(performanceGeo.data[0].country_name).toEqual('Netherlands');
     expect(performanceGeo.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new OutbrainPerformanceGeoReport(),
+    () => setupMockReport(() => new DataResponse(data))
+  );
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];

@@ -41,6 +41,7 @@ export abstract class BasePerformanceReport extends ConnectorReport<OutbrainAcco
     const performance = await client.performance(dateRange, config, this.endpoint, this.breakdown);
 
     let report;
+    console.log(1234, performance);
     // because of rate limit, if empty array result of 'performance' -> update DB with null rows
     if (!performance.length) {
       report = [{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}];

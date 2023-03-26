@@ -41,14 +41,6 @@ describe('OutbrainPerformanceReport', () => {
     return reportSpy;
   }
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new OutbrainPerformanceReport(),
-    () => setupMockReport(() => new DataResponse(data))
-  );
-
   it('should get performance report', async () => {
     setupMockReport(() => new DataResponse(data));
 
@@ -56,6 +48,14 @@ describe('OutbrainPerformanceReport', () => {
 
     expect(performance.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new OutbrainPerformanceReport(),
+    () => setupMockReport(() => new DataResponse(data))
+  );
 
   it('should prevent live request for yesterday report', async () => {
     const yesterday = new Date().setDate(new Date().getDate() - 1);

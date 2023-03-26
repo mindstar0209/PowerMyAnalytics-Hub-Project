@@ -41,14 +41,6 @@ describe('OutbrainPerformancePublishersReport', () => {
     return reportSpy;
   }
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new OutbrainPerformancePublishersReport(),
-    () => setupMockReport(() => new DataResponse(data))
-  );
-
   it('should get publishers report', async () => {
     setupMockReport(() => new DataResponse(data));
 
@@ -57,6 +49,14 @@ describe('OutbrainPerformancePublishersReport', () => {
     expect(performancePublishers.data[0].publisher.id).toEqual('0033126e809141cfce884ba89024dfb691');
     expect(performancePublishers.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
   });
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new OutbrainPerformancePublishersReport(),
+    () => setupMockReport(() => new DataResponse(data))
+  );
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];

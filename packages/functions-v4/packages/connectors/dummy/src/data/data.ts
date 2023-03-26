@@ -133,6 +133,9 @@ export class DummyData {
             } else {
               const type = item.faker ? [item.faker.class, item.faker.subclass].join('.') : undefined;
               row[item.name] = this.dimension(type);
+              if (item.dataType === 'STRING' && typeof row[item.name] === 'number') {
+                row[item.name] = row[item.name].toString();
+              }
             }
           }
         }

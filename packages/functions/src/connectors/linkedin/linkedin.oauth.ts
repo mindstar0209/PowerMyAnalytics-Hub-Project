@@ -9,6 +9,7 @@ import {LinkedInAdsSubAccount} from './linkedin.ads.connector';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {cacheImage} from '../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {sql} from '../../services';
 
 export interface LinkedInAccount extends ProviderAccountDocument {
   accounts?: LinkedInAdsSubAccount[];
@@ -42,6 +43,14 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       case 'countries':
         entities = await this.requestSync(`/v2/${map}`, token, map);
         entities.forEach((p: any) => (dictionary[p['$URN']] = p.name.value));
+        break;
+      case 'geoRegions':
+        entities = await sql.query('SELECT * FROM linkedin_ads_geo_resolver_region');
+        entities.forEach((p: any) => (dictionary[`urn:li:geo:${p.geo_id}`] = p.member_region));
+        break;
+      case 'geoCountries':
+        entities = await sql.query('SELECT * FROM linkedin_ads_geo_resolver_country');
+        entities.forEach((p: any) => (dictionary[`urn:li:geo:${p.geo_id}`] = p.member_country));
         break;
       // industries new API
       case 'industries':

@@ -193,15 +193,21 @@ export const LinkedInAdsCompanySizeMap: Dictionary<string> = {
 
 // LinkedIn Companies
 export const LinkedInCompaniesVideoMetrics = ['VIDEO_VIEW', 'VIEWER', 'TIME_WATCHED', 'TIME_WATCHED_FOR_VIDEO_VIEWS'];
+
 export const LinkedInCompaniesFollower: Dictionary<{name: string; map: string}> = {
   followerCountsByAssociationType: {name: 'associationType', map: 'associationType'},
-  followerCountsByRegion: {name: 'region', map: 'regions'},
+  followerCountsByGeo: {name: 'geo', map: 'geoRegions'},
   followerCountsBySeniority: {name: 'seniority', map: 'seniorities'},
   followerCountsByIndustry: {name: 'industry', map: 'industries'},
   followerCountsByStaffCountRange: {name: 'staffCountRange', map: 'staffCountRange'},
   followerCountsByFunction: {name: 'function', map: 'functions'},
-  followerCountsByCountry: {name: 'country', map: 'countries'},
+  followerCountsByGeoCountry: {name: 'geo', map: 'geoCountries'},
 };
+export const LinkedInCompaniesFollowerLegacyKeys: Dictionary = {
+  followerCountsByGeo: 'followerCountsByRegion',
+  followerCountsByGeoCountry: 'followerCountsByCountry',
+};
+
 export const LinkedInCompaniesPage: Dictionary<{name: string; map: string}> = {
   pageStatisticsByRegion: {name: 'region', map: 'regions'},
   pageStatisticsBySeniority: {name: 'seniority', map: 'seniorities'},

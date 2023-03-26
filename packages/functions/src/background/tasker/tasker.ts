@@ -909,6 +909,10 @@ export class Tasker {
       maxInstances: 1,
     };
 
+    const onRunFinishOpts: functions.RuntimeOptions = {
+      memory: '2GB',
+    };
+
     const runTasks = () => this.addRunsFromQueue();
 
     return {
@@ -935,7 +939,10 @@ export class Tasker {
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
       onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
-      onRunFinish: functions.database.ref('tasks/run/{taskId}').onDelete(this.onRunFinished.bind(this)),
+      onRunFinish: functions
+        .runWith(onRunFinishOpts)
+        .database.ref('tasks/run/{taskId}')
+        .onDelete(this.onRunFinished.bind(this)),
     };
   }
 

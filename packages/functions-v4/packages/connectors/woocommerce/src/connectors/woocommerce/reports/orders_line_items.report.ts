@@ -6,7 +6,6 @@ import {WoocommerceAccount} from '../../../woocommerce.account';
 import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ShipStationAccount} from '@pma-functions/connectors-shipstation/src/shipstation.account';
 
 export type WoocommerceOrdersLineItemsReportConfig = ReportDataConfig;
 
@@ -22,20 +21,19 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
   isLive = false; // no live report live requests because it crash clients server
   isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceOrdersLineItemsReportConfig) {
+  async report(
+    account: WoocommerceAccount,
+    dateRange: DateRange,
+    config: WoocommerceOrdersLineItemsReportConfig
+  ): Promise<DataResponse<{orders: any; orders_dimensions: any; line_items: any}>> {
     const client = WoocommerceAuth.getClient(account);
 
     const report = await client.ordersAndLineItemsReport(dateRange, config.page);
-
-    // console.log('logging req', report);
-
-    // const report: any = {};
 
     const orders: any[] = [];
     const orders_dimensions: any[] = [];
     const line_items: any[] = [];
 
-    // report.orders = req.map((datum: any) => {
     for (const datum of report.data) {
       const orderData: any = pick(datum, [
         'date_created',
@@ -61,7 +59,6 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
 
       orders.push(orderData);
 
-      // report.orders_dimensions = req.map((datum: any) => {
       const orderDimensionsData: any = pick(datum, [
         'date_created',
         'date_modified',
@@ -140,9 +137,6 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
       });
     }
 
-    console.log('logging orders from report', orders);
-    console.log('logging orders_dimensions from report', orders_dimensions);
-    console.log('logging line_items from report', line_items);
     return new DataResponse(
       {
         orders,
@@ -157,7 +151,7 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
     return [{siteId: account.id}];
   }
 
-  reportQueries(account: ShipStationAccount): Dictionary[] {
-    return [];
-  }
+  // reportQueries(account: WoocommerceAccount): Dictionary[] {
+  //   return [];
+  // }
 }

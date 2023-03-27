@@ -5,7 +5,7 @@ import {WoocommerceAuth} from './auth/woocommerce.auth';
 
 const providerAuth = new WoocommerceAuth();
 
-const woocommerceConnector = new WoocommerceConnector(database(), firestore(), auth()).exports();
+const woocommerceConnector = new WoocommerceConnector(database(), firestore(), auth());
 const woocommerceConnectorScheduler = new ConnectorScheduler(woocommerceConnector, database(), firestore(), storage());
 
 export const woocommerce = {

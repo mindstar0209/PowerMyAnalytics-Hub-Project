@@ -1,4 +1,4 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -57,26 +57,27 @@ describe('WoocommerceOrdersLineItemsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(res).toEqual(new DataResponse({line_items: [], orders: [], orders_dimensions: []}));
   });
 
-  fit('shuold get orders line items report', async () => {
+  it('shuold get orders line items report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const orders_line_items = await report.report(account, dateRange, config);
 
     console.log('orders_line_items', orders_line_items);
+    expect(orders_line_items.data.line_items.length).toBeGreaterThan(0);
   });
 
-  // it('should pass extras', async () => {
-  //   const extras = [new PaginationComplexResponse(2000)];
-  //
-  //   const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-  //
-  //   const res = await report.report(account, dateRange, {...config, page: 1000});
-  //
-  //   expect(reportSpyOn).toHaveBeenCalledWith(1000);
-  //
-  //   expect(res).toEqual(new DataResponse([], extras));
-  // });
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse(2000)];
+
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, {...config, page: 1000});
+
+    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+
+    expect(res).toEqual(new DataResponse([], extras));
+  });
 });

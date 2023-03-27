@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -24,7 +24,7 @@ describe('WoocommerceOrdersDimensionsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{siteId: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -48,15 +48,24 @@ describe('WoocommerceOrdersDimensionsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('shuold get orders dimensions report', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const orders_dimensions = await report.report(account, dateRange, config);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    console.log('orders_dimensions', orders_dimensions);
+    expect(orders_dimensions.data.orders_dimensions.length).toBeGreaterThan(0);
   });
+
+  // it('should pass extras', async () => {
+  //   const extras = [new PaginationComplexResponse(2000)];
+  //
+  //   const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+  //
+  //   const res = await report.report(account, dateRange, {...config, page: 1000});
+  //
+  //   expect(reportSpyOn).toHaveBeenCalledWith(1000);
+  //
+  //   expect(res).toEqual(new DataResponse([], extras));
+  // });
 });

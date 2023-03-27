@@ -35,7 +35,6 @@ describe('Woocommerce API', () => {
   it('shuold get inventory report', async () => {
     const inventory = await client.inventoryReport(1);
 
-    console.log(inventory);
     expect(inventory.data.length).toBeGreaterThan(0);
   });
 
@@ -43,6 +42,8 @@ describe('Woocommerce API', () => {
     dateRange = dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     const ordersAndLineItems = await client.ordersAndLineItemsReport(dateRange, 1);
 
+    console.log(ordersAndLineItems);
+
     expect(ordersAndLineItems.data.length).toBeGreaterThan(0);
-  });
+  }, 10000);
 });

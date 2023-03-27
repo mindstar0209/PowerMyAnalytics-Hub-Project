@@ -1094,7 +1094,6 @@ export const GA4CachedFields: Dictionary = {
     metrics: ['itemsAddedToCart', 'itemPurchaseQuantity', 'itemRevenue'],
     datesDimensions: ['date'],
   },
-
   events_insights: {
     dimensions: ['date', 'eventName'],
     metrics: ['conversions', 'eventCount', 'totalRevenue', 'eventCountPerUser'],
@@ -1111,8 +1110,6 @@ export const GA4CachedFields: Dictionary = {
       'engagementRate',
       'sessions',
     ],
-    metrics: ['conversions', 'eventCount', 'totalRevenue', 'eventCountPerUser'],
-    datesDimensions: ['date'],
   },
 };
 

@@ -12,7 +12,7 @@ describe('CriteoConnectorSchema', () => {
   const config: Dictionary<any> = {};
 
   beforeEach(() => {
-    schema = new CriteoConnectorSchema('criteo', testEnvironment.database, []);
+    schema = new CriteoConnectorSchema('criteo', testEnvironment.database, [], new Set());
     account = {currency: 'HKD'} as unknown as CriteoAccount;
   });
 

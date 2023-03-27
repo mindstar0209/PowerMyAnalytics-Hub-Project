@@ -66,7 +66,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   configMainKey = 'page_id';
 
   lifetimeReporting: any = {
-    page: ['date', ['page_id']],
+    page: ['date', ['page_id', 'account_id']],
   };
   dateRangeExclusive = new Set(['posts', 'videos']);
   tablesPriority = ['pages', 'posts', 'videos'];
@@ -439,7 +439,10 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     dateRange?: DateRange<Date>
   ): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
     const tasks: any = await super.reportQueries(account, dateRange);
-    tasks.page = tasks.pages; // report by page id
+    tasks.page = tasks.pages.map((t: any) => ({
+      page_id: t.page_id, // report by page id
+      account_id: account.id, // #3513
+    }));
 
     return tasks;
   }

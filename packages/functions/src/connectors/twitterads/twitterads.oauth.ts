@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {AuthorizationError, ServerError, TooManyRequestsError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, ServerError, TooManyRequestsError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {TwitterAdsAuthenticationConfig, twitteradsAuthenticationConfig} from './twitterads.config';
 import {OAuth} from 'oauth';
@@ -141,7 +141,13 @@ export class TwitterAdsOAuthProvider extends ConnectorGrantOAuthProvider<
               if (message === 'Too many requests') {
                 reject(new TooManyRequestsError('Too many requests. Please wait 15 minutes and try again'));
               }
-              reject(message);
+
+              const errorCode = error.allErrors[0].code;
+              if (errorCode === 'ACTION_NOT_ALLOWED' || errorCode === 'UNAUTHORIZED_ACCESS') {
+                reject(new AuthorizationError(message));
+              }
+
+              reject(new BadRequestError(message));
             }
 
             const json = res.data;

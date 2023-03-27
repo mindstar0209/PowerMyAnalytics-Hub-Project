@@ -41,7 +41,7 @@ import {
 } from './data-response/data-response';
 import {v4 as uuid} from 'uuid';
 import {cloneDeep} from 'lodash';
-import {admin, tasksBucket} from '../../firebase';
+import {admin, functionsURL, tasksBucket} from '../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
@@ -1237,4 +1237,63 @@ export abstract class DataConnector<
       template: this.templateTester.exports(runTimeOpts),
     };
   }
+}
+
+export abstract class MigratedDataConnector<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>,
+  S extends ReportDataConfig = ReportDataConfig
+> extends DataConnector<T, R, S> {
+  isMigrated = true;
+
+  handleRequest(req: express.Request, res: express.Response, type: string) {
+    console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
+
+    const baseUrl = `${functionsURL}connectors-${this.provider.type}-${this.type}-http/`;
+    const redirectUrl = `${baseUrl}${type}?${new URLSearchParams(req.query as any)}`;
+    console.log('redirecting to', redirectUrl);
+
+    res.redirect(307, redirectUrl); // must be 307 to preserve the body
+  }
+
+  exportConfig(runTimeOpts: functions.RuntimeOptions) {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      this.handleRequest(req, res, 'config');
+    });
+    app.use(errorMiddleware); // Handle errors
+    return functions.runWith(runTimeOpts).https.onRequest(app);
+  }
+
+  exportSchema(runTimeOpts: functions.RuntimeOptions) {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      this.handleRequest(req, res, 'schema');
+    });
+    app.post('/', (req, res) => {
+      this.handleRequest(req, res, 'schema');
+    });
+    app.use(errorMiddleware); // Handle errors
+    return functions.runWith(runTimeOpts).https.onRequest(app);
+  }
+
+  exportReport(runTimeOpts: functions.RuntimeOptions) {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      this.handleRequest(req, res, 'report');
+    });
+    app.post('/', (req, res) => {
+      this.handleRequest(req, res, 'report');
+    });
+    app.use(errorMiddleware); // Handle errors
+    return functions.runWith(runTimeOpts).https.onRequest(app);
+  }
+
+  // TODO uncomment when exposing the scheduler
+  // queries(account: T, dateRange?: DateRange) {
+  //   return {};
+  // }
 }

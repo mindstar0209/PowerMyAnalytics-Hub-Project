@@ -219,6 +219,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           datum.product_id = this.extractId(datum.id);
           delete datum.id;
 
+          datum.tags = datum.tags.join(', ');
+
           return datum;
         });
       case 'inventory_variations':

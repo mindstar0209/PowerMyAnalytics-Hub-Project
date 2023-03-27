@@ -52,7 +52,7 @@ describe('ShopifyInventoryReport', () => {
 
   describe('build data', () => {
     it('should have product id field', async () => {
-      const generator = mapGenerator([{id: 'gid://shopify/Product/108828309'}], (row: any) => row);
+      const generator = mapGenerator([{id: 'gid://shopify/Product/108828309', tags: []}], (row: any) => row);
       const req = await report.buildData(generator);
       const res: any[] = Array.from(req);
 
@@ -64,7 +64,7 @@ describe('ShopifyInventoryReport', () => {
   describe('asyncReportData', () => {
     testShopifyBaseReport(
       new ShopifyInventoryReport(),
-      '{"id": "gid://shopify/Product/123", "date": "2022-04-27T22:05:07"}\n{"id": "gid://shopify/Product/456", "date": "2022-10-27T22:05:07"}'
+      '{"id": "gid://shopify/Product/123", "date": "2022-04-27T22:05:07", "tags": ["tag1"]}\n{"id": "gid://shopify/Product/456", "date": "2022-10-27T22:05:07", "tags": ["tag2"]}'
     );
   });
 });

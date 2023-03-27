@@ -84,21 +84,16 @@ export class WoocommerceAPIClient {
   }
 
   private async getReport(path: string, page: number, dateRange?: DateRange) {
-    let params: any = {
+    let otherParams: any = {
       per_page: 100,
       page: page | 1,
     };
     const dateRangeParams = dateRange
-      ? {
-          after: dateRange.start.toISOString(),
-          before: dateRange.end.toISOString(),
-        }
+      ? {after: dateRange.start.toISOString(), before: dateRange.end.toISOString()}
       : {};
-    params = {...params, ...dateRangeParams};
+    otherParams = {...otherParams, ...dateRangeParams};
 
-    // {...{after: dateRange.start.toISOString(), before:dateRange.end.toISOString()},...params,}
-
-    return await this.request(path, params);
+    return await this.request(path, otherParams);
   }
 
   async customersReport(page: number) {

@@ -40,7 +40,7 @@ describe('Woocommerce API', () => {
   });
 
   it('should get orders and line items report', async () => {
-    dateRange = dateRange = {start: new Date('2023-01-01'), end: new Date('2023-03-25')};
+    dateRange = dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     const ordersAndLineItems = await client.ordersAndLineItemsReport(dateRange, 1);
 
     expect(ordersAndLineItems.data.length).toBeGreaterThan(0);

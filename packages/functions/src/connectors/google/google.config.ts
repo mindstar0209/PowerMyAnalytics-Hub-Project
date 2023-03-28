@@ -1110,6 +1110,7 @@ export const GA4CachedFields: Dictionary = {
       'engagementRate',
       'sessions',
     ],
+    datesDimensions: ['date'],
   },
 };
 

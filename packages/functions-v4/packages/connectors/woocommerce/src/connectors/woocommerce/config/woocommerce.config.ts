@@ -6,13 +6,10 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {WoocommerceAPIClient} from '../../../api/woocommerce.api';
 import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-// export const woocommerceAuthenticationConfig: WooCommerceAuthenticationConfig = {
-//   tokenHost: 'https://host',
-//   tokenPath: '-',
-//   apiUrl: '/wp-json/wc/v3/',
-// };
-
 export class WoocommerceConnectorConfig extends ConnectorConfig {
+  mainKey = 'siteId';
+  isCurrencySupported = true;
+
   async config(account: WoocommerceAccount) {
     const client = new WoocommerceAPIClient(account);
 
@@ -48,6 +45,7 @@ export class WoocommerceConnectorConfig extends ConnectorConfig {
     ];
   }
 }
+
 export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
   // config could be an array (Sheets) or a string (DS)
   const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;

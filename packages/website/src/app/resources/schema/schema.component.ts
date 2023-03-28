@@ -823,11 +823,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   dummySave(field: any) {
     // If the field is not numeric and has formula, then don't save the dummy field
-    if (field.formula && !['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '')) {
+    if (field.formula || !['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '')) {
       this.dummyFieldEdit = '';
       return;
     }
-
     // If the dummy field is not defined, then don't save the dummy field
     if (this.dummyClass === 'Default' && !field.dummy) {
       this.dummyFieldEdit = '';
@@ -846,16 +845,13 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
     if (this.dummyClass === 'Default') {
       if (!field.dummy.default) {
-        dummyValue = {
-          mean: field.dummy.mean,
-          round: field.dummy.round,
-        };
-      } else {
-        dummyValue = {
-          mean: field.dummy.default.mean,
-          round: field.dummy.default.round,
-        };
+        this.dummyFieldEdit = '';
+        return;
       }
+      dummyValue = {
+        mean: field.dummy.default.mean,
+        round: field.dummy.default.round,
+      };
     } else if (this.dummyClass === 'Custom') {
       dummyValue = {
         mean: Number(this.dummyMean),
@@ -867,7 +863,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         !field.dummy.default &&
         !(field.dummy.mean === this.dummyMean && field.dummy.round === this.dummyRound)
       ) {
-        // If the custom value is the same as the default, then don't save the custom value
+        // If the custom value is not the same as the default, then don't save the custom value
         dummyValue.default = {mean: field.dummy.mean, round: field.dummy.round};
       } else if (field.dummy.default) {
         dummyValue.default = field.dummy.default;

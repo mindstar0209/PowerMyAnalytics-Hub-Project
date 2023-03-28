@@ -360,7 +360,9 @@
               </mat-form-field>
 
               <!-- Faker subclass -->
-              <div *ngIf="fakerClass !== 'CUSTOM'" class="flex-row-start-nowrap flex-row-align-center">
+              <div
+                *ngIf="fakerClass !== 'CUSTOM' && fakerClass !== 'Default'"
+                class="flex-row-start-nowrap flex-row-align-center">
                 <mat-form-field appearance="outline" class="filter-input filter-input-xs">
                   <mat-label>{{ t('columns.faker.subclass') }}</mat-label>
                   <mat-select [(ngModel)]="fakerSubclass">

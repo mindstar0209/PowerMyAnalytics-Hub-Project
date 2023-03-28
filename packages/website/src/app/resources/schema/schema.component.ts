@@ -5,6 +5,7 @@ import {
   GetConnectorSchemaCompetitor,
   GetConnectorSchemaInformation,
   UpdateSchemaField,
+  RemoveSchemaField,
 } from '@store/connector/connector.actions';
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
 import {CompetitorInfo, ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
@@ -775,6 +776,12 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     });
   }
 
+  private removeSchemaField(name: string, field: string) {
+    this.store.dispatch(new RemoveSchemaField(this.type, this.language.value, name, field)).subscribe(() => {
+      this.snackBar.open('✅ Saved', null, {duration: 3000});
+    });
+  }
+
   change(item: ExtendedSchemaItem, field: string, value: any) {
     // console.log('Admin edit:', item.name, field, value);
 
@@ -804,6 +811,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       .filter(c => this.fakerClassesExclude.indexOf(c) === -1)
       .sort((a, b) => (a < b ? -1 : 1));
     this.fakerClasses.unshift('CUSTOM');
+    this.fakerClasses.unshift('Default');
 
     this.fakerFieldEdit = field.name;
 
@@ -812,17 +820,19 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       this.fakerSubclass = field.faker.subclass;
       this.fakerCustomCsv = field.faker.customCsv;
 
-      if (this.fakerClass !== 'CUSTOM') {
+      if (this.fakerClass !== 'CUSTOM' && this.fakerClass !== 'Default') {
         this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => (a < b ? -1 : 1));
       }
-    } else {
-      this.fakerClass = this.fakerClasses[0];
+    } else if (this.fakerClass === 'CUSTOM') {
+      this.fakerClass = this.fakerClasses[1];
       this.fakerCustomCsv = '';
 
       if (this.fakerClass !== 'CUSTOM') {
         this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => (a < b ? -1 : 1));
         this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       }
+    } else {
+      this.fakerClass = this.fakerClasses[0];
     }
   }
 
@@ -851,6 +861,15 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   fakerSave(field: any) {
     if (this.fakerClass === 'CUSTOM' && this.fakerCustomCsv === '') {
       this.snackBar.open('Provide custom values separated by commas', null, {duration: 3000});
+      return;
+    }
+
+    if (this.fakerClass === 'Default') {
+      console.log('Faker removed:', this.type, this.language.value, this.fakerFieldEdit, 'faker');
+      // this.removeSchemaField(this.fakerFieldEdit, 'faker');
+      delete field.faker;
+      console.log('Faker removed:', field);
+      this.fakerFieldEdit = '';
       return;
     }
 

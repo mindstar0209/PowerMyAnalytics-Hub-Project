@@ -9,6 +9,7 @@ import {
   GetConnectorSchemaInformation,
   GetConnectorSchemaCompetitor,
   UpdateSchemaField,
+  RemoveSchemaField,
 } from './connector.actions';
 import {catchError} from 'rxjs/operators';
 
@@ -113,6 +114,16 @@ export class ConnectorState {
   ) {
     return this.service
       .updateSchemaField(type, lang, field, key, value)
+      .pipe(catchError(e => dispatch(new DisplayError(this.httpErrorsService.translateError(e)))));
+  }
+
+  @Action(RemoveSchemaField)
+  removeSchemaField(
+    {patchState, dispatch}: StateContext<ConnectorStateModel>,
+    {type, lang, field, key}: RemoveSchemaField
+  ) {
+    return this.service
+      .removeSchemaField(type, lang, field, key)
       .pipe(catchError(e => dispatch(new DisplayError(this.httpErrorsService.translateError(e)))));
   }
 }

@@ -801,6 +801,15 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.updateSchemaField(item.name, field, value);
   }
 
+  fakerGetSubclasses() {
+    if (this.fakerClass !== 'CUSTOM') {
+      this.fakerSubclasses = Object.keys(faker[this.fakerClass]).filter(
+        c => (this.fakerSubclassesExclude[this.fakerClass] ?? []).indexOf(c) === -1
+      );
+    }
+    return this.fakerSubclasses;
+  }
+
   fakerEdit(field: any) {
     this.fakerClasses = Object.keys(faker)
       .filter(c => this.fakerClassesExclude.indexOf(c) === -1)
@@ -815,18 +824,14 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       this.fakerCustomCsv = field.faker.customCsv;
 
       if (this.fakerClass !== 'CUSTOM') {
-        this.fakerSubclasses = Object.keys(faker[this.fakerClass])
-          .filter(c => (this.fakerSubclassesExclude[this.fakerClass] ?? []).indexOf(c) === -1)
-          .sort((a, b) => (a < b ? -1 : 1));
+        this.fakerSubclasses = this.fakerGetSubclasses().sort((a, b) => (a < b ? -1 : 1));
       }
     } else {
       this.fakerClass = this.fakerClasses[0];
       this.fakerCustomCsv = '';
 
       if (this.fakerClass !== 'CUSTOM') {
-        this.fakerSubclasses = Object.keys(faker[this.fakerClass])
-          .filter(c => (this.fakerSubclassesExclude[this.fakerClass] ?? []).indexOf(c) === -1)
-          .sort((a, b) => (a < b ? -1 : 1));
+        this.fakerSubclasses = this.fakerGetSubclasses().sort((a, b) => (a < b ? -1 : 1));
         this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       }
     }
@@ -834,9 +839,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   fakerSetClass() {
     if (this.fakerClass !== 'CUSTOM') {
-      this.fakerSubclasses = Object.keys(faker[this.fakerClass]).filter(
-        c => (this.fakerSubclassesExclude[this.fakerClass] ?? []).indexOf(c) === -1
-      );
+      this.fakerGetSubclasses();
       this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       this.fakerCustomCsv = '';
     }

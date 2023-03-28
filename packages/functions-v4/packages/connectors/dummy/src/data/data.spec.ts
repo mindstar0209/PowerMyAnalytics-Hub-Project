@@ -300,5 +300,17 @@ describe('Dummy Data', () => {
       const uniqueImages = new Set(images);
       expect(uniqueImages.size).toEqual(images.length);
     });
+
+    it('should return a string Faker value for dataType number #3614', () => {
+      const schema = [
+        {name: 'orderId', dataType: 'STRING', faker: {class: 'datatype', subclass: 'number'}},
+      ] as SchemaItem[];
+      const day = new Date('1970-01-01');
+
+      const dummyData1 = new DummyData(1);
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 1);
+
+      expect(typeof data1[0].orderId).toEqual('string');
+    });
   });
 });

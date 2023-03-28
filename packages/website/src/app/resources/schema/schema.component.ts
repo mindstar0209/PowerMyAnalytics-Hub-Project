@@ -833,11 +833,11 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       return;
     }
     if (typeof this.dummyMean !== 'number') {
-      this.snackBar.open('Provide a mean number value', null, {duration: 3000});
+      this.snackBar.open('Provide a numerical mean value', null, {duration: 3000});
       return;
     }
     if (typeof this.dummyRound !== 'boolean') {
-      this.snackBar.open('Provide a round boolean value', null, {duration: 3000});
+      this.snackBar.open('Provide a boolean round value', null, {duration: 3000});
       return;
     }
 

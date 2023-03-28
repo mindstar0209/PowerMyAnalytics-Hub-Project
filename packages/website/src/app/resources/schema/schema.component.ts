@@ -865,7 +865,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     }
 
     if (this.fakerClass === 'Default') {
-      if (!field.faker) {
+      if (!field.faker || this.fakerFieldEdit === '') {
         this.fakerFieldEdit = '';
         return;
       }

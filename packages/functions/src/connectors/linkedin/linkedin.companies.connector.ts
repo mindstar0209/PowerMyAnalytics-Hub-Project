@@ -11,6 +11,7 @@ import {
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
   LinkedInCompaniesFollower,
+  LinkedInCompaniesFollowerLegacyKeys,
   LinkedInCompaniesPage,
   LinkedInCompaniesVideoMetrics,
 } from './linkedin.config';
@@ -410,7 +411,12 @@ export class LinkedInCompaniesConnector extends DataConnector<
                 const {name, map} = LinkedInCompaniesFollower[type];
                 if (type in res) {
                   entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(account.token, map));
-                  data[type] = this.buildFollowerData(res[type], name, entitiesDictionary);
+
+                  data[LinkedInCompaniesFollowerLegacyKeys[type] || type] = this.buildFollowerData(
+                    res[type],
+                    name,
+                    entitiesDictionary
+                  );
                 }
               })
             );

@@ -308,9 +308,9 @@ describe('Dummy Data', () => {
       const day = new Date('1970-01-01');
 
       const dummyData1 = new DummyData(1);
-      const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 1);
 
-      expect(typeof data1[0]['orderId']).toEqual('string');
+      expect(typeof data1[0].orderId).toEqual('string');
     });
   });
 });

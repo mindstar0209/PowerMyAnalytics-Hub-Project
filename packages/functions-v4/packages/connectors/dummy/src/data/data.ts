@@ -133,8 +133,10 @@ export class DummyData {
             } else {
               const type = item.faker ? [item.faker.class, item.faker.subclass].join('.') : undefined;
               row[item.name] = this.dimension(type);
+
+              // In some cases the faker value will be a number, but the schema expects a string
               if (item.dataType === 'STRING' && typeof row[item.name] === 'number') {
-                row[item.name] = row[item.name].toString();
+                row[item.name] = String(row[item.name]);
               }
             }
           }

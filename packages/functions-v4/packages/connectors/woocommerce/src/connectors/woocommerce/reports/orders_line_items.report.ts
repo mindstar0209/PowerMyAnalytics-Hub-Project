@@ -13,6 +13,7 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
   WoocommerceAccount,
   WoocommerceOrdersLineItemsReportConfig
 > {
+  mainKey = 'siteId';
   type = 'orders_line_items';
 
   isDateRangeExclusive = true;
@@ -148,10 +149,10 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {
-    return [{siteId: account.id}];
+    return [];
   }
 
-  // reportQueries(account: WoocommerceAccount): Dictionary[] {
-  //   return [];
-  // }
+  reportQueries(account: WoocommerceAccount): Dictionary[] {
+    return [{siteId: account.id}];
+  }
 }

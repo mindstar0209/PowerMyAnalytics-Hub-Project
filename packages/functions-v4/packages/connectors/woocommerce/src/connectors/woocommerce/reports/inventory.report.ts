@@ -13,6 +13,8 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
   WoocommerceAccount,
   WoocommerceInventoryReportConfig
 > {
+  mainKey = 'siteId';
+
   type = 'inventory';
 
   groupKeys = ['product_id', 'siteId'];
@@ -22,16 +24,6 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
 
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceInventoryReportConfig) {
     const client = WoocommerceAuth.getClient(account);
-
-    //     let req, res, report;
-    // const otherParams = {
-    //   per_page: 100,
-    //   page: config.page || 1,
-    // };
-    // // no live report live requests because it crash clients server
-    // if (config.fields) {
-    //     return new DataResponse([]);
-    // }
 
     const req = await client.inventoryReport(config.page);
 
@@ -70,6 +62,10 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {
+    return [];
+  }
+
+  reportQueries(account: WoocommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
 }

@@ -804,7 +804,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   fakerGetSubclasses() {
     if (this.fakerClass !== 'CUSTOM') {
       this.fakerSubclasses = Object.keys(faker[this.fakerClass]).filter(
-        c => (this.fakerSubclassesExclude[this.fakerClass] ?? []).indexOf(c) === -1
+        c => !(this.fakerSubclassesExclude[this.fakerClass] ?? []).includes(c)
       );
     }
     return this.fakerSubclasses;

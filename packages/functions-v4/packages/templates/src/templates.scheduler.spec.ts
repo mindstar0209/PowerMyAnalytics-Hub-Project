@@ -1,25 +1,47 @@
-import {TemplatesScheduler} from './templates.scheduler';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {CollectionReference} from '@firebase/firestore-types';
-import {Reference} from '@firebase/database-types';
+import {CollectionReference, FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {TaskLike} from '@pma-functions/core/src/scheduler/scheduler';
+import {Storage} from '@google-cloud/storage';
+import {TemplatesScheduler} from '@pma-functions/templates/src/templates.scheduler';
 
 describe('TemplatesScheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
+
+  let db: FirebaseDatabase;
+  let storage: Storage;
+  let firestore: FirebaseFirestore;
+
   let collection: CollectionReference;
-  let ref: Reference;
 
   beforeAll(async () => {
+    db = testEnvironment.database;
+    storage = testEnvironment.storage;
+    firestore = testEnvironment.firestore;
+
     collection = testEnvironment.firestore.collection('templates');
-    ref = testEnvironment.database.ref().child('scheduler').child('templates');
   });
 
-  let scheduler: TemplatesScheduler;
+  class MockTemplateSchedulerBase extends TemplatesScheduler {
+    constructor() {
+      super(db, firestore, storage);
+    }
+
+    async createTasks(tasks: TaskLike[], isNewTasks = false, track = true): Promise<number> {
+      return tasks.length;
+    }
+  }
+
+  let scheduler: MockTemplateSchedulerBase;
+  let createTasksSpy: jest.SpyInstance;
   beforeEach(async () => {
-    scheduler = new TemplatesScheduler(testEnvironment.database, testEnvironment.firestore, testEnvironment.storage);
+    scheduler = new MockTemplateSchedulerBase();
 
     // Override remote database with local test database
     jest.spyOn(scheduler, 'getTemplatesCollection').mockReturnValue(collection as any);
     jest.spyOn(scheduler, 'logNewJobs').mockReturnValue(null as any);
+
+    createTasksSpy = jest.spyOn(scheduler, 'createTasks');
   });
 
   it('should not create any periodic jobs after done with all', async () => {
@@ -53,11 +75,7 @@ describe('TemplatesScheduler', () => {
       const count = await scheduler.addPeriodicJobs();
       expect(count).toEqual(1);
 
-      const schedulerSnapshot = await ref.get();
-      expect(schedulerSnapshot.exists()).toBeTruthy();
-
-      const {queue} = schedulerSnapshot.val();
-      const tasks: any[] = Object.values(queue);
+      const tasks: any[] = createTasksSpy.mock.calls[0][0];
       expect(tasks.length).toEqual(1);
 
       expect(tasks[0].collection).toEqual('templates');

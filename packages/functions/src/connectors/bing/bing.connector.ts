@@ -112,6 +112,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     'keywords_dimensions',
   ]);
   tablesPriority = [
+    'keywords_dimensions',
+    'ads_dimensions',
+    'adgroups_dimensions',
+    'campaigns_dimensions',
     'account',
     'campaigns',
     'adgroups',
@@ -126,10 +130,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     'demographics_professional',
     'geographic',
     'competition',
-    'keywords_dimensions',
-    'ads_dimensions',
-    'adgroups_dimensions',
-    'campaigns_dimensions',
   ];
   tablesJoin = {
     campaigns: {
@@ -160,7 +160,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       campaigns: {
         canUseQuery: true,
         isUnique: true,
-        keys: ['CampaignId'],
+        keys: ['CampaignId', 'TimePeriod'],
         extra: {
           campaigns_dimensions: campaignsDimensionsJoin,
         },

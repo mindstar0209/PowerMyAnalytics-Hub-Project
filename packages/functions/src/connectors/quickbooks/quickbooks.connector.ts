@@ -201,7 +201,7 @@ export class QuickBooksConnector extends DataConnector<
             const itemDimensions = line['SalesItemLineDetail'];
             return {
               ...invoiceDimensions,
-              line_num: line.LineNum /* invoice_line_id */,
+              line_num: line.LineNum, // invoice_line_id
               description: line.Description,
 
               item: itemDimensions.ItemRef ? itemDimensions.ItemRef.name || itemDimensions.ItemRef.value : undefined, // product name
@@ -221,13 +221,19 @@ export class QuickBooksConnector extends DataConnector<
           case 'DescriptionOnly':
             return {
               ...invoiceDimensions,
-              line_num: line.LineNum /* invoice_line_id */,
+              line_num: line.LineNum, // invoice_line_id
               description: line.Description,
 
               amount: lineAmount,
               open_balance: TotalBalance * rate,
             };
-          // case 'DiscountLineDetail': (wait for example/use case)
+          case 'DiscountLineDetail':
+            return {
+              ...invoiceDimensions,
+              description: 'discount',
+
+              amount: -lineAmount,
+            };
           default:
             return null;
         }
@@ -252,7 +258,17 @@ export class QuickBooksConnector extends DataConnector<
         const TotalAmount = datum.TotalAmt; // invoice total amount
         const TotalBalance = datum.Balance; // invoice open balance
 
-        return this.buildDataInvoiceLines(datum.Line, invoiceDimensions, TotalAmount, TotalBalance);
+        const lines = [];
+        if (datum.TxnTaxDetail) {
+          // add tax details
+          lines.push({
+            ...invoiceDimensions,
+            description: 'tax',
+            amount: datum.TxnTaxDetail.TotalTax,
+          });
+        }
+
+        return lines.concat(this.buildDataInvoiceLines(datum.Line, invoiceDimensions, TotalAmount, TotalBalance));
       })
       .reduce((a: any[], b: any[]) => a.concat(b), []);
   }

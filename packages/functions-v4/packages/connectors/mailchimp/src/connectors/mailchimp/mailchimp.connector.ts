@@ -14,6 +14,7 @@ import {MailchimpAccount} from '../../mailchimp.account';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
+import {MailChimpConnectorSchema} from './schema/mailchimp.schema';
 
 export class MailchimpConnector extends Connector<MailchimpAccount> {
   type = 'mailchimp';
@@ -24,6 +25,7 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
   config = new MailchimpConnectorConfig();
 
   customSchema = require('./schema/schema.json');
+  schemaClass = MailChimpConnectorSchema;
 
   tasker = null; // TODO
   // TODO

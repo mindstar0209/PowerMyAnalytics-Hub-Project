@@ -670,7 +670,7 @@ export class TwitterAdsConnector extends DataConnector<
     TwitterAdsAnalyticsTypes.forEach(t => (tasks[t] = analyticsConfigs));
 
     // regions reporting disabled because of selecting a country is confusing - https://github.com/Power-My-Analytics/issues/issues/2939#issuecomment-1239566116
-    // tasks.analytics_regions = tasks.analytics_regions.map(t => ({...t, country_id: ''}));
+    delete tasks['analytics_regions'];
 
     return tasks;
   }

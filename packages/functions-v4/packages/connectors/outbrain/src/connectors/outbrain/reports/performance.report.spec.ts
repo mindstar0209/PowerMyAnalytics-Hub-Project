@@ -33,7 +33,7 @@ describe('OutbrainPerformanceReport', () => {
     expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
   });
 
-  it('should get the correct reportQueries', async () => {
+  it('should get the correct report queries', async () => {
     const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);

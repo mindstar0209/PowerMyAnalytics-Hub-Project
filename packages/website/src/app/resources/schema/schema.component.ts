@@ -823,7 +823,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   dummySave(field: any) {
     // If the field is not numeric and has formula, then don't save the dummy field
-    if (field.formula || !['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '')) {
+    if (field.formula || !['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '') || field.collection) {
       this.dummyFieldEdit = '';
       return;
     }

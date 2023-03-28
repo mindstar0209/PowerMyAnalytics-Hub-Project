@@ -12,7 +12,7 @@ describe('OutbrainConnectorSchema', () => {
   let config: Dictionary<any> = {};
 
   beforeEach(() => {
-    schema = new OutbrainConnectorSchema('outbrain', testEnvironment.database, []);
+    schema = new OutbrainConnectorSchema('outbrain', testEnvironment.database, [], new Set());
     account = {
       marketers: [
         {id: '123', name: '123-test', custom: ['convName-1', 'convName-2']},

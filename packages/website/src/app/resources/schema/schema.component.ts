@@ -827,7 +827,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       this.fakerClass = this.fakerClasses[1];
       this.fakerCustomCsv = '';
 
-      if (this.fakerClass !== 'CUSTOM') {
+      if (this.fakerClass !== 'CUSTOM' && this.fakerClass !== 'Default') {
         this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => (a < b ? -1 : 1));
         this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       }
@@ -837,7 +837,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   fakerSetClass() {
-    if (this.fakerClass !== 'CUSTOM') {
+    if (this.fakerClass !== 'CUSTOM' && this.fakerClass !== 'Default') {
       this.fakerSubclasses = Object.keys(faker[this.fakerClass]);
       this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       this.fakerCustomCsv = '';

@@ -37,6 +37,7 @@ export class DummyData {
     }
   }
 
+  // return the number between [0,1]
   random() {
     // Pseudorandom function https://stackoverflow.com/questions/521295/seeding-the-random-number-generator-in-javascript
     const x = Math.sin(this._seed) * 10000;
@@ -44,7 +45,7 @@ export class DummyData {
   }
 
   randomItem(array: Array<any>) {
-    const index = Math.floor(this.random() * (array.length - 1));
+    const index = Math.floor(this.random() * array.length);
     return array[index];
   }
 

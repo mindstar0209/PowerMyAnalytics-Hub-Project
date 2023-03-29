@@ -1,4 +1,4 @@
-import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './connector.report';
+import {ConnectorReport, LifetimeConnectorReport} from './connector.report';
 import {Connector} from '../connector';
 import {ProviderAccountDocument} from '../../account.document';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
@@ -27,7 +27,7 @@ export function testConnectorReport(
       expect(data.every((datum: any) => !('id' in datum))).toBeTruthy();
     });
 
-    if (!(report instanceof DateInvariantConnectorReport)) {
+    if (!(report.kind === 'invariant')) {
       it('should include dateColumns', async () => {
         const dateColumnsClone = Array.from(report.dateColumns);
 

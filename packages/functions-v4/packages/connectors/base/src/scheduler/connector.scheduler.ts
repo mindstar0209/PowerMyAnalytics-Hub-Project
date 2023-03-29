@@ -5,11 +5,7 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ProviderAccountDocument} from '../account.document';
-import {
-  ConnectorReport,
-  DateInvariantConnectorReport,
-  LifetimeConnectorReport,
-} from '../connector/report/connector.report';
+import {ConnectorReport, LifetimeConnectorReport} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
@@ -294,7 +290,7 @@ export class ConnectorScheduler extends Scheduler {
     }
 
     // If the date range doesn't matter, set it to today
-    if (report instanceof DateInvariantConnectorReport) {
+    if (report.kind === 'invariant') {
       dates.end = dates.start = new Date();
     }
 
@@ -307,7 +303,7 @@ export class ConnectorScheduler extends Scheduler {
       params: {
         table: `${this.connector.type}_${report.type}`,
         dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
-        override: !report.isOverrideDb ? 'none' : report instanceof DateInvariantConnectorReport ? 'all' : 'dates',
+        override: !report.isOverrideDb ? 'none' : report.kind === 'invariant' ? 'all' : 'dates',
       },
       tracker: `${this.path}/tracker/${report.type}/${uuid()}`,
     }));

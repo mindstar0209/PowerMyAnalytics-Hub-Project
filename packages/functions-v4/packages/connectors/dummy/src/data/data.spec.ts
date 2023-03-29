@@ -76,7 +76,7 @@ describe('Dummy Data', () => {
 
       const value = data.metric(mean);
       expect(data.metric(mean)).toEqual(value);
-      expect(Math.floor(value / mean)).toEqual(magnitude);
+      expect(value / mean).toEqual(magnitude / 100);
     });
   });
 

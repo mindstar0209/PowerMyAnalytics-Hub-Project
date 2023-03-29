@@ -11,7 +11,7 @@ export class DummyData {
 
   private idValues: string[] = [];
 
-  constructor(private initialSeed: number = 42, private magnitude: number = 1) {
+  constructor(private initialSeed: number = 42, private magnitude: number = 100) {
     this.generateIdValues();
   }
 
@@ -62,7 +62,7 @@ export class DummyData {
     }
 
     // Return a number between 80% and 120%
-    const value = (mean * 0.8 + this.random() * (mean * 0.4)) * this.magnitude!;
+    const value = (mean * 0.8 + this.random() * (mean * 0.4)) * (this.magnitude / 100);
 
     if (round) {
       return Math.round(value);

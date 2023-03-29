@@ -314,6 +314,11 @@ export class AmazonAdsConnector extends DataConnector<
         return false;
       }
 
+      if (e.message.includes('Unauthorized')) {
+        // weird error from amazon during report status check, ignore and check status again
+        return false;
+      }
+
       throw e;
     }
 

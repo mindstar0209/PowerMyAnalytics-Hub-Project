@@ -1101,15 +1101,8 @@ export const GA4CachedFields: Dictionary = {
   },
   geo_insights: {
     dimensions: ['date', 'country', 'countryID', 'region'],
-    metrics: [
-      'engagedSessions',
-      'eventCount',
-      'conversions',
-      'totalRevenue',
-      'userEngagementDuration',
-      'engagementRate',
-      'sessions',
-    ],
+    metrics: ['engagedSessions', 'eventCount', 'conversions', 'totalRevenue', 'userEngagementDuration', 'sessions'],
+    datesDimensions: ['date'],
   },
 };
 

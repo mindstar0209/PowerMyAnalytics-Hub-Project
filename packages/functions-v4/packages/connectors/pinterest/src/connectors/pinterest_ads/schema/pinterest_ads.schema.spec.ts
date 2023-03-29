@@ -15,7 +15,7 @@ describe('PinterestAdsConnectorSchema', () => {
   };
 
   beforeEach(() => {
-    schema = new PinterestAdsConnectorSchema('pinterest_ads', testEnvironment.database, []);
+    schema = new PinterestAdsConnectorSchema('pinterest_ads', testEnvironment.database, [], new Set());
     account = {
       advertisers: [
         {id: '123', name: '123-test', currency: 'ILS'},

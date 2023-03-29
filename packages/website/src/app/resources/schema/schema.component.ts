@@ -870,9 +870,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         return;
       }
       console.log('Faker removed:', this.type, this.language.value, this.fakerFieldEdit, 'faker');
-      // this.removeSchemaField(this.fakerFieldEdit, 'faker');
+      this.removeSchemaField(this.fakerFieldEdit, 'faker');
       delete field.faker;
-      console.log('Faker removed:', field);
       this.fakerFieldEdit = '';
       return;
     }

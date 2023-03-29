@@ -138,6 +138,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   isAdmin = false;
   isEditing = false;
 
+  // DEFAULTS && CUSTOMS constants
+  defaultValue = 'DEFAULT';
+  customValue = 'CUSTOM';
+
   // Faker for dummy data
   fakerClassesExclude = ['locales', 'locale', 'localeFallback', 'definitions', 'fake', 'unique'];
   fakerClasses: string[] = [];
@@ -809,7 +813,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   fakerGetSubclasses() {
-    if (this.fakerClass !== 'CUSTOM') {
+    if (this.fakerClass !== this.customValue && this.fakerClass !== this.defaultValue) {
       this.fakerSubclasses = Object.keys(faker[this.fakerClass]).filter(
         c => !(this.fakerSubclassesExclude[this.fakerClass] ?? []).includes(c)
       );
@@ -821,8 +825,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.fakerClasses = Object.keys(faker)
       .filter(c => this.fakerClassesExclude.indexOf(c) === -1)
       .sort((a, b) => (a < b ? -1 : 1));
-    this.fakerClasses.push('CUSTOM');
-    this.fakerClasses.unshift('Default');
+    this.fakerClasses.unshift(this.customValue);
+    this.fakerClasses.unshift(this.defaultValue);
 
     this.fakerFieldEdit = field.name;
 
@@ -831,14 +835,14 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       this.fakerSubclass = field.faker.subclass;
       this.fakerCustomCsv = field.faker.customCsv;
 
-      if (this.fakerClass !== 'CUSTOM' && this.fakerClass !== 'Default') {
+      if (this.fakerClass !== this.customValue && this.fakerClass !== this.defaultValue) {
         this.fakerSubclasses = this.fakerGetSubclasses().sort((a, b) => (a < b ? -1 : 1));
       }
-    } else if (this.fakerClass === 'CUSTOM') {
+    } else if (this.fakerClass === this.customValue) {
       this.fakerClass = this.fakerClasses[this.fakerClasses.length - 1];
       this.fakerCustomCsv = '';
 
-      if (this.fakerClass !== 'CUSTOM' && this.fakerClass !== 'Default') {
+      if (this.fakerClass !== this.customValue && this.fakerClass !== this.defaultValue) {
         this.fakerSubclasses = this.fakerGetSubclasses().sort((a, b) => (a < b ? -1 : 1));
         this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       }
@@ -848,7 +852,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   fakerSetClass() {
-    if (this.fakerClass !== 'CUSTOM' && this.fakerClass !== 'Default') {
+    if (this.fakerClass !== this.customValue && this.fakerClass !== this.defaultValue) {
       this.fakerGetSubclasses();
       this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       this.fakerCustomCsv = '';
@@ -870,12 +874,12 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   fakerSave(field: any) {
-    if (this.fakerClass === 'CUSTOM' && this.fakerCustomCsv === '') {
+    if (this.fakerClass === this.customValue && this.fakerCustomCsv === '') {
       this.snackBar.open('Provide custom values separated by commas', null, {duration: 3000});
       return;
     }
 
-    if (this.fakerClass === 'Default') {
+    if (this.fakerClass === this.defaultValue) {
       if (!field.faker || this.fakerFieldEdit === '') {
         this.fakerFieldEdit = '';
         return;
@@ -889,7 +893,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
     const fakerValue = {
       class: this.fakerClass,
-      subclass: this.fakerSubclass || 'CUSTOM',
+      subclass: this.fakerSubclass || this.customValue,
       customCsv: this.fakerCustomCsv,
     };
 

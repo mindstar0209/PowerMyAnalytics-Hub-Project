@@ -4,7 +4,6 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ShopifyAccount} from '../shopify/shopify.oauth';
 import {AmazonAdsAccount, AmazonAdsOAuthProvider} from './amazon.oauth';
 import {amazonMWSMarketplaces} from '../amazonmws/amazonmws.config';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
@@ -17,9 +16,11 @@ import {
   amazonAdsRegions,
   amazonAdsReportAdditionalMetrics,
   amazonAdsSBVideoMetrics,
+  amazonFieldsLegacyToAPI,
 } from './amazon.config';
 import {Request} from 'express';
 import {accountsService} from '../../services';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 // performance reports name should be "performance_<recordType>"
 export type AmazonAdsType =
@@ -163,6 +164,8 @@ export class AmazonAdsConnector extends DataConnector<
     AmazonAdsSbTypes
   );
 
+  fieldsMapper = new FieldsMapper(amazonFieldsLegacyToAPI);
+
   constructor() {
     super('amazon', new AmazonAdsOAuthProvider());
     this.init();
@@ -292,11 +295,13 @@ export class AmazonAdsConnector extends DataConnector<
     ];
   }
 
-  async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
+  async asyncReportStatus(account: AmazonAdsAccount, dateRange: DateRange, config: any, reportInfo: any) {
     let req;
+    const version: string = config.campaignType === 'sp' ? 'reporting' : 'v2';
+
     try {
       req = await this.provider.request(
-        `${amazonAdsRegions[account.token.region].apiUrl}v2/reports/${reportInfo}`,
+        `${amazonAdsRegions[account.token.region].apiUrl}${version}/reports/${reportInfo}`,
         'GET',
         {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
@@ -309,6 +314,11 @@ export class AmazonAdsConnector extends DataConnector<
         return false;
       }
 
+      if (e.message.includes('Unauthorized')) {
+        // weird error from amazon during report status check, ignore and check status again
+        return false;
+      }
+
       throw e;
     }
 
@@ -316,13 +326,15 @@ export class AmazonAdsConnector extends DataConnector<
 
     console.log('reportStatus', reportStatus);
 
-    if (reportStatus.status === 'SUCCESS') {
+    const status = reportStatus.status;
+    // https://advertising.amazon.com/API/docs/en-us/offline-report-prod-3p#/Asynchronous%20Reports/getAsyncReport
+    if (status === 'SUCCESS' || status === 'COMPLETED') {
       return reportStatus;
     }
-    if (reportStatus.status === 'IN_PROGRESS') {
+    if (status === 'IN_PROGRESS' || status === 'PROCESSING' || status === 'PENDING') {
       return false;
     }
-    if (reportStatus.status === 'FAILURE') {
+    if (status === 'FAILURE' || status === 'FAILED') {
       throw new Error('report status - FAILURE');
     }
 
@@ -336,19 +348,25 @@ export class AmazonAdsConnector extends DataConnector<
     reportInfo: any,
     reportStatus: any
   ) {
-    const res = await fetch(reportStatus.location, {
-      headers: {
-        'Amazon-Advertising-API-ClientId': account.token.clientId,
-        'Amazon-Advertising-API-Scope': config.profile_id,
-        Authorization: 'Bearer ' + account.token.access_token,
-      },
-      redirect: 'manual',
-    });
-    const location = res.headers.get('location');
-    const content = await new RemoteUnZipper(location as string, 'gz').load();
+    let downloadUrl = reportStatus.url; // v3
+    if (reportStatus.location) {
+      // v2
+      const res = await fetch(reportStatus.location, {
+        headers: {
+          'Amazon-Advertising-API-ClientId': account.token.clientId,
+          'Amazon-Advertising-API-Scope': config.profile_id,
+          Authorization: 'Bearer ' + account.token.access_token,
+        },
+        redirect: 'manual',
+      });
+
+      downloadUrl = res.headers.get('location');
+    }
+
+    const content = await new RemoteUnZipper(downloadUrl as string, 'gz').load();
     console.info('done downloading');
 
-    const report: any[] = JSON.parse(content as string);
+    const report = this.fieldsMapper.buildData(JSON.parse(content as string));
 
     // report is only for one day
     const end = toShortISO(dateRange.end);
@@ -397,7 +415,10 @@ export class AmazonAdsConnector extends DataConnector<
 
     let req: DataResponse, res: any, report: any[];
 
-    let version, type;
+    let version,
+      type,
+      path,
+      metrics: string[] = [];
     switch (config.type) {
       case 'campaigns':
       case 'adGroups':
@@ -427,7 +448,7 @@ export class AmazonAdsConnector extends DataConnector<
         }
 
         return new DataResponse(report, req.extras);
-      // https://advertising.amazon.com/API/docs/en-us/concepts/reporting/report-types
+
       case 'performance_campaigns':
       case 'performance_adGroups':
       case 'performance_productAds':
@@ -441,8 +462,13 @@ export class AmazonAdsConnector extends DataConnector<
           return new DataResponse([]);
         }
 
-        // Reports are only available for 60 days.
-        const earliest = new Date(new Date().getTime() - 60 * dayTime);
+        let daysLimit = 60; // v2
+
+        if (config.campaignType === 'sp') {
+          // v3
+          daysLimit = 95;
+        }
+        const earliest = new Date(new Date().getTime() - daysLimit * dayTime);
         if (dateRange.start < earliest) {
           dateRange.start = earliest;
         }
@@ -450,62 +476,158 @@ export class AmazonAdsConnector extends DataConnector<
           return new DataResponse([]);
         }
 
-        const body: Dictionary = {};
-        const additionalMetrics = amazonAdsReportAdditionalMetrics[config.type] || [];
-        let metrics: string[] = (amazonAdsMetrics[config.campaignType] as string[]).concat(additionalMetrics);
-        let recordType = config.type.split('_')[1];
-        switch (config.type) {
-          case 'performance_keywords':
-            body['segment'] = 'query';
-            if (config.campaignType === 'sb') {
-              metrics = [
-                'campaignId',
-                'clicks',
-                'cost',
-                'impressions',
-                'attributedConversions14d',
-                'attributedSales14d',
-              ].concat(amazonAdsSBVideoMetrics, additionalMetrics);
-            }
-            break;
-          case 'performance_placement':
-            body['segment'] = 'placement';
-            recordType = 'campaigns';
-            break;
-          case 'performance_targets':
-            body['segment'] = 'query';
-            break;
-          case 'performance_productAds':
-            if (profile.type === 'seller') {
-              metrics.push('sku'); // sku field supported only for sellers (not for vendors)
-            }
-            break;
-          case 'performance_asins':
-            if (config.campaignType === 'sp') {
-              body['campaignType'] = 'sponsoredProducts';
-            }
+        let body: Dictionary = {};
+        let additionalMetrics: any[] = [];
 
-            metrics = amazonAdsAsinsReportMetrics[config.campaignType] as string[];
-            if (profile.type === 'seller') {
-              metrics.push('sku'); // sku field supported only for sellers (not for vendors)
-            }
-            break;
+        // v3 https://advertising.amazon.com/API/docs/en-us/reporting/v3/report-types
+        if (config.campaignType === 'sp') {
+          let groupBy: any[] = [];
+          let reportTypeId = '';
+          let filters: any[] = [];
+          metrics = amazonAdsMetrics['sp'] as string[];
+          additionalMetrics = amazonAdsReportAdditionalMetrics[config.type] ?? [];
+          path = `${amazonAdsRegions[account.token.region].apiUrl}reporting/reports`;
+
+          switch (config.type) {
+            case 'performance_campaigns':
+              groupBy = ['campaign'];
+              reportTypeId = 'spCampaigns';
+              break;
+            case 'performance_adGroups':
+              groupBy = ['adGroup', 'campaign'];
+              reportTypeId = 'spCampaigns';
+              metrics = metrics.concat(additionalMetrics);
+              break;
+            case 'performance_productAds':
+              groupBy = ['advertiser'];
+              reportTypeId = 'spAdvertisedProduct';
+              metrics = metrics.concat(additionalMetrics);
+              if (profile.type === 'seller') {
+                metrics.push('advertisedSku'); // sku field supported only for sellers (not for vendors)
+              }
+              break;
+            case 'performance_keywords':
+              groupBy = ['searchTerm'];
+              reportTypeId = 'spSearchTerm';
+              metrics = metrics.concat(additionalMetrics);
+              filters = [
+                {
+                  field: 'keywordType',
+                  values: ['BROAD', 'PHRASE', 'EXACT'],
+                },
+              ];
+              break;
+            case 'performance_placement':
+              groupBy = ['campaign', 'campaignPlacement'];
+              reportTypeId = 'spCampaigns';
+              break;
+            case 'performance_targets':
+              groupBy = ['searchTerm'];
+              reportTypeId = 'spSearchTerm';
+              metrics = metrics.concat(additionalMetrics);
+              filters = [
+                {
+                  field: 'keywordType',
+                  values: ['TARGETING_EXPRESSION', 'TARGETING_EXPRESSION_PREDEFINED'],
+                },
+              ];
+              break;
+            case 'performance_asins':
+              groupBy = ['asin'];
+              reportTypeId = 'spPurchasedProduct';
+              filters = [
+                {
+                  field: 'keywordType',
+                  values: ['BROAD', 'PHRASE', 'EXACT'],
+                },
+              ];
+              if (profile.type === 'seller') {
+                metrics.push('advertisedSku'); // sku field supported only for sellers (not for vendors)
+              }
+              break;
+          }
+
+          const columns = this.fieldsMapper.translate(metrics as string[]);
+          const configuration: any = {
+            adProduct: 'SPONSORED_PRODUCTS',
+            columns,
+            reportTypeId,
+            format: 'GZIP_JSON',
+            groupBy,
+            timeUnit: 'DAILY',
+          };
+
+          if (filters.length) {
+            configuration.filters = filters;
+          }
+
+          body = {
+            configuration,
+            startDate: toShortISO(dateRange.start),
+            endDate: toShortISO(dateRange.end),
+          };
+        }
+        // v2 https://advertising.amazon.com/API/docs/en-us/reporting/v2/report-types
+        else {
+          additionalMetrics = amazonAdsReportAdditionalMetrics[config.type] || [];
+          metrics = (amazonAdsMetrics[config.campaignType] as string[]).concat(additionalMetrics);
+          let recordType = config.type.split('_')[1];
+          switch (config.type) {
+            case 'performance_keywords':
+              body['segment'] = 'query';
+              if (config.campaignType === 'sb') {
+                metrics = [
+                  'campaignId',
+                  'clicks',
+                  'cost',
+                  'impressions',
+                  'attributedConversions14d',
+                  'attributedSales14d',
+                ].concat(amazonAdsSBVideoMetrics, additionalMetrics);
+              }
+              break;
+            case 'performance_placement':
+              body['segment'] = 'placement';
+              recordType = 'campaigns';
+              break;
+            case 'performance_targets':
+              body['segment'] = 'query';
+              break;
+            case 'performance_productAds':
+              if (profile.type === 'seller') {
+                metrics.push('sku'); // sku field supported only for sellers (not for vendors)
+              }
+              break;
+            case 'performance_asins':
+              metrics = amazonAdsAsinsReportMetrics[config.campaignType] as string[];
+              if (profile.type === 'seller') {
+                metrics.push('sku'); // sku field supported only for sellers (not for vendors)
+              }
+              break;
+          }
+
+          if (config.campaignType === 'sb') {
+            // include video campaigns (SBV)
+            body['creativeType'] = 'all';
+          }
+
+          if (config.tactic) {
+            // for Sponsored Display reports
+            body['tactic'] = config.tactic;
+          }
+
+          version = config.campaignType === 'sd' ? '' : 'v2/';
+          type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
+          path = `${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`;
+          body = {
+            reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD
+            metrics: metrics.join(','),
+            ...body,
+          };
         }
 
-        if (config.campaignType === 'sb') {
-          // include video campaigns (SBV)
-          body['creativeType'] = 'all';
-        }
-
-        if (config.tactic) {
-          // for Sponsored Display reports
-          body['tactic'] = config.tactic;
-        }
-
-        version = config.campaignType === 'sd' ? '' : 'v2/';
-        type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
         req = await this.provider.request(
-          `${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`,
+          path,
           'POST',
           {
             'Amazon-Advertising-API-ClientId': account.token.clientId,
@@ -513,11 +635,7 @@ export class AmazonAdsConnector extends DataConnector<
             Authorization: 'Bearer ' + account.token.access_token,
             'Content-Type': 'application/json',
           },
-          {
-            reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD
-            metrics: metrics.join(','),
-            ...body,
-          }
+          body
         );
 
         res = req.data;

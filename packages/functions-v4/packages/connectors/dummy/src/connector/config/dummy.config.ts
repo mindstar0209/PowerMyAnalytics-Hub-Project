@@ -10,13 +10,13 @@ export class DummyConnectorConfig extends ConnectorConfig {
         type: 'TEXTINPUT',
         name: 'seed',
         displayName: 'Seed (optional)',
-        helpText: 'Enter a number for consistent sample data. Leave blank for random data on each refresh.',
+        helpText: 'To get consistent sample data, enter a unique number.',
       },
       {
         type: 'TEXTINPUT',
         name: 'magnitude',
-        displayName: 'Magnitude (optional)',
-        helpText: 'Enter a number for consistent sample data. Leave blank for random data on each refresh.',
+        displayName: 'Magnitude (optional) %',
+        helpText: 'To adjust sample size, enter a percentage <100% to reduce or >100% to increase.',
       },
     ];
     return items;

@@ -361,7 +361,7 @@
 
               <!-- Faker subclass -->
               <div
-                *ngIf="fakerClass !== this.customValue && fakerClass !== this.defaultValue"
+                *ngIf="fakerClass !== this.CUSTOM_VALUE && fakerClass !== this.DEFAULT_VALUE"
                 class="flex-row-start-nowrap flex-row-align-center">
                 <mat-form-field appearance="outline" class="filter-input filter-input-xs">
                   <mat-label>{{ t('columns.faker.subclass') }}</mat-label>
@@ -378,7 +378,7 @@
               </div>
 
               <!-- Faker custom values -->
-              <div *ngIf="fakerClass == this.customValue" class="flex-row-start-nowrap flex-row-align-center">
+              <div *ngIf="fakerClass == this.CUSTOM_VALUE" class="flex-row-start-nowrap flex-row-align-center">
                 <mat-form-field appearance="outline" class="filter-input filter-input-sm">
                   <mat-label>{{ t('columns.faker.custom') }}</mat-label>
                   <input matInput [(ngModel)]="fakerCustomCsv" />
